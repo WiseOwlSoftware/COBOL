@@ -1,0 +1,7 @@
+{"rule-digest": "b5555c22dbcae293",
+ "parts": [
+  {"id": "rule", "text": "a debugging line is only permitted after the OBJECT-COMPUTER paragraph", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb7315-nucleus-debugging-not-obsolete-85", "test-digest": "89b796c413f9d6ad", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-debugging-line-before-object-computer", "test-digest": "a335e34be2d43f31", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "r85-debugging-line-before-object-computer-control", "test-digest": "8cdc84c05cb806c2", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,12 @@
+{"rule-digest": "e24673bf7a190c49",
+ "parts": [
+  {"id": "category", "text": "the combination determines the category of the item", "observable": "yes", "restricts": "no"},
+  {"id": "allowable", "text": "only the allowable combinations of the symbols can be written", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-SR-VI_5_9_3-2", "test-digest": "231cfceef7b826ca", "shows": ["category"], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-a-with-z", "test-digest": "2d165134c86df8f7", "shows": ["allowable"], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-a-with-z-control", "test-digest": "e33eb8c70d8134c8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-x-with-comma", "test-digest": "aad083f689e5e667", "shows": ["allowable"], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-x-with-comma-control", "test-digest": "f68b602ccf5efc81", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-x-with-cr", "test-digest": "a7b50d149817ee97", "shows": ["allowable"], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-x-with-cr-control", "test-digest": "938d81ce7bada13d", "shows": [], "how": "read", "reader": "opus"}]}

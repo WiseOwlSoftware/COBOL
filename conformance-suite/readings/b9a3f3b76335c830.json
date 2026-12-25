@@ -1,0 +1,7 @@
+{"rule-digest": "b9a3f3b76335c830",
+ "parts": [
+  {"id": "elementary", "text": "must reference an elementary item", "observable": "yes", "restricts": "yes"},
+  {"id": "usage", "text": "described, implicitly or explicitly, as USAGE IS DISPLAY", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-14_9_21_2-2", "test-digest": "fa2e33e07176ca2a", "shows": ["elementary"], "how": "read", "reader": "opus"},
+  {"test": "inspect-tallying-for-computational-item", "test-digest": "cf0ef22fd58d4a85", "shows": ["usage"], "how": "read", "reader": "opus"}]}

@@ -187,13 +187,17 @@ COPIED: SHARED AREA
 ## Proven by
 
 <!-- generated:proven-by -->
-18 conformance-suite test(s) name a rule of this entry in their header:
+30 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.4.6.4-SAME/l1c28_same_area_mixed_org`
 - `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/g85_bf07_09`
 - `conformance-suite/cases/VII.2.13@1985-SAME-CLAUSE/1985-FMT-VII_2_13_2`
 - `conformance-suite/cases/VII.2.13@1985-SAME-CLAUSE/1985-SR-VII_2_13_3-3`
+- `conformance-suite/cases/VII.2.13@1985-SAME-CLAUSE/2014-SR-12_4_6_2-3-85`
+- `conformance-suite/cases/VII.2.13@1985-SAME-CLAUSE/2014-SR-12_4_6_2-3-85-control`
 - `conformance-suite/cases/VII.2.13@1985-SAME-CLAUSE/g85_bf07_05`
+- `conformance-suite/cases/VII.2.13@1985-SAME-CLAUSE/pb1087-same-file-not-in-file-control-85`
+- `conformance-suite/cases/VII.2.13@1985-SAME-CLAUSE/pb1087-same-file-not-in-file-control-85-control`
 - `conformance-suite/cases/VII.2.13@1985-SAME-CLAUSE/pb7031_same_clause_forms_85`
 - `conformance-suite/cases/XI.2.4@1985-I-O-CONTROL-PARAGRAPH/g85_bf07_10`
 - `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/1985-GR-XI_2_5_4-1`
@@ -202,7 +206,15 @@ COPIED: SHARED AREA
 - `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/e85-same-record-area-sort-and-input`
 - `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/e85-same-sort-area-no-sort-file`
 - `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/e85-same-sort-area-no-sort-file-control`
+- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/g85-same-area-partly-in-same-sort-area`
+- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/g85-same-area-partly-in-same-sort-area-control`
+- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/g85-sort-file-in-two-same-sort-areas`
+- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/g85-sort-file-in-two-same-sort-areas-control`
 - `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/g85_f26_03`
+- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/pb1087-same-sort-file-file-area-85`
+- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/pb1087-same-sort-file-file-area-85-control`
+- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/pb1087-same-sort-file-two-record-areas-85`
+- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/pb1087-same-sort-file-two-record-areas-85-control`
 - `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/pb5389-report-file-same-area-in-sort-area-85`
 - `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/pb5389-report-file-same-area-omitted-from-sort-area-85`
 - `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/w85_l1c28_same_sort_merge_area`

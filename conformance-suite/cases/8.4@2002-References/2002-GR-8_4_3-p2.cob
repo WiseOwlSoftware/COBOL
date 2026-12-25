@@ -36,4 +36,19 @@
            ELSE
               DISPLAY "NOT LOW"
            END-IF
+      *> HIGH-CODE is the set 7 8 9: true for each value, not for 6.
+           PERFORM VARYING WS-CODE FROM 6 BY 1 UNTIL WS-CODE > 8
+              MOVE WS-CODE TO WS-CODE-E
+              IF HIGH-CODE
+                 DISPLAY WS-CODE-E " HIGH"
+              ELSE
+                 DISPLAY WS-CODE-E " NOT HIGH"
+              END-IF
+           END-PERFORM
+           MOVE 9 TO WS-CODE
+           IF HIGH-CODE
+              DISPLAY "9 HIGH"
+           ELSE
+              DISPLAY "9 NOT HIGH"
+           END-IF
            STOP RUN.

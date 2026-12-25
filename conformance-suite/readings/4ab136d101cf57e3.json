@@ -1,0 +1,9 @@
+{"rule-digest": "4ab136d101cf57e3",
+ "parts": [
+  {"id": "if", "text": "DEFINE defines compilation variables, which may be referenced in the IF directive to select lines that are compiled or omitted", "observable": "yes", "restricts": "no"},
+  {"id": "evaluate", "text": "and in the EVALUATE directive", "observable": "yes", "restricts": "no"},
+  {"id": "constant", "text": "Compilation variables may be referenced in constant entries", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-7_3_13_4-4", "test-digest": "34cb875b242bbe51", "shows": ["evaluate"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "SR-13_10_3-8", "test-digest": "48759a5d7e048c1c", "shows": ["constant"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "conditional_compilation", "test-digest": "a102b964e55a37fe", "shows": ["if"], "how": "read", "reader": "claude-opus-5-6"}]}

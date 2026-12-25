@@ -1,0 +1,8 @@
+{"rule-digest": "6c2811d101a9f9c5",
+ "parts": [
+  {"id": "multiple", "text": "a file connector holds several locks at once", "observable": "yes", "restricts": "no"},
+  {"id": "others", "text": "another connector gets no locked record, and gets the others", "observable": "yes", "restricts": "no"},
+  {"id": "maxima", "text": "at least 15 for a connector and 255 for the run unit", "observable": "yes", "restricts": "no"},
+  {"id": "exceeded", "text": "the status beyond the maximum: the implementor may have a higher one", "observable": "implementor", "restricts": "no", "clause": "§2023:12.4.5.9.4 GR7", "quote": "The implementor shall specify the maximum number of record locks that may be held by a run unit; that maximum shall be at least 255."}],
+ "pairs": [
+  {"test": "suite23_record_lock_maxima", "test-digest": "9d1315f2ff5a63d2", "shows": ["multiple", "others", "maxima"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,10 @@
+{"rule-digest": "8730b2be15db8df6",
+ "parts": [
+  {"id": "replace", "text": "the text a REPLACE statement produces must not contain a REPLACE statement", "observable": "yes", "restricts": "yes"},
+  {"id": "copy", "text": "nor a COPY statement", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-GR-XII_3_4-5", "test-digest": "8cae49e2df7d1927", "shows": ["replace"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-XII_3_4-5-control", "test-digest": "f58710b70ce9d401", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7033_replace_result_85", "test-digest": "f7135b5dfb288da0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "replace-that-joins-a-copy-statement-85", "test-digest": "f0ec08fd06d68c12", "shows": ["copy"], "how": "read", "reader": "opus"},
+  {"test": "replace-that-joins-a-copy-statement-85-control", "test-digest": "b72f8aee0eee84da", "shows": [], "how": "read", "reader": "opus"}]}

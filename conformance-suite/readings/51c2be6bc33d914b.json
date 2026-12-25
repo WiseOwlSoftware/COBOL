@@ -1,0 +1,6 @@
+{"rule-digest": "51c2be6bc33d914b",
+ "parts": [
+  {"id": "implements", "text": "the instance object is used through the interfaces that IMPLEMENTS names", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-11_8_4-1", "test-digest": "71ce446848ff975a", "shows": ["implements"], "how": "read", "reader": "opus"},
+  {"test": "oo_interface", "test-digest": "196ba7312927a056", "shows": ["implements"], "how": "read", "reader": "opus"}]}

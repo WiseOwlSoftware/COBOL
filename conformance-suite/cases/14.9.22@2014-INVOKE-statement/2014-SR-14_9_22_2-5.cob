@@ -1,8 +1,11 @@
       *>--- conformance-case
       *> id: 2014-SR-14_9_22_2-5
-      *> rules: [2014-SR-14.9.22.2-5]
+      *> rules: [2014-SR-14.9.22.2-5, 2002-SR-14.8.22.2-5,
+      *>    SR-14.9.23.3-5]
+      *> requires: [A.3-15]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2014-SR-14_9_22_2-5-control
       *>---
       *> §2014:14.9.22.2 SR5 (INVOKE statement). A refusal: the rule
       *> forbids line 59 of the program below, and WiseOwl refuses it at
@@ -40,7 +43,7 @@
        LINKAGE SECTION.
        01 LN PIC 9(4).
        PROCEDURE DIVISION USING LN.
-           DISPLAY "BYREF " LN
+           DISPLAY "BYREF " "OK"
            GOBACK.
        END METHOD BYREF.
        IDENTIFICATION DIVISION.
@@ -67,6 +70,6 @@
        PROCEDURE DIVISION.
        MAIN-PARA.
            INVOKE DK "NEW" RETURNING O
-           INVOKE O "BYVAL" USING BY CONTENT N
+<<         INVOKE O "BYVAL" USING BY CONTENT N
            STOP RUN.
        END PROGRAM DPROG.

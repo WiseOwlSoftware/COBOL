@@ -1,0 +1,6 @@
+{"rule-digest": "d2c68a0906164766",
+ "parts": [
+  {"id": "has-sign", "text": "without a SIGN clause the item has an operational sign", "observable": "yes", "restricts": "no"},
+  {"id": "representation", "text": "the implementor defines the position and the representation of the sign", "observable": "implementor", "restricts": "no", "clause": "§1985:VI.5.12.4", "quote": "In this (default) case, the implementor will define the position and representation of the operational sign."}],
+ "pairs": [
+  {"test": "pb6842_default_operational_sign_value_85", "test-digest": "0404e496a97f7080", "shows": ["has-sign"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "b10bb2c2b0f46122",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2002:8.3.1.3", "quote": "An explanation of the picture character-string and the rules that govern its use are given in"}],
+ "pairs": [
+  {"test": "2002-GR-8_3_1_3-p1", "test-digest": "c9a3eac9c4b465b1", "shows": [], "how": "read", "reader": "opus"}]}

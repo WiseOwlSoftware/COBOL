@@ -1,0 +1,5 @@
+{"rule-digest": "137aba73b8ad5cbf",
+ "parts": [
+  {"id": "meaning", "text": "what a convention means", "observable": "implementor", "restricts": "no", "clause": "§2014:11.9.6.3", "quote": "the meaning of the entry convention is implementor-defined"}],
+ "pairs": [
+  {"test": "pb232_entry_convention_cobol", "test-digest": "04b1728a8b5283e9", "shows": [], "how": "read", "reader": "opus"}]}

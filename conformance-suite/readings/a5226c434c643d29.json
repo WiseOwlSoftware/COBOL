@@ -8,4 +8,8 @@
   {"id": "replacing", "text": "The REPLACING phrase is specified and the category of the elementary data item is one of the categories specified in the REPLACING phrase", "observable": "yes", "restricts": "no"},
   {"id": "default", "text": "The DEFAULT phrase is specified; or Neither the REPLACING phrase nor the VALUE phrase is specified", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "initialize-message-tag", "test-digest": "6d54695209050a55", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf13_04", "test-digest": "dc1e2f2aa10d790e", "shows": ["redefines", "default"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g85_bf13_05", "test-digest": "5a3531f47b4e532c", "shows": ["occurrences", "replacing"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "initialize-message-tag", "test-digest": "6d54695209050a55", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "initialize_items_that_receive", "test-digest": "f06b288cb38e6e4d", "shows": ["not-receivers", "filler", "redefines", "occurrences", "value", "replacing", "default"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb415_initialize_replacing_set_form", "test-digest": "d28b53aa9d62c328", "shows": ["replacing"], "how": "read", "reader": "claude-opus-5-6"}]}

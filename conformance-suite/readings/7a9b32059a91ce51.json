@@ -1,0 +1,5 @@
+{"rule-digest": "7a9b32059a91ce51",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "multiply-giving-alphanumeric", "test-digest": "144bf371fa4116da", "shows": ["rule"], "how": "read", "reader": "opus"}]}

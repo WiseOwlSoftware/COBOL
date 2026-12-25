@@ -6,7 +6,9 @@
   {"id": "other", "text": "otherwise the record is filled with alphanumeric spaces", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_23_3-2", "test-digest": "a184028072f2dba9", "shows": ["national-item", "other"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_23_3-2-2", "test-digest": "84ad71cffee81d87", "shows": ["national-item", "select-when", "other"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_23_3-2-3", "test-digest": "9e58ab062ef47236", "shows": ["national-element"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-14_9_23_3-13", "test-digest": "c8805f73545716ca", "shows": ["national-element"], "how": "read", "reader": "opus"},
   {"test": "GR-14_9_24_4-13", "test-digest": "76b4eaad19aa265d", "shows": ["other"], "how": "read", "reader": "opus"},
+  {"test": "merge_giving_fill_by_select_when", "test-digest": "6edd13cee6c03d5a", "shows": ["select-when"], "how": "read", "reader": "opus"},
   {"test": "sort_merge_national_fill_2023", "test-digest": "dac72339a773c045", "shows": ["national-item", "national-element"], "how": "read", "reader": "opus"}]}

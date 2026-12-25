@@ -1,0 +1,11 @@
+{"rule-digest": "cba911831103ab17",
+ "parts": [
+  {"id": "operators", "text": "five binary and two unary operators may be used", "observable": "yes", "restricts": "no"},
+  {"id": "spaces", "text": "each must be preceded and followed by a space", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-GR-VI_6_2_2-T1_1", "test-digest": "8492d8ee19e07e54", "shows": ["operators"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-arith-op-spaced-85", "test-digest": "97f61bea80ee8330", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5924-arith-op-unspaced-85", "test-digest": "2d58c7ecc9d8d252", "shows": ["spaces"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-arith-op-unspaced-85-control", "test-digest": "680676df25af1cd9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5924-arith-unary-paren-85", "test-digest": "9601ab2c9bf79186", "shows": ["spaces"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-arith-unary-paren-85-control", "test-digest": "26f8fc8b5e0a23c7", "shows": [], "how": "read", "reader": "opus"}]}

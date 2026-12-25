@@ -1,0 +1,7 @@
+{"rule-digest": "5ff41bb566d086f5",
+ "parts": [
+  {"id": "keyword", "text": "the word is a keyword in the named construct", "observable": "yes", "restricts": "no"},
+  {"id": "user-word", "text": "elsewhere the word is a user-defined word", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-8_10-T1_23", "test-digest": "2387d8312cd97c41", "shows": ["user-word"], "how": "read", "reader": "opus"},
+  {"test": "allocate_initialized_word_2002", "test-digest": "4bb34ac4cd5090af", "shows": ["keyword", "user-word"], "how": "read", "reader": "opus"}]}

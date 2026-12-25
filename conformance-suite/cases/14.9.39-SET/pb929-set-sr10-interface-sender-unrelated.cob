@@ -1,9 +1,11 @@
-*>--- conformance-case
-*> id: pb929-set-sr10-interface-sender-unrelated
-*> rules: [SR-14.9.39.3-10, 2014-SR-14.9.35.2-10]
-*> source-format: free
-*> portable: unverified
-*>---
+      *>--- conformance-case
+      *> id: pb929-set-sr10-interface-sender-unrelated
+      *> rules: [SR-14.9.39.3-10, 2014-SR-14.9.35.2-10,
+      *>    2002-SR-14.8.35.2-10]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb929-set-sr10-interface-sender-unrelated-control
+      *> source-format: fixed
+      *>---
       *> ISO §2023:14.9.39.3 syntax rule 10 a): when the receiver (identifier-3) is described with an interface-name that
       *> identifies the interface int-1, the data item referenced by identifier-4 shall be "an object reference described
       *> with an interface-name that identifies int-1 or an interface inheriting from int-1".  RI is described with the
@@ -24,7 +26,8 @@
        01 RZ USAGE OBJECT REFERENCE P9A1Z.
        PROCEDURE DIVISION.
        MAIN.
-           SET RI TO RZ.
+<<         SET RI TO RZ.
+           DISPLAY "DONE".
            STOP RUN.
        END PROGRAM P9A1.
 

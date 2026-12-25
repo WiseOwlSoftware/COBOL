@@ -1,0 +1,8 @@
+{"rule-digest": "8647a496a8db3a72",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-7-p2", "test-digest": "582ebbea123a818c", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2014-GR-7_1-T1_10-flag-native-stage", "test-digest": "b2640b2c210a9537", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2014-GR-7_1-T1_8-flag-02-stage", "test-digest": "358799b756dc6bf5", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb4488_cobol_words_directing_statements_precede_the_directive", "test-digest": "5a62ab2b306a0cba", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

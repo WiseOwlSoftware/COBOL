@@ -4,11 +4,10 @@
       *>    GR-14.9.30.4-26, GR-14.9.30.4-27, GR-9.1.14-2, GR-9.1.14-3,
       *>    GR-9.1.14-4, GR-14.9.49.4-6, GR-9.1.13.7-6,
       *>    2014-GR-9.1.13-L2.2, DOC-A.3-39, 2014-GR-14.9.37.3-17,
-      *>    2014-GR-14.9.37.3-16]
+      *>    2014-GR-14.9.37.3-16, 2002-GR-14.8.37.3-17, GR-14.9.41.4-16]
       *> accept: {from: 2002}
-      *> requires: [A.3-39]
+      *> requires: [A.3-39, A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB3334 - START on an INDEXED file whose keys are B+
       *> trees (docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.4):
@@ -90,6 +89,10 @@
            USE AFTER STANDARD EXCEPTION PROCEDURE ON F2.
        F2-ERR-P.
            DISPLAY TAG " USE F2".
+       F1-ERR SECTION.
+           USE AFTER STANDARD EXCEPTION PROCEDURE ON F1.
+       F1-ERR-P.
+           RESUME AT NEXT STATEMENT.
        END DECLARATIVES.
        MAIN SECTION.
        MAIN-P.

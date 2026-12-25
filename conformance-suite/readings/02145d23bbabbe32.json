@@ -1,0 +1,9 @@
+{"rule-digest": "02145d23bbabbe32",
+ "parts": [
+  {"id": "fixed", "text": "a continuation line that follows a line continued with a floating literal continuation indicator: the content after the initial quotation symbol is appended (fixed-form line)", "observable": "yes", "restricts": "no"},
+  {"id": "free", "text": "a continuation line that follows a line continued with a floating literal continuation indicator: the content after the initial quotation symbol is appended (free-form line)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-6_4-9", "test-digest": "3c80cef2fe803ac8", "shows": ["fixed"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1359_floating_continuation_copy_replacing", "test-digest": "8454247ff63aed3f", "shows": ["fixed"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1359_floating_continuation_fixed", "test-digest": "183e11f4db077418", "shows": ["fixed"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1359_floating_continuation_free", "test-digest": "9aa48d2532d6c6bd", "shows": ["free"], "how": "read", "reader": "claude-opus-5-6"}]}

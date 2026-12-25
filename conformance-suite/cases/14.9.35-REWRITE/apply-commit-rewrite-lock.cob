@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: apply-commit-rewrite-lock
 *> rules: [SR-14.9.35.3-5]
+*> requires: [A.3-6, A.3-32, A.3-35, A.4.3, A.4.7]
 *> source-format: free
-*> portable: unverified
+*> flag: {kind: syntax, at: {from: 2023}}
+*> control: apply-commit-rewrite-lock-control
 *>---
 *> THE WITNESS FOR SR-14.9.35.3-5.
 *> THE RULE (ISO 14.9.35.3 SR5): "If the rewrite file is subject to an APPLY COMMIT clause, neither the WITH
@@ -33,6 +35,6 @@
            READ F
                AT END CONTINUE
            END-READ.
-           REWRITE F-REC WITH LOCK.
+           REWRITE F-REC WITH LOCK.  *> <<
            CLOSE F.
            STOP RUN.

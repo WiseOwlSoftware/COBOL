@@ -1,0 +1,9 @@
+{"rule-digest": "3fa5989346e05e17",
+ "parts": [
+  {"id": "next", "text": "the Identification Division header of a separately compiled program follows", "observable": "yes", "restricts": "no"},
+  {"id": "must", "text": "no other COBOL statement may follow", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-GR-VI_2_3_3-2-control-85", "test-digest": "75a680472fee891d", "shows": ["next"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_2_4_4-2-division-85", "test-digest": "8dee7085de68cd64", "shows": ["must"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_2_4_4-2-paragraph-85", "test-digest": "bb4e2c83f036db6d", "shows": ["must"], "how": "read", "reader": "opus"},
+  {"test": "pb7029-end-program-header-85", "test-digest": "4ad7697236c1960f", "shows": ["next"], "how": "read", "reader": "opus"}]}

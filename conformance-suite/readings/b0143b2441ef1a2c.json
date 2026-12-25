@@ -1,5 +1,6 @@
 {"rule-digest": "b0143b2441ef1a2c",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2002:8.3.1.1.2.3", "quote": "A computer-name may identify the computer"}],
  "pairs": [
-  {"test": "2002-SR-8_3_1_1_2-p1", "test-digest": "84ba823442b36357", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c8a"}]}
+  {"test": "2002-GR-8_3_1_1_2_3-p1", "test-digest": "4028f9663a392a9a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_3_1_1_2-p1", "test-digest": "84ba823442b36357", "shows": [], "how": "read", "reader": "refute-tests-a1-c8a"}]}

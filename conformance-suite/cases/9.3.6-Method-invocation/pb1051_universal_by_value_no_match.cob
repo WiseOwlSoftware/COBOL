@@ -1,11 +1,10 @@
 *>--- conformance-case
 *> id: pb1051_universal_by_value_no_match
-*> rules: [GR-9.3.6-L2.1, GR-9.3.6-L2.2, GR-9.3.6-L3.5,
-*>    2014-GR-9.3.6-L3.3]
+*> rules: [GR-9.3.6-L2.1, GR-9.3.6-L2.2, 2014-GR-9.3.6-L3.3,
+*>    GR-9.3.6-L3.3]
 *> accept: {from: 2014}
-*> requires: [A.4.12]
+*> requires: [A.3-15, A.3-46, A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1051 -- a BY VALUE method formal and a UNIVERSAL object reference.
       *> ISO 14.9.23.3 SR6 (cite.py --check 14.9.23.3 "If identifier-1 references a universal object reference,
@@ -27,7 +26,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 U USAGE OBJECT REFERENCE.
-       01 N PIC S9(4) COMP-5 VALUE 42.
+       01 N PIC S9(4) BINARY VALUE 42.
        PROCEDURE DIVISION.
        DECLARATIVES.
        H SECTION.
@@ -58,14 +57,14 @@
        METHOD-ID. BYVAL.
        DATA DIVISION.
        LINKAGE SECTION.
-       01 LN PIC S9(4) COMP-5.
+       01 LN PIC S9(4) BINARY.
        PROCEDURE DIVISION USING BY VALUE LN.
            DISPLAY "BYVAL RAN".
        END METHOD BYVAL.
        METHOD-ID. BYREF.
        DATA DIVISION.
        LINKAGE SECTION.
-       01 LN PIC S9(4) COMP-5.
+       01 LN PIC S9(4) BINARY.
        PROCEDURE DIVISION USING BY REFERENCE LN.
            DISPLAY "BYREF RAN".
        END METHOD BYREF.

@@ -6,7 +6,7 @@
       "id": "clause-operand-not-a-data-name",
       "severity": "error",
       "title": "A clause operand (a file description or file control clause, or an OCCURS clause's DEPENDING, KEY or CAPACITY phrase in the data or report section — §2023:13.18.38.3 SR2/SR5/SR31), or a SORT or MERGE KEY phrase operand (§2023:14.9.40.2, §2023:14.9.24.2; §2023:14.9.40.3 SR14b), or a REDEFINES clause's data-name-2 (§2023:13.18.44.3 SR5), or a SEARCH ALL Format 2 WHEN phrase's data-name-1 / data-name-2 (§2023:14.9.37.2; the reference-modified arm only, since §2023:14.9.37.3 SR8 requires that operand to be subscripted), written where the clause's general format prints data-name-n is not a qualified-data-name (ISO §2023:8.4.2.2.2 Format 1): it is a special register (LINAGE-COUNTER, LINE-COUNTER or PAGE-COUNTER — §2023:8.4.3.1 Format 10 / Format 11 identifiers, confined to the procedure division by §2023:8.4.3.14.3 SR1 and §2023:8.4.3.15.3 SR1), or it carries a subscript (§2023:8.4.2.3 — an identifier form; the message quotes the clause's own subscript rule), or it is reference-modified (§2023:8.4.3.3.3 NOTE). Write a data-name, with IN/OF qualifiers if the clause admits them.",
-      "rule": "ISO §2023:8.4.2.2.2 / §2023:8.4.2.3 / §2023:8.4.3.1 / §2023:8.4.3.3.3 / §2023:8.4.3.14.3 / §2023:8.4.3.15.3",
+      "rule": "ISO §2023:5.2.4 / §2023:8.4.2.2.2 / §2023:8.4.2.3 / §2023:8.4.3.1 / §2023:8.4.3.3.3 / §2023:8.4.3.14.3 / §2023:8.4.3.15.3",
       "rule1985": "§1985:III.2 / §1985:IV.4.3.8.4.3 SR3 / §1985:VII.1.3.7 / §1985:XIII.1.2.2 / §1985:XIII.3.5.6 SR2"
     }
   ]

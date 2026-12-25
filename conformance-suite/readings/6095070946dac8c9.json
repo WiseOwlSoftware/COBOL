@@ -1,0 +1,6 @@
+{"rule-digest": "6095070946dac8c9",
+ "parts": [
+  {"id": "fixed", "text": "segments 0 through 49 belong to the fixed portion", "observable": "yes", "restricts": "no"},
+  {"id": "level1", "text": "level 1 needs them together", "observable": "no", "restricts": "no", "clause": "§1985:XVI.3.2.4", "quote": "In level 1 all sections with segment-number 0 through 49 must be together in the source program."}],
+ "pairs": [
+  {"test": "1985-GR-XVI_3_2_4-2", "test-digest": "7ebea92d5432402e", "shows": ["fixed"], "how": "read", "reader": "opus"}]}

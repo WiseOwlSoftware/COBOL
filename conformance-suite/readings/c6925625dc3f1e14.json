@@ -1,0 +1,8 @@
+{"rule-digest": "c6925625dc3f1e14",
+ "parts": [
+  {"id": "name", "text": "computer-name", "observable": "yes", "restricts": "no"},
+  {"id": "debugging", "text": "WITH DEBUGGING MODE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-FMT-VI_4_3_2", "test-digest": "17a7fb1bb1178d53", "shows": ["name", "debugging"], "how": "read", "reader": "opus"},
+  {"test": "1985-FMT-XV_2_1_2", "test-digest": "f7d4b5edffb6ac7d", "shows": ["name", "debugging"], "how": "read", "reader": "opus"},
+  {"test": "pb7029-computer-paragraph-forms-85", "test-digest": "07d0b5b4b8b286a4", "shows": ["name", "debugging"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,11 @@
+{"rule-digest": "5ee7c0b88d691033",
+ "parts": [
+  {"id": "by", "text": "format 1 with several identifier-2", "observable": "yes", "restricts": "no"},
+  {"id": "giving", "text": "format 2 with literals and identifiers, several identifier-3", "observable": "yes", "restricts": "no"},
+  {"id": "rounded", "text": "ROUNDED in both formats", "observable": "yes", "restricts": "no"},
+  {"id": "phrases", "text": "SIZE ERROR, NOT SIZE ERROR, END-MULTIPLY", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-FMT-VI_6_20_2", "test-digest": "d3b305265ce2716f", "shows": ["by", "giving", "phrases"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf14_05", "test-digest": "2d146b7537ca3770", "shows": ["rounded"], "how": "read", "reader": "opus"},
+  {"test": "l1c04_arith_mixed_descriptions", "test-digest": "6be338e8a0659d07", "shows": ["rounded"], "how": "read", "reader": "opus"},
+  {"test": "pb7030_multiply_operands_and_forms_85", "test-digest": "72286416751fa9c9", "shows": ["giving", "phrases"], "how": "read", "reader": "opus"}]}

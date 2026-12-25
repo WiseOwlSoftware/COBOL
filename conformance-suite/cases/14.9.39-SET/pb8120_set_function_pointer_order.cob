@@ -1,9 +1,9 @@
       *>--- conformance-case
       *> id: pb8120_set_function_pointer_order
-      *> rules: [GR-14.9.39.4-14, 2014-GR-14.9.35.3-14]
+      *> rules: [GR-14.9.39.4-14, 2014-GR-14.9.35.3-14, FMT-14.9.39.2,
+      *>    GR-14.9.39.1-p1]
       *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB8120. ISO 14.9.39.4 GR14 (2014 14.9.35.3 GR14):
       *> "Item identification of the data item referenced by

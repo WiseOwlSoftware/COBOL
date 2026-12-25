@@ -1,0 +1,18 @@
+{"rule-digest": "7cbb6cd49873dbe4",
+ "parts": [
+  {"id": "when", "text": "the value is determined when the function is referenced", "observable": "yes", "restricts": "no"},
+  {"id": "intrinsic", "text": "the item has the description of the intrinsic function", "observable": "yes", "restricts": "no"},
+  {"id": "prototype", "text": "the item has the description of the RETURNING item of the prototype", "observable": "yes", "restricts": "no"},
+  {"id": "pointer", "text": "through a function-pointer, that of the prototype of its TO phrase", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "description_of_an_intrinsic_function", "test-digest": "3b83e3f4500271ed", "shows": ["intrinsic"], "how": "read", "reader": "opus"},
+  {"test": "pb4115_inspect_function_evaluated_once", "test-digest": "a2dbd40adc4a8a9a", "shows": ["when"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-activates-checking-off", "test-digest": "6c88c49682a6d249", "shows": ["when"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-content-order", "test-digest": "116f649f44549c96", "shows": ["when"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-content-when-once", "test-digest": "d13bafc1c9baa827", "shows": ["when"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-relation-after-content-function", "test-digest": "f3541f4ffaf89c77", "shows": ["when"], "how": "read", "reader": "opus"},
+  {"test": "pb7993_statement_operands_left_to_right", "test-digest": "067a2e5a089cb721", "shows": ["when", "prototype"], "how": "read", "reader": "opus"},
+  {"test": "pb7994_function_word_omitted_everywhere", "test-digest": "1c655ec9106ea4ed", "shows": ["prototype"], "how": "read", "reader": "opus"},
+  {"test": "pb9207_function_pointer_result_content", "test-digest": "6a866c660eb0c681", "shows": ["pointer"], "how": "read", "reader": "opus"},
+  {"test": "pb9352_returned_function_pointer_argument", "test-digest": "05445f2213cb41c0", "shows": ["pointer"], "how": "read", "reader": "opus"},
+  {"test": "pb9352_returned_program_pointer_argument", "test-digest": "99d93404d87237d4", "shows": ["prototype"], "how": "read", "reader": "opus"}]}

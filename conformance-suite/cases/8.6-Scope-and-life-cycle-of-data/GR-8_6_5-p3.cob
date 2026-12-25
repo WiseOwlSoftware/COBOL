@@ -1,9 +1,8 @@
       *>--- conformance-case
       *> id: GR-8_6_5-p3
-      *> rules: [GR-8.6.5-p3]
-      *> accept: {from: 2023}
+      *> rules: [GR-8.6.5-p3, 2014-GR-8.6.4-p3, 2002-GR-8.6.4-p3]
+      *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.6.5 (GR-8.6.5-p3): "The association ends: — when its
       *> implicit data-address pointer is set to a different value, —

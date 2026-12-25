@@ -1,0 +1,5 @@
+{"rule-digest": "863eac82b396cc75",
+ "parts": [
+  {"id": "rule", "text": "END-IF ends the IF statement", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "w85_pb7024_scope_terminators", "test-digest": "f5791c4211c29338", "shows": ["rule"], "how": "read", "reader": "opus"}]}

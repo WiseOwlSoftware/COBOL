@@ -6,6 +6,9 @@
   {"id": "collating", "text": "the comparison follows the collating sequence of the file", "observable": "yes", "restricts": "no"},
   {"id": "invalid", "text": "no record satisfies it: the invalid key condition", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "file_collating_seq", "test-digest": "7f605f2172460555", "shows": ["forward", "collating"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb1099_record_key_source", "test-digest": "12b2b2f127f2b2ec", "shows": ["area", "forward"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb3334_start_indexed_tree_operators", "test-digest": "9173cdc2d8afa267", "shows": ["area", "forward", "reverse", "invalid"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb355_start_length_past_operand", "test-digest": "119e9bf9009ec7c7", "shows": ["area", "forward", "invalid"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb358_start_no_key_phrase", "test-digest": "95e76ccbe7e9ba27", "shows": ["forward", "invalid"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb370_start_indexed_reverse", "test-digest": "e30d0286a2bb45b9", "shows": ["area", "forward", "reverse", "invalid"], "how": "read", "reader": "claude-opus-5-6"}]}

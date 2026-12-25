@@ -1,0 +1,20 @@
+{"rule-digest": "bb1d78265181ac1a",
+ "parts": [
+  {"id": "unit", "text": "the externalized name and the type of the source unit", "observable": "yes", "restricts": "no"},
+  {"id": "signature", "text": "the parameters, by reference or by value, optional or not, and the returning item", "observable": "yes", "restricts": "no"},
+  {"id": "exceptions", "text": "the exceptions that may be raised by the runtime element", "observable": "yes", "restricts": "no"},
+  {"id": "object", "text": "the object properties and the methods", "observable": "yes", "restricts": "no"},
+  {"id": "types", "text": "the type declarations, DECIMAL-POINT IS COMMA and the currency strings", "observable": "yes", "restricts": "no"},
+  {"id": "locale", "text": "the external locale identifications", "observable": "yes", "restricts": "no"},
+  {"id": "entry-convention", "text": "the entry convention", "observable": "implementor", "restricts": "no", "clause": "§2014:11.9.6.3 GR3", "quote": "When entry-convention-name-1 is specified, the meaning of the entry convention is implementor-defined."}],
+ "pairs": [
+  {"test": "repository-currency-string-differs", "test-digest": "c45d73d9c249cbda", "shows": ["types"], "how": "read", "reader": "opus"},
+  {"test": "repository-decimal-point-differs", "test-digest": "ab2639396a763b42", "shows": ["types"], "how": "read", "reader": "opus"},
+  {"test": "repository-exception-not-in-the-interface", "test-digest": "99df8b5a84b60504", "shows": ["exceptions"], "how": "read", "reader": "opus"},
+  {"test": "repository-parameter-of-a-named-locale", "test-digest": "762e3e7814cb7e28", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "repository-type-of-another-name", "test-digest": "3618777b70c517d0", "shows": ["types"], "how": "read", "reader": "opus"},
+  {"test": "repository_exceptions_of_a_method", "test-digest": "de052fba1bc9c8b9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "repository_of_a_function_an_interface_and_a_class", "test-digest": "c2fe7d4bbb13c269", "shows": ["unit", "object"], "how": "read", "reader": "opus"},
+  {"test": "repository_parameter_of_no_named_locale", "test-digest": "745ec48ebbf5b178", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "repository_signature_of_prototype_and_definition", "test-digest": "69ef4e08aba1aff6", "shows": ["signature"], "how": "read", "reader": "opus"},
+  {"test": "repository_type_of_a_parameter", "test-digest": "dba31b4a05ec95ee", "shows": [], "how": "read", "reader": "opus"}]}

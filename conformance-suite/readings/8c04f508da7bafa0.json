@@ -1,0 +1,9 @@
+{"rule-digest": "8c04f508da7bafa0",
+ "parts": [
+  {"id": "variable-smaller", "text": "smaller than the smallest record", "observable": "yes", "restricts": "yes"},
+  {"id": "variable-larger", "text": "larger than the largest record described", "observable": "yes", "restricts": "yes"},
+  {"id": "fixed-larger", "text": "shall not describe a record that is larger than", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "merge-using-record-below-smallest", "test-digest": "4863e99b2c758fe2", "shows": ["variable-smaller"], "how": "read", "reader": "opus"},
+  {"test": "merge-using-record-larger-fixed", "test-digest": "bf7a19a0a36ec5d6", "shows": ["fixed-larger"], "how": "read", "reader": "opus"},
+  {"test": "merge-using-record-larger-variable", "test-digest": "80bbe23ba9485220", "shows": ["variable-larger"], "how": "read", "reader": "opus"}]}

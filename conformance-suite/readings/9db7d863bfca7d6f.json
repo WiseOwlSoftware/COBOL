@@ -1,0 +1,18 @@
+{"rule-digest": "9db7d863bfca7d6f",
+ "parts": [
+  {"id": "bit", "text": "If the usage of identifier-1 is bit, positions used in evaluation are bit positions", "observable": "yes", "restricts": "no"},
+  {"id": "leftmost", "text": "otherwise positions are character positions; leftmost-position specifies the ordinal position of the leftmost character of the unique data item", "observable": "yes", "restricts": "no"},
+  {"id": "length", "text": "The evaluation of length specifies the number of positions of the data item to be used", "observable": "yes", "restricts": "no"},
+  {"id": "to-end", "text": "If length is not specified, the unique data item extends from leftmost-position up to and including the rightmost position", "observable": "yes", "restricts": "no"},
+  {"id": "exception", "text": "a noninteger value or a value that references a position outside the area of identifier-1 sets EC-BOUND-REF-MOD to exist", "observable": "yes", "restricts": "no"},
+  {"id": "zero-length", "text": "when the REF-MOD-ZERO-LENGTH directive is in effect, a zero-length result is allowed", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "function_bit_argument_reference_modified_control", "test-digest": "d50bd38f35bdb17a", "shows": ["bit", "leftmost", "length"], "how": "read", "reader": "opus"},
+  {"test": "pb3960_figurative_zero_refmod_position", "test-digest": "5ee6e9f67bcf1c5a", "shows": ["leftmost", "length"], "how": "read", "reader": "opus"},
+  {"test": "pb6351_intrinsic_result_ref_mod_bounds", "test-digest": "c4ca89b2516806a6", "shows": ["leftmost", "length"], "how": "read", "reader": "opus"},
+  {"test": "pb7235_table_all_ref_modified_held", "test-digest": "4f644765aeb01f39", "shows": ["leftmost"], "how": "read", "reader": "opus"},
+  {"test": "pb7951_slice_length_compared", "test-digest": "3d86939491d90f85", "shows": ["length", "to-end"], "how": "read", "reader": "opus"},
+  {"test": "ref_mod_zero_length", "test-digest": "e069a3fee9704d72", "shows": ["exception", "zero-length"], "how": "read", "reader": "opus"},
+  {"test": "reference_modification_of_every_class", "test-digest": "f0a70abfdcf7bf62", "shows": ["bit", "leftmost", "length", "to-end"], "how": "read", "reader": "opus"},
+  {"test": "suite14_ref_mod_position_values", "test-digest": "7d1060136782d722", "shows": ["leftmost", "length", "exception"], "how": "read", "reader": "opus"},
+  {"test": "suite14_ref_mod_zero_length", "test-digest": "fc9ad5c22bf98a66", "shows": ["length", "exception"], "how": "read", "reader": "opus"}]}

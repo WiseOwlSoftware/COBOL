@@ -1,9 +1,9 @@
       *>--- conformance-case
       *> id: 2014-GR-8_8_1_1-6
-      *> rules: [2014-GR-8.8.1.1-6]
-      *> accept: [2014]
+      *> rules: [2014-GR-8.8.1.1-6, GR-8.8.1.2-6, 2002-GR-8.8.1.1-6]
+      *> accept: {from: 2002}
+      *> requires: [A.3-46]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:8.8.1.1 GR6 (Arithmetic expressions). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the

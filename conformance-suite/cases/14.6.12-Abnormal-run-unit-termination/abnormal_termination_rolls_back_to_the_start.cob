@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: abnormal_termination_rolls_back_to_the_start
-      *> rules: [GR-14.6.12-p2]
+      *> rules: [GR-14.6.12-p2, GR-9.1.18.5-p1]
       *> accept: {from: 2023}
       *> requires: [A.3-6, A.3-34, A.4.3]
       *> files: [ROLLST.DAT]

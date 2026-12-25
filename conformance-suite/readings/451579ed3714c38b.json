@@ -1,0 +1,5 @@
+{"rule-digest": "451579ed3714c38b",
+ "parts": [
+  {"id": "content", "text": "what the content means", "observable": "implementor", "restricts": "no", "clause": "§2014:12.4.4.3", "quote": "the meaning and rules for the allowable content of the data item referenced by data-name-1 are defined by the implementor"}],
+ "pairs": [
+  {"test": "g2asg01_assign_using_content", "test-digest": "3d8a44e3d9fac3a6", "shows": [], "how": "read", "reader": "opus"}]}

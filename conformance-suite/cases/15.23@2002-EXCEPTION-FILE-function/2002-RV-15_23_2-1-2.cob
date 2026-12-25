@@ -1,11 +1,10 @@
       *>--- conformance-case
       *> id: 2002-RV-15_23_2-1-2
       *> rules: [2002-RV-15.23.2-1, 2014-RV-15.25.2-1,
-      *>    2014-GR-14.6.12.1-p2]
+      *>    2014-GR-14.6.12.1-p2, 2002-GR-9.1.12-p1, 2014-GR-9.1.12-p1]
       *> accept: [2002, 2014]
-      *> requires: [A.4.12]
+      *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.23.2 RV1 (EXCEPTION-FILE function). An output test:
       *> the program must translate and run at 2002 and DISPLAY exactly
@@ -27,7 +26,7 @@
        01  MY-REC PIC X(10).
        WORKING-STORAGE SECTION.
        01  SMALL PIC 9 VALUE 9.
-       01  LEN PIC 99.
+       01  LEN PIC Z9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        IO-ERR SECTION.

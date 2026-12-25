@@ -1,0 +1,21 @@
+{"rule-digest": "dc18ca76e10b6e6b",
+ "parts": [
+  {"id": "register", "text": "DEBUG-ITEM is a special register generated without a declaration", "observable": "yes", "restricts": "no"},
+  {"id": "one", "text": "one per program", "observable": "no", "restricts": "no", "clause": "§1985:XV.1.3.2", "quote": "Only one DEBUG-ITEM is allocated per program."},
+  {"id": "reserved", "text": "DEBUG-ITEM and the names of its items are reserved words", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "debug-word-contents-85", "test-digest": "cb81acec1fcf8275", "shows": ["reserved"], "how": "read", "reader": "opus"},
+  {"test": "debug-word-contents-85-control", "test-digest": "2640948f24851d41", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "debug-word-item-85", "test-digest": "e584c97ee351082b", "shows": ["reserved"], "how": "read", "reader": "opus"},
+  {"test": "debug-word-item-85-control", "test-digest": "e5454823763ec532", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "debug-word-line-85", "test-digest": "529543f43134f793", "shows": ["reserved"], "how": "read", "reader": "opus"},
+  {"test": "debug-word-line-85-control", "test-digest": "b5987f1ee6d71661", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "debug-word-name-85", "test-digest": "cdcdcc42e5f1608e", "shows": ["reserved"], "how": "read", "reader": "opus"},
+  {"test": "debug-word-name-85-control", "test-digest": "f065aec181a4ffb5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "debug-word-sub-1-85", "test-digest": "ce67f8b7ec88aa9f", "shows": ["reserved"], "how": "read", "reader": "opus"},
+  {"test": "debug-word-sub-1-85-control", "test-digest": "09086933f88c22a2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "debug-word-sub-2-85", "test-digest": "427d74002d8c06da", "shows": ["reserved"], "how": "read", "reader": "opus"},
+  {"test": "debug-word-sub-2-85-control", "test-digest": "8b86ae560aa5d4a0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "debug-word-sub-3-85", "test-digest": "b2fef769d39e5156", "shows": ["reserved"], "how": "read", "reader": "opus"},
+  {"test": "debug-word-sub-3-85-control", "test-digest": "c26ee9df3bf3459e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7024_debugging_forms_switch_free", "test-digest": "07d480a33e644c1d", "shows": ["register"], "how": "read", "reader": "opus"}]}

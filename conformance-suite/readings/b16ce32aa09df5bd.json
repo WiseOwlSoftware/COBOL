@@ -1,0 +1,7 @@
+{"rule-digest": "b16ce32aa09df5bd",
+ "parts": [
+  {"id": "written", "text": "NOT GREATER THAN, NOT <, >, LESS THAN, NOT EQUAL TO, NOT = and the extended operators", "observable": "yes", "restricts": "no"},
+  {"id": "others", "text": "GREATER THAN, NOT >, NOT LESS THAN, <, EQUAL TO, = and an operator without the word IS", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-8_7_5_1", "test-digest": "4f1f64e9454845e6", "shows": ["written"], "how": "read", "reader": "opus"},
+  {"test": "g2_relop_format1_simple", "test-digest": "ff75ea3b82709b5f", "shows": ["others"], "how": "read", "reader": "opus"}]}

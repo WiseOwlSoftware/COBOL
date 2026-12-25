@@ -1,0 +1,22 @@
+{"rule-digest": "11e3c2915e3c9ec7",
+ "parts": [
+  {"id": "single-value", "text": "all referenced condition-names must be defined as having only a single value", "observable": "yes", "restricts": "yes"},
+  {"id": "condition-name-in-key", "text": "The data-name associated with a condition-name must appear in the KEY IS phrase in the OCCURS clause referenced by identifier-1", "observable": "yes", "restricts": "yes"},
+  {"id": "qualified", "text": "Each data-name-1, data-name-2 may be qualified", "observable": "yes", "restricts": "no"},
+  {"id": "first-index", "text": "Each data-name-1, data-name-2 must be subscripted by the first index-name associated with identifier-1", "observable": "yes", "restricts": "yes"},
+  {"id": "in-key", "text": "must be referenced in the KEY IS phrase in the OCCURS clause referenced by identifier-1", "observable": "yes", "restricts": "yes"},
+  {"id": "sender-in-key", "text": "must not be referenced in the KEY IS phrase in the OCCURS clause referenced by identifier-1", "observable": "yes", "restricts": "yes"},
+  {"id": "sender-uses-index", "text": "or be subscripted by the first index-name associated with identifier-1", "observable": "yes", "restricts": "yes"},
+  {"id": "preceding-keys", "text": "all preceding data-names in the KEY IS phrase in the OCCURS clause referenced by identifier-1 or their associated condition-names must also be referenced", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb443-search-all-condition-name-skips-preceding-key", "test-digest": "e4eaa95f5b9375ba", "shows": ["preceding-keys"], "how": "read", "reader": "opus"},
+  {"test": "pb445-search-all-condition-name-multivalue", "test-digest": "1624126afcf423ce", "shows": ["single-value"], "how": "read", "reader": "opus"},
+  {"test": "pb445-search-all-condition-name-not-key", "test-digest": "093801b07aa91c7a", "shows": ["condition-name-in-key"], "how": "read", "reader": "opus"},
+  {"test": "pb445-search-all-sending-is-key", "test-digest": "e5a28cc6276d95f8", "shows": ["sender-in-key"], "how": "read", "reader": "opus"},
+  {"test": "pb445-search-all-sending-uses-index", "test-digest": "4851146e23abd933", "shows": ["sender-uses-index"], "how": "read", "reader": "opus"},
+  {"test": "pb445-search-all-skips-preceding-key", "test-digest": "690052cd09e84269", "shows": ["preceding-keys"], "how": "read", "reader": "opus"},
+  {"test": "pb445-search-all-skips-preceding-key-control", "test-digest": "1d444343ef9b273f", "shows": ["qualified"], "how": "read", "reader": "opus"},
+  {"test": "pb445-search-all-when-literal-subscript", "test-digest": "22ce6b97041bfcf3", "shows": ["first-index"], "how": "read", "reader": "opus"},
+  {"test": "pb445-search-all-when-not-a-key", "test-digest": "ea9fe03a3e6d4778", "shows": ["in-key"], "how": "read", "reader": "opus"},
+  {"test": "search-all-key-second-index", "test-digest": "a77d6df99823cf8f", "shows": ["first-index"], "how": "read", "reader": "opus"},
+  {"test": "search-all-key-second-index-control", "test-digest": "bb3ba387d0d4c8d1", "shows": [], "how": "read", "reader": "opus"}]}

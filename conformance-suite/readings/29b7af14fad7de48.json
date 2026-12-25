@@ -1,0 +1,9 @@
+{"rule-digest": "29b7af14fad7de48",
+ "parts": [
+  {"id": "as", "text": "AS literal-1", "observable": "yes", "restricts": "no"},
+  {"id": "inherits", "text": "INHERITS FROM one and more interfaces", "observable": "yes", "restricts": "no"},
+  {"id": "using", "text": "USING parameter-names", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1p5_interface_inherits_multiple", "test-digest": "84105036efb5bad0", "shows": ["inherits"], "how": "read", "reader": "opus"},
+  {"test": "pb759_parameterized_class", "test-digest": "6dfadb2c7392b158", "shows": ["using"], "how": "read", "reader": "opus"},
+  {"test": "pb974_repository_as_phrase", "test-digest": "5ef6bb32f97a84a6", "shows": ["as"], "how": "read", "reader": "opus"}]}

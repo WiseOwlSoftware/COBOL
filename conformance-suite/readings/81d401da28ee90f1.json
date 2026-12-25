@@ -1,0 +1,8 @@
+{"rule-digest": "81d401da28ee90f1",
+ "parts": [
+  {"id": "class", "text": "property-name-1 OF class-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "identifier", "text": "property-name-1 OF identifier-1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2014-FMT-8_4_2_9_1", "test-digest": "378ef0ece309cb70", "shows": ["identifier"], "how": "read", "reader": "opus"},
+  {"test": "pb1449_interface_property", "test-digest": "9c7f5056204d0854", "shows": ["identifier"], "how": "read", "reader": "opus"},
+  {"test": "property_of_a_class_and_of_an_object", "test-digest": "423d86b86c05ea5b", "shows": ["class", "identifier"], "how": "read", "reader": "opus"}]}

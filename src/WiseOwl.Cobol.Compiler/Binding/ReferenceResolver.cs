@@ -504,6 +504,7 @@ public sealed class ReferenceResolver
             && _data.Symbols.Identify(dref.cobolWord(), NameClasses.DebugRegister, report) is { Symbol: var dbg })
         {
             if (!RefMods.ScreenRefModCount(written.RefModCount, dref, name)) return Ends(Refused());
+            if (Site is not null) _data.State.ResolvedOperands.RecordItem(dref, dbg.RegisterItem);   // the register, also where an entry takes its name in error
             return new Identified(null, dbg.RegisterItem, written, [], dbg);
         }
 

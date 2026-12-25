@@ -179,7 +179,7 @@ internal static class IntegerOperandRules
         // run-time VALUE; no syntax rule otherwise-specifies integer-1, so the §2023:5.5 default holds.
         [typeof(Core.PerformTimesContext)] = Nonzero,
         [typeof(Core.WriteBeforeAfterContext)] = All(IntegerSlot.Zero("ISO §2023:14.9.51.3 SR15")),
-        [typeof(Core.SendAdvancingPhraseContext)] = All(IntegerSlot.Zero("ISO/IEC 1989:2002 A.2.6.2 SR6")),
+        [typeof(Core.SendAdvancingPhraseContext)] = All(IntegerSlot.Zero("ISO §2002:A.2.6.2 SR6")),
         [typeof(Core.CdClauseContext)] = All(IntegerSlot.Default),   // DESTINATION TABLE OCCURS integer-1 (ISO/IEC 1989:2002 A.1.2.1)
     };
 

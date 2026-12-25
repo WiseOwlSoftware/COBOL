@@ -1,0 +1,7 @@
+{"rule-digest": "90f0a57d3daf3a11",
+ "parts": [
+  {"id": "rule", "text": "The end program header must start in area A", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb5924-end-program-area-b-85", "test-digest": "5c452b4399bf9e47", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-end-program-area-b-85-control", "test-digest": "99e6e34daee11a3b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5924-end-program-column-9-85", "test-digest": "b695c6d358d9c66d", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,8 @@
+{"rule-digest": "fa9e5835e88d811c",
+ "parts": [
+  {"id": "number", "text": "integer-1 areas are allocated", "observable": "no", "restricts": "no", "clause": "§2014:12.4.4.13.2", "quote": "the number of input-output areas allocated is equal to the value of integer-1"},
+  {"id": "default", "text": "the number without the clause", "observable": "implementor", "restricts": "no", "clause": "§2014:12.4.4.13.2", "quote": "the number of input-output areas allocated is specified by the implementor"}],
+ "pairs": [
+  {"test": "l1c24_reserve_clause_forms", "test-digest": "fee0afe66b31e696", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb4236_assign_clause_forms", "test-digest": "30755d3b0fc74ac7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_reserve_areas", "test-digest": "93a6025dea7a8827", "shows": [], "how": "read", "reader": "opus"}]}

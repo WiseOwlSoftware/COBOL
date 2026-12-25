@@ -1,0 +1,7 @@
+{"rule-digest": "691d2c7d1e5726e9",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2014:7.3.15.3", "quote": "a value greater than 59 shall not be reported"}],
+ "pairs": [
+  {"test": "1989-RV-A_2_46_3-1", "test-digest": "e2016755d3c15a25", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-7_2_14_3-3", "test-digest": "023557219b33b9ea", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g85_f40_01", "test-digest": "ed11124b72bb8774", "shows": [], "how": "read", "reader": "opus"}]}

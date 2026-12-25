@@ -7,7 +7,9 @@
   {"id": "transfer", "text": "control is transferred to the method and comes back", "observable": "yes", "restricts": "no"},
   {"id": "propagated", "text": "a condition propagated from the method exists for the INVOKE statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_22_3-7", "test-digest": "0b9cf99da9710219", "shows": ["transfer"], "how": "read", "reader": "opus"},
-  {"test": "pb7491_typed_group_argument_by_name", "test-digest": "bf9b546cf4bd0ec6", "shows": ["transfer"], "how": "read", "reader": "opus"},
-  {"test": "pb7811_covariant_override_universal_2002", "test-digest": "f02531ad5ff047e3", "shows": ["transfer"], "how": "read", "reader": "opus"},
-  {"test": "pb8292_condition_in_an_argument_of_invoke", "test-digest": "afaf0edecf951ed9", "shows": ["condition-in-argument", "transfer", "propagated"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-14_8_22_3-7", "test-digest": "0b9cf99da9710219", "shows": ["transfer"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "invoke_method_that_cannot_be_activated", "test-digest": "8decd68a33bdc4d7", "shows": ["not-found", "universal"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1123_returning_item_identification_once", "test-digest": "19a639c8b6ac3ae8", "shows": ["evaluate-first", "transfer"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7491_typed_group_argument_by_name", "test-digest": "bf9b546cf4bd0ec6", "shows": ["transfer"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7811_covariant_override_universal_2002", "test-digest": "f02531ad5ff047e3", "shows": ["transfer"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb8292_condition_in_an_argument_of_invoke", "test-digest": "afaf0edecf951ed9", "shows": ["condition-in-argument", "transfer", "propagated"], "how": "read", "reader": "claude-opus-5-6"}]}

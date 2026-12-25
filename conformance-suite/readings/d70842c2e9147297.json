@@ -1,0 +1,5 @@
+{"rule-digest": "d70842c2e9147297",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "l1-perform-f3-sr16-non-io-name", "test-digest": "043a9166ee5a1562", "shows": ["rule"], "how": "read", "reader": "opus"}]}

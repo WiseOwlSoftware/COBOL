@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 2002-GR-11_8_3-1
-      *> rules: [2002-GR-11.8.3-1]
+      *> rules: [2002-GR-11.8.3-1, 2002-GR-11.8-p1]
       *> accept: [2002, 2014]
       *> requires: [arithmetic-standard-2002]
       *> source-format: fixed

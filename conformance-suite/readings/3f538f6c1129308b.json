@@ -1,0 +1,7 @@
+{"rule-digest": "3f538f6c1129308b",
+ "parts": [
+  {"id": "identifier", "text": "the content of identifier-1 names the program", "observable": "yes", "restricts": "no"},
+  {"id": "literal", "text": "literal-1 names the program", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-X_5_3_4-1", "test-digest": "e9e7bf3a1e76f25a", "shows": ["identifier"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf06_03", "test-digest": "77883ab474e97957", "shows": ["literal"], "how": "read", "reader": "opus"}]}

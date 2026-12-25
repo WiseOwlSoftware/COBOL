@@ -10,10 +10,10 @@
       *>    2014-GR-14.9.37.3-4, 2014-GR-14.9.37.3-5,
       *>    2014-GR-14.9.37.3-6, 2014-GR-14.9.37.3-7,
       *>    2014-GR-14.9.37.3-20, 2014-GR-14.9.37.3-21]
-      *> accept: [2002, 2014]
+      *> accept: {from: 2002}
+      *> requires: [A.4.12]
       *> constructs: [start-first-last-2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 1989:2023 §2023:14.9.41 START on SEQUENTIAL organization — the
       *> arm the standard REQUIRES and this compiler refused until
@@ -87,6 +87,13 @@
        01 ST-E PIC XX.
        01 ST-O PIC XX.
        PROCEDURE DIVISION.
+       DECLARATIVES.
+       IO-USE SECTION.
+           USE AFTER STANDARD EXCEPTION PROCEDURE ON SQF EMF.
+       IO-USE-P.
+           RESUME AT NEXT STATEMENT.
+       END DECLARATIVES.
+       IO-MAIN SECTION.
        MAIN.
       *> ---- a record-sequential file with three records -------------
            OPEN OUTPUT SQF

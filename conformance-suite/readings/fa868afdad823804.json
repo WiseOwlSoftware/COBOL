@@ -1,0 +1,8 @@
+{"rule-digest": "fa868afdad823804",
+ "parts": [
+  {"id": "numbers", "text": "01 through 49 and 77", "observable": "yes", "restricts": "no"},
+  {"id": "range", "text": "no other number", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-SR-VI_5_3_3-1-control-85", "test-digest": "224e6ced09791105", "shows": ["numbers"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-VI_5_3_3-1-level-50-85", "test-digest": "db2bd80bb2f9ec8e", "shows": ["range"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf08_02", "test-digest": "8e15ab52a1eaa549", "shows": ["numbers"], "how": "read", "reader": "opus"}]}

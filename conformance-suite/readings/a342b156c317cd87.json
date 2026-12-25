@@ -22,6 +22,7 @@
   {"test": "SR-13_18_19_3-4", "test-digest": "14638e32081441d5", "shows": ["lengths"], "how": "read", "reader": "sonnet"},
   {"test": "SR-13_18_32_3-2", "test-digest": "4eec0b5ddd78d8b1", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "constant_record", "test-digest": "4af4340ea203af05", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "data_description_attributes_in_one_record", "test-digest": "d3bd8cb0e9936e2c", "shows": ["attributes"], "how": "read", "reader": "sonnet"},
   {"test": "global_clause_at_level_1", "test-digest": "626b286548b83b53", "shows": ["types"], "how": "read", "reader": "sonnet"},
   {"test": "group_usage_implied_for_subordinate_groups", "test-digest": "60e831496c1dc7fb", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "l1_renames_through_thru", "test-digest": "e24d88e3a33aff47", "shows": ["renames"], "how": "read", "reader": "sonnet"},

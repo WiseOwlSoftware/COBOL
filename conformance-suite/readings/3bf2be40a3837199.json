@@ -1,0 +1,7 @@
+{"rule-digest": "3bf2be40a3837199",
+ "parts": [
+  {"id": "transitive", "text": "BY CONTENT and BY REFERENCE hold for the parameters that follow", "observable": "yes", "restricts": "no"},
+  {"id": "default", "text": "with no phrase before the first parameter, BY REFERENCE is assumed", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-X_5_2_4-13", "test-digest": "536f9c3d10831154", "shows": ["default"], "how": "read", "reader": "opus"},
+  {"test": "pb131_gr5_transitivity", "test-digest": "ada5961eeaabc7b3", "shows": ["transitive"], "how": "read", "reader": "opus"}]}

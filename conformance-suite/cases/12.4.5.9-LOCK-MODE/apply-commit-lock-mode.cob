@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: apply-commit-lock-mode
 *> rules: [SR-12.4.5.9.3-1, SR-9.1.16-p6]
+*> flag: {kind: syntax, at: {from: 2023}}
+*> control: apply-commit-lock-mode-control
+*> requires: [A.3-6, A.4.3, A.4.7]
 *> source-format: free
-*> portable: unverified
 *>---
 *> THE WITNESS FOR SR-12.4.5.9.3-1.
 *> THE RULE (ISO 12.4.5.9.3 SR1): "This clause shall not be specified for a file that is the subject of an
@@ -23,7 +25,7 @@
                ORGANIZATION IS RELATIVE
                LOCK MODE IS AUTOMATIC.
        I-O-CONTROL.
-           APPLY COMMIT ON F.
+           APPLY COMMIT ON F. *> <<
        DATA DIVISION.
        FILE SECTION.
        FD F.

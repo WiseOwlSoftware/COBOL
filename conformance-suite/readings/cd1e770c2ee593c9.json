@@ -1,0 +1,8 @@
+{"rule-digest": "cd1e770c2ee593c9",
+ "parts": [
+  {"id": "internal", "text": "each file description entry of an internal file has a file connector of its own", "observable": "yes", "restricts": "no"},
+  {"id": "external", "text": "one external file connector for the run unit, however many entries describe the file-name", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-9_1_3-p3", "test-digest": "2bccec3f8635fa90", "shows": ["external"], "how": "read", "reader": "opus"},
+  {"test": "oo_external_file_shared", "test-digest": "bc0286b6f827b966", "shows": ["external"], "how": "read", "reader": "opus"},
+  {"test": "pb338_random_read_conflict_position", "test-digest": "82b6d8abbf5be260", "shows": ["internal"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "a6599c24a90c1591",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "suite14_one_national_value_of_space", "test-digest": "9dd433dc4e3d8331", "shows": ["rule"], "how": "read", "reader": "opus"}]}

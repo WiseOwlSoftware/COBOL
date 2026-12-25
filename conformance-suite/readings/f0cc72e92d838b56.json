@@ -1,0 +1,11 @@
+{"rule-digest": "f0cc72e92d838b56",
+ "parts": [
+  {"id": "set", "text": "the literals define the exclusive set; each character of a longer literal is in it", "observable": "yes", "restricts": "no"},
+  {"id": "ordinal", "text": "a numeric literal is an ordinal number", "observable": "yes", "restricts": "no"},
+  {"id": "through", "text": "THROUGH in either direction", "observable": "yes", "restricts": "no"},
+  {"id": "condition", "text": "class-name-1 only in a class condition", "observable": "yes", "restricts": "yes"},
+  {"id": "limit", "text": "the number must not exceed the size of the native set", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:VI.4.5.4", "quote": "the value which represents the number of characters in the native character set"}],
+ "pairs": [
+  {"test": "1985-GR-VI_4_5_4-10", "test-digest": "a637e967fc2f22c0", "shows": ["set", "ordinal", "through", "limit"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_4_5_4-10-control-85", "test-digest": "edecfed57e066c8c", "shows": ["set"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_4_5_4-10-move-85", "test-digest": "189a3ab9802cca2f", "shows": ["condition"], "how": "read", "reader": "opus"}]}

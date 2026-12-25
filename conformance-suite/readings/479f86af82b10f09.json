@@ -1,0 +1,6 @@
+{"rule-digest": "479f86af82b10f09",
+ "parts": [
+  {"id": "forms", "text": "the operands, operators, parentheses and unary operators an arithmetic expression may have", "observable": "yes", "restricts": "no"},
+  {"id": "table", "text": "The permissible combinations are given in table 4", "observable": "no", "restricts": "no", "clause": "§2002:8.8.1", "quote": "The permissible combinations of identifiers, numeric literals, arithmetic operators, and parentheses are given in table 4"}],
+ "pairs": [
+  {"test": "2002-SR-8_8_1-p1", "test-digest": "392e19235f5aab58", "shows": ["forms"], "how": "read", "reader": "opus"}]}

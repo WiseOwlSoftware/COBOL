@@ -1,0 +1,6 @@
+{"rule-digest": "acc2e283694bc9da",
+ "parts": [
+  {"id": "option", "text": "an implementor may specify automatic alignment for internal data formats, and a record may be synchronized", "observable": "implementor", "restricts": "no", "clause": "§1985:VI.5.13.4", "quote": "An implementor may, at his option, specify automatic alignment for any internal data formats"},
+  {"id": "not-display", "text": "items whose usage is DISPLAY are not aligned automatically within a record", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf04_02", "test-digest": "2f448c4f36da91fb", "shows": ["not-display"], "how": "read", "reader": "opus"}]}

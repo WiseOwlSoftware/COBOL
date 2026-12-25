@@ -1,0 +1,11 @@
+{"rule-digest": "1aadbc2dc202d617",
+ "parts": [
+  {"id": "data-name", "text": "RECORD KEY IS data-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "source", "text": "record-key-name-1 SOURCE IS data-name-2 ...", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-12_3_4_12_1", "test-digest": "7a7b4c70cd575c86", "shows": ["source"], "how": "read", "reader": "opus"},
+  {"test": "FMT-12_4_5_12_2", "test-digest": "3bcbd262dff44bb9", "shows": ["source"], "how": "read", "reader": "opus"},
+  {"test": "GR-12_4_5_12_4-1", "test-digest": "625d094e95bcb61c", "shows": ["data-name"], "how": "read", "reader": "opus"},
+  {"test": "g2del01_record_format_phrases", "test-digest": "39a6af34244b6799", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1099_record_key_source", "test-digest": "12b2b2f127f2b2ec", "shows": ["source"], "how": "read", "reader": "opus"},
+  {"test": "suite14_file_control_optional_words", "test-digest": "ce1111bcb34ed30b", "shows": ["data-name", "source"], "how": "read", "reader": "opus"}]}

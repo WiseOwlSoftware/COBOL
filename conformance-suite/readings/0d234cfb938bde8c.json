@@ -1,0 +1,5 @@
+{"rule-digest": "0d234cfb938bde8c",
+ "parts": [
+  {"id": "rule", "text": "Two compatible variable-length groups", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "variable_length_group_relation", "test-digest": "c77e3cdca7f592ce", "shows": ["rule"], "how": "read", "reader": "opus"}]}

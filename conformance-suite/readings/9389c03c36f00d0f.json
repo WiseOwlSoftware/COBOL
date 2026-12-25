@@ -1,0 +1,6 @@
+{"rule-digest": "9389c03c36f00d0f",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1416_function_address_subscripted_identifier", "test-digest": "b2efc0a9df93974b", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1417_function_address_identifier_operands", "test-digest": "20966a7d4cdd44e5", "shows": ["rule"], "how": "read", "reader": "opus"}]}

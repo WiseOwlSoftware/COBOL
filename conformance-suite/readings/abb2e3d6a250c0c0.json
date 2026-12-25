@@ -1,0 +1,11 @@
+{"rule-digest": "abb2e3d6a250c0c0",
+ "parts": [
+  {"id": "only", "text": "nowhere else", "observable": "yes", "restricts": "yes"},
+  {"id": "function", "text": "permitted in STANDARD-COMPARE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "SR-12_3_7_3-9", "test-digest": "c1b06ccec2e15ed2", "shows": ["function"], "how": "read", "reader": "opus"},
+  {"test": "pb101_standard_compare", "test-digest": "c98cfb2c270004a2", "shows": ["function"], "how": "read", "reader": "opus"},
+  {"test": "suite14-ordering-name-as-collating-sequence", "test-digest": "5cebc2020d8a651b", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "suite14-ordering-name-in-locale-compare", "test-digest": "93f15e71dd1618d5", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "suite14-ordering-name-in-set", "test-digest": "edc293e071c395bf", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "suite14_ordering_name_in_standard_compare", "test-digest": "a1b53116c7ad645c", "shows": ["function"], "how": "read", "reader": "opus"}]}

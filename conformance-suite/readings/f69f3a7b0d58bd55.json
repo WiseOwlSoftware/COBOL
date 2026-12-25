@@ -1,0 +1,7 @@
+{"rule-digest": "f69f3a7b0d58bd55",
+ "parts": [
+  {"id": "binary", "text": "binary-char, binary-short, binary-long, binary-double", "observable": "yes", "restricts": "no"},
+  {"id": "float", "text": "float-short, float-long, float-extended", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_5_2_9-2", "test-digest": "45338e339d2610ad", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "seven_numeric_usages_without_picture", "test-digest": "53eff542f2fa3bb4", "shows": ["binary", "float"], "how": "read", "reader": "opus"}]}

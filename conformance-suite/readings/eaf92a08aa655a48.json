@@ -1,0 +1,9 @@
+{"rule-digest": "eaf92a08aa655a48",
+ "parts": [
+  {"id": "procedure", "text": "a procedure-name used as a qualifier is no reference", "observable": "yes", "restricts": "no"},
+  {"id": "identifier", "text": "nor is identifier-1 as a qualifier", "observable": "yes", "restricts": "no"},
+  {"id": "file", "text": "nor is file-name-1 as a qualifier", "observable": "yes", "restricts": "no"},
+  {"id": "cd", "text": "nor is cd-name-1 as a qualifier", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-XV_3_2_4-9", "test-digest": "16b40d9c3b9ef56f", "shows": ["procedure"], "how": "read", "reader": "opus"},
+  {"test": "debugging-qualifiers-are-no-references-85", "test-digest": "c4dc44213b5c8c1e", "shows": ["identifier", "file", "cd"], "how": "read", "reader": "opus"}]}

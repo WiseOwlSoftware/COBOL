@@ -1,0 +1,6 @@
+{"rule-digest": "ed482f6c3a718c0b",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb1137-invoke-zero-length-literal", "test-digest": "ae38bef40dc28c6d", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "string-zero-length-delimiter", "test-digest": "a6e1b6698642618b", "shows": ["rule"], "how": "read", "reader": "opus"}]}

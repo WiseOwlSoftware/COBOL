@@ -1,0 +1,6 @@
+{"rule-digest": "332454b4a9639f5c",
+ "parts": [
+  {"id": "unary-first", "text": "unary plus and minus are executed before exponentiation", "observable": "yes", "restricts": "no"},
+  {"id": "others", "text": "exponentiation is executed before multiplication and division, and these before addition and subtraction", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb158_arith_precedence_spine", "test-digest": "98f7bfc7b382cfe1", "shows": ["unary-first", "others"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "9d25f1ac8ce528b6",
+ "parts": [
+  {"id": "character-set", "text": "a code-name identifies a character code set", "observable": "yes", "restricts": "no"},
+  {"id": "sequence", "text": "it identifies a collating sequence", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "code_name_a_set_and_a_sequence", "test-digest": "b989e47eedbb45c5", "shows": ["sequence"], "how": "mutation", "reader": "opus"},
+  {"test": "suite23_code_set_translated_both_ways", "test-digest": "4ee3338c03cc656e", "shows": ["character-set"], "how": "read", "reader": "opus"}]}

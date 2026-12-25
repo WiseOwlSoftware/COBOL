@@ -5,4 +5,5 @@
   {"id": "invalid", "text": "a function that is not available: the exception condition and the unchanged receiver", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb452_function_address_runtime", "test-digest": "42fec5bab09ad17f", "shows": ["invalid"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb452_set_function_pointer", "test-digest": "4418f0528a3ba651", "shows": ["each"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "pb452_set_function_pointer", "test-digest": "4418f0528a3ba651", "shows": ["each"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb8120_set_function_pointer_order", "test-digest": "aeb2027ee61f13f3", "shows": ["identified"], "how": "read", "reader": "claude-opus-5-6"}]}

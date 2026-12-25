@@ -1,0 +1,21 @@
+{"rule-digest": "e97e82297f7f8dec",
+ "parts": [
+  {"id": "by-reference", "text": "the parameter of the method is specified BY REFERENCE", "observable": "yes", "restricts": "no"},
+  {"id": "omitted", "text": "OMITTED matches only an OPTIONAL parameter", "observable": "yes", "restricts": "no"},
+  {"id": "class", "text": "the argument has the same class and category", "observable": "yes", "restricts": "no"},
+  {"id": "objects", "text": "an object parameter matches the same universal, interface or class description", "observable": "yes", "restricts": "no"},
+  {"id": "active", "text": "an ACTIVE-CLASS parameter matches a reference of the class of the invocation, or its factory with FACTORY", "observable": "yes", "restricts": "no"},
+  {"id": "clauses", "text": "any other parameter matches the same clauses", "observable": "yes", "restricts": "no"},
+  {"id": "symbols", "text": "with the currency string, DECIMAL-POINT IS COMMA and the locale taken into account", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2014-GR-9_3_6-L3_3", "test-digest": "6218703a9a71a95d", "shows": ["symbols"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-9_3_6-L3_3-2", "test-digest": "2f2d03e9e6282275", "shows": ["objects", "clauses"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-9_3_6-L3_3-3", "test-digest": "ad53d59155c63019", "shows": ["clauses"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-9_3_6-L3_3-4", "test-digest": "5b9b39c3cbd035d9", "shows": ["omitted"], "how": "read", "reader": "opus"},
+  {"test": "pb1051_universal_by_value_no_match", "test-digest": "9ae6347394575ea3", "shows": ["by-reference"], "how": "read", "reader": "opus"},
+  {"test": "pb1112_active_class_universal", "test-digest": "99fc05617ea444cd", "shows": ["active"], "how": "read", "reader": "opus"},
+  {"test": "pb7818_property_through_interface", "test-digest": "095e4a5f1f114de3", "shows": ["clauses"], "how": "read", "reader": "opus"},
+  {"test": "suite14_any_length_parameter_of_a_method", "test-digest": "84e1e6c4486c0a0d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "universal_argument_any_length_and_fixed_length", "test-digest": "79ba44971ce58b1e", "shows": ["clauses"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "w61b_pb1166_picture_identity", "test-digest": "5974288d5f71795e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "w67q_pb1500_universal_no_match", "test-digest": "42e38277f9a283a8", "shows": ["class"], "how": "read", "reader": "opus"}]}

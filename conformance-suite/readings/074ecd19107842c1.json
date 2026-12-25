@@ -1,0 +1,5 @@
+{"rule-digest": "074ecd19107842c1",
+ "parts": [
+  {"id": "device", "text": "what a device that cannot replace characters shows; the program sees nothing of it", "observable": "no", "restricts": "no", "clause": "§1985:XIV.3.6.4", "quote": "When a receiving communication device does not support the replacement of characters, regardless of whether or not the REPLACING phrase is specified, the characters transmitted by the SEND statement appear superimposed"}],
+ "pairs": [
+  {"test": "1985-GR-XIV_3_6_4-17", "test-digest": "f542e558896e9e9d", "shows": [], "how": "read", "reader": "opus"}]}

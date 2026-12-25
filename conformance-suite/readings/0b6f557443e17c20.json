@@ -11,4 +11,5 @@
   {"test": "g2-record-contains-odo-maximum", "test-digest": "f1083779d351b615", "shows": ["sum", "maximum"], "how": "read", "reader": "claude-sonnet-5-6"},
   {"test": "record_varying_maximum_of_a_table", "test-digest": "63b8e3a0c8615678", "shows": ["maximum"], "how": "read", "reader": "claude-sonnet-5-6"},
   {"test": "record_varying_minimum_of_a_table", "test-digest": "92597f1e5b3d26eb", "shows": ["minimum"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "record_varying_size_with_synchronization", "test-digest": "452f1a5bbd5575c1", "shows": ["sum", "sync"], "how": "read", "reader": "claude-sonnet-5-6"},
   {"test": "record_varying_size_without_redefinitions_and_renamings", "test-digest": "c2d224587244dc38", "shows": ["sum", "rename"], "how": "read", "reader": "claude-sonnet-5-6"}]}

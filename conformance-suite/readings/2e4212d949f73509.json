@@ -1,5 +1,9 @@
 {"rule-digest": "2e4212d949f73509",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "high", "text": "HIGH-VALUE as an alphanumeric literal", "observable": "yes", "restricts": "no"},
+  {"id": "low", "text": "LOW-VALUE as an alphanumeric literal", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "both with NATIONAL", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "suite23_high_and_low_value_as_literals", "test-digest": "b0a449cf4183f9a2", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c9-12"}]}
+  {"test": "figuratives_of_special_names_are_native", "test-digest": "0e0085987d516db8", "shows": ["high", "low", "national"], "how": "read", "reader": "opus"},
+  {"test": "suite23_high_and_low_value_as_literals", "test-digest": "b0a449cf4183f9a2", "shows": ["high", "low", "national"], "how": "read", "reader": "refute-tests-a1-c9-12"},
+  {"test": "w85_pb7024_native_sequence_figuratives", "test-digest": "70b9b0141ac0fd88", "shows": ["high"], "how": "read", "reader": "opus"}]}

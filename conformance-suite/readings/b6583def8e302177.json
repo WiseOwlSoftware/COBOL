@@ -1,0 +1,7 @@
+{"rule-digest": "b6583def8e302177",
+ "parts": [
+  {"id": "file", "text": "a file", "observable": "yes", "restricts": "yes"},
+  {"id": "record-area", "text": "or record area", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb3338_apply_commit_sr11_global_file", "test-digest": "bc7d8994d78f3313", "shows": ["file"], "how": "read", "reader": "opus"},
+  {"test": "pb3557_apply_commit_sr11_global_record_area", "test-digest": "8850d71b319620e3", "shows": ["record-area"], "how": "read", "reader": "opus"}]}

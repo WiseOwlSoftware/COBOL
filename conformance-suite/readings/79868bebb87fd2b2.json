@@ -1,0 +1,6 @@
+{"rule-digest": "79868bebb87fd2b2",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1510_intermediate_rounding_truncation_signed_tail", "test-digest": "a4caa88373debaa4", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "suite14_intermediate_rounding_prohibited", "test-digest": "423f5a5520a666c4", "shows": ["rule"], "how": "read", "reader": "opus"}]}

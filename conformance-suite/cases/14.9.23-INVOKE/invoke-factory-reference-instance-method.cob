@@ -1,0 +1,107 @@
+      *>--- conformance-case
+      *> id: invoke-factory-reference-instance-method
+      *> rules: [2002-SR-14.8.22.2-4, 2014-SR-14.9.22.2-4,
+      *>    SR-14.9.23.3-4]
+      *> source-format: fixed
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: invoke-factory-reference-instance-method-control
+      *>---
+      *> The leg of §2002:14.8.22.2 SR4, §2014:14.9.22.2 SR4,
+      *> §2023:14.9.23.3 SR4: a) a FACTORY OF class-name reference; IM1
+      *> is in the instance interface only.
+       IDENTIFICATION DIVISION.
+       INTERFACE-ID. IV4AI.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. IM1.
+       PROCEDURE DIVISION.
+       END METHOD IM1.
+       END INTERFACE IV4AI.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. IV4AA INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE
+           INTERFACE IV4AI.
+       IDENTIFICATION DIVISION.
+       FACTORY.
+       PROCEDURE DIVISION.
+       METHOD-ID. FM1.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           DISPLAY "FACTORY METHOD".
+       END METHOD FM1.
+       END FACTORY.
+       IDENTIFICATION DIVISION.
+       OBJECT. IMPLEMENTS IV4AI.
+       PROCEDURE DIVISION.
+       METHOD-ID. IM1.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           DISPLAY "INSTANCE METHOD".
+       END METHOD IM1.
+       METHOD-ID. IM2.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           DISPLAY "SECOND INSTANCE METHOD".
+       END METHOD IM2.
+       END OBJECT.
+       END CLASS IV4AA.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. IV4AB INHERITS FROM IV4AA.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS IV4AA.
+       IDENTIFICATION DIVISION.
+       FACTORY.
+       PROCEDURE DIVISION.
+       METHOD-ID. FACT.
+       DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01 A USAGE OBJECT REFERENCE ACTIVE-CLASS.
+       01 F USAGE OBJECT REFERENCE FACTORY OF ACTIVE-CLASS.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           SET F TO SELF.
+           INVOKE F "NEW" RETURNING A.
+           DISPLAY "FACT".
+       END METHOD FACT.
+       END FACTORY.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       METHOD-ID. OWN.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           DISPLAY "OWN".
+       END METHOD OWN.
+       END OBJECT.
+       END CLASS IV4AB.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. IV4AP.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS IV4AA
+           CLASS IV4AB
+           INTERFACE IV4AI.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 F USAGE OBJECT REFERENCE FACTORY OF IV4AA.
+       01 O USAGE OBJECT REFERENCE IV4AA.
+       01 B USAGE OBJECT REFERENCE IV4AB.
+       01 I USAGE OBJECT REFERENCE IV4AI.
+       01 X PIC X(3) VALUE "IM1".
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           SET F TO IV4AA.
+           INVOKE F "NEW" RETURNING O.
+           SET I TO O.
+           INVOKE IV4AB "NEW" RETURNING B.
+<<         INVOKE F "IM1".
+           INVOKE IV4AB "FACT".
+           INVOKE B "OWN".
+           STOP RUN.
+       END PROGRAM IV4AP.

@@ -1,0 +1,6 @@
+{"rule-digest": "151b3286a73a601c",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2023:8.1.2", "quote": "The COBOL specification is independent of the encoding used to represent a computer's coded character set"}],
+ "pairs": [
+  {"test": "2002-GR-8_1_1-p6", "test-digest": "facc05455c8274a2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "bytes_of_a_character", "test-digest": "141a0848ac97a24e", "shows": [], "how": "read", "reader": "opus"}]}

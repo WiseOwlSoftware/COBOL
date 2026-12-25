@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb770-alphabet-multichar-thru-operand
-*> rules: [SR-12.3.7.3-14, 2014-SR-12.3.6.2-14]
+*> rules: [SR-12.3.7.3-14, 2014-SR-12.3.6.2-14, 2002-SR-12.2.6.2-14]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: alphabet-literals-control
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 12.3.7.3 SR14 b3: "Each alphanumeric literal, when a THROUGH or ALSO phrase is specified, shall be
       *> one character in length." Before kb/Work PB770 the alphanumeric arm GUARDED the range expansion with a
@@ -14,7 +15,7 @@
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
-           ALPHABET ALF IS "AB" THRU "C".
+           ALPHABET ALF IS "AB" THRU "C". *> <<
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 FILLER PIC X.

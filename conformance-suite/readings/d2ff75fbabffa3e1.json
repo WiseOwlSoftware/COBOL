@@ -1,5 +1,6 @@
 {"rule-digest": "d2ff75fbabffa3e1",
  "parts": [
-  {"id": "rule", "text": "the rule refers to other rules", "observable": "no", "restricts": "no", "clause": "§2023:13.18.63.3 SR32", "quote": "The manner of determining the range of values specified by the THROUGH phrase is described in 14.7.8"}],
+  {"id": "ends", "text": "14.7.8 in this format: the range includes literal-1 and literal-2", "observable": "yes", "restricts": "no"},
+  {"id": "between", "text": "14.7.8 in this format: the range includes the values between them", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "SR-13_18_63_3-32", "test-digest": "82dc03cc604ded82", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "SR-13_18_63_3-32", "test-digest": "82dc03cc604ded82", "shows": ["ends", "between"], "how": "read", "reader": "claude-sonnet-5-6"}]}

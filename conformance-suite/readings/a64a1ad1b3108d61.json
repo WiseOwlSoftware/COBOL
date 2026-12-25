@@ -1,0 +1,8 @@
+{"rule-digest": "a64a1ad1b3108d61",
+ "parts": [
+  {"id": "must-not", "text": "EXIT PROGRAM must not be executed in the range of a GLOBAL declarative", "observable": "yes", "restricts": "yes"},
+  {"id": "except", "text": "except in a program called within that range", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-X_5_4_4-4", "test-digest": "1f909444c013f7d9", "shows": ["except"], "how": "read", "reader": "opus"},
+  {"test": "exit-program-in-a-global-declarative-85", "test-digest": "042fe14e69685cd3", "shows": ["must-not"], "how": "read", "reader": "opus"},
+  {"test": "exit-program-in-a-global-declarative-85-control", "test-digest": "dabdc32729e25d1f", "shows": [], "how": "read", "reader": "opus"}]}

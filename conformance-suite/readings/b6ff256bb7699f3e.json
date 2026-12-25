@@ -1,0 +1,7 @@
+{"rule-digest": "b6ff256bb7699f3e",
+ "parts": [
+  {"id": "high", "text": "HIGH-VALUE", "observable": "yes", "restricts": "no"},
+  {"id": "low", "text": "LOW-VALUE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VI_4_5_4-7-low-value-85", "test-digest": "50ebe873d3626362", "shows": ["high", "low"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7024_native_sequence_figuratives", "test-digest": "70b9b0141ac0fd88", "shows": ["high"], "how": "read", "reader": "opus"}]}

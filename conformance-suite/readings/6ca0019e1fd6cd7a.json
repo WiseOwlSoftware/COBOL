@@ -1,0 +1,13 @@
+{"rule-digest": "6ca0019e1fd6cd7a",
+ "parts": [
+  {"id": "file", "text": "SAME AREA", "observable": "yes", "restricts": "no"},
+  {"id": "record", "text": "SAME RECORD AREA", "observable": "yes", "restricts": "no"},
+  {"id": "sort", "text": "SAME SORT AREA", "observable": "yes", "restricts": "no"},
+  {"id": "sort-merge", "text": "SAME SORT-MERGE AREA", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-FMT-VII_2_13_2", "test-digest": "25b2a8c5d96fa8df", "shows": ["file", "record"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf07_07", "test-digest": "8feb8b189e4a52c3", "shows": ["file", "record"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf07_10", "test-digest": "5de049382c0de1ac", "shows": ["record", "sort", "sort-merge"], "how": "read", "reader": "opus"},
+  {"test": "l1c28_same_area_mixed_org", "test-digest": "aa4f8d34bb830aed", "shows": ["file"], "how": "read", "reader": "opus"},
+  {"test": "pb1087_same_clauses_legal", "test-digest": "ffc1d4cc03339c79", "shows": ["sort", "sort-merge"], "how": "read", "reader": "opus"},
+  {"test": "w85_l1c28_same_sort_merge_area", "test-digest": "5510f6f0cc03ea41", "shows": ["sort", "sort-merge"], "how": "read", "reader": "opus"}]}

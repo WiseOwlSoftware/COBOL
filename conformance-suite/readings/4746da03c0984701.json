@@ -1,0 +1,11 @@
+{"rule-digest": "4746da03c0984701",
+ "parts": [
+  {"id": "new-line", "text": ">>ELSE shall begin on a new line", "observable": "yes", "restricts": "yes"},
+  {"id": "entire", "text": ">>ELSE shall be specified entirely on that line", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-7_2_13_2-3", "test-digest": "7c28b326460f4b6d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-7_3_16_3-3", "test-digest": "93979a93654c656a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "else-directive-behind-a-statement", "test-digest": "51ebe5db4c39b95d", "shows": ["new-line"], "how": "read", "reader": "opus"},
+  {"test": "else-directive-split-over-two-lines", "test-digest": "08070e9cbce917fa", "shows": ["entire"], "how": "read", "reader": "opus"},
+  {"test": "if_directive_each_phrase_on_its_line", "test-digest": "cd74423c011c2444", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb806-else-trailing-word", "test-digest": "f6150c1201a7ee3c", "shows": [], "how": "read", "reader": "opus"}]}

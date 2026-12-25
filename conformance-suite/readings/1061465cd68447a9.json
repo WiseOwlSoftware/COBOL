@@ -1,0 +1,10 @@
+{"rule-digest": "1061465cd68447a9",
+ "parts": [
+  {"id": "names", "text": "the types of names of 8.3 are references", "observable": "yes", "restricts": "no"},
+  {"id": "identifiers", "text": "identifiers are references", "observable": "yes", "restricts": "no"},
+  {"id": "condition-names", "text": "condition-names are references", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_4-p1", "test-digest": "1214952d1092f38f", "shows": ["names", "identifiers", "condition-names"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_4_2_2_1-4", "test-digest": "97b8b07beee59b86", "shows": ["names"], "how": "read", "reader": "opus"},
+  {"test": "pb567_condition_name_qualification", "test-digest": "1a4985950573391f", "shows": ["condition-names"], "how": "read", "reader": "opus"},
+  {"test": "pb8021_index_subscript_constant_integer", "test-digest": "867d28f05ffff851", "shows": ["identifiers"], "how": "read", "reader": "opus"}]}

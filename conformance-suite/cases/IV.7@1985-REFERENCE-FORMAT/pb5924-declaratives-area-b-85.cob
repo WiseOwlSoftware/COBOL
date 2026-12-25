@@ -2,11 +2,12 @@
       *> id: pb5924-declaratives-area-b-85
       *> rules: [1985-SR-IV.7.5-p1]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: [85]}
+      *> control: pb5924-declaratives-own-lines-85
       *>---
-      *> kb/Work PB5924. §1985:IV.7.5 (cite.py: OK):
-      *> "Each must begin in area A"
-      *> DECLARATIVES beginning in area B is refused.
+      *> §1985:IV.7.5 p1: "Each must begin in area A and be followed by
+      *> the separator period."
+      *> DECLARATIVES begins in area B.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DECL.
        ENVIRONMENT DIVISION.
@@ -18,7 +19,7 @@
        FD F.
        01 R PIC X.
        PROCEDURE DIVISION.
-           DECLARATIVES.
+<<         DECLARATIVES.
        D1 SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON F.
        D1-P.

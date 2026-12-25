@@ -1,0 +1,13 @@
+{"rule-digest": "590f4511d169c726",
+ "parts": [
+  {"id": "instance", "text": "identifier-1 identifies an instance object, on which the method acts", "observable": "yes", "restricts": "no"},
+  {"id": "factory", "text": "class-name-1 identifies the factory object of the class", "observable": "yes", "restricts": "no"},
+  {"id": "literal", "text": "literal-1 names the method", "observable": "yes", "restricts": "no"},
+  {"id": "content", "text": "the content of identifier-2 names the method", "observable": "yes", "restricts": "no"},
+  {"id": "non-cobol", "text": "the behavior for a non-COBOL method", "observable": "implementor", "restricts": "no", "clause": "§2014:14.9.22.3 GR2b", "quote": "If the method to be invoked is a non-COBOL method, the behavior of the INVOKE statement is implementor-defined."}],
+ "pairs": [
+  {"test": "2002-GR-14_8_22_3-2", "test-digest": "1daeebeb14d242a7", "shows": ["factory", "literal"], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_23_3-8", "test-digest": "a292cb8ab1e9d568", "shows": ["content"], "how": "read", "reader": "opus"},
+  {"test": "g2inv08-activating-runtime-element", "test-digest": "39b261ad2b523c61", "shows": ["instance", "literal"], "how": "read", "reader": "opus"},
+  {"test": "g2inv42-cd-operand-reach", "test-digest": "5a81ced286b4f774", "shows": ["instance", "literal", "content"], "how": "read", "reader": "opus"},
+  {"test": "w67q_pb1405_universal_externalized_name", "test-digest": "f48fbb0628b97252", "shows": ["literal", "content"], "how": "read", "reader": "opus"}]}

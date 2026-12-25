@@ -1,0 +1,7 @@
+{"rule-digest": "c0feb0238d8a8a31",
+ "parts": [
+  {"id": "key-changed", "text": "the prime key changed between READ and REWRITE", "observable": "yes", "restricts": "no"},
+  {"id": "ascending", "text": "the ascending sequence of the record keys is violated", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-9_1_12_4-1", "test-digest": "593bd35a3b3afe3e", "shows": ["ascending"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-9_1_12_4-1-2", "test-digest": "49bc0afe4704215a", "shows": ["key-changed"], "how": "read", "reader": "opus"}]}

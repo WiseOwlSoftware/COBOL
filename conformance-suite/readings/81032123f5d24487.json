@@ -1,0 +1,9 @@
+{"rule-digest": "81032123f5d24487",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "conditional_compilation", "test-digest": "a102b964e55a37fe", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "if_directive_each_phrase_on_its_line", "test-digest": "cd74423c011c2444", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1363_conditional_compilation_structure_legal", "test-digest": "eb3f3f07736dc69b", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb806-else-trailing-word", "test-digest": "f6150c1201a7ee3c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb806-end-if-trailing-word", "test-digest": "8e2919aba1f28397", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,10 @@
+{"rule-digest": "22e571351c9a7d69",
+ "parts": [
+  {"id": "a", "text": "44 for a WRITE or REWRITE outside the bounds of RECORD IS VARYING", "observable": "yes", "restricts": "no"},
+  {"id": "b", "text": "44 for a REWRITE of another size in a sequential file", "observable": "yes", "restricts": "no"},
+  {"id": "c", "text": "44 for a record outside the bounds of the fixed-or-variable RECORD clause", "observable": "implementor", "restricts": "no", "clause": "§2023:9.1.13.7", "quote": "when the implementor has specified that variable-length records are produced"}],
+ "pairs": [
+  {"test": "2002-GR-9_1_12_6-4", "test-digest": "de32cc4ce7b2cc33", "shows": ["a"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-9_1_12_6-4-2", "test-digest": "160dd3b8a2f6db79", "shows": ["b"], "how": "read", "reader": "opus"},
+  {"test": "record_varying_bounds_44", "test-digest": "335cf40fecb8c31e", "shows": ["a"], "how": "read", "reader": "opus"},
+  {"test": "sequential_rewrite_other_size_44", "test-digest": "5c834775c30ee6df", "shows": ["b"], "how": "read", "reader": "opus"}]}

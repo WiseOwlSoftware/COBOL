@@ -1,0 +1,6 @@
+{"rule-digest": "6aefceb016bd1f83",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2023:8.5.1.11.1", "quote": "The term variable-length data item refers to either a dynamic-capacity table or a dynamic-length elementary item."}],
+ "pairs": [
+  {"test": "dynamic_length_item", "test-digest": "0332156f84501e05", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "set_size", "test-digest": "45c9b1a21070086f", "shows": [], "how": "read", "reader": "opus"}]}

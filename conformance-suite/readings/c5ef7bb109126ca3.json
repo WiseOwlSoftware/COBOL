@@ -1,0 +1,12 @@
+{"rule-digest": "c5ef7bb109126ca3",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "SR-7_3_11_3-3", "test-digest": "1221d93f978a1638", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "SR-7_3_12_3-2", "test-digest": "749e8fe7f05ae7e5", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "compile_time_product_and_quotient", "test-digest": "6e3771a2dd0e322b", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "display-directive-exponentiation", "test-digest": "7b7c9c378ac95985", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "display-directive-nonnumeric-operand", "test-digest": "a63bd6bfb285f5e8", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "division-by-zero-in-a-define-directive", "test-digest": "c357fa13fcd4ed0d", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "exponentiation-in-a-define-directive", "test-digest": "56d72f627ef74b85", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite23_display_directives_well_formed", "test-digest": "124f15b2100245d5", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

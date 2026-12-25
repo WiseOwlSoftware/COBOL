@@ -1,0 +1,13 @@
+{"rule-digest": "66b9548d643924fe",
+ "parts": [
+  {"id": "aligned", "text": "it is aligned on a byte boundary", "observable": "yes", "restricts": "yes"},
+  {"id": "subscripting", "text": "subscripting", "observable": "yes", "restricts": "yes"},
+  {"id": "leftmost", "text": "the leftmost position in a reference modification of that identifier", "observable": "yes", "restricts": "yes"},
+  {"id": "exponentiation", "text": "the exponentiation operator is not specified", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "invoke-bit-item-leftmost-identifier", "test-digest": "aac7b7a33a8638a6", "shows": ["leftmost"], "how": "read", "reader": "opus"},
+  {"test": "invoke-bit-item-subscript-exponentiation", "test-digest": "ecd2544df7311f87", "shows": ["exponentiation"], "how": "read", "reader": "opus"},
+  {"test": "invoke-bit-item-subscript-identifier", "test-digest": "d54dd8ad445ea18c", "shows": ["subscripting"], "how": "read", "reader": "opus"},
+  {"test": "invoke-returning-bit-subscript-identifier", "test-digest": "669f44115b038089", "shows": ["subscripting"], "how": "read", "reader": "opus"},
+  {"test": "invoke-returning-bit-unaligned", "test-digest": "03ab8046a4545ffe", "shows": ["aligned"], "how": "read", "reader": "opus"},
+  {"test": "pb1137-invoke-bit-unaligned", "test-digest": "87004957891ef48f", "shows": ["aligned"], "how": "read", "reader": "opus"}]}

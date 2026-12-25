@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: group_starts_with_its_first_bit_item
-      *> rules: [GR-8.5.1.6.3-p5]
+      *> rules: [GR-8.5.1.6.3-p5, GR-8.5.1.6.1-p2]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

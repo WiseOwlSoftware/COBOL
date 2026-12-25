@@ -1,0 +1,7 @@
+{"rule-digest": "ed42b669b7482e70",
+ "parts": [
+  {"id": "order", "text": "the order of the WRITE statements is the order of the records", "observable": "yes", "restricts": "no"},
+  {"id": "extend", "text": "records added at the end follow, and the established order stays", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-9_1_7_1-p1", "test-digest": "a3e317a2bd3588f4", "shows": ["order", "extend"], "how": "read", "reader": "opus"},
+  {"test": "l1_open_extend_position", "test-digest": "f61f55b9461b2b01", "shows": ["order", "extend"], "how": "read", "reader": "opus"}]}

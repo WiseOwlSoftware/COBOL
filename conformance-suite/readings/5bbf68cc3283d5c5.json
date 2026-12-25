@@ -1,0 +1,6 @@
+{"rule-digest": "5bbf68cc3283d5c5",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-8_7_5_2-1", "test-digest": "dda51a617fce5647", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g2-relop-not-one-operator", "test-digest": "fda15cf865d1334a", "shows": ["rule"], "how": "read", "reader": "opus"}]}

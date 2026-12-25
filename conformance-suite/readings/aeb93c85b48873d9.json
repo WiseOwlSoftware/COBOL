@@ -1,0 +1,9 @@
+{"rule-digest": "aeb93c85b48873d9",
+ "parts": [
+  {"id": "and-or-not", "text": "AND, OR and NOT are logical operators", "observable": "yes", "restricts": "no"},
+  {"id": "exclusive-or", "text": "EXCLUSIVE-OR and XOR are logical operators and equivalent", "observable": "yes", "restricts": "no"},
+  {"id": "reference", "text": "their use is given in 8.8.4.9", "observable": "no", "restricts": "no", "clause": "§2023:8.7.6", "quote": "The use of the logical operators is given in 8.8.4.9, Complex conditions."}],
+ "pairs": [
+  {"test": "logical_operators_and_or_not_2023", "test-digest": "8f756d6826ec02f5", "shows": ["and-or-not"], "how": "read", "reader": "opus"},
+  {"test": "logical_xor", "test-digest": "cf0a9ce1545783bd", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "w73a_xor_parenthesized_condition", "test-digest": "ff031d00ee15cf40", "shows": ["exclusive-or"], "how": "read", "reader": "opus"}]}

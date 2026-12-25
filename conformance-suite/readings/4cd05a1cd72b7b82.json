@@ -1,0 +1,5 @@
+{"rule-digest": "4cd05a1cd72b7b82",
+ "parts": [
+  {"id": "rule", "text": "with GLOBAL, LINE-COUNTER and PAGE-COUNTER are global names", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb7033_global_report_scope_85", "test-digest": "42e34615b3538e8d", "shows": ["rule"], "how": "read", "reader": "opus"}]}

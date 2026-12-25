@@ -1,0 +1,53 @@
+*>--- conformance-case
+*> id: implements-parameter-locale-size-differs
+*> rules: [GR-9.3.8.2.3-3, 2014-GR-9.3.8.1.2-3, 2002-GR-9.3.7.1.2-3]
+*> flag: {kind: syntax, at: {from: 2002}, why: "the conformance rules
+*>    between interfaces are among those the warning mechanism checks
+*>    (§2023:4.2.2)"}
+*> control: implements-parameter-locale-size-differs-control
+*> requires: [A.4.9]
+*> source-format: free
+*>---
+*> §2023:9.3.8.2.3 3): "both specify the same SIZE phrase in the LOCALE phrase of the PICTURE clause". The formal
+*> parameter has SIZE IS 8 in the interface and SIZE IS 9 in the class, with one locale.
+IDENTIFICATION DIVISION.
+INTERFACE-ID. ICD12I.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+SPECIAL-NAMES.
+    LOCALE LC-A IS SUITE-LOCALE.
+PROCEDURE DIVISION.
+METHOD-ID. M.
+DATA DIVISION.
+LINKAGE SECTION.
+01 P PIC $Z9.99 LOCALE IS LC-A SIZE IS 8.
+PROCEDURE DIVISION USING P.
+END METHOD M.
+END INTERFACE ICD12I.
+IDENTIFICATION DIVISION.
+CLASS-ID. ICD12C INHERITS FROM BASE.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+SPECIAL-NAMES.
+    LOCALE LC-A IS SUITE-LOCALE.
+REPOSITORY.
+    CLASS BASE
+    INTERFACE ICD12I.
+IDENTIFICATION DIVISION.
+OBJECT. IMPLEMENTS ICD12I.
+PROCEDURE DIVISION.
+METHOD-ID. M. *> <<
+DATA DIVISION.
+LINKAGE SECTION.
+01 P PIC $Z9.99 LOCALE IS LC-A SIZE IS 9.
+PROCEDURE DIVISION USING P.
+    CONTINUE.
+END METHOD M.
+END OBJECT.
+END CLASS ICD12C.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. ICD12M.
+PROCEDURE DIVISION.
+MAIN-PARA.
+    STOP RUN.
+END PROGRAM ICD12M.

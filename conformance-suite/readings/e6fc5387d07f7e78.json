@@ -1,0 +1,7 @@
+{"rule-digest": "e6fc5387d07f7e78",
+ "parts": [
+  {"id": "period", "text": "the period", "observable": "yes", "restricts": "no"},
+  {"id": "comma", "text": "the comma", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-III_2-T7_7", "test-digest": "ff871fb7b8ee4442", "shows": ["comma"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-III_2-p3", "test-digest": "ca7d4f1525620a24", "shows": ["period"], "how": "read", "reader": "opus"}]}

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5084_independent_segment_initial_state_85
-      *> rules: [FMT-14.2.1]
+      *> rules: [FMT-14.2.1, 1985-GR-VI.6.7.4-1]
       *> accept: [85]
       *> requires: [segment-numbers-removed-2002]
       *> source-format: fixed

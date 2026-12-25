@@ -1,0 +1,9 @@
+{"rule-digest": "0beccc72fb1f4fa7",
+ "parts": [
+  {"id": "equivalent", "text": "lowercase a, b, p, s, v, x, z, cr and db are equivalent to their uppercase", "observable": "yes", "restricts": "no"},
+  {"id": "others", "text": "no other lowercase letter is equivalent to its uppercase, so a currency symbol written in the other case is no symbol", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-SR-VI_5_9_3-3", "test-digest": "eece65b13ba14486", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-lowercase-currency-symbol", "test-digest": "8087a5f32e7debf1", "shows": ["others"], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-lowercase-currency-symbol-control", "test-digest": "377319a0391309d3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-lowercase-symbols", "test-digest": "6f7d21c1d28a4047", "shows": ["equivalent"], "how": "read", "reader": "opus"}]}

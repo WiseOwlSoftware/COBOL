@@ -1,0 +1,15 @@
+{"rule-digest": "026ba27ab65a0776",
+ "parts": [
+  {"id": "manual", "text": "MANUAL", "observable": "yes", "restricts": "no"},
+  {"id": "automatic", "text": "AUTOMATIC", "observable": "yes", "restricts": "no"},
+  {"id": "multiple", "text": "WITH LOCK ON MULTIPLE RECORDS", "observable": "yes", "restricts": "no"},
+  {"id": "record", "text": "WITH LOCK ON RECORD, without MULTIPLE", "observable": "yes", "restricts": "no"},
+  {"id": "refused", "text": "one of the two modes is required", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "SR-12_4_5_9_3-2", "test-digest": "648b0f73ead843b6", "shows": ["automatic", "record"], "how": "read", "reader": "opus"},
+  {"test": "every_clause_of_the_four_formats", "test-digest": "39aea76f5cc0a19c", "shows": ["manual", "automatic", "multiple", "record"], "how": "read", "reader": "opus"},
+  {"test": "pb3794_multiple_data_item_lock_on_multiple", "test-digest": "956463338b401f72", "shows": ["manual", "multiple"], "how": "read", "reader": "opus"},
+  {"test": "pb755_lock_on_multiple_records", "test-digest": "2986867fc7a1eb09", "shows": ["manual", "multiple"], "how": "read", "reader": "opus"},
+  {"test": "suite14-lock-mode-third-word", "test-digest": "a6e92dfaee1ec68e", "shows": ["refused"], "how": "read", "reader": "opus"},
+  {"test": "suite14-lock-mode-without-a-mode", "test-digest": "29612de29cc5817a", "shows": ["refused"], "how": "read", "reader": "opus"},
+  {"test": "suite14_file_control_optional_words", "test-digest": "ce1111bcb34ed30b", "shows": ["manual"], "how": "read", "reader": "opus"}]}

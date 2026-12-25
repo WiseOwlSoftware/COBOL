@@ -1,0 +1,12 @@
+{"rule-digest": "ed70866d7fe2c218",
+ "parts": [
+  {"id": "equal", "text": "The operands are determined to be equal if all pairs of corresponding alphanumeric characters are equal", "observable": "yes", "restricts": "no"},
+  {"id": "first-pair", "text": "The first pair of unequal characters encountered are compared, starting from the high-order end", "observable": "yes", "restricts": "no"},
+  {"id": "zero-length", "text": "Two zero-length operands are equal", "observable": "yes", "restricts": "no"},
+  {"id": "collating", "text": "The operand that contains the character that is positioned higher in the alphanumeric collating sequence is the greater operand", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_8_4_1_1_6-p1", "test-digest": "6785067bc8d3cf67", "shows": ["collating"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-8_8_4_1_1_6_1-1", "test-digest": "c33ae2c35b37966c", "shows": ["equal", "first-pair"], "how": "read", "reader": "opus"},
+  {"test": "GR-12_3_6_4-12", "test-digest": "98f356d0a76448af", "shows": ["collating"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_8_4_2_7-1", "test-digest": "4aefd4c0b4a19476", "shows": ["equal", "first-pair"], "how": "read", "reader": "opus"},
+  {"test": "groups_of_zero_length_are_equal", "test-digest": "3c25153468057644", "shows": ["equal", "zero-length"], "how": "read", "reader": "opus"}]}

@@ -309,8 +309,8 @@ public enum DialectBehavior
     /// only after a page advance the fit test took: rule 3b's first paragraph applies the trial sum while "a body group has
     /// been presented on the page", and its "If no body group has yet been presented on the page" paragraph reads the save
     /// location. So at <c>--std 85</c> a body group whose trial sum does not pass its lower limit (a control footing of
-    /// LINE PLUS 0 after FOOTING was reached) stays on the current page and the save location is left for a later group
-    /// (VCR row 7.82). Both editions are QUOTED. The consumer is <c>ReportGroupPresentation.PresentBody</c>.</summary>
+    /// LINE PLUS 0 after FOOTING was reached) stays on the current page, and the integer has no effect on a later group, because it was
+    /// not set "when the final body group was presented on the preceding page" (VCR row 7.82). Both editions are QUOTED. The consumer is <c>ReportGroupPresentation.PresentBody</c>.</summary>
     SavedNextGroupForcesPageAdvance = 26,
     /// <summary>§2014:13.18.54.3 GR3 and §2023:13.18.54.4 GR3 — "Each addition is tested for size error; if a size error occurs,
     /// the EC-REPORT-SUM-SIZE exception condition is set to exist", at the addition. §2002:13.16.52.3 GR3 says the addition

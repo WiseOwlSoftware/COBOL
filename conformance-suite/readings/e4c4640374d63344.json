@@ -5,7 +5,7 @@
   {"id": "select-when", "text": "b) the rules of the SELECT WHEN clause are applied to the record to select its description", "observable": "yes", "restricts": "no"},
   {"id": "otherwise", "text": "c) Otherwise, the record is filled with alphanumeric space characters", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_23_3-2", "test-digest": "a184028072f2dba9", "shows": ["national", "otherwise"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-14_8_23_3-2-2", "test-digest": "8948ac24e8b900ec", "shows": ["select-when"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-14_8_23_3-2-3", "test-digest": "9e58ab062ef47236", "shows": ["national-elementary"], "how": "read", "reader": "opus"},
-  {"test": "pb8124_sort_merge_fill_mixed_descriptions", "test-digest": "c253614bbd54f15d", "shows": ["otherwise"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-14_8_23_3-2", "test-digest": "a184028072f2dba9", "shows": ["national", "otherwise"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2002-GR-14_8_23_3-2-2", "test-digest": "84ad71cffee81d87", "shows": ["select-when"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2002-GR-14_8_23_3-2-3", "test-digest": "9e58ab062ef47236", "shows": ["national-elementary"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb8124_sort_merge_fill_mixed_descriptions", "test-digest": "c253614bbd54f15d", "shows": ["otherwise"], "how": "read", "reader": "claude-opus-5-6"}]}

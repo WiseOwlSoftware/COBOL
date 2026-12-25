@@ -1,0 +1,6 @@
+{"rule-digest": "575497b6a2048599",
+ "parts": [
+  {"id": "inseparable", "text": "a contained program goes with its containing program: a CANCEL of the outer one cancels it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-10_3-p5", "test-digest": "561d571cf63bcbc9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb154_cancel_cascade", "test-digest": "4e65d268557fca71", "shows": ["inseparable"], "how": "read", "reader": "opus"}]}

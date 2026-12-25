@@ -1,0 +1,7 @@
+{"rule-digest": "085d049d8d6163b3",
+ "parts": [
+  {"id": "object-reference", "text": "Identifier-4 shall be an object reference", "observable": "yes", "restricts": "yes"},
+  {"id": "super", "text": "the predefined object reference SUPER shall not be specified", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb456-set-object-ref-numeric-sender", "test-digest": "01848283ef112802", "shows": ["object-reference"], "how": "read", "reader": "opus"},
+  {"test": "pb4652-set-super-position", "test-digest": "51b48ec98724d0c9", "shows": ["super"], "how": "read", "reader": "opus"}]}

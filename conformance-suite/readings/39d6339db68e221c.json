@@ -1,0 +1,7 @@
+{"rule-digest": "39d6339db68e221c",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-8_7_5_2-4", "test-digest": "49a6dca9e9a5f91c", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_7_5_2-3", "test-digest": "f8500da0e0ed8ff6", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1c26_relational_operator_spellings", "test-digest": "28c6b72aff4ff5f7", "shows": ["rule"], "how": "read", "reader": "opus"}]}

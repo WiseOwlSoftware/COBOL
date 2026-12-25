@@ -1,0 +1,5 @@
+{"rule-digest": "886a7102ccfdbbe7",
+ "parts": [
+  {"id": "term", "text": "generic name of three kinds of report group", "observable": "no", "restricts": "no", "clause": "§1985:III.2", "quote": "Generic name for a report group of TYPE DETAIL, CONTROL HEADING, or CONTROL FOOTING."}],
+ "pairs": [
+  {"test": "pb1299_report_summary_control_footing_only", "test-digest": "804d84aae3f74aa2", "shows": [], "how": "read", "reader": "opus"}]}

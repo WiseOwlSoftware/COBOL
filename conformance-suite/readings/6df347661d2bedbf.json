@@ -1,0 +1,6 @@
+{"rule-digest": "6df347661d2bedbf",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-7_3_21_4-2", "test-digest": "a060f08bc093e776", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "propagate_on_nonfatal_raise", "test-digest": "280d8ae7f95a7d69", "shows": ["rule"], "how": "read", "reader": "opus"}]}

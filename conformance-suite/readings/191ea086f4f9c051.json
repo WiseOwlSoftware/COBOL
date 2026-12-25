@@ -1,0 +1,7 @@
+{"rule-digest": "191ea086f4f9c051",
+ "parts": [
+  {"id": "vary", "text": "the logical capacity may vary during execution", "observable": "yes", "restricts": "no"},
+  {"id": "physical", "text": "the physical capacity is fixed at compile time", "observable": "no", "restricts": "no", "clause": "§2023:8.5.1.3.3", "quote": "The physical capacity of that table is the number of occurrences for which physical resources have been allocated"},
+  {"id": "range", "text": "the DEPENDING phrase gives the range of the logical capacity", "observable": "no", "restricts": "no", "clause": "§2023:8.5.1.8", "quote": "The range of the logical capacity is specified in the DEPENDING phrase of the OCCURS clause."}],
+ "pairs": [
+  {"test": "FMT-13_18_38_2", "test-digest": "199bb3e2ff56f138", "shows": ["vary"], "how": "read", "reader": "opus"}]}

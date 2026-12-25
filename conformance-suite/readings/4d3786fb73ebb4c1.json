@@ -1,0 +1,5 @@
+{"rule-digest": "4d3786fb73ebb4c1",
+ "parts": [
+  {"id": "rule", "text": "the semantics is in the LINAGE clause", "observable": "no", "restricts": "no", "clause": "§2023:8.4.3.14.4 GR2", "quote": "is described in 13.18.34, LINAGE clause, General rule 7"}],
+ "pairs": [
+  {"test": "GR-8_4_3_14_4-2", "test-digest": "da69eabb2ef5a049", "shows": [], "how": "read", "reader": "opus"}]}

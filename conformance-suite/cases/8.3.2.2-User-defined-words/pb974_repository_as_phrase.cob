@@ -6,10 +6,10 @@
 *>    2002-GR-12.2.7.3-6, 2002-GR-12.2.7.3-11, 2014-DOC-A.1-142,
 *>    2014-DOC-A.1-143, 2014-DOC-A.1-144, 2014-SR-8.3.1.1.1-L3.1,
 *>    2014-GR-8.4.2.2.3-3, 2014-GR-12.3.7.3-2, 2014-GR-12.3.7.3-6,
-*>    2014-GR-8.3.1.1.1-p8, 2014-FMT-12.3.7.1, 2014-GR-12.3.7.3-11]
+*>    2014-GR-8.3.1.1.1-p8, 2014-FMT-12.3.7.1, 2014-GR-12.3.7.3-11, 2002-FMT-11.5.1,
+*>    2014-FMT-11.6.1]
 *> accept: [2002, 2014]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 12.3.8.2 (rendered PDF p334-335 / folios 304-305) prints `[ AS literal-n ]`, AS underlined, on
       *> EVERY specifier that names an externalized entity:
@@ -33,7 +33,7 @@
       *>   TALKY -> the interface W974SPK AS "W974-SPEAKER", which W974BOX's OBJECT IMPLEMENTS (under its own
       *>         local name TALKER AS "W974-SPEAKER"); SPEAK through the interface-typed reference -> SPOKEN
       *>   TWICE -> the function W974FN AS "W974-TWICE" (12.3.8.4 GR11 NOTE 2 - "Literal-5, if specified, is
-      *>         the externalized name of the function prototype"), which returns 42  -> 042
+      *>         the externalized name of the function prototype"), which returns 42  ->  42
       *>   PI E INTRINSIC -> both names usable without FUNCTION (8.4.3.2.3 SR2): 3.14159... + 2.71828... =
       *>         5.85987..., stored in PIC 9 with no ROUNDED phrase, so the fraction is dropped -> 5
        IDENTIFICATION DIVISION.
@@ -90,17 +90,22 @@
        01 T USAGE OBJECT REFERENCE TALKY.
        01 R PIC 9(3).
        01 N PIC 9.
+       01 R-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-P.
            INVOKE BOXY "NEW" RETURNING B
-           DISPLAY AMOUNT OF B
+           MOVE AMOUNT OF B TO R-E
+           DISPLAY R-E
            MOVE 555 TO AMOUNT OF B
-           DISPLAY AMOUNT OF B
+           MOVE AMOUNT OF B TO R-E
+           DISPLAY R-E
            INVOKE BOXY "NEW" RETURNING T
            INVOKE T "SPEAK"
            COMPUTE R = FUNCTION TWICE
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            COMPUTE N = PI + E
-           DISPLAY N
+           MOVE N TO R-E
+           DISPLAY R-E
            STOP RUN.
        END PROGRAM W974MAIN.

@@ -1,0 +1,6 @@
+{"rule-digest": "980edd63fed8481f",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2014-GR-7_1-T1_10-flag-native-stage", "test-digest": "b2640b2c210a9537", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "flag_native_arithmetic_acts_on_replaced_text_control", "test-digest": "057bfa6b6ec5b9da", "shows": [], "how": "read", "reader": "opus"}]}

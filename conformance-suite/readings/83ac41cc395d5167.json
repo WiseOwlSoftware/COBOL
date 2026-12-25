@@ -1,0 +1,5 @@
+{"rule-digest": "83ac41cc395d5167",
+ "parts": [
+  {"id": "term", "text": "the meaning of the term conformance", "observable": "no", "restricts": "no", "clause": "§2002:9.3.7", "quote": "is used to describe a relationship between object interfaces"}],
+ "pairs": [
+  {"test": "2002-GR-9_3_7-p1", "test-digest": "c9a00ae7bd46dd80", "shows": [], "how": "read", "reader": "opus"}]}

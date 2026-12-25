@@ -1,0 +1,6 @@
+{"rule-digest": "d558841abbdd96c1",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2-copy-debugging-pseudo-text-mode", "test-digest": "70afa47140ddebe4", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g2-copy-debugging-pseudo-text-no-mode", "test-digest": "2795f69de110b395", "shows": ["rule"], "how": "read", "reader": "opus"}]}

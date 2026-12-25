@@ -4,7 +4,9 @@
   {"id": "alphanumeric", "text": "in alphanumeric literals", "observable": "yes", "restricts": "no"},
   {"id": "national", "text": "in national literals", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-8_3_1_2-p3-legal", "test-digest": "608f8633add4a7bb", "shows": ["boolean"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-SR-8_3_1_2-p3-legal", "test-digest": "608f8633add4a7bb", "shows": ["boolean"], "how": "read", "reader": "opus"},
   {"test": "hexadecimal-literal-with-the-letter-g", "test-digest": "5e3daa8220608d45", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "hexadecimal_literal_of_digits_control", "test-digest": "ddedd7d3353f2315", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "literals_of_every_opening_delimiter", "test-digest": "c1c164758e4e8bf8", "shows": ["boolean", "alphanumeric", "national"], "how": "read", "reader": "sonnet"}]}
+  {"test": "literals_of_every_opening_delimiter", "test-digest": "c1c164758e4e8bf8", "shows": ["boolean", "alphanumeric", "national"], "how": "read", "reader": "sonnet"},
+  {"test": "national_literal_hexadecimal_format", "test-digest": "3fbc59cc1e1e350d", "shows": ["national"], "how": "read", "reader": "opus"},
+  {"test": "suite14_hex_alphanumeric_literal", "test-digest": "bf30fb2315fcd29a", "shows": ["alphanumeric"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,8 @@
+{"rule-digest": "846e35f53b13d8e0",
+ "parts": [
+  {"id": "described", "text": "the methods are found as for that description", "observable": "yes", "restricts": "no"},
+  {"id": "condition", "text": "an object that does not conform raises the exception", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_4_2_5_3-3-2", "test-digest": "104a93494539732e", "shows": ["described", "condition"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_4_3_5_4-3", "test-digest": "7d225a942384d556", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1425_object_view", "test-digest": "65dfac07e1ae9680", "shows": ["condition"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "ed16baf89c1e20fd",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1c03_cobol_words_case_insensitive", "test-digest": "941132f1c5b90067", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

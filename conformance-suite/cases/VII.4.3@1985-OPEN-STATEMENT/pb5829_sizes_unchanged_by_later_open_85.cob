@@ -4,7 +4,11 @@
       *> accept: [85, 2002, 2014]
       *> requires: [A.3-34]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: "The implementor defines which of the fixed
+      *> file attributes are validated" (§1985:VII.4.3.4 GR8), so the
+      *> OPEN of S2 may as well be refused with 39.
       *> kb/Work PB5829's lead: the witness of the SECOND half of
       *> §1985:VII.4.3.4 GR25, which g85_bf25_01 cannot fail on.
       *  GR25: "The minimum and maximum record sizes for a file are

@@ -1,0 +1,7 @@
+{"rule-digest": "2f57bfbdf2d6d629",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "SR-8_4_2_2_1-2", "test-digest": "f48d3e5ce7d30367", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g85_f04_06", "test-digest": "1f6e5419aebff59e", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1280_redefines_entry_rules_legal", "test-digest": "38054954f09ab92b", "shows": ["rule"], "how": "read", "reader": "opus"}]}

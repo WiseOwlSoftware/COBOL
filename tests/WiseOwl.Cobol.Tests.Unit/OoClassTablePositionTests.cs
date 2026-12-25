@@ -152,14 +152,14 @@ public sealed class OoClassTablePositionTests
             END METHOD.
             END INTERFACE PG0.
             IDENTIFICATION DIVISION.
-            CLASS-ID. PG1 INHERITS FROM BASE. *> @0841
+            CLASS-ID. PG1 INHERITS FROM BASE.
             ENVIRONMENT DIVISION.
             CONFIGURATION SECTION.
             REPOSITORY.
                 CLASS BASE
                 INTERFACE PG0.
             IDENTIFICATION DIVISION.
-            OBJECT. IMPLEMENTS PG0.
+            OBJECT. IMPLEMENTS PG0. *> @0841
             DATA DIVISION.
             WORKING-STORAGE SECTION.
             01 BAL PIC 9(3) PROPERTY WITH NO SET.
@@ -258,14 +258,14 @@ public sealed class OoClassTablePositionTests
             END METHOD.
             END INTERFACE PG2.
             IDENTIFICATION DIVISION.
-            CLASS-ID. PG3 INHERITS FROM BASE. *> @0841
+            CLASS-ID. PG3 INHERITS FROM BASE.
             ENVIRONMENT DIVISION.
             CONFIGURATION SECTION.
             REPOSITORY.
                 CLASS BASE
                 INTERFACE PG2.
             IDENTIFICATION DIVISION.
-            FACTORY. IMPLEMENTS PG2.
+            FACTORY. IMPLEMENTS PG2. *> @0841
             END FACTORY.
             END CLASS PG3.
             """ },

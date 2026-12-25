@@ -1,0 +1,5 @@
+{"rule-digest": "7619208e1627aaf1",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g2002-gr-11-2-3-3-final-class-as-superclass", "test-digest": "90036fb4de87b1c3", "shows": ["rule"], "how": "read", "reader": "opus"}]}

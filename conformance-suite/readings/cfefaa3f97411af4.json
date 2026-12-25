@@ -1,0 +1,8 @@
+{"rule-digest": "cfefaa3f97411af4",
+ "parts": [
+  {"id": "copied", "text": "a name that COPY brings is a reference", "observable": "yes", "restricts": "no"},
+  {"id": "group", "text": "a statement refers to items it does not name", "observable": "yes", "restricts": "no"},
+  {"id": "perform", "text": "PERFORM refers to its index or data item while it iterates", "observable": "yes", "restricts": "no"},
+  {"id": "terms", "text": "the terms explicit and implicit", "observable": "no", "restricts": "no", "clause": "§1985:IV.4.4.1", "quote": "can reference data items either explicitly or implicitly in Procedure Division statements"}],
+ "pairs": [
+  {"test": "1985-GR-IV_4_4_1-p1", "test-digest": "c0cc2828c5828af2", "shows": ["copied", "group", "perform"], "how": "read", "reader": "opus"}]}

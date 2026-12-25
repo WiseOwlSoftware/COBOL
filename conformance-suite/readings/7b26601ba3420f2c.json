@@ -1,0 +1,5 @@
+{"rule-digest": "7b26601ba3420f2c",
+ "parts": [
+  {"id": "rule", "text": "computer-name is a system-name", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "w85_pb7151_computer_name_placeholder", "test-digest": "dd4ef0a4da99d596", "shows": ["rule"], "how": "read", "reader": "opus"}]}

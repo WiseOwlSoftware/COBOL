@@ -178,7 +178,7 @@ SENT UPON SYSOUT
 ## Proven by
 
 <!-- generated:proven-by -->
-12 conformance-suite test(s) name a rule of this entry in their header:
+13 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.11-DISPLAY/pb243_display_all_literal`
 - `conformance-suite/cases/VI.6.10@1985-DISPLAY-STATEMENT/1985-FMT-VI_6_10_2`
@@ -186,6 +186,7 @@ SENT UPON SYSOUT
 - `conformance-suite/cases/VI.6.10@1985-DISPLAY-STATEMENT/1985-SR-VI_6_10_3-2`
 - `conformance-suite/cases/VI.6.10@1985-DISPLAY-STATEMENT/g85_bf13_03`
 - `conformance-suite/cases/VI.6.10@1985-DISPLAY-STATEMENT/g85_f13_01`
+- `conformance-suite/cases/VI.6.10@1985-DISPLAY-STATEMENT/r85-display-upon-mnemonic-name`
 - `conformance-suite/cases/VI.6.10@1985-DISPLAY-STATEMENT/w85_ca3_figurative_display_pcs`
 - `conformance-suite/cases/VI.6.10@1985-DISPLAY-STATEMENT/w85_l1_display_no_advancing`
 - `conformance-suite/cases/VI.6.10@1985-DISPLAY-STATEMENT/w85_l1_display_transfer_size`

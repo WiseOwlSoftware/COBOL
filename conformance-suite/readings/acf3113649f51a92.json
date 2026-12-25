@@ -1,0 +1,6 @@
+{"rule-digest": "acf3113649f51a92",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb5793_list_separator_where_space_2023", "test-digest": "04f15b887ffaea08", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb5867_picture_separator_2023", "test-digest": "0340efb968fa23c1", "shows": ["rule"], "how": "read", "reader": "opus"}]}

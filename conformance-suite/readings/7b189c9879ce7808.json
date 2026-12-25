@@ -9,7 +9,6 @@
   {"test": "c13d-rgd-entry-under-format-3", "test-digest": "9b92229b683bcdc4", "shows": ["d"], "how": "read", "reader": "opus"},
   {"test": "c13d-rgd-first-entry-not-level-1", "test-digest": "67102bddff108c5e", "shows": ["a"], "how": "read", "reader": "opus"},
   {"test": "c13d-rgd-format2-childless", "test-digest": "2e34133c26f43d12", "shows": ["c"], "how": "read", "reader": "opus"},
-  {"test": "c13d-rgd-format2-level-49", "test-digest": "eb9791320a9244b5", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "c13d-rgd-format2-level-49-control", "test-digest": "2739956c70161756", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "c13d-rgd-format2-level-48-childless", "test-digest": "3d96c5836845f9a5", "shows": ["c"], "how": "read", "reader": "sonnet"},
   {"test": "c13d-rgd-four-levels", "test-digest": "fe83c0f054de07b4", "shows": ["levels"], "how": "read", "reader": "opus"},
   {"test": "pb7034_report_group_entry_formats_85", "test-digest": "518233be379c73e1", "shows": ["b"], "how": "read", "reader": "opus"}]}

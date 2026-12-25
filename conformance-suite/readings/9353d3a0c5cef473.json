@@ -1,0 +1,8 @@
+{"rule-digest": "9353d3a0c5cef473",
+ "parts": [
+  {"id": "synonyms", "text": "REEL and UNIT are synonymous", "observable": "yes", "restricts": "no"},
+  {"id": "equivalent", "text": "the file is treated as one on a single device", "observable": "yes", "restricts": "no"},
+  {"id": "sequential-only", "text": "applicable only to files with sequential organization", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-GR-9_1_9-p1", "test-digest": "23dad4daf8d3d1ef", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2clo05_sequential_phrases_non_unit", "test-digest": "23390dde54635be8", "shows": ["synonyms", "equivalent"], "how": "read", "reader": "opus"}]}

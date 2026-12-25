@@ -1,0 +1,22 @@
+{"rule-digest": "dd5746a4dbcdc1cf",
+ "parts": [
+  {"id": "named", "text": "commit and rollback apply to the files and data items the APPLY COMMIT clause names", "observable": "yes", "restricts": "no"},
+  {"id": "types", "text": "sequential, line sequential, relative and indexed files may be named", "observable": "yes", "restricts": "no"},
+  {"id": "excluded-report", "text": "a report file may not be named", "observable": "yes", "restricts": "yes"},
+  {"id": "excluded-sort", "text": "a sort-merge file may not be named", "observable": "yes", "restricts": "yes"},
+  {"id": "elements", "text": "the clauses of several runtime elements are in effect together, each once its element is invoked", "observable": "yes", "restricts": "no"},
+  {"id": "active-canceled", "text": "the clause of a canceled element stays active until a COMMIT or ROLLBACK", "observable": "yes", "restricts": "no"},
+  {"id": "active-initial", "text": "the clause of an exited initial program stays active until a COMMIT or ROLLBACK", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "SR-12_4_6_3_3-2-report-file", "test-digest": "dfd48a8dade93f16", "shows": ["excluded-report"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "SR-12_4_6_3_3-2-report-file-control", "test-digest": "619166f9e4c076b6", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "commit_deactivates_the_clause_of_an_exited_initial_program", "test-digest": "a7bb2b63dde53d68", "shows": ["active-initial"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb2306_linage_page_rollback", "test-digest": "376cab72ecbff01b", "shows": ["named"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb3338_apply_commit_external_two_elements", "test-digest": "72e59c5cf6cbb03e", "shows": ["named", "elements"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb3338_apply_commit_rollback", "test-digest": "f648e043da775aed", "shows": ["named"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb3340_sequential_file_under_apply_commit", "test-digest": "3862f526ad8f6bda", "shows": ["named"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb3492_keyed_file_replaced_or_removed", "test-digest": "09fac59ea3762a3b", "shows": ["types"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb3541_deactivated_clause_releases_its_file", "test-digest": "d2b1a1c5a8e0c326", "shows": ["active-canceled"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7903_rollback_open_state_line_sequential", "test-digest": "183c9454d7883a0a", "shows": ["types"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "rollback_deactivates_the_clause_of_a_canceled_program", "test-digest": "e5351e014dde0415", "shows": ["active-canceled"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "rollback_deactivates_the_clause_of_an_exited_initial_program", "test-digest": "c313106c84ee2ceb", "shows": ["active-initial"], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -1,0 +1,9 @@
+{"rule-digest": "4a34119dd7e6d244",
+ "parts": [
+  {"id": "branch", "text": "a branching or conditional statement causes an explicit transfer", "observable": "yes", "restricts": "no"},
+  {"id": "alter", "text": "ALTER changes a transfer and is none itself", "observable": "yes", "restricts": "no"},
+  {"id": "main", "text": "EXIT PROGRAM in a program that is not called is no transfer", "observable": "yes", "restricts": "no"},
+  {"id": "called", "text": "EXIT PROGRAM in a called program is one", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-IV_4_4_2-p1", "test-digest": "813e8bb6f58f5e33", "shows": ["branch", "alter", "main"], "how": "read", "reader": "opus"},
+  {"test": "pb7033_scope_of_names_85", "test-digest": "5a06eba21aaa499b", "shows": ["called"], "how": "read", "reader": "opus"}]}

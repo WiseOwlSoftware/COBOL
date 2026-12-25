@@ -897,12 +897,6 @@
       "argument": "A mnemonic-name is declared only by the SPECIAL-NAMES phrase 'implementor-name-1 IS mnemonic-name-1' (§1985:VI.4.5.1: the paragraph provides for 'relating implementor-names to user-specified mnemonic-names'), and 'Implementor-name is a system-name; thus the formation of an implementor-name is defined by the implementor' (§1985:C.2 item 12). The 1985 text fixes no implementor-name, so a program that declares a mnemonic-name in its Configuration Section (to reference it from a contained program) spells a word some conforming implementation refuses or binds to another device or switch (CONSOLE, UPSI-7, SWITCH-1, C01 are each some implementor's). And every reference to a mnemonic-name (DISPLAY UPON, ACCEPT FROM, WRITE ADVANCING, a switch's ON/OFF STATUS condition) acts on the device, channel or switch the implementor associates with the name, whose effect is the implementor's too (§1985:VI.6.10.4 GR2 for a device: the existing test's DISPLAY UPON CON-DEV is withdrawn for it, kb/Work PB6904). No source text can both declare a mnemonic-name and be a program of every conforming implementation.",
       "refuted": "conformance-suite/implementor-only-refutations/pb7024.jsonl"
     },
-    "1985-SR-XIV.3.6.3-4": {
-      "citation": "§1985:XIV.3.6.3 SR4",
-      "quote": "the name is identified with a particular feature specified by the implementor",
-      "argument": "SR4: \"When the mnemonic-name phrase is used, the name is identified with a particular feature specified by the implementor. The mnemonic-name is defined in the SPECIAL-NAMES paragraph\". The only way to define such a mnemonic-name is the SPECIAL-NAMES entry 'implementor-name IS mnemonic-name', and an implementor-name is a system-name: \"Rules for the formation of a system-name are defined by the implementor\" (§1985:IV.4.2.2.1.2), and which implementor-names exist and what feature each names is the implementor's. So every program that writes the phrase names an implementor-name (C01 in the existing test is WiseOwl's/IBM's, not the standard's): a compiler without that name rightly refuses even the compilation, and the run-time effect (the feature) is the implementor's too. No program text reaches the rule without an implementor's choice, at compile time or run time.",
-      "refuted": "conformance-suite/implementor-only-refutations/pb7024.jsonl"
-    },
     "1985-GR-VI.5.13.4-10": {
       "citation": "§1985:VI.5.13.4 GR10",
       "quote": "Any rules for synchronization of the records of a data file, as this affects the synchronization of elementary items, will be specified by the implementor",
@@ -2459,6 +2453,18 @@
       "quote": "The ability to detect this is processor dependent",
       "argument": "a) needs a file that supports no write, no input-output or no read operations. The language gives a file no such property: a file that the program itself creates by OPEN OUTPUT supports all operations, and a printer, a directory or another device reaches the program only through the ASSIGN clause, where \"The meaning and rules for the allowable specification of device-name-1 and the value of literal-1 are defined by the implementor\" (§2023:12.4.5.2 SR5). b) needs a file that the run unit has no authority to access, which no statement makes, and its detection is processor dependent (A.3 item 11), as the quotation says. The suite has no way to supply such a file.",
       "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-9-12.jsonl"
+    },
+    "2002-GR-9.1.12.5-5": {
+      "citation": "§2002:12.3.4.2 SR5",
+      "quote": "The meaning and rules for the allowable specification of device-name-1 and the value of literal-1 are defined by the implementor",
+      "argument": "Status 37 needs a file that supports no write, no input-output or no read operations. The language gives a file no such property: a file that the program itself creates by OPEN OUTPUT supports all operations, and a printer, a directory or another device reaches the program only through the ASSIGN clause, whose device-names and literals are the implementor's, as the quotation says. The suite has no way to supply such a file. The 2023 rule with the same sense is ruled (GR-9.1.13.6-6).",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-9-12-older-rows.jsonl"
+    },
+    "2014-GR-9.1.12.5-5": {
+      "citation": "§2014:12.4.4.2 SR5",
+      "quote": "The meaning and rules for the allowable specification of device-name-1 and the value of literal-1 are defined by the implementor",
+      "argument": "Status 37 needs a file that supports no write, no input-output or no read operations. The language gives a file no such property: a file that the program itself creates by OPEN OUTPUT supports all operations, and a printer, a directory or another device reaches the program only through the ASSIGN clause, whose device-names and literals are the implementor's, as the quotation says. The suite has no way to supply such a file. The 2023 rule with the same sense is ruled (GR-9.1.13.6-6).",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-9-12-older-rows.jsonl"
     },
     "GR-9.1.15-p3": {
       "citation": "§2023:9.1.15",

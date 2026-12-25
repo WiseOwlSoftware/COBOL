@@ -6,6 +6,9 @@
   {"id": "self-kind", "text": "SELF of the other kind is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_8_35_2-14", "test-digest": "d3fbc0dea4f8a3ae", "shows": ["accepted"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "set-active-class-factory-phrases-differ", "test-digest": "1ce089f3c4cc9851", "shows": ["factory"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "set-active-class-to-self-of-the-factory", "test-digest": "e720238e48213f0f", "shows": ["self-kind"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "set_active_class_with_agreeing_factory_phrases", "test-digest": "287d389ffc5384d6", "shows": ["accepted"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "suite14-set-active-class-to-class", "test-digest": "0327810f5f3b142f", "shows": ["other"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "suite14-set-active-class-to-interface", "test-digest": "d491127ea9fd2ba2", "shows": ["other"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "suite14-set-active-class-to-universal", "test-digest": "ff2e92288352b372", "shows": ["other"], "how": "read", "reader": "claude-opus-5-6"},

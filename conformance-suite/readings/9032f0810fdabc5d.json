@@ -1,0 +1,9 @@
+{"rule-digest": "9032f0810fdabc5d",
+ "parts": [
+  {"id": "fixed", "text": "refused with fixed-length records", "observable": "yes", "restricts": "yes"},
+  {"id": "varying", "text": "permitted with RECORD IS VARYING", "observable": "yes", "restricts": "no"},
+  {"id": "absent", "text": "without a RECORD clause", "observable": "implementor", "restricts": "no", "clause": "§2023:12.4.5.11.3 SR1", "quote": "The RECORD clause is not specified and the implementor has specified that variable-length records are obtained in this circumstance."}],
+ "pairs": [
+  {"test": "record_delimiter_of_a_feature_name", "test-digest": "37ff1b3710962d4c", "shows": ["varying"], "how": "read", "reader": "opus"},
+  {"test": "record_delimiter_standard_1_fixed", "test-digest": "14400d0ce87d9b89", "shows": ["fixed"], "how": "read", "reader": "opus"},
+  {"test": "record_delimiter_standard_1_varying", "test-digest": "e5ce8baffb3b1097", "shows": ["varying"], "how": "read", "reader": "opus"}]}

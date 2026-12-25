@@ -1,0 +1,9 @@
+{"rule-digest": "ff6f77d5d4bfc094",
+ "parts": [
+  {"id": "context", "text": "AWAY-FROM-ZERO is reserved in the context: ROUNDED phrase", "observable": "yes", "restricts": "no"},
+  {"id": "elsewhere", "text": "otherwise it is treated as a user-defined word", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-14_7_4_2", "test-digest": "13a7614577a37728", "shows": ["context"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_10-all-words", "test-digest": "2cdd7cec431248ff", "shows": ["elsewhere"], "how": "read", "reader": "opus"},
+  {"test": "rounded_modes", "test-digest": "bbd1f2e1d284d8b2", "shows": ["context"], "how": "read", "reader": "opus"},
+  {"test": "suite14_context_sensitive_words_as_names", "test-digest": "22cd8d4d842f8aae", "shows": ["elsewhere"], "how": "read", "reader": "opus"}]}

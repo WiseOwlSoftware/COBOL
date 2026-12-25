@@ -1,0 +1,10 @@
+{"rule-digest": "07ae89fdb4c08aa7",
+ "parts": [
+  {"id": "varying", "text": "The identifier in the associated VARYING or AFTER phrase", "observable": "yes", "restricts": "yes"},
+  {"id": "by-item", "text": "The identifier in the associated BY phrase", "observable": "yes", "restricts": "yes"},
+  {"id": "by-literal", "text": "The literal in the associated BY phrase", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "perform-after-noninteger-from-index", "test-digest": "4d21ea349add7602", "shows": ["varying"], "how": "read", "reader": "opus"},
+  {"test": "perform-from-index-noninteger-by-item", "test-digest": "ebd626bacd94a77e", "shows": ["by-item"], "how": "read", "reader": "opus"},
+  {"test": "perform-from-index-noninteger-by-literal", "test-digest": "a6defd419bbbdc4e", "shows": ["by-literal"], "how": "read", "reader": "opus"},
+  {"test": "perform-from-index-noninteger-varying", "test-digest": "d09971de30d9ec37", "shows": ["varying"], "how": "read", "reader": "opus"}]}

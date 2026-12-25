@@ -1,0 +1,8 @@
+{"rule-digest": "e19ac9c843571303",
+ "parts": [
+  {"id": "clause-word", "text": "a word of a clause of the list is refused as a user-defined word", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb7028_reserved_words_in_formats_85", "test-digest": "9824fc57e8865c15", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "reserved-word-select-as-data-name", "test-digest": "b05e366c413ae6a5", "shows": ["clause-word"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "words-near-reserved-words-2-85", "test-digest": "a7aa219e99b0e200", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "words_that_begin_like_reserved_words_control", "test-digest": "91cceb6930002dc3", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

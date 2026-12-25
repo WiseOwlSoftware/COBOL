@@ -5,8 +5,8 @@
       "source": "catalog",
       "id": "floating-debugging-on-fixed-indicator",
       "severity": "error",
-      "title": "A line with a fixed debugging indicator (D in column 7) or the fixed continuation indicator (a hyphen in column 7) also begins its program text with the floating debugging indicator >>D. ISO/IEC 1989:2002 clause 6.1.2.1 SR8: \"A floating debugging indicator shall not be specified on a line that contains a fixed debugging indicator or a fixed continuation indicator.\" Use one indicator on the line.",
-      "rule": "ISO/IEC 1989:2002 clause 6.1.2.1 SR8",
+      "title": "A line with a fixed debugging indicator (D in column 7) or the fixed continuation indicator (a hyphen in column 7) also begins its program text with the floating debugging indicator >>D. ISO §2002:6.1.2.1 SR8: \"A floating debugging indicator shall not be specified on a line that contains a fixed debugging indicator or a fixed continuation indicator.\" Use one indicator on the line.",
+      "rule": "ISO §2002:6.1.2.1 SR8",
       "no1985Rule": "The floating indicators of the reference format (*>, >>D, the floating continuation) are not in ANSI X3.23-1985, whose reference format has only the fixed indicator area, so the 1985 text has no rule of them."
     }
   ]

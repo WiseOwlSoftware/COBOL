@@ -3,4 +3,7 @@
   {"id": "assigned", "text": "the address is assigned to the based item", "observable": "yes", "restricts": "no"},
   {"id": "each", "text": "for each data-name-1, in the order written", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_9_39_4-13", "test-digest": "f56086ff68bc4c5d", "shows": ["assigned", "each"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-GR-14_8_35_3-12", "test-digest": "ca079efa27494f6b", "shows": ["assigned"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "GR-14_9_39_4-13", "test-digest": "f56086ff68bc4c5d", "shows": ["assigned", "each"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "based_pointer", "test-digest": "1ce4d211e081c57c", "shows": ["assigned"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb450_set_format7_receiving_list", "test-digest": "2cea0bc2c8176c23", "shows": ["assigned", "each"], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -1,0 +1,8 @@
+{"rule-digest": "2e1204e7adb72062",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "read-into-own-record-area", "test-digest": "5eeed1dde0b2fc8b", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "read-into-own-record-indexed", "test-digest": "7e306eda4a080891", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "read-into-own-record-relative", "test-digest": "51efd4058860bf04", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "return-into-own-record-area", "test-digest": "df71ef0649eca29b", "shows": ["rule"], "how": "read", "reader": "opus"}]}

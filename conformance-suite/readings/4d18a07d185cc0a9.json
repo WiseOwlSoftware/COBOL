@@ -9,4 +9,5 @@
   {"test": "2002-GR-14_8_27_3-10", "test-digest": "9f35f099734297d4", "shows": ["leave"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_27_3-10-2", "test-digest": "22a1bf6741d498c3", "shows": ["transfer"], "how": "read", "reader": "opus"},
   {"test": "ec_range_perform_varying", "test-digest": "9ed6af1428bcdbfd", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb440_perform_range_composition", "test-digest": "caaa5f1efe1f6aa1", "shows": ["transfer"], "how": "read", "reader": "opus"}]}
+  {"test": "pb440_perform_range_composition", "test-digest": "caaa5f1efe1f6aa1", "shows": ["transfer"], "how": "read", "reader": "opus"},
+  {"test": "perform_range_includes_a_use_procedure", "test-digest": "066d5932db505a87", "shows": ["declaratives"], "how": "read", "reader": "opus"}]}

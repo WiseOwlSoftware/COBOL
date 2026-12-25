@@ -1,0 +1,5 @@
+{"rule-digest": "9653cc11624e970d",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "initialize-group-holding-odo", "test-digest": "3ffbfd636b68db35", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "2d477c9e17f0efb3",
+ "parts": [
+  {"id": "rule", "text": "a GO TO in an independent segment must not be altered from a section with another segment-number", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-SR-XVI_3_3_1-p1", "test-digest": "221112c63f93a411", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XVI_3_3_1-p1-control", "test-digest": "85ab8da93317bdf2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7035_alter_within_independent_segment", "test-digest": "8dbea0faca8d6363", "shows": [], "how": "read", "reader": "opus"}]}

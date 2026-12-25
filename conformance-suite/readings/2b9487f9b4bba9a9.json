@@ -1,0 +1,14 @@
+{"rule-digest": "2b9487f9b4bba9a9",
+ "parts": [
+  {"id": "program", "text": "an outermost program and its contained programs are source units", "observable": "yes", "restricts": "no"},
+  {"id": "prototypes", "text": "program and function prototypes are", "observable": "yes", "restricts": "no"},
+  {"id": "function", "text": "a function definition is", "observable": "yes", "restricts": "no"},
+  {"id": "class", "text": "a class definition, its factory and instance definitions and their methods are", "observable": "yes", "restricts": "no"},
+  {"id": "interface", "text": "an interface definition and its method prototypes are", "observable": "yes", "restricts": "no"},
+  {"id": "no-marker", "text": "the last source unit may end with the compilation group", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-10_2-p1", "test-digest": "7bcccc2b0c930fc0", "shows": ["no-marker"], "how": "read", "reader": "opus"},
+  {"test": "GR-10_7_4-1", "test-digest": "14b5478ee9dfb781", "shows": ["program"], "how": "read", "reader": "opus"},
+  {"test": "SR-10_6_2-1", "test-digest": "8f068380d22cefc1", "shows": ["prototypes", "function"], "how": "read", "reader": "opus"},
+  {"test": "pb3342_slot_named_like_its_class", "test-digest": "afcedaa60d18f8ce", "shows": ["class", "interface"], "how": "read", "reader": "opus"},
+  {"test": "pb7690_prototype_signature_same", "test-digest": "c3eb8282c09bf102", "shows": ["prototypes"], "how": "read", "reader": "opus"}]}

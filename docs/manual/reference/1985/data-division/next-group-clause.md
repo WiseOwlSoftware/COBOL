@@ -58,11 +58,11 @@ ignores the NEXT GROUP clause of each control footing that is not at the highest
 The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-85-TERMINATE-BREAK** (determination): the control break at TERMINATE at COBOL-85
+- **D-RW-NEXT-GROUP-SUM-SIZE-CONTROL** (determination): Report Writer: the group after a saved NEXT GROUP integer, the time EC-REPORT-SUM-SIZE is raised, and the break test of a numeric CONTROL item
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
 - **D-RW-85** (determination): Report Writer at --std 85 — four rules the 1985 text states differently from 2002 and 2023, the GENERATE report-name rule that only the 1985 text words, and the clause-combination table
-- **D-RW-NEXT-GROUP-SUM-SIZE-CONTROL** (determination): Report Writer: the group after a saved NEXT GROUP integer, the time EC-REPORT-SUM-SIZE is raised, and the break test of a numeric CONTROL item
 - **D-RW-OR-PAGE-REPEATED-HEADING** (determination): Report Writer: what the repeated printing of an OR PAGE control heading does besides printing its lines, and where the next group goes when the heading's NEXT GROUP clause leaves it no room (2002…
 - **LINE-NEXT-PAGE** (documented non-support): S — three points the LINE clause's NEXT PAGE phrase leaves open
 - **NEXT-GROUP** (documented non-support): S — three points [§2023:13.18.37.4](../../../../standard/2023/clause-13-18-37/#13-18-37-4) (the NEXT GROUP clause) leaves open
@@ -71,6 +71,8 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 
 <!-- hand:specifics -->
 When an absolute NEXT GROUP integer cannot be honored on the current page, the RWCS saves it for the next page. At
+`--std 85`, a body group that still fits on the current page ends the saved integer: the group after it, if it opens the
+next page, starts on the FIRST DETAIL line (**D-RW-NEXT-GROUP-SUM-SIZE-CONTROL**, point (a)). At
 `--std 85`, if the report ends before another body group uses the saved integer, the first control footing that
 TERMINATE produces meets the saved integer in its fit test (**D-RW-85**, point (b)); from the 2002 edition on, TERMINATE
 discards it.
@@ -214,7 +216,7 @@ takes the LAST DETAIL value 6 ([§1985:XIII.3.8.4 GR2](../../../../standard/1985
 ## Proven by
 
 <!-- generated:proven-by -->
-20 conformance-suite test(s) name a rule of this entry in their header:
+21 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.37-NEXT-GROUP/c13d-next-group-absolute-unpaged`
 - `conformance-suite/cases/13.18.37-NEXT-GROUP/c13d-next-group-absolute-unpaged-control`
@@ -226,6 +228,7 @@ takes the LAST DETAIL value 6 ([§1985:XIII.3.8.4 GR2](../../../../standard/1985
 - `conformance-suite/cases/13.18.37-NEXT-GROUP/c13d-next-group-next-page-footing-control`
 - `conformance-suite/cases/13.18.37-NEXT-GROUP/c13d-next-group-over-9999-unpaged`
 - `conformance-suite/cases/13.18.37-NEXT-GROUP/c13d-next-group-over-9999-unpaged-control`
+- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/pb9540_saved_next_group_not_set_by_final_group_85`
 - `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/pb5252_line_and_next_group_three_digits`
 - `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/pb7034_line_and_next_group_forms_85`
 - `conformance-suite/cases/XIII.3.16@1985-NEXT-GROUP-CLAUSE/1985-FMT-XIII_3_16_2`

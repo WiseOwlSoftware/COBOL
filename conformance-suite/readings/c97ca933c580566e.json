@@ -1,0 +1,9 @@
+{"rule-digest": "c97ca933c580566e",
+ "parts": [
+  {"id": "stages", "text": "processed either in the text manipulation stage or the compilation stage, as specified in 7.2", "observable": "no", "restricts": "no", "clause": "§2023:7.3.4", "quote": "Compiler directives are processed either in the text manipulation stage or the compilation stage of processing, as specified in 7.2, Text manipulation"},
+  {"id": "order", "text": "During the compilation stage, compiler directives are processed in the order encountered in the structured compilation group", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-7_2_3-2", "test-digest": "994b39b8bb485a30", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "GR-7_3_4-2", "test-digest": "b41716924c9a9db7", "shows": ["order"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2trn04_on_enables_following", "test-digest": "2ed3d413bafa83f4", "shows": ["order"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2trn06_off_disables_following", "test-digest": "ce267b3e1ebf6c4d", "shows": ["order"], "how": "read", "reader": "claude-opus-5-6"}]}

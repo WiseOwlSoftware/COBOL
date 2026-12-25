@@ -3,4 +3,6 @@
   {"id": "not-restored", "text": "files and data items without an active APPLY COMMIT clause are not restored", "observable": "yes", "restricts": "no"},
   {"id": "external", "text": "unless they are EXTERNAL and subject to an active APPLY COMMIT clause in another runtime element", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_9_36_4-5", "test-digest": "f9c6b4d6b3c18933", "shows": ["external"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "GR-14_9_36_4-5", "test-digest": "f9c6b4d6b3c18933", "shows": ["external"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "GR-14_9_36_4-6", "test-digest": "04a319c3c9a6033b", "shows": ["not-restored"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "rollback_restores_an_external_item_of_an_ended_program", "test-digest": "12518ffc13dc8674", "shows": ["external"], "how": "read", "reader": "claude-opus-5-6"}]}

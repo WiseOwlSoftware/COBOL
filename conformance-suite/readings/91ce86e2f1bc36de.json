@@ -1,0 +1,16 @@
+{"rule-digest": "91ce86e2f1bc36de",
+ "parts": [
+  {"id": "in-table", "text": "The data item identified by a key data-name shall be the same as, or subordinate to, the data item referenced by data-name-2", "observable": "yes", "restricts": "yes"},
+  {"id": "qualified", "text": "Key data items may be qualified", "observable": "yes", "restricts": "no"},
+  {"id": "class", "text": "Key data items shall not be of class boolean, object, or pointer", "observable": "yes", "restricts": "yes"},
+  {"id": "variable-length", "text": "The data items identified by key data-names shall not be variable-length data items", "observable": "no", "restricts": "yes", "clause": "§2002:13.16.36.2", "quote": "Has a variable-occurrence data item subordinate to it"},
+  {"id": "occurs", "text": "it shall not be described with an OCCURS clause", "observable": "yes", "restricts": "yes"},
+  {"id": "under-occurs", "text": "it shall not be subordinate to an entry that is also subordinate to data-name-2 and contains an OCCURS clause", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-14_8_36_2-14", "test-digest": "8b3a86cce8d8dda4", "shows": ["under-occurs"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_8_36_2-14-legal", "test-digest": "2ffdcf9de81bbe2e", "shows": ["qualified"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_8_36_2-14-object", "test-digest": "94e107cc82122ae2", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_8_36_2-14-pointer", "test-digest": "7a59f64a563e1135", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "pb1173-sort-table-key-boolean", "test-digest": "2ecb28f28b1834f6", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "pb1173-sort-table-key-inner-occurs", "test-digest": "c15669ecc5d9cb47", "shows": ["occurs"], "how": "read", "reader": "opus"},
+  {"test": "pb1173-sort-table-key-outside-table", "test-digest": "fb9686309a74b63d", "shows": ["in-table"], "how": "read", "reader": "opus"}]}

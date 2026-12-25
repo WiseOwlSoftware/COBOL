@@ -1,0 +1,11 @@
+{"rule-digest": "023267cec0bb75cd",
+ "parts": [
+  {"id": "binary-char", "text": "binary-char", "observable": "yes", "restricts": "yes"},
+  {"id": "binary-short", "text": "binary-short", "observable": "yes", "restricts": "yes"},
+  {"id": "binary-long", "text": "binary-long", "observable": "yes", "restricts": "yes"},
+  {"id": "binary-double", "text": "binary-double", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "move-binary-char-to-alphanumeric", "test-digest": "0d949496f7c82954", "shows": ["binary-char"], "how": "read", "reader": "opus"},
+  {"test": "move-binary-double-to-alphanumeric", "test-digest": "0f8d59eb329ea9b9", "shows": ["binary-double"], "how": "read", "reader": "opus"},
+  {"test": "move-binary-long-to-alphanumeric", "test-digest": "e39a483612855576", "shows": ["binary-long"], "how": "read", "reader": "opus"},
+  {"test": "move-binary-short-to-alphanumeric", "test-digest": "dc1f69de480d3590", "shows": ["binary-short"], "how": "read", "reader": "opus"}]}

@@ -3,5 +3,5 @@
   {"id": "condition", "text": "If a parameter for which the omitted-argument condition is true is referenced in an invoked method, the EC-OO-ARG-OMITTED exception condition is set to exist", "observable": "yes", "restricts": "no"},
   {"id": "except", "text": "except as an argument or in the omitted-argument condition", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-GR-14_6_12_1_5-T14_55", "test-digest": "269746179e07b28c", "shows": ["condition"], "how": "read", "reader": "opus"},
-  {"test": "GR-14_9_23_4-10", "test-digest": "3869eee19aff4347", "shows": ["except"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-GR-14_6_12_1_5-T14_55", "test-digest": "269746179e07b28c", "shows": ["condition"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "GR-14_9_23_4-10", "test-digest": "3869eee19aff4347", "shows": ["except"], "how": "read", "reader": "claude-opus-5-6"}]}

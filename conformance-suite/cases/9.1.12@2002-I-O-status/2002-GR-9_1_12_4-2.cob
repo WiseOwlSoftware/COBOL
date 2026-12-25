@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-9_1_12_4-2
-      *> rules: [2002-GR-9.1.12.4-2, 2014-GR-9.1.12.4-2]
-      *> accept: [2002, 2014]
+      *> rules: [2002-GR-9.1.12.4-2, 2014-GR-9.1.12.4-2, GR-9.1.13.5-2]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:9.1.12.4 GR2 (I-O status). An output test: the program
@@ -9,6 +9,8 @@
       *> its .out holds, the outcome the rule requires. Placed from the
       *> audit's draft, confirmed by scripts/spec/place_witnesses.py
       *> (kb/Work PB4995).
+      *> The later texts have the same rule: §2014:9.1.12.4 GR2 and
+      *> §2023:9.1.13.5 GR2.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DUPREL.
        ENVIRONMENT DIVISION.

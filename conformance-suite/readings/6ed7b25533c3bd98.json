@@ -5,4 +5,7 @@
   {"id": "user-default", "text": "the category from the user default", "observable": "yes", "restricts": "no"},
   {"id": "system-default", "text": "the category from the system default", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "locale_defaults_and_switches", "test-digest": "0751f8cf3676c5b9", "shows": ["locale-name", "user-default", "system-default"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "set_locale_from_saved_locale", "test-digest": "2ccf56ea3d0bef19", "shows": ["identifier"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "set_locale_to_another_locale", "test-digest": "ce873171d6cba22f", "shows": ["locale-name", "user-default", "system-default"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "set_locale_user_default_and_category", "test-digest": "59b8427582dd7740", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

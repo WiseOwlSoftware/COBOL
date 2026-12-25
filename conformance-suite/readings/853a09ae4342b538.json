@@ -1,0 +1,7 @@
+{"rule-digest": "853a09ae4342b538",
+ "parts": [
+  {"id": "symbols", "text": "the string is a combination of A, X, 9, B, 0 and / with at least one A or X and at least one B, 0 or /", "observable": "yes", "restricts": "no"},
+  {"id": "content", "text": "the content is characters of the character set of the computer", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VI_5_9_4-5", "test-digest": "b3033769a2905e16", "shows": ["content"], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-edited-with-each-symbol", "test-digest": "af3a6f7b46936308", "shows": ["symbols", "content"], "how": "read", "reader": "opus"}]}

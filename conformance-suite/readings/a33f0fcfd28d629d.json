@@ -1,5 +1,8 @@
 {"rule-digest": "a33f0fcfd28d629d",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "reuse", "text": "the area of one sort may be reused by another", "observable": "no", "restricts": "no", "clause": "§2002:12.3.6.3", "quote": "is available for reuse in sorting or merging any of the other sort or merge files"},
+  {"id": "allocated", "text": "areas of the other files may be used", "observable": "implementor", "restricts": "no", "clause": "§2002:12.3.6.3", "quote": "The extent of such allocation shall be specified by the implementor"},
+  {"id": "separate", "text": "the areas of the files that are no sort files are not shared", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-12_4_6_4_4-4", "test-digest": "8af23a2936d1ba2d", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c9-12"}]}
+  {"test": "GR-12_4_6_4_4-4", "test-digest": "8af23a2936d1ba2d", "shows": ["separate"], "how": "read", "reader": "refute-tests-a1-c9-12"},
+  {"test": "g85_f26_03", "test-digest": "0e9d61bac78f1c09", "shows": ["separate"], "how": "read", "reader": "opus"}]}

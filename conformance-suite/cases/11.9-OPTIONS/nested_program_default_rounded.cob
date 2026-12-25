@@ -1,0 +1,90 @@
+*>--- conformance-case
+*> id: nested_program_default_rounded
+*> rules: [GR-11.9.4-1, 2014-GR-11.9.3-1]
+*> accept: {from: 2014}
+*> requires: [A.3-9]
+*> source-format: free
+*>---
+*> §2023:11.9.4 GR1 (§2014:11.9.3 GR1): "The clauses in the OPTIONS paragraph apply to the source element in which
+*> they are specified and to all source elements contained in that source element unless overridden by a clause in an
+*> OPTIONS paragraph in a contained source element."
+*> NDRIN has no OPTIONS paragraph: the TRUNCATION of NDROUT governs it, and 2.7 gives 2. NDROVR has its own clause,
+*> NEAREST-EVEN: 2.7 gives 3. NDRDEEP is contained in NDROVR and has none: 2.7 gives 3. NDROTH has an OPTIONS
+*> paragraph without the DEFAULT ROUNDED clause, which overrides nothing: 2. Without any DEFAULT ROUNDED clause the
+*> mode is NEAREST-AWAY-FROM-ZERO (§2023:11.9.6.3 GR2), so a compiler that does not pass the clause down prints 3 for
+*> NDRIN.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. NDROUT.
+OPTIONS.
+    DEFAULT ROUNDED MODE IS TRUNCATION.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 A PIC 9.
+01 E PIC X.
+PROCEDURE DIVISION.
+MAIN-PARA.
+    COMPUTE A ROUNDED = 2.7
+    MOVE A TO E
+    DISPLAY "OWN " E
+    CALL "NDRIN"
+    CALL "NDROVR"
+    CALL "NDROTH"
+    STOP RUN.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. NDRIN.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 A PIC 9.
+01 E PIC X.
+PROCEDURE DIVISION.
+MAIN-PARA.
+    COMPUTE A ROUNDED = 2.7
+    MOVE A TO E
+    DISPLAY "CONTAINED " E
+    GOBACK.
+END PROGRAM NDRIN.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. NDROVR.
+OPTIONS.
+    DEFAULT ROUNDED MODE IS NEAREST-EVEN.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 A PIC 9.
+01 E PIC X.
+PROCEDURE DIVISION.
+MAIN-PARA.
+    COMPUTE A ROUNDED = 2.7
+    MOVE A TO E
+    DISPLAY "OVERRIDDEN " E
+    CALL "NDRDEEP"
+    GOBACK.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. NDRDEEP.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 A PIC 9.
+01 E PIC X.
+PROCEDURE DIVISION.
+MAIN-PARA.
+    COMPUTE A ROUNDED = 2.7
+    MOVE A TO E
+    DISPLAY "DEEPER " E
+    GOBACK.
+END PROGRAM NDRDEEP.
+END PROGRAM NDROVR.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. NDROTH.
+OPTIONS.
+    ARITHMETIC IS NATIVE.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 A PIC 9.
+01 E PIC X.
+PROCEDURE DIVISION.
+MAIN-PARA.
+    COMPUTE A ROUNDED = 2.7
+    MOVE A TO E
+    DISPLAY "OTHER CLAUSE " E
+    GOBACK.
+END PROGRAM NDROTH.
+END PROGRAM NDROUT.

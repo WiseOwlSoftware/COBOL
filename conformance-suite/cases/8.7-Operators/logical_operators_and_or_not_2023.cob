@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: logical_operators_and_or_not_2023
-      *> rules: [SR-8.7.6-p1]
+      *> rules: [SR-8.7.6-p1, GR-8.8.4.9-T1.1]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

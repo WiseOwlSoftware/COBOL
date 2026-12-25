@@ -1,0 +1,6 @@
+{"rule-digest": "27037c3dc45f0553",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "omitted_organization_is_record_sequential", "test-digest": "9be8f7f2cac866d7", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb706_organization_record_sequential", "test-digest": "cc4803beae9a8ded", "shows": [], "how": "read", "reader": "opus"}]}

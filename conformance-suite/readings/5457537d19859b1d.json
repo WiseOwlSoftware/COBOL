@@ -1,0 +1,8 @@
+{"rule-digest": "5457537d19859b1d",
+ "parts": [
+  {"id": "line", "text": "a comment line when specified as the first character-string in the program-text area", "observable": "yes", "restricts": "no"},
+  {"id": "inline", "text": "an inline comment when specified following one or more character-strings in the program-text area", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "SR-6_2_3_2-1", "test-digest": "a1ff87a21b925a47", "shows": ["inline"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "SR-6_2_3_2-2", "test-digest": "0d30c844e8a97e99", "shows": ["inline"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1493_floating_comment_fixed", "test-digest": "e28d13f168e106d2", "shows": ["line"], "how": "read", "reader": "claude-opus-5-6"}]}

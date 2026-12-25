@@ -8,5 +8,7 @@
   {"id": "zero", "text": "ZERO is alphanumeric, boolean, national or numeric as the receiver is", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_24_3-5", "test-digest": "5b3c68737e411fb0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "move_all_symbolic_character", "test-digest": "ac976f495623e90b", "shows": ["all-symbolic"], "how": "read", "reader": "opus"},
   {"test": "move_figurative_constant_categories", "test-digest": "2691c5bbe4f4abe7", "shows": ["all-literal", "high-low-quote", "space", "zero"], "how": "read", "reader": "opus"},
+  {"test": "move_low_value_to_numeric_receivers", "test-digest": "a1353bc0fd3e6233", "shows": ["high-low-quote-numeric"], "how": "read", "reader": "opus"},
   {"test": "pb3468_figurative_constant_receivers", "test-digest": "fe3e892534615fd1", "shows": ["all-literal", "high-low-quote", "space", "zero"], "how": "read", "reader": "opus"}]}

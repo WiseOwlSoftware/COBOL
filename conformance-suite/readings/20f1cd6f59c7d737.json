@@ -1,0 +1,10 @@
+{"rule-digest": "20f1cd6f59c7d737",
+ "parts": [
+  {"id": "characters", "text": "letters, digits and hyphens form a user-defined word", "observable": "yes", "restricts": "no"},
+  {"id": "only", "text": "no other character may be used", "observable": "yes", "restricts": "yes"},
+  {"id": "ends", "text": "the hyphen may not be the first or last character", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-SR-IV_4_2_2_1_1-p1", "test-digest": "80e48c35ca26c91a", "shows": ["ends"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-udw-chars-legal-85", "test-digest": "6be4a2cec324ebab", "shows": ["characters"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-udw-trailing-hyphen-85", "test-digest": "06d4f8758ec6ce4d", "shows": ["ends"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-udw-underscore-85", "test-digest": "719f4149b0025223", "shows": ["only"], "how": "read", "reader": "opus"}]}

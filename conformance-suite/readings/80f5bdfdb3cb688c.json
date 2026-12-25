@@ -1,0 +1,7 @@
+{"rule-digest": "80f5bdfdb3cb688c",
+ "parts": [
+  {"id": "class", "text": "a class-name of the REPOSITORY paragraph may be used in nested source elements", "observable": "yes", "restricts": "no"},
+  {"id": "interface", "text": "an interface-name of the REPOSITORY paragraph may be used in nested source elements", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-8_4_5_3-p5", "test-digest": "8d0f0ce08d9f27ac", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_4_6_4-p5", "test-digest": "77cb7d50cb02741d", "shows": ["interface"], "how": "read", "reader": "opus"}]}

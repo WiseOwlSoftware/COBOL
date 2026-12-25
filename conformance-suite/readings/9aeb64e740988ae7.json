@@ -1,0 +1,9 @@
+{"rule-digest": "9aeb64e740988ae7",
+ "parts": [
+  {"id": "repeated", "text": "the string is repeated and truncated to the size of the associated item", "observable": "yes", "restricts": "no"},
+  {"id": "justified", "text": "it is done before and independently of the JUSTIFIED clause", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "figurative_every_word", "test-digest": "3db65f318670ac85", "shows": ["repeated"], "how": "read", "reader": "opus"},
+  {"test": "g2002_figurative_all_literal_length", "test-digest": "df8722027170a869", "shows": ["justified"], "how": "read", "reader": "opus"},
+  {"test": "pb1910_value_all_literal_redefined_record", "test-digest": "2f0b59f82e3081c0", "shows": ["repeated"], "how": "read", "reader": "opus"},
+  {"test": "pb7005_all_literal_opposite_literal_2002", "test-digest": "f2e3bf49d35b20dc", "shows": ["repeated"], "how": "read", "reader": "opus"}]}

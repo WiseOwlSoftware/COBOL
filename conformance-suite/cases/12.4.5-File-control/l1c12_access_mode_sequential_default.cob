@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1c12_access_mode_sequential_default
       *> rules: [GR-12.4.5.5.3-1, GR-12.4.5.5.3-2, FMT-12.4.5.5.1,
-      *>    2014-GR-12.4.4.4.3-1, 2014-GR-12.4.4.4.3-2]
+      *>    2014-GR-12.4.4.4.3-1, 2014-GR-12.4.4.4.3-2,
+      *>    2002-GR-12.3.4.4.3-2]
       *> accept: [2002, 2014]
       *> requires: [A.3-34]
       *> source-format: fixed

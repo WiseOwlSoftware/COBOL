@@ -1,0 +1,5 @@
+{"rule-digest": "1e6a4874c198b8a9",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2023:7.3.17.4 GR3", "quote": "When OFF is specified or implied, a value greater than 59 shall not be reported in the seconds position of the value returned from"}],
+ "pairs": [
+  {"test": "GR-7_3_17_4-3", "test-digest": "94fe3d3cb09d1ca1", "shows": [], "how": "read", "reader": "opus"}]}

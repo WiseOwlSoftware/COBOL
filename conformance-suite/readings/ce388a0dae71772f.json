@@ -1,0 +1,7 @@
+{"rule-digest": "ce388a0dae71772f",
+ "parts": [
+  {"id": "boundary", "text": "a write outside the boundaries of the file", "observable": "implementor", "restricts": "no", "clause": "§2002:9.1.12.4", "quote": "The implementor specifies the manner in which these boundaries are defined"},
+  {"id": "digits", "text": "a sequential WRITE whose record number has more digits than the relative key", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-9_1_13_5-4", "test-digest": "e6c2f99415a3caf9", "shows": ["digits"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf26_02", "test-digest": "ff6ffa23f8b9bbb2", "shows": [], "how": "read", "reader": "opus"}]}

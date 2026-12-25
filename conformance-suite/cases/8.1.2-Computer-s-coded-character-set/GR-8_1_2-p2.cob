@@ -3,6 +3,7 @@
       *> rules: [GR-8.1.2-p2, GR-8.1.2-p5]
       *> accept: {from: 2023}
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §2023:8.1.2: a literal may contain any characters of the
       *> source coded character set the implementor allows; WiseOwl

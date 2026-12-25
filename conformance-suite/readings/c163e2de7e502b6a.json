@@ -1,0 +1,5 @@
+{"rule-digest": "c163e2de7e502b6a",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "no", "clause": "§2014:A.1", "quote": "This item shall be documented in the implementor's user documentation."}],
+ "pairs": [
+  {"test": "pb4420-dotted-capital-i-name-is-a-word-of-its-own", "test-digest": "e51632a3dd012224", "shows": [], "how": "read", "reader": "opus"}]}

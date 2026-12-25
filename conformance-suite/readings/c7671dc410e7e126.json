@@ -1,0 +1,11 @@
+{"rule-digest": "c7671dc410e7e126",
+ "parts": [
+  {"id": "sequence", "text": "Lines are examined sequentially beginning with the first line of the compilation group and continuing until the end of the compilation group is reached", "observable": "yes", "restricts": "no"},
+  {"id": "library", "text": "in the order that lines of source text and library text are obtained by the compiler", "observable": "yes", "restricts": "no"},
+  {"id": "result", "text": "The resultant logically-converted compilation group is created in free-form reference format as follows", "observable": "no", "restricts": "no", "clause": "§2023:6.5", "quote": "created in free-form reference format as follows"}],
+ "pairs": [
+  {"test": "2002-GR-6_4-10", "test-digest": "6b1cae955beb476a", "shows": ["sequence"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2002-GR-6_4-p2", "test-digest": "a7e43e8af506f264", "shows": ["sequence", "library"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "GR-6_5-2", "test-digest": "5053b423d5ed4274", "shows": ["sequence"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "SR-7_2_4_3-8", "test-digest": "08fd5c7f62910a50", "shows": ["sequence"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1067_library_text_source_format", "test-digest": "c60b7b084ffdb254", "shows": ["sequence", "library"], "how": "read", "reader": "claude-opus-5-6"}]}

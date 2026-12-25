@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: 2002-GR-14_8_23_3-2-2
-      *> rules: [2002-GR-14.8.23.3-2, 2002-GR-14.8.23.3-13]
-      *> accept: [2002]
-      *> requires: [A.3-27]
+      *> rules: [2002-GR-14.8.23.3-2, 2002-GR-14.8.23.3-13,
+      *>    2014-GR-14.9.23.3-2, GR-14.9.24.4-2]
+      *> accept: {from: 2002}
+      *> requires: [A.3-27, A.4.8, A.4.13]
       *> source-format: fixed
       *>---
       *> §2002:14.8.23.3 GR2: a USING record shorter than the

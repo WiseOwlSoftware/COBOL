@@ -1,0 +1,9 @@
+{"rule-digest": "cbdca333a6437ff0",
+ "parts": [
+  {"id": "own", "text": "a specifier with the name of the program itself is ignored", "observable": "yes", "restricts": "no"},
+  {"id": "containing", "text": "with the name of a containing program: such a program has no REPOSITORY paragraph", "observable": "no", "restricts": "no", "clause": "§2023:12.3.3 SR1", "quote": "The configuration section shall not be specified in a program that is contained within another program."}],
+ "pairs": [
+  {"test": "SR-12_3_8_3-15", "test-digest": "fbb3445ef3900d03", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1c24_repository_self_program_specifier", "test-digest": "89e08233706d29a0", "shows": ["own"], "how": "read", "reader": "opus"},
+  {"test": "pb3121_containing_definition_scope", "test-digest": "2c85cad5825ce72c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7833_program_self_literal_ignored", "test-digest": "f01655d1018c28b9", "shows": ["own"], "how": "read", "reader": "opus"}]}

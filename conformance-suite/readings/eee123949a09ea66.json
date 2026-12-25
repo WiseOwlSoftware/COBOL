@@ -1,0 +1,16 @@
+{"rule-digest": "eee123949a09ea66",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "compilation_variable_like_an_exception_name_control", "test-digest": "6b9f1850582d0770", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "define_directive_with_a_user_word", "test-digest": "5a1b8a53c4d0d431", "shows": [], "how": "read", "reader": "claude-opus-5-6", "places": 2},
+  {"test": "pb1366-define-name-is-directive-word-exception-name", "test-digest": "d6ef5d1176f8f02b", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1366-define-name-is-directive-word-imp", "test-digest": "b3bedb2926812aa5", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6", "places": 2},
+  {"test": "pb1366-define-name-is-directive-word-listing", "test-digest": "816a913c0523df66", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6", "places": 2},
+  {"test": "pb1366-define-name-is-directive-word-off", "test-digest": "58567e40a40f7455", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6", "places": 2},
+  {"test": "pb1366-defined-condition-directive-word", "test-digest": "ae8416f1d2b57803", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6", "places": 2},
+  {"test": "pb5599_define_name_flag_85", "test-digest": "25d681f02fed698a", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5599_define_name_push", "test-digest": "7f39a5dfb76bab7f", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5703_defined_condition_flag_85", "test-digest": "90bd5330ac6e20b3", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb8147_names_with_a_letter", "test-digest": "3b228afb9cae8c56", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14_defined_condition_later_directive_word", "test-digest": "311342354a179835", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

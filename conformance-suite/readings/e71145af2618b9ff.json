@@ -1,0 +1,7 @@
+{"rule-digest": "e71145af2618b9ff",
+ "parts": [
+  {"id": "rule", "text": "ALL literal not associated with a data item has the length of the literal", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-IV_4_2_2_2_3-L2_3", "test-digest": "6fa4cc11ca2f10f1", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf02_01", "test-digest": "33cd06b7ee0e326c", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb7005_all_literal_opposite_literal_85", "test-digest": "f40b150742d0a823", "shows": ["rule"], "how": "read", "reader": "opus"}]}

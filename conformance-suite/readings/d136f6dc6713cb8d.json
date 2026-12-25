@@ -1,0 +1,5 @@
+{"rule-digest": "d136f6dc6713cb8d",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb5580-super-on-second-arm", "test-digest": "901596768212c245", "shows": ["rule"], "how": "read", "reader": "opus"}]}

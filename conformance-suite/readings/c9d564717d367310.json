@@ -1,0 +1,7 @@
+{"rule-digest": "c9d564717d367310",
+ "parts": [
+  {"id": "data", "text": "If a data item is internal, the storage associated with it is associated only with the runtime module that describes it", "observable": "yes", "restricts": "no"},
+  {"id": "connector", "text": "If a file connector is internal, the storage associated with it is associated only with the runtime module that describes it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_6_2-p8", "test-digest": "3f7a36aebe636677", "shows": ["data"], "how": "read", "reader": "opus"},
+  {"test": "internal_file_connector_of_each_program", "test-digest": "0d6b3d705faf068b", "shows": ["connector"], "how": "read", "reader": "opus"}]}

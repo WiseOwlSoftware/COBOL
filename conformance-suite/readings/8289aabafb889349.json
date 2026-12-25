@@ -1,0 +1,6 @@
+{"rule-digest": "8289aabafb889349",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "no", "clause": "§2023:12.3.6.4 GR2", "quote": "computer-name-1 and its implied configuration are specified by each implementor"}],
+ "pairs": [
+  {"test": "pb3370_computer_paragraph_second_period", "test-digest": "c9ec9819891f9b5c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb78_object_computer_optional_name", "test-digest": "1c6684b07812b028", "shows": [], "how": "read", "reader": "opus"}]}

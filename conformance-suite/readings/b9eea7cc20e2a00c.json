@@ -1,0 +1,7 @@
+{"rule-digest": "b9eea7cc20e2a00c",
+ "parts": [
+  {"id": "names", "text": "the naming convention and mapping of method-names and program-names are as specified for user-defined words", "observable": "yes", "restricts": "no"},
+  {"id": "other", "text": "other aspects of the entry convention are implementor-defined", "observable": "implementor", "restricts": "no", "clause": "§2023:11.9.7.4 GR2", "quote": "other aspects of the entry convention are implementor-defined"}],
+ "pairs": [
+  {"test": "GR-11_9_7_4-2", "test-digest": "004e01b73f428b6e", "shows": ["names"], "how": "read", "reader": "opus"},
+  {"test": "pb232_entry_convention_cobol", "test-digest": "04b1728a8b5283e9", "shows": ["names"], "how": "read", "reader": "opus"}]}

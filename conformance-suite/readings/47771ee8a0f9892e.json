@@ -1,0 +1,9 @@
+{"rule-digest": "47771ee8a0f9892e",
+ "parts": [
+  {"id": "local-money", "text": "currency_symbol, mon_decimal_point, mon_thousands_sep, mon_grouping, positive_sign, negative_sign, frac_digits, p_cs_precedes and n_cs_precedes", "observable": "yes", "restricts": "no"},
+  {"id": "international-money", "text": "int_curr_symbol is the international currency symbol", "observable": "yes", "restricts": "no"},
+  {"id": "international-digits", "text": "int_frac_digits: no rule says what it changes beside frac_digits", "observable": "no", "restricts": "no", "clause": "§2023:15.68.3 AR5b", "quote": "Argument-1 may contain a decimal separator in accordance with locale fields mon_decimal_point, int_frac_digits, and frac_digits."},
+  {"id": "d-fmt", "text": "d_fmt is the date representation", "observable": "yes", "restricts": "no"},
+  {"id": "t-fmt", "text": "t_fmt is the time representation", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "locale_fields_in_use", "test-digest": "accb9c73ab87b7ed", "shows": ["local-money", "d-fmt", "t-fmt"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,13 @@
+{"rule-digest": "ab4af5a9a5105679",
+ "parts": [
+  {"id": "data-name-1", "text": "Data-name-1", "observable": "yes", "restricts": "yes"},
+  {"id": "data-name-2", "text": "data-name-2", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-12_4_4_11_2-3", "test-digest": "3b871bdaa5115b0f", "shows": ["data-name-2"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-12_4_4_5_2-3", "test-digest": "713fb008725152e1", "shows": ["data-name-2"], "how": "read", "reader": "opus"},
+  {"test": "g2014-alternate-key-dynamic-length", "test-digest": "baf96bfd2695018b", "shows": ["data-name-1"], "how": "read", "reader": "opus"},
+  {"test": "g2014-record-key-dynamic-length", "test-digest": "34019689941889cb", "shows": ["data-name-1"], "how": "read", "reader": "opus"},
+  {"test": "pb1073-alternate-key-source-variable-table-2002", "test-digest": "ab574bdd1fb85a55", "shows": ["data-name-2"], "how": "read", "reader": "opus"},
+  {"test": "pb1073-alternate-key-variable-table-2002", "test-digest": "0667c396a2b043cb", "shows": ["data-name-1"], "how": "read", "reader": "opus"},
+  {"test": "pb1073-record-key-source-variable-table-2002", "test-digest": "01252098456726cb", "shows": ["data-name-2"], "how": "read", "reader": "opus"},
+  {"test": "pb1073-record-key-variable-table-2002", "test-digest": "a5fca31836c7b0b6", "shows": ["data-name-1"], "how": "read", "reader": "opus"}]}

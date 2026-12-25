@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: define_boolean_operands
-      *> rules: [SR-7.3.7.2-1, SR-7.3.11.3-4]
+      *> rules: [SR-7.3.7.2-1, SR-7.3.11.3-4, FMT-7.3.11.2]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

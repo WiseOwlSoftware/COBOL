@@ -3,4 +3,6 @@
   {"id": "level-numbers", "text": "All items that are immediately subordinate to a given group item shall be described using numerically equal level-numbers greater than the level-number used to describe that group item.", "observable": "yes", "restricts": "yes"},
   {"id": "group", "text": "A group includes all group and elementary items following it until a level-number less than or equal to the level-number of that group is encountered.", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-8_5_1_2_1-p2", "test-digest": "d50c4fc90b611fe7", "shows": ["level-numbers"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-8_5_1_2_1-p2", "test-digest": "d50c4fc90b611fe7", "shows": ["level-numbers"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-level-numbers-non-successive-85", "test-digest": "0cb4307e40481804", "shows": ["group"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-level-numbers-not-identical-85", "test-digest": "eaa359ac93469d12", "shows": ["level-numbers"], "how": "read", "reader": "opus"}]}

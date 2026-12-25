@@ -1,0 +1,6 @@
+{"rule-digest": "a7bb9a26f55a6cc0",
+ "parts": [
+  {"id": "pseudo-text", "text": "within pseudo-text", "observable": "yes", "restricts": "yes"},
+  {"id": "library-text", "text": "within library text", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb5700-copy-pseudo-text-word-323-refused", "test-digest": "af7961fdda15c17d", "shows": ["pseudo-text"], "how": "read", "reader": "opus"}]}

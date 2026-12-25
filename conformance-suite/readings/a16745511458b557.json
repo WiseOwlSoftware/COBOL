@@ -1,0 +1,6 @@
+{"rule-digest": "a16745511458b557",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-11_8_2-1", "test-digest": "5929cfac16baa4bc", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1508_options_period_bracket", "test-digest": "a080c737ce687b5f", "shows": ["rule"], "how": "read", "reader": "opus"}]}

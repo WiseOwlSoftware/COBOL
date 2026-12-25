@@ -6,5 +6,7 @@
   {"id": "identifier-2", "text": "a) the content of the data item referenced by identifier-2 is the name of the method to be invoked", "observable": "yes", "restricts": "no"},
   {"id": "non-cobol", "text": "b) If the method to be invoked is a non-COBOL method", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.23.4", "quote": "If the method to be invoked is a non-COBOL method, the behavior of the INVOKE statement is implementor-defined"}],
  "pairs": [
-  {"test": "GR-14_9_23_4-2", "test-digest": "4c7d3f389e3145c9", "shows": ["factory", "name"], "how": "read", "reader": "opus"},
-  {"test": "pb4893-interface-externalized-method-name", "test-digest": "b38e78aea7712689", "shows": ["name"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-14_9_23_4-2", "test-digest": "4c7d3f389e3145c9", "shows": ["factory", "name"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "oo_method_args", "test-digest": "88d40aa5dd6cc042", "shows": ["instance"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "oo_universal", "test-digest": "139f85ad46758155", "shows": ["instance", "identifier-2"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb4893-interface-externalized-method-name", "test-digest": "b38e78aea7712689", "shows": ["name"], "how": "read", "reader": "claude-opus-5-6"}]}

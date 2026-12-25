@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: g2-subscript-bound-each-side
-      *> rules: [2002-GR-8.4.1.2.3-2, 2014-GR-8.4.1.2.3-2]
-      *> accept: [2002, 2014]
+      *> rules: [2002-GR-8.4.1.2.3-2, 2014-GR-8.4.1.2.3-2,
+      *>    GR-8.4.2.3.4-2, 2002-GR-8.4.1.2.3-1, 2014-GR-8.4.1.2.3-1,
+      *>    GR-8.4.2.3.4-1]
+      *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
       *>---

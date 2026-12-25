@@ -1,0 +1,9 @@
+{"rule-digest": "1eaa0c00362f912c",
+ "parts": [
+  {"id": "minimum", "text": "the length field of SHORT PREFIXED holds 65535, that of SIGNED SHORT PREFIXED 32767", "observable": "yes", "restricts": "no"},
+  {"id": "field", "text": "the data is prefixed by a length field, signed with SIGNED, otherwise unsigned", "observable": "no", "restricts": "no", "clause": "§2023:8.5.1.11.2", "quote": "a variable-length data item behaves in all respects as though it were in fact contiguous with its neighbors whenever a procedural operation is applied to a group containing it"},
+  {"id": "long", "text": "the length field of PREFIXED holds 4294967295, that of SIGNED PREFIXED 2147483647", "observable": "implementor", "restricts": "no", "clause": "§2023:12.3.7.4 GR18", "quote": "The maximum size of records described with a DYNAMIC LENGTH phrase is defined by the implementor."}],
+ "pairs": [
+  {"test": "GR-12_3_7_4-18", "test-digest": "11650b20d07375b4", "shows": ["minimum"], "how": "read", "reader": "opus"},
+  {"test": "pb829_dynamic_length_structure", "test-digest": "07fcd3b681aa8ab4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_dynamic_length_structure_round_trip", "test-digest": "0c042c81ab610bc4", "shows": [], "how": "read", "reader": "opus"}]}

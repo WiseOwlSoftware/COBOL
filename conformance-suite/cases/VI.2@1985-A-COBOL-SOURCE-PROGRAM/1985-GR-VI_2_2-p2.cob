@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: 1985-GR-VI_2_2-p2
-      *> rules: [1985-GR-VI.2.2-p2, 1985-SR-VI.2.2-p1]
+      *> rules: [1985-GR-VI.2.2-p2, 1985-SR-VI.2.2-p1,
+      *>    1985-GR-IV.5.2-p2, 1985-SR-X.2.2-p1]
       *> accept: [85]
       *> files: [ORDCPY]
       *> source-format: fixed

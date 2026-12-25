@@ -9,8 +9,13 @@
   {"id": "table", "text": "format 2, KEY omitted", "observable": "yes", "restricts": "no"},
   {"id": "alternatives", "text": "OUTPUT PROCEDURE and GIVING together are refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-14_8_36_2-3", "test-digest": "ab5785025482615d", "shows": ["collating-one"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "l1c29_sort_through_thru_equivalent", "test-digest": "c61f2535944c3e9e", "shows": ["keys", "procedures"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb1175_table_sort_shared_storage", "test-digest": "ffc93c7142380dff", "shows": ["keys", "duplicates"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb3511_sort_merge_procedure_ends_at_last_paragraph", "test-digest": "e27cd386a22940b6", "shows": ["keys", "procedures"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb5641_table_sort_nested_subject_all", "test-digest": "0299af79b0797bd0", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb846_sort_table_occurs_keys", "test-digest": "e4466161483c0a2b", "shows": ["keys", "table"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "sort_merge_collating_precedence", "test-digest": "e60d204c2d5f3d5d", "shows": ["collating-one", "collating-for"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "sort_table_key_collating_by_class", "test-digest": "7c5995b6748aa1dc", "shows": ["collating-for"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "suite14-sort-output-procedure-and-giving", "test-digest": "2267218e027df213", "shows": ["alternatives"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "suite14_sort_key_and_format_control", "test-digest": "30d92bfa8262d749", "shows": ["using-giving"], "how": "read", "reader": "claude-opus-5-6"}]}

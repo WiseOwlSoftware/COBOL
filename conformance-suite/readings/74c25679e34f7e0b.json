@@ -1,0 +1,7 @@
+{"rule-digest": "74c25679e34f7e0b",
+ "parts": [
+  {"id": "hidden", "text": "neither the record area nor the size shows the method", "observable": "yes", "restricts": "no"},
+  {"id": "method", "text": "the method of the feature-name", "observable": "implementor", "restricts": "no", "clause": "§2023:12.4.5.11.4 GR4", "quote": "associated with feature-name-1 by the implementor"}],
+ "pairs": [
+  {"test": "record_delimiter_of_a_feature_name", "test-digest": "37ff1b3710962d4c", "shows": ["hidden"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7142_rd_absent_lengths_read_back", "test-digest": "9d57aafa52b00be1", "shows": ["hidden"], "how": "read", "reader": "opus"}]}

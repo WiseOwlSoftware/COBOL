@@ -1,0 +1,8 @@
+{"rule-digest": "9d292e1dbd6c9e77",
+ "parts": [
+  {"id": "leap", "text": "a value from 86,400 to below 86,401 is a standard numeric time form value", "observable": "yes", "restricts": "no"},
+  {"id": "bounds", "text": "86,401 and a negative value are none", "observable": "yes", "restricts": "no"},
+  {"id": "report", "text": "whether SECONDS-PAST-MIDNIGHT returns 86,400 or more", "observable": "implementor", "restricts": "no", "clause": "§2023:7.3.17.4", "quote": "The implementor defines whether a value greater than or equal to 86,400 may be returned from the SECONDS-PAST-MIDNIGHT intrinsic function"}],
+ "pairs": [
+  {"test": "leap_second_on_bounds_of_the_time_form", "test-digest": "acf366c670b11a00", "shows": ["leap", "bounds"], "how": "read", "reader": "opus"},
+  {"test": "pb65_leap_second_on", "test-digest": "969f8c15ed23adc1", "shows": ["leap"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,9 @@
+{"rule-digest": "e6333d38c8a074a0",
+ "parts": [
+  {"id": "words", "text": "character-strings and separators", "observable": "yes", "restricts": "no"},
+  {"id": "comments", "text": "comments and floating indicators", "observable": "yes", "restricts": "no"},
+  {"id": "continuation", "text": "on a continuation line too", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-6-2-2", "test-digest": "87e6ccfb5662c104", "shows": ["continuation"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-6_1_2-T1_1", "test-digest": "03324950caa9939f", "shows": ["comments"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-6_2_3-2", "test-digest": "8b7a1b8868cd37cc", "shows": ["words"], "how": "read", "reader": "opus"}]}

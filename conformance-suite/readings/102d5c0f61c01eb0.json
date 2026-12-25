@@ -1,0 +1,5 @@
+{"rule-digest": "102d5c0f61c01eb0",
+ "parts": [
+  {"id": "rule", "text": "REPLACE OFF discontinues the replacement in effect", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-XII_3_4-2", "test-digest": "b7ba7b9ffb32117c", "shows": ["rule"], "how": "read", "reader": "opus"}]}

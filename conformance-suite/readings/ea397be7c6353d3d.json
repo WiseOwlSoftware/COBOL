@@ -1,0 +1,7 @@
+{"rule-digest": "ea397be7c6353d3d",
+ "parts": [
+  {"id": "class", "text": "no inherited method shall have the same name as the method declared by this method definition", "observable": "yes", "restricts": "yes"},
+  {"id": "interface", "text": "no inherited method prototype shall have the same name as the method prototype declared by this method definition", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-11_6_2-4", "test-digest": "d017715c4b7da2fa", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "g2mid06-interface-prototype-same-name", "test-digest": "73772d7816c737df", "shows": ["interface"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,14 @@
+{"rule-digest": "0a09956bb5c13445",
+ "parts": [
+  {"id": "declarative", "text": "the range may hold declarative sections executed within it", "observable": "yes", "restricts": "no"},
+  {"id": "only", "text": "and only one of the listed kinds of sections", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-SR-XVI_3_3_2-1", "test-digest": "bd84a6fc1fca8ac4", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XVI_3_3_2-1-control", "test-digest": "12abf860377f151b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XVI_3_3_2-2", "test-digest": "d77cc9652fc3f1ef", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XVI_3_3_2-2-control", "test-digest": "8ea5bb59a17c4950", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XVI_3_3_2-p1-use-85", "test-digest": "e6236e226a5a0406", "shows": ["declarative"], "how": "read", "reader": "opus"},
+  {"test": "pb5442-reached-section-refused-85", "test-digest": "b3fb6f9b21294bb9", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "pb5442-reached-section-refused-85-control", "test-digest": "84c16e19fbe11e41", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb6007-perform-reach-out-and-back-85", "test-digest": "9c7cab0cbf037ef7", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "pb6007-perform-reach-out-and-back-85-control", "test-digest": "1f55d2b6b8875b8d", "shows": [], "how": "read", "reader": "opus"}]}

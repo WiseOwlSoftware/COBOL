@@ -1,0 +1,9 @@
+{"rule-digest": "142699dee0940f5f",
+ "parts": [
+  {"id": "value", "text": "in a VALUE clause the string is repeated to the size of the item and cut on the right", "observable": "yes", "restricts": "no"},
+  {"id": "moved", "text": "when moved it is repeated and cut the same way", "observable": "yes", "restricts": "no"},
+  {"id": "compared", "text": "when compared it is repeated to the size of the other operand", "observable": "yes", "restricts": "no"},
+  {"id": "justified", "text": "JUSTIFIED does not change this", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-IV_4_2_2_2_3-L2_1", "test-digest": "a816bd10e7926b42", "shows": ["value", "moved", "compared", "justified"], "how": "read", "reader": "opus"},
+  {"test": "pb7790_value_all_multichar_edited_85", "test-digest": "e1b689ed7022b40f", "shows": ["value", "compared"], "how": "read", "reader": "opus"}]}

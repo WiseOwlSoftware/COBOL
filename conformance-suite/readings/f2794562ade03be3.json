@@ -1,0 +1,5 @@
+{"rule-digest": "f2794562ade03be3",
+ "parts": [
+  {"id": "rule", "text": "the control mechanisms for all PERFORM statements are set to their initial states", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-X_2_4_1-3", "test-digest": "037d8f5d7997a2e6", "shows": ["rule"], "how": "read", "reader": "opus"}]}

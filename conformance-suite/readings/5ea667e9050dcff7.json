@@ -1,0 +1,13 @@
+{"rule-digest": "5ea667e9050dcff7",
+ "parts": [
+  {"id": "before", "text": "logically converted before the application of replacing and conditional compilation actions", "observable": "yes", "restricts": "no"},
+  {"id": "concatenated", "text": "Continued and continuation lines in fixed format and in free format are concatenated to remove continuation indicators", "observable": "yes", "restricts": "no"},
+  {"id": "removed", "text": "comments and blank lines are removed from both formats", "observable": "yes", "restricts": "no"},
+  {"id": "no-limit", "text": "There is no restriction on the maximum line length of the free-format text resulting from logical conversion", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-6-2-2", "test-digest": "87e6ccfb5662c104", "shows": ["concatenated", "no-limit"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "logical_line_longer_than_a_free_form_line", "test-digest": "bda817c8eff199c3", "shows": ["concatenated"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1359_floating_continuation_copy_replacing", "test-digest": "8454247ff63aed3f", "shows": ["before"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1359_floating_continuation_free", "test-digest": "9aa48d2532d6c6bd", "shows": ["concatenated", "removed"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1491_continued_literal_logical_line", "test-digest": "c65da7ffb70d60f9", "shows": ["concatenated", "removed"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1496_free_form_line_255", "test-digest": "c052160176c29e8d", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

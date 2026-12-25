@@ -2,5 +2,7 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2014-SR-12_4_4_7_2-1", "test-digest": "771798387aad106a", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb205-control-operand-subscripted", "test-digest": "abd08044c6f24cc8", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb5602-relative-key-only-subscripted", "test-digest": "3fb9dd16635261e7", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "same-as-data-name-1-subscripted", "test-digest": "c99cbcb461e7d49d", "shows": ["rule"], "how": "read", "reader": "opus"}]}

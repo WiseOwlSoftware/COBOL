@@ -4,5 +4,6 @@
   {"id": "set", "text": "If the category of a receiving-operand is data-pointer, function-pointer, message-tag, object-reference, or program-pointer, the implicit statement is SET receiving-operand TO sending-operand", "observable": "yes", "restricts": "no"},
   {"id": "move", "text": "Otherwise, the implicit statement is MOVE sending-operand TO receiving-operand", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "initialize-message-tag", "test-digest": "6d54695209050a55", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb8104_initialize_replacing_by_address", "test-digest": "eb188a456544cbf6", "shows": ["set"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf13_05", "test-digest": "5a3531f47b4e532c", "shows": ["elementary", "move"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "initialize-message-tag", "test-digest": "6d54695209050a55", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb8104_initialize_replacing_by_address", "test-digest": "eb188a456544cbf6", "shows": ["set"], "how": "read", "reader": "claude-opus-5-6"}]}

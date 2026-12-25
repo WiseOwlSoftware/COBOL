@@ -1,0 +1,5 @@
+{"rule-digest": "2afd7ecb51ad795a",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb781-reserve-on-line-sequential", "test-digest": "205a6cbd08407d21", "shows": ["rule"], "how": "read", "reader": "opus"}]}

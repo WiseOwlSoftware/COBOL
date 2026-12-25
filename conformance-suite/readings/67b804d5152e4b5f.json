@@ -1,0 +1,8 @@
+{"rule-digest": "67b804d5152e4b5f",
+ "parts": [
+  {"id": "data", "text": "the data items of the program are set to their initial states at each activation", "observable": "yes", "restricts": "no"},
+  {"id": "files", "text": "so are its file connectors", "observable": "yes", "restricts": "no"},
+  {"id": "contained", "text": "so are those of any program contained in it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-11_10_4-3", "test-digest": "81843627743374f7", "shows": ["data"], "how": "read", "reader": "opus"},
+  {"test": "l1c21_initial_program_state", "test-digest": "ab133495350e0098", "shows": ["data", "files", "contained"], "how": "read", "reader": "opus"}]}

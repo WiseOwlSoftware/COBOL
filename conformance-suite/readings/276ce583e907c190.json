@@ -1,0 +1,6 @@
+{"rule-digest": "276ce583e907c190",
+ "parts": [
+  {"id": "by-number", "text": "a record is stored and retrieved by its relative record number", "observable": "yes", "restricts": "no"},
+  {"id": "device", "text": "the physical file is on a mass storage device", "observable": "no", "restricts": "no", "clause": "§2014:9.1.7.2", "quote": "A relative file shall be associated with a relative physical file that is on a mass storage device"}],
+ "pairs": [
+  {"test": "2002-GR-9_1_7_2-p1", "test-digest": "336a83373a3a733d", "shows": ["by-number"], "how": "read", "reader": "opus"}]}

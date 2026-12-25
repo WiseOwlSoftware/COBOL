@@ -1,0 +1,7 @@
+{"rule-digest": "5c0481e0f7821818",
+ "parts": [
+  {"id": "value", "text": "SPACE and SPACES are one or more spaces", "observable": "yes", "restricts": "no"},
+  {"id": "all", "text": "ALL may precede the word", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-SR-IV_4_2_2_2_3-p1", "test-digest": "a7994004e3dad77d", "shows": ["all"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7024_fig_space_quote", "test-digest": "cd0f3d534579b8d2", "shows": ["value"], "how": "read", "reader": "opus"}]}

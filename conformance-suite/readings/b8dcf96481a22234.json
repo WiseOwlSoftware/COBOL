@@ -1,5 +1,14 @@
 {"rule-digest": "b8dcf96481a22234",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "shift-no-other-end", "text": "where the preceding operator is a boolean shift operator shall end with ) or an integer operand", "observable": "yes", "restricts": "yes"},
+  {"id": "shift-ends", "text": "the symbol ), an integer operand", "observable": "yes", "restricts": "no"},
+  {"id": "no-other-end", "text": "Otherwise the expression shall end with one of the following", "observable": "yes", "restricts": "yes"},
+  {"id": "ends", "text": "the symbol ), an identifier that references a boolean data item, a boolean literal", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "SR-8_8_2-2", "test-digest": "95245725694625a1", "shows": [], "how": "read", "reader": "refute-tests-a1-c8b"}]}
+  {"test": "SR-8_8_2-2", "test-digest": "95245725694625a1", "shows": ["shift-ends", "ends"], "how": "read", "reader": "opus"},
+  {"test": "boolean-expression-ends-with-binary-operator", "test-digest": "678fcc6b2192884b", "shows": ["no-other-end"], "how": "read", "reader": "opus"},
+  {"test": "boolean-expression-ends-with-numeric-item", "test-digest": "7853597bf5387e39", "shows": ["no-other-end"], "how": "read", "reader": "opus"},
+  {"test": "boolean-shift-without-second-operand", "test-digest": "6e06e481cf95df70", "shows": ["shift-no-other-end"], "how": "read", "reader": "opus"},
+  {"test": "boolean_expression_first_and_last_control", "test-digest": "1f99a53da9753129", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "boolean_shift_operands_control", "test-digest": "7ff7dbb655995d4e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1413-shift-count-compound", "test-digest": "cbc92bfa1c2b86c1", "shows": ["shift-no-other-end"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,10 @@
+{"rule-digest": "3ca07c0b70f52081",
+ "parts": [
+  {"id": "type", "text": "Literal-1 shall be an alphanumeric literal", "observable": "yes", "restricts": "yes"},
+  {"id": "figurative", "text": "a figurative constant", "observable": "yes", "restricts": "yes"},
+  {"id": "zero-length", "text": "a zero-length literal", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-12_4_4_2-4-2", "test-digest": "68b207ee943c6d28", "shows": ["type"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-12_4_4_2-4-3", "test-digest": "c815c8233f4bd3ca", "shows": ["figurative"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-12_4_4_2-4-6", "test-digest": "91d6c71d34f7c50b", "shows": ["zero-length"], "how": "read", "reader": "opus"},
+  {"test": "g85-assign-to-numeric-literal", "test-digest": "c5790fe0f3fa98fd", "shows": ["type"], "how": "read", "reader": "opus"}]}

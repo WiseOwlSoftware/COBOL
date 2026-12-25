@@ -1,0 +1,7 @@
+{"rule-digest": "fc614a1ada3ba06a",
+ "parts": [
+  {"id": "report", "text": "a report file", "observable": "yes", "restricts": "yes"},
+  {"id": "sort-merge", "text": "a sort-merge file description entry", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb5579-rewrite-file-report-file", "test-digest": "a743c6ba126cc523", "shows": ["report"], "how": "read", "reader": "opus"},
+  {"test": "pb5579-rewrite-file-sort-merge-file", "test-digest": "34adefc08ff553e5", "shows": ["sort-merge"], "how": "read", "reader": "opus"}]}

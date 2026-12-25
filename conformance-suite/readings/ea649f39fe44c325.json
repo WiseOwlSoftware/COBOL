@@ -1,0 +1,5 @@
+{"rule-digest": "ea649f39fe44c325",
+ "parts": [
+  {"id": "rule", "text": "an operational sign gives the algebraic property, an editing sign the printed one", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-IV_4_3_5-p1", "test-digest": "3f78d9a615e5060c", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,11 @@
+{"rule-digest": "62271b28851734df",
+ "parts": [
+  {"id": "rule", "text": "the output procedure of a MERGE in a non-independent segment must lie in one of the listed places", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-SR-XVI_3_3_3-1", "test-digest": "40f28080ec810a61", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XVI_3_3_3-1-control", "test-digest": "b1526c88681f3489", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XVI_3_3_3-2", "test-digest": "3d710fe9045a469f", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XVI_3_3_3-2-control", "test-digest": "a866723d6ebeba1f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XVI_3_3_3-p1", "test-digest": "caf6998ee2b85079", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb6007-merge-output-reach-out-and-back-85", "test-digest": "e1792c48d5489c65", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb6007-merge-output-reach-out-and-back-85-control", "test-digest": "44c7bf19db984f65", "shows": [], "how": "read", "reader": "opus"}]}

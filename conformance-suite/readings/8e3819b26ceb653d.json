@@ -1,0 +1,8 @@
+{"rule-digest": "8e3819b26ceb653d",
+ "parts": [
+  {"id": "arithmetic", "text": "the arithmetic operators are special character words", "observable": "yes", "restricts": "no"},
+  {"id": "relation", "text": "the relation characters = > < are", "observable": "yes", "restricts": "no"},
+  {"id": "inclusive", "text": "the relation characters >= and <= are", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VI_6_3_1_1_1-p1", "test-digest": "d371df2143697cf5", "shows": ["inclusive"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-IV_4_2_2_1_3_1-2", "test-digest": "b061f1c0f5e34b51", "shows": ["arithmetic", "relation"], "how": "read", "reader": "opus"}]}

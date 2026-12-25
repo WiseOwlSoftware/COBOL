@@ -1,0 +1,11 @@
+{"rule-digest": "7e46bf97aa407c59",
+ "parts": [
+  {"id": "zero-base", "text": "a zero base needs an exponent greater than zero, else a size error is raised", "observable": "yes", "restricts": "no"},
+  {"id": "positive", "text": "of a positive and a negative real result the positive one is returned", "observable": "yes", "restricts": "no"},
+  {"id": "negative-base", "text": "a negative base needs an integer exponent, else a size error is raised", "observable": "yes", "restricts": "no"},
+  {"id": "exception", "text": "the exception condition set is EC-SIZE-EXPONENTIATION", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_8_1_1-6", "test-digest": "4539b6569a7a5dac", "shows": ["zero-base", "positive", "negative-base"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-8_8_1_1-6", "test-digest": "102c2393ba3ea26d", "shows": ["zero-base", "negative-base", "exception"], "how": "read", "reader": "opus"},
+  {"test": "pb4592_exact_past_the_wide_form_standard_decimal", "test-digest": "f51bbe8972e06391", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5186_negative_base_integer_exponent_2002", "test-digest": "51e1bf7fac763515", "shows": ["negative-base"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "c439a377ccee7e51",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VI_6_3_1_1_2-2", "test-digest": "4690b0ea3db7248c", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb5419-signed-literal-opposite-group", "test-digest": "112cd89ab18989be", "shows": [], "how": "read", "reader": "opus"}]}

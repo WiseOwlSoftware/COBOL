@@ -134,7 +134,7 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-8 conformance-suite test(s) name a rule of this entry in their header:
+9 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/8.4.2.2-Qualification/pb567_condition_name_qualification`
 - `conformance-suite/cases/8.4.2.2-Qualification/qualified_unique_match`
@@ -143,5 +143,6 @@ No diagnostic's descriptor cites a rule of this entry.
 - `conformance-suite/cases/IV.4.3.8.5@1985-Identifier/1985-GR-IV_4_3_8_5_1-p1`
 - `conformance-suite/cases/IV.4.3.8.5@1985-Identifier/pb5924-identifier-qual-subscript-85`
 - `conformance-suite/cases/IV.4.3.8.5@1985-Identifier/pb5924-identifier-subscript-unqualified-85`
+- `conformance-suite/cases/IV.4.3.8.5@1985-Identifier/pb5924-identifier-subscript-unqualified-85-control`
 - `conformance-suite/cases/IV.4.3.8.5@1985-Identifier/pb7028_identifier_forms_85`
 <!-- /generated:proven-by -->

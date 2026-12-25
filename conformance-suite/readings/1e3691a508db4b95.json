@@ -1,0 +1,6 @@
+{"rule-digest": "1e3691a508db4b95",
+ "parts": [
+  {"id": "begins", "text": "area B begins at margin B", "observable": "yes", "restricts": "no"},
+  {"id": "end", "text": "where it ends", "observable": "implementor", "restricts": "no", "clause": "§1985:IV.7.2", "quote": "Area B occupies a finite number of character positions"}],
+ "pairs": [
+  {"test": "w85_pb7024_reference_format", "test-digest": "4b185b17d115b803", "shows": ["begins"], "how": "read", "reader": "opus"}]}

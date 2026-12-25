@@ -1,0 +1,5 @@
+{"rule-digest": "0843d3a26448e93e",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb1086-inherits-class-not-in-repository", "test-digest": "9c40d6444aa60bab", "shows": ["rule"], "how": "read", "reader": "opus"}]}

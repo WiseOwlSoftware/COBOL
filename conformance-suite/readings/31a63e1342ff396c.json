@@ -10,6 +10,8 @@
   {"id": "yes", "text": "the moves the table marks Yes are valid", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g2mov15_table17_admitted_cells", "test-digest": "ea6e0f3a00e95801", "shows": ["yes"], "how": "read", "reader": "opus"},
+  {"test": "move-binary-item-to-alphanumeric-2002", "test-digest": "65e45ca1b0c7738e", "shows": ["binary"], "how": "read", "reader": "opus"},
+  {"test": "move_binary_item_to_numeric_edited_2002", "test-digest": "23e75c7824b6d7bc", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14-move-alphabetic-to-boolean", "test-digest": "1c5eea303736549a", "shows": ["boolean"], "how": "read", "reader": "opus"},
   {"test": "suite14-move-alphabetic-to-numeric", "test-digest": "34a5064b011130a7", "shows": ["numeric"], "how": "read", "reader": "opus"},
   {"test": "suite14-move-alphabetic-to-numeric-edited", "test-digest": "2947f1913c3af2d4", "shows": ["numeric"], "how": "read", "reader": "opus"},

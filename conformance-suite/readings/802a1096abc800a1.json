@@ -1,0 +1,10 @@
+{"rule-digest": "802a1096abc800a1",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-7_2_10_2-11", "test-digest": "71d809de0d6e6bf9", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "SR-7_3_13_3-11", "test-digest": "9e7f6dfaa4d23eb0", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "directive_expressions", "test-digest": "87f26b780b10a10a", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "evaluate_directive_each_phrase_on_its_line", "test-digest": "a9ef67fb0ec83444", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1c07_evaldir_boolean_operands", "test-digest": "655719b0922bcb78", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "when-directive-of-another-category", "test-digest": "1d380b485f08f774", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb334-read-key-sequential-org
-*> rules: [SR-14.9.30.3-10, 2014-SR-14.9.29.2-8]
+*> rules: [SR-14.9.30.3-10, 2014-SR-14.9.29.2-8, 2002-SR-14.8.29.2-9]
 *> source-format: free
-*> portable: unverified
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb334-read-key-sequential-org-control
 *>---
       *> kb/Work PB334 — ISO 14.9.30.3 SR10: "The KEY phrase may be specified only if ORGANIZATION IS
       *> INDEXED is specified in the file control entry for file-name-1." The rule was enforced on the
@@ -31,7 +32,7 @@
        MAIN-P.
            OPEN INPUT SQF
            MOVE "AAA" TO WS-K
-           READ SQF KEY IS WS-K
+           READ SQF KEY IS WS-K  *> <<
            END-READ
            CLOSE SQF
            STOP RUN.

@@ -1,0 +1,8 @@
+{"rule-digest": "d007f0525d4029e0",
+ "parts": [
+  {"id": "from", "text": "the current capacity may be initialized explicitly in the FROM phrase", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "or implicitly in the VALUE clause", "observable": "yes", "restricts": "no"},
+  {"id": "neither", "text": "if neither is specified, the current capacity is initialized to zero", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-13_18_38_4-16", "test-digest": "0492a1d1458786af", "shows": ["from", "neither"], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_63_3-22", "test-digest": "bace8ac1416287c4", "shows": ["value"], "how": "read", "reader": "opus"}]}

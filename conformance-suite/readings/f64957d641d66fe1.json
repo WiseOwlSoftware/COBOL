@@ -4,4 +4,5 @@
   {"id": "extended", "text": "the other Latin ranges of the row", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-C_2_1-T1_1", "test-digest": "516cb019087c362b", "shows": ["basic"], "how": "read", "reader": "sonnet"},
+  {"test": "annex_c_latin_letters_in_words", "test-digest": "e967cbe1b8d73467", "shows": ["extended"], "how": "read", "reader": "sonnet"},
   {"test": "suite14_basic_characters_in_user_words", "test-digest": "357e8bbc1e04c79e", "shows": ["basic"], "how": "read", "reader": "sonnet"}]}

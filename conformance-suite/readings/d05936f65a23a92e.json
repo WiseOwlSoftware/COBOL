@@ -1,0 +1,9 @@
+{"rule-digest": "d05936f65a23a92e",
+ "parts": [
+  {"id": "text", "text": "text-1", "observable": "yes", "restricts": "no"},
+  {"id": "word", "text": "word-1", "observable": "yes", "restricts": "no"},
+  {"id": "literal", "text": "literal-3", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-7_1_2_3-9", "test-digest": "6ee858e1b3507e38", "shows": ["word"], "how": "read", "reader": "opus"},
+  {"test": "g2-copy-replacing-text-word-literal", "test-digest": "2587a89835790f10", "shows": ["text", "word", "literal"], "how": "read", "reader": "opus"},
+  {"test": "g2-copy-replacing-word-operands", "test-digest": "70f907bfabecae3c", "shows": ["word"], "how": "read", "reader": "opus"}]}

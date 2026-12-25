@@ -1,5 +1,23 @@
 {"rule-digest": "b95bbf471e1390ef",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "object-view", "text": "ONLY is reserved in the context: Object-view", "observable": "yes", "restricts": "no"},
+  {"id": "sharing-clause", "text": "ONLY is reserved in the context: SHARING clause", "observable": "yes", "restricts": "no"},
+  {"id": "sharing-phrase", "text": "ONLY is reserved in the context: SHARING phrase", "observable": "yes", "restricts": "no"},
+  {"id": "usage", "text": "ONLY is reserved in the context: USAGE clause", "observable": "yes", "restricts": "no"},
+  {"id": "elsewhere", "text": "otherwise it is treated as a user-defined word", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb8160-object-view-only-qualified", "test-digest": "5a15f312f88cf920", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-14_8_26_3-20", "test-digest": "af039aa707eb69a1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-8_4_2_5_3-4", "test-digest": "c9d5cc14cb590ecd", "shows": ["object-view", "usage"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_7_1_2_1-4-legal", "test-digest": "9d386f42a45e1594", "shows": ["usage"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_10-T1_38", "test-digest": "1c6019be1e886848", "shows": ["elsewhere"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_10-T1_38-2", "test-digest": "b237fcf9ef74e171", "shows": ["sharing-clause", "elsewhere"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_27_4-22", "test-digest": "023d1c12534c0ad5", "shows": ["sharing-phrase"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_27_4-23", "test-digest": "2c32c6cc3f11cb2a", "shows": ["sharing-phrase"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_4_3_5_4-4", "test-digest": "7d94a7aa5c1a0083", "shows": ["object-view", "usage"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_10-all-words", "test-digest": "2cdd7cec431248ff", "shows": ["elsewhere"], "how": "read", "reader": "opus"},
+  {"test": "g2002_open_sharing_all_lock_mode", "test-digest": "9d6ff2eee04062b6", "shows": ["sharing-phrase"], "how": "read", "reader": "opus"},
+  {"test": "l1_read_lock_mode_governs", "test-digest": "6a70688dc2a8bb8a", "shows": ["sharing-clause"], "how": "read", "reader": "opus"},
+  {"test": "pb6969_class_reference_holds_subclass_object", "test-digest": "8e42e1707e6fd732", "shows": ["usage"], "how": "read", "reader": "opus"},
+  {"test": "pb8160-object-view-only-qualified", "test-digest": "5a15f312f88cf920", "shows": ["object-view", "sharing-clause", "sharing-phrase", "usage", "elsewhere"], "how": "read", "reader": "opus"},
+  {"test": "pb8163_object_view_interface_only", "test-digest": "eb9d98046ab71c8f", "shows": ["object-view", "elsewhere"], "how": "read", "reader": "opus"},
+  {"test": "suite14_context_sensitive_words_as_names", "test-digest": "22cd8d4d842f8aae", "shows": ["elsewhere"], "how": "read", "reader": "opus"}]}

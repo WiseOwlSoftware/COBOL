@@ -1,0 +1,6 @@
+{"rule-digest": "8663d0b313795392",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2_sign_condition", "test-digest": "63bee2b4269cd92f", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb5575-rt-std-arith-32-digit-truncation", "test-digest": "84fee97a64c39c51", "shows": [], "how": "read", "reader": "opus"}]}

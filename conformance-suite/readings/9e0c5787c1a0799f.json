@@ -1,0 +1,10 @@
+{"rule-digest": "9e0c5787c1a0799f",
+ "parts": [
+  {"id": "term", "text": "Each data item and each literal has a class and a category.", "observable": "no", "restricts": "no", "clause": "§2023:8.5.2.1", "quote": "Each data item and each literal has a class and a category."}],
+ "pairs": [
+  {"test": "2002-GR-8_5_2-p1", "test-digest": "75172e28ee188121", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-8_5_2_10-1", "test-digest": "7fddcfb4c638e49a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-8_5_2_12-1", "test-digest": "95efd8416985c4d8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-8_5_2_3-1", "test-digest": "fda60de6bd2a41f5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-8_5_2_5-1", "test-digest": "430b07ab6c87757c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2dof01-argument-class-national", "test-digest": "af99662d58509d97", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,9 @@
+{"rule-digest": "e52d13906120751f",
+ "parts": [
+  {"id": "selected", "text": "the imperative-statement-1 of the selected WHEN phrase is executed", "observable": "yes", "restricts": "no"},
+  {"id": "following", "text": "the first imperative-statement-1 following a selected WHEN phrase that has none of its own", "observable": "yes", "restricts": "no"},
+  {"id": "other", "text": "WHEN OTHER when no WHEN phrase is selected", "observable": "yes", "restricts": "no"},
+  {"id": "end", "text": "the statement ends after the imperative statement, or when nothing is selected", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb396_required_imperative_85", "test-digest": "f993d3ca7aa3946e", "shows": ["selected", "other", "end"], "how": "read", "reader": "opus"},
+  {"test": "r85-evaluate-consecutive-when-phrases", "test-digest": "040c30a90be161fe", "shows": ["following"], "how": "read", "reader": "opus"}]}

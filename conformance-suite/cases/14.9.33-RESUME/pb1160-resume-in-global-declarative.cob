@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: pb1160-resume-in-global-declarative
-*> rules: [SR-14.9.33.3-2, 2014-SR-14.9.31.2-2]
+*> rules: [SR-14.9.33.3-2, 2014-SR-14.9.31.2-2, 2002-SR-14.8.31.2-2]
+*> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb1160-resume-in-global-declarative-control
 *>---
 *> kb/Work PB1160 - §2023:14.9.33.3 SR2 (§2002:14.8.31.2 SR2, the same words): "The RESUME statement shall not be
 *> specified in a declarative procedure for which the GLOBAL phrase is specified in the associated USE statement."
@@ -28,7 +30,7 @@
        G SECTION.
            USE GLOBAL AFTER STANDARD ERROR PROCEDURE ON F.
        G1.
-           RESUME AT NEXT STATEMENT.
+           RESUME AT NEXT STATEMENT.  *> <<
        END DECLARATIVES.
        MAIN SECTION.
        M1.

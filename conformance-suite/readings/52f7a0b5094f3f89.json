@@ -1,0 +1,5 @@
+{"rule-digest": "52f7a0b5094f3f89",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_perform_until_condition_forms", "test-digest": "8a1f77eb7f252e54", "shows": ["rule"], "how": "read", "reader": "opus"}]}

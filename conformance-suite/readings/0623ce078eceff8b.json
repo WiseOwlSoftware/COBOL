@@ -1,0 +1,8 @@
+{"rule-digest": "0623ce078eceff8b",
+ "parts": [
+  {"id": "delete", "text": "DELETE", "observable": "yes", "restricts": "no"},
+  {"id": "rewrite", "text": "REWRITE", "observable": "yes", "restricts": "no"},
+  {"id": "start", "text": "START", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-IV_6_4_2_1_1-4", "test-digest": "f4394b0ea143a66d", "shows": ["delete"], "how": "read", "reader": "opus"},
+  {"test": "g85_x39", "test-digest": "74df64accaa27bb5", "shows": ["delete", "rewrite", "start"], "how": "read", "reader": "opus"}]}

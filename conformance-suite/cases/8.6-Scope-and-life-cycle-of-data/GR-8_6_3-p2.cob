@@ -3,7 +3,6 @@
       *> rules: [GR-8.6.3-p2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.6.3 (Scope and life cycle of data). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the

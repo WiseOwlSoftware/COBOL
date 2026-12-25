@@ -1,0 +1,5 @@
+{"rule-digest": "5aacb52ea980ab1e",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb344_use_f3_perform_preempt", "test-digest": "34af174d2af530cc", "shows": ["rule"], "how": "read", "reader": "opus"}]}

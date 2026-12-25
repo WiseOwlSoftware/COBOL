@@ -1,0 +1,5 @@
+{"rule-digest": "781a520a3209f0bd",
+ "parts": [
+  {"id": "destroyed", "text": "a factory object is destroyed after its last reference", "observable": "no", "restricts": "no", "clause": "§2014:9.3.14.1", "quote": "A factory object is destroyed after it is last referenced by a run unit"}],
+ "pairs": [
+  {"test": "2002-GR-9_3_14_1-p2", "test-digest": "247dca603ac84526", "shows": [], "how": "read", "reader": "opus"}]}

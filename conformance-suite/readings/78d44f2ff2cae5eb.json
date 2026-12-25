@@ -1,0 +1,5 @@
+{"rule-digest": "78d44f2ff2cae5eb",
+ "parts": [
+  {"id": "ref", "text": "names the page of the rules", "observable": "no", "restricts": "no", "clause": "§1985:XVI.2.2.4", "quote": "General rules concerning computer-name, the MEMORY SIZE clause, and the PROGRAM COLLATING SEQUENCE clause are presented in the Nucleus module on page VI-11."}],
+ "pairs": [
+  {"test": "w85_pb7024_segment_limit_collating", "test-digest": "6d728133e35bf932", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "456dca0b4dfe182e",
+ "parts": [
+  {"id": "rule", "text": "a name spelled as no other needs no qualifier", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb7028_uniqueness_of_reference_85", "test-digest": "d79c3db8d29a00ac", "shows": ["rule"], "how": "read", "reader": "opus"}]}

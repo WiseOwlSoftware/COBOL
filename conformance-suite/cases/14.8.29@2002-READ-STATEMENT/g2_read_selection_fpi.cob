@@ -3,11 +3,11 @@
       *> rules: [2002-GR-14.8.29.3-18, 2014-GR-14.9.29.3-19,
       *>    2014-FMT-12.4.4.1, 2014-GR-9.1.11-1, 2014-GR-9.1.11-2,
       *>    2014-GR-9.1.11-3, 2014-GR-9.1.12-3, 2014-GR-9.1.12.3-1,
-      *>    2014-GR-9.1.12.3-2, 2014-GR-14.9.29.3-17]
-      *> accept: [2002, 2014]
-      *> requires: [A.3-39]
+      *>    2014-GR-9.1.12.3-2, 2014-GR-14.9.29.3-17,
+      *>    GR-14.9.30.4-21]
+      *> accept: {from: 2002}
+      *> requires: [A.3-39, A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.29.3 GR18 - the record a sequential READ selects
       *> from the file position indicator (FPI). Pins:
@@ -33,7 +33,10 @@
       *> NOP  GR18a: a failed random READ (invalid key, 23) leaves no
       *>      valid record position (GR15), so the next sequential READ
       *>      "is unsuccessful": 46 (§2002:9.1.12.6), not an at end, so
-      *>      AT END is not taken (GR12).
+      *>      AT END is not taken (GR12). The condition of 46 is fatal:
+      *>      the USE procedure for FI ends with a RESUME statement.
+      *> §2014:14.9.29.3 GR19 and §2023:14.9.30.4 GR21 have the rule
+      *> for the later editions.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2RD18.
        ENVIRONMENT DIVISION.
@@ -78,7 +81,15 @@
        01 RK1 PIC 9.
        01 I PIC 99.
        01 AE PIC X.
+       01 RKE PIC Z.
        PROCEDURE DIVISION.
+       DECLARATIVES.
+       D-1 SECTION.
+           USE AFTER STANDARD EXCEPTION PROCEDURE ON FI.
+       D-1-P.
+           RESUME AT NEXT STATEMENT.
+       END DECLARATIVES.
+       MAIN-S SECTION.
        MAIN.
            OPEN INPUT FO.
            MOVE "N" TO AE.
@@ -99,7 +110,8 @@
            CLOSE RW.
            OPEN INPUT RR.
            READ RR AT END DISPLAY "REL09 AT END" END-READ.
-           DISPLAY "REL09 " S3 " " RK1.
+           MOVE RK1 TO RKE.
+           DISPLAY "REL09 " S3 " " RKE.
            MOVE "N" TO AE.
            READ RR AT END MOVE "Y" TO AE END-READ.
            DISPLAY "REL10 " S3 " " AE.

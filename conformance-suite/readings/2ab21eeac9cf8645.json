@@ -1,0 +1,8 @@
+{"rule-digest": "2ab21eeac9cf8645",
+ "parts": [
+  {"id": "data-names", "text": "Data-name-1, data-name-2", "observable": "no", "restricts": "yes", "clause": "§2023:13.18.38.3", "quote": "Data-name-2 shall not reference a variable-length group"},
+  {"id": "identifier-3", "text": "identifier-3", "observable": "yes", "restricts": "yes"},
+  {"id": "identifier-4", "text": "identifier-4 shall not specify a variable-length group", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "search-all-identifier-3-variable-length-group", "test-digest": "77874edc80f4388d", "shows": ["identifier-3"], "how": "read", "reader": "opus"},
+  {"test": "search-all-identifier-4-variable-length-group", "test-digest": "1be03fea2dae2ac6", "shows": ["identifier-4"], "how": "read", "reader": "opus"}]}

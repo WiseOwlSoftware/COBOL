@@ -1,0 +1,8 @@
+{"rule-digest": "03ada3083ab97afe",
+ "parts": [
+  {"id": "ordinal", "text": "the leftmost position is one and each next one more", "observable": "yes", "restricts": "no"},
+  {"id": "sign", "text": "a separate sign has a position", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_4_2_3_3-4", "test-digest": "26c98103e7fd892d", "shows": ["ordinal", "sign"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_4_3_3_4-4", "test-digest": "6a6afee080e5bc45", "shows": ["ordinal", "sign"], "how": "read", "reader": "opus"},
+  {"test": "ec_bound_ref_mod", "test-digest": "a17769194b1607cd", "shows": [], "how": "read", "reader": "opus"}]}

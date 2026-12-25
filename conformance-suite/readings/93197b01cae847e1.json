@@ -1,0 +1,7 @@
+{"rule-digest": "93197b01cae847e1",
+ "parts": [
+  {"id": "legal", "text": "statements begin with a verb", "observable": "yes", "restricts": "no"},
+  {"id": "verb", "text": "other words may not begin one", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-SR-IV_6_4_1_2-p4", "test-digest": "3d4b5e12b5436128", "shows": ["verb"], "how": "read", "reader": "opus"},
+  {"test": "pb7028_statements_and_sentences_85", "test-digest": "8a0675d6dcab03ca", "shows": ["legal"], "how": "read", "reader": "opus"}]}

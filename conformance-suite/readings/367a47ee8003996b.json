@@ -1,0 +1,7 @@
+{"rule-digest": "367a47ee8003996b",
+ "parts": [
+  {"id": "dynamic", "text": "DYNAMIC", "observable": "yes", "restricts": "yes"},
+  {"id": "random", "text": "RANDOM", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g2002-relative-key-required-dynamic", "test-digest": "72bcec195fa517ea", "shows": ["dynamic"], "how": "read", "reader": "opus"},
+  {"test": "pb699-relative-key-required-entry-only", "test-digest": "51088ad6d6650b19", "shows": ["random"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,9 @@
+{"rule-digest": "c39d7a2d79be918e",
+ "parts": [
+  {"id": "name", "text": "a method of the same name", "observable": "yes", "restricts": "yes"},
+  {"id": "count", "text": "the same number of parameters", "observable": "yes", "restricts": "yes"},
+  {"id": "passing", "text": "consistent BY REFERENCE and BY VALUE", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-GR-9_3_7_1_2-1", "test-digest": "e874ff1ac3dbfa82", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-9_3_8_1_2-1", "test-digest": "bf5b5a70e70e4a05", "shows": ["count"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-9_3_8_1_2-1-control", "test-digest": "bdb023c8ef394ef6", "shows": [], "how": "read", "reader": "opus"}]}

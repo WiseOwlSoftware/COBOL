@@ -1,0 +1,13 @@
+{"rule-digest": "45a7e69961b470f0",
+ "parts": [
+  {"id": "set-different", "text": "the association ends when the implicit pointer is set to a different value", "observable": "yes", "restricts": "no"},
+  {"id": "storage-end", "text": "a based entry of working or local storage loses it at the end of the life cycle of the items of that section", "observable": "yes", "restricts": "no"},
+  {"id": "linkage-end", "text": "a based entry of the linkage section loses it at the end of the execution of the runtime element", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_6_4-p3", "test-digest": "d47842a419f46389", "shows": ["set-different"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-8_6_4-p3", "test-digest": "b645e36d8c605fcd", "shows": ["storage-end"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_6_5-p3", "test-digest": "4f68e770c5e9894f", "shows": ["linkage-end"], "how": "read", "reader": "opus"},
+  {"test": "based_entry_of_the_local_storage_section", "test-digest": "f9e6edb960660707", "shows": ["storage-end"], "how": "read", "reader": "opus"},
+  {"test": "pb1216_ls_and_cancel_pointer_lifetime", "test-digest": "945eb5332eb85c33", "shows": ["set-different"], "how": "read", "reader": "opus"},
+  {"test": "pb1216_recursive_initial_pointer_lifetime", "test-digest": "1888a5b42397d2bc", "shows": ["set-different"], "how": "read", "reader": "opus"},
+  {"test": "scope_8_6_4-p3", "test-digest": "fa7d0e25fd8ceaa4", "shows": ["set-different"], "how": "read", "reader": "opus"}]}

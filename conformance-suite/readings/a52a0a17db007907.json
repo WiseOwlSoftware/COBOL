@@ -1,0 +1,18 @@
+{"rule-digest": "a52a0a17db007907",
+ "parts": [
+  {"id": "standard", "text": "ALPHABET with STANDARD-1 and STANDARD-2", "observable": "yes", "restricts": "no"},
+  {"id": "thru", "text": "ALPHABET with literal THRU literal", "observable": "yes", "restricts": "no"},
+  {"id": "native", "text": "ALPHABET with NATIVE", "observable": "yes", "restricts": "no"},
+  {"id": "also", "text": "ALPHABET with several literals, THROUGH and ALSO", "observable": "yes", "restricts": "no"},
+  {"id": "symbolic", "text": "SYMBOLIC CHARACTERS with IS, ARE and IN", "observable": "yes", "restricts": "no"},
+  {"id": "class", "text": "CLASS with THRU and THROUGH", "observable": "yes", "restricts": "no"},
+  {"id": "signs", "text": "CURRENCY SIGN and DECIMAL-POINT IS COMMA", "observable": "yes", "restricts": "no"},
+  {"id": "names", "text": "implementor-names and their switches", "observable": "implementor", "restricts": "no", "clause": "§1985:VI.4.5.4", "quote": "that defined by the implementor"}],
+ "pairs": [
+  {"test": "1985-FMT-VI_4_5_2", "test-digest": "188bc3308e3ffc8c", "shows": ["thru", "signs"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_4_5_4-4-standard-85", "test-digest": "463263e6e37e4eec", "shows": ["standard"], "how": "read", "reader": "opus"},
+  {"test": "pb7029-special-names-forms-a-85", "test-digest": "9d63731d386fcab7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7029-special-names-forms-b-85", "test-digest": "53b1a1a50f6b2bb7", "shows": ["signs"], "how": "read", "reader": "opus"},
+  {"test": "pb7029-special-names-forms-c-85", "test-digest": "bc02c41034391bd4", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7024_collating_relations_sort", "test-digest": "eb06e326aecb9486", "shows": ["thru", "also"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7024_native_sequence_figuratives", "test-digest": "70b9b0141ac0fd88", "shows": ["native", "symbolic"], "how": "read", "reader": "opus"}]}

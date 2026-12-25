@@ -1,0 +1,5 @@
+{"rule-digest": "a030f24c53289aa3",
+ "parts": [
+  {"id": "rule", "text": "the procedures may lie in the same independent segment as the SORT", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "w85_pb7035_sort_procedure_segments", "test-digest": "99403f2f50f867ab", "shows": ["rule"], "how": "read", "reader": "opus"}]}

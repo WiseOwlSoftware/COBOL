@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-9_1_12_4-3-2
-      *> rules: [2002-GR-9.1.12.4-3, 2014-GR-9.1.12.4-3]
-      *> accept: [2002, 2014]
+      *> rules: [2002-GR-9.1.12.4-3, 2014-GR-9.1.12.4-3, GR-9.1.13.5-3]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:9.1.12.4 GR3 (I-O status). An output test: the program
@@ -12,6 +12,8 @@
       *> §2002:9.1.12.4 GR3 b) random READ on an absent optional file,
       *> b) START on an absent optional file, c) START with an invalid key
       *> length, d) START on an empty sequential file.
+      *> The later texts have the same rule: §2014:9.1.12.4 GR3 and
+      *> §2023:9.1.13.5 GR3.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. D4C.
        ENVIRONMENT DIVISION.

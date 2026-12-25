@@ -1,0 +1,6 @@
+{"rule-digest": "30aa04aa50868c55",
+ "parts": [
+  {"id": "level2", "text": "the constants of level 2", "observable": "yes", "restricts": "no"},
+  {"id": "level1", "text": "the constants of level 1", "observable": "no", "restricts": "no", "clause": "§1985:VI.1.3.3", "quote": "The figurative constants that may be used in level 1 are"}],
+ "pairs": [
+  {"test": "1985-SR-VI_1_3_3-p1", "test-digest": "6e3957023cce23e2", "shows": ["level2"], "how": "read", "reader": "opus"}]}

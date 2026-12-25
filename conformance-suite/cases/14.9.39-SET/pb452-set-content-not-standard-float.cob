@@ -1,9 +1,13 @@
-*>--- conformance-case
-*> id: pb452-set-content-not-standard-float
-*> rules: [SR-14.9.39.3-32, GR-14.9.39.4-33, 2014-SR-14.9.35.2-32]
-*> source-format: free
-*> portable: unverified
-*>---
+      *>--- conformance-case
+      *> id: pb452-set-content-not-standard-float
+      *> rules: [SR-14.9.39.3-32, GR-14.9.39.4-33,
+      *>    2014-SR-14.9.35.2-32]
+      *> flag: {kind: syntax, at: {from: 2014}, why: "the violation is
+      *>    in the words the source writes"}
+      *> control: pb452-set-content-not-standard-float-control
+      *> requires: [A.3-22]
+      *> source-format: fixed
+      *>---
       *> ISO 1989:2023 14.9.39.3 SR32: "If FLOAT-INFINITY, FLOAT-NOT-A-NUMBER, or FLOAT-NOT-A-NUMBER-SIGNALING
       *> is specified, identifier-14 shall reference a data item described with a standard floating-point usage."
       *> "Standard floating-point usage" is a DEFINED TERM and does not mean "any floating-point item": 3.166
@@ -21,5 +25,6 @@
        01 WS-LONG USAGE FLOAT-LONG.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           SET CONTENT OF WS-LONG TO FLOAT-INFINITY
+<<         SET CONTENT OF WS-LONG TO FLOAT-INFINITY
+           DISPLAY "DONE"
            STOP RUN.

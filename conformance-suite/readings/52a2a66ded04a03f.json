@@ -1,0 +1,13 @@
+{"rule-digest": "52a2a66ded04a03f",
+ "parts": [
+  {"id": "required", "text": "the VALUE clause is required in a condition-name entry", "observable": "yes", "restricts": "yes"},
+  {"id": "only-two", "text": "no other clause is permitted in the entry", "observable": "yes", "restricts": "yes"},
+  {"id": "characteristics", "text": "the condition-name has the characteristics of its conditional variable", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf08_03", "test-digest": "84b1cbcd6e4ed484", "shows": ["characteristics"], "how": "read", "reader": "opus"},
+  {"test": "r85-level-88-with-picture", "test-digest": "1eb19e0dd3e5d6b9", "shows": ["only-two"], "how": "read", "reader": "opus"},
+  {"test": "r85-level-88-with-picture-control", "test-digest": "e12d67fab5ad69ff", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-level-88-without-value", "test-digest": "c6646d063bdc9917", "shows": ["required"], "how": "read", "reader": "opus"},
+  {"test": "r85-level-88-without-value-control", "test-digest": "ca7d4b332c5ff3b6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-usage-on-a-level-88-entry", "test-digest": "f7d76aaface24b1f", "shows": ["only-two"], "how": "read", "reader": "opus"},
+  {"test": "r85-usage-on-a-level-88-entry-control", "test-digest": "2f00c5fa51a9cb44", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,11 @@
+{"rule-digest": "483608ad4da69761",
+ "parts": [
+  {"id": "unaffected", "text": "the physical file is not affected", "observable": "yes", "restricts": "no"},
+  {"id": "status", "text": "the I-O status is set first", "observable": "yes", "restricts": "no"},
+  {"id": "condition", "text": "the exception condition for that status is set to exist", "observable": "yes", "restricts": "no"},
+  {"id": "use", "text": "the applicable USE procedure is executed after that", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_26_3-25", "test-digest": "c09182adf1e610d2", "shows": ["status", "use"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-9_1_12-T1_3", "test-digest": "f9c5b0aefb1a4ab8", "shows": ["status", "condition", "use"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-9_1_12_8-1", "test-digest": "9d576795d7cfbb49", "shows": ["unaffected", "status"], "how": "read", "reader": "opus"},
+  {"test": "pb4546_resume_next_statement", "test-digest": "b88bc8a8b664dff7", "shows": ["status", "use"], "how": "read", "reader": "opus"}]}

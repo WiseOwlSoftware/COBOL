@@ -1,0 +1,9 @@
+{"rule-digest": "d6a018cd83c5ce63",
+ "parts": [
+  {"id": "directly", "text": "Class-name-2 shall not inherit from class-name-1 directly", "observable": "yes", "restricts": "yes"},
+  {"id": "indirectly", "text": "or indirectly", "observable": "yes", "restricts": "yes"},
+  {"id": "parameterized", "text": "Class-name-2 shall not be the name of a parameterized class that expands class-name-1 directly or indirectly", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g2002-class-inherits-its-own-expansion", "test-digest": "6d358934ac0cf4d1", "shows": ["parameterized"], "how": "read", "reader": "opus"},
+  {"test": "g2002-class-inherits-itself-through-two-classes", "test-digest": "811940308a87d3da", "shows": ["indirectly"], "how": "read", "reader": "opus"},
+  {"test": "l1-class-id-inherits-cycle-direct", "test-digest": "17314003f7d7ea2c", "shows": ["directly"], "how": "read", "reader": "opus"}]}

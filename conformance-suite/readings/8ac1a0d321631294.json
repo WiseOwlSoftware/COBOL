@@ -1,0 +1,7 @@
+{"rule-digest": "8ac1a0d321631294",
+ "parts": [
+  {"id": "class", "text": "the expansion of a parameterized class is used as any other class is", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-9_3_12-p2", "test-digest": "b502d259f689794f", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "GR-12_3_8_4-3", "test-digest": "baa6fdb566d4f549", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "pb759_parameterized_class", "test-digest": "6dfadb2c7392b158", "shows": ["class"], "how": "read", "reader": "opus"}]}

@@ -3,6 +3,7 @@
   {"id": "levels", "text": "77 and 1 through 49 are accepted", "observable": "yes", "restricts": "no"},
   {"id": "others", "text": "any other level-number is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "level-50-in-working-storage", "test-digest": "8a849f9db0c6359b", "shows": ["others"], "how": "read", "reader": "sonnet"},
   {"test": "pb1246_level_hierarchy_legal", "test-digest": "e7037f455d224753", "shows": ["levels"], "how": "read", "reader": "sonnet"},
   {"test": "pb485-level-66-not-renames", "test-digest": "fba47077d2870f49", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "pb485-level-88-not-condition-name", "test-digest": "c49a2d251da4e324", "shows": [], "how": "read", "reader": "sonnet"},

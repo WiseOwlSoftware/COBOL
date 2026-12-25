@@ -1,0 +1,11 @@
+{"rule-digest": "f98d413a76093087",
+ "parts": [
+  {"id": "begin", "text": ">>WHEN OTHER shall begin on a new line", "observable": "yes", "restricts": "yes"},
+  {"id": "entirely", "text": "shall be specified entirely on that line", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-7_2_10_2-5", "test-digest": "c1a9eb672b7bc5c7", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "SR-7_3_13_3-5", "test-digest": "00f6a2ef76586073", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "evaluate_directive_each_phrase_on_its_line", "test-digest": "a9ef67fb0ec83444", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "gl2m2_evaldir_directives_in_text", "test-digest": "05486300197e7f9f", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "text-after-the-when-other-directive", "test-digest": "9557f0a45111e4bb", "shows": ["entirely"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "when-other-directive-after-other-text", "test-digest": "e4093c6d533fac47", "shows": ["begin"], "how": "read", "reader": "claude-opus-5-6"}]}

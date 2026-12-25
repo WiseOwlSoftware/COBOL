@@ -1,0 +1,9 @@
+{"rule-digest": "5e9f1574d261fdc4",
+ "parts": [
+  {"id": "index-plus", "text": "index-name + integer", "observable": "yes", "restricts": "no"},
+  {"id": "index-minus", "text": "index-name - integer", "observable": "yes", "restricts": "no"},
+  {"id": "data-plus", "text": "data-name + integer", "observable": "yes", "restricts": "no"},
+  {"id": "data-minus", "text": "data-name - integer", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "index_name_r7_windows", "test-digest": "947f0ed4aa5a80ae", "shows": ["index-plus", "index-minus"], "how": "read", "reader": "opus"},
+  {"test": "pb7028_subscript_forms_85", "test-digest": "19d02b4cda4d9214", "shows": ["data-plus", "data-minus"], "how": "read", "reader": "opus"}]}

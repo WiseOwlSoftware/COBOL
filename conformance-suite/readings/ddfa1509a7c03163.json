@@ -1,0 +1,9 @@
+{"rule-digest": "ddfa1509a7c03163",
+ "parts": [
+  {"id": "no-using", "text": "the method shall have no USING phrase parameters", "observable": "yes", "restricts": "yes"},
+  {"id": "returning", "text": "shall have a single RETURNING phrase", "observable": "yes", "restricts": "yes"},
+  {"id": "active-class", "text": "The returning item shall not be an object reference described with the ACTIVE-CLASS phrase", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-11_7_2-6", "test-digest": "56b0bcac7e4a8e7c", "shows": ["no-using"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-11_7_2-6-2", "test-digest": "1b89eda6555426f6", "shows": ["returning"], "how": "read", "reader": "opus"},
+  {"test": "pb1503-get-property-active-class", "test-digest": "86aa3f079e6df007", "shows": ["active-class"], "how": "read", "reader": "opus"}]}

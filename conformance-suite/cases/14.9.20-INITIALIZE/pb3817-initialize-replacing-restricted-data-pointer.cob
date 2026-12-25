@@ -1,9 +1,11 @@
 *>--- conformance-case
 *> id: pb3817-initialize-replacing-restricted-data-pointer
-*> rules: [SR-14.9.20.3-4, GR-14.9.20.4-4, GR-13.18.60.4-23, SR-14.9.39.3-19,
-*>    2014-SR-14.9.19.2-3, 2014-GR-13.18.60.3-22]
+*> rules: [GR-14.9.20.4-4, GR-13.18.60.4-23, 2014-GR-13.18.60.3-22,
+*>    SR-14.9.20.3-4, SR-14.9.39.3-19, 2014-SR-14.9.19.2-3,
+*>    2002-SR-14.8.19.2-3]
 *> source-format: free
-*> portable: unverified
+*> flag: {kind: syntax, at: {from: 2002}, why: "SR4 of INITIALIZE and SR19 of SET"}
+*> control: pb3817-initialize-replacing-restricted-data-pointer-control
 *>---
       *> kb/Work PB3817 - the data-pointer sibling of pb3817-initialize-replacing-restricted-program-pointer.
       *> 14.9.20.4 GR4 makes the REPLACING store of a data-pointer "SET receiving-operand TO sending-operand";
@@ -26,6 +28,6 @@
        01 PU USAGE POINTER.
        PROCEDURE DIVISION.
        MAIN-P.
-           INITIALIZE PR REPLACING DATA-POINTER DATA BY PU
+           INITIALIZE PR REPLACING DATA-POINTER DATA BY PU  *> <<
            STOP RUN.
        END PROGRAM PB3817N3.

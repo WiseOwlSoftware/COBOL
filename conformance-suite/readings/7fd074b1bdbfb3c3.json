@@ -1,0 +1,15 @@
+{"rule-digest": "7fd074b1bdbfb3c3",
+ "parts": [
+  {"id": "value", "text": "an item with a VALUE clause that is not referenced takes its value", "observable": "yes", "restricts": "no"},
+  {"id": "default", "text": "an item without one takes its default", "observable": "yes", "restricts": "no"},
+  {"id": "filler", "text": "fillers are initialized too", "observable": "yes", "restricts": "no"},
+  {"id": "intermediate", "text": "so are the other new occurrences", "observable": "yes", "restricts": "no"},
+  {"id": "undefined", "text": "without INITIALIZED the content is undefined", "observable": "no", "restricts": "no", "clause": "§2023:8.5.1.9.5", "quote": "Otherwise, the content of any unreferenced locations in the new table element and the content of the other new occurrences are undefined."}],
+ "pairs": [
+  {"test": "GR-13_18_38_4-18", "test-digest": "6fe4a6f92bdb1e8e", "shows": ["default", "intermediate"], "how": "read", "reader": "opus"},
+  {"test": "dyn_initialized", "test-digest": "67f77fc61379b101", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1267_dyn_initialized_seed", "test-digest": "c27852a79860e431", "shows": ["value", "default"], "how": "read", "reader": "opus"},
+  {"test": "pb8031_initialized_table_opening_in_a_class", "test-digest": "09833e91ac938544", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb8031_initialized_table_opening_occurrences", "test-digest": "eee80b2cf4af4a73", "shows": ["value", "default", "intermediate"], "how": "read", "reader": "opus"},
+  {"test": "pb8032_edited_items_without_value", "test-digest": "0dc4d5997d60c0a2", "shows": ["default", "intermediate"], "how": "read", "reader": "opus"},
+  {"test": "suite14_dynamic_table_capacity_decrease", "test-digest": "e4e1bc78a8b2ddd9", "shows": ["value", "default", "filler", "intermediate"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,8 @@
+{"rule-digest": "8072b48aa2beec93",
+ "parts": [
+  {"id": "kinds", "text": "relation, class, condition-name and sign conditions are simple conditions with a truth value", "observable": "yes", "restricts": "no"},
+  {"id": "switch", "text": "so is the switch-status condition", "observable": "yes", "restricts": "no"},
+  {"id": "parentheses", "text": "parentheses do not change the truth value", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VI_6_3-p1", "test-digest": "78c11d7d51cf1871", "shows": ["kinds", "parentheses"], "how": "read", "reader": "opus"},
+  {"test": "r85-switch-status-is-a-simple-condition", "test-digest": "b2d3a3118e7e683e", "shows": ["switch"], "how": "read", "reader": "opus"}]}

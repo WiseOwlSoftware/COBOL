@@ -1,0 +1,6 @@
+{"rule-digest": "c0d3e9cb7e2c40d1",
+ "parts": [
+  {"id": "cobol", "text": "COBOL", "observable": "yes", "restricts": "no"},
+  {"id": "name", "text": "call-convention-name-1", "observable": "implementor", "restricts": "no", "clause": "§2002:7.2.8.2", "quote": "in a manner defined by the implementor"}],
+ "pairs": [
+  {"test": "2002-FMT-7_2_8_1", "test-digest": "9277387b8d0fce8c", "shows": ["cobol"], "how": "read", "reader": "opus"}]}

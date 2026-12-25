@@ -2,4 +2,4 @@
  "parts": [
   {"id": "rule", "text": "all references to literal-1, literal-2, literal-3, literal-4, or literal-5 apply equally to the content of the data item referenced by identifier-3, identifier-4, identifier-5, identifier-6, or identifier-7 respectively", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1p5_inspect_general_rules", "test-digest": "30b792981fb1d31c", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "l1p5_inspect_general_rules", "test-digest": "30b792981fb1d31c", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

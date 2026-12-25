@@ -1,0 +1,6 @@
+{"rule-digest": "4ed9eec84904ff62",
+ "parts": [
+  {"id": "rule", "text": "the program is judged only after COPY and REPLACE are processed", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_f28_02", "test-digest": "51245f81b48a0440", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1350_text_words_85", "test-digest": "d7786ed2b48f5bec", "shows": [], "how": "read", "reader": "opus"}]}

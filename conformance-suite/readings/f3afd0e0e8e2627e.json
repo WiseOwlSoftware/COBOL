@@ -1,0 +1,5 @@
+{"rule-digest": "f3afd0e0e8e2627e",
+ "parts": [
+  {"id": "rule", "text": "EXIT PROGRAM", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-FMT-X_5_4_2", "test-digest": "76652ba08fef6b43", "shows": ["rule"], "how": "read", "reader": "opus"}]}

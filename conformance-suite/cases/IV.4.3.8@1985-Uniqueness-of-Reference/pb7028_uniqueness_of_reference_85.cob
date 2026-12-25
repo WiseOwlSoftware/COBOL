@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7028_uniqueness_of_reference_85
       *> rules: [1985-SR-IV.4.3.8.1-1, 1985-SR-IV.4.3.8.1-L2.6,
-      *>    1985-SR-IV.4.3.8.6-p3]
+      *>    1985-SR-IV.4.3.8.6-p3, 1985-FMT-IV.4.3.8.2.2]
       *> accept: [85]
       *> source-format: fixed
       *>---

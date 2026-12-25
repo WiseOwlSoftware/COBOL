@@ -1,0 +1,12 @@
+{"rule-digest": "707f3b200eeca6a5",
+ "parts": [
+  {"id": "digits", "text": "one- and two-digit numbers of the characters 0 to 9 are written", "observable": "yes", "restricts": "no"},
+  {"id": "classify", "text": "it classifies sections for segmentation", "observable": "no", "restricts": "no", "clause": "§1985:III.2", "quote": "classifies sections in the Procedure Division for purposes of segmentation"},
+  {"id": "only", "text": "no other characters", "observable": "yes", "restricts": "yes"},
+  {"id": "two", "text": "no more than two digits", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-SR-III_2-p279-control-85", "test-digest": "735d634978954f2e", "shows": ["digits"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-III_2-p279-letter-85", "test-digest": "586c589e9249b72c", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-III_2-p279-letter-control-85", "test-digest": "9dde129254eb45a4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-III_2-p279-three-digits-85", "test-digest": "be427494b0fde75e", "shows": ["two"], "how": "read", "reader": "opus"},
+  {"test": "pb7028_segment_number_85", "test-digest": "5a57788ab96ff648", "shows": ["digits"], "how": "read", "reader": "opus"}]}

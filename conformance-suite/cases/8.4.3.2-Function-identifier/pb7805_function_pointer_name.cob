@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb7805_function_pointer_name
-      *> rules: [SR-8.4.3.2.3-4, 2014-SR-8.4.2.2.2-4]
+      *> rules: [SR-8.4.3.2.3-4, 2014-SR-8.4.2.2.2-4,
+      *>    2014-FMT-8.4.2.2.1]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---

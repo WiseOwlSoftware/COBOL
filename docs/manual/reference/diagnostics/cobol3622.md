@@ -1,6 +1,6 @@
 ---
 title: "COBOL3622"
-description: "COPY nesting too deep (limit {0}); possible recursive include"
+description: "COPY nesting too deep (limit {0}); possible recursive include ({1})"
 sidebar:
   order: 654
 ---
@@ -16,7 +16,7 @@ sidebar:
 - **Severity:** error
 - **Reported by:** the parser descriptor `COBOL3622`
 
-COPY nesting too deep (limit {0}); possible recursive include
+COPY nesting too deep (limit {0}); possible recursive include ({1})
 <!-- /generated:summary -->
 
 ## Cause and fix

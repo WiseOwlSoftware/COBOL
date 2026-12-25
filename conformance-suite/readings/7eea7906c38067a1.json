@@ -1,0 +1,9 @@
+{"rule-digest": "7eea7906c38067a1",
+ "parts": [
+  {"id": "as-item", "text": "data-name-1 is a record-name", "observable": "yes", "restricts": "no"},
+  {"id": "as-qualifier", "text": "data-name-2 is a record-name", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb347_record_name_identity", "test-digest": "a6f503fd9c14be42", "shows": ["as-item"], "how": "read", "reader": "opus"},
+  {"test": "pb365_report_group_qualified_85", "test-digest": "cc7c20e673ac81ec", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb567_condition_name_qualification", "test-digest": "1a4985950573391f", "shows": ["as-qualifier"], "how": "read", "reader": "opus"},
+  {"test": "qualified_unique_match", "test-digest": "86a6aa21ac9b97e2", "shows": ["as-qualifier"], "how": "read", "reader": "opus"}]}

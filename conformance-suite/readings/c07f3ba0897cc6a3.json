@@ -1,5 +1,11 @@
 {"rule-digest": "c07f3ba0897cc6a3",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "states", "text": "Data items have two states: initial and last-used", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "The initial state of a data item depends on the VALUE clause, the section and the description", "observable": "yes", "restricts": "no"},
+  {"id": "connector", "text": "The initial state of a file connector is that it is not in an open mode", "observable": "yes", "restricts": "no"},
+  {"id": "screen", "text": "The initial state of a screen item attribute depends on the description of the screen item", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-8_6_4-p12", "test-digest": "b79b1a6cac85abce", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c8b"}]}
+  {"test": "2002-GR-8_6_3-p1", "test-digest": "fdf026918bd1f88d", "shows": ["states", "value"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-8_6_3-p2", "test-digest": "d37d2370d64253be", "shows": ["connector"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-8_6_3-p5", "test-digest": "a2eeff2016004e8d", "shows": ["value"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_6_4-p12", "test-digest": "b79b1a6cac85abce", "shows": ["states", "value", "connector", "screen"], "how": "read", "reader": "refute-tests-a1-c8b"}]}

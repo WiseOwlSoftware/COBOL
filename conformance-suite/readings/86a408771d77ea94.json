@@ -1,0 +1,12 @@
+{"rule-digest": "86a408771d77ea94",
+ "parts": [
+  {"id": "program", "text": "END PROGRAM of a program", "observable": "yes", "restricts": "no"},
+  {"id": "prototypes", "text": "END PROGRAM and END FUNCTION of a prototype", "observable": "yes", "restricts": "no"},
+  {"id": "function", "text": "END FUNCTION", "observable": "yes", "restricts": "no"},
+  {"id": "class", "text": "END CLASS, END FACTORY, END OBJECT and END METHOD with and without its name", "observable": "yes", "restricts": "no"},
+  {"id": "interface", "text": "END INTERFACE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-FMT-VI_2_4_2", "test-digest": "e95e70f065fc33a5", "shows": ["program"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-VI_2_3_2-1", "test-digest": "e182abf2cc095061", "shows": ["program"], "how": "read", "reader": "opus"},
+  {"test": "g85_f05_02", "test-digest": "780eec7a0392f3d9", "shows": ["program"], "how": "read", "reader": "opus"},
+  {"test": "pb988_end_markers", "test-digest": "36c3497c0b421e4b", "shows": ["program", "prototypes", "function", "class", "interface"], "how": "read", "reader": "opus"}]}

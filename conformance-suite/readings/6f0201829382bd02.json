@@ -1,0 +1,6 @@
+{"rule-digest": "6f0201829382bd02",
+ "parts": [
+  {"id": "size", "text": "the size of an item is its number of characters in standard data format", "observable": "yes", "restricts": "no"},
+  {"id": "usage", "text": "the difference USAGE and SYNCHRONIZED make", "observable": "implementor", "restricts": "no", "clause": "§1985:IV.4.3.4", "quote": "Synchronization and usage may cause a difference between this size and that required for internal representation"}],
+ "pairs": [
+  {"test": "1985-GR-IV_4_3_4-p4", "test-digest": "bff778e32546a0dc", "shows": ["size"], "how": "read", "reader": "opus"}]}

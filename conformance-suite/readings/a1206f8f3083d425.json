@@ -6,5 +6,13 @@
   {"id": "only-global", "text": "of A and its containers the global names only", "observable": "yes", "restricts": "no"},
   {"id": "qualify", "text": "the rules for qualification and uniqueness are applied to this set first", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-8_4_5_1-1", "test-digest": "84c264da27b54929", "shows": ["own", "global-a", "global-further"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_4_5_1-p1", "test-digest": "3059a010e80d4b6c", "shows": ["own", "global-further", "only-global"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-8_4_5_1-1", "test-digest": "d643d4d4b3140eda", "shows": ["global-further", "only-global"], "how": "read", "reader": "opus"},
   {"test": "global-record-qualified-by-a-redeclared-file-name", "test-digest": "c7ebbe5b803f824b", "shows": ["global-a", "qualify"], "how": "read", "reader": "opus"},
-  {"test": "global-record-under-a-redeclared-file-name", "test-digest": "ca11d31fd494f83e", "shows": ["own", "global-a", "global-further"], "how": "read", "reader": "opus"}]}
+  {"test": "global-record-under-a-redeclared-file-name", "test-digest": "ca11d31fd494f83e", "shows": ["own", "global-a", "global-further"], "how": "read", "reader": "opus"},
+  {"test": "pb1047_nearest_declaring_element", "test-digest": "fa841e845bcd63d7", "shows": ["own", "global-a", "global-further", "qualify"], "how": "read", "reader": "opus"},
+  {"test": "pb4196-contained-qualified-reference-reaches-global-data-item-beside-report-entry", "test-digest": "dad7db718b39b4a6", "shows": ["global-a", "qualify"], "how": "read", "reader": "opus"},
+  {"test": "pb5786_own_data_item_beside_container_global_file_record", "test-digest": "f378875e905359a2", "shows": ["own", "global-a"], "how": "read", "reader": "opus"},
+  {"test": "pb5786_own_file_name_beside_container_global_data_item", "test-digest": "3e01bb613e5ba8f4", "shows": ["own"], "how": "read", "reader": "opus"},
+  {"test": "pb6277-own-report-name-beside-container-global-report-sum-counter", "test-digest": "af95d2745d3ebbf2", "shows": ["global-a"], "how": "read", "reader": "opus"}]}

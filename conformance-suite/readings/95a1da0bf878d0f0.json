@@ -1,0 +1,15 @@
+{"rule-digest": "95a1da0bf878d0f0",
+ "parts": [
+  {"id": "continued", "text": "Alphanumeric literals and national literals may be continued across lines ... the first character after the quotation symbol is the beginning character of the continuation of the literal", "observable": "yes", "restricts": "no"},
+  {"id": "boolean", "text": "boolean literals", "observable": "yes", "restricts": "no"},
+  {"id": "terminated", "text": "the incomplete portion of the literal shall be terminated by a floating continuation indicator", "observable": "yes", "restricts": "yes"},
+  {"id": "spaces", "text": "The continuation indicator may optionally be followed by one or more spaces", "observable": "yes", "restricts": "no"},
+  {"id": "symbol", "text": "The first nonblank character on the continuation line shall be a quotation symbol matching the quotation symbol used in the opening delimiter", "observable": "yes", "restricts": "yes"},
+  {"id": "content", "text": "At least one alphanumeric character, national character, or hexadecimal digit of the literal content shall be specified on the continued line and on each continuation line", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "boolean_literal_continued_in_free_form", "test-digest": "24d7759f3988821a", "shows": ["boolean"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "free-form-literal-without-the-indicator", "test-digest": "80bc4d3608872886", "shows": ["terminated"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "free_form_floating_continuation", "test-digest": "432e42cc4c3ff70a", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1359-floating-continuation-no-content", "test-digest": "7bc291f2c08a9eb8", "shows": ["content"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1359-floating-continuation-no-quotation-symbol", "test-digest": "54284b1444a81f00", "shows": ["symbol"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1359_floating_continuation_free", "test-digest": "9aa48d2532d6c6bd", "shows": ["continued", "spaces"], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2cta01_formation_in_range
       *> rules: [2002-SR-7.2.5.1-1, 2014-SR-7.3.5.1-1,
-      *>    2014-GR-13.10.3-4, 2014-SR-7.3.5-p1]
+      *>    2014-GR-13.10.3-4, 2014-SR-7.3.5-p1, 2002-SR-7.2.5-p1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

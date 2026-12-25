@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: pb5580-inherited-prototypes-conflict
       *> rules: [2002-SR-11.2.2-7]
+      *> flag: {kind: syntax, at: [2002]}
+      *> control: pb5580-inherited-prototypes-conflict-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5580 - 2002 11.2.2 SR7: "If a given method-name is
       *> inherited from more than one inherited class, then, if the
@@ -44,7 +45,7 @@
        END CLASS P58PB.
 
        IDENTIFICATION DIVISION.
-       CLASS-ID. P58PC INHERITS FROM P58PA P58PB.
+<<     CLASS-ID. P58PC INHERITS FROM P58PA P58PB.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.

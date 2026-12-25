@@ -1,0 +1,59 @@
+*>--- conformance-case
+*> id: object_computer_for_phrases_in_either_order
+*> rules: [FMT-12.3.6.2, 2014-FMT-12.3.5.1, 2002-FMT-12.2.5.1]
+*> accept: {from: 2002}
+*> requires: [A.4.9]
+*> source-format: free
+*>---
+*> §2023:12.3.6.2 (§2014:12.3.5.1 and §2002:12.2.5.1 the same): the CHARACTER CLASSIFICATION clause and the PROGRAM COLLATING
+*> SEQUENCE clause may both be written, in either order, and each gives its two operands by position or with the phrases FOR
+*> ALPHANUMERIC and FOR NATIONAL, which stand in either order too. S23OCFA writes the sequence first with the FOR phrases and the
+*> classification by position; S23OCFB, without a computer-name, writes the classification first and all FOR phrases reversed.
+*> The two alphabets reverse the order of A and B only for the class that each is written for: B before A for alphanumeric items,
+*> and D before C for national items.
+*> Fails if a form is refused or if an alphabet is applied to the other class.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. S23OCFA.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+OBJECT-COMPUTER. SUITE-COMPUTER
+    PROGRAM COLLATING SEQUENCE FOR ALPHANUMERIC IS AL FOR NATIONAL IS NA
+    CHARACTER CLASSIFICATION IS USER-DEFAULT SYSTEM-DEFAULT.
+SPECIAL-NAMES.
+    ALPHABET AL IS "B" "A"
+    ALPHABET NA FOR NATIONAL IS N"D" N"C".
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 A PIC X VALUE "A".
+01 B PIC X VALUE "B".
+01 C PIC N VALUE N"C".
+01 D PIC N VALUE N"D".
+PROCEDURE DIVISION.
+MAIN-P.
+    IF B < A DISPLAY "B BEFORE A" ELSE DISPLAY "B NOT BEFORE A" END-IF
+    IF D < C DISPLAY "D BEFORE C" ELSE DISPLAY "D NOT BEFORE C" END-IF
+    CALL "S23OCFB"
+    STOP RUN.
+END PROGRAM S23OCFA.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. S23OCFB.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+OBJECT-COMPUTER.
+    CHARACTER CLASSIFICATION FOR NATIONAL IS SYSTEM-DEFAULT FOR ALPHANUMERIC IS LOCALE
+    PROGRAM COLLATING SEQUENCE FOR NATIONAL IS NA FOR ALPHANUMERIC IS AL.
+SPECIAL-NAMES.
+    ALPHABET AL IS "B" "A"
+    ALPHABET NA FOR NATIONAL IS N"D" N"C".
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 A PIC X VALUE "A".
+01 B PIC X VALUE "B".
+01 C PIC N VALUE N"C".
+01 D PIC N VALUE N"D".
+PROCEDURE DIVISION.
+MAIN-P.
+    IF B < A DISPLAY "REVERSED FORMS: B BEFORE A" ELSE DISPLAY "REVERSED FORMS: B NOT BEFORE A" END-IF
+    IF D < C DISPLAY "REVERSED FORMS: D BEFORE C" ELSE DISPLAY "REVERSED FORMS: D NOT BEFORE C" END-IF
+    GOBACK.
+END PROGRAM S23OCFB.

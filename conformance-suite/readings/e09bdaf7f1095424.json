@@ -5,7 +5,8 @@
   {"id": "line", "text": "LINE-COUNTER is set to zero", "observable": "yes", "restricts": "no"},
   {"id": "page", "text": "PAGE-COUNTER is set to 1", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_9_21_4-1", "test-digest": "fd0ffb6c8dc2893c", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "g2-initiate-file-mode", "test-digest": "779bbe74fef6af67", "shows": ["page"], "how": "read", "reader": "opus"},
-  {"test": "g2_initiate_active_state", "test-digest": "e6fed0df4ce184d9", "shows": ["line"], "how": "read", "reader": "opus"},
-  {"test": "g85_f29_08", "test-digest": "e530a5f7804f009a", "shows": ["sum", "line", "page"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-14_9_21_4-1", "test-digest": "fd0ffb6c8dc2893c", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2-initiate-file-mode", "test-digest": "779bbe74fef6af67", "shows": ["page"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2_initiate_active_state", "test-digest": "e6fed0df4ce184d9", "shows": ["line"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g85_f29_08", "test-digest": "e530a5f7804f009a", "shows": ["sum", "line", "page"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "initiate_unsets_the_size_error_indicator", "test-digest": "89c059370e3b7295", "shows": ["size-indicator"], "how": "read", "reader": "claude-opus-5-6"}]}

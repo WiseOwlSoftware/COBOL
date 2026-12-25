@@ -12,8 +12,13 @@
  "pairs": [
   {"test": "1985-GR-VI_6_19_4-4", "test-digest": "2f5bd641d823f77f", "shows": ["alphanumeric-receiver", "numeric-receiver", "integer-sender"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_24_3-4-legs", "test-digest": "87e9c5424b5790e6", "shows": ["alphanumeric-receiver", "numeric-receiver"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_24_3-5", "test-digest": "5b3c68737e411fb0", "shows": ["numeric-receiver"], "how": "read", "reader": "opus"},
   {"test": "g2mov15_table17_admitted_cells", "test-digest": "ea6e0f3a00e95801", "shows": ["national-conversion", "alphanumeric-receiver", "numeric-receiver", "integer-sender"], "how": "read", "reader": "opus"},
   {"test": "l1_move_numeric_sign_rules", "test-digest": "329329e780bde7c4", "shows": ["numeric-receiver"], "how": "read", "reader": "opus"},
+  {"test": "move_dynamic_length_item_to_itself", "test-digest": "ba7dcd3cf635afa5", "shows": ["same-item"], "how": "read", "reader": "opus"},
   {"test": "pb4537_numeric_to_justified_keeps_low_digits", "test-digest": "a427948210e0abc1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb66_float_edited_algebraic_and_checking", "test-digest": "b60276135d755b6f", "shows": ["incompatible", "float"], "how": "read", "reader": "opus"},
+  {"test": "pb7881_group_move_byte_order", "test-digest": "2883b15656e7575d", "shows": ["same-usage"], "how": "read", "reader": "opus"},
   {"test": "pb8560_literal_negative_zero", "test-digest": "f77da8f563258d44", "shows": ["numeric-receiver"], "how": "read", "reader": "opus"},
+  {"test": "pb8560_max_min_content_sign", "test-digest": "a3eb4db7d6c7b691", "shows": ["numeric-receiver"], "how": "read", "reader": "opus"},
   {"test": "suite14_move_national_group_no_editing", "test-digest": "91cfb6119512a2b3", "shows": ["national-group"], "how": "read", "reader": "opus"}]}

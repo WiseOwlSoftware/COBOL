@@ -1,0 +1,7 @@
+{"rule-digest": "5ae419a1bec978d4",
+ "parts": [
+  {"id": "pseudo-text", "text": "Each matched occurrence of pseudo-text-1 ... is replaced by the corresponding pseudo-text-2", "observable": "yes", "restricts": "no"},
+  {"id": "partial-word", "text": "Each matched occurrence of ... partial-word-1 in the library text is replaced by the corresponding ... partial-word-2", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1354_copy_header_2002", "test-digest": "17bc5e26895c7750", "shows": ["pseudo-text"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7902_copy_replacing_selected_lines", "test-digest": "2a9e7868a8ed608b", "shows": ["pseudo-text", "partial-word"], "how": "read", "reader": "claude-opus-5-6"}]}

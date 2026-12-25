@@ -1,0 +1,8 @@
+{"rule-digest": "eff1334f46b3a9b1",
+ "parts": [
+  {"id": "use", "text": "the property is referenced by the name", "observable": "yes", "restricts": "no"},
+  {"id": "scope", "text": "throughout the scope, in contained programs too", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-12_2_7_3-15", "test-digest": "d8171dbedf3fe634", "shows": ["use"], "how": "read", "reader": "opus"},
+  {"test": "GR-12_3_8_4-15", "test-digest": "ba3fd97f4cd93476", "shows": ["use"], "how": "read", "reader": "opus"},
+  {"test": "repository_names_in_a_contained_program", "test-digest": "5f8a58747a516d2b", "shows": ["use", "scope"], "how": "read", "reader": "opus"}]}

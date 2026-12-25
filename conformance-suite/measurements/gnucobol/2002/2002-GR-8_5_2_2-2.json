@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: PICTURE clause required for 'N'", "cause": "gnucobol-nonconformance", "citation": "§2002:8.5.2.2 GR2", "defects": ["PB3902"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: PICTURE clause required for 'N'"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: PICTURE clause required for 'N'"}}}
+{"verdict": "FAIL", "bucket": "compile: PICTURE clause required for 'N'", "cause": "gnucobol-nonconformance", "citation": "§2002:8.5.2.2 GR2", "defects": ["PB3902"]}

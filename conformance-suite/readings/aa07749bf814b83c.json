@@ -1,0 +1,5 @@
+{"rule-digest": "aa07749bf814b83c",
+ "parts": [
+  {"id": "rule", "text": "the report section gives the content and format of the report", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-IV_6_3_2_1-p6", "test-digest": "04372373b6f34936", "shows": ["rule"], "how": "read", "reader": "opus"}]}

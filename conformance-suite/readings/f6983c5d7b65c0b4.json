@@ -1,0 +1,6 @@
+{"rule-digest": "f6983c5d7b65c0b4",
+ "parts": [
+  {"id": "independent", "text": "an interface definition with method prototypes defines an interface apart from any class", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-9_3_7_1_1-p2", "test-digest": "5a88dc3a68769640", "shows": ["independent"], "how": "read", "reader": "opus"},
+  {"test": "GR-11_6_4-2", "test-digest": "e08d95dfa7768cc1", "shows": ["independent"], "how": "read", "reader": "opus"}]}

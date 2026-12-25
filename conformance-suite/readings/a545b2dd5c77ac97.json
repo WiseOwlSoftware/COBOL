@@ -7,4 +7,5 @@
  "pairs": [
   {"test": "1985-SR-IV_4_3_8_1-3-paragraph-of-other-program", "test-digest": "5c78b75a9ba7ee7a", "shows": ["other-program"], "how": "read", "reader": "opus"},
   {"test": "pb466-paragraph-name-duplicated-in-section", "test-digest": "cb8e3b2cb874f423", "shows": ["duplicated"], "how": "read", "reader": "opus"},
+  {"test": "pb7028_uniqueness_of_reference_85", "test-digest": "d79c3db8d29a00ac", "shows": ["same-section"], "how": "read", "reader": "opus"},
   {"test": "section-word-in-a-qualifier", "test-digest": "d210e1ebf2ef4a63", "shows": ["word-section"], "how": "read", "reader": "opus"}]}

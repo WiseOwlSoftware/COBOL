@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: pb699-record-key-outside-record
-*> rules: [SR-12.4.5.12.3-2]
+*> rules: [SR-12.4.5.12.3-2, 2002-SR-12.3.4.12.2-2,
+*>    2014-SR-12.4.4.11.2-2]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb699-record-key-outside-record-control
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO 1989:2023 12.4.5.12.3 SR2 - "Data-name-1 and data-name-2 shall reference a data item of
 *> category alphanumeric or category national within a record description entry associated with the
@@ -18,7 +20,7 @@ FILE-CONTROL.
     SELECT IXF ASSIGN TO "p699rkx.dat"
         ORGANIZATION IS INDEXED
         ACCESS MODE IS DYNAMIC
-        RECORD KEY IS WS-OUTSIDE.
+        RECORD KEY IS WS-OUTSIDE. *> <<
 DATA DIVISION.
 FILE SECTION.
 FD IXF.

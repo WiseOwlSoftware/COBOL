@@ -1,0 +1,7 @@
+{"rule-digest": "a3bfa2c2b6c06b0f",
+ "parts": [
+  {"id": "data-name", "text": "When a data-name in the KEY phrase in the OCCURS clause associated with identifier-1 is referenced", "observable": "yes", "restricts": "yes"},
+  {"id": "condition-name", "text": "when a condition-name associated with a data-name in the KEY phrase in the OCCURS clause associated with identifier-1 is referenced", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb443-search-all-condition-name-skips-preceding-key", "test-digest": "e4eaa95f5b9375ba", "shows": ["condition-name"], "how": "read", "reader": "opus"},
+  {"test": "pb445-search-all-skips-preceding-key", "test-digest": "690052cd09e84269", "shows": ["data-name"], "how": "read", "reader": "opus"}]}

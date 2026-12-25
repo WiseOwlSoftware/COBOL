@@ -1,0 +1,7 @@
+{"rule-digest": "51e14c2c3bcb5e5b",
+ "parts": [
+  {"id": "default", "text": "the mode of the clause applies to a ROUNDED phrase without MODE", "observable": "yes", "restricts": "no"},
+  {"id": "explicit", "text": "an explicit MODE phrase stands", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-11_9_6_3-1", "test-digest": "7dde3ac510e2a343", "shows": ["default", "explicit"], "how": "read", "reader": "opus"},
+  {"test": "pb9104_standard_decimal_default_rounded", "test-digest": "891eeae0e94b2436", "shows": ["default"], "how": "read", "reader": "opus"}]}

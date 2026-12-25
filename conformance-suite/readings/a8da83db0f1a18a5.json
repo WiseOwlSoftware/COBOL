@@ -1,0 +1,5 @@
+{"rule-digest": "a8da83db0f1a18a5",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "return-file-not-sort-merge", "test-digest": "ebdaba363760a675", "shows": ["rule"], "how": "read", "reader": "opus"}]}

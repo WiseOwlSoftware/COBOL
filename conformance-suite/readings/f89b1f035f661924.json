@@ -3,5 +3,5 @@
   {"id": "condition", "text": "If these sizes are not equal, the EC-RANGE-INSPECT-SIZE exception condition is set to exist", "observable": "yes", "restricts": "no"},
   {"id": "figurative", "text": "When a figurative constant is used, the size of the figurative constant is equal to the size of the operand it replaces", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_9_22_4-14", "test-digest": "f3d659c353e30b62", "shows": ["figurative"], "how": "read", "reader": "opus"},
-  {"test": "pb1126_inspect_size_ec", "test-digest": "8332f85788e54869", "shows": ["condition", "figurative"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-14_9_22_4-14", "test-digest": "f3d659c353e30b62", "shows": ["figurative"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1126_inspect_size_ec", "test-digest": "8332f85788e54869", "shows": ["condition", "figurative"], "how": "read", "reader": "claude-opus-5-6"}]}

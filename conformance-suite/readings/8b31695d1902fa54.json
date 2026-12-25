@@ -1,0 +1,6 @@
+{"rule-digest": "8b31695d1902fa54",
+ "parts": [
+  {"id": "container", "text": "both programs may refer to global data of the containing program", "observable": "yes", "restricts": "no"},
+  {"id": "indirect", "text": "or of a program which directly or indirectly contains the containing program", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1c31_global_indirect_container", "test-digest": "02e7d354be22414a", "shows": ["container", "indirect"], "how": "read", "reader": "opus"}]}

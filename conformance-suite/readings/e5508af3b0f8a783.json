@@ -1,0 +1,10 @@
+{"rule-digest": "e5508af3b0f8a783",
+ "parts": [
+  {"id": "self", "text": "SELF", "observable": "yes", "restricts": "no"},
+  {"id": "super", "text": "SUPER without the qualifier", "observable": "yes", "restricts": "no"},
+  {"id": "qualified", "text": "class-name-1 OF SUPER", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-8_4_2_8_2-5", "test-digest": "4252c7cd6c5bc972", "shows": ["qualified"], "how": "read", "reader": "opus"},
+  {"test": "pb1425_predefined_object_operands", "test-digest": "52c78cde7053fc6b", "shows": ["self"], "how": "read", "reader": "opus"},
+  {"test": "pb1425_qualified_super", "test-digest": "6858652c1f23da6c", "shows": ["super", "qualified"], "how": "read", "reader": "opus"},
+  {"test": "pb5580_super_reaches_shadowed_method", "test-digest": "d3edd6d48daca49b", "shows": ["self", "super", "qualified"], "how": "read", "reader": "opus"}]}

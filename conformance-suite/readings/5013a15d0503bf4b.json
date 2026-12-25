@@ -1,0 +1,13 @@
+{"rule-digest": "5013a15d0503bf4b",
+ "parts": [
+  {"id": "identifier", "text": "an identifier referencing a boolean data item", "observable": "yes", "restricts": "no"},
+  {"id": "literal", "text": "a boolean literal", "observable": "yes", "restricts": "no"},
+  {"id": "zero", "text": "the figurative constant ZERO (ZEROS, ZEROES)", "observable": "yes", "restricts": "no"},
+  {"id": "all-literal", "text": "the figurative constant ALL literal, where literal is a boolean literal", "observable": "yes", "restricts": "no"},
+  {"id": "unary", "text": "a boolean expression preceded by a unary boolean operator", "observable": "yes", "restricts": "no"},
+  {"id": "binary", "text": "two boolean expressions separated by a binary boolean operator", "observable": "yes", "restricts": "no"},
+  {"id": "parentheses", "text": "a boolean expression enclosed in parentheses", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-14_8_7_2-3", "test-digest": "1ad63b8ffdaeef64", "shows": ["identifier", "literal", "all-literal", "binary"], "how": "read", "reader": "opus"},
+  {"test": "pb8050_operand_a_word_or_an_invocation_begins", "test-digest": "30ff62f4b4689d6e", "shows": ["identifier", "literal", "zero", "unary", "binary"], "how": "read", "reader": "opus"},
+  {"test": "pb8051_zero_enclosed_in_parentheses", "test-digest": "420d026aa669330e", "shows": ["zero", "all-literal", "parentheses"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,8 @@
+{"rule-digest": "906dfeb363c91607",
+ "parts": [
+  {"id": "level-1", "text": "an elementary bit item of level 1 starts at the first bit of a byte", "observable": "yes", "restricts": "no"},
+  {"id": "level-77", "text": "so does one of level 77", "observable": "yes", "restricts": "no"},
+  {"id": "group", "text": "so does a level 1 bit group", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_5_1_5_3-p3", "test-digest": "6c55841fe58251fc", "shows": ["level-1", "level-77", "group"], "how": "read", "reader": "opus"},
+  {"test": "level_1_and_77_bit_items_at_the_first_bit", "test-digest": "40c3caaaa7628a2c", "shows": ["level-1", "level-77", "group"], "how": "read", "reader": "opus"}]}

@@ -2,10 +2,14 @@
  "parts": [
   {"id": "identifiers", "text": "INITIALIZE { identifier-1 } …", "observable": "yes", "restricts": "no"},
   {"id": "filler", "text": "[ WITH FILLER ]", "observable": "yes", "restricts": "no"},
-  {"id": "value", "text": "[ { ALL ", "observable": "yes", "restricts": "yes"},
-  {"id": "replacing", "text": "[ THEN REPLACING { category-name DATA BY { identifier-2 ", "observable": "yes", "restricts": "yes"},
+  {"id": "value", "text": "[ { ALL / category-name } TO VALUE ]", "observable": "yes", "restricts": "no"},
+  {"id": "replacing", "text": "[ THEN REPLACING { category-name DATA BY { identifier-2 / literal-1 } } ... ]", "observable": "yes", "restricts": "no"},
   {"id": "default", "text": "[ THEN TO DEFAULT ]", "observable": "yes", "restricts": "no"},
-  {"id": "names", "text": "the category names other than MESSAGE-TAG", "observable": "yes", "restricts": "no"},
-  {"id": "message-tag", "text": "MESSAGE-TAG", "observable": "yes", "restricts": "no"}],
+  {"id": "names", "text": "the category names other than FUNCTION-POINTER and MESSAGE-TAG", "observable": "yes", "restricts": "no"},
+  {"id": "message-tag", "text": "MESSAGE-TAG", "observable": "yes", "restricts": "no"},
+  {"id": "function-pointer", "text": "FUNCTION-POINTER", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "initialize-message-tag", "test-digest": "6d54695209050a55", "shows": ["filler", "default", "message-tag"], "how": "read", "reader": "opus"}]}
+  {"test": "g2ini01_cd_initialize_phrases-ws", "test-digest": "602e8028ac7928b1", "shows": ["identifiers", "filler", "value", "replacing", "default", "names"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "initialize-message-tag", "test-digest": "6d54695209050a55", "shows": ["filler", "default", "message-tag"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb415_initialize_replacing_set_form", "test-digest": "d28b53aa9d62c328", "shows": ["replacing"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14_initialize_replacing_function_pointer_control", "test-digest": "2f5092f403ccaaac", "shows": ["function-pointer"], "how": "read", "reader": "claude-opus-5-6"}]}

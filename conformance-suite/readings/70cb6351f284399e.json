@@ -1,0 +1,5 @@
+{"rule-digest": "70cb6351f284399e",
+ "parts": [
+  {"id": "rule", "text": "the listed names may be referenced by any COBOL program", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "w85_pb7024_text_name_any_program", "test-digest": "24d40f620b30a407", "shows": ["rule"], "how": "read", "reader": "opus"}]}

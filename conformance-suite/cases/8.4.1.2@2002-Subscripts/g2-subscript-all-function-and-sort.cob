@@ -2,7 +2,7 @@
       *> id: g2-subscript-all-function-and-sort
       *> rules: [2002-SR-8.4.1.2.2-6, 2014-AR-15.3-p8,
       *>    2014-SR-8.4.1.2.2-6, 2014-FMT-8.4.1.2.1, SR-8.4.2.3.3-6,
-      *>    2014-AR-15.3-p6]
+      *>    FMT-8.4.2.3.2, 2002-FMT-8.4.1.2.1, 2014-AR-15.3-p6]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

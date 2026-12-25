@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: apply-commit-read-lock
 *> rules: [SR-14.9.30.3-5]
+*> requires: [A.3-6, A.4.3, A.4.7]
 *> source-format: free
-*> portable: unverified
+*> flag: {kind: syntax, at: {from: 2023}}
+*> control: apply-commit-read-lock-control
 *>---
 *> THE WITNESS FOR SR-14.9.30.3-5.
 *> THE RULE (ISO 14.9.30.3 SR5, inside the format-1 sublist): "If file-name-1 is subject to an APPLY COMMIT
@@ -30,7 +32,7 @@
        01 F-REC PIC X(10).
        PROCEDURE DIVISION.
            OPEN INPUT F.
-           READ F WITH LOCK
+           READ F WITH LOCK  *> <<
                AT END CONTINUE
            END-READ.
            CLOSE F.

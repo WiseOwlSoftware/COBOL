@@ -1,0 +1,7 @@
+{"rule-digest": "075fd0ca55af2e9a",
+ "parts": [
+  {"id": "group", "text": "shall specify group data items", "observable": "yes", "restricts": "yes"},
+  {"id": "refmod", "text": "shall not be reference modified", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "move-corr-elementary-operand", "test-digest": "360e860bc33e591c", "shows": ["group"], "how": "read", "reader": "opus"},
+  {"test": "move-corr-reference-modified", "test-digest": "e18330e0195bbac8", "shows": ["refmod"], "how": "read", "reader": "opus"}]}

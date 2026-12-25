@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1m7_implicit_qualifier_odo
-      *> rules: [SR-8.4.2.2.1-5, 2014-SR-8.4.1.1-5]
+      *> rules: [SR-8.4.2.2.1-5, 2014-SR-8.4.1.1-5, 2002-SR-8.4.1.1-5]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

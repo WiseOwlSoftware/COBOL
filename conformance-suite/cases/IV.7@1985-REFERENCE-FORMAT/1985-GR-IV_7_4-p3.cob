@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 1985-GR-IV_7_4-p3
-      *> rules: [1985-GR-IV.7.4-p3]
+      *> rules: [1985-GR-IV.7.4-p3, 1985-FMT-IV.6.3.2.2.1]
       *> accept: [85]
       *> requires: [A.4.11, communication-facility-removed-2014]
       *> source-format: fixed

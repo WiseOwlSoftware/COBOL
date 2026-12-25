@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 12.3.4.15@2002-SHARING-clause", "cause": "gnucobol-nonconformance", "citation": "§2002:12.3.4.15.1", "defects": ["PB8552"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 12.3.4.15@2002-SHARING-clause"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 12.3.4.15@2002-SHARING-clause"}}}
+{"verdict": "FAIL", "bucket": "output: 12.3.4.15@2002-SHARING-clause", "cause": "gnucobol-nonconformance", "citation": "§2002:12.3.4.15.1", "defects": ["PB8552"]}

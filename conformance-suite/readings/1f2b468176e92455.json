@@ -1,0 +1,17 @@
+{"rule-digest": "1f2b468176e92455",
+ "parts": [
+  {"id": "integer-literal", "text": "The numeric integer operand shall be an integer literal", "observable": "yes", "restricts": "yes"},
+  {"id": "integer-item", "text": "or an integer numeric data item", "observable": "yes", "restricts": "yes"},
+  {"id": "usage", "text": "of usage display or national", "observable": "yes", "restricts": "yes"},
+  {"id": "other", "text": "The other operand may be a literal or data item of class alphanumeric or national", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-8_8_4_1_1_4-p1-legal", "test-digest": "c525b414a02a43cd", "shows": ["other"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_8_4_2_5-p1", "test-digest": "4f7766b30db48347", "shows": ["integer-literal"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_8_4_2_5-p1-control", "test-digest": "2d07bb939140e2b2", "shows": ["other"], "how": "read", "reader": "opus"},
+  {"test": "pb3691_relation_function_operands", "test-digest": "31e0e20786ea52c2", "shows": ["other"], "how": "read", "reader": "opus"},
+  {"test": "pb3691_relation_national_function_controls", "test-digest": "3c49e01f8d4f14f9", "shows": ["other"], "how": "read", "reader": "opus"},
+  {"test": "suite14-integer-comparison-binary-item", "test-digest": "005045aaa10fcb01", "shows": ["usage"], "how": "read", "reader": "opus"},
+  {"test": "suite14-integer-comparison-expression", "test-digest": "1ee72ff2caabc021", "shows": ["integer-item"], "how": "read", "reader": "opus"},
+  {"test": "suite14-integer-comparison-noninteger-item", "test-digest": "037096824ae9eac3", "shows": ["integer-item"], "how": "read", "reader": "opus"},
+  {"test": "suite14-integer-comparison-noninteger-literal", "test-digest": "d56b290dfa8eda06", "shows": ["integer-literal"], "how": "read", "reader": "opus"},
+  {"test": "suite14_integer_comparison_control", "test-digest": "bfba436647e837ef", "shows": ["other"], "how": "read", "reader": "opus"}]}

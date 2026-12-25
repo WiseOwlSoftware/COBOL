@@ -1,0 +1,9 @@
+{"rule-digest": "ec4df62467d75de9",
+ "parts": [
+  {"id": "phrase", "text": "the SHARING phrase overrides the clause", "observable": "yes", "restricts": "no"},
+  {"id": "clause", "text": "without the phrase the clause decides", "observable": "yes", "restricts": "no"},
+  {"id": "default", "text": "neither is written", "observable": "implementor", "restricts": "no", "clause": "§2014:9.1.14", "quote": "If no specification is made in either location, the implementor defines the sharing mode"},
+  {"id": "same", "text": "the rules are the same wherever the mode is specified", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-9_1_14-p2-2", "test-digest": "4f2cccff0b6c1ada", "shows": ["phrase", "clause", "same"], "how": "read", "reader": "opus"},
+  {"test": "suite14_open_without_sharing", "test-digest": "b580a754df619531", "shows": [], "how": "read", "reader": "opus"}]}

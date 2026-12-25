@@ -1,0 +1,5 @@
+{"rule-digest": "7f71b6c45f9b1685",
+ "parts": [
+  {"id": "rule", "text": "a nonnumeric literal is alphanumeric: a numeric item is compared with it as characters", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf01_01", "test-digest": "54cbc120ec31ac63", "shows": ["rule"], "how": "read", "reader": "opus"}]}

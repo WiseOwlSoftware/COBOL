@@ -1,0 +1,12 @@
+{"rule-digest": "63fd4a4f372a5b5a",
+ "parts": [
+  {"id": "substitution", "text": "The substitution of compilation-variable values into constant entries occurs in the text manipulation stage", "observable": "yes", "restricts": "no"},
+  {"id": "expansion", "text": "it occurs after the text manipulation stage of processing", "observable": "yes", "restricts": "no"},
+  {"id": "manner", "text": "The manner and time of expansion of parameterized classes and parameterized interfaces is defined by the implementor", "observable": "implementor", "restricts": "no", "clause": "§2023:7.1", "quote": "The manner and time of expansion of parameterized classes and parameterized interfaces is defined by the implementor"}],
+ "pairs": [
+  {"test": "2002-GR-7-p7-subst", "test-digest": "4ad46b7b2f8b185e", "shows": ["substitution"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "GR-7_1-p7-expansion", "test-digest": "9bb4239c8a6a6c9f", "shows": ["expansion"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "GR-7_1-p7-subst", "test-digest": "a7501a190a896829", "shows": ["substitution"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1368_compilation_variable_timeline", "test-digest": "97f06721608ebcc1", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1368_constant_from_compilation_variable", "test-digest": "a5d6fff875fb8ea9", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14_parameterized_class_after_manipulation", "test-digest": "c3bd5b6f6f923b8e", "shows": ["expansion"], "how": "read", "reader": "claude-opus-5-6"}]}

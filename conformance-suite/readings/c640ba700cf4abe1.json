@@ -19,4 +19,5 @@
   {"test": "pb5577-content-entry-descending", "test-digest": "ee21707ec890d7e9", "shows": ["rule-26"], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-content-stage", "test-digest": "5b4830bd670f0c0b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite23_content_validation_range_in_alphabet", "test-digest": "c50c5a07e9d10ade", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "suite23_content_validation_values", "test-digest": "62ef737d5083a5f3", "shows": ["rule-17", "rule-28"], "how": "read", "reader": "opus"}]}
+  {"test": "suite23_content_validation_values", "test-digest": "62ef737d5083a5f3", "shows": ["rule-17", "rule-28"], "how": "read", "reader": "opus"},
+  {"test": "value_content_validation_ranges_and_words", "test-digest": "e600a8738d84cddb", "shows": ["rule-17", "rule-28"], "how": "read", "reader": "claude-sonnet-5-6"}]}

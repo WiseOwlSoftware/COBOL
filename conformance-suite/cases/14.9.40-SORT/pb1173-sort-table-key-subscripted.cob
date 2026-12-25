@@ -1,9 +1,10 @@
-*>--- conformance-case
-*> id: pb1173-sort-table-key-subscripted
-*> rules: [SR-14.9.40.3-14, 2014-SR-14.9.36.2-14]
-*> source-format: free
-*> portable: unverified
-*>---
+      *>--- conformance-case
+      *> id: pb1173-sort-table-key-subscripted
+      *> rules: [SR-14.9.40.3-14, 2014-SR-14.9.36.2-14]
+      *> flag: {kind: syntax, at: {from: 2014}}
+      *> control: pb1173-sort-table-key-subscripted-control
+      *> source-format: fixed
+      *>---
       *> kb/Work PB1173 — A TABLE SORT KEY IS NOT SUBSCRIPTED.
       *>   cite.py --check 14.9.40.3 "Key data names shall not be subscripted." -> OK §2023:14.9.40.3 SR14b
       *> `SORT TE ASCENDING KEY TK(1)` used to sort exactly as `KEY TK` — the written subscript was dropped without a
@@ -19,5 +20,6 @@
              10 TV PIC X.
        PROCEDURE DIVISION.
        MAIN.
-           SORT TE ASCENDING KEY TK(1)
+<<         SORT TE ASCENDING KEY TK(1)
+           DISPLAY "DONE"
            STOP RUN.

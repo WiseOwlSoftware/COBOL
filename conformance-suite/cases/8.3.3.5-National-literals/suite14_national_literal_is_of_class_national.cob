@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: suite14_national_literal_is_of_class_national
       *> rules: [GR-8.3.3.5.4-2, 2002-GR-8.3.1.2.4.3-2,
-      *>    2014-GR-8.3.1.2.4.3-2]
+      *>    2014-GR-8.3.1.2.4.3-2, GR-8.3.3.1-p1, 2002-GR-8.3.1.2-p1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

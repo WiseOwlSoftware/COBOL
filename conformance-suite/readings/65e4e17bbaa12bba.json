@@ -1,0 +1,7 @@
+{"rule-digest": "65e4e17bbaa12bba",
+ "parts": [
+  {"id": "legal", "text": "a compiler directing statement with a period is a sentence", "observable": "yes", "restricts": "no"},
+  {"id": "single", "text": "only one, and with its period", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-SR-IV_6_4_2_2_2-p1", "test-digest": "0bc53b1e72732afd", "shows": ["single"], "how": "read", "reader": "opus"},
+  {"test": "pb7028_statements_and_sentences_85", "test-digest": "8a0675d6dcab03ca", "shows": ["legal"], "how": "read", "reader": "opus"}]}

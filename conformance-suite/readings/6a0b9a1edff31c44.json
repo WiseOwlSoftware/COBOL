@@ -1,0 +1,13 @@
+{"rule-digest": "6a0b9a1edff31c44",
+ "parts": [
+  {"id": "explicit", "text": "explicitly described as usage program-pointer", "observable": "yes", "restricts": "no"},
+  {"id": "implicit", "text": "implicitly described as usage program-pointer", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_5_2_12-p1", "test-digest": "cc25fa64db8ccab9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-8_5_2_12-p1-2", "test-digest": "e542f1d6754ef9b0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "FMT-8_4_3_13_2", "test-digest": "f34f3751b20ea65c", "shows": ["explicit"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_4_3_13_4-3", "test-digest": "2d8c8c5c3abd0254", "shows": ["implicit"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_5_2_7-p1", "test-digest": "2e9e4a3e87ad80bd", "shows": ["implicit"], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_39_3-21", "test-digest": "79111941e3b7df44", "shows": ["explicit"], "how": "read", "reader": "opus"},
+  {"test": "pb817_restricted_program_pointer", "test-digest": "3db1980605d2bab6", "shows": ["implicit"], "how": "read", "reader": "opus"},
+  {"test": "program_pointer", "test-digest": "279307545a1476e3", "shows": ["explicit"], "how": "read", "reader": "opus"}]}

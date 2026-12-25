@@ -1,0 +1,6 @@
+{"rule-digest": "675af8c181bc1be5",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-9_1_13_2-5", "test-digest": "188bf9f9bdbe40f4", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "GR-9_1_13_7-4-line-sequential-rewrite-after-06", "test-digest": "4785318a2b04be84", "shows": ["rule"], "how": "read", "reader": "opus"}]}

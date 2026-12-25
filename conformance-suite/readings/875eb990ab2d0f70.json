@@ -1,0 +1,10 @@
+{"rule-digest": "875eb990ab2d0f70",
+ "parts": [
+  {"id": "alphabetic", "text": "alphabetic", "observable": "yes", "restricts": "no"},
+  {"id": "numeric", "text": "numeric", "observable": "yes", "restricts": "no"},
+  {"id": "alphanumeric", "text": "alphanumeric", "observable": "yes", "restricts": "no"},
+  {"id": "alnum-edited", "text": "alphanumeric edited", "observable": "yes", "restricts": "no"},
+  {"id": "num-edited", "text": "numeric edited", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VI_5_9_4-1", "test-digest": "588777cdecf7d373", "shows": ["numeric", "alphanumeric", "alnum-edited", "num-edited"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf13_05", "test-digest": "5a3531f47b4e532c", "shows": ["alphabetic"], "how": "read", "reader": "opus"}]}

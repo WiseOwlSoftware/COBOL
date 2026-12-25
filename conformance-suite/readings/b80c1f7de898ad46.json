@@ -1,5 +1,8 @@
 {"rule-digest": "b80c1f7de898ad46",
  "parts": [
-  {"id": "rule", "text": "the rule refers to other rules", "observable": "no", "restricts": "no", "clause": "§2023:13.18.63.4 GR21", "quote": "General rules 1, 7, 8, and 9 above apply"}],
+  {"id": "float", "text": "GR1: the value of a float item is an approximation", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.63.4 GR1", "quote": "the actual value given to the item is an approximation of the arithmetic value of the literal"},
+  {"id": "align", "text": "GR7: aligned, JUSTIFIED has no effect, no editing", "observable": "yes", "restricts": "no"},
+  {"id": "bwz", "text": "GR8: BLANK WHEN ZERO has no effect on an alphanumeric or national literal", "observable": "yes", "restricts": "no"},
+  {"id": "every", "text": "GR9: every occurrence", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "suite23_report_value_literals", "test-digest": "725d920604a9a3fc", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "suite23_report_value_literals", "test-digest": "725d920604a9a3fc", "shows": ["align", "bwz", "every"], "how": "read", "reader": "claude-sonnet-5-6"}]}

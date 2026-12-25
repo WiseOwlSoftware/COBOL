@@ -4,7 +4,7 @@
   {"id": "order", "text": "in the same order as specified in the statement", "observable": "yes", "restricts": "no"},
   {"id": "resume", "text": "processing resumes at the next implicit INITIATE statement, if any", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_9_21_4-5", "test-digest": "211f544eb22eb5a1", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "g85_bf37_03", "test-digest": "165b11933b8d9d60", "shows": ["each"], "how": "read", "reader": "opus"},
-  {"test": "l1_initiate_resume_next_implicit", "test-digest": "6afd940ed3f40f7d", "shows": ["each", "order", "resume"], "how": "read", "reader": "opus"},
-  {"test": "pb7601_initiate_series_resume", "test-digest": "2437941262a3308a", "shows": ["each", "resume"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-14_9_21_4-5", "test-digest": "211f544eb22eb5a1", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g85_bf37_03", "test-digest": "165b11933b8d9d60", "shows": ["each"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1_initiate_resume_next_implicit", "test-digest": "6afd940ed3f40f7d", "shows": ["each", "order", "resume"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7601_initiate_series_resume", "test-digest": "2437941262a3308a", "shows": ["each", "resume"], "how": "read", "reader": "claude-opus-5-6"}]}

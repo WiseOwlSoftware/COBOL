@@ -1,0 +1,16 @@
+{"rule-digest": "6aedd920b228236e",
+ "parts": [
+  {"id": "reserved", "text": "a word of the list is refused as a compilation-variable-name", "observable": "yes", "restricts": "yes"},
+  {"id": "added", "text": "so is a word that the edition adds to the list", "observable": "yes", "restricts": "yes"},
+  {"id": "not-listed", "text": "a word that is not in the list is accepted as a name in a directive", "observable": "yes", "restricts": "no"},
+  {"id": "directives-only", "text": "outside the directives a word of the list is a user-defined word", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "define-of-a-directive-word-of-2014", "test-digest": "1e32bf5e7f6333d9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "define-of-a-directive-word-of-2023", "test-digest": "f490843252945e0e", "shows": ["added"], "how": "read", "reader": "opus"},
+  {"test": "define_directive_with_a_user_word", "test-digest": "5a1b8a53c4d0d431", "shows": ["not-listed"], "how": "read", "reader": "opus"},
+  {"test": "pb1366-define-name-is-directive-word-exception-name", "test-digest": "d6ef5d1176f8f02b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1366-define-name-is-directive-word-imp", "test-digest": "b3bedb2926812aa5", "shows": ["reserved"], "how": "read", "reader": "opus"},
+  {"test": "pb5599_define_name_flag_85", "test-digest": "25d681f02fed698a", "shows": ["not-listed"], "how": "read", "reader": "opus"},
+  {"test": "pb5599_directive_word_as_data_name", "test-digest": "881cd5f9c59046e7", "shows": ["directives-only"], "how": "read", "reader": "opus"},
+  {"test": "pb5599_turn_file_name_flag_85", "test-digest": "dbcdde1eca018a21", "shows": ["not-listed"], "how": "read", "reader": "opus"},
+  {"test": "suite14_directive_words_as_names", "test-digest": "bf236d0c9a290fa1", "shows": ["directives-only"], "how": "read", "reader": "opus"}]}

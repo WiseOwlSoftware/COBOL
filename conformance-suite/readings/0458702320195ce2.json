@@ -1,0 +1,8 @@
+{"rule-digest": "0458702320195ce2",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "no", "clause": "§2023:8.3.2.2", "quote": "the implementor defines the mapping between the user-defined word and the corresponding name that is externalized to the operating environment"}],
+ "pairs": [
+  {"test": "2002-GR-8_3_1_1_1-p15-2", "test-digest": "9d6f979ab759a8e1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-8_3_1_1_1-p9", "test-digest": "6f45761601111249", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-8_3_2_2-L2_1", "test-digest": "384d529ab8fada5e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2002_entry_convention_default_names", "test-digest": "99e00414dfd70a71", "shows": [], "how": "read", "reader": "opus"}]}

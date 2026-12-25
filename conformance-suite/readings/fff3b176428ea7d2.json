@@ -1,0 +1,7 @@
+{"rule-digest": "fff3b176428ea7d2",
+ "parts": [
+  {"id": "levels", "text": "Parentheses, both explicit and implicit, denote a level of inclusiveness; conditions connected by one operator at the same level establish a hierarchical level", "observable": "yes", "restricts": "no"},
+  {"id": "left", "text": "the evaluation of the conditions within an entire complex condition begins at the left of the entire complex condition", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "hierarchical_levels_evaluated_in_order", "test-digest": "baa16f168e1476ec", "shows": ["levels", "left"], "how": "read", "reader": "opus"},
+  {"test": "pb7905_xor_operands_in_order", "test-digest": "04ae959497bba0fd", "shows": ["left"], "how": "read", "reader": "opus"}]}

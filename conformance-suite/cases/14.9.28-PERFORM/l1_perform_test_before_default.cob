@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1_perform_test_before_default
       *> rules: [SR-14.9.28.3-1, 2014-SR-14.9.27.2-1,
-      *>    2014-GR-14.9.27.3-8, 2014-FMT-14.9.27.1]
+      *>    2014-GR-14.9.27.3-8, 2014-FMT-14.9.27.1, 2002-FMT-14.8.27.1,
+      *>    FMT-14.9.28.2]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

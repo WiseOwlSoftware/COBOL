@@ -1,0 +1,12 @@
+{"rule-digest": "f17f2b5e4d11bdad",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "SR-7_2_3_3-11", "test-digest": "eb2722807f86cc67", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "SR-7_2_4_3-5", "test-digest": "7fd46bfd1ba9ae44", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "copy-partial-word-1-of-two-text-words", "test-digest": "0c0f0405c4ec2bfc", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "copy_two_statements_partial_word", "test-digest": "edd38f9e6ca13ded", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2-copy-placement-debugging-mode", "test-digest": "192e779bc1fc7464", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2-replace-debugging-line-no-mode", "test-digest": "353481945a80c393", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "replace-partial-word-1-of-two-text-words", "test-digest": "8410ccf2cd99cbb6", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "replace_partial_word_of_one_text_word", "test-digest": "515594d4c1067deb", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

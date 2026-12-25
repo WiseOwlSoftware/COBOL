@@ -1,0 +1,7 @@
+{"rule-digest": "3003fc59e35ef0e0",
+ "parts": [
+  {"id": "switch", "text": "Format 1: condition-name-1 of a switch status", "observable": "yes", "restricts": "no"},
+  {"id": "qualified", "text": "Format 2: qualified-condition-name-with-subscripts-1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-8_4_4_2", "test-digest": "e3f73fb2214c05b5", "shows": ["qualified"], "how": "read", "reader": "opus"},
+  {"test": "switch_status_condition_in_each_place", "test-digest": "2a19853faf9fc38b", "shows": ["switch"], "how": "read", "reader": "opus"}]}

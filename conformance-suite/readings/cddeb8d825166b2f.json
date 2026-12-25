@@ -1,0 +1,13 @@
+{"rule-digest": "cddeb8d825166b2f",
+ "parts": [
+  {"id": "places", "text": "a dynamic-capacity table may be defined in any place where a table may", "observable": "yes", "restricts": "no"},
+  {"id": "not-file", "text": "not in the file section", "observable": "yes", "restricts": "yes"},
+  {"id": "nested", "text": "it may contain or be contained in another table", "observable": "yes", "restricts": "no"},
+  {"id": "seven-levels", "text": "up to seven dimensions", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "SR-8_5_1_9_1-3", "test-digest": "49ca5a5215d69a7b", "shows": ["places"], "how": "read", "reader": "opus"},
+  {"test": "dynamic_tables_in_seven_dimensions", "test-digest": "9368ff288a1e1b1a", "shows": ["nested", "seven-levels"], "how": "read", "reader": "opus"},
+  {"test": "suite14-dynamic-table-in-file-section", "test-digest": "b08c7e89e961f9b1", "shows": ["not-file"], "how": "read", "reader": "opus"},
+  {"test": "suite14_dynamic_table_file_section_control", "test-digest": "d35b41b699177a5f", "shows": ["places"], "how": "read", "reader": "opus"},
+  {"test": "suite14_dynamic_tables_nested_and_in_linkage", "test-digest": "aaccb25a8a2a383e", "shows": ["places", "nested"], "how": "read", "reader": "opus"},
+  {"test": "suite14_local_storage_variable_length_items", "test-digest": "760b0ae0c918968a", "shows": ["places"], "how": "read", "reader": "opus"}]}

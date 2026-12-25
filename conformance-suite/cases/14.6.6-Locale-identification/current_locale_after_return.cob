@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: current_locale_after_return
-      *> rules: [GR-14.6.6-9, 2014-GR-14.6.6-9, 2002-GR-14.5.6-9]
+      *> rules: [GR-14.6.6-9, GR-14.9.39.4-25, 2014-GR-14.6.6-9,
+      *>    2002-GR-14.5.6-9]
       *> accept: {from: 2002}
       *> requires: [A.4.9]
       *> source-format: fixed

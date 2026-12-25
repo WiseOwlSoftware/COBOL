@@ -1,0 +1,8 @@
+{"rule-digest": "34a831f544337abc",
+ "parts": [
+  {"id": "corresponds", "text": "groups whose dynamic-length items correspond are compatible", "observable": "yes", "restricts": "no"},
+  {"id": "alone", "text": "a dynamic-length item without a corresponding one makes them incompatible", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb204-nested-vlg-position", "test-digest": "abf17db0b24ed23f", "shows": ["alone"], "how": "read", "reader": "opus"},
+  {"test": "pb204_vlg_boundary", "test-digest": "c2e2a56d0f5cc85b", "shows": ["corresponds"], "how": "read", "reader": "opus"},
+  {"test": "pb204_vlg_invoke", "test-digest": "110be75d9555670c", "shows": ["corresponds"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "32c8e3bfb63a8434",
+ "parts": [
+  {"id": "literal", "text": "Literal-5, if specified", "observable": "yes", "restricts": "yes"},
+  {"id": "name", "text": "function-prototype-name-1, if literal-5 is not specified", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g2002-repository-function-names-nothing", "test-digest": "11267205afce109a", "shows": ["name"], "how": "read", "reader": "opus"},
+  {"test": "pb7833-function-literal-names-nothing", "test-digest": "a064a48299bc7c09", "shows": ["literal"], "how": "read", "reader": "opus"}]}

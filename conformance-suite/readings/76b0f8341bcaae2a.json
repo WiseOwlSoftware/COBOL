@@ -1,0 +1,6 @@
+{"rule-digest": "76b0f8341bcaae2a",
+ "parts": [
+  {"id": "rule", "text": "both alternatives, with and without length", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-FMT-IV_4_3_8_4_2", "test-digest": "59ef22da0e842f02", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb7028_reference_modifier_forms_85", "test-digest": "241249804fb317a2", "shows": ["rule"], "how": "read", "reader": "opus"}]}

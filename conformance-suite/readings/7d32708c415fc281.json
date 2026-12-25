@@ -1,0 +1,14 @@
+{"rule-digest": "7d32708c415fc281",
+ "parts": [
+  {"id": "numeric", "text": "NUMERIC of a display or national item (digits, sign as described) and of an item that is not numeric", "observable": "yes", "restricts": "no"},
+  {"id": "numeric-usage", "text": "NUMERIC of another usage: true of a valid representation within the range of the PICTURE clause", "observable": "yes", "restricts": "no"},
+  {"id": "invalid-representation", "text": "NUMERIC of another usage: false of a content that is no valid representation or is out of the range", "observable": "implementor", "restricts": "no", "clause": "§2002:13.16.58.3 GR10", "quote": "Each implementor specifies the precise effect of the USAGE PACKED-DECIMAL clause upon the alignment and representation of the data item in the storage of the computer"},
+  {"id": "alphabetic", "text": "ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER without a locale", "observable": "yes", "restricts": "no"},
+  {"id": "locale", "text": "with a locale in effect: the characters of LC_CTYPE", "observable": "yes", "restricts": "no"},
+  {"id": "boolean-class", "text": "BOOLEAN and class-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "alphabet", "text": "alphabet-name-1: true of characters in the coded character set", "observable": "yes", "restricts": "no"},
+  {"id": "outside-alphabet", "text": "alphabet-name-1: false of a character outside the coded character set", "observable": "implementor", "restricts": "no", "clause": "§2002:8.1.1", "quote": "The implementor shall specify the set of characters in and the encoding of each of the computer's alphanumeric character set and the computer's national character set."}],
+ "pairs": [
+  {"test": "1985-GR-VI_6_3_1_2-1", "test-digest": "a81889968b12ae96", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "classification_from_locale_ctype", "test-digest": "d4ef3149eb414738", "shows": ["numeric", "numeric-usage", "alphabetic", "locale", "boolean-class", "alphabet"], "how": "read", "reader": "opus"},
+  {"test": "g2_class_truth_values", "test-digest": "2ed68ab291d4b372", "shows": ["numeric", "alphabetic", "boolean-class"], "how": "read", "reader": "opus"}]}

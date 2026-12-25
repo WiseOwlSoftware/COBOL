@@ -5,5 +5,9 @@
   {"id": "usage", "text": "USAGE (other than USAGE IS DISPLAY)", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "c13n2-group-value-synchronized", "test-digest": "92a620bd7dfabbb9", "shows": ["synchronized"], "how": "read", "reader": "opus"},
+  {"test": "c13n2-group-value-synchronized-ok", "test-digest": "08ea42cec58b78b4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g85_f11_01", "test-digest": "52ed8ac7191ccfe4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb184-group-value-justified", "test-digest": "5cb10cab22478f04", "shows": ["justified"], "how": "read", "reader": "opus"},
-  {"test": "pb184-group-value-non-display", "test-digest": "72ecb6b1d372478a", "shows": ["usage"], "how": "read", "reader": "opus"}]}
+  {"test": "pb184-group-value-justified-ok", "test-digest": "9c4a6cef5ab4393c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb184-group-value-non-display", "test-digest": "72ecb6b1d372478a", "shows": ["usage"], "how": "read", "reader": "opus"},
+  {"test": "pb184-group-value-non-display-ok", "test-digest": "00cb1e28e6989a62", "shows": [], "how": "read", "reader": "opus"}]}

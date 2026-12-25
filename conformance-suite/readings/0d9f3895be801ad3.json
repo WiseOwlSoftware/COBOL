@@ -1,0 +1,12 @@
+{"rule-digest": "0d9f3895be801ad3",
+ "parts": [
+  {"id": "data-item", "text": "the data items of an initial program are set to their initial state at each activation and persist while it is active", "observable": "yes", "restricts": "no"},
+  {"id": "connector", "text": "its file connectors are set to their initial state at each activation", "observable": "yes", "restricts": "no"},
+  {"id": "screen", "text": "its screen item attributes are initial items", "observable": "implementor", "restricts": "no", "clause": "§2023:A.4.1", "quote": "This list identifies features, statements, formats (or parts of formats), clauses, or phrases that are optional."},
+  {"id": "own-copy", "text": "whether each activation has its own copy", "observable": "no", "restricts": "no", "clause": "§2023:8.6.4", "quote": "It is undefined whether each activation of an initial program has its own copy of initial items."}],
+ "pairs": [
+  {"test": "2002-GR-8_6_3-p5", "test-digest": "a2eeff2016004e8d", "shows": ["data-item"], "how": "read", "reader": "opus"},
+  {"test": "GR-11_10_4-3", "test-digest": "81843627743374f7", "shows": ["data-item"], "how": "read", "reader": "opus"},
+  {"test": "GR-13_5_4-1", "test-digest": "68d1b28fd62dbee8", "shows": ["data-item"], "how": "read", "reader": "opus"},
+  {"test": "l1c21_initial_program_state", "test-digest": "ab133495350e0098", "shows": ["data-item", "connector"], "how": "read", "reader": "opus"},
+  {"test": "scope_file_connector_persists", "test-digest": "dd4ab56394f75692", "shows": ["connector"], "how": "read", "reader": "opus"}]}

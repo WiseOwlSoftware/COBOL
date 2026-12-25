@@ -1,0 +1,11 @@
+{"rule-digest": "7489c521107833fa",
+ "parts": [
+  {"id": "context", "text": "LC_ALL is reserved in the context: SET statement", "observable": "yes", "restricts": "no"},
+  {"id": "elsewhere", "text": "otherwise it is treated as a user-defined word", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_35_3-18", "test-digest": "193cb59a4f1aa77f", "shows": ["context"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_10-T1_25", "test-digest": "b2cca819c607fcb6", "shows": ["elsewhere"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_39_4-21", "test-digest": "405e421972bbd420", "shows": ["context"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_10-all-words", "test-digest": "2cdd7cec431248ff", "shows": ["elsewhere"], "how": "read", "reader": "opus"},
+  {"test": "locale_words_in_and_outside_their_contexts", "test-digest": "0846d8099d0f2edc", "shows": ["context", "elsewhere"], "how": "read", "reader": "opus"},
+  {"test": "suite14_context_sensitive_words_as_names", "test-digest": "22cd8d4d842f8aae", "shows": ["elsewhere"], "how": "read", "reader": "opus"}]}

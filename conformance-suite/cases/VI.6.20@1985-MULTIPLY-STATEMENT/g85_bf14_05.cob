@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf14_05
       *> rules: [1985-GR-VI.6.20.4-1, 1985-GR-VI.6.20.4-2, 1985-GR-VI.6.20.4-3,
-      *>    2014-FMT-14.9.25.1]
+      *>    2014-FMT-14.9.25.1, 1985-FMT-VI.6.20.2]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---

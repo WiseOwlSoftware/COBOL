@@ -1,8 +1,12 @@
       *>--- conformance-case
       *> id: l1c05-oo-strong-type-returning-other
-      *> rules: [GR-9.3.8.2.3-7, 2014-GR-9.3.8.1.2-7]
+      *> rules: [GR-9.3.8.2.3-7, 2014-GR-9.3.8.1.2-7,
+      *>    2002-GR-9.3.7.1.2-7]
+      *> flag: {kind: syntax, at: {from: 2002}, why: "the conformance
+      *>    rules between interfaces are among those the warning
+      *>    mechanism checks (§2023:4.2.2)"}
+      *> control: l1c05-oo-strong-type-returning-other-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:9.3.8.2.3 GR7 — the RETURNING item is strong type TU:
       *>   identical layout, other type-name
@@ -53,7 +57,7 @@
        IDENTIFICATION DIVISION.
        OBJECT. IMPLEMENTS L1C05XI.
        PROCEDURE DIVISION.
-       METHOD-ID. SWAPT.
+<<     METHOD-ID. SWAPT.
        DATA DIVISION.
        LINKAGE SECTION.
        01 TT TYPEDEF STRONG.

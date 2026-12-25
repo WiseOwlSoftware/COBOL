@@ -1,5 +1,13 @@
 {"rule-digest": "1c76d62ba7a80ebd",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "formed", "text": "formed in accordance with 8.8.2, Boolean expressions", "observable": "yes", "restricts": "no"},
+  {"id": "operands", "text": "all operands shall be boolean literals or boolean expressions in which all operands are boolean literals", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "boolean_expression_formation", "test-digest": "aa04fc647e2a457a", "shows": [], "how": "read", "reader": "refute-tests-a1-c4-7"}]}
+  {"test": "2002-SR-7_2_6_1-1", "test-digest": "3273e920e09a7efd", "shows": ["formed"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "boolean_expression_formation", "test-digest": "aa04fc647e2a457a", "shows": ["formed"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "cce_boolean_operands", "test-digest": "567b2bb3659128b2", "shows": ["formed"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "define_boolean_operands", "test-digest": "d84d5a2203d77d6e", "shows": ["formed"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1c05-cce-boolean-alnum-operand", "test-digest": "e8e74f1e08bd0a37", "shows": ["operands"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1c05-cce-boolean-numeric-operand", "test-digest": "3adfc7c3872082f2", "shows": ["operands"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1c06-define-boolean-numeric-operand", "test-digest": "7b9ea01b67a58ff3", "shows": ["operands"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1c07_evaldir_boolean_operands", "test-digest": "655719b0922bcb78", "shows": ["formed"], "how": "read", "reader": "claude-opus-5-6"}]}

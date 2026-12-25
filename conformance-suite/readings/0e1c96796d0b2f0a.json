@@ -1,0 +1,7 @@
+{"rule-digest": "0e1c96796d0b2f0a",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2_relop_format1_simple", "test-digest": "ff75ea3b82709b5f", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1_perform_until_condition_forms", "test-digest": "8a1f77eb7f252e54", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1034_printed_relational_operator_set", "test-digest": "7cdd4e12e6c2c016", "shows": [], "how": "read", "reader": "opus"}]}

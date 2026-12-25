@@ -1,0 +1,33 @@
+      *>--- conformance-case
+      *> id: pb1073-alternate-key-variable-table-2002-control
+      *> rules: [2002-SR-12.3.4.5.2-3]
+      *> accept: [2002]
+      *> source-format: fixed
+      *>---
+      *> The control of pb1073-alternate-key-variable-table-2002:
+      *> the same program without the violation.
+000100 IDENTIFICATION DIVISION.
+000200 PROGRAM-ID. AKODOK.
+000300 ENVIRONMENT DIVISION.
+000400 INPUT-OUTPUT SECTION.
+000500 FILE-CONTROL.
+000600     SELECT IXF ASSIGN TO "AKODOK.DAT"
+000700         ORGANIZATION IS INDEXED
+000800         ACCESS MODE IS DYNAMIC
+000900           RECORD KEY IS IK
+001000           ALTERNATE RECORD KEY IS IG.
+001100 DATA DIVISION.
+001200 FILE SECTION.
+001300 FD  IXF.
+001400 01  IXR.
+001500     05  IK PIC X(3).
+001600     05  IA PIC X(2).
+001700     05  IG.
+001800         10  IGN PIC 9.
+001900         10  IGT PIC X OCCURS 5 TIMES.
+002000 PROCEDURE DIVISION.
+002100 MAIN-PARA.
+002200     OPEN OUTPUT IXF.
+002300     CLOSE IXF.
+002400     DISPLAY "DONE".
+002500     STOP RUN.

@@ -1,0 +1,11 @@
+{"rule-digest": "e3dd71bfa92bdf4e",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "conditional_compilation", "test-digest": "a102b964e55a37fe", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1c13_if_directive_multiline_texts", "test-digest": "79030def397af3a4", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1006_source_format_in_false_path", "test-digest": "1fa73d0ad9b20d76", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb5575-ct-arith-32-digit-truncation", "test-digest": "2ce84619bb015f4a", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb7387-if-free-reserved-word-variable", "test-digest": "27069cb1e080bcab", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb7902_copy_replacing_selected_lines", "test-digest": "2a9e7868a8ed608b", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb7902_copy_replacing_selected_lines_2002", "test-digest": "f5b69ae174c56e60", "shows": ["rule"], "how": "read", "reader": "opus"}]}

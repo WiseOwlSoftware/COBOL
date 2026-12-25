@@ -1,0 +1,8 @@
+{"rule-digest": "00517b630c7d6a00",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-8_3_1_1_1-L3_4", "test-digest": "db9185f9003535f1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-8_3_2_2-L3_4", "test-digest": "08a3d5fe56475a99", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-8_3_2_2-p13-control", "test-digest": "0d5f0dbb611d7a2e", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb303_as_externalized_name", "test-digest": "76e20ebd04adb469", "shows": [], "how": "read", "reader": "opus"}]}

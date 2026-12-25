@@ -1,0 +1,9 @@
+{"rule-digest": "aaf8ff64cba5e414",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VI_6_2_2-T1_1", "test-digest": "8492d8ee19e07e54", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-8_7_1-T2_2", "test-digest": "a7b09b537bf36033", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "arithmetic_expression_forms_2023", "test-digest": "98c52bfe99143782", "shows": [], "how": "mutation", "reader": "opus"},
+  {"test": "pb2017_arithmetic_operator_spacing", "test-digest": "9d45c9ae5fdfc511", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb4278-hyphen-inside-a-word", "test-digest": "a4fb3fb55889ad15", "shows": [], "how": "mutation", "reader": "opus"}]}

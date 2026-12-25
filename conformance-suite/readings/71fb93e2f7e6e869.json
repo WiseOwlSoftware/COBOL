@@ -1,0 +1,6 @@
+{"rule-digest": "71fb93e2f7e6e869",
+ "parts": [
+  {"id": "refers", "text": "the values are those of 9.1.12.1 to 9.1.12.9", "observable": "no", "restricts": "no", "clause": "§2014:9.1.12", "quote": "specify the values placed in the I-O status for the previously named conditions"},
+  {"id": "choice", "text": "which value stands when more than one applies", "observable": "implementor", "restricts": "no", "clause": "§2014:9.1.12", "quote": "the implementor determines which of the applicable values to place in the I-O status"}],
+ "pairs": [
+  {"test": "2002-GR-9_1_12-p7", "test-digest": "5ebdefa7671c0511", "shows": [], "how": "read", "reader": "opus"}]}

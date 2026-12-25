@@ -1,0 +1,10 @@
+{"rule-digest": "bd580326c6d6281d",
+ "parts": [
+  {"id": "symbols", "text": "the string is a combination of B / P V Z 0 9 , . * + - CR DB and the currency symbol", "observable": "yes", "restricts": "no"},
+  {"id": "digits", "text": "the digit positions must range from 1 to 18", "observable": "yes", "restricts": "yes"},
+  {"id": "one-of", "text": "one 0, B, /, Z, *, +, comma, period, -, CR, DB or currency symbol makes the item numeric edited", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VI_5_9_4-6", "test-digest": "1a0c18ffdce4d60d", "shows": ["digits"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_5_9_4-6-control", "test-digest": "b4130afc245286c7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-edited-with-each-symbol", "test-digest": "af3a6f7b46936308", "shows": ["symbols", "one-of"], "how": "read", "reader": "opus"},
+  {"test": "w85_1985-PICTURE-legal-forms", "test-digest": "acd0cc703be8685d", "shows": ["one-of"], "how": "read", "reader": "opus"}]}

@@ -7,6 +7,7 @@
   {"id": "identified", "text": "Item identification of identifier-1 is done after the record has been read and immediately before it is moved", "observable": "yes", "restricts": "no"},
   {"id": "both", "text": "The record is available in both the record area and the data item referenced by identifier-1", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "pb348_from_into_move_rules_2023", "test-digest": "5bc55f8c6ea086d3", "shows": ["move", "both"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb5386_return_into_subscript_after_return", "test-digest": "8ee56364ddf5cb0d", "shows": ["move", "unsuccessful", "identified"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb722_return_into_unsuccessful", "test-digest": "b636eb4c61aa18cd", "shows": ["size", "unsuccessful", "both"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "suite14_return_into_varying_group_move", "test-digest": "64d2c8792f472df7", "shows": ["move", "varying"], "how": "read", "reader": "claude-opus-5-6"}]}

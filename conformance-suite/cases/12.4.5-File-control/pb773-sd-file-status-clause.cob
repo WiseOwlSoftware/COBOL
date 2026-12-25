@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb773-sd-file-status-clause
-*> rules: [SR-12.4.5.2-13, 2014-SR-12.4.4.2-12]
+*> rules: [SR-12.4.5.2-11, 2014-SR-12.4.4.2-11, 2002-SR-12.3.4.2-12]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb773-sd-file-status-clause-control
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO 1989:2023 12.4.5.2 SR13 - "Format 4 shall be specified only for a sort-merge file. The
 *> associated file description entry shall be a sort-merge file description entry." 12.4.5.1 prints
@@ -19,7 +20,7 @@ PROGRAM-ID. PB773SDFS.
 ENVIRONMENT DIVISION.
 INPUT-OUTPUT SECTION.
 FILE-CONTROL.
-    SELECT SRT ASSIGN TO "pb773sdfs.tmp"
+    SELECT SRT ASSIGN TO "pb773sdfs.tmp" *> <<
         FILE STATUS IS WS-FS.
 DATA DIVISION.
 FILE SECTION.

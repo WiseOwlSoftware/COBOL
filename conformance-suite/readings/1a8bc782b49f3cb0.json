@@ -1,0 +1,11 @@
+{"rule-digest": "1a8bc782b49f3cb0",
+ "parts": [
+  {"id": "data", "text": "the data-names and record-names of EXTERNAL items are externalized", "observable": "yes", "restricts": "no"},
+  {"id": "file", "text": "the file-names of EXTERNAL files are externalized", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_3_1_1_1-L2_2", "test-digest": "3ae8d8760d6b99ef", "shows": ["data"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_3_2_2-L2_2", "test-digest": "1ebaf680c32d5378", "shows": ["data"], "how": "read", "reader": "opus"},
+  {"test": "GR-9_1_5-1", "test-digest": "2d6f5a7991b253cb", "shows": ["file"], "how": "read", "reader": "opus"},
+  {"test": "pb1404_external_same_kind_is_one_instance", "test-digest": "9752dbd073b470e6", "shows": ["data"], "how": "read", "reader": "opus"},
+  {"test": "pb303_as_externalized_name", "test-digest": "76e20ebd04adb469", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb8150_externalized_names_of_one_kind", "test-digest": "19d074465a444ae8", "shows": [], "how": "read", "reader": "opus"}]}

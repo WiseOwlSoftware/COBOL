@@ -1,0 +1,5 @@
+{"rule-digest": "36ce408b63dd6ed8",
+ "parts": [
+  {"id": "rule", "text": "area A is positions 8 to 11", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "w85_pb7024_reference_format", "test-digest": "4b185b17d115b803", "shows": ["rule"], "how": "read", "reader": "opus"}]}

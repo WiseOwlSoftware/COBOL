@@ -1,0 +1,6 @@
+{"rule-digest": "d9cdddeaeda4f4f8",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb1154-perform-f3-sr15-exception-name-repeat", "test-digest": "9111a1312b38272d", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "perform-same-exception-and-file-repeated", "test-digest": "57d7a22a368d2a83", "shows": ["rule"], "how": "read", "reader": "opus"}]}

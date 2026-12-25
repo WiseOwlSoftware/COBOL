@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 8.3.3.2-Alphanumeric-literals", "cause": "gnucobol-nonconformance", "citation": "§2023:8.3.3.2.4 GR4", "defects": ["PB4002"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 8.3.3.2-Alphanumeric-literals"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 8.3.3.2-Alphanumeric-literals"}}}
+{"verdict": "FAIL", "bucket": "output: 8.3.3.2-Alphanumeric-literals", "cause": "gnucobol-nonconformance", "citation": "§2023:8.3.3.2.4 GR4", "defects": ["PB4002"]}

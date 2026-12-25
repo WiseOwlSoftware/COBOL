@@ -1,0 +1,10 @@
+{"rule-digest": "4b751e36bd5d7bd3",
+ "parts": [
+  {"id": "subject", "text": "Boolean-expression-1 shall be formed in accordance with the rules for compile-time boolean expressions", "observable": "yes", "restricts": "yes"},
+  {"id": "object", "text": "boolean-expression-2", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-7_2_10_2-15", "test-digest": "9045f870453a3197", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "SR-7_3_13_3-15", "test-digest": "4ea2c68d6b96c18b", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "evaluate_directive_boolean_operands", "test-digest": "6276cce4bbd62131", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "numeric-operand-in-a-boolean-object", "test-digest": "52968cd310d647c0", "shows": ["object"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "numeric-operand-in-a-boolean-subject", "test-digest": "5b567adeecc2a6b8", "shows": ["subject"], "how": "read", "reader": "claude-opus-5-6"}]}

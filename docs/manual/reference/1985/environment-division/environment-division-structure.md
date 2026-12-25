@@ -161,12 +161,16 @@ WRITTEN AND READ
 ## Proven by
 
 <!-- generated:proven-by -->
-7 conformance-suite test(s) name a rule of this entry in their header:
+11 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/12.2@2002-CONFIGURATION-SECTION/2002-SR-12_2_2-1`
+- `conformance-suite/cases/12.2@2002-CONFIGURATION-SECTION/2002-SR-12_2_2-1-control`
 - `conformance-suite/cases/IV.6.2.3@1985-Structure/1985-FMT-IV_6_2_3_1`
+- `conformance-suite/cases/IV.6.2.3@1985-Structure/environment-paragraphs-without-entries-85`
 - `conformance-suite/cases/IV.6.2.3@1985-Structure/pb5167-empty-repository`
 - `conformance-suite/cases/IV.6.2.3@1985-Structure/pb5167-input-output-without-file-control`
 - `conformance-suite/cases/IV.6.2@1985-ENVIRONMENT-DIVISION/1985-GR-IV_6_2_1-p1`
+- `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/1985-GR-VI_4_3_1-p1`
 - `conformance-suite/cases/VI.4@1985-ENVIRONMENT-DIVISION-IN-THE-NUCLEUS-MODULE/1985-GR-VI_4_1-p1`
 - `conformance-suite/cases/VI.4@1985-ENVIRONMENT-DIVISION-IN-THE-NUCLEUS-MODULE/pb5924-cfg-contained-85`
 - `conformance-suite/cases/VI.4@1985-ENVIRONMENT-DIVISION-IN-THE-NUCLEUS-MODULE/pb5924-cfg-container-only-85`

@@ -1,0 +1,8 @@
+{"rule-digest": "bcb2e36c13e7c183",
+ "parts": [
+  {"id": "on", "text": "it is turned on only explicitly or by a WHEN phrase", "observable": "yes", "restricts": "no"},
+  {"id": "off", "text": "it is turned off only by an explicit TURN directive or the end of the PERFORM", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1c33_turn_io_warning_explicit_only", "test-digest": "c9dfbaaff285ba39", "shows": ["on", "off"], "how": "read", "reader": "opus"},
+  {"test": "pb1382_successful_read_raises_io_warning_for_the_use_declarative", "test-digest": "d8b2301a9ba59bcc", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1515_io_warning_07_raises_ec", "test-digest": "be0f08a370406a70", "shows": [], "how": "read", "reader": "opus"}]}

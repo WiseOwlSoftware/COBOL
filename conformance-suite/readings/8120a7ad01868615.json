@@ -1,0 +1,7 @@
+{"rule-digest": "8120a7ad01868615",
+ "parts": [
+  {"id": "alphanumeric", "text": "an alphanumeric literal may contain any characters of the source set that the implementor allows", "observable": "implementor", "restricts": "no", "clause": "§2023:8.1.2", "quote": "consistent with the characters the implementor allows for the class of the literal"},
+  {"id": "national", "text": "a national literal may contain any characters of the source set that the implementor allows", "observable": "implementor", "restricts": "no", "clause": "§2023:8.1.2", "quote": "consistent with the characters the implementor allows for the class of the literal"},
+  {"id": "same-set", "text": "the sets of compilation and of execution are the same or different", "observable": "implementor", "restricts": "no", "clause": "§2023:8.1.2", "quote": "may be the same as or different from the coded character set used during execution"}],
+ "pairs": [
+  {"test": "2002-GR-8_1_1-p2", "test-digest": "e01a5f23f4fc48dd", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "654177e2029901ea",
+ "parts": [
+  {"id": "rule", "text": "the head of a list", "observable": "no", "restricts": "no", "clause": "§1985:IV.4.2.2.1", "quote": "Within a source program the following apply"}],
+ "pairs": [
+  {"test": "1985-SR-IV_4_2_2_1-p2", "test-digest": "abbd01f0396af782", "shows": [], "how": "read", "reader": "opus"}]}

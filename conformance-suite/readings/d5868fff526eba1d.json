@@ -1,0 +1,9 @@
+{"rule-digest": "d5868fff526eba1d",
+ "parts": [
+  {"id": "category", "text": "data item of category alphanumeric or category national", "observable": "yes", "restricts": "yes"},
+  {"id": "within-record", "text": "within a record description entry associated with the file-name", "observable": "yes", "restricts": "yes"},
+  {"id": "same-category", "text": "All occurrences of data-name-2 shall be of the same category", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb699-record-key-outside-record", "test-digest": "30815332e32d8226", "shows": ["within-record"], "how": "read", "reader": "opus"},
+  {"test": "pb743-record-key-mixed-categories", "test-digest": "43f3b62e818205ea", "shows": ["same-category"], "how": "read", "reader": "opus"},
+  {"test": "pb743-record-key-numeric", "test-digest": "1cf5c5a20ee3d0dc", "shows": ["category"], "how": "read", "reader": "opus"}]}

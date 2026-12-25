@@ -1,1 +1,1 @@
-{"warn-at": ["2002"], "expect": "flagged by >>FLAG-85 DIVIDE"}
+{"warn-at": ["2002", "2014"], "expect": "flagged by >>FLAG-85 NUMVAL"}

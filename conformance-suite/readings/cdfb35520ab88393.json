@@ -1,0 +1,5 @@
+{"rule-digest": "cdfb35520ab88393",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "suite14_locale_clause_external_locale_name", "test-digest": "1ba48d540b92e53f", "shows": ["rule"], "how": "read", "reader": "opus"}]}

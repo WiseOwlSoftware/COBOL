@@ -23,6 +23,8 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// the reason written in the catalog).</item>
 /// </list>
 /// <para>There is no allowance list: so a later-edition-only citation under ANY code, in any refusal, fails.</para>
+/// <para>At every edition a diagnostic also CITES a rule, and one of the edition in force (<see cref="UncitedAt"/>): a message that names no
+/// rule cites no later edition either, so the arms above let it through.</para>
 /// A 1985 citation is <c>§1985:</c> (the 1985 standard) or <c>§1989:</c> (its 1989 intrinsic-function amendment).
 /// </summary>
 public static class EditionCitationNet
@@ -102,13 +104,32 @@ public static class EditionCitationNet
         _ => throw new ArgumentOutOfRangeException(nameof(edition), edition, "the net's 2002 and 2014 arm asks only those editions"),
     };
 
-    /// <summary>Why a code's message at 2002 or 2014 cites a later edition and is right as it stands, and one refusal of the
+    /// <summary>Whether a rendered diagnostic cites a rule of <paramref name="edition"/>, in the edition form.</summary>
+    public static bool CitesARuleOf(string diagnostic, string edition) =>
+        edition == "85" ? Cobol85Citation.IsMatch(diagnostic) : diagnostic.Contains($"§{edition}:", StringComparison.Ordinal);
+
+    /// <summary>⛔ THE LINES THAT CITE NO RULE OF THE EDITION IN FORCE, asked at every edition. Four answers let a line pass: it is an edition
+    /// gate, which names the edition it targets; at 85, its descriptor records that 1985 has no such rule (<see cref="Exempt"/>); its code has a
+    /// recorded reason at the edition to cite another (<see cref="Recorded"/>); or its code is one that no rule stands behind
+    /// (<see cref="NoRule"/>).</summary>
+    public static IReadOnlyList<string> UncitedAt(IEnumerable<string> diagnostics, string edition) =>
+        [.. diagnostics.Where(d => !CitesARuleOf(d, edition) && !d.Contains($"(targeting COBOL-{edition})", StringComparison.Ordinal))
+            .Where(d => CodeOf(d) is not { } code
+                || !(NoRule.ContainsKey(code) || (edition == "85" && Exempt.Contains(code))
+                    || (Recorded.TryGetValue(edition, out var reasons) && reasons.ContainsKey(code))))];
+
+    /// <summary>Why a code's message at an edition cites another edition and is right as it stands, and one refusal of the
     /// wiseowl manifest that draws such a message (<c>EditionCitationNetDriftTests</c> compiles it, so a reason no message
     /// needs any more fails).</summary>
     public sealed record RecordedReason(string Reason, string Witness);
 
+    /// <summary>Why no rule stands behind a code's message, and one refusal of the wiseowl manifest that draws it, with the edition it is
+    /// compiled at.</summary>
+    public sealed record NoRuleReason(string Reason, string Edition, string Witness);
+
     private static readonly (IReadOnlyDictionary<string, IReadOnlySet<string>> Open,
-        IReadOnlyDictionary<string, IReadOnlyDictionary<string, RecordedReason>> Recorded) Data = LoadData();
+        IReadOnlyDictionary<string, IReadOnlyDictionary<string, RecordedReason>> Recorded,
+        IReadOnlyDictionary<string, NoRuleReason> NoRule) Data = LoadData();
 
     /// <summary>⛔ THE OPEN SWEEP AT 2002 AND 2014: the codes whose message, at that edition, still cites a later edition's rule in
     /// some refusal of the wiseowl manifest. A RATCHET, never an allowance: a code leaves when its sites cite their edition's
@@ -116,11 +137,16 @@ public static class EditionCitationNet
     /// <c>"open"</c>.</summary>
     public static IReadOnlyDictionary<string, IReadOnlySet<string>> OpenSweep => Data.Open;
 
-    /// <summary>The later-edition citations that are right as they stand, per edition and code (the same file,
-    /// <c>"recorded"</c>): a citation that names the edition which removed an element.</summary>
+    /// <summary>The citations of another edition that are right as they stand, per edition and code (the same file,
+    /// <c>"recorded"</c>): the edition which removed an element, or the last one that has it.</summary>
     public static IReadOnlyDictionary<string, IReadOnlyDictionary<string, RecordedReason>> Recorded => Data.Recorded;
 
-    private static (Dictionary<string, IReadOnlySet<string>>, Dictionary<string, IReadOnlyDictionary<string, RecordedReason>>) LoadData()
+    /// <summary>The codes whose message states no rule of the standard (the same file, <c>"no-rule"</c>): the parser's report of a token it
+    /// did not expect, where the message names the token and no one rule, and a form this compiler does not implement yet.</summary>
+    public static IReadOnlyDictionary<string, NoRuleReason> NoRule => Data.NoRule;
+
+    private static (Dictionary<string, IReadOnlySet<string>>, Dictionary<string, IReadOnlyDictionary<string, RecordedReason>>,
+        Dictionary<string, NoRuleReason>) LoadData()
     {
         using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(SweepFile));
         var open = doc.RootElement.GetProperty("open").EnumerateObject().ToDictionary(e => e.Name,
@@ -131,11 +157,15 @@ public static class EditionCitationNet
                 c => new RecordedReason(c.Value.GetProperty("reason").GetString()!, c.Value.GetProperty("witness").GetString()!),
                 StringComparer.Ordinal),
             StringComparer.Ordinal);
-        return (open, recorded);
+        var noRule = doc.RootElement.GetProperty("no-rule").EnumerateObject().ToDictionary(c => c.Name,
+            c => new NoRuleReason(c.Value.GetProperty("reason").GetString()!, c.Value.GetProperty("edition").GetString()!,
+                c.Value.GetProperty("witness").GetString()!),
+            StringComparer.Ordinal);
+        return (open, recorded, noRule);
     }
 
-    /// <summary>The MEASURE of the open sweep: with this variable naming a directory, the 2002 and 2014 arm writes each line
-    /// that cites a later edition under a code with no recorded reason to <c>&lt;directory&gt;/&lt;edition&gt;.txt</c> (the refusal, a tab,
+    /// <summary>The MEASURE of the open sweep: with this variable naming a directory, the net writes each line
+    /// that cites a later edition at 2002 or 2014 under a code with no recorded reason, and each that cites no rule of the edition in force, to <c>&lt;directory&gt;/&lt;edition&gt;.txt</c> (the refusal, a tab,
     /// the line) and asserts nothing, so one run of the manifest's refusals lists every site the sweep has left. Never set in
     /// a gate.</summary>
     public const string RecordVariable = "WISEOWL_COBOL_RECORD_CITATION_SWEEP";
@@ -157,20 +187,25 @@ public static class EditionCitationNet
         [.. Unreasoned(diagnostics, edition)
             .Where(d => CodeOf(d) is not { } code || !OpenSweep.TryGetValue(edition, out var open) || !open.Contains(code))];
 
-    /// <summary>Assert the rule for one refusal: at <c>--std 85</c> its diagnostics cite the 1985 rule, at
-    /// <c>--std 2002</c> and <c>--std 2014</c> no later edition's; nothing is asked at 2023.</summary>
-    public static void AssertCitesTheEditionInForce(IEnumerable<string> diagnostics, string edition, string subject)
+    /// <summary>Assert the rule for one refusal: at every edition its diagnostics cite a rule of the edition in force, at
+    /// <c>--std 85</c> not only a later edition's, and at <c>--std 2002</c> and <c>--std 2014</c> no later edition's at all.</summary>
+    public static void AssertCitesTheEditionInForce(IReadOnlyList<string> diagnostics, string edition, string subject)
     {
+        var uncited = UncitedAt(diagnostics, edition);
+        if (Environment.GetEnvironmentVariable(RecordVariable) is { Length: > 0 } dir)
+        {
+            // The measure lists every remaining site, the open sweep's codes included: it is how the sweep shrinks.
+            var all = uncited.Union(edition is "2002" or "2014" ? Unreasoned(diagnostics, edition) : [], StringComparer.Ordinal).ToList();
+            if (all.Count > 0)
+                lock (RecordLock) File.AppendAllLines(Path.Combine(dir, $"{edition}.txt"), all.Select(l => $"{subject}\t{l}"));
+            return;
+        }
+        Assert.True(uncited.Count == 0,
+            $"{subject}: a diagnostic at --std {edition} cites no rule of COBOL-{edition} (kb/Work PB9336): cite it through EditionInfo.Cite in "
+            + "the edition form, or record in edition-citation-sweep.json why another edition's rule, or none, is right:\n  "
+            + string.Join("\n  ", uncited));
         if (edition is "2002" or "2014")
         {
-            if (Environment.GetEnvironmentVariable(RecordVariable) is { Length: > 0 } dir)
-            {
-                // The measure lists every remaining site, the open sweep's codes included: it is how the sweep shrinks.
-                var all = Unreasoned(diagnostics, edition).ToList();
-                if (all.Count > 0)
-                    lock (RecordLock) File.AppendAllLines(Path.Combine(dir, $"{edition}.txt"), all.Select(l => $"{subject}\t{l}"));
-                return;
-            }
             var later = OffencesAt(diagnostics, edition);
             Assert.True(later.Count == 0,
                 $"{subject}: a diagnostic at --std {edition} cites a later edition's rule (kb/Work PB7540): cite the "

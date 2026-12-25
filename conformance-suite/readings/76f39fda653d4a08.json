@@ -1,0 +1,11 @@
+{"rule-digest": "76f39fda653d4a08",
+ "parts": [
+  {"id": "rule", "text": "the listed names may be referenced only in the program that declares them", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-SR-X_1_3_8-1", "test-digest": "fbea68a9afa3670b", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-X_1_3_8-1-control", "test-digest": "613b130c7a7bce5a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-X_1_3_8-2", "test-digest": "6473642e91a06e82", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-X_1_3_8-2-control", "test-digest": "adc47d227ea9109d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-X_1_3_8-3", "test-digest": "6022d076727a2fe3", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-X_1_3_8-3-control", "test-digest": "8c4f726b06d90741", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7033_scope_of_names_85", "test-digest": "5a06eba21aaa499b", "shows": [], "how": "read", "reader": "opus"}]}

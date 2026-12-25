@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: pb5881-refmod-alphabetic-numeric-test-85
       *> rules: [1985-GR-IV.4.3.8.4.4-5]
+      *> flag: {kind: syntax, at: [85], why: "the class of a slice is
+      *>    read in the description of its item"}
+      *> control: alphabetic_reference_modified_alphabetic_test_85
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.3.8.4.4 GR5: a reference-modified item has "the
       *> same class and category as that defined for the data item
@@ -20,5 +22,5 @@
        01  AB PIC A(5) VALUE "ABCDE".
        PROCEDURE DIVISION.
        P0.
-           IF AB (1:2) NUMERIC DISPLAY "T" ELSE DISPLAY "F".
+<<         IF AB (1:2) NUMERIC DISPLAY "T" ELSE DISPLAY "F".
            STOP RUN.

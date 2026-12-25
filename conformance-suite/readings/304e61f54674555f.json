@@ -1,0 +1,13 @@
+{"rule-digest": "304e61f54674555f",
+ "parts": [
+  {"id": "exception", "text": "ON EXCEPTION: imperative-statement-1 is executed", "observable": "yes", "restricts": "no"},
+  {"id": "overflow", "text": "ON OVERFLOW does the same", "observable": "yes", "restricts": "no"},
+  {"id": "end", "text": "then control goes to the end of the CALL and NOT ON EXCEPTION is ignored", "observable": "yes", "restricts": "no"},
+  {"id": "branch", "text": "an explicit transfer in imperative-statement-1 is followed", "observable": "yes", "restricts": "no"},
+  {"id": "no-phrase", "text": "without the phrase, NOT ON EXCEPTION is ignored", "observable": "yes", "restricts": "no"},
+  {"id": "rest", "text": "the other effects", "observable": "implementor", "restricts": "no", "clause": "§1985:X.5.2.4", "quote": "All other effects of the CALL statement are defined by the implementor."}],
+ "pairs": [
+  {"test": "1985-GR-X_1_1-p1", "test-digest": "8a27a882e4164b14", "shows": ["overflow"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-X_5_2_4-3", "test-digest": "a02668aec006f91a", "shows": ["exception", "end"], "how": "read", "reader": "opus"},
+  {"test": "call-exception-without-its-phrase-ignores-not-on-exception-85", "test-digest": "08dc3786baa032f4", "shows": ["no-phrase"], "how": "read", "reader": "opus"},
+  {"test": "call-imperative-statement-that-branches-85", "test-digest": "71823c30c8228b79", "shows": ["exception", "overflow", "branch"], "how": "read", "reader": "opus"}]}

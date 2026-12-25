@@ -1,0 +1,6 @@
+{"rule-digest": "479a6a889f52ce6f",
+ "parts": [
+  {"id": "memory", "text": "the fixed portion is treated as if it were always in memory", "observable": "yes", "restricts": "no"},
+  {"id": "types", "text": "it has two types of segments", "observable": "no", "restricts": "no", "clause": "§1985:XVI.1.4.2", "quote": "This portion of the program is composed of two types of segments: fixed permanent segments and fixed overlayable segments."}],
+ "pairs": [
+  {"test": "1985-GR-XVI_1_1-p1", "test-digest": "36b1c2c33ae37651", "shows": ["memory"], "how": "read", "reader": "opus"}]}

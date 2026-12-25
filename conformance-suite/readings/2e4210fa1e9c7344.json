@@ -1,0 +1,8 @@
+{"rule-digest": "2e4210fa1e9c7344",
+ "parts": [
+  {"id": "refuse", "text": "the mode refuses other file connectors", "observable": "yes", "restricts": "no"},
+  {"id": "permit", "text": "the mode decides what other file connectors may do", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-9_1_14-2-2", "test-digest": "6a5f0c2b4f2ca755", "shows": ["refuse", "permit"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-9_1_14-p1", "test-digest": "1229d6dd4354cce3", "shows": ["refuse"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-9_1_14-p8-2", "test-digest": "697adcce777f113e", "shows": ["refuse"], "how": "read", "reader": "opus"}]}

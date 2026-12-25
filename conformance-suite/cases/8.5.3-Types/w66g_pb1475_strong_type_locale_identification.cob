@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: w66g_pb1475_strong_type_locale_identification
 *> rules: [GR-8.5.3.1-2, GR-8.5.3.1-p7, 2014-GR-8.5.3-2,
-*>    2014-FMT-13.18.40.1, 2014-GR-8.5.3-p7]
+*>    2014-FMT-13.18.40.1, 2014-GR-8.5.3-p7, 2002-FMT-13.16.38.1,
+*>    2002-GR-8.5.3-p7, 2002-GR-8.5.3-2]
 *> accept: {from: 2002}
 *> requires: [A.4.9]
 *> source-format: free

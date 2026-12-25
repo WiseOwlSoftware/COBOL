@@ -1,0 +1,5 @@
+{"rule-digest": "41490015f63565ef",
+ "parts": [
+  {"id": "rule", "text": "in the initial state files with internal file connectors are not in the open mode", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf06_02", "test-digest": "8d7ca5ac8d2d5242", "shows": ["rule"], "how": "read", "reader": "opus"}]}

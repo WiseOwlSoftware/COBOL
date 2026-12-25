@@ -2,8 +2,8 @@
 *> id: suite14_class_clause_for_phrase
 *> rules: [SR-12.3.7.3-17, GR-12.3.7.4-12, 2002-SR-12.2.6.2-17,
 *>    2002-GR-12.2.6.3-12, 2014-GR-12.3.6.3-12, 2014-SR-12.3.6.2-17,
-*>    2014-FMT-12.3.6.1]
-*> accept: [2002, 2014]
+*>    2014-FMT-12.3.6.1, FMT-12.3.7.2]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> The CLASS clause with the FOR phrase (§2014:12.3.6.3 GR12,

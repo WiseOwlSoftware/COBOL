@@ -1,0 +1,6 @@
+{"rule-digest": "754209a30b294384",
+ "parts": [
+  {"id": "form", "text": "RECEIVE with the phrases is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "action", "text": "which phrase is executed", "observable": "implementor", "restricts": "no", "clause": "§1985:IV.6.3.2.1", "quote": "the interface between the message control system (MCS) and the program"}],
+ "pairs": [
+  {"test": "pb7028_receive_conditional_phrases_85", "test-digest": "8109dd5916719edc", "shows": ["form"], "how": "read", "reader": "opus"}]}

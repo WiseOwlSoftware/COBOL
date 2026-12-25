@@ -5,7 +5,6 @@
 *>    2014-GR-8.3.1.2.1.3-4, 2014-GR-14.9.10.3-1]
 *> accept: {from: 2014}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB895 - the zero-length literal at its introducing edition, COBOL-2014 (VCR row 7.30;
       *> constructs.json zero-length-literal-2014; below 2014 it is COBOL0900, negative

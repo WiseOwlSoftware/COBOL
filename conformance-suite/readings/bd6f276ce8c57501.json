@@ -1,0 +1,12 @@
+{"rule-digest": "bd6f276ce8c57501",
+ "parts": [
+  {"id": "one", "text": "IS alphabet-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "two", "text": "IS alphabet-name-1 alphabet-name-2", "observable": "yes", "restricts": "no"},
+  {"id": "for", "text": "FOR ALPHANUMERIC and FOR NATIONAL", "observable": "yes", "restricts": "no"},
+  {"id": "key-data", "text": "format 2: OF data-name-1 ...", "observable": "yes", "restricts": "no"},
+  {"id": "key-name", "text": "format 2: OF record-key-name-1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-12_4_5_7_2", "test-digest": "f7c9f9e38ec74457", "shows": ["for"], "how": "read", "reader": "opus"},
+  {"test": "GR-12_4_5_6_4-2", "test-digest": "adaa03ebd5a530a6", "shows": ["one"], "how": "read", "reader": "opus"},
+  {"test": "record_key_name_collating_sequence", "test-digest": "18af9519a6c53ee8", "shows": ["key-name"], "how": "read", "reader": "opus"},
+  {"test": "suite14_file_collating_forms", "test-digest": "f5c88ac6cac4b2b6", "shows": ["two", "for", "key-data"], "how": "read", "reader": "opus"}]}

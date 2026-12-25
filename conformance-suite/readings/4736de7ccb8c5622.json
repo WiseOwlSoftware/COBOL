@@ -1,0 +1,8 @@
+{"rule-digest": "4736de7ccb8c5622",
+ "parts": [
+  {"id": "connector", "text": "the file connector is external: one for the run unit", "observable": "yes", "restricts": "no"},
+  {"id": "data", "text": "the record data is external and is seen by every element that describes it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_20_3-2", "test-digest": "eb32b8614791d011", "shows": ["data"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-9_1_5-1", "test-digest": "7783161a4bedb021", "shows": ["connector"], "how": "read", "reader": "opus"},
+  {"test": "oo_external_file_shared", "test-digest": "bc0286b6f827b966", "shows": ["connector"], "how": "read", "reader": "opus"}]}

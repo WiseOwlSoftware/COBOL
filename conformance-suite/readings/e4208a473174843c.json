@@ -1,0 +1,12 @@
+{"rule-digest": "e4208a473174843c",
+ "parts": [
+  {"id": "accepted", "text": "a source unit may contain the data division", "observable": "yes", "restricts": "no"},
+  {"id": "order", "text": "it stands in its place in the order of the divisions", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-10_2-2-2", "test-digest": "d6b83e2e57bd8c36", "shows": ["order"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-10_2-2-2-control", "test-digest": "3ea2e1efc3564e7e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-10_2-3", "test-digest": "198aa3eede7b3e0a", "shows": ["accepted"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-10_2-3-2", "test-digest": "81f81d1c27be1b28", "shows": ["order"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-10_2-3-2-control", "test-digest": "11377f144e99437f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-10_3-2", "test-digest": "6e2a94aa8485607e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-10_3-2-control", "test-digest": "b7e559d872ef543b", "shows": [], "how": "read", "reader": "opus"}]}

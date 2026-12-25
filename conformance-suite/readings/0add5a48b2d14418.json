@@ -1,0 +1,19 @@
+{"rule-digest": "0add5a48b2d14418",
+ "parts": [
+  {"id": "sequence", "text": "an improper sequence of operations", "observable": "yes", "restricts": "no"},
+  {"id": "limit", "text": "a limit defined by the user is violated", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VII_1_3_5-4", "test-digest": "d69556cf731766cc", "shows": ["sequence"], "how": "read", "reader": "opus"},
+  {"test": "l1c26_rewrite_relative_invalid_key-bounds-use-85", "test-digest": "8013ee2cff9b8e7c", "shows": ["limit"], "how": "read", "reader": "opus"},
+  {"test": "l1c26_rewrite_relative_invalid_key-use-85", "test-digest": "c79814b4e95916c4", "shows": ["limit"], "how": "read", "reader": "opus"},
+  {"test": "l1c26_rewrite_relative_invalid_key-use2-85", "test-digest": "2bb276d1af5919a6", "shows": ["limit"], "how": "read", "reader": "opus"},
+  {"test": "pb1190_varying_advancing_bounds-max-indexed-use-85", "test-digest": "43e5aaf1fc3a78d9", "shows": ["limit"], "how": "read", "reader": "opus"},
+  {"test": "pb1190_varying_advancing_bounds-max-use-85", "test-digest": "310d16a253d254db", "shows": ["limit"], "how": "read", "reader": "opus"},
+  {"test": "pb1190_varying_advancing_bounds-min-use-85", "test-digest": "4cadff665040eb07", "shows": ["limit"], "how": "read", "reader": "opus"},
+  {"test": "pb1190_varying_advancing_bounds-use-85", "test-digest": "6d3a58fe8414883b", "shows": ["limit"], "how": "read", "reader": "opus"},
+  {"test": "pb140_close_status-indexed-use-85", "test-digest": "107acf4d10c30379", "shows": ["sequence"], "how": "read", "reader": "opus"},
+  {"test": "pb140_close_status-relative-use-85", "test-digest": "48603d2fefe0c717", "shows": ["sequence"], "how": "read", "reader": "opus"},
+  {"test": "pb140_close_status-use-85", "test-digest": "a2e75c8ecc772557", "shows": ["sequence"], "how": "read", "reader": "opus"},
+  {"test": "pb6888-rel-write-size-large-85", "test-digest": "016cdbee00aec104", "shows": ["limit"], "how": "read", "reader": "opus"},
+  {"test": "pb6888-rel-write-size-small-85", "test-digest": "04549515790210e5", "shows": ["limit"], "how": "read", "reader": "opus"},
+  {"test": "pb6888-report-close-forms-85", "test-digest": "89d541fdd8a4011b", "shows": ["sequence"], "how": "read", "reader": "opus"}]}

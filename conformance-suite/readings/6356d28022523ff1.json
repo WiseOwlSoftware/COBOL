@@ -1,0 +1,11 @@
+{"rule-digest": "6356d28022523ff1",
+ "parts": [
+  {"id": "another", "text": "without OFF or OVERRIDE the variable shall not have been declared previously with another value", "observable": "yes", "restricts": "yes"},
+  {"id": "off", "text": "or the last previous DEFINE directive shall have been specified with the OFF phrase", "observable": "yes", "restricts": "no"},
+  {"id": "same", "text": "or shall have specified the same value", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "SR-7_3_11_3-2", "test-digest": "4354f5ceca0bfe7e", "shows": ["off", "same"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "define-directive-again-with-another-value", "test-digest": "f2805d7215b07387", "shows": ["another"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "define_directive_again_with_override", "test-digest": "2e1972fa66f4f675", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2df02_off_defined_condition_redefine", "test-digest": "87c440ad46d2c3aa", "shows": ["off"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5575-ct-arith-32-digit-truncation", "test-digest": "2ce84619bb015f4a", "shows": ["same"], "how": "read", "reader": "claude-opus-5-6"}]}

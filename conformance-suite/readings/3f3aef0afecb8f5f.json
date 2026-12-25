@@ -1,0 +1,8 @@
+{"rule-digest": "3f3aef0afecb8f5f",
+ "parts": [
+  {"id": "both", "text": "a class describes a factory object and instance objects", "observable": "yes", "restricts": "no"},
+  {"id": "one-factory", "text": "one factory object of a class in a run unit", "observable": "yes", "restricts": "no"},
+  {"id": "instances", "text": "any number of instances", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-9_3_1-p2", "test-digest": "2b33856dfa7328c9", "shows": ["both", "one-factory", "instances"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-9_3_5-2", "test-digest": "8b11f27649b31d4b", "shows": ["both"], "how": "read", "reader": "opus"}]}

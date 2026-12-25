@@ -1,0 +1,15 @@
+{"rule-digest": "6ce88d7fc5e19106",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-7_2_10_2-4", "test-digest": "a983939c306999ef", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-7_2_13_2-2", "test-digest": "8e837836cff6ad36", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-7_3_13_3-4", "test-digest": "648ce781d5dea74f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-7_3_16_3-2", "test-digest": "08350975f5b0c21e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "directive_expressions", "test-digest": "87f26b780b10a10a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "if_directive_each_phrase_on_its_line", "test-digest": "cd74423c011c2444", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1c13-if-directive-text1-same-line", "test-digest": "6ef741bdefaf1410", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "suite14-evaluate-subject-text-on-when-line", "test-digest": "1fdc2b6eecb2007f", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "suite14-evaluate-true-text-on-when-line", "test-digest": "d0f4a6ae23a18a05", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "suite14_evaluate_subject_text_on_new_line", "test-digest": "65832abd59c4c7a3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_evaluate_true_text_on_new_line", "test-digest": "e30e606e17b62667", "shows": [], "how": "read", "reader": "opus"}]}

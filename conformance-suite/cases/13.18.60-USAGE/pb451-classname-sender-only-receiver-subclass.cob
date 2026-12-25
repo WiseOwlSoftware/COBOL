@@ -1,20 +1,19 @@
-*>--- conformance-case
-*> id: pb451-classname-sender-only-receiver-subclass
-*> rules: [GR-13.18.60.4-22, SR-14.9.39.3-13, 2014-SR-14.9.35.2-13,
-*>    2014-GR-13.18.60.3-21]
-*> source-format: free
-*> portable: unverified
-*>---
-      *> ISO §2023:14.9.39.3 syntax rule 13 a): "if the data item referenced by identifier-3 is
-      *> described with the ONLY phrase, object-class-name-1 shall be the object-class-name
-      *> specified in the description of the data item referenced by identifier-3."
-      *> §2023:13.18.60.4 GR22d.2.a. is why: with ONLY, "the object referenced by this data item
-      *> shall be the factory object of the specified class" — that class exactly, where
-      *> d)1.a. (no ONLY) admits "or of a subclass".  The receiver here is FACTORY OF …C ONLY
-      *> and the sender names …D, a subclass.  The twin WITHOUT the ONLY phrase is the
-      *> `SET F1 F2 TO PB451D` line of conformance:cases/13.18.60-USAGE/pb451_set_format5_class_name_sender,
-      *> which is legal and prints FTAG-D — so the ONLY axis is what decides, not the names.
-
+      *>--- conformance-case
+      *> id: pb451-classname-sender-only-receiver-subclass
+      *> rules: [GR-13.18.60.4-22, SR-14.9.39.3-13,
+      *>    2014-SR-14.9.35.2-13, 2014-GR-13.18.60.3-21,
+      *>    2002-GR-13.16.58.3-14]
+      *> flag: {kind: syntax, at: {from: 2002}, why: "the violation is
+      *>    in the words the source writes"}
+      *> control: pb451-classname-sender-only-receiver-subclass-control
+      *> source-format: fixed
+      *>---
+      *> §2023:14.9.39.3 SR13 a). The receiver of the marked SET
+      *> statement is described with the ONLY phrase, and object-class-
+      *> name-1 is a subclass of the class it names, not that class. By
+      *> §2023:13.18.60.4 GR22 the item shall hold the factory object of
+      *> the class it names; §2002:13.16.58.3 GR14 d) says the same, and
+      *> SR13 of the 2002 text has no sentence on ONLY.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB451N2.
        ENVIRONMENT DIVISION.
@@ -27,7 +26,8 @@
        01 F USAGE OBJECT REFERENCE FACTORY OF PB451N2C ONLY.
        PROCEDURE DIVISION.
        MAIN.
-           SET F TO PB451N2D.
+<<         SET F TO PB451N2D.
+           DISPLAY "DONE".
            STOP RUN.
        END PROGRAM PB451N2.
 

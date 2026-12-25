@@ -1,0 +1,6 @@
+{"rule-digest": "e944a15ddabfc148",
+ "parts": [
+  {"id": "own-name", "text": "the table qualifies its index-name", "observable": "yes", "restricts": "no"},
+  {"id": "its-qualifiers", "text": "the qualifiers of the table do too", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb919_index_name_qualified", "test-digest": "b01268fed76bc77f", "shows": ["own-name", "its-qualifiers"], "how": "read", "reader": "opus"}]}

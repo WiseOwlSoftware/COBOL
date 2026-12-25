@@ -1,18 +1,19 @@
       *>--- conformance-case
       *> id: 2014-SR-10_3-4
-      *> rules: [2014-SR-10.3-4]
+      *> rules: [2002-SR-10.2-2, 2014-SR-10.3-2, 2002-SR-10.2-4,
+      *>    2014-SR-10.3-4]
+      *> flag: {kind: syntax, at: [2002, 2014]}
+      *> control: 2014-SR-10_3-4-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:10.3 SR4 (Structured compilation group). A refusal: the
-      *> rule forbids line 6 of the program below, and WiseOwl refuses
-      *> it at 2014 with COBOL0001 there; a compiler that accepts it
-      *> fails. Placed from written and run by inventory-2014 r8 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:10.2: "A source unit may contain one or more divisions,
+      *> specified in the following order": identification, environment,
+      *> data, procedure. The environment division stands after the
+      *> procedure division. The control has the two in order.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ORDEP.
        PROCEDURE DIVISION.
            DISPLAY "ORDER OK"
            STOP RUN.
-       ENVIRONMENT DIVISION.
+<<     ENVIRONMENT DIVISION.
        END PROGRAM ORDEP.

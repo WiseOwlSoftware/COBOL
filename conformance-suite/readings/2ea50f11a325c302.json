@@ -1,5 +1,15 @@
 {"rule-digest": "2ea50f11a325c302",
  "parts": [
-  {"id": "rule", "text": "the rule refers to other rules", "observable": "no", "restricts": "no", "clause": "§2023:13.18.63.4 GR11", "quote": "General rules 1, 2, 3, 4, 5, 6, 7, 8, and 10 above apply"}],
+  {"id": "float", "text": "GR1: the value of a float item is an approximation", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.63.4 GR1", "quote": "the actual value given to the item is an approximation of the arithmetic value of the literal"},
+  {"id": "file", "text": "GR2: file section, only at INITIALIZE", "observable": "yes", "restricts": "no"},
+  {"id": "linkage", "text": "GR3: linkage section, only at INITIALIZE", "observable": "yes", "restricts": "no"},
+  {"id": "external", "text": "GR4 a) external items, at INITIALIZE", "observable": "yes", "restricts": "no"},
+  {"id": "based", "text": "GR4 b) based items, at ALLOCATE or INITIALIZE", "observable": "yes", "restricts": "no"},
+  {"id": "other", "text": "GR4 c) other items, at initial state", "observable": "yes", "restricts": "no"},
+  {"id": "group", "text": "GR5: the group area, without consideration of its items", "observable": "yes", "restricts": "no"},
+  {"id": "odo", "text": "GR6: occurs-depending tables", "observable": "yes", "restricts": "no"},
+  {"id": "align", "text": "GR7: aligned, JUSTIFIED has no effect, no editing", "observable": "yes", "restricts": "no"},
+  {"id": "bwz", "text": "GR8: BLANK WHEN ZERO has no effect on an alphanumeric or national literal", "observable": "yes", "restricts": "no"},
+  {"id": "screen", "text": "GR10: screen item", "observable": "no", "restricts": "no", "clause": "§2023:13.18.63.4 GR10", "quote": "is displayed on the screen when directly or indirectly referenced by an ACCEPT screen statement or a DISPLAY screen statement"}],
  "pairs": [
-  {"test": "GR-13_18_63_4-11", "test-digest": "9021d7f987a003a3", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "GR-13_18_63_4-11", "test-digest": "9021d7f987a003a3", "shows": ["other", "align"], "how": "read", "reader": "claude-sonnet-5-6"}]}

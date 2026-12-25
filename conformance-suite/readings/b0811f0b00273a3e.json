@@ -1,0 +1,8 @@
+{"rule-digest": "b0811f0b00273a3e",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "SR-7_3_25_3-4", "test-digest": "8bbe550f8f63010e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2tn03_file_name_after_ec_i_o", "test-digest": "373dab60cca8d7b9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "turn-file-name-after-another-exception-name", "test-digest": "e28c57c809c958bf", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "turn_directive_with_a_file_name", "test-digest": "ba3627b40eff2cf1", "shows": [], "how": "read", "reader": "opus"}]}

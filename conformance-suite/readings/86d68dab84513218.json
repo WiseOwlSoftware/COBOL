@@ -1,0 +1,7 @@
+{"rule-digest": "86d68dab84513218",
+ "parts": [
+  {"id": "report", "text": "not for a report file", "observable": "yes", "restricts": "yes"},
+  {"id": "sort-merge", "text": "not a sort-merge file description entry", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-14_9_23_2-9", "test-digest": "b0164d7c7467a6ed", "shows": ["sort-merge"], "how": "read", "reader": "opus"},
+  {"test": "merge-giving-report-file", "test-digest": "2c015c3115843a8e", "shows": ["report"], "how": "read", "reader": "opus"}]}

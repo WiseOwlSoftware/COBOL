@@ -1,0 +1,11 @@
+{"rule-digest": "994af4e6c7140c2b",
+ "parts": [
+  {"id": "direct", "text": "a recursive program may call itself directly", "observable": "yes", "restricts": "no"},
+  {"id": "indirect", "text": "a recursive program may call itself indirectly", "observable": "yes", "restricts": "no"},
+  {"id": "state", "text": "its internal data is initialized as 14.6.2 describes", "observable": "yes", "restricts": "no"},
+  {"id": "clause", "text": "the attribute is attained by the RECURSIVE clause", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_6_5-p4", "test-digest": "39272dc8210f034f", "shows": ["direct", "state"], "how": "read", "reader": "opus"},
+  {"test": "g2rcr01_recursive_attribute", "test-digest": "cda01f846590f5bc", "shows": ["direct", "clause"], "how": "read", "reader": "opus"},
+  {"test": "pb133_recursive_containee", "test-digest": "afd6c5438d954018", "shows": ["indirect"], "how": "read", "reader": "opus"},
+  {"test": "recursive_ws", "test-digest": "5bfdd90c5edf5dad", "shows": ["direct", "state"], "how": "read", "reader": "opus"}]}

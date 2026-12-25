@@ -1,0 +1,5 @@
+{"rule-digest": "2309123a60625711",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "merge-multiple-file-reel", "test-digest": "c8bb8f0e59e1db69", "shows": ["rule"], "how": "read", "reader": "opus"}]}

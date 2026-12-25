@@ -1,0 +1,7 @@
+{"rule-digest": "abd69ca193c4a6b2",
+ "parts": [
+  {"id": "global", "text": "The record-key-name is global if the GLOBAL clause is specified in the file description entry for that file", "observable": "yes", "restricts": "no"},
+  {"id": "local", "text": "otherwise, the record-key-name is local", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_4_5_1_3-p1", "test-digest": "5f43c7bef0efeb73", "shows": ["global"], "how": "read", "reader": "opus"},
+  {"test": "record_key_name_is_local", "test-digest": "eee2c8f97950251d", "shows": ["local"], "how": "read", "reader": "opus"}]}

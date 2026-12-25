@@ -1,0 +1,11 @@
+{"rule-digest": "95c5092b601d7d46",
+ "parts": [
+  {"id": "one", "text": "IS alphabet-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "two", "text": "IS alphabet-name-1 alphabet-name-2", "observable": "yes", "restricts": "no"},
+  {"id": "for", "text": "FOR ALPHANUMERIC and FOR NATIONAL", "observable": "yes", "restricts": "no"},
+  {"id": "key-data", "text": "format 2: OF data-name-1 ...", "observable": "yes", "restricts": "no"},
+  {"id": "key-name", "text": "format 2: OF record-key-name-1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-12_3_4_6_1", "test-digest": "3015baab95d6e027", "shows": ["one"], "how": "read", "reader": "opus"},
+  {"test": "record_key_name_collating_sequence", "test-digest": "18af9519a6c53ee8", "shows": ["key-name"], "how": "read", "reader": "opus"},
+  {"test": "suite14_file_collating_forms", "test-digest": "f5c88ac6cac4b2b6", "shows": ["two", "for", "key-data"], "how": "read", "reader": "opus"}]}

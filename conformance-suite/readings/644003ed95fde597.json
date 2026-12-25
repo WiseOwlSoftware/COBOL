@@ -1,0 +1,5 @@
+{"rule-digest": "644003ed95fde597",
+ "parts": [
+  {"id": "rule", "text": "alphabet-names are user-defined words, a set of their own (that a word belongs to one set only is p4)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb7028_user_defined_words_data_85", "test-digest": "66456bb10155f75f", "shows": ["rule"], "how": "read", "reader": "opus"}]}

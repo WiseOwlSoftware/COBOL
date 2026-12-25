@@ -1,0 +1,6 @@
+{"rule-digest": "3c0c03ff975b869d",
+ "parts": [
+  {"id": "omitted", "text": "the entry may be left out", "observable": "yes", "restricts": "no"},
+  {"id": "which", "text": "the object computer", "observable": "implementor", "restricts": "no", "clause": "§1985:VI.4.4.4", "quote": "the object computer is defined by the implementor"}],
+ "pairs": [
+  {"test": "g85_f06_02", "test-digest": "673f6498028ecf7c", "shows": ["omitted"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,9 @@
+{"rule-digest": "fd923a29ac1aeb82",
+ "parts": [
+  {"id": "inherits", "text": "the class has the methods and data of the classes that INHERITS names", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "oo-inherits-diamond", "test-digest": "43c798f831a19bbd", "shows": ["inherits"], "how": "read", "reader": "opus"},
+  {"test": "pb5580_base_through_an_ancestor", "test-digest": "03c08c9c104cf84c", "shows": ["inherits"], "how": "read", "reader": "opus"},
+  {"test": "pb5580_base_through_second_superclass", "test-digest": "daa51221a8767576", "shows": ["inherits"], "how": "read", "reader": "opus"},
+  {"test": "pb5580_multiple_inheritance", "test-digest": "e78106fad21395ac", "shows": ["inherits"], "how": "read", "reader": "opus"},
+  {"test": "pb6804_second_arm_overrides_new", "test-digest": "f0388d9d2c38c94c", "shows": ["inherits"], "how": "read", "reader": "opus"}]}

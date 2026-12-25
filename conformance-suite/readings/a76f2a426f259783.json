@@ -1,0 +1,12 @@
+{"rule-digest": "a76f2a426f259783",
+ "parts": [
+  {"id": "replace", "text": "the text words of text-1 are subject to the rules of the REPLACE statement", "observable": "yes", "restricts": "no"},
+  {"id": "copy", "text": "and of the COPY statement", "observable": "yes", "restricts": "no"},
+  {"id": "text-2", "text": "the text words of text-2 too", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-7_2_10_3-1", "test-digest": "57c98703d80050da", "shows": ["replace"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "GR-7_3_13_4-1", "test-digest": "38d76dc10bce4fa3", "shows": ["replace"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "GR-7_3_4-1", "test-digest": "418baec4b4df6f27", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2ev01_copy_operand_forms", "test-digest": "35e4da436c159f23", "shows": ["copy"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1c07_evaldir_copy_replace", "test-digest": "e1a66e5eeb0a8cab", "shows": ["replace", "copy"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7902_copy_replacing_unselected_when", "test-digest": "9b9cc449ecdee4dd", "shows": ["copy", "text-2"], "how": "read", "reader": "claude-opus-5-6"}]}

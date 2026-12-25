@@ -1,11 +1,11 @@
 {"rule-digest": "d8adce0a3cacd3dd",
  "parts": [
   {"id": "ec", "text": "a user-defined exception-name of the phrase may be raised by EXIT or GOBACK", "observable": "yes", "restricts": "no"},
-  {"id": "table", "text": "an exception-name of the table written in the phrase may be raised", "observable": "yes", "restricts": "no"},
+  {"id": "table", "text": "a name of Table 13 may be raised by EXIT or GOBACK, though no RAISING phrase of the header names it", "observable": "yes", "restricts": "no"},
   {"id": "class", "text": "an object of the named class may be raised", "observable": "yes", "restricts": "no"},
   {"id": "subclass", "text": "an object of a subclass of it may be raised", "observable": "yes", "restricts": "no"},
   {"id": "interface", "text": "an object implementing the named interface may be raised", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-14_2_3-12", "test-digest": "789f94b8d920f752", "shows": ["ec"], "how": "read", "reader": "sonnet"},
   {"test": "interface_conforms_to_itself_2023", "test-digest": "f6fc785ec99b94dd", "shows": ["class", "interface"], "how": "read", "reader": "sonnet"},
-  {"test": "suite23_raising_table_name_and_subclass", "test-digest": "c9cd84fbbfeeaf8c", "shows": ["subclass"], "how": "read", "reader": "sonnet"}]}
+  {"test": "suite23_raising_table_name_and_subclass", "test-digest": "c9cd84fbbfeeaf8c", "shows": ["table", "subclass"], "how": "read", "reader": "sonnet"}]}

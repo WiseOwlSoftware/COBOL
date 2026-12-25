@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: locale_comparison_of_alphanumeric_operands
-      *> rules: [GR-8.8.4.2.7-p4]
+      *> rules: [GR-8.8.4.2.7-p4, GR-8.8.4.2.7-p2, GR-8.8.4.2.7-p6]
       *> accept: {from: 2023}
       *> requires: [A.4.5, A.4.9]
       *> source-format: fixed

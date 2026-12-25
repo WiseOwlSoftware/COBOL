@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "output: 8.5.3-Types", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.60.4 GR5", "defects": ["PB3924"]}

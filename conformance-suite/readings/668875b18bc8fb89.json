@@ -1,0 +1,7 @@
+{"rule-digest": "668875b18bc8fb89",
+ "parts": [
+  {"id": "operators", "text": "+ - * / = are special characters in use", "observable": "yes", "restricts": "no"},
+  {"id": "others", "text": "$ , ; . \" ( ) > < : are special characters in use", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-III_2-T7_1", "test-digest": "b58da056b41c580e", "shows": ["operators"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-III_2-T7_10", "test-digest": "0e1fa475f6e61511", "shows": ["others"], "how": "read", "reader": "opus"}]}

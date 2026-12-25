@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: system_names_of_three_types
       *> rules: [2002-GR-8.3.1.1.2-p3, 2014-GR-8.3.1.1.2-p3,
-      *>    GR-8.3.2.3.1-p3]
+      *>    GR-8.3.2.3.1-p3, 2002-FMT-12.2.6.1]
       *> accept: {from: 2002}
       *> requires: [A.3-37]
       *> source-format: fixed

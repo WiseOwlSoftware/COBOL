@@ -1,0 +1,18 @@
+{"rule-digest": "13795fd50c9ffc3d",
+ "parts": [
+  {"id": "area", "text": "When the reference format is fixed-form, a compiler directive shall be written in the program-text area", "observable": "yes", "restricts": "yes"},
+  {"id": "spaces-only", "text": "may be followed only by space characters", "observable": "yes", "restricts": "yes"},
+  {"id": "inline-comment", "text": "and an optional inline comment", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-7_2_2-3", "test-digest": "0139d88621873ded", "shows": ["inline-comment"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "directive-in-the-indicator-area", "test-digest": "47a9b2c58cbd8560", "shows": ["area"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "directive_in_the_program_text_area", "test-digest": "ccdf601f4723fce6", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "evaluate_directive_each_phrase_on_its_line", "test-digest": "a9ef67fb0ec83444", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "if_directive_each_phrase_on_its_line", "test-digest": "cd74423c011c2444", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1365_turn_directive_in_program_text_area", "test-digest": "a4b137cd6414e886", "shows": ["inline-comment"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1365_turn_directive_inline_comment_is_legal", "test-digest": "311c543fcf5d675c", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb806-else-trailing-word", "test-digest": "f6150c1201a7ee3c", "shows": ["spaces-only"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb806-end-evaluate-trailing-word", "test-digest": "f3e315b36a394b7d", "shows": ["spaces-only"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb806-end-if-trailing-word", "test-digest": "8e2919aba1f28397", "shows": ["spaces-only"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "turn_directives_well_formed", "test-digest": "1b66190e76d5ab13", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "word-after-the-turn-directive", "test-digest": "28ad4878579e9d40", "shows": ["spaces-only"], "how": "read", "reader": "claude-opus-5-6"}]}

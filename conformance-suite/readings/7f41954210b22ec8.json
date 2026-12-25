@@ -1,5 +1,11 @@
 {"rule-digest": "7f41954210b22ec8",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "collate", "text": "LC_COLLATE", "observable": "yes", "restricts": "no"},
+  {"id": "ctype", "text": "LC_CTYPE", "observable": "yes", "restricts": "no"},
+  {"id": "monetary", "text": "LC_MONETARY", "observable": "yes", "restricts": "no"},
+  {"id": "time", "text": "LC_TIME", "observable": "yes", "restricts": "no"},
+  {"id": "others", "text": "LC_MESSAGES, LC_NUMERIC and the locale's other categories", "observable": "implementor", "restricts": "no", "clause": "§2014:8.2", "quote": "any other categories included in the locale"}],
  "pairs": [
-  {"test": "locale_categories_at_run_time", "test-digest": "210e26263ecb0a4b", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c8a"}]}
+  {"test": "2002-GR-8_2-T1_7", "test-digest": "b056ab4062bb5470", "shows": ["collate", "ctype", "monetary", "time"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-8_2-p8", "test-digest": "bb6254a756aa80a4", "shows": ["time"], "how": "read", "reader": "opus"},
+  {"test": "locale_categories_at_run_time", "test-digest": "210e26263ecb0a4b", "shows": ["collate", "ctype", "monetary", "time"], "how": "read", "reader": "refute-tests-a1-c8a"}]}

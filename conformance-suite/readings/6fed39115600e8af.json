@@ -1,0 +1,11 @@
+{"rule-digest": "6fed39115600e8af",
+ "parts": [
+  {"id": "as", "text": "AS literal-1", "observable": "yes", "restricts": "no"},
+  {"id": "final", "text": "IS FINAL", "observable": "yes", "restricts": "no"},
+  {"id": "inherits", "text": "INHERITS FROM one and more classes", "observable": "yes", "restricts": "no"},
+  {"id": "using", "text": "USING parameter-names", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2-classid-as-externalized", "test-digest": "ce135ed9b3a8b6ea", "shows": ["as"], "how": "read", "reader": "opus"},
+  {"test": "oo_override_final", "test-digest": "e9c0c9051a2d03aa", "shows": ["final", "inherits"], "how": "read", "reader": "opus"},
+  {"test": "pb5580_multiple_inheritance", "test-digest": "e78106fad21395ac", "shows": ["inherits"], "how": "read", "reader": "opus"},
+  {"test": "pb759_parameterized_class", "test-digest": "6dfadb2c7392b158", "shows": ["inherits", "using"], "how": "read", "reader": "opus"}]}

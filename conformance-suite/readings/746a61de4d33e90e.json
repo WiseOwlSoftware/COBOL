@@ -1,0 +1,8 @@
+{"rule-digest": "746a61de4d33e90e",
+ "parts": [
+  {"id": "concat", "text": "a) in a concatenation expression the length is one character", "observable": "yes", "restricts": "no"},
+  {"id": "single", "text": "b) a figurative constant other than ALL literal has one character", "observable": "yes", "restricts": "no"},
+  {"id": "all-literal", "text": "c) the length is that of literal-1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2002_figurative_all_literal_length", "test-digest": "df8722027170a869", "shows": ["concat", "single"], "how": "read", "reader": "opus"},
+  {"test": "pb7710_all_literal_value_of_dynamic_length_item", "test-digest": "14bc09efeb7aea4a", "shows": ["all-literal"], "how": "read", "reader": "opus"}]}

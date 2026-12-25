@@ -1,0 +1,12 @@
+{"rule-digest": "34a2cbd3dbf9297f",
+ "parts": [
+  {"id": "apply-commit", "text": "APPLY COMMIT clauses", "observable": "yes", "restricts": "yes"},
+  {"id": "statements", "text": "and the COMMIT and ROLLBACK statements", "observable": "yes", "restricts": "yes"},
+  {"id": "invoked", "text": "nor in any runtime elements that they invoke", "observable": "no", "restricts": "yes", "clause": "§2023:12.4.6.3.4", "quote": "If a runtime element that contains an APPLY COMMIT clause is attempted to be activated under the control of a recursive runtime element"},
+  {"id": "object-reference", "text": "Data items containing object references are not permitted in APPLY COMMIT clauses", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g2023-apply-commit-in-instance-definition", "test-digest": "c09b8ddadaa74f7c", "shows": ["apply-commit"], "how": "read", "reader": "opus"},
+  {"test": "g2023-commit-in-object-method", "test-digest": "ea6e1a088fb5171c", "shows": ["statements"], "how": "read", "reader": "opus"},
+  {"test": "g2023-rollback-in-object-method", "test-digest": "f03469003267b828", "shows": ["statements"], "how": "read", "reader": "opus"},
+  {"test": "pb3338_apply_commit_sr6_factory", "test-digest": "c5b51b2625b2557a", "shows": ["apply-commit"], "how": "read", "reader": "opus"},
+  {"test": "pb3338_apply_commit_sr7_object_reference", "test-digest": "fecccfbaf4fc521b", "shows": ["object-reference"], "how": "read", "reader": "opus"}]}

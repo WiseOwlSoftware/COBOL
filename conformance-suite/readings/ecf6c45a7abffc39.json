@@ -1,0 +1,6 @@
+{"rule-digest": "ecf6c45a7abffc39",
+ "parts": [
+  {"id": "rule", "text": "two index-names. The result is the same as if the corresponding occurrence numbers were compared", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-8_8_4_2_13-1", "test-digest": "09ea5c08b927d6ca", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1c32_index_name_relation", "test-digest": "c48fd8caa6aa8ead", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "7493f0638f166ec9",
+ "parts": [
+  {"id": "rule", "text": "control goes to the declarative section and comes back", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-IV_4_4_2-3", "test-digest": "497941aaa7cbc2ee", "shows": ["rule"], "how": "read", "reader": "opus"}]}

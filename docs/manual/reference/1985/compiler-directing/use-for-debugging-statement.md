@@ -248,7 +248,7 @@ FINAL 002
 ## Proven by
 
 <!-- generated:proven-by -->
-104 conformance-suite test(s) name a rule of this entry in their header:
+105 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/XV.1@1985-INTRODUCTION-TO-THE-DEBUG-MODULE/w85_pb7024_debug_level2_forms`
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/1985-FMT-XV_3_2_2`
@@ -322,6 +322,7 @@ FINAL 002
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/debugging-85-refers-to-nondeclarative-ok`
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/debugging-85-subscripted-item-within-table`
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/debugging-85-subscripted-item-within-table-ok`
+- `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/debugging-qualifiers-are-no-references-85`
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/debugging-sections-apart-85`
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/debugging-sections-apart-85-ok`
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/pb4978_debug_all_subscript_85`

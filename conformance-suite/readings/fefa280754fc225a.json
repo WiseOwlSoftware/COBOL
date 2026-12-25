@@ -1,0 +1,8 @@
+{"rule-digest": "fefa280754fc225a",
+ "parts": [
+  {"id": "value", "text": "the value is the algebraic quantity of its characters", "observable": "yes", "restricts": "no"},
+  {"id": "category", "text": "the literal is category numeric", "observable": "yes", "restricts": "no"},
+  {"id": "size", "text": "its size is the number of digits written", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "numeric-literal-size-is-its-digits-85", "test-digest": "4fa9c7a91bf3e640", "shows": ["size"], "how": "read", "reader": "opus"},
+  {"test": "pb1446_comma_point_literal_value_and_size", "test-digest": "0bbbc0469d7c8d27", "shows": ["value", "category"], "how": "read", "reader": "opus"}]}

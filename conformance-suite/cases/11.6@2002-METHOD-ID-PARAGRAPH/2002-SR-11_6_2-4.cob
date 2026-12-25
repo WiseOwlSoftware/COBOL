@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: 2002-SR-11_6_2-4
       *> rules: [2002-SR-11.6.2-4]
+      *> flag: {kind: syntax, at: [2002]}
+      *> control: 2002-SR-11_6_2-4-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:11.6.2 SR4 (METHOD-ID paragraph). A refusal: the rule
       *> forbids line 19 of the program below, and WiseOwl refuses it at
@@ -27,7 +28,7 @@
            CLASS PARENTC.
        OBJECT.
        PROCEDURE DIVISION.
-       METHOD-ID. GREET.
+<<     METHOD-ID. GREET.
        PROCEDURE DIVISION.
            DISPLAY "CHILD".
        END METHOD GREET.

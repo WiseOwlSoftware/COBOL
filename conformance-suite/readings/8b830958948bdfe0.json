@@ -1,6 +1,6 @@
 {"rule-digest": "8b830958948bdfe0",
  "parts": [
   {"id": "mode", "text": "OPEN I-O gives the I-O mode, in which the input and output statements of the organization are permitted", "observable": "yes", "restricts": "no"},
-  {"id": "unsupported", "text": "for a file that does not support them the OPEN is unsuccessful with I-O status 37", "observable": "yes", "restricts": "no"}],
+  {"id": "unsupported", "text": "for a file that does not support them the OPEN is unsuccessful with I-O status 37", "observable": "implementor", "restricts": "no", "clause": "§2023:9.1.13.6 GR6", "quote": "the file will not support the input and output operations that are permitted for the organization of that file when opened in the I-O mode"}],
  "pairs": [
   {"test": "open_io_mode_2023", "test-digest": "f4fe3f0ea9c129c5", "shows": ["mode"], "how": "read", "reader": "opus"}]}

@@ -3,8 +3,17 @@
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_7_1_1-p2", "test-digest": "5127d8598cd8ddb0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-8_5_3-p6", "test-digest": "0c5341ce443b4b73", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2014-GR-8_5_3-p6-2", "test-digest": "a47eac0c8e6d469d", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2014-GR-8_5_3-p6-3", "test-digest": "9472d171a1f3271c", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2014-GR-8_5_3-p6-4", "test-digest": "c4cdd4735a202599", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2014-GR-8_5_3-p6-5", "test-digest": "97dd6292374717db", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2014-GR-8_5_3-p6-6", "test-digest": "55c275ff7cf09d1e", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "one_type_in_a_program_and_its_contained_program", "test-digest": "92f3f86e1a77b927", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb8584_typed_group_argument_of_a_program", "test-digest": "87cec9ba8c277577", "shows": [], "how": "read", "reader": "opus"},
   {"test": "repository-currency-string-differs", "test-digest": "c45d73d9c249cbda", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "repository-decimal-point-differs", "test-digest": "ab2639396a763b42", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "repository-type-of-another-name", "test-digest": "3618777b70c517d0", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "repository_type_of_a_parameter", "test-digest": "dba31b4a05ec95ee", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "repository_type_of_a_parameter", "test-digest": "dba31b4a05ec95ee", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "type-aligned-clause-differs", "test-digest": "5e116b9f516cf7b7", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "type_aligned_in_both_declarations", "test-digest": "6669ffbb61a82310", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

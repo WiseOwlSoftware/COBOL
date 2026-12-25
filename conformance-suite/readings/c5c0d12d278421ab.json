@@ -1,0 +1,15 @@
+{"rule-digest": "c5c0d12d278421ab",
+ "parts": [
+  {"id": "user-word", "text": "reserved words shall not be used as user-defined words", "observable": "yes", "restricts": "yes"},
+  {"id": "system-name", "text": "reserved words shall not be used as system-names", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-8_3_1_1-1-legal", "test-digest": "f5a0f9db5a7560d5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_3_1_1_3-p1", "test-digest": "dc4361e510f1cb5a", "shows": ["user-word"], "how": "read", "reader": "opus"},
+  {"test": "computer_name_that_is_no_reserved_word", "test-digest": "ba6495a27853ec24", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb4297_communication_user_defined_from_2014", "test-digest": "de82bc3384874e87", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb4297_infinity_words_user_defined", "test-digest": "ee225f89e4aa02d0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5848-sr1-copy-text-name-ordinary", "test-digest": "31425caefe0fc4ec", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7732_length_of_item_named_physical", "test-digest": "0b5e3c806034cf3d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7732_physical_user_defined", "test-digest": "530fbaeb8f3ac053", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "reserved-word-as-a-computer-name", "test-digest": "43c8e421b53b2f7a", "shows": ["system-name"], "how": "read", "reader": "opus"},
+  {"test": "suite02-reserved-word-user-word-control", "test-digest": "4f96be9f66054111", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,10 @@
+{"rule-digest": "a22b7a37547b90be",
+ "parts": [
+  {"id": "equal", "text": "Referencing the condition-name posits that the conditional variable is equal to one of the set of values", "observable": "yes", "restricts": "no"},
+  {"id": "set-true", "text": "used in a SET statement to move a value that makes the condition-name true", "observable": "yes", "restricts": "no"},
+  {"id": "set-false", "text": "used in a SET statement to move a value that makes the condition-name false", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-8_4_4_2", "test-digest": "e3f73fb2214c05b5", "shows": ["equal", "set-true"], "how": "read", "reader": "opus"},
+  {"test": "GR-13_18_63_4-20", "test-digest": "d45ba9a8a20bd2e8", "shows": ["equal", "set-true", "set-false"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_39_4-6", "test-digest": "6ff2a056d7a436b7", "shows": ["set-true"], "how": "read", "reader": "opus"},
+  {"test": "l1_value_thru_through_equivalent", "test-digest": "1159655c4e27153b", "shows": ["equal"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,11 @@
+{"rule-digest": "20d6a7ae0c6c2652",
+ "parts": [
+  {"id": "content", "text": "If a BY CONTENT", "observable": "yes", "restricts": "yes"},
+  {"id": "reference", "text": "BY REFERENCE phrase is specified for an argument", "observable": "yes", "restricts": "yes"},
+  {"id": "value", "text": "If a BY VALUE phrase is specified for an argument", "observable": "yes", "restricts": "yes"},
+  {"id": "conformance", "text": "The rules for conformance as specified in", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-14_8_22_2-5", "test-digest": "0af92958bc5674d0", "shows": ["value"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_22_2-5", "test-digest": "43383c0e09f10ec6", "shows": ["content"], "how": "read", "reader": "opus"},
+  {"test": "invoke-by-reference-of-another-class", "test-digest": "ad92816db786d90f", "shows": ["conformance"], "how": "read", "reader": "opus"},
+  {"test": "invoke-by-reference-to-by-value-formal", "test-digest": "47a71f6da2707e67", "shows": ["reference"], "how": "read", "reader": "opus"}]}

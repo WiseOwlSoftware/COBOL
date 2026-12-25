@@ -1,0 +1,7 @@
+{"rule-digest": "0cbf1a50627af1a1",
+ "parts": [
+  {"id": "qualified", "text": "the same name under different groups is told apart by the implied qualifiers", "observable": "yes", "restricts": "no"},
+  {"id": "duplicate", "text": "a name that stays duplicated after the implied qualification does not correspond", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf15_03", "test-digest": "c65e4dccbe320c8e", "shows": ["qualified"], "how": "read", "reader": "opus"},
+  {"test": "r85-corresponding-with-a-duplicate-name", "test-digest": "9d930fd9c3a6313f", "shows": ["duplicate"], "how": "read", "reader": "opus"}]}

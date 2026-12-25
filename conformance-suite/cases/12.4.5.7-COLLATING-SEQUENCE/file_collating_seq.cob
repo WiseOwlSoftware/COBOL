@@ -2,11 +2,11 @@
 *> id: file_collating_seq
 *> rules: [GR-12.4.5.7.4-2, GR-12.4.5.12.4-1, GR-14.9.30.4-13,
 *>    GR-14.9.41.4-16, GR-14.9.41.4-17, 2014-GR-12.4.4.11.3-1,
-*>    2014-GR-14.9.26.3-12, 2014-GR-14.9.37.3-17, 2014-GR-14.9.47.3-32]
-*> accept: [2002, 2014]
+*>    2014-GR-14.9.26.3-12, 2014-GR-14.9.37.3-17, 2014-GR-14.9.47.3-32,
+*>    2002-GR-14.8.37.3-17]
+*> accept: {from: 2002}
 *> requires: [A.3-41]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:12.4.5.7 file-control COLLATING SEQUENCE clause (INDEXED record-key
       *> collating). The prime key collates under ALPHABET REV (Z..A), so the

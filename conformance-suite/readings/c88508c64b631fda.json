@@ -1,0 +1,9 @@
+{"rule-digest": "c88508c64b631fda",
+ "parts": [
+  {"id": "evaluate", "text": "EVALUATE", "observable": "yes", "restricts": "no"},
+  {"id": "if", "text": "IF", "observable": "yes", "restricts": "no"},
+  {"id": "search", "text": "SEARCH", "observable": "yes", "restricts": "no"},
+  {"id": "return", "text": "RETURN", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-IV_6_4_2_1_1-1", "test-digest": "bce1e5585a9b44c6", "shows": ["evaluate", "if"], "how": "read", "reader": "opus"},
+  {"test": "g85_x36", "test-digest": "269b4134385a8003", "shows": ["evaluate", "if", "search", "return"], "how": "read", "reader": "opus"}]}

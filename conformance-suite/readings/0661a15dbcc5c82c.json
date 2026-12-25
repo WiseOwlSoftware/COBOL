@@ -9,6 +9,7 @@
   {"id": "format-2", "text": "format 2, relative or indexed", "observable": "yes", "restricts": "no"},
   {"id": "format-3", "text": "format 3, REPORT IS or REPORTS ARE", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "FMT-13_4_5_2", "test-digest": "2007d8f76b9a57f2", "shows": ["format"], "how": "read", "reader": "sonnet"},
   {"test": "fd_two_formats_each_its_own_file", "test-digest": "f9692ba4c50d4b98", "shows": ["block", "record", "linage", "format-2"], "how": "read", "reader": "sonnet"},
   {"test": "l1_fd_clauses_any_order", "test-digest": "9130b84dc42d7966", "shows": ["record", "linage"], "how": "read", "reader": "sonnet"},
   {"test": "l1c02_block_contains_forms", "test-digest": "c198f058742d0736", "shows": ["block"], "how": "read", "reader": "sonnet"},

@@ -1,0 +1,5 @@
+{"rule-digest": "807809ddc817068c",
+ "parts": [
+  {"id": "rule", "text": "EXIT PROGRAM of an initial program is also a CANCEL of it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_f02_09", "test-digest": "3ded7a6d78858c63", "shows": ["rule"], "how": "read", "reader": "opus"}]}

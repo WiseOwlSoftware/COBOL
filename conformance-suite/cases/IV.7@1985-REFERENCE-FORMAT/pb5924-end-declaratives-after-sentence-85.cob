@@ -2,11 +2,11 @@
       *> id: pb5924-end-declaratives-after-sentence-85
       *> rules: [1985-SR-IV.7.5-p1]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: [85]}
+      *> control: pb5924-declaratives-own-lines-85
       *>---
-      *> kb/Work PB5924. §1985:IV.7.5 (cite.py: OK):
-      *> "must each appear on a line by itself"
-      *> END DECLARATIVES on the line of a sentence is refused.
+      *> §1985:IV.7.5 p1: "must each appear on a line by itself"
+      *> END DECLARATIVES stands on the line of a sentence.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DECL.
        ENVIRONMENT DIVISION.
@@ -22,7 +22,7 @@
        D1 SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON F.
        D1-P.
-           DISPLAY "ERR". END DECLARATIVES.
+<<         DISPLAY "ERR". END DECLARATIVES.
        M SECTION.
        M-P.
            DISPLAY "DECL".

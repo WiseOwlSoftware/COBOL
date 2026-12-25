@@ -1,0 +1,7 @@
+{"rule-digest": "a7e9131f658a65e7",
+ "parts": [
+  {"id": "context", "text": "HEX is reserved in the context: CONVERT intrinsic function", "observable": "yes", "restricts": "no"},
+  {"id": "elsewhere", "text": "otherwise it is treated as a user-defined word", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "AR-15_19_3-3", "test-digest": "c0fe915629e99917", "shows": ["context"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_10-all-words", "test-digest": "2cdd7cec431248ff", "shows": ["elsewhere"], "how": "read", "reader": "opus"}]}

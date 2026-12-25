@@ -1,0 +1,21 @@
+{"rule-digest": "1f95812f0a2e988d",
+ "parts": [
+  {"id": "switch", "text": "a switch-name with ON and OFF STATUS", "observable": "yes", "restricts": "no"},
+  {"id": "names", "text": "a feature-name and a device-name", "observable": "yes", "restricts": "no"},
+  {"id": "alphabet", "text": "ALPHABET with LOCALE, NATIVE, STANDARD-1, STANDARD-2, UCS-4, UTF-8, UTF-16, literals", "observable": "yes", "restricts": "no"},
+  {"id": "symbolic", "text": "SYMBOLIC CHARACTERS FOR ALPHANUMERIC and NATIONAL, IN", "observable": "yes", "restricts": "no"},
+  {"id": "locale", "text": "the LOCALE clause", "observable": "yes", "restricts": "no"},
+  {"id": "order-table", "text": "ORDER TABLE", "observable": "yes", "restricts": "no"},
+  {"id": "class", "text": "CLASS FOR ALPHANUMERIC and NATIONAL, THRU, IN", "observable": "yes", "restricts": "no"},
+  {"id": "currency", "text": "CURRENCY SIGN with PICTURE SYMBOL", "observable": "yes", "restricts": "no"},
+  {"id": "decimal-point", "text": "DECIMAL-POINT IS COMMA", "observable": "yes", "restricts": "no"},
+  {"id": "cursor-crt", "text": "CURSOR and CRT STATUS", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-12_2_5_2-3", "test-digest": "e8a45381a79699ac", "shows": ["locale"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-12_2_6_2-1", "test-digest": "7f7f2168a7549268", "shows": ["cursor-crt"], "how": "read", "reader": "opus"},
+  {"test": "g2002_special_names_full_format", "test-digest": "236a21b41420b0ad", "shows": ["alphabet", "symbolic", "order-table", "class", "currency", "decimal-point"], "how": "read", "reader": "opus"},
+  {"test": "national_alphabets_of_10646_agree", "test-digest": "f933eaf04e885c74", "shows": ["alphabet", "symbolic"], "how": "read", "reader": "opus"},
+  {"test": "pb7482-special-names-sequence-2002", "test-digest": "d6d3f7ea029f35a1", "shows": ["decimal-point"], "how": "read", "reader": "opus"},
+  {"test": "suite14_alphabet_of_a_named_locale", "test-digest": "9f5b59f8b20bd4ed", "shows": ["alphabet", "locale"], "how": "read", "reader": "opus"},
+  {"test": "suite14_symbolic_characters_in_alphabets", "test-digest": "7e72cf553dde1e7c", "shows": ["alphabet", "symbolic"], "how": "read", "reader": "opus"},
+  {"test": "system_names_of_three_types", "test-digest": "c80c6dd51df76d97", "shows": ["switch", "names"], "how": "read", "reader": "opus"}]}

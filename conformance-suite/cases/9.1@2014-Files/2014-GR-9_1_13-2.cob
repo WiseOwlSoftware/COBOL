@@ -1,9 +1,8 @@
       *>--- conformance-case
       *> id: 2014-GR-9_1_13-2
-      *> rules: [2014-GR-9.1.13-2]
-      *> accept: [2014]
+      *> rules: [2014-GR-9.1.13-2, 2002-GR-9.1.13-2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:9.1.13 GR2 (Files). An output test: the program must
       *> translate and run at 2014 and DISPLAY exactly the lines its

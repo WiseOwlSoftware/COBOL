@@ -1,0 +1,8 @@
+{"rule-digest": "7142eec7a919c5c2",
+ "parts": [
+  {"id": "elementary", "text": "a RENAMES entry that specifies an elementary item", "observable": "yes", "restricts": "no"},
+  {"id": "group", "text": "a RENAMES entry that specifies a group", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-IV_4_3_2_1-1-renames", "test-digest": "879935c167986970", "shows": ["elementary", "group"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_5_1_3_2-1", "test-digest": "2b6b679f07d20bff", "shows": ["elementary", "group"], "how": "read", "reader": "opus"},
+  {"test": "pb485_level_number_legal_forms", "test-digest": "1f1745b9ad69b58c", "shows": ["group"], "how": "read", "reader": "opus"}]}

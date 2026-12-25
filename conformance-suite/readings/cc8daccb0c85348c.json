@@ -2,4 +2,5 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-8_5_2-p3", "test-digest": "6d6398b6bf785867", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "alphanumeric_group_is_treated_as_display", "test-digest": "8af9dc65659bb5d1", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c8b"}]}

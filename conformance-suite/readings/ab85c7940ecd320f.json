@@ -1,0 +1,5 @@
+{"rule-digest": "ab85c7940ecd320f",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb5814_add_corresponding_subscript_once_85", "test-digest": "7fd3e9cfc230b83f", "shows": ["rule"], "how": "read", "reader": "opus"}]}

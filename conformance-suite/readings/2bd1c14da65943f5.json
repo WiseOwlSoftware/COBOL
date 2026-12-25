@@ -1,0 +1,6 @@
+{"rule-digest": "2bd1c14da65943f5",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb567_condition_name_qualification", "test-digest": "1a4985950573391f", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "qualified_unique_match", "test-digest": "86a6aa21ac9b97e2", "shows": ["rule"], "how": "read", "reader": "opus"}]}

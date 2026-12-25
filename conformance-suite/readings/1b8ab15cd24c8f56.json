@@ -1,0 +1,6 @@
+{"rule-digest": "1b8ab15cd24c8f56",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb8030_longer_redefinition_in_a_class", "test-digest": "e0f7e91f7820f06a", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb8031_initialized_table_opening_replaces_fill", "test-digest": "4fb9e3445ee4edd7", "shows": ["rule"], "how": "read", "reader": "opus"}]}

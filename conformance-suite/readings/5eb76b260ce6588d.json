@@ -1,0 +1,16 @@
+{"rule-digest": "5eb76b260ce6588d",
+ "parts": [
+  {"id": "only", "text": "these names may be referenced only by the program that declares them", "observable": "yes", "restricts": "yes"},
+  {"id": "global", "text": "except when the names are global and the program contains other programs", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-SR-X_1_3_8_2-p1", "test-digest": "9ab06dcad0f81621", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-X_1_3_8_2-p1-control", "test-digest": "5ede59f8a5daf836", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "contained-program-names-local-condition-name-85", "test-digest": "9245c7cb06838f57", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "contained-program-names-local-condition-name-85-control", "test-digest": "8583a48e251c9e04", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "contained-program-names-local-file-name-85", "test-digest": "c4a918d00fe0a660", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "contained-program-names-local-file-name-85-control", "test-digest": "258918f04fbae9a9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "contained-program-names-local-record-name-85", "test-digest": "64b620cd2376bcb2", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "contained-program-names-local-record-name-85-control", "test-digest": "14f03ecad1e8a846", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "contained-program-names-local-report-name-85", "test-digest": "8a0abe7d727a3683", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "contained-program-names-local-report-name-85-control", "test-digest": "f53916b23412c405", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7033_scope_of_names_85", "test-digest": "5a06eba21aaa499b", "shows": ["global"], "how": "read", "reader": "opus"}]}

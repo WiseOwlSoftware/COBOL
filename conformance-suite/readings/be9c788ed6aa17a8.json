@@ -1,0 +1,7 @@
+{"rule-digest": "be9c788ed6aa17a8",
+ "parts": [
+  {"id": "content", "text": "the content of the program-text area is kept", "observable": "yes", "restricts": "no"},
+  {"id": "debugging", "text": "the created line is a debugging line", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-6_2_7-p3", "test-digest": "853e2760c080ea54", "shows": ["debugging"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-6_4-5", "test-digest": "e69c2e0758f2249a", "shows": ["content"], "how": "read", "reader": "opus"}]}

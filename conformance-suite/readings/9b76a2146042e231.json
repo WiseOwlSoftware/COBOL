@@ -1,0 +1,7 @@
+{"rule-digest": "9b76a2146042e231",
+ "parts": [
+  {"id": "configuration", "text": "configuration-section", "observable": "yes", "restricts": "no"},
+  {"id": "io", "text": "input-output-section", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-12_2_1", "test-digest": "24573bfe1b1ec6c0", "shows": ["configuration"], "how": "read", "reader": "opus"},
+  {"test": "FMT-12_4_2", "test-digest": "5515e383df5fb056", "shows": ["io"], "how": "read", "reader": "opus"}]}

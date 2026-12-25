@@ -4,5 +4,6 @@
   {"id": "descending", "text": "highest first", "observable": "yes", "restricts": "no"},
   {"id": "next-key", "text": "equal keys: the next key decides", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-14_8_36_3-18", "test-digest": "ac6c3b34585ab643", "shows": ["ascending", "descending", "next-key"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "GR-14_9_40_4-19", "test-digest": "6fb2274cb28748e8", "shows": ["ascending", "descending", "next-key"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb846_sort_table_occurs_keys", "test-digest": "e4466161483c0a2b", "shows": ["ascending", "descending"], "how": "read", "reader": "claude-opus-5-6"}]}

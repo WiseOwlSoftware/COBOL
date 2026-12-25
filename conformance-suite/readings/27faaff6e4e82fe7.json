@@ -1,0 +1,10 @@
+{"rule-digest": "27faaff6e4e82fe7",
+ "parts": [
+  {"id": "same", "text": "the first sentence may stand on the line of the paragraph-name", "observable": "yes", "restricts": "no"},
+  {"id": "next", "text": "or in area B of the next line that is neither blank nor a comment", "observable": "yes", "restricts": "no"},
+  {"id": "successive", "text": "the like for the sentences after it", "observable": "yes", "restricts": "no"},
+  {"id": "area", "text": "a sentence that starts in area A is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-SR-IV_7_3_3-p1", "test-digest": "4e8d5eacf20657ac", "shows": ["same", "next", "successive"], "how": "read", "reader": "opus"},
+  {"test": "pb6011-value-list-continued-in-area-b-85", "test-digest": "e018790b53c27800", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "sentence-that-starts-in-area-a-85", "test-digest": "c1ff4250e24e2fec", "shows": ["area"], "how": "read", "reader": "opus"}]}

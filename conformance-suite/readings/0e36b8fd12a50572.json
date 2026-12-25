@@ -1,0 +1,5 @@
+{"rule-digest": "0e36b8fd12a50572",
+ "parts": [
+  {"id": "rule", "text": "the file connector of the entry is external", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf24_05", "test-digest": "812eec23661028ab", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,8 +1,12 @@
       *>--- conformance-case
       *> id: l1c05-oo-returning-only-dropped
-      *> rules: [GR-9.3.8.2.3-5, 2014-GR-9.3.8.1.2-5]
+      *> rules: [GR-9.3.8.2.3-5, 2014-GR-9.3.8.1.2-5,
+      *>    2002-GR-9.3.7.1.2-5]
+      *> flag: {kind: syntax, at: {from: 2002}, why: "the conformance
+      *>    rules between interfaces are among those the warning
+      *>    mechanism checks (§2023:4.2.2)"}
+      *> control: l1c05-oo-returning-only-dropped-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:9.3.8.2.3 GR5c.1 — prototype returns X ONLY,
       *>   implementation drops ONLY
@@ -86,7 +90,7 @@
        IDENTIFICATION DIVISION.
        OBJECT. IMPLEMENTS L1C05SI.
        PROCEDURE DIVISION.
-       METHOD-ID. GETX.
+<<     METHOD-ID. GETX.
        DATA DIVISION.
        LINKAGE SECTION.
        01 LK-R USAGE OBJECT REFERENCE L1C05SX.

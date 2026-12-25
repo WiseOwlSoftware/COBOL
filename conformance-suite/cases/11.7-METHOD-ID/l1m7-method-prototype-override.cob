@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: l1m7-method-prototype-override
-      *> rules: [SR-11.7.3-2, 2014-SR-11.7.2-2]
+      *> rules: [SR-11.7.3-2, 2014-SR-11.7.2-2, 2002-SR-11.6.2-2]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: l1m7-method-prototype-override-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:11.7.3 SR2 — OVERRIDE on a METHOD-ID inside an
       *> INTERFACE-ID (a method prototype).
@@ -28,7 +29,7 @@
        IDENTIFICATION DIVISION.
        INTERFACE-ID. L1M7OVI.
        PROCEDURE DIVISION.
-       METHOD-ID. PING OVERRIDE.
+<<     METHOD-ID. PING OVERRIDE.
        PROCEDURE DIVISION.
        END METHOD PING.
        END INTERFACE L1M7OVI.

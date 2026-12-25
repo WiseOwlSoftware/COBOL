@@ -1,0 +1,7 @@
+{"rule-digest": "32d2f70c284394c0",
+ "parts": [
+  {"id": "legal", "text": "the header, with and without USING, starts the division", "observable": "yes", "restricts": "no"},
+  {"id": "required", "text": "a division without it is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb5924-pd-header-missing-85", "test-digest": "b92625d54d09786f", "shows": ["required"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-proc-div-using-ok-85", "test-digest": "6e0d96d448767aaa", "shows": ["legal"], "how": "read", "reader": "opus"}]}

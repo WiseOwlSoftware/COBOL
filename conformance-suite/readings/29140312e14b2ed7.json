@@ -1,0 +1,8 @@
+{"rule-digest": "29140312e14b2ed7",
+ "parts": [
+  {"id": "terms", "text": "the character is the unit of the language and the character set is that of the glossary", "observable": "no", "restricts": "no", "clause": "§1985:IV.4.1", "quote": "The character set consists of the characters as defined under COBOL Character Set in the glossary"},
+  {"id": "literal", "text": "a nonnumeric literal may hold any character of the computer", "observable": "yes", "restricts": "no"},
+  {"id": "comment-entry", "text": "a comment-entry may", "observable": "yes", "restricts": "no"},
+  {"id": "comment-line", "text": "a comment line may", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-SR-IV_2_1_4-p1", "test-digest": "601601a8acb5a005", "shows": ["literal", "comment-entry", "comment-line"], "how": "read", "reader": "opus"}]}

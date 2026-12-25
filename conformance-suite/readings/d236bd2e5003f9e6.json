@@ -1,0 +1,13 @@
+{"rule-digest": "d236bd2e5003f9e6",
+ "parts": [
+  {"id": "level-77", "text": "a 77-level-description-entry", "observable": "yes", "restricts": "no"},
+  {"id": "constant", "text": "a constant-entry", "observable": "yes", "restricts": "no"},
+  {"id": "record", "text": "a record-description-entry", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "a type-declaration-entry", "observable": "yes", "restricts": "no"},
+  {"id": "several", "text": "several entries, in any order", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2014-FMT-13_6_1-type-declaration", "test-digest": "3a41116defd4f94e", "shows": ["level-77", "record", "type", "several"], "how": "read", "reader": "opus"},
+  {"test": "FMT-13_2_1", "test-digest": "9591682c4f02d64b", "shows": ["level-77", "constant", "record", "several"], "how": "read", "reader": "opus"},
+  {"test": "FMT-13_6_2", "test-digest": "28a8ecd2bfafda41", "shows": ["level-77", "constant", "record", "several"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_5_1_3_2-2", "test-digest": "c3de55438443ceec", "shows": ["level-77"], "how": "read", "reader": "opus"},
+  {"test": "l1c04_constant_record_ws_ls", "test-digest": "69f2ee7aa723db0a", "shows": ["record"], "how": "read", "reader": "opus"}]}

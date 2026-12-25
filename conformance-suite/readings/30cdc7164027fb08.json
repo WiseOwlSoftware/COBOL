@@ -1,0 +1,12 @@
+{"rule-digest": "30cdc7164027fb08",
+ "parts": [
+  {"id": "values", "text": "Values are established if and when the conditions containing them are evaluated", "observable": "yes", "restricts": "no"},
+  {"id": "negated", "text": "negated conditions are evaluated if and when it is necessary to evaluate the complex condition", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_8_4_3-2", "test-digest": "6976af721a5b6cdc", "shows": ["values"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf15_02", "test-digest": "88ddee8ad5c51586", "shows": ["values", "negated"], "how": "read", "reader": "opus"},
+  {"test": "pb1432_operand_eval_resume", "test-digest": "b5357370663d5096", "shows": ["values"], "how": "read", "reader": "opus"},
+  {"test": "pb17_function_subscript", "test-digest": "c7e6241d533fba96", "shows": ["values"], "how": "read", "reader": "opus"},
+  {"test": "pb7905_xor_operands_in_order", "test-digest": "04ae959497bba0fd", "shows": ["values"], "how": "read", "reader": "opus"},
+  {"test": "pb7906_inserted_subject_evaluated_anew", "test-digest": "2bd08d109b1ee2ba", "shows": ["values"], "how": "read", "reader": "opus"},
+  {"test": "udf_per_eval", "test-digest": "f6d5af351dcfcff2", "shows": ["values"], "how": "read", "reader": "opus"}]}

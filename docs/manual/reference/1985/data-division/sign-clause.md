@@ -226,6 +226,7 @@ last digit, and `LEADING-S` carries it on the first.
 ## Diagnostics
 
 <!-- generated:diagnostics -->
+- [COBOL1672](../../../../reference/diagnostics/cobol1672/) (error): An FD CODE-SET clause violates one of ISO §2023:13.18.13.3's syntax rules (the message names which): SR1/SR2…
 - [COBOL2422](../../../../reference/diagnostics/cobol2422/) (error): A SIGN clause is written on an entry it may not be written on.
 - [COBOL9742](../../../../reference/diagnostics/cobol9742/) (error): A repository entry was compiled with another --sign-encoding than this compilation, and both hold a signed item of…
 <!-- /generated:diagnostics -->
@@ -233,7 +234,7 @@ last digit, and `LEADING-S` carries it on the first.
 ## Proven by
 
 <!-- generated:proven-by -->
-37 conformance-suite test(s) name a rule of this entry in their header:
+38 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.52-SIGN/c13r-sign-alphanumeric-item-flagged`
 - `conformance-suite/cases/13.18.52-SIGN/c13r-sign-binary-item-flagged`
@@ -268,6 +269,7 @@ last digit, and `LEADING-S` carries it on the first.
 - `conformance-suite/cases/XIII.3.17@1985-SIGN-CLAUSE/pb5790-report-sign-separate-blank-when-zero-85`
 - `conformance-suite/cases/XIII.3.17@1985-SIGN-CLAUSE/pb5993-report-sign-usage-cites-1985-85`
 - `conformance-suite/cases/XIII.3.17@1985-SIGN-CLAUSE/pb6842_report_default_operational_sign_85`
+- `conformance-suite/cases/XIII.3.17@1985-SIGN-CLAUSE/r85-report-signed-counter-in-computation`
 - `conformance-suite/cases/XIII.3.17@1985-SIGN-CLAUSE/rw85-sign-without-s`
 - `conformance-suite/cases/XIII.3.17@1985-SIGN-CLAUSE/rw85-signed-item-without-sign-clause`
 - `conformance-suite/cases/XIII.3.22@1985-VALUE-CLAUSE/rw85-sign-and-value-ok`

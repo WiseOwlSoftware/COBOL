@@ -1,0 +1,11 @@
+{"rule-digest": "2bd6aae72e98fec4",
+ "parts": [
+  {"id": "organization", "text": "higher level-numbers describe less inclusive items", "observable": "yes", "restricts": "no"},
+  {"id": "successive", "text": "they need not be successive", "observable": "yes", "restricts": "no"},
+  {"id": "special", "text": "66, 77 and 88 are excepted", "observable": "yes", "restricts": "no"},
+  {"id": "limit", "text": "no other level-number is greater than 49", "observable": "yes", "restricts": "yes"},
+  {"id": "start", "text": "a record starts at 01", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-SR-IV_4_3_2_1-p1", "test-digest": "9112fa91fb3dcfcc", "shows": ["limit"], "how": "read", "reader": "opus"},
+  {"test": "pb7028_level_numbers_85", "test-digest": "c352a84ed8b20d3f", "shows": ["organization", "successive", "special"], "how": "read", "reader": "opus"},
+  {"test": "record-that-starts-at-level-05-85", "test-digest": "105cbe83c879d1fd", "shows": ["start"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,10 @@
+{"rule-digest": "1a5b2f6201544b4c",
+ "parts": [
+  {"id": "object", "text": "a returning item of usage OBJECT REFERENCE matches a returning item that a SET statement could send to it", "observable": "yes", "restricts": "no"},
+  {"id": "pointer", "text": "so does a returning item of usage POINTER", "observable": "yes", "restricts": "no"},
+  {"id": "index", "text": "so does a returning item of usage INDEX", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1165_active_class_returning_subclass", "test-digest": "77e9319e21288433", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb2076_universal_returning_move_match", "test-digest": "794a876cfe149283", "shows": ["pointer", "index"], "how": "read", "reader": "opus"},
+  {"test": "pb7676_factory_new_no_match", "test-digest": "a7bfce8da8543ed5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7810_search_returning_item", "test-digest": "4f61fcd58bf6abb5", "shows": ["object"], "how": "read", "reader": "opus"}]}

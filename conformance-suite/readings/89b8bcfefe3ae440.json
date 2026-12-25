@@ -1,0 +1,8 @@
+{"rule-digest": "89b8bcfefe3ae440",
+ "parts": [
+  {"id": "header", "text": "a division begins at its header and ends at the next one", "observable": "yes", "restricts": "no"},
+  {"id": "physical", "text": "it ends where no more lines occur", "observable": "yes", "restricts": "no"},
+  {"id": "endheader", "text": "it ends at the end program header", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VI_2_3_3-1", "test-digest": "1c3761d6cbed23c8", "shows": ["header", "physical"], "how": "read", "reader": "opus"},
+  {"test": "g85_f05_01", "test-digest": "b735f485c37ad939", "shows": ["header", "physical", "endheader"], "how": "read", "reader": "opus"}]}

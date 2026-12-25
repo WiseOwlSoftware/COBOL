@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: 2002-GR-14_8_29_3-13-2
-*> rules: [2002-GR-14.8.29.3-13, 2014-GR-14.9.29.3-14, GR-14.9.30.4-14]
-*> accept: {from: 2002}
+*> rules: [2002-GR-14.8.29.3-13, 2014-GR-14.9.29.3-14]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
 *> §2002:14.8.29.3 GR13: "If the number of bytes in the record that is read is greater than the maximum size specified
@@ -13,7 +13,7 @@
 *> of a successful completion.
 *> A compiler that makes one of the READ statements unsuccessful displays another digit or ends. One that takes the rest
 *> of the long record as further records displays KLM on the second line and no END.
-*> The later texts have the same rule: §2014:14.9.29.3 GR14, §2023:14.9.30.4 GR14.
+*> The later text has the same rule: §2014:14.9.29.3 GR14.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. READTRC.
 ENVIRONMENT DIVISION.

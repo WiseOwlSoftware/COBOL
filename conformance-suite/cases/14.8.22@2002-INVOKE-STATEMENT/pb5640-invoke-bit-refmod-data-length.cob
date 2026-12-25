@@ -2,7 +2,8 @@
 *> id: pb5640-invoke-bit-refmod-data-length
 *> rules: [2002-SR-14.8.22.2-12, 2014-SR-14.9.22.2-12]
 *> source-format: free
-*> portable: unverified
+*> flag: {kind: syntax, at: [2002, 2014]}
+*> control: pb5640-invoke-bit-refmod-data-length-control
 *>---
       *> kb/Work PB5640. §2002:14.8.22.2 SR12 (and §2014:14.9.22.2 SR12): the whole reference modification of a bit argument, its leftmost
       *> position and its length, consists of only fixed-point numeric literals or all-literal arithmetic expressions, so B8(1:L) with the
@@ -19,7 +20,7 @@
        PROCEDURE DIVISION.
        MAIN.
            IF O NOT = NULL
-               INVOKE O "TAKEB" USING B8(1:L)
+               INVOKE O "TAKEB" USING B8(1:L)  *> <<
            END-IF.
            DISPLAY "COMPILED".
            STOP RUN.

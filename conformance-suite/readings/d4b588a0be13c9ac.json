@@ -1,0 +1,18 @@
+{"rule-digest": "d4b588a0be13c9ac",
+ "parts": [
+  {"id": "string", "text": "literal-7 is the currency string of any length, literal-8 the symbol", "observable": "yes", "restricts": "no"},
+  {"id": "nonspace", "text": "a) at least one nonspace character", "observable": "yes", "restricts": "yes"},
+  {"id": "digits", "text": "b) no digit", "observable": "yes", "restricts": "yes"},
+  {"id": "characters", "text": "b) none of + - , . *", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb1920-currency-string-refused-symbol-stands", "test-digest": "39c0a6356c618eda", "shows": ["digits"], "how": "read", "reader": "opus"},
+  {"test": "pb1920-currency-string-refused-symbol-stands-control", "test-digest": "b1555158ccc2e70f", "shows": ["string"], "how": "read", "reader": "opus"},
+  {"test": "pb60_currency_sign_set", "test-digest": "f78c72afebb24e77", "shows": ["string"], "how": "read", "reader": "opus"},
+  {"test": "suite14-currency-string-asterisk", "test-digest": "461a7eaa7dec9a7d", "shows": ["characters"], "how": "read", "reader": "opus"},
+  {"test": "suite14-currency-string-comma", "test-digest": "f6ff0fb42d27703b", "shows": ["characters"], "how": "read", "reader": "opus"},
+  {"test": "suite14-currency-string-minus", "test-digest": "43396dd26f27be7b", "shows": ["characters"], "how": "read", "reader": "opus"},
+  {"test": "suite14-currency-string-of-spaces", "test-digest": "b4b659444ec77949", "shows": ["nonspace"], "how": "read", "reader": "opus"},
+  {"test": "suite14-currency-string-period", "test-digest": "d4a45be1ccbfafea", "shows": ["characters"], "how": "read", "reader": "opus"},
+  {"test": "suite14-currency-string-plus", "test-digest": "73bd966fb089abf1", "shows": ["characters"], "how": "read", "reader": "opus"},
+  {"test": "suite14_currency_string_with_symbol", "test-digest": "06ec2263d25078f8", "shows": ["string"], "how": "read", "reader": "opus"},
+  {"test": "suite14_currency_strings_and_symbols", "test-digest": "e58662ba815f9e7e", "shows": ["string"], "how": "read", "reader": "opus"}]}

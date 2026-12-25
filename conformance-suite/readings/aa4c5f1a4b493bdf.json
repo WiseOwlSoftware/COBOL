@@ -1,0 +1,7 @@
+{"rule-digest": "aa4c5f1a4b493bdf",
+ "parts": [
+  {"id": "add", "text": "ADD", "observable": "yes", "restricts": "no"},
+  {"id": "others", "text": "COMPUTE, DIVIDE, MULTIPLY, SUBTRACT", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-IV_6_4_2_1_1-5", "test-digest": "6679339cf7ece245", "shows": ["add"], "how": "read", "reader": "opus"},
+  {"test": "g85_x40", "test-digest": "46ac63c5df92c5a8", "shows": ["add", "others"], "how": "read", "reader": "opus"}]}

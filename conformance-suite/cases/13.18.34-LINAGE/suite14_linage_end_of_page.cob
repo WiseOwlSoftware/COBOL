@@ -14,13 +14,20 @@
       *> End-of-page and page overflow of a LINAGE file (§2023:14.9.51.4
       *> GR26 and GR28, §2014:14.9.47.3 GR23).
       *> The page body has five lines and FTG and PLN have a footing area
-      *> from line 3. No WRITE stops on line 5, the page size, because
-      *> GR26 a) and b) do not agree there.
+      *> from line 3. What a WRITE that stops on line 5, the page size,
+      *> does is left open, because GR26 a) and b) do not agree there.
       *> Lines 3 and 4 are in the footing area: end-of-page. Line 2 is
       *> above it. Two lines after line 4 is past the page: overflow,
       *> end-of-page, and LINAGE-COUNTER is reset to 1.
       *> NFT has no footing area, so only the overflow is an end-of-page
-      *> condition (§2023:13.18.34.4 GR1).
+      *> condition (§2023:13.18.34.4 GR1). Its last WRITE stops on line 5
+      *> from line 1. By GR26 a) read by its words that is a page
+      *> overflow, which resets LINAGE-COUNTER to 1; by the rule that a
+      *> page overflow needs lines that "do not fit" it is none, and no
+      *> end-of-page. In both readings an end-of-page with
+      *> LINAGE-COUNTER still at 5, "independent of the page overflow
+      *> condition", must not occur: a compiler that takes the page size
+      *> as the footing start displays N5 FOOTING.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S14LEOP.
        ENVIRONMENT DIVISION.
@@ -41,6 +48,7 @@
        01 LF PIC 9(3).
        01 LN PIC 9(3).
        01 LP PIC 9(3).
+       01 W-EOP PIC X VALUE "N".
        01  LF-E PIC ZZ9.
        01  LN-E PIC ZZ9.
        01  LP-E PIC ZZ9.
@@ -118,6 +126,15 @@
            MOVE LINAGE-COUNTER OF NFT TO LN.
            MOVE LN TO LN-E
            DISPLAY "N4 LC=" LN-E.
+           MOVE "MMMM" TO N-REC.
+           WRITE N-REC AFTER ADVANCING 4 LINES
+               AT END-OF-PAGE MOVE "Y" TO W-EOP
+           END-WRITE.
+           IF W-EOP = "Y" AND LINAGE-COUNTER OF NFT = 5
+               DISPLAY "N5 FOOTING"
+           ELSE
+               DISPLAY "N5 NO FOOTING"
+           END-IF.
            MOVE "IIII" TO P-REC.
            WRITE P-REC
                AT END-OF-PAGE DISPLAY "P1 EOP"

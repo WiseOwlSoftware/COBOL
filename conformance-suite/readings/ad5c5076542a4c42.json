@@ -1,0 +1,5 @@
+{"rule-digest": "ad5c5076542a4c42",
+ "parts": [
+  {"id": "rule", "text": "nothing follows the last statement of the program", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb7028_next_executable_statement_85", "test-digest": "1842ddeb1dfc8c30", "shows": ["rule"], "how": "read", "reader": "opus"}]}

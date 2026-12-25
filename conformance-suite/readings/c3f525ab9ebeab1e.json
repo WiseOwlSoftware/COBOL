@@ -1,0 +1,9 @@
+{"rule-digest": "c3f525ab9ebeab1e",
+ "parts": [
+  {"id": "select", "text": "conditions that are tested to enable selecting one of multiple processing alternatives depending upon the truth value of the condition", "observable": "yes", "restricts": "no"},
+  {"id": "parentheses", "text": "Each may be enclosed within any number of paired parentheses, in which case its category is not changed", "observable": "yes", "restricts": "no"},
+  {"id": "categories", "text": "There are two categories of conditions associated with conditional expressions: simple conditions and complex conditions", "observable": "no", "restricts": "no", "clause": "§2023:8.8.4.1", "quote": "There are two categories of conditions associated with conditional expressions"}],
+ "pairs": [
+  {"test": "2002-GR-8_8_4-p1", "test-digest": "ee12d1a831d67104", "shows": ["parentheses"], "how": "read", "reader": "opus"},
+  {"test": "l1_perform_until_condition_forms", "test-digest": "8a1f77eb7f252e54", "shows": ["select"], "how": "read", "reader": "opus"},
+  {"test": "w73a_xor_parenthesized_condition", "test-digest": "ff031d00ee15cf40", "shows": ["select"], "how": "read", "reader": "opus"}]}

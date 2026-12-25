@@ -1,0 +1,6 @@
+{"rule-digest": "4f64c6d5134e0ce8",
+ "parts": [
+  {"id": "value", "text": "the value is obtained from the operating environment by an implementor-defined method", "observable": "implementor", "restricts": "no", "clause": "§2023:7.3.12.4", "quote": "is obtained from the operating environment by an implementor-defined method when the DISPLAY directive is processed"},
+  {"id": "none", "text": "If no value is made available no transfer shall take place: the transfer is to the listing or a compile-time device, never to the run unit", "observable": "implementor", "restricts": "no", "clause": "§2023:7.3.12.4", "quote": "If the compiler does not produce a source listing, the result of the DISPLAY directive is defined by the implementor"}],
+ "pairs": [
+  {"test": "suite23_display_parameter_without_a_value", "test-digest": "97a215887b2da2b7", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

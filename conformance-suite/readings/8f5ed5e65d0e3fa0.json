@@ -1,0 +1,5 @@
+{"rule-digest": "8f5ed5e65d0e3fa0",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "oo_implements_repeated", "test-digest": "b7be995619e9cee1", "shows": ["rule"], "how": "read", "reader": "opus"}]}

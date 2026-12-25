@@ -1,0 +1,9 @@
+{"rule-digest": "73d534aceba84c97",
+ "parts": [
+  {"id": "on", "text": "ON", "observable": "yes", "restricts": "no"},
+  {"id": "off", "text": "OFF", "observable": "yes", "restricts": "no"},
+  {"id": "omitted", "text": "ON omitted", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-7_2_12_3-2-implied-on", "test-digest": "e23988a30b79c52c", "shows": ["omitted"], "how": "read", "reader": "opus"},
+  {"test": "flag_native_arithmetic_off_control", "test-digest": "607837172fc4af7a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5600-flag-native-arithmetic-onoff", "test-digest": "7b647d5c0cdd4705", "shows": ["on", "off"], "how": "read", "reader": "opus"}]}

@@ -1,5 +1,14 @@
 {"rule-digest": "4acaf13bc7e79395",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "formed", "text": "formed in accordance with 8.8.1, Arithmetic expressions", "observable": "yes", "restricts": "no"},
+  {"id": "exponentiation", "text": "The exponentiation operator shall not be specified", "observable": "yes", "restricts": "yes"},
+  {"id": "fixed-point", "text": "all operands are fixed-point numeric literals: no floating-point literal", "observable": "yes", "restricts": "yes"},
+  {"id": "numeric", "text": "all operands are numeric literals", "observable": "yes", "restricts": "yes"},
+  {"id": "zero", "text": "a division by zero does not occur", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "suite14-alphanumeric-variable-in-expression", "test-digest": "f18da98b83a2f252", "shows": [], "how": "read", "reader": "refute-tests-a1-c4-7"}]}
+  {"test": "SR-7_3_6_2-1", "test-digest": "6863b61a304a694f", "shows": ["formed"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "compile_time_product_and_quotient", "test-digest": "6e3771a2dd0e322b", "shows": ["formed"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "division-by-zero-in-a-define-directive", "test-digest": "c357fa13fcd4ed0d", "shows": ["zero"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "exponentiation-in-a-define-directive", "test-digest": "56d72f627ef74b85", "shows": ["exponentiation"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "floating-point-literal-in-a-define-directive", "test-digest": "6f9173abd0270237", "shows": ["fixed-point"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14-alphanumeric-variable-in-expression", "test-digest": "f18da98b83a2f252", "shows": ["numeric"], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -1,5 +1,7 @@
 {"rule-digest": "e8a6ca361b3493c4",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "merged", "text": "the records of the inputs are merged and made available by RETURN", "observable": "yes", "restricts": "no"},
+  {"id": "storage", "text": "blocking and internal storage", "observable": "no", "restricts": "no", "clause": "§2014:9.1.17", "quote": "The rules for blocking and for allocation of internal storage are peculiar to the MERGE statement"}],
  "pairs": [
-  {"test": "suite23_merge_file_merge_and_return", "test-digest": "6f2c614265d2501a", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c9-12"}]}
+  {"test": "2002-GR-9_1_17-p1", "test-digest": "1e906b091db95b1e", "shows": ["merged"], "how": "read", "reader": "opus"},
+  {"test": "suite23_merge_file_merge_and_return", "test-digest": "6f2c614265d2501a", "shows": ["merged"], "how": "read", "reader": "refute-tests-a1-c9-12"}]}

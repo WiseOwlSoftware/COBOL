@@ -1,0 +1,5 @@
+{"rule-digest": "eec9cee1efee4de6",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "every_national_character_is_one_position", "test-digest": "b1e55f15341c605d", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,11 @@
+{"rule-digest": "ea43855d560146e4",
+ "parts": [
+  {"id": "nonnumeric", "text": "a nonnumeric literal is an item with no PICTURE clause", "observable": "yes", "restricts": "no"},
+  {"id": "digits", "text": "a numeric literal is a DISPLAY item with as many 9s as it has digits", "observable": "yes", "restricts": "no"},
+  {"id": "sign", "text": "the presence or absence of its sign counts", "observable": "yes", "restricts": "no"},
+  {"id": "point", "text": "its decimal separator and the position of it count", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "exact_match_description_of_a_numeric_literal", "test-digest": "fb30d9b7019e5a64", "shows": ["digits", "sign", "point"], "how": "read", "reader": "opus"},
+  {"test": "pb7810_search_class_of_a_literal", "test-digest": "8bf96bfb10eead4b", "shows": ["nonnumeric"], "how": "read", "reader": "opus"},
+  {"test": "pb7810_search_levels_and_factory", "test-digest": "3ae9f4d77675ce27", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7810_search_two_superclasses", "test-digest": "5a9e8148a627d226", "shows": ["nonnumeric"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,8 @@
+{"rule-digest": "1e2bd07c4b116ab8",
+ "parts": [
+  {"id": "identifies", "text": "a paragraph-name identifies a paragraph", "observable": "yes", "restricts": "no"},
+  {"id": "equivalent", "text": "names are equivalent only when composed of the same sequence of the same number of characters", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_3_1_1_1_18-p1", "test-digest": "f352f41ac17a04f5", "shows": ["identifies", "equivalent"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_3_2_2_19-p1", "test-digest": "b87ca5e7b07f787f", "shows": ["identifies", "equivalent"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_3_2_2_19-p1-refused", "test-digest": "d7c4eb797b232a4c", "shows": ["equivalent"], "how": "read", "reader": "opus"}]}

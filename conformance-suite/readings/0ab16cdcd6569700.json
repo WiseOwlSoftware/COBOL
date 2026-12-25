@@ -1,0 +1,7 @@
+{"rule-digest": "0ab16cdcd6569700",
+ "parts": [
+  {"id": "identical", "text": "Method-name-1 shall be identical to the method-name declared in the corresponding METHOD-ID paragraph", "observable": "yes", "restricts": "yes"},
+  {"id": "property", "text": "method-name-1 shall be omitted", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb988-end-method-interface-mismatch", "test-digest": "df3bc219d55c9c11", "shows": ["identical"], "how": "read", "reader": "opus"},
+  {"test": "pb988-end-method-names-property-method", "test-digest": "49eeef4baba0e9bc", "shows": ["property"], "how": "read", "reader": "opus"}]}

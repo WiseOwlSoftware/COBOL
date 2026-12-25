@@ -1,0 +1,6 @@
+{"rule-digest": "4d4e5b08c3414d80",
+ "parts": [
+  {"id": "dimension", "text": "a portion of a medium", "observable": "implementor", "restricts": "no", "clause": "§1985:III.2", "quote": "the dimensions of which are determined by each implementor"},
+  {"id": "synonym", "text": "unit is synonymous with reel", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-III_2-p245", "test-digest": "5f326d2a556e2b8c", "shows": ["synonym"], "how": "read", "reader": "opus"}]}

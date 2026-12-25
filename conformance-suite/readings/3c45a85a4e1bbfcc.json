@@ -1,5 +1,7 @@
 {"rule-digest": "3c45a85a4e1bbfcc",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "data-program", "text": "data-pointer and program-pointer items are of class pointer", "observable": "yes", "restricts": "no"},
+  {"id": "function", "text": "function-pointer items are of class pointer", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pointer_categories_of_class_pointer", "test-digest": "23136b9fc8f996ec", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c8b"}]}
+  {"test": "2002-GR-8_5_2-T3_8", "test-digest": "082c26600bad8762", "shows": ["data-program"], "how": "read", "reader": "opus"},
+  {"test": "pointer_categories_of_class_pointer", "test-digest": "23136b9fc8f996ec", "shows": ["function"], "how": "read", "reader": "opus"}]}

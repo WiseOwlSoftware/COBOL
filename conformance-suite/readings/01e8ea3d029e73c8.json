@@ -1,0 +1,12 @@
+{"rule-digest": "01e8ea3d029e73c8",
+ "parts": [
+  {"id": "may-precede", "text": "a symbol at the top of the column may precede the symbol at the left of the row where the chart has an X", "observable": "yes", "restricts": "no"},
+  {"id": "may-not", "text": "a symbol may not precede another where the chart has no X, and those in braces are mutually exclusive", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-GR-VI_5_9_1-p1", "test-digest": "b481f84723cede4a", "shows": ["may-precede"], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-9-before-asterisk", "test-digest": "e178396c2041a2cb", "shows": ["may-not"], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-9-before-asterisk-control", "test-digest": "3eac7b09da435cfd", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-9-before-z", "test-digest": "66485fb6ee83d556", "shows": ["may-not"], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-9-before-z-control", "test-digest": "50bbbaf81f5950d5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-x-with-comma", "test-digest": "aad083f689e5e667", "shows": ["may-not"], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-x-with-comma-control", "test-digest": "f68b602ccf5efc81", "shows": [], "how": "read", "reader": "opus"}]}

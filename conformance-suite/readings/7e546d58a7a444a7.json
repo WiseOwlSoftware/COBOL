@@ -1,0 +1,7 @@
+{"rule-digest": "7e546d58a7a444a7",
+ "parts": [
+  {"id": "receiver", "text": "Identifier-1", "observable": "yes", "restricts": "yes"},
+  {"id": "sender", "text": "identifier-2 must each reference an index data item or an elementary item described as an integer", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb155-set-to-edited", "test-digest": "e19d7938f5da5713", "shows": ["sender"], "how": "read", "reader": "opus"},
+  {"test": "pb212-set-receiver-noninteger", "test-digest": "93d0d68bf6919484", "shows": ["receiver"], "how": "read", "reader": "opus"}]}

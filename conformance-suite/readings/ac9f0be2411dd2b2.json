@@ -1,0 +1,10 @@
+{"rule-digest": "ac9f0be2411dd2b2",
+ "parts": [
+  {"id": "override", "text": "the SHARING phrase of the OPEN statement overrides the SHARING clause", "observable": "yes", "restricts": "no"},
+  {"id": "clause", "text": "without the phrase the SHARING clause of the file control entry determines the sharing mode, by the same rules", "observable": "yes", "restricts": "no"},
+  {"id": "default", "text": "the sharing mode when neither is specified", "observable": "implementor", "restricts": "no", "clause": "§2023:9.1.15", "quote": "If no specification is made in either location, the implementor defines the sharing mode in which the file is opened"}],
+ "pairs": [
+  {"test": "GR-12_4_5_15_3-1", "test-digest": "3343ba1517c5933f", "shows": ["clause"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_27_4-23", "test-digest": "2c32c6cc3f11cb2a", "shows": ["override"], "how": "read", "reader": "opus"},
+  {"test": "pb683_open_sharing_no_other", "test-digest": "3db803d77dff2d79", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb740_clauseless_share_2023", "test-digest": "144b01fdb952cab2", "shows": ["clause"], "how": "read", "reader": "opus"}]}

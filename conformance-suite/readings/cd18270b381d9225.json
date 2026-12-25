@@ -1,0 +1,7 @@
+{"rule-digest": "cd18270b381d9225",
+ "parts": [
+  {"id": "dataname", "text": "a data-name with qualifiers, subscripts and reference modifier", "observable": "yes", "restricts": "no"},
+  {"id": "function", "text": "a function-identifier", "observable": "yes", "restricts": "no"},
+  {"id": "prohibit", "text": "formats may prohibit some of them", "observable": "no", "restricts": "no", "clause": "§1985:III.2", "quote": "The rules for 'identifier' associated with general formats may, however, specifically prohibit"}],
+ "pairs": [
+  {"test": "1985-GR-III_2-p124", "test-digest": "00c8781e11e0befc", "shows": ["dataname", "function"], "how": "read", "reader": "opus"}]}

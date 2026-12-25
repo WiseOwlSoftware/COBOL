@@ -1,0 +1,7 @@
+{"rule-digest": "4626588442d55d82",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-7_2_9_3-6", "test-digest": "e6c60e1c23082586", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "GR-7_3_11_4-6", "test-digest": "608b038a7eb673b2", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2def01_arith_operand_value", "test-digest": "81695ad2f3352ed9", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

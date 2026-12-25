@@ -1,0 +1,19 @@
+{"rule-digest": "f2bb6de2994c3323",
+ "parts": [
+  {"id": "unique", "text": "the value in an object reference identifies one object", "observable": "yes", "restricts": "no"},
+  {"id": "predefined", "text": "a predefined object reference is one", "observable": "yes", "restricts": "no"},
+  {"id": "property", "text": "an object property returns one", "observable": "yes", "restricts": "no"},
+  {"id": "view", "text": "an object-view returns one", "observable": "yes", "restricts": "no"},
+  {"id": "inline", "text": "an inline method invocation returns one", "observable": "yes", "restricts": "no"},
+  {"id": "function", "text": "a function returns one", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-9_3_2-p1", "test-digest": "d80ebfeb20195615", "shows": ["unique", "inline"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-9_3_2-p2", "test-digest": "5dc6f9cf17833759", "shows": ["unique"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_6_13_1_5-1", "test-digest": "9c0bb4b50d6be4ee", "shows": ["unique", "predefined"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_4_3_5_4-6", "test-digest": "23a68c18d3fb8fca", "shows": ["view"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_4_3_7_4-1", "test-digest": "726d1df469d66d20", "shows": ["predefined"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_4_3_8_4-1", "test-digest": "d5b0367cdb2b621a", "shows": ["predefined"], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_42_3-6", "test-digest": "3434ec1dc398f01d", "shows": ["property"], "how": "read", "reader": "opus"},
+  {"test": "gl2m2_exception_object_identity", "test-digest": "0c0e019a0e0744bc", "shows": ["unique", "predefined"], "how": "read", "reader": "opus"},
+  {"test": "pb1425_computed_object_reference_operands", "test-digest": "b098ac1cd9e13679", "shows": ["inline", "function"], "how": "read", "reader": "opus"},
+  {"test": "pb1427_null_operand_model", "test-digest": "6ea938f5194da4db", "shows": ["predefined"], "how": "read", "reader": "opus"}]}

@@ -9,5 +9,10 @@
   {"id": "random-lock", "text": "format 2: WITH LOCK and WITH NO LOCK", "observable": "yes", "restricts": "no"},
   {"id": "invalid", "text": "KEY, INVALID KEY and NOT INVALID KEY, in both orders", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-14_8_29_3-11", "test-digest": "b0d18c180cbe4de3", "shows": ["random-lock"], "how": "read", "reader": "opus"},
+  {"test": "g2rd-format-arms", "test-digest": "1459678166644d45", "shows": ["into"], "how": "read", "reader": "opus"},
+  {"test": "pb331_read_lock_brackets", "test-digest": "498a65b2a8866808", "shows": ["random-contention"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb346_read_retry_record_conflict_2023", "test-digest": "1beb82461abe1b38", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb5158_io_phrases_reversed", "test-digest": "f095b0ebec3ba042", "shows": ["at-end", "invalid"], "how": "read", "reader": "opus"},
-  {"test": "read_lock_phrases_run_every_format", "test-digest": "0e8bacfc52914768", "shows": ["direction", "contention", "random-lock"], "how": "read", "reader": "opus"}]}
+  {"test": "read_lock_phrases_run_every_format", "test-digest": "0e8bacfc52914768", "shows": ["direction", "contention", "random-lock"], "how": "read", "reader": "opus"},
+  {"test": "read_next_with_lock_and_no_lock", "test-digest": "9d76899ed371653f", "shows": ["lock"], "how": "read", "reader": "opus"}]}

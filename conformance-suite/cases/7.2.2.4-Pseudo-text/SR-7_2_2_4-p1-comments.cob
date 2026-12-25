@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-7_2_2_4-p1-comments
-      *> rules: [SR-7.2.2.4-p1]
-      *> accept: {from: 2023}
+      *> rules: [SR-7.2.2.4-p1, 2014-SR-7.2.1.3-p1, 2002-SR-7.1.1.3-p1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2023:7.2.2.4: pseudo-text may be zero or more text-words,

@@ -1,0 +1,5 @@
+{"rule-digest": "a7af20c93daa7f89",
+ "parts": [
+  {"id": "rule", "text": "the arguments determine the value of the function for the reference", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-IV_4_3_8-p3", "test-digest": "3165a0455472735f", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,9 @@
+{"rule-digest": "86961ac0ba6892d6",
+ "parts": [
+  {"id": "unneeded", "text": "a unique name may be qualified", "observable": "yes", "restricts": "no"},
+  {"id": "any-set", "text": "any set of qualifiers that ensures uniqueness may be used", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb567_condition_name_qualification", "test-digest": "1a4985950573391f", "shows": ["unneeded", "any-set"], "how": "read", "reader": "opus"},
+  {"test": "pb6498-goto-alter-paragraph-of-duplicated-section-85", "test-digest": "22f2c4451748aa9d", "shows": ["unneeded"], "how": "read", "reader": "opus"},
+  {"test": "pb6498-perform-paragraph-of-duplicated-section-85", "test-digest": "e7e3d768868594ae", "shows": ["unneeded"], "how": "read", "reader": "opus"},
+  {"test": "qualified_unique_match", "test-digest": "86a6aa21ac9b97e2", "shows": ["unneeded"], "how": "read", "reader": "opus"}]}

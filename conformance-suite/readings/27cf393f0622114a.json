@@ -1,0 +1,9 @@
+{"rule-digest": "27cf393f0622114a",
+ "parts": [
+  {"id": "words", "text": "WORDS", "observable": "yes", "restricts": "no"},
+  {"id": "characters", "text": "CHARACTERS", "observable": "yes", "restricts": "no"},
+  {"id": "modules", "text": "MODULES", "observable": "yes", "restricts": "no"},
+  {"id": "sequence", "text": "PROGRAM COLLATING SEQUENCE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb3428_memory_size_modules_85", "test-digest": "582af92f65fc7c6e", "shows": ["modules"], "how": "read", "reader": "opus"},
+  {"test": "pb7029-computer-paragraph-forms-85", "test-digest": "07d0b5b4b8b286a4", "shows": ["words", "characters", "sequence"], "how": "read", "reader": "opus"}]}

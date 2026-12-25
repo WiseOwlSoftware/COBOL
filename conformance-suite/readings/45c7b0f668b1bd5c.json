@@ -1,0 +1,5 @@
+{"rule-digest": "45c7b0f668b1bd5c",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1047_nearest_declaring_element", "test-digest": "fa841e845bcd63d7", "shows": ["rule"], "how": "read", "reader": "opus"}]}

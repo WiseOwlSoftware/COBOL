@@ -1,0 +1,9 @@
+{"rule-digest": "55edb6bb29c8913f",
+ "parts": [
+  {"id": "ignoring", "text": "IGNORING LOCK", "observable": "yes", "restricts": "yes"},
+  {"id": "with-lock", "text": "WITH LOCK", "observable": "yes", "restricts": "yes"},
+  {"id": "no-lock", "text": "WITH NO LOCK", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "read-auto-with-lock", "test-digest": "15e1a14b2fb3fd32", "shows": ["with-lock"], "how": "read", "reader": "opus"},
+  {"test": "read-automatic-ignoring-lock", "test-digest": "3c2ce94c951a24c2", "shows": ["ignoring"], "how": "read", "reader": "opus"},
+  {"test": "read-automatic-with-no-lock", "test-digest": "6dff5230b9ce8a1e", "shows": ["no-lock"], "how": "read", "reader": "opus"}]}

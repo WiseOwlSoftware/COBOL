@@ -1,0 +1,9 @@
+{"rule-digest": "cb191ac7bf0656a2",
+ "parts": [
+  {"id": "index", "text": "index", "observable": "yes", "restricts": "yes"},
+  {"id": "object", "text": "object", "observable": "yes", "restricts": "yes"},
+  {"id": "pointer", "text": "pointer", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "move-index-item-sender", "test-digest": "d34459be1ba18a62", "shows": ["index"], "how": "read", "reader": "opus"},
+  {"test": "move-object-reference-sender", "test-digest": "e93b4f1fe02007cf", "shows": ["object"], "how": "read", "reader": "opus"},
+  {"test": "move-pointer-sender", "test-digest": "e8010ebdcebb7cdb", "shows": ["pointer"], "how": "read", "reader": "opus"}]}

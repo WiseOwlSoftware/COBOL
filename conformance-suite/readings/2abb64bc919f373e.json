@@ -1,0 +1,12 @@
+{"rule-digest": "2abb64bc919f373e",
+ "parts": [
+  {"id": "add", "text": "addition is performed to 34 digits, rounded", "observable": "yes", "restricts": "no"},
+  {"id": "subtract", "text": "subtraction is performed to 34 digits, rounded", "observable": "yes", "restricts": "no"},
+  {"id": "multiply", "text": "multiplication is performed to 34 digits, rounded", "observable": "yes", "restricts": "no"},
+  {"id": "divide", "text": "division is performed to 34 digits, rounded", "observable": "yes", "restricts": "no"},
+  {"id": "unary", "text": "unary plus and minus keep and invert the sign", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb145_round_even", "test-digest": "7d261ddfad8eafd6", "shows": ["divide"], "how": "read", "reader": "opus"},
+  {"test": "pb1510_intermediate_rounding_nearest_even_tie", "test-digest": "e9ca156b34bdded8", "shows": ["add", "subtract"], "how": "read", "reader": "opus"},
+  {"test": "standard_decimal_operations_round_to_34_digits", "test-digest": "ffb669ab4c9632dd", "shows": ["add", "subtract", "multiply", "divide", "unary"], "how": "read", "reader": "opus"},
+  {"test": "suite14_unary_operators_standard_decimal", "test-digest": "f62f24a76c0ea157", "shows": ["unary"], "how": "read", "reader": "opus"}]}

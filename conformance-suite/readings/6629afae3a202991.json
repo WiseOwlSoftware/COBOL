@@ -1,0 +1,6 @@
+{"rule-digest": "6629afae3a202991",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "oo-inherits-diamond", "test-digest": "43c798f831a19bbd", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5580-super-through-copy", "test-digest": "f2ef2fc7989236a1", "shows": ["rule"], "how": "read", "reader": "opus"}]}

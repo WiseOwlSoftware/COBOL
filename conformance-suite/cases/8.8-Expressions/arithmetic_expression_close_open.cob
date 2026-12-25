@@ -1,8 +1,11 @@
       *>--- conformance-case
       *> id: arithmetic_expression_close_open
-      *> rules: [SR-8.8.1.1-p1]
+      *> rules: [SR-8.8.1.1-p1, GR-8.8.1.2-4, 2014-SR-8.8.1.1-4,
+      *>    2002-SR-8.8.1.1-4]
+      *> flag: {kind: syntax, at: {from: 2002}, why: "the pairs of
+      *>    an expression are read in the text"}
+      *> control: arithmetic_expression_pairs_legal
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.8.1.1 Table 3 does not permit ) followed by (. A
       *> refusal: the second COMPUTE writes that pair; the first is
@@ -16,5 +19,5 @@
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE R = A * (- A)
-           COMPUTE R = (A) (A)
+<<         COMPUTE R = (A) (A)
            STOP RUN.

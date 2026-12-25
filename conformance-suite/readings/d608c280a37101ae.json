@@ -1,0 +1,9 @@
+{"rule-digest": "d608c280a37101ae",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-7_1_2_3-1", "test-digest": "68015b5a82d5a941", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "copy_nested_five_levels", "test-digest": "ef4b8a7dee27bb22", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2-copy-debugging-line-library-no-mode", "test-digest": "95c83b33d729592b", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2-copy-replacing-word-and-nesting-mode", "test-digest": "af0f926076ffca54", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5126_nested_copy_two_levels", "test-digest": "4b46b845cfdec6de", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

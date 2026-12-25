@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: a_later_open_leaves_the_keys_of_the_file
-      *> rules: [2002-GR-9.1.7.3-p4]
-      *> accept: [2002]
+      *> rules: [2002-GR-9.1.7.3-p4, GR-9.1.7.4-p4, 2014-GR-9.1.7.3-p4]
+      *> accept: {from: 2002}
       *> requires: [A.3-32]
       *> source-format: fixed
       *>---
@@ -24,6 +24,8 @@
       *> lines.
       *> Fails if the OPEN or the CLOSE of G changes the keys: F
       *> then finds a conflict, or a READ finds no record.
+      *> The later texts have the same rule: §2014:9.1.7.3 p4 and
+      *> §2023:9.1.7.4 p4.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. FXKEYS.
        ENVIRONMENT DIVISION.

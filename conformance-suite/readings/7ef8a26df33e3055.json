@@ -1,0 +1,10 @@
+{"rule-digest": "7ef8a26df33e3055",
+ "parts": [
+  {"id": "release", "text": "a ROLLBACK releases the record locks set since the last COMMIT or the start of the run unit", "observable": "yes", "restricts": "no"},
+  {"id": "deactivate-canceled", "text": "it deactivates the APPLY COMMIT clauses of canceled elements", "observable": "yes", "restricts": "no"},
+  {"id": "deactivate-initial", "text": "it deactivates the APPLY COMMIT clauses of exited initial programs", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-9_1_16-p4", "test-digest": "6301dbc06c12b5ba", "shows": ["release"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb3340_sequential_file_under_apply_commit", "test-digest": "3862f526ad8f6bda", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "rollback_deactivates_the_clause_of_a_canceled_program", "test-digest": "e5351e014dde0415", "shows": ["deactivate-canceled"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "rollback_deactivates_the_clause_of_an_exited_initial_program", "test-digest": "c313106c84ee2ceb", "shows": ["deactivate-initial"], "how": "read", "reader": "claude-opus-5-6"}]}

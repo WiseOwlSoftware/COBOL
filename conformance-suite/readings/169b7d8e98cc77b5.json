@@ -1,0 +1,16 @@
+{"rule-digest": "169b7d8e98cc77b5",
+ "parts": [
+  {"id": "alphabet", "text": "literal-1, literal-2 and literal-3", "observable": "yes", "restricts": "yes"},
+  {"id": "class", "text": "literal-5 and literal-6", "observable": "yes", "restricts": "yes"},
+  {"id": "locale", "text": "literal-4", "observable": "yes", "restricts": "yes"},
+  {"id": "order", "text": "literal-9", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-12_2_6_2-11", "test-digest": "b263b3825ab4a781", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "class-symbolic-character-2002", "test-digest": "d63e6edc0c07842a", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "locale-symbolic-character-2002", "test-digest": "e79194edf0be4481", "shows": ["locale"], "how": "read", "reader": "opus"},
+  {"test": "order-table-symbolic-character", "test-digest": "787ae588bdec8995", "shows": ["order"], "how": "read", "reader": "opus"},
+  {"test": "suite14-alphabet-also-symbolic-character", "test-digest": "d3cd27fe91ae7f5f", "shows": ["alphabet"], "how": "read", "reader": "opus"},
+  {"test": "suite14-alphabet-symbolic-character", "test-digest": "a4a89b96af603b1e", "shows": ["alphabet"], "how": "read", "reader": "opus"},
+  {"test": "suite14-alphabet-through-symbolic-character", "test-digest": "61d415ec9d78427c", "shows": ["alphabet"], "how": "read", "reader": "opus"},
+  {"test": "suite14_alphabet_national_literal_phrases", "test-digest": "3ac4a8e52d1e9306", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_special_names_literals", "test-digest": "3c8480aaaccd2c46", "shows": [], "how": "read", "reader": "opus"}]}

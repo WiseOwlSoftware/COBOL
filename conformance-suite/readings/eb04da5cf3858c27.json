@@ -1,0 +1,9 @@
+{"rule-digest": "eb04da5cf3858c27",
+ "parts": [
+  {"id": "algebraic", "text": "the algebraic value, regardless of usage and length", "observable": "yes", "restricts": "no"},
+  {"id": "zero", "text": "an operand having the value zero is equal to any other operand having the value zero", "observable": "yes", "restricts": "no"},
+  {"id": "native", "text": "the comparison proceeds by the rules of native arithmetic", "observable": "implementor", "restricts": "no", "clause": "§2002:8.8.1.2", "quote": "The implementor shall specify techniques used for native arithmetic."},
+  {"id": "rounding", "text": "the digits and the rounding of standard arithmetic as specified in 8.8.1.3.1.3", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_8_4_1_1_3-p1", "test-digest": "c61a9b05982a3060", "shows": ["algebraic", "zero"], "how": "read", "reader": "opus"},
+  {"test": "pb5575-rt-std-arith-32-digit-truncation", "test-digest": "84fee97a64c39c51", "shows": ["rounding"], "how": "read", "reader": "opus"}]}

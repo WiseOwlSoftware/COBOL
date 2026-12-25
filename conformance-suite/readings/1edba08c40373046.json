@@ -1,0 +1,7 @@
+{"rule-digest": "1edba08c40373046",
+ "parts": [
+  {"id": "statements", "text": "does not affect any compiler directing statements", "observable": "yes", "restricts": "no"},
+  {"id": "directives", "text": "or compiler directives", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1c03_cobol_words_directing_unaffected", "test-digest": "8e94eb777a13541a", "shows": ["statements", "directives"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb4488_cobol_words_directing_statements_precede_the_directive", "test-digest": "5a62ab2b306a0cba", "shows": ["statements"], "how": "read", "reader": "claude-opus-5-6"}]}

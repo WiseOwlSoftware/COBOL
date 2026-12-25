@@ -1,0 +1,5 @@
+{"rule-digest": "ef712e6112bc7846",
+ "parts": [
+  {"id": "refers", "text": "a reference to 8.6.5", "observable": "no", "restricts": "no", "clause": "§2002:11.9.3", "quote": "Additional rules concerning initial and recursive programs are given in 8.6.5"}],
+ "pairs": [
+  {"test": "2002-GR-11_9_3-5", "test-digest": "70de641755365d33", "shows": [], "how": "read", "reader": "opus"}]}

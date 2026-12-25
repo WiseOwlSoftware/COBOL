@@ -1,0 +1,11 @@
+{"rule-digest": "2291d670729a819a",
+ "parts": [
+  {"id": "special-names", "text": "referenced in SPECIAL-NAMES, the highest character is of the collating sequence used during compilation", "observable": "yes", "restricts": "no"},
+  {"id": "runtime", "text": "referenced elsewhere, the highest character is of the runtime program collating sequence", "observable": "yes", "restricts": "no"},
+  {"id": "locale", "text": "with LC_COLLATE in effect, the highest character is of the sequence of the locale", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "the highest character in a national context is of the national collating sequence", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-IV_4_2_2_2_3-3", "test-digest": "649effdd988a3622", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "high_value_in_a_locale", "test-digest": "9d81bd4565891381", "shows": ["locale"], "how": "read", "reader": "opus"},
+  {"test": "high_value_of_the_program_sequence", "test-digest": "9c1d9a1241808c07", "shows": ["special-names", "runtime", "national"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7024_native_sequence_figuratives", "test-digest": "70b9b0141ac0fd88", "shows": ["special-names"], "how": "read", "reader": "opus"}]}

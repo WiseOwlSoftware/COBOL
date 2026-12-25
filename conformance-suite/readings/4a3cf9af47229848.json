@@ -1,0 +1,6 @@
+{"rule-digest": "4a3cf9af47229848",
+ "parts": [
+  {"id": "environments", "text": "some environments provide a system-default and a user-default locale", "observable": "no", "restricts": "no", "clause": "§2023:8.2.1", "quote": "Some operating environments provide a locale for system-wide use, called a system-default locale."},
+  {"id": "none-supplied", "text": "the default locale where the environment supplies none", "observable": "implementor", "restricts": "no", "clause": "§2023:8.2.1", "quote": "If the operating environment does not supply a default locale, it is implementor-defined."}],
+ "pairs": [
+  {"test": "locale_defaults_and_switches", "test-digest": "0751f8cf3676c5b9", "shows": [], "how": "read", "reader": "opus"}]}

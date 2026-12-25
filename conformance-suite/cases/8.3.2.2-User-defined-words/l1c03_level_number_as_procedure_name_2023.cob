@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c03_level_number_as_procedure_name_2023
-      *> rules: [SR-8.3.2.2-p3]
+      *> rules: [SR-8.3.2.2-p3, SR-8.3.2.2-2]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

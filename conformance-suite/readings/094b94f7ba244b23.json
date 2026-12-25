@@ -1,0 +1,8 @@
+{"rule-digest": "094b94f7ba244b23",
+ "parts": [
+  {"id": "local", "text": "ALL applies to LOCAL-STORAGE", "observable": "yes", "restricts": "no"},
+  {"id": "working", "text": "ALL applies to WORKING-STORAGE", "observable": "yes", "restricts": "no"},
+  {"id": "screen", "text": "ALL applies to SCREEN", "observable": "no", "restricts": "no", "clause": "§2023:14.9.1.4 GR13", "quote": "For elementary screen items that have no FROM, USING, or VALUE clause, the initial value is as if a MOVE statement were executed with the screen item as the receiving field."}],
+ "pairs": [
+  {"test": "pb152_options_initialize_local_storage", "test-digest": "41bd8fe5fc9febb0", "shows": ["local"], "how": "read", "reader": "opus"},
+  {"test": "suite23_initialize_clause_alternatives", "test-digest": "8fd56f9ab9988ffd", "shows": ["local", "working"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,12 @@
+{"rule-digest": "4ece956b3f4677a8",
+ "parts": [
+  {"id": "cd", "text": "cd-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "identifier", "text": "identifier-1, with and without ALL REFERENCES OF", "observable": "yes", "restricts": "no"},
+  {"id": "file", "text": "file-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "procedure", "text": "procedure-name-1, in a series", "observable": "yes", "restricts": "no"},
+  {"id": "all", "text": "ALL PROCEDURES", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "w85_pb7024_debug_level2_forms", "test-digest": "846b4c81e673b88e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7024_debugging_all_procedures_switch_free", "test-digest": "b6f8cd4a27d18a14", "shows": ["identifier", "all"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7024_debugging_forms_switch_free", "test-digest": "07d480a33e644c1d", "shows": ["identifier", "file", "procedure"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7175_debugging_cd_name_switch_free", "test-digest": "1b8a1d5c14f9de1b", "shows": ["cd"], "how": "read", "reader": "opus"}]}

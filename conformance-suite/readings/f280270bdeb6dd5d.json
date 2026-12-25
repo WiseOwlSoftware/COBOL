@@ -2,5 +2,5 @@
  "parts": [
   {"id": "rule", "text": "Identifier-4 is a receiving operand", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "SR-14_9_23_3-22", "test-digest": "737070dfce482e06", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "g2-invoke-cd-receiving-operands", "test-digest": "4c2d85b2ed1cef59", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-14_9_23_3-22", "test-digest": "737070dfce482e06", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2-invoke-cd-receiving-operands", "test-digest": "4c2d85b2ed1cef59", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

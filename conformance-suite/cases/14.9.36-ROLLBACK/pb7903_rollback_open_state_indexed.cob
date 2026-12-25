@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb7903_rollback_open_state_indexed
-*> rules: [GR-14.9.36.4-3, GR-9.1.15-p8, GR-9.1.18.4-p1]
+*> rules: [GR-14.9.36.4-3, GR-9.1.15-p8, GR-9.1.18.4-p1, GR-9.1.18.1-p1]
 *> accept: {from: 2023}
 *> requires: [A.3-6, A.3-32, A.3-34, A.3-35, A.4.3, A.4.7, A.4.12]
 *> source-format: free

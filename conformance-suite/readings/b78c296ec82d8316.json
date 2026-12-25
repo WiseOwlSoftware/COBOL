@@ -1,0 +1,6 @@
+{"rule-digest": "b78c296ec82d8316",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2002_figurative_low_all_symbolic_cd", "test-digest": "2a9cd378a7429f6f", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "suite14_all_literal_repeated_and_cut", "test-digest": "e2ba55eb4bd0f5c4", "shows": ["rule"], "how": "read", "reader": "opus"}]}

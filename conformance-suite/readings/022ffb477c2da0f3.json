@@ -1,0 +1,7 @@
+{"rule-digest": "022ffb477c2da0f3",
+ "parts": [
+  {"id": "cobol", "text": "a program-name identifies a program; for a COBOL one it is the name in its PROGRAM-ID paragraph", "observable": "yes", "restricts": "no"},
+  {"id": "non-cobol", "text": "the formation of the name of a non-COBOL program", "observable": "implementor", "restricts": "no", "clause": "§2023:8.3.2.2.21", "quote": "For a non-COBOL program, the rules for formation of the program-name are defined by the implementor."}],
+ "pairs": [
+  {"test": "2002-GR-8_3_1_1_1_20-p1", "test-digest": "435dbb7d5810dea5", "shows": ["cobol"], "how": "read", "reader": "opus"},
+  {"test": "GR-11_10_4-2", "test-digest": "fa14b67a5db0b949", "shows": ["cobol"], "how": "read", "reader": "opus"}]}

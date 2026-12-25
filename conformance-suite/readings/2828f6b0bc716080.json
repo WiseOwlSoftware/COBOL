@@ -3,4 +3,5 @@
   {"id": "outside", "text": "a value outside the range of the implementor: EC-RANGE-INDEX, the index unchanged", "observable": "yes", "restricts": "no"},
   {"id": "moved", "text": "the index is moved by the amount also when it then is not an occurrence number of the table", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb7865_set_amounts_through_integer_items", "test-digest": "c9b8fc25e99f5d18", "shows": ["moved"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "pb7865_set_amounts_through_integer_items", "test-digest": "c9b8fc25e99f5d18", "shows": ["moved"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "set_index_outside_the_table", "test-digest": "a3da41076a31c774", "shows": ["outside"], "how": "read", "reader": "claude-opus-5-6"}]}

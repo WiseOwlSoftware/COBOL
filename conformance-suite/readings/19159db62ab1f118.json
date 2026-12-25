@@ -1,0 +1,12 @@
+{"rule-digest": "19159db62ab1f118",
+ "parts": [
+  {"id": "alphanumeric", "text": "if the continued string is an alphanumeric literal, the content beginning with the first character after the initial quotation symbol is appended immediately to the right of the last character in the latest logical line", "observable": "yes", "restricts": "no"},
+  {"id": "boolean", "text": "or boolean literal", "observable": "yes", "restricts": "no"},
+  {"id": "otherwise", "text": "otherwise, the content of the program-text area, beginning with the first nonspace character, is appended", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-6_4-10", "test-digest": "6b1cae955beb476a", "shows": ["otherwise"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2002-GR-6_4-7", "test-digest": "12c483db37922b5f", "shows": ["alphanumeric"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "GR-6_5-6", "test-digest": "6af3518297e84de0", "shows": ["alphanumeric"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "boolean_literal_with_fixed_continuation", "test-digest": "e8b6fe397e4a3921", "shows": ["boolean"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1491_continued_literal_logical_line", "test-digest": "c65da7ffb70d60f9", "shows": ["alphanumeric"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7946_hyphen_between_character_strings", "test-digest": "07412545b5d8b39e", "shows": ["otherwise"], "how": "read", "reader": "claude-opus-5-6"}]}

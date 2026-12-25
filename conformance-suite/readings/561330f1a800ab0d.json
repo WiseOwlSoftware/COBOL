@@ -1,0 +1,21 @@
+{"rule-digest": "561330f1a800ab0d",
+ "parts": [
+  {"id": "listed-alphanumeric", "text": "elementary or group alphanumeric, alphabetic, numeric-edited and numeric display items may be referenced", "observable": "yes", "restricts": "no"},
+  {"id": "listed-other", "text": "boolean, national, alphanumeric-edited, national-edited and numeric national items may be referenced", "observable": "yes", "restricts": "no"},
+  {"id": "usage", "text": "a numeric data item only of usage display or national, and no item of another kind", "observable": "yes", "restricts": "yes"},
+  {"id": "numeric-under-strong", "text": "a numeric data item that is not subordinate to a strongly-typed group item", "observable": "yes", "restricts": "yes"},
+  {"id": "edited-under-strong", "text": "an edited data item that is not subordinate to a strongly-typed group item", "observable": "yes", "restricts": "yes"},
+  {"id": "strong-group", "text": "a group item that is not strongly-typed", "observable": "yes", "restricts": "yes"},
+  {"id": "bit-national-group", "text": "bit group items and national group items are treated as elementary data items", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-8_4_2_3_2-1-legal", "test-digest": "77a08aa74ed33be8", "shows": ["listed-alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "pb70-refmod-binary-item", "test-digest": "f2ed8fe824ee1055", "shows": ["usage"], "how": "read", "reader": "opus"},
+  {"test": "pb70-refmod-index-item", "test-digest": "9f5331e9f12c05ca", "shows": ["usage"], "how": "read", "reader": "opus"},
+  {"test": "pb70-refmod-leaf-under-strong-group", "test-digest": "78187f88e771f451", "shows": ["numeric-under-strong"], "how": "read", "reader": "opus"},
+  {"test": "pb70-refmod-strong-group", "test-digest": "7d2ce06b1c8eddb3", "shows": ["strong-group"], "how": "read", "reader": "opus"},
+  {"test": "reference-modification-alphanumeric-edited-under-strong", "test-digest": "39e11f8e3dbcfb66", "shows": ["edited-under-strong"], "how": "read", "reader": "opus"},
+  {"test": "reference-modification-national-edited-under-strong", "test-digest": "7076e9fd7a33db3e", "shows": ["edited-under-strong"], "how": "read", "reader": "opus"},
+  {"test": "reference-modification-numeric-edited-under-strong", "test-digest": "27e0a7896c2d678f", "shows": ["edited-under-strong"], "how": "read", "reader": "opus"},
+  {"test": "reference-modification-of-listed-items", "test-digest": "c834ac23a7c61284", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "reference_modification_of_edited_items_control", "test-digest": "9ae177c2089c4359", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "reference_modification_of_every_class", "test-digest": "f0a70abfdcf7bf62", "shows": ["listed-alphanumeric", "listed-other", "bit-national-group"], "how": "read", "reader": "opus"}]}

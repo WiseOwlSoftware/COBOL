@@ -1,0 +1,8 @@
+{"rule-digest": "782aebc456a17ce9",
+ "parts": [
+  {"id": "definition", "text": "the remainder is the dividend less the product of quotient and divisor", "observable": "yes", "restricts": "no"},
+  {"id": "rounded", "text": "with ROUNDED the truncated quotient is used", "observable": "yes", "restricts": "no"},
+  {"id": "field", "text": "the intermediate field has the digits, point and sign of identifier-3, unedited", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VI_6_11_4-6", "test-digest": "f86753eca378bb6c", "shows": ["definition", "rounded"], "how": "read", "reader": "opus"},
+  {"test": "pb5182-unsigned-quotient-remainder-1985", "test-digest": "d959cc9116690f33", "shows": ["definition", "rounded", "field"], "how": "read", "reader": "opus"}]}

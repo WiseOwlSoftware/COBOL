@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: suite14_picture_locale_category_monetary
-      *> rules: [GR-14.6.6-6]
+      *> rules: [GR-14.6.6-6, 2014-GR-8.2-T1.4, 2002-GR-8.2-T1.4]
       *> accept: {from: 2002}
       *> requires: [A.4.9]
       *> source-format: fixed

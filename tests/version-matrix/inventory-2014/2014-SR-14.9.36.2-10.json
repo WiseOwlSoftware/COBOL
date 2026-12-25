@@ -3,6 +3,6 @@
  "rule-digest": "872838d78808",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#ScreenSameClauses",
- "test-ref": "conformance:cases/14.9.36@2014-SORT-statement/2014-SR-14_9_36_2-10; conformance:cases/14.9.24-MERGE/pb1139-sort-same-sort-area; conformance:cases/14.9.40-SORT/pb1139-sort-giving-same-area; conformance:cases/14.9.24-MERGE/pb1139_same_clauses_legal; conformance:cases/14.8.36@2002-SORT-STATEMENT/2002-SR-14_8_36_2-10",
- "notes": "§2014:14.9.36.2 SR10. No two files of a SORT in one SAME SORT AREA or SAME SORT-MERGE AREA, and no GIVING files in one SAME AREA. Arms: SAME SORT-MERGE AREA: this case; SAME SORT AREA: pb1139-sort-same-sort-area; GIVING files in one SAME AREA: pb1139-sort-giving-same-area; legal SAME clauses: pb1139_same_clauses_legal, 2002-SR-14_8_36_2-10."
+ "test-ref": "conformance:cases/14.9.36@2014-SORT-statement/2014-SR-14_9_36_2-10; conformance:cases/14.9.40-SORT/pb1139-sort-same-sort-area; conformance:cases/14.9.40-SORT/pb1139-sort-giving-same-area; conformance:cases/14.9.24-MERGE/pb1139_same_clauses_legal; conformance:cases/14.8.36@2002-SORT-STATEMENT/2002-SR-14_8_36_2-10",
+ "notes": "§2014:14.9.36.2 SR10. No two files of a SORT in one SAME SORT AREA or SAME SORT-MERGE AREA, and no GIVING files in one SAME AREA. Arms: SAME SORT-MERGE AREA: this case; SAME SORT AREA: pb1139-sort-same-sort-area; GIVING files in one SAME AREA: pb1139-sort-giving-same-area; legal SAME clauses: pb1139_same_clauses_legal, 2002-SR-14_8_36_2-10. retired-witness: conformance:cases/14.9.24-MERGE/pb1139-sort-same-sort-area (the test stands in cases/14.9.40-SORT now and still claims the rule)"
 }

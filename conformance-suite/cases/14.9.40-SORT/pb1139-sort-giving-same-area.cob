@@ -1,9 +1,11 @@
-*>--- conformance-case
-*> id: pb1139-sort-giving-same-area
-*> rules: [SR-14.9.40.3-10, 2014-SR-14.9.36.2-10]
-*> source-format: free
-*> portable: unverified
-*>---
+      *>--- conformance-case
+      *> id: pb1139-sort-giving-same-area
+      *> rules: [SR-14.9.40.3-10, 2014-SR-14.9.36.2-10,
+      *>    2002-SR-14.8.36.2-10, 1985-SR-XI.4.4.3-9]
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: pb1139-sort-giving-same-area-control
+      *> source-format: fixed
+      *>---
       *> kb/Work PB1139 - TWO GIVING FILES OF ONE SORT IN THE SAME SAME AREA CLAUSE ARE REFUSED.
       *>   cite.py --check 14.9.40.3 "File-names associated with the GIVING phrase shall not be specified in the same
       *>     SAME AREA clause." -> OK §2023:14.9.40.3 SR10
@@ -23,7 +25,7 @@
        FILE SECTION.
        SD SW.
        01 SR.
-          05 SK PIC X(4).
+          05 SK PIC 9(4).
        SD SW2.
        01 SR2.
           05 SK2 PIC X(4).
@@ -36,5 +38,10 @@
        PROCEDURE DIVISION.
        MAIN SECTION.
        M1.
-           SORT SW ASCENDING KEY SK USING F1 GIVING F2 F3
+           OPEN OUTPUT F1
+           MOVE "1234" TO R1
+           WRITE R1
+           CLOSE F1
+<<         SORT SW ASCENDING KEY SK USING F1 GIVING F2 F3
+           DISPLAY "DONE"
            STOP RUN.

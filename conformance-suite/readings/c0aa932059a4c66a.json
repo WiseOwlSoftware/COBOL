@@ -1,0 +1,5 @@
+{"rule-digest": "c0aa932059a4c66a",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb7681-release-of-merge-file-2002", "test-digest": "b9cbc5ef21c90d92", "shows": ["rule"], "how": "read", "reader": "opus"}]}

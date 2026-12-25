@@ -1,0 +1,10 @@
+{"rule-digest": "22eb1c03ada57dcd",
+ "parts": [
+  {"id": "start", "text": "46 after an unsuccessful START", "observable": "yes", "restricts": "no"},
+  {"id": "read", "text": "46 after an unsuccessful READ", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-9_1_12_6-6", "test-digest": "c8896f00630ff264", "shows": ["start", "read"], "how": "read", "reader": "opus"},
+  {"test": "pb1515_io_status_07_open_close_only_2023", "test-digest": "da4745433eda66f4", "shows": ["read"], "how": "read", "reader": "opus"},
+  {"test": "pb336_optional_absent_read_46_2023", "test-digest": "677b423f055fa0ae", "shows": ["start", "read"], "how": "read", "reader": "opus"},
+  {"test": "pb870_start_first_last_relative_exceptions", "test-digest": "e8c1beacd8a3bdf7", "shows": ["start"], "how": "read", "reader": "opus"},
+  {"test": "read_next_after_failure_46", "test-digest": "b7bd739afb97261f", "shows": ["start", "read"], "how": "read", "reader": "opus"}]}

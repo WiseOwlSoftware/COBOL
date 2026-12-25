@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: suite23_available_implementor_names
-*> rules: [SR-12.3.7.3-8]
-*> accept: {from: 2023}
+*> rules: [SR-12.3.7.3-8, FMT-12.3.7.2, 2014-FMT-12.3.6.1]
+*> accept: {from: 2014}
 *> requires: [A.3-37]
 *> source-format: free
 *>---

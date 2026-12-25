@@ -7,8 +7,8 @@
   {"id": "after", "text": "from the character position immediately to the right of the rightmost character position of the first occurrence of literal-2", "observable": "yes", "restricts": "no"},
   {"id": "after-absent", "text": "If there is no occurrence of literal-2, is never eligible to participate in the comparison operation", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1c14_inspect_backward_after", "test-digest": "e03373c6e721e8e3", "shows": ["after-backward", "after-absent"], "how": "read", "reader": "opus"},
-  {"test": "l1p5_inspect_before_regions", "test-digest": "f34d50fd91c9dc7f", "shows": ["no-phrase", "before", "before-absent"], "how": "read", "reader": "opus"},
-  {"test": "l1p5_inspect_general_rules", "test-digest": "30b792981fb1d31c", "shows": ["after", "after-absent"], "how": "read", "reader": "opus"},
-  {"test": "pb1152_inspect_backward_leftmost_match_at_current_position", "test-digest": "4217957c7784fd7e", "shows": ["before", "after-backward"], "how": "read", "reader": "opus"},
-  {"test": "pb5120_before_after_intersection", "test-digest": "b1d9c09652af824d", "shows": ["before", "before-absent", "after"], "how": "read", "reader": "opus"}]}
+  {"test": "l1c14_inspect_backward_after", "test-digest": "e03373c6e721e8e3", "shows": ["after-backward", "after-absent"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1p5_inspect_before_regions", "test-digest": "f34d50fd91c9dc7f", "shows": ["no-phrase", "before", "before-absent"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1p5_inspect_general_rules", "test-digest": "30b792981fb1d31c", "shows": ["after", "after-absent"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1152_inspect_backward_leftmost_match_at_current_position", "test-digest": "4217957c7784fd7e", "shows": ["before", "after-backward"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5120_before_after_intersection", "test-digest": "b1d9c09652af824d", "shows": ["before", "before-absent", "after"], "how": "read", "reader": "claude-opus-5-6"}]}

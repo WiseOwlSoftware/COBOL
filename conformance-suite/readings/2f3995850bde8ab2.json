@@ -1,0 +1,11 @@
+{"rule-digest": "2f3995850bde8ab2",
+ "parts": [
+  {"id": "paragraph", "text": "return after the last statement of paragraph procedure-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "section", "text": "return after the last paragraph of section procedure-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "thru-paragraph", "text": "return after the last statement of paragraph procedure-name-2", "observable": "yes", "restricts": "no"},
+  {"id": "thru-section", "text": "return after the last paragraph of section procedure-name-2", "observable": "yes", "restricts": "no"},
+  {"id": "in-line", "text": "an in-line PERFORM ends after its last statement", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VI_6_21_4-5", "test-digest": "07fd02d80b291cdf", "shows": ["in-line"], "how": "read", "reader": "opus"},
+  {"test": "pb440_perform_empty_range_85", "test-digest": "5459d09f8dd9212a", "shows": ["thru-section"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb440_perform_range_composition", "test-digest": "48ceaf204ef8f702", "shows": ["paragraph", "section", "thru-paragraph", "thru-section"], "how": "read", "reader": "opus"}]}

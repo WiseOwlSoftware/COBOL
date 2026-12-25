@@ -1,0 +1,6 @@
+{"rule-digest": "9c98611998c8500a",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2023:7.2.1", "quote": "References to a compilation group after text manipulation processing are to the structured compilation group"}],
+ "pairs": [
+  {"test": "2002-GR-7_1-p6", "test-digest": "80049de3fb1d886a", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb4488_cobol_words_directing_statements_precede_the_directive", "test-digest": "5a62ab2b306a0cba", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

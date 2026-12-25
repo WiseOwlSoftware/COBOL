@@ -1,0 +1,15 @@
+{"rule-digest": "402afbc75a1d93d1",
+ "parts": [
+  {"id": "default", "text": "a) without the clause NEAREST-AWAY-FROM-ZERO is implied", "observable": "yes", "restricts": "no"},
+  {"id": "away", "text": "b) NEAREST-AWAY-FROM-ZERO: the nearest value, of two equally near the one farther from zero", "observable": "yes", "restricts": "no"},
+  {"id": "even", "text": "c) NEAREST-EVEN: of two equally near the even one", "observable": "yes", "restricts": "no"},
+  {"id": "prohibited", "text": "d) PROHIBITED: EC-SIZE-TRUNCATION is set to exist", "observable": "yes", "restricts": "no"},
+  {"id": "truncation", "text": "e) TRUNCATION: the nearest value nearer to zero", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1510_intermediate_rounding_nearest_even_tie", "test-digest": "e9ca156b34bdded8", "shows": ["even"], "how": "read", "reader": "opus"},
+  {"test": "pb1510_intermediate_rounding_nearest_signed_tail", "test-digest": "7e44aec93aa83157", "shows": ["default"], "how": "read", "reader": "opus"},
+  {"test": "pb1510_intermediate_rounding_truncation_signed_tail", "test-digest": "a4caa88373debaa4", "shows": ["truncation"], "how": "read", "reader": "opus"},
+  {"test": "pb7751_36_digit_literal_standard_decimal", "test-digest": "6f244bde62c15e5e", "shows": ["default"], "how": "read", "reader": "opus"},
+  {"test": "pb9104_standard_decimal_default_rounded", "test-digest": "891eeae0e94b2436", "shows": ["default"], "how": "read", "reader": "opus"},
+  {"test": "rc09_intermediate_rounding_without_is", "test-digest": "9a773d6c0c186eea", "shows": ["away", "even", "prohibited", "truncation"], "how": "read", "reader": "opus"},
+  {"test": "suite14_intermediate_rounding_prohibited", "test-digest": "423f5a5520a666c4", "shows": ["prohibited"], "how": "read", "reader": "opus"}]}

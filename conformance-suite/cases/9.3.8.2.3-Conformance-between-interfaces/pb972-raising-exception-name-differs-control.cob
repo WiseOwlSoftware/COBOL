@@ -1,0 +1,36 @@
+*>--- conformance-case
+*> id: pb972-raising-exception-name-differs-control
+*> rules: [GR-9.3.8.2.3-9, 2014-GR-9.3.8.1.2-9, 2002-GR-9.3.7.1.2-9]
+*> accept: {from: 2002}
+*> source-format: free
+*>---
+*> The control of pb972-raising-exception-name-differs: the same
+*> program without the violation.
+       IDENTIFICATION DIVISION.
+       INTERFACE-ID. PB972NAIK.
+       PROCEDURE DIVISION.
+       METHOD-ID. WORK.
+       PROCEDURE DIVISION RAISING EC-USER-PB972A.
+       END METHOD WORK.
+       END INTERFACE PB972NAIK.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. PB972NACK.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           INTERFACE PB972NAIK.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       IMPLEMENTS PB972NAIK.
+       PROCEDURE DIVISION.
+       METHOD-ID. WORK.
+       PROCEDURE DIVISION RAISING EC-USER-PB972A.
+           DISPLAY "IN WORK".
+       END METHOD WORK.
+       END OBJECT.
+       END CLASS PB972NACK.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. PB972NAIMK.
+PROCEDURE DIVISION.
+    STOP RUN.
+END PROGRAM PB972NAIMK.

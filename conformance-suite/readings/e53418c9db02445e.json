@@ -1,0 +1,7 @@
+{"rule-digest": "e53418c9db02445e",
+ "parts": [
+  {"id": "none", "text": "a program may possess none of the attributes", "observable": "yes", "restricts": "no"},
+  {"id": "one", "text": "one of them", "observable": "yes", "restricts": "no"},
+  {"id": "both", "text": "both common and initial", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-X_1_3_4-p8", "test-digest": "6afb2e36da9fadd9", "shows": ["none", "one", "both"], "how": "read", "reader": "opus"}]}

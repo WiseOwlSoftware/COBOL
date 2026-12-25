@@ -1,0 +1,7 @@
+{"rule-digest": "803b589a4eeab8c8",
+ "parts": [
+  {"id": "switch", "text": "Format 1, a switch-status condition-name", "observable": "yes", "restricts": "no"},
+  {"id": "qualified", "text": "Format 2, a qualified condition-name with subscripts", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-8_4_3_1", "test-digest": "5b1bd31a93e7c4c5", "shows": ["qualified"], "how": "read", "reader": "opus"},
+  {"test": "suite14_switch_mnemonic_in_set", "test-digest": "28fdd9c6fcff0165", "shows": ["switch"], "how": "read", "reader": "opus"}]}

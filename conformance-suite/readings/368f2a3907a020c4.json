@@ -1,0 +1,13 @@
+{"rule-digest": "368f2a3907a020c4",
+ "parts": [
+  {"id": "class", "text": "invocation on a class-name", "observable": "yes", "restricts": "no"},
+  {"id": "identifier", "text": "invocation on an identifier", "observable": "yes", "restricts": "no"},
+  {"id": "expressions", "text": "arithmetic and boolean expressions as arguments", "observable": "yes", "restricts": "no"},
+  {"id": "identifier-literal", "text": "an identifier and a literal as arguments", "observable": "yes", "restricts": "no"},
+  {"id": "omitted", "text": "OMITTED as an argument", "observable": "yes", "restricts": "no"},
+  {"id": "no-arguments", "text": "the invocation without parentheses", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-8_4_3_4_2", "test-digest": "0c1948d7bd8da5fc", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_4_3_4_4-2", "test-digest": "22216e8ddd8a4349", "shows": ["no-arguments"], "how": "read", "reader": "opus"},
+  {"test": "pb8442_argument_unary_operator_literal", "test-digest": "3323f8f26610192e", "shows": ["identifier"], "how": "read", "reader": "opus"},
+  {"test": "suite14_inline_invocation_arguments", "test-digest": "2480baf20b86283a", "shows": ["class", "identifier", "expressions", "identifier-literal", "omitted"], "how": "read", "reader": "opus"}]}

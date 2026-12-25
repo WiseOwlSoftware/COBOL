@@ -1,0 +1,19 @@
+{"rule-digest": "3970ab189ae0df04",
+ "parts": [
+  {"id": "any-length", "text": "the ANY LENGTH clause", "observable": "yes", "restricts": "yes"},
+  {"id": "based", "text": "the BASED clause", "observable": "yes", "restricts": "yes"},
+  {"id": "dynamic-length", "text": "the DYNAMIC-LENGTH clause", "observable": "yes", "restricts": "yes"},
+  {"id": "object-reference", "text": "the OBJECT-REFERENCE clause", "observable": "yes", "restricts": "yes"},
+  {"id": "occurs-depending", "text": "the OCCURS clause with the DEPENDING ON phrase where the depending on data item is not within identifier-1", "observable": "yes", "restricts": "yes"},
+  {"id": "pointer", "text": "the POINTER clause", "observable": "yes", "restricts": "yes"},
+  {"id": "function-pointer", "text": "the FUNCTION-POINTER clause", "observable": "yes", "restricts": "yes"},
+  {"id": "program-pointer", "text": "the PROGRAM-POINTER clause", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "send-from-any-length-item", "test-digest": "debfd443ee2ee56a", "shows": ["any-length"], "how": "read", "reader": "opus"},
+  {"test": "send-from-based-item", "test-digest": "e393ab9a1619d220", "shows": ["based"], "how": "read", "reader": "opus"},
+  {"test": "send-from-dynamic-length", "test-digest": "a1616a8b6aa1708e", "shows": ["dynamic-length"], "how": "read", "reader": "opus"},
+  {"test": "send-from-function-pointer-item", "test-digest": "700b806126897e6c", "shows": ["function-pointer"], "how": "read", "reader": "opus"},
+  {"test": "send-from-object-reference", "test-digest": "14a364b9ee2df45a", "shows": ["object-reference"], "how": "read", "reader": "opus"},
+  {"test": "send-from-odo-outside", "test-digest": "ec248e8287922db3", "shows": ["occurs-depending"], "how": "read", "reader": "opus"},
+  {"test": "send-from-pointer-item", "test-digest": "584ebc6107d2281d", "shows": ["pointer"], "how": "read", "reader": "opus"},
+  {"test": "send-from-program-pointer-item", "test-digest": "3bf34bb0d3336d42", "shows": ["program-pointer"], "how": "read", "reader": "opus"}]}

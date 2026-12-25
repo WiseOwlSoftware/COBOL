@@ -1,0 +1,5 @@
+{"rule-digest": "df870f9e7e42eb6f",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "apply-commit-open-sharing", "test-digest": "30dc75e2dd971f93", "shows": ["rule"], "how": "read", "reader": "opus"}]}

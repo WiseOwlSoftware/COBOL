@@ -1,0 +1,11 @@
+{"rule-digest": "4a3f19c01e2e86ab",
+ "parts": [
+  {"id": "data-name", "text": "a data-name described with GLOBAL is global", "observable": "yes", "restricts": "no"},
+  {"id": "file-name", "text": "a file-name described with GLOBAL is global", "observable": "yes", "restricts": "no"},
+  {"id": "report-name", "text": "a report-name described with GLOBAL is global", "observable": "yes", "restricts": "no"},
+  {"id": "subordinate", "text": "data-names subordinate to a global name are global", "observable": "yes", "restricts": "no"},
+  {"id": "condition", "text": "condition-names associated with a global name are global", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1523_global_fd_records_and_redefiners", "test-digest": "c387f5f9d2d97a18", "shows": ["data-name", "file-name", "subordinate"], "how": "read", "reader": "opus"},
+  {"test": "pb7033_global_report_scope_85", "test-digest": "42e34615b3538e8d", "shows": ["report-name"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7024_global_local_names", "test-digest": "fb069f544aa926b1", "shows": ["data-name", "condition"], "how": "read", "reader": "opus"}]}

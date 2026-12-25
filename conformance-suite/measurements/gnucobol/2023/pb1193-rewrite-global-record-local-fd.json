@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "accepted-must-reject: 13.18.27-GLOBAL", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.27.3 SR3", "defects": ["PB9266"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "accepted-must-reject: 13.18.27-GLOBAL"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "accepted-must-reject: 13.18.27-GLOBAL"}}}
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 13.18.27-GLOBAL", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.27.3 SR3", "defects": ["PB9266"]}

@@ -1,5 +1,13 @@
 {"rule-digest": "df7bb5361d63f893",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "add", "text": "addition is performed to 34 digits, rounded", "observable": "yes", "restricts": "no"},
+  {"id": "subtract", "text": "subtraction is performed to 34 digits, rounded", "observable": "yes", "restricts": "no"},
+  {"id": "multiply", "text": "multiplication is performed to 34 digits, rounded", "observable": "yes", "restricts": "no"},
+  {"id": "divide", "text": "division is performed to 34 digits, rounded", "observable": "yes", "restricts": "no"},
+  {"id": "unary", "text": "unary plus and minus keep and invert the sign", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb228_add_standard_decimal", "test-digest": "9ccec662f999baf5", "shows": [], "how": "read", "reader": "calibration: fable, opus and sonnet agree"}]}
+  {"test": "l1c19_multiply_standard_decimal", "test-digest": "a4a18fbebe298387", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb228_add_standard_decimal", "test-digest": "9ccec662f999baf5", "shows": ["add"], "how": "read", "reader": "opus"},
+  {"test": "pb228_subtract_standard_decimal_order", "test-digest": "bdbef4d8a4b5fd64", "shows": ["add"], "how": "read", "reader": "opus"},
+  {"test": "standard_decimal_operations_round_to_34_digits", "test-digest": "ffb669ab4c9632dd", "shows": ["add", "subtract", "multiply", "divide", "unary"], "how": "read", "reader": "opus"},
+  {"test": "suite14_unary_operators_standard_decimal", "test-digest": "f62f24a76c0ea157", "shows": ["unary"], "how": "read", "reader": "opus"}]}

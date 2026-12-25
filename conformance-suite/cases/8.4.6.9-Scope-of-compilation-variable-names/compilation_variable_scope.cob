@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: compilation_variable_scope
-*> rules: [SR-8.4.6.9-p1]
-*> accept: {from: 2023}
+*> rules: [SR-8.4.6.9-p1,
+*>    2002-SR-8.4.5.8-p1, 2014-SR-8.4.5.8-p1]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
 *> §2023:8.4.6.9: "The scope of a compilation-variable-name is from the point of definition to the end of the compilation group.

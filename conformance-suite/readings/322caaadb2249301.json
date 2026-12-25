@@ -1,0 +1,5 @@
+{"rule-digest": "322caaadb2249301",
+ "parts": [
+  {"id": "rule", "text": "margin B is between positions 11 and 12", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb7028_area_a_and_area_b_85", "test-digest": "1590234ec836927c", "shows": ["rule"], "how": "read", "reader": "opus"}]}

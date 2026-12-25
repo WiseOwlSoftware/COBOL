@@ -1,0 +1,6 @@
+{"rule-digest": "36031adb80050a0d",
+ "parts": [
+  {"id": "rule", "text": "the choice of the implementor", "observable": "implementor", "restricts": "no", "clause": "§2014:8.4.2.10.3 GR1", "quote": "The null data address is an implementor-defined value"}],
+ "pairs": [
+  {"test": "pb452_function_address_runtime", "test-digest": "42fec5bab09ad17f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb557_pointer_class_initial_value_is_null", "test-digest": "4ede97b17d936822", "shows": [], "how": "read", "reader": "opus"}]}

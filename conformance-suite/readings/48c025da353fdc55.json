@@ -1,0 +1,6 @@
+{"rule-digest": "48c025da353fdc55",
+ "parts": [
+  {"id": "display", "text": "with usage DISPLAY a digit position is a character position", "observable": "yes", "restricts": "no"},
+  {"id": "usage", "text": "the amount may vary with the usage", "observable": "implementor", "restricts": "no", "clause": "§1985:III.2", "quote": "Further characteristics of the physical storage are defined by the implementor."}],
+ "pairs": [
+  {"test": "1985-GR-III_2-p79", "test-digest": "9dc18e75fcaa23d9", "shows": ["display"], "how": "read", "reader": "opus"}]}

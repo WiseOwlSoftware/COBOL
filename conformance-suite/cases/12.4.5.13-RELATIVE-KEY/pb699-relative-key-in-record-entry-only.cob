@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: pb699-relative-key-in-record-entry-only
-      *> rules: [SR-12.4.5.13.3-3, 2014-SR-12.4.4.12.2-3]
+      *> rules: [SR-12.4.5.13.3-3, 2014-SR-12.4.4.12.2-3,
+      *>    2002-SR-12.3.4.13.2-3, 1985-SR-VIII.2.4.3-3]
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: pb699-relative-key-in-record-entry-only-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 1989:2023 12.4.5.13.3 SR3 - "Data-name-1 shall not be defined in a record description entry
       *> subordinate to the associated file-name." The relative key holds the record number the next I-O
@@ -16,7 +18,7 @@
            SELECT RLF ASSIGN TO "p699lki.dat"
                ORGANIZATION IS RELATIVE
                ACCESS MODE IS DYNAMIC
-               RELATIVE KEY IS RL-RK.
+<<             RELATIVE KEY IS RL-RK.
        DATA DIVISION.
        FILE SECTION.
        FD RLF.

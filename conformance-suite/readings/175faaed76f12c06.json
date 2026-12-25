@@ -1,0 +1,5 @@
+{"rule-digest": "175faaed76f12c06",
+ "parts": [
+  {"id": "rule", "text": "the data content of an external data record may be referenced from any program that has described it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf31_04", "test-digest": "032eade3ff65c0ec", "shows": ["rule"], "how": "read", "reader": "opus"}]}

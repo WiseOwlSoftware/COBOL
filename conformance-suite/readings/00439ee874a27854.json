@@ -1,0 +1,8 @@
+{"rule-digest": "00439ee874a27854",
+ "parts": [
+  {"id": "rule", "text": "the term is defined by the rules of Qualification", "observable": "no", "restricts": "no", "clause": "§2014:8.4.3.2 SR2", "quote": "is defined by 8.4.1.1, Qualification"}],
+ "pairs": [
+  {"test": "2002-SR-8_4_3_2-2", "test-digest": "07b82233a0c618da", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-8_4_4_3-2", "test-digest": "feefbdea1a81018b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2-cn-cd-qualified", "test-digest": "3b57724ddf1fe4be", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb567_condition_name_qualification", "test-digest": "1a4985950573391f", "shows": [], "how": "read", "reader": "opus"}]}

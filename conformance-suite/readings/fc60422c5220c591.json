@@ -1,0 +1,8 @@
+{"rule-digest": "fc60422c5220c591",
+ "parts": [
+  {"id": "overflow", "text": "would cause the new value to be farther from zero than is allowed: EC-SIZE-OVERFLOW is set to exist", "observable": "yes", "restricts": "no"},
+  {"id": "underflow", "text": "would cause the new value to be nearer to zero than is allowed: EC-SIZE-UNDERFLOW is set to exist", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_6_4-L3_4", "test-digest": "e71b114a89b5e7f5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb145_pow_range", "test-digest": "290728635910c491", "shows": ["overflow", "underflow"], "how": "read", "reader": "opus"},
+  {"test": "suite14_standard_decimal_range_conditions", "test-digest": "f0e18309f942f778", "shows": ["overflow", "underflow"], "how": "read", "reader": "opus"}]}

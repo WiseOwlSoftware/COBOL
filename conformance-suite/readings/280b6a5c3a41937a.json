@@ -1,0 +1,7 @@
+{"rule-digest": "280b6a5c3a41937a",
+ "parts": [
+  {"id": "sequence", "text": "the string of the characters that the pairs of digits stand for", "observable": "yes", "restricts": "no"},
+  {"id": "mapping", "text": "a bit configuration that is no character", "observable": "implementor", "restricts": "no", "clause": "§2002:8.3.1.2.1.3", "quote": "The implementor defines the result of specifying"}],
+ "pairs": [
+  {"test": "2002-GR-8_3_1_2_1_3-4", "test-digest": "42c5406f1c8a2f98", "shows": ["sequence"], "how": "read", "reader": "opus"},
+  {"test": "g2002_alnum_literal_forms", "test-digest": "df1b5b1b059e9de0", "shows": ["sequence"], "how": "read", "reader": "opus"}]}

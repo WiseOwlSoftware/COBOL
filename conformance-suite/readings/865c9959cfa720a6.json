@@ -1,0 +1,5 @@
+{"rule-digest": "865c9959cfa720a6",
+ "parts": [
+  {"id": "rule", "text": "the return by EXIT PROGRAM finds the last used state", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-XVI_1_4_3-L2_2", "test-digest": "8b4e8b5289b51def", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "6dd3d8e249a52d7b",
+ "parts": [
+  {"id": "null-or-restricted", "text": "identifier-8 shall be the predefined address NULL or shall reference a program-pointer", "observable": "yes", "restricts": "yes"},
+  {"id": "signature", "text": "the program-prototypes associated with identifier-7 and identifier-8 shall have the same signature", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb817-set-program-pointer-signature", "test-digest": "adddf5df1cd2b5ca", "shows": ["null-or-restricted"], "how": "read", "reader": "opus"},
+  {"test": "set-program-pointer-other-signature", "test-digest": "3eacbb1878bc2b8e", "shows": ["signature"], "how": "read", "reader": "opus"}]}

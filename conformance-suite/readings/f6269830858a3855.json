@@ -1,0 +1,11 @@
+{"rule-digest": "f6269830858a3855",
+ "parts": [
+  {"id": "methods", "text": "the subclass has the methods of its superclass, including those the superclass inherited", "observable": "yes", "restricts": "no"},
+  {"id": "data", "text": "it has the data definitions of its superclass, including inherited ones", "observable": "yes", "restricts": "no"},
+  {"id": "several", "text": "a class may inherit from more than one class", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-9_3_9-p1", "test-digest": "38fa77dfdf787b18", "shows": ["data"], "how": "read", "reader": "opus"},
+  {"test": "GR-9_3_6-L2_4", "test-digest": "9965d971a1af1eb9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "oo-inherits-diamond", "test-digest": "43c798f831a19bbd", "shows": ["methods", "data", "several"], "how": "read", "reader": "opus"},
+  {"test": "pb1086_inherited_factory_data_is_distinct", "test-digest": "1a7d8be4a7cbcc1d", "shows": ["data"], "how": "read", "reader": "opus"},
+  {"test": "pb5580_multiple_inheritance", "test-digest": "e78106fad21395ac", "shows": ["methods", "data", "several"], "how": "read", "reader": "opus"}]}

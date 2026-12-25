@@ -3,5 +3,11 @@
   {"id": "format-2", "text": "Format 2 can be used only in connection with condition-names", "observable": "yes", "restricts": "yes"},
   {"id": "ascending", "text": "Wherever the THRU phrase is used, literal-2 must be less than literal-3", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "1985-GR-VI_5_15_5-2", "test-digest": "75083c6b2f074d64", "shows": ["ascending"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_5_15_5-2-control", "test-digest": "fcc5e4388b598dfc", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13n2-value-thru-at-non-88", "test-digest": "18e3a56456e2b63c", "shows": ["format-2"], "how": "read", "reader": "opus"},
-  {"test": "c13n2-value-thru-numeric-descending", "test-digest": "7946b3c10e994c56", "shows": ["ascending"], "how": "read", "reader": "opus"}]}
+  {"test": "c13n2-value-thru-at-non-88-ok", "test-digest": "f017980042faa0a8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13n2-value-thru-numeric-descending", "test-digest": "7946b3c10e994c56", "shows": ["ascending"], "how": "read", "reader": "opus"},
+  {"test": "c13n2-value-thru-numeric-descending-ok", "test-digest": "152211ad2b679edb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5181_value_through_figurative_1985", "test-digest": "7911230d48313bf3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7029-value-signed-external-range-85", "test-digest": "79b4a13744031afb", "shows": [], "how": "read", "reader": "opus"}]}

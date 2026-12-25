@@ -1,0 +1,5 @@
+{"rule-digest": "517b8394117ae196",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb577_odo_value_initial_state", "test-digest": "82ab4402f56d62bb", "shows": ["rule"], "how": "read", "reader": "opus"}]}

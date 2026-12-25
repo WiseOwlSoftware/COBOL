@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb3338_apply_commit_external_two_elements
-*> rules: [GR-12.4.6.3.4-2, GR-14.9.36.4-3, DOC-A.4.3-2, SR-8.10-T1.3]
+*> rules: [GR-12.4.6.3.4-2, GR-14.9.36.4-3, DOC-A.4.3-2, SR-8.10-T1.3,
+*>    GR-9.1.18.2-p1]
 *> accept: {from: 2023}
 *> requires: [A.3-6, A.4.3]
 *> source-format: free

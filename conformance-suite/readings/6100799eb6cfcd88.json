@@ -1,0 +1,5 @@
+{"rule-digest": "6100799eb6cfcd88",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb1139-merge-in-declarative", "test-digest": "49cb601c894c12a5", "shows": ["rule"], "how": "read", "reader": "opus"}]}

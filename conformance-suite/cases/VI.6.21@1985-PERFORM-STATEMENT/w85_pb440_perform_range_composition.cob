@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: w85_pb440_perform_range_composition
-      *> rules: [1985-GR-VI.6.21.4-8]
+      *> rules: [1985-GR-VI.6.21.4-8, 1985-GR-VI.6.21.4-7]
       *> accept: [85, 2002]
       *> source-format: fixed
       *>---

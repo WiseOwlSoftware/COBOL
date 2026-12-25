@@ -1,0 +1,13 @@
+{"rule-digest": "545c9b828fb99136",
+ "parts": [
+  {"id": "same", "text": "the same SIZE and the same external identification match", "observable": "yes", "restricts": "no"},
+  {"id": "size-differs", "text": "another SIZE does not match", "observable": "yes", "restricts": "yes"},
+  {"id": "name-or-none", "text": "a locale-name on one side only does not match", "observable": "yes", "restricts": "yes"},
+  {"id": "identification-differs", "text": "another external identification does not match", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-GR-8_5_3-p7", "test-digest": "9786a5a76fdf53d2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-8_5_3-p7-one-unnamed", "test-digest": "a5b63fe9128d6a1e", "shows": ["name-or-none"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_5_3_1-p7", "test-digest": "c5307bb6285c7052", "shows": ["size-differs"], "how": "read", "reader": "opus"},
+  {"test": "one_locale_specification_in_two_declarations", "test-digest": "3fc30e7a5430c5e5", "shows": ["same"], "how": "read", "reader": "opus"},
+  {"test": "pb8191-strong-type-locale-differs", "test-digest": "4ed2e8f066379509", "shows": ["identification-differs"], "how": "read", "reader": "opus"},
+  {"test": "w66g_pb1475_strong_type_locale_identification", "test-digest": "03aba36f2263faeb", "shows": ["same"], "how": "read", "reader": "opus"}]}

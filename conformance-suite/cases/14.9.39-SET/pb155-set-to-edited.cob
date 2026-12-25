@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: pb155-set-to-edited
-      *> rules: [SR-14.9.39.3-2, 2014-SR-14.9.35.2-2]
+      *> rules: [SR-14.9.39.3-2, 2014-SR-14.9.35.2-2,
+      *>    2002-SR-14.8.35.2-2, 1985-SR-VI.6.23.3-2]
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: pb155-set-to-edited-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 8.8.1.1 via 13.18.38.3 r7's index-name window: the window
       *> admits an INDEX-NAME beside the ordinary numeric operands - it
@@ -18,9 +20,13 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 XE PIC XXBXX VALUE "AB CD".
+       01 XD USAGE INDEX.
        01 T.
           05 E OCCURS 3 INDEXED BY IX PIC X.
        PROCEDURE DIVISION.
        MAIN.
-           SET IX TO XE
+           SET IX TO 1
+           SET XD TO IX
+<<         SET IX TO XE
+           DISPLAY "DONE"
            STOP RUN.

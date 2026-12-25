@@ -1,0 +1,6 @@
+{"rule-digest": "1c5262ce08c46077",
+ "parts": [
+  {"id": "details", "text": "the interface found gives the details", "observable": "yes", "restricts": "no"},
+  {"id": "how", "text": "how it is found", "observable": "implementor", "restricts": "no", "clause": "§2023:12.3.8.4 GR9", "quote": "It is implementor-defined how the information in the interface specifier and the external repository are used to determine which interface is used."}],
+ "pairs": [
+  {"test": "2002-GR-12_2_7_3-9", "test-digest": "b5ca294e436c3503", "shows": ["details"], "how": "read", "reader": "opus"}]}

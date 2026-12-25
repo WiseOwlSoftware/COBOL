@@ -49,6 +49,8 @@ def observe(run: Any, edition: str, entry: dict[str, Any], keep: bool = False) -
     work = run.work / edition / entry["id"]
     try:
         source, program = run.stage(entry, work)
+        if (failed := run.units(edition, entry, work)) is not None:   # the units of its `compilations` before its own source (§3.1)
+            return reads.UNRUN, failed[1]
         step = run.operation("compile", edition, entry, work, source, program)
         why = run.unjudgeable(step, "the compiler")
         if why:

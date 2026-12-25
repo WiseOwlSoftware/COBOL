@@ -1,0 +1,5 @@
+{"rule-digest": "3ce3557de4ecd79d",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb5601_define_boolean_expression", "test-digest": "36fa223799be92ce", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

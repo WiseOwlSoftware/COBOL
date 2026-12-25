@@ -7,7 +7,10 @@
   {"id": "sharing", "text": "the implicit OPEN is INPUT with SHARING READ ONLY", "observable": "yes", "restricts": "no"},
   {"id": "open-fails", "text": "a nonfatal open condition leaves that file out", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-14_8_36_3-11", "test-digest": "84a2bb8ebd6575c8", "shows": ["transferred"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb367b_sort_use_not_normal", "test-digest": "b5719d5f36ee5b65", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb5276_sort_giving_same_record_area_2023", "test-digest": "85c206b9ccd3dca4", "shows": ["transferred"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb704_sort_duplicates_gr3_arms", "test-digest": "1af4c32223df6e79", "shows": ["transferred"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb714_sort_using_sharing_read_only", "test-digest": "30c980fef99cb81f", "shows": ["sharing"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb8111_sort_using_record_size", "test-digest": "69ee9178df75fe1d", "shows": ["size", "larger", "smaller"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "pb8111_sort_using_record_size", "test-digest": "69ee9178df75fe1d", "shows": ["size", "larger", "smaller"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "sort_using_file_not_opened", "test-digest": "4cdaabfe4f56ead8", "shows": ["open-fails"], "how": "read", "reader": "claude-opus-5-6"}]}

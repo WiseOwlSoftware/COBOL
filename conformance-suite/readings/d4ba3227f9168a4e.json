@@ -1,0 +1,5 @@
+{"rule-digest": "d4ba3227f9168a4e",
+ "parts": [
+  {"id": "rule", "text": "elementary items form groups, groups form groups, an item may belong to several", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-IV_4_3_1_2-p5", "test-digest": "63c36a08f3cc322a", "shows": ["rule"], "how": "read", "reader": "opus"}]}

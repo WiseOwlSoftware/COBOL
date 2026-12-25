@@ -1,0 +1,48 @@
+*>--- conformance-case
+*> id: pb1051-by-value-argument-alphanumeric-control
+*> rules: [SR-8.4.3.4.3-3, SR-14.9.23.3-15, 2014-SR-14.9.22.2-15,
+*>    2002-SR-14.8.22.2-15]
+*> accept: {from: 2002}
+*> requires: [A.3-15]
+*> source-format: free
+*>---
+*> The control of
+*> pb1051-by-value-argument-alphanumeric:
+*> the same program with the violation removed.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB1051N1-C.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS CBVN1.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 O USAGE OBJECT REFERENCE CBVN1.
+       01 N PIC S9(4) BINARY VALUE 42.
+       01 X PIC X(4) VALUE "ABCD".
+       PROCEDURE DIVISION.
+       MAIN.
+           INVOKE CBVN1 "NEW" RETURNING O.
+           INVOKE O "M" USING BY VALUE N.
+           DISPLAY "OK"
+           STOP RUN.
+       END PROGRAM PB1051N1-C.
+
+       IDENTIFICATION DIVISION.
+       CLASS-ID. CBVN1 INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       METHOD-ID. M.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 LN PIC S9(4) BINARY.
+       PROCEDURE DIVISION USING BY VALUE LN.
+           CONTINUE.
+       END METHOD M.
+       END OBJECT.
+       END CLASS CBVN1.

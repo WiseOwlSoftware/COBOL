@@ -14,7 +14,7 @@
   {"test": "g85_bf36_03", "test-digest": "16d40cfbfa9157e0", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "l1m8_counters_dummy_suppressed", "test-digest": "7d6ef52f834326e5", "shows": ["relative"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb5245_terminate_saved_next_group", "test-digest": "fce185b2e064f347", "shows": ["absolute"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb5823_saved_next_group_fit_test", "test-digest": "1ce564d713b94cef", "shows": ["absolute"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5823_saved_next_group_fit_test", "test-digest": "c1961e7eb35f2f59", "shows": ["absolute", "then-relative"], "how": "read", "reader": "sonnet"},
   {"test": "pb5853_unpaged_first_line_zero_85", "test-digest": "e74002221a12aae3", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb9110_or_page_heading_next_group", "test-digest": "2f7608eb8e4e3fa2", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb9110_saved_next_group_after_repeated_heading", "test-digest": "f7708e9fdd9865f1", "shows": ["absolute", "then-absolute", "then-relative"], "how": "read", "reader": "claude-opus-5-6"},

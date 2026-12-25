@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: pb988-end-function-prototype-name-mismatch
-      *> rules: [SR-10.7.3-9, 2014-SR-10.7.2-9]
+      *> rules: [SR-10.7.3-9, 2014-SR-10.7.2-9, 2002-SR-10.6.2-9]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb988-end-function-prototype-name-mismatch-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB988 - ISO/IEC 1989:2023 section 10.7.3 SR9:
       *>   "Function-prototype-name-1 shall be identical to the
@@ -15,4 +16,4 @@
        LINKAGE SECTION.
        01 LK-R PIC 9.
        PROCEDURE DIVISION RETURNING LK-R.
-       END FUNCTION PB988FQ.
+<<     END FUNCTION PB988FQ.

@@ -1,0 +1,6 @@
+{"rule-digest": "0f6f48392227276e",
+ "parts": [
+  {"id": "names", "text": "a contained program refers to a global name of the containing one", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-13_18_27_4-3", "test-digest": "6b425322114040c2", "shows": ["names"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_4_6_3-1", "test-digest": "0fc30fdd50fde6e9", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,9 @@
+{"rule-digest": "d9b47d2d28522b7f",
+ "parts": [
+  {"id": "equivalent", "text": "a small letter is equivalent to its capital in words", "observable": "yes", "restricts": "no"},
+  {"id": "literals", "text": "not within literals", "observable": "yes", "restricts": "no"},
+  {"id": "hexadecimal", "text": "the hexadecimal digits A to F are case-insensitive", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2ev21_cce_formation_truth", "test-digest": "d701627831b81ceb", "shows": ["literals"], "how": "read", "reader": "opus"},
+  {"test": "pb1402_basic_letters_case_2002", "test-digest": "980c9c253c3978e5", "shows": ["equivalent"], "how": "read", "reader": "opus"},
+  {"test": "suite14_hex_alphanumeric_literal", "test-digest": "bf30fb2315fcd29a", "shows": ["hexadecimal"], "how": "read", "reader": "opus"}]}

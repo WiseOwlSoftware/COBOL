@@ -1,0 +1,10 @@
+{"rule-digest": "2d27edebf4d25f51",
+ "parts": [
+  {"id": "computers", "text": "SOURCE-COMPUTER and OBJECT-COMPUTER name the computers", "observable": "yes", "restricts": "no"},
+  {"id": "point", "text": "SPECIAL-NAMES chooses the decimal point", "observable": "yes", "restricts": "no"},
+  {"id": "currency", "text": "and the currency sign", "observable": "yes", "restricts": "no"},
+  {"id": "names", "text": "and symbolic characters, alphabets and classes", "observable": "yes", "restricts": "no"},
+  {"id": "mnemonic", "text": "and mnemonic-names", "observable": "implementor", "restricts": "no", "clause": "§1985:IV.6.2.2", "quote": "relating implementor-names to user-specified mnemonic-names"}],
+ "pairs": [
+  {"test": "1985-GR-IV_6_2_1-p1", "test-digest": "19361964e02d5840", "shows": ["computers", "point", "names"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_4_3_1-p1", "test-digest": "2339bb445d5a2bcb", "shows": ["currency"], "how": "read", "reader": "opus"}]}

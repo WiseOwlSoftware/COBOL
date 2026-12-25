@@ -1,0 +1,6 @@
+{"rule-digest": "658ce51d339c8402",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "invoke-universal-returning-page-counter", "test-digest": "4e664416b9abcdf2", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1137-invoke-returning-page-counter", "test-digest": "59b6f914f9619b76", "shows": [], "how": "read", "reader": "opus"}]}

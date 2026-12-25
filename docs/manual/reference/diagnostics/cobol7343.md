@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `select-when-clause-violation`
-- **Rule:** ISO [§2023:13.18.51.3 SR1](../../../standard/2023/clause-13-18-51/#13-18-51-3-sr1) - SR6; ISO/IEC 1989:2002 §13.16.49.2
+- **Rule:** ISO [§2023:13.18.51.3 SR1](../../../standard/2023/clause-13-18-51/#13-18-51-3-sr1) - SR6; [§2023:13.16.3 SR23](../../../standard/2023/clause-13-16/#13-16-3-sr23); [§2002:13.16.49.2](../../../standard/2002/clause-13-16-49/#13-16-49-2)
 - **At `--std 85`:** The FORMAT and SELECT WHEN clauses of a record description are not in ANSI X3.23-1985, so the 1985 text has no rule of them.
 
 A SELECT WHEN clause breaks one of its syntax rules: it is not at the 01 level of a record description entry (SR1); some record description entries of its file carry one and some do not (SR2); one condition-name is in the clauses of two entries (SR3); the condition-names' conditional variables are not at one position, usage and size (SR4), or with a FORMAT clause not the first elementary data item (SR5); OTHER is not in the last entry (SR6); or its condition-name names no level-88 entry of a record of the file. The message names the rule, as the edition being compiled numbers it.

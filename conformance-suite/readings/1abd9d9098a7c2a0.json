@@ -1,5 +1,9 @@
 {"rule-digest": "1abd9d9098a7c2a0",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "units", "text": "a record is read and written alike whatever number of records a physical unit holds", "observable": "yes", "restricts": "no"},
+  {"id": "one-physical", "text": "several logical files may be associated with one physical file", "observable": "yes", "restricts": "no"},
+  {"id": "terms", "text": "references to records mean logical records", "observable": "no", "restricts": "no", "clause": "§2014:9.1.1", "quote": "references to records mean to logical records"}],
  "pairs": [
-  {"test": "suite23_two_logical_files_one_physical_file", "test-digest": "00c1b8835869c9aa", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c9-12"}]}
+  {"test": "2002-GR-9_1_1-p5", "test-digest": "d63cc8b191c7d6a8", "shows": ["units"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf21_07", "test-digest": "573a4dfb1a6e8fa6", "shows": ["one-physical"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite23_two_logical_files_one_physical_file", "test-digest": "00c1b8835869c9aa", "shows": ["units", "one-physical"], "how": "read", "reader": "refute-tests-a1-c9-12"}]}

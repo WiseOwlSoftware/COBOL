@@ -1,0 +1,10 @@
+{"rule-digest": "cb3230a430493854",
+ "parts": [
+  {"id": "on", "text": "ON is written", "observable": "yes", "restricts": "no"},
+  {"id": "omitted", "text": "neither word is written, ON is implied", "observable": "yes", "restricts": "no"},
+  {"id": "off", "text": "OFF is written", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-7_2_14_1", "test-digest": "46e1d66d3419d6b4", "shows": ["on", "off"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-7_2_14_3-2", "test-digest": "d388a3140efbdf37", "shows": ["on"], "how": "read", "reader": "opus"},
+  {"test": "FMT-7_3_17_2", "test-digest": "75b8e9fc2eaaff17", "shows": ["omitted"], "how": "read", "reader": "opus"},
+  {"test": "pb65_leap_second_off", "test-digest": "dffe7953f954c686", "shows": ["off"], "how": "read", "reader": "opus"}]}

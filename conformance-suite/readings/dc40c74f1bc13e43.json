@@ -5,4 +5,7 @@
   {"id": "noninteger", "text": "a length that is no integer", "observable": "yes", "restricts": "no"},
   {"id": "too-long", "text": "a length greater than the key", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_9_41_4-14", "test-digest": "8be3c5875a60c845", "shows": ["zero", "too-long"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "GR-14_9_41_4-14", "test-digest": "8be3c5875a60c845", "shows": ["zero", "too-long"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb357_start_length_not_integer", "test-digest": "0e1dafdd22cb7522", "shows": ["noninteger", "too-long"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "start-length-standard-sdidi-amount", "test-digest": "73a7541c5a1c3f5c", "shows": ["negative", "noninteger", "too-long"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "start_length_not_positive", "test-digest": "a95fe9f780d96df1", "shows": ["zero", "negative", "too-long"], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: l1c14_inspect_backward_after
-      *> rules: [GR-14.9.22.4-8, GR-14.9.22.4-9, SR-8.10-T1.10]
+      *> rules: [GR-14.9.22.4-8, GR-14.9.22.4-9, SR-8.10-T1.10,
+      *>    FMT-14.9.22.2]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

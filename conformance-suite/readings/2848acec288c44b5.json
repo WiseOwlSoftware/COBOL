@@ -1,0 +1,6 @@
+{"rule-digest": "2848acec288c44b5",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2023:8.5.1.2", "quote": "COBOL has some language elements for describing physical aspects of a file"}],
+ "pairs": [
+  {"test": "2002-GR-8_5_1_1-p1", "test-digest": "4253c708f3dd4581", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "FMT-13_18_10_2", "test-digest": "4c3d61de4c59881e", "shows": [], "how": "read", "reader": "opus"}]}

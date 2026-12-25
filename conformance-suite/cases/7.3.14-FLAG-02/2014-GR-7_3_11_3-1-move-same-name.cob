@@ -2,7 +2,7 @@
 *> id: 2014-GR-7_3_11_3-1-move-same-name
 *> rules: [GR-7.3.14.4-1, 2014-GR-7.3.11.3-1, 2014-FMT-7.3.11.1,
 *>    2014-GR-7.3.11.3-4, 2014-GR-7.3.11.3-2, GR-7.3.14.4-5,
-*>    2014-GR-7.3.11.3-5]
+*>    2014-GR-7.3.11.3-5, GR-7.3.14.4-4]
 *> accept: {from: 2014}
 *> flag: {kind: directive, at: {from: 2014}}
 *> control: suite14_flag_02_default_is_off

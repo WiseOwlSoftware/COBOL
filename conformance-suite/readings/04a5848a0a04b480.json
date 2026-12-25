@@ -1,0 +1,6 @@
+{"rule-digest": "04a5848a0a04b480",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2002:8.4.2.1.2 SR9", "quote": "Predefined-address NULL is defined in 8.4.2.10, Predefined-address."}],
+ "pairs": [
+  {"test": "pb1427_null_operand_model", "test-digest": "6ea938f5194da4db", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb399_format3_relation_legal_shapes", "test-digest": "4d6d1fb06ba766d2", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "f374618fa49a301b",
+ "parts": [
+  {"id": "identifier-1", "text": "the data item referenced by identifier-1", "observable": "yes", "restricts": "yes"},
+  {"id": "record-names", "text": "all record-names associated with file-name-1", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "return-into-numeric-item", "test-digest": "25fe92a78c0dc8d9", "shows": ["identifier-1"], "how": "read", "reader": "opus"},
+  {"test": "return-into-record-not-all-alphanumeric", "test-digest": "8a8d69efc804ad29", "shows": ["record-names"], "how": "read", "reader": "opus"}]}

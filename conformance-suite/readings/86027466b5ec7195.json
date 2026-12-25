@@ -1,0 +1,5 @@
+{"rule-digest": "86027466b5ec7195",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb1087-same-sort-file-file-area-85", "test-digest": "faec76daf2ea8fbf", "shows": ["rule"], "how": "read", "reader": "opus"}]}

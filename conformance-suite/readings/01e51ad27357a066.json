@@ -1,0 +1,5 @@
+{"rule-digest": "01e51ad27357a066",
+ "parts": [
+  {"id": "rule", "text": "the object code of a contained program is considered inseparable", "observable": "no", "restricts": "no", "clause": "§1985:X.2.3.3", "quote": "is considered in these specifications to be inseparable from the object code resulting from compiling the containing program."}],
+ "pairs": [
+  {"test": "1985-GR-X_2_3_3-3", "test-digest": "fc17053b1987b7e0", "shows": [], "how": "read", "reader": "opus"}]}

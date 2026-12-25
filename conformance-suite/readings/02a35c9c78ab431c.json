@@ -1,0 +1,7 @@
+{"rule-digest": "02a35c9c78ab431c",
+ "parts": [
+  {"id": "literal", "text": "literal-1 shall be specified", "observable": "yes", "restricts": "yes"},
+  {"id": "factory", "text": "The value of literal-1 shall be the name of a method defined in the factory interface of class-name-1", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-14_9_22_2-3", "test-digest": "d95b819474c1d4c4", "shows": ["factory"], "how": "read", "reader": "opus"},
+  {"test": "pb1136-invoke-class-name-identifier-2", "test-digest": "55f3c4b17503d801", "shows": ["literal"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "7a99ef7aa00c349f",
+ "parts": [
+  {"id": "parameter", "text": "the class has a formal parameter, and its name stands for the actual one", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-11_3_4-5", "test-digest": "ec5708a710acf8e7", "shows": ["parameter"], "how": "read", "reader": "opus"},
+  {"test": "pb5753_repeated_parameter_name_2002", "test-digest": "76bc5135e4dfac31", "shows": ["parameter"], "how": "read", "reader": "opus"},
+  {"test": "pb759_parameterized_class", "test-digest": "6dfadb2c7392b158", "shows": ["parameter"], "how": "read", "reader": "opus"}]}

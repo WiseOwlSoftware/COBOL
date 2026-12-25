@@ -22,12 +22,20 @@
       *>   P3 BOTTOM 2        S 5        2  6  7
       *>   P4 TOP 3, BOTTOM 2 S 8        5 12 13
       *> GR1 also: with no FOOTING phrase the only end-of-page
-      *> condition is the page overflow, so B alone has it.
+      *> condition is the page overflow, so of A, B and C B alone has it.
+      *> D goes to line 3 of P1, the last of the page. §2023:14.9.51.4
+      *> GR26 leaves open whether that is an overflow (its item a) says
+      *> "equal to or exceeds the page size", its first sentence "do not
+      *> fit"), but an overflow resets LINAGE-COUNTER to 1. So an
+      *> end-of-page of D with LINAGE-COUNTER at 3 would be one
+      *> "independent of the page overflow condition".
       *> The files are read back one character at a time and the line
       *> feeds before each letter are counted.
       *> Fails if a margin that is not written is not zero, a margin
       *> is not part of the page, a line is added between two pages,
-      *> or an end-of-page is reported without an overflow.
+      *> or an end-of-page is reported without an overflow: a compiler
+      *> that takes the page size as the footing start displays
+      *> FOOTING ON THE LAST LINE.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S23LPAG.
        ENVIRONMENT DIVISION.
@@ -58,6 +66,7 @@
        01  W-EOF  PIC X.
        01  W-LINE PIC 99.
        01  W-EOP  PIC X(3).
+       01  W-D    PIC X VALUE "N".
        01  W-SHOW.
            05  W-AT PIC ZZ9 OCCURS 3.
        PROCEDURE DIVISION.
@@ -74,6 +83,13 @@
            WRITE R1 AFTER ADVANCING 1 LINE
                AT END-OF-PAGE MOVE "C" TO W-EOP (3:1).
            DISPLAY "END-OF-PAGE [" W-EOP "]".
+           MOVE "D" TO R1.
+           WRITE R1 AFTER ADVANCING 1 LINE
+               AT END-OF-PAGE MOVE "Y" TO W-D.
+           IF W-D = "Y" AND LINAGE-COUNTER OF P1 = 3
+               DISPLAY "FOOTING ON THE LAST LINE"
+           ELSE
+               DISPLAY "NO FOOTING ON THE LAST LINE".
            MOVE "A" TO R2 R3 R4.
            WRITE R2 AFTER ADVANCING 1 LINE.
            WRITE R3 AFTER ADVANCING 1 LINE.

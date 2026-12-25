@@ -1,0 +1,10 @@
+{"rule-digest": "c2af577647840316",
+ "parts": [
+  {"id": "modes", "text": "MODE IS AWAY-FROM-ZERO | NEAREST-AWAY-FROM-ZERO | NEAREST-EVEN | NEAREST-TOWARD-ZERO | TOWARD-GREATER | TOWARD-LESSER | TRUNCATION", "observable": "yes", "restricts": "no"},
+  {"id": "prohibited", "text": "MODE IS PROHIBITED", "observable": "yes", "restricts": "no"},
+  {"id": "no-mode", "text": "ROUNDED without the MODE phrase", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-14_7_4_2", "test-digest": "13a7614577a37728", "shows": ["modes"], "how": "read", "reader": "opus"},
+  {"test": "FMT-15_9_2", "test-digest": "38a8d4d0420fd1e9", "shows": ["no-mode"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_7_4_3-1", "test-digest": "953657603edaff48", "shows": ["no-mode"], "how": "read", "reader": "opus"},
+  {"test": "rounded_modes", "test-digest": "bbd1f2e1d284d8b2", "shows": ["modes", "prohibited", "no-mode"], "how": "read", "reader": "opus"}]}

@@ -2,7 +2,7 @@
  "parts": [
   {"id": "format-1", "text": "in standard-decimal arithmetic the format 1 product is that of the arithmetic expression", "observable": "yes", "restricts": "no"},
   {"id": "format-2", "text": "in standard-decimal arithmetic the format 2 product is that of the arithmetic expression", "observable": "yes", "restricts": "no"},
-  {"id": "binary", "text": "the same in standard-binary arithmetic", "observable": "yes", "restricts": "no"}],
+  {"id": "binary", "text": "the same in standard-binary arithmetic", "observable": "implementor", "restricts": "no", "clause": "§2023:A.3", "quote": "The ARITHMETIC IS STANDARD-BINARY clause in the OPTIONS paragraph is dependent on the capabilities of the processor."}],
  "pairs": [
   {"test": "GR-14_9_26_4-3", "test-digest": "97e932d221be198c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "multiply_standard_decimal_intermediate_rounded", "test-digest": "c9a43870bdfcf072", "shows": ["format-1", "format-2"], "how": "read", "reader": "opus"}]}

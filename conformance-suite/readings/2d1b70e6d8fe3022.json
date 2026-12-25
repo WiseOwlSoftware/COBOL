@@ -5,8 +5,12 @@
   {"id": "previous", "text": "PREVIOUS gives a sequential read", "observable": "yes", "restricts": "no"},
   {"id": "random", "text": "otherwise the read is a random read", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-14_8_29_3-17", "test-digest": "0e64661889e82ded", "shows": ["previous", "random"], "how": "read", "reader": "opus"},
   {"test": "g2_read_record_available", "test-digest": "1ac50deb3e1a29a1", "shows": ["implied", "random"], "how": "read", "reader": "opus"},
+  {"test": "g2_read_selection_fpi", "test-digest": "59edc3d92a462764", "shows": ["next", "previous"], "how": "read", "reader": "opus"},
   {"test": "g85_bf29_02-use-85", "test-digest": "17b4ddcac056e49c", "shows": ["next", "random"], "how": "read", "reader": "opus"},
   {"test": "g85_bf29_05", "test-digest": "359ce44f0cd5249d", "shows": ["next", "random"], "how": "read", "reader": "opus"},
   {"test": "pb334_read_previous_sequential_2023", "test-digest": "053ada0a03aeddb4", "shows": ["next", "previous"], "how": "read", "reader": "opus"},
-  {"test": "pb5102_dynamic_at_end_implies_next", "test-digest": "4209814c015976f0", "shows": ["implied", "random"], "how": "read", "reader": "opus"}]}
+  {"test": "pb340_advancing_on_lock_indexed", "test-digest": "0ea33e14e45aa95b", "shows": ["random"], "how": "read", "reader": "opus"},
+  {"test": "pb5102_dynamic_at_end_implies_next", "test-digest": "4209814c015976f0", "shows": ["implied", "random"], "how": "read", "reader": "opus"},
+  {"test": "read_next_after_failure_46", "test-digest": "b7bd739afb97261f", "shows": ["next"], "how": "read", "reader": "opus"}]}

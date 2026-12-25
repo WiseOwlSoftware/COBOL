@@ -1,0 +1,11 @@
+{"rule-digest": "a0c8a9f0a6230891",
+ "parts": [
+  {"id": "identify", "text": "it identifies the program", "observable": "yes", "restricts": "no"},
+  {"id": "other", "text": "it may include the other information", "observable": "yes", "restricts": "no"},
+  {"id": "required", "text": "it is required", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-GR-VI_3_1-p1-control-85", "test-digest": "72649167b610fbf9", "shows": ["identify"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_3_1-p1-division-85", "test-digest": "07ad6aa8cd93182d", "shows": ["required"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_3_1-p1-header-85", "test-digest": "3a016473e5b46d65", "shows": ["required"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_3_2-p1-control-85", "test-digest": "995dfc1e4b267ade", "shows": ["identify"], "how": "read", "reader": "opus"},
+  {"test": "pb7029-identification-paragraphs-85", "test-digest": "368686528e463fa3", "shows": ["identify", "other"], "how": "read", "reader": "opus"}]}

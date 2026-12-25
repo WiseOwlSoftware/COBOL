@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: open_not_open_exempt_statements
-*> rules: [GR-14.9.27.4-6]
+*> rules: [GR-14.9.27.4-6, GR-14.9.27.4-8]
 *> accept: {from: 2023}
 *> requires: [A.3-6, A.3-31, A.4.3,
 *>    A.4.12]

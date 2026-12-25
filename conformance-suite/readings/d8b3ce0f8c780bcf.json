@@ -1,0 +1,6 @@
+{"rule-digest": "d8b3ce0f8c780bcf",
+ "parts": [
+  {"id": "access", "text": "the data may be accessed and processed by any program that describes the record", "observable": "yes", "restricts": "no"},
+  {"id": "redefine", "text": "and that optionally redefines it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf31_05", "test-digest": "0c92575ccd48b074", "shows": ["access", "redefine"], "how": "read", "reader": "opus"}]}

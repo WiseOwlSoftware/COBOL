@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: 2002-SR-A_2_6_2-5-legal
       *> rules: [2002-SR-A.2.6.2-5, 2002-SR-12.2.6.2-6,
-      *>    2002-FMT-A.2.6.1]
-      *> accept: [2002]
+      *>    2002-FMT-A.2.6.1, 1985-SR-XIV.3.6.3-4]
+      *> accept: [85, 2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *>---
@@ -13,6 +13,7 @@
       *> names SEND and WRITE as the statements that may hold it, and
       *> lets the implementor restrict a feature-name to one of them;
       *> the harness gives one that SEND accepts.
+      *> §1985:XIV.3.6.3 SR4 says the same of 1985.
       *> The SEND statements, one with AFTER and one with BEFORE, are
       *> accepted. They are not executed, because which destinations
       *> the message control system knows is no part of the program;

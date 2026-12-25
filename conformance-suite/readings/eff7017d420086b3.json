@@ -1,0 +1,12 @@
+{"rule-digest": "eff7017d420086b3",
+ "parts": [
+  {"id": "contained", "text": "names declared within a Configuration Section may be referenced in that program and in any program contained within it", "observable": "yes", "restricts": "no"},
+  {"id": "only", "text": "and in no other program", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "separate-program-names-alphabet-85", "test-digest": "15e2fc7addab216c", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "separate-program-names-alphabet-85-control", "test-digest": "e5f72622db454d92", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "separate-program-names-class-85", "test-digest": "05e648ccba99861a", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "separate-program-names-class-85-control", "test-digest": "4a3ee0e2a7c3fd8e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "separate-program-names-symbolic-character-85", "test-digest": "79e68b553a389b5c", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "separate-program-names-symbolic-character-85-control", "test-digest": "e6a99e1af7c9f76a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7024_global_local_names", "test-digest": "fb069f544aa926b1", "shows": ["contained"], "how": "read", "reader": "opus"}]}

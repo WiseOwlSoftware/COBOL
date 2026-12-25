@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: repository_of_a_function_prototype_and_definition
-      *> rules: [GR-8.13-p2, 2002-GR-8.13-p3, 2014-GR-8.13-p2]
+      *> rules: [GR-8.13-p2, 2002-GR-8.13-p3, 2014-GR-8.13-p2,
+      *>    2002-GR-12.2.7.3-11, 2014-GR-12.3.7.3-11]
       *> accept: {from: 2002}
       *> requires: [A.3-16]
       *> files: [C8BRGPT.cbl, C8BRGD.cbl, C8BRGC.cbl, C8BRGP.cbl]
