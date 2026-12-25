@@ -8,4 +8,5 @@
   {"test": "c13d-next-group-absolute-unpaged", "test-digest": "516727efa3d05606", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "c13d-next-group-absolute-unpaged-control", "test-digest": "c20bb3034f7302ce", "shows": ["relative"], "how": "read", "reader": "opus"},
   {"test": "g85_f01_04", "test-digest": "fffedd56d1aca56d", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "g85_f01_06", "test-digest": "2d6cc9ea98c61338", "shows": ["relative"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_f01_06", "test-digest": "2d6cc9ea98c61338", "shows": ["relative"], "how": "read", "reader": "opus"},
+  {"test": "r85-next-group-next-page-unpaged", "test-digest": "01db467c4c989600", "shows": ["next-page"], "how": "read", "reader": "opus"}]}

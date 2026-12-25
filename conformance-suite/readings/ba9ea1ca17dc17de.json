@@ -2,9 +2,14 @@
  "parts": [
   {"id": "integer-2-ok", "text": "integer-2 of three significant digits is accepted", "observable": "yes", "restricts": "no"},
   {"id": "integer-2", "text": "integer-2 of more than three significant digits, 1000, is not allowed", "observable": "yes", "restricts": "yes"},
-  {"id": "integer-1", "text": "integer-1 of more than three significant digits is not allowed", "observable": "yes", "restricts": "yes"}],
+  {"id": "integer-1", "text": "integer-1 of more than three significant digits is not allowed", "observable": "yes", "restricts": "yes"},
+  {"id": "integer-1-ok", "text": "integer-1 of three significant digits is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "c13d-next-group-over-9999-unpaged", "test-digest": "760b28052ca09e60", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-next-group-over-9999-unpaged-control", "test-digest": "3b1a942db5086866", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5252_line_and_next_group_three_digits", "test-digest": "2d95867d480cdb42", "shows": ["integer-2-ok"], "how": "read", "reader": "opus"},
-  {"test": "pb6025_relative_next_group_past_page_limit_85", "test-digest": "1f16364707c60c47", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb5252_next_group_plus_1000_refused_at_85", "test-digest": "f9997a27ab9a2771", "shows": ["integer-2"], "how": "read", "reader": "opus"},
+  {"test": "pb5252_next_group_plus_1000_refused_at_85_control", "test-digest": "ee8812c1d66c4263", "shows": ["integer-2-ok"], "how": "read", "reader": "opus"},
+  {"test": "pb6025_relative_next_group_past_page_limit_85", "test-digest": "1f16364707c60c47", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-next-group-1000", "test-digest": "56b0a65093a2a8b3", "shows": ["integer-1"], "how": "read", "reader": "opus"},
+  {"test": "r85-next-group-1000-control", "test-digest": "2764e1d1932677e2", "shows": ["integer-1-ok"], "how": "read", "reader": "opus"}]}

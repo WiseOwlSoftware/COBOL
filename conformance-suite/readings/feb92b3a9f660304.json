@@ -5,5 +5,7 @@
   {"id": "file-name-4", "text": "nor file-name-4, of GIVING", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-14_9_23_2-9", "test-digest": "b0164d7c7467a6ed", "shows": ["file-name-2"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_23_2-9-2", "test-digest": "bb8ab06114d1ea90", "shows": ["file-name-4"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_23_2-9-control", "test-digest": "5f34d9389339f721", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb7033_merge_forms_85", "test-digest": "cbd5a66927f82170", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb7033_merge_forms_85", "test-digest": "cbd5a66927f82170", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-merge-second-using-file-is-a-sort-file", "test-digest": "338001b1ac64224d", "shows": ["file-name-3"], "how": "read", "reader": "opus"}]}

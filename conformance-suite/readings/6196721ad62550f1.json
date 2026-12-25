@@ -8,4 +8,5 @@
  "pairs": [
   {"test": "1985-FMT-XIII_2_4_2", "test-digest": "c4907b488e75724a", "shows": ["same", "multiple", "position"], "how": "read", "reader": "opus"},
   {"test": "pb7034_file_and_io_clause_forms_85", "test-digest": "36299b33cfb5d7a0", "shows": ["same", "multiple", "position"], "how": "read", "reader": "opus"},
+  {"test": "r85-report-file-entry-without-optional-words", "test-digest": "897f1275dad8f58f", "shows": ["multiple", "words"], "how": "read", "reader": "opus"},
   {"test": "rw85-same-area-of-three-files", "test-digest": "f50cc32530a12ef5", "shows": ["same", "same-more"], "how": "read", "reader": "opus"}]}

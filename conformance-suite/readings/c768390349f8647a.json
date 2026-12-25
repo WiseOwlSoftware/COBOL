@@ -9,6 +9,8 @@
   {"id": "b2", "text": "b2, the procedures in the same independent segment are allowed", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-XI_4_1_4-13", "test-digest": "5286182ec7cc8e34", "shows": ["applies", "a2"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XVI_3_3_3-1-control", "test-digest": "b1526c88681f3489", "shows": ["applies", "a1"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XVI_3_3_3-L2_1-control", "test-digest": "1457784139215dd8", "shows": ["applies", "b1"], "how": "read", "reader": "opus"},
   {"test": "e85-merge-proc-other-independent-segment", "test-digest": "ef63a1629899eea1", "shows": ["independent"], "how": "read", "reader": "opus"},
   {"test": "e85-merge-proc-other-independent-segment-control", "test-digest": "abd2e704ccf6ed82", "shows": ["b2"], "how": "read", "reader": "opus"},
   {"test": "e85-merge-procs-two-independent-segments", "test-digest": "cc9e3e4bedf49fc7", "shows": ["not-independent"], "how": "read", "reader": "opus"},

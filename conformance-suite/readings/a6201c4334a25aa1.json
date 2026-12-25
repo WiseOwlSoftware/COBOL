@@ -7,5 +7,7 @@
   {"test": "c13r-sign-clause-legal", "test-digest": "2e881d75a2343363", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13r-sign-report-unsigned-flagged", "test-digest": "d97564c73c323bbc", "shows": ["no-s"], "how": "read", "reader": "opus"},
   {"test": "pb5790-report-sign-separate-blank-when-zero-85", "test-digest": "b06915d226d20daa", "shows": ["signed"], "how": "read", "reader": "opus"},
+  {"test": "r85-report-sign-clause-on-an-alphanumeric-item", "test-digest": "27fc0b6a4cc253fb", "shows": ["not-numeric"], "how": "read", "reader": "opus"},
+  {"test": "r85-report-sign-clause-on-an-alphanumeric-item-control", "test-digest": "d6ed6f79329eddb8", "shows": ["signed"], "how": "read", "reader": "opus"},
   {"test": "rw85-sign-and-value-ok", "test-digest": "d55c4ad69f566db0", "shows": ["signed"], "how": "read", "reader": "opus"},
   {"test": "rw85-sign-without-s", "test-digest": "e85b2291801c23b4", "shows": ["no-s"], "how": "read", "reader": "opus"}]}

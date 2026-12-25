@@ -6,4 +6,5 @@
   {"id": "contained", "text": "the same for the directly contained programs", "observable": "yes", "restricts": "no"},
   {"id": "contained-indirect", "text": "the same for the indirectly contained programs", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_f02_03", "test-digest": "bafffec3b55c54e3", "shows": ["first", "cancel", "other", "contained"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_f02_03", "test-digest": "bafffec3b55c54e3", "shows": ["first", "cancel", "other", "contained"], "how": "read", "reader": "opus"},
+  {"test": "r85-state-of-an-indirectly-contained-program", "test-digest": "5e49f0abcd1f629d", "shows": ["contained-indirect"], "how": "read", "reader": "opus"}]}

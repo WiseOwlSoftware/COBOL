@@ -9,4 +9,7 @@
  "pairs": [
   {"test": "c13d-rgd-group-referenced", "test-digest": "212b13bd425fd883", "shows": ["other"], "how": "read", "reader": "opus"},
   {"test": "c13d-rgd-group-referenced-control", "test-digest": "5cb6537348a7858f", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb7034_report_group_entry_formats_85", "test-digest": "518233be379c73e1", "shows": ["generate"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf35_07", "test-digest": "76e712e61b69a423", "shows": ["use", "unnamed"], "how": "read", "reader": "opus"},
+  {"test": "pb7034_report_group_entry_formats_85", "test-digest": "518233be379c73e1", "shows": ["generate"], "how": "read", "reader": "opus"},
+  {"test": "pb7034_report_group_line_sum_forms_85", "test-digest": "d754b9c25ab9ef74", "shows": ["upon"], "how": "read", "reader": "opus"},
+  {"test": "sum-counter-qualified-by-its-report-group-85", "test-digest": "edccb00561d8dcc7", "shows": ["qualifier"], "how": "read", "reader": "opus"}]}

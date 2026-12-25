@@ -12,4 +12,8 @@
   {"test": "g85-sort-file-in-two-same-sort-areas-control", "test-digest": "bc6338b4411d12e7", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1087-same-sort-file-two-record-areas-85", "test-digest": "1d04bdbd4eb0b5fc", "shows": ["a"], "how": "read", "reader": "opus"},
   {"test": "pb1087-same-sort-file-two-record-areas-85-control", "test-digest": "76397956b19fdddf", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb5389-report-file-same-area-in-sort-area-85", "test-digest": "b1a301fffeb0af2c", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb5389-report-file-same-area-in-sort-area-85", "test-digest": "b1a301fffeb0af2c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-same-area-partly-in-same-sort-merge-area", "test-digest": "9452b6f8f871d759", "shows": ["c-sort-merge"], "how": "read", "reader": "opus"},
+  {"test": "r85-same-area-partly-in-same-sort-merge-area-control", "test-digest": "7ea0c27eab28c0e3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-sort-file-in-two-same-sort-merge-areas", "test-digest": "835e84fc33cee866", "shows": ["b-sort-merge"], "how": "read", "reader": "opus"},
+  {"test": "r85-sort-file-in-two-same-sort-merge-areas-control", "test-digest": "4717c0099bc54f96", "shows": [], "how": "read", "reader": "opus"}]}

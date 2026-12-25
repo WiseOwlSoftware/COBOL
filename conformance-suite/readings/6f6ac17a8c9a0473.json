@@ -9,4 +9,6 @@
  "pairs": [
   {"test": "e85-same-sort-area-no-sort-file", "test-digest": "60bac533c64f0d41", "shows": ["one-sort-file"], "how": "read", "reader": "opus"},
   {"test": "e85-same-sort-area-no-sort-file-control", "test-digest": "d7bc93c809b407da", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "g85_f26_03", "test-digest": "0e9d61bac78f1c09", "shows": ["not-shared", "not-open"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_f26_03", "test-digest": "0e9d61bac78f1c09", "shows": ["not-shared", "not-open"], "how": "read", "reader": "opus"},
+  {"test": "r85-same-sort-merge-area-no-sort-file", "test-digest": "ee6c407f755db565", "shows": ["one-sort-merge-file"], "how": "read", "reader": "opus"},
+  {"test": "r85-same-sort-merge-area-no-sort-file-control", "test-digest": "103dde5cdf327def", "shows": [], "how": "read", "reader": "opus"}]}

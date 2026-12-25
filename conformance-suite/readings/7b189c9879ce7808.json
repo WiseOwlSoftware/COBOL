@@ -19,4 +19,5 @@
   {"test": "c13d-rgd-format2-level-48-childless-control", "test-digest": "5030e19842aead47", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-rgd-four-levels", "test-digest": "fe83c0f054de07b4", "shows": ["levels"], "how": "read", "reader": "opus"},
   {"test": "c13d-rgd-four-levels-control", "test-digest": "2022f70cd2d955d7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5789_page_heading_nonprintable_85", "test-digest": "5b2d67071d9f66dd", "shows": ["one-level"], "how": "read", "reader": "opus"},
   {"test": "pb7034_report_group_entry_formats_85", "test-digest": "518233be379c73e1", "shows": ["b", "two-levels", "three-levels"], "how": "read", "reader": "opus"}]}
