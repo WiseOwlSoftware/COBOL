@@ -19,10 +19,20 @@
           05 OUTER.
              10 INNER.
                 15 ITM PIC X OCCURS 0 TO 5 TIMES DEPENDING ON N.
+      *> REC2 contains a zero-length item and another one, so it is no
+      *> zero-length item: it has the one character of F. Fails if a
+      *> group with any zero-length item counts as one: [] and [   ].
+       01 REC2.
+          05 F PIC X VALUE "F".
+          05 INNER2.
+             10 ITM2 PIC X OCCURS 0 TO 5 TIMES DEPENDING ON N.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE 0 TO N
            DISPLAY "[" OUTER "]"
            MOVE OUTER TO R
+           DISPLAY "[" R "]"
+           DISPLAY "[" REC2 "]"
+           MOVE REC2 TO R
            DISPLAY "[" R "]"
            STOP RUN.

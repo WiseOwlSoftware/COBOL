@@ -20,6 +20,10 @@
       *> true"): FWD=OMIT. The MOVE of X is no argument, so the
       *> condition is set, the declarative names it, and RESUME AT
       *> NEXT STATEMENT goes on after the MOVE.
+      *> The second activation has the argument, so the condition is
+      *> not true for the parameter: FWD=GIVN, and the MOVE sets no
+      *> condition. Fails if each reference to an OPTIONAL parameter
+      *> raises it.
        >>TURN EC-FUNCTION-ARG-OMITTED CHECKING ON
        IDENTIFICATION DIVISION.
        FUNCTION-ID. FN7802I.
@@ -70,7 +74,10 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 W PIC X(4).
+       01 V PIC X(4) VALUE "ABCD".
        PROCEDURE DIVISION.
            MOVE FUNCTION FN7802O (OMITTED) TO W
+           MOVE FUNCTION FN7802O (V) TO W
+           DISPLAY "W=" W
            STOP RUN.
        END PROGRAM PB7802M.
