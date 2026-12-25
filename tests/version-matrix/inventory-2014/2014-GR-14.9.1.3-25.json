@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-GR-14.9.1.3-25",
  "rule-digest": "5dfeb39c9fa2",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportAcceptScreen",
- "test-ref": "conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-exception; conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-minimal",
- "notes": "§2014:14.9.1.3 GR25 (unsuccessful completion) governs only the screen format of ACCEPT, an optional element (2014 A.4.1) declined by docs/conformance/4/SCREEN.md and 2014-DOC-A.4.1-1; the cases are refused at 2014 (COBOL1707 the statement, COBOL1560 the SCREEN SECTION or CURSOR clause). Probes: AT LINE / AT COL / LINE / COL on a data item are refused COBOL1707 too."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ScreenStatementEmitter.cs#Outcome",
+ "test-ref": "conformance:cases/14.8.10@2002-DISPLAY-STATEMENT/scr-show-screen-condition-declarative; conformance:cases/14.8.10@2002-DISPLAY-STATEMENT/scr-show-screen-conditions-not-checked; conformance:cases/9.2@2002-Screens/2002-GR-9_2_3-3",
+ "notes": "An unsuccessful completion, a function key or an EC-SCREEN condition gives control to the ON EXCEPTION phrase; without the phrase an enabled condition gives it to its declarative or its PERFORM. The programs scr-show-screen-condition-declarative, scr-show-screen-conditions-not-checked and 2002-GR-9_2_3-3 show it through what they print. retired-witness: conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-exception (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-minimal (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportAcceptScreen (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

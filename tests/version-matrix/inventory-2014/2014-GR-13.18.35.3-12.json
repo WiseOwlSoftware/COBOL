@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-GR-13.18.35.3-12",
  "rule-digest": "19f0c0389810",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.35-LINE/a42-screen-line",
- "notes": "Screen handling is an optional element of §2014:A.4.1 that is not claimed (docs/CONFORMANCE.md rows 2014-DOC-A.4.1-*), so it is refused at --std 2014. The format 2 LINE clause, PLUS and MINUS forms included, is refused as a clause (a42-screen-line, COBOL1560)."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Screens/ScreenPlacement.cs#PlaceEntry; src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#PositionOf",
+ "test-ref": "conformance:cases/13.16.33@2002-LINE-CLAUSE/2002-GR-13_16_33_3-12; conformance:wiseowl/cases/13.18.14-COLUMN/scr-dump-line-and-column-placement",
+ "notes": "A LINE clause with PLUS or MINUS counts from the line of the last character of the preceding item of the record. The program 2002-GR-13_16_33_3-12 shows it through what it prints. The case scr-dump-line-and-column-placement shows it on the screen or in the data after the statement. retired-witness: conformance:wiseowl/cases/13.18.35-LINE/a42-screen-line (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

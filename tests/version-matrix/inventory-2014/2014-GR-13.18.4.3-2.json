@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-GR-13.18.4.3-2",
  "rule-digest": "9a30b94e783e",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.4-BACKGROUND-COLOR/a42-screen-background-color",
- "notes": "Screen rule (§2014:13.18.4); screen handling is optional with all its rules (§2014:A.4 p2, §2014:A.4.1) and not claimed (docs/conformance/4/SCREEN.md, the 2014-DOC-A.4.1 entries). Refused at --std 2014 with COBOL1560 by the listed case(s), run here; a compiler that accepted the construct would fail their pinned diagnostic."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Screens/ScreenAppearance.cs#Background; src/WiseOwl.Cobol.Lowering/Verbs/ScreenSectionEmitter.cs#Operand",
+ "test-ref": "conformance:wiseowl/cases/13.18.23-FOREGROUND-COLOR/scr-dump-colors",
+ "notes": "The integer, or the value of the identifier read in each statement, is the number of the background color. The case scr-dump-colors shows it on the screen or in the data after the statement. retired-witness: conformance:wiseowl/cases/13.18.4-BACKGROUND-COLOR/a42-screen-background-color (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

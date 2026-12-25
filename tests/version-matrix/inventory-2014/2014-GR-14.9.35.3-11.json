@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-GR-14.9.35.3-11",
  "rule-digest": "61bbb1cff0ae",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportSetAttribute",
- "test-ref": "conformance:wiseowl/cases/14.9.39-SET/a42-set-attribute",
- "notes": "§2014:14.9.35.3 GR11. Screen handling (§2014:A.4.1) is not claimed (docs/conformance section 5, A.4.2; 2014-DOC-A.1-11); a42-set-attribute pins COBOL1707 for SET format 6 at 2014."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Screens/CobolScreen.cs#SetAttribute; src/WiseOwl.Cobol.Runtime/Screens/ScreenAppearance.cs#Set",
+ "test-ref": "conformance:wiseowl/cases/14.9.39-SET/scr-dump-set-attribute",
+ "notes": "The statement changes the settings of the entry it names, and every later ACCEPT and DISPLAY uses the latest ones. The case scr-dump-set-attribute shows it on the screen or in the data after the statement. retired-witness: conformance:wiseowl/cases/14.9.39-SET/a42-set-attribute (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportSetAttribute (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

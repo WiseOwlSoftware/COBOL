@@ -3,6 +3,6 @@
  "rule-digest": "3a4c74eb7d8a",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4#cobolWord; src/WiseOwl.Cobol.Editions/ContextSensitiveWords.cs#ContextSensitiveWords",
- "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_17; conformance:wiseowl/cases/13.18.23-FOREGROUND-COLOR/a42-screen-foreground-color; conformance:cases/8.10-Context-sensitive-words/suite14_context_sensitive_words_as_names",
- "notes": "§2014:8.10. Reserving FOREGROUND-COLOR everywhere would refuse T1_17; not recognizing it in the screen entry would lose a42-screen-foreground-color's 'COBOL1560: the FOREGROUND-COLOR clause'. Arms: keyword in the screen description entry: a42-screen-foreground-color (screen handling is not claimed, docs/conformance, so the keyword is recognized and refused); user-defined word elsewhere: T1_17. Also suite14_context_sensitive_words_as_names."
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_17; conformance:cases/8.10-Context-sensitive-words/suite14_context_sensitive_words_as_names; conformance:cases/8@2002-Language-fundamentals/scr-show-word-foreground-color",
+ "notes": "§2014:8.10. Reserving FOREGROUND-COLOR everywhere would refuse T1_17; not recognizing it in the screen entry would refuse scr-show-word-foreground-color. Arms: keyword in the screen description entry: scr-show-word-foreground-color; user-defined word elsewhere: T1_17. Also suite14_context_sensitive_words_as_names. retired-witness: conformance:wiseowl/cases/13.18.23-FOREGROUND-COLOR/a42-screen-foreground-color (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

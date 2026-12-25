@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-GR-9.2.3-p1",
  "rule-digest": "fef826c25ad9",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportCrtStatusClause",
- "test-ref": "conformance:wiseowl/cases/12.3.7-SPECIAL-NAMES/a42-special-names-crt-status; conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-minimal",
- "notes": "§2014:A.4.1 item 21 (Screens, 9.2) is an optional element and not claimed (docs/conformance/4/SCREEN.md). CRT status; the CRT STATUS clause and the screen ACCEPT are refused."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Screens/CobolScreen.cs#Accept; src/WiseOwl.Cobol.Lowering/Verbs/ScreenStatementEmitter.cs#Emit",
+ "test-ref": "conformance:cases/9.2@2002-Screens/2002-GR-9_2_3-1",
+ "notes": "The status is four characters, set by the ACCEPT before a phrase or a declarative of it runs. The program 2002-GR-9_2_3-1 shows it through what it prints. retired-witness: conformance:wiseowl/cases/12.3.7-SPECIAL-NAMES/a42-special-names-crt-status (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-minimal (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportCrtStatusClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

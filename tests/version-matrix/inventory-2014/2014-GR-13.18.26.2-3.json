@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-GR-13.18.26.2-3",
  "rule-digest": "1d305895209b",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.26-FULL/a42-screen-full",
- "notes": "FULL is a screen clause; SCREEN SECTION is not claimed (docs/conformance/4/SCREEN.md) and a42-screen-full is refused at 2014 with COBOL1560."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Screens/FieldEditor.cs#FullSatisfied; src/WiseOwl.Cobol.Runtime/Screens/FieldEditor.cs#Terminate",
+ "test-ref": "conformance:cases/13.16.24@2002-FULL-clause/2002-GR-13_16_24_2-3",
+ "notes": "The enter key is refused while an entered field with the clause does not satisfy it: an alphanumeric or national field is all spaces or has non-space first and last characters, a numeric field is zero or shows every digit, a boolean field holds 0 and 1 only. The program 2002-GR-13_16_24_2-3 shows it through what it prints. retired-witness: conformance:wiseowl/cases/13.18.26-FULL/a42-screen-full (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

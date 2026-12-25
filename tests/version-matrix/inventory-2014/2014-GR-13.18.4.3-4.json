@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-GR-13.18.4.3-4",
  "rule-digest": "a9e48e57e49c",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.4-BACKGROUND-COLOR/a42-screen-background-color",
- "notes": "Screen rule (§2014:13.18.4); screen handling is optional with all its rules (§2014:A.4 p2, §2014:A.4.1) and not claimed (docs/conformance/4/SCREEN.md, the 2014-DOC-A.4.1 entries). Refused at --std 2014 with COBOL1560 by the listed case(s), run here; a compiler that accepted the construct would fail their pinned diagnostic."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Screens/ScreenAppearance.cs#Background; src/WiseOwl.Cobol.Runtime/Screens/ScreenAppearance.cs#Color; src/WiseOwl.Cobol.Runtime/Screens/VirtualScreen.cs#DefaultBackground",
+ "test-ref": "conformance:cases/13.16.21@2002-FOREGROUND-COLOR-clause/2002-GR-13_16_21_3-4",
+ "notes": "An item without the clause, or with a value outside 0 to 7, has the screen's default background color (docs/CONFORMANCE.md, row DOC-A.1-11). The program 2002-GR-13_16_21_3-4 shows it through what it prints. retired-witness: conformance:wiseowl/cases/13.18.4-BACKGROUND-COLOR/a42-screen-background-color (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

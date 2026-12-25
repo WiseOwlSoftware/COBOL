@@ -1,10 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.10.3-13",
  "rule-digest": "cc03cc5f43ef",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportDisplayScreen; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindDeclarations; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#displayStatement",
- "test-ref": "conformance:wiseowl/cases/14.9.11-DISPLAY/a42-display-screen-minimal; conformance:wiseowl/cases/14.9.11-DISPLAY/a42-display-screen-positioned",
- "notes": "§2002:14.8.10.3 GR13 \"The LINE and COLUMN phrases give the position on the terminal display screen at which the ...\" Screen handling (§2002:B.3 item 1) is not claimed: docs/conformance/11/2002-DOC-B.3-1.md. The screen section is refused by name (COBOL1560), so the statement can never reach the rule. Link right: GR-14.9.11.4-14 has the same words and effect.",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ScreenStatementBinder.cs#Position; src/WiseOwl.Cobol.Runtime/Screens/ScreenPlacement.cs#Place",
+ "test-ref": "conformance:cases/14.8.10@2002-DISPLAY-STATEMENT/2002-GR-14_8_10_3-13; conformance:wiseowl/cases/14.9.11-DISPLAY/scr-dump-record-position",
+ "notes": "The values of the LINE and COLUMN phrases are the first line and column of the screen record; each position within the record is added to them. The program 2002-GR-14_8_10_3-13 shows it through what it prints. The case scr-dump-record-position shows it on the screen or in the data after the statement. retired-witness: conformance:wiseowl/cases/14.9.11-DISPLAY/a42-display-screen-minimal (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: conformance:wiseowl/cases/14.9.11-DISPLAY/a42-display-screen-positioned (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportDisplayScreen (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-SR-13.18.35.2-11",
  "rule-digest": "f1f62a527afd",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.35-LINE/a42-screen-line",
- "notes": "MINUS and its sign form (SR11) belongs to the screen format of the LINE clause, in the screen module of §2014:A.4.1 declined in docs/conformance/4/SCREEN.md; the clause is refused at 2014 with COBOL1560 (§2014:13.18.35.2)."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolScreen.g4#screenLineClause; src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#PositionOf",
+ "test-ref": "unit:ScreenModelTests.LineAndColumn_KeepTheirKindAndTheirIntegerOrOperand",
+ "notes": "The word MINUS and the sign - are one alternative of the clause and one kind of position. The runtime test LineAndColumn_KeepTheirKindAndTheirIntegerOrOperand shows it on the engine. retired-witness: conformance:wiseowl/cases/13.18.35-LINE/a42-screen-line (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

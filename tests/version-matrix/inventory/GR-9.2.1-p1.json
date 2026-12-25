@@ -1,9 +1,9 @@
 {
  "rule-id": "GR-9.2.1-p1",
  "rule-digest": "c781a3c99f9a",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#DiagnosticCatalog",
- "test-ref": "conformance:wiseowl/cases/9.2.3-CRT-status/a42-screen-section",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Screens/ScreenPlacement.cs#Place; src/WiseOwl.Cobol.Runtime/Screens/VirtualScreen.cs#VirtualScreen",
+ "test-ref": "conformance:cases/9.2@2002-Screens/2002-GR-9_2_1-p1; conformance:wiseowl/cases/9.2.1-Terminal-screen/scr-dump-national-item-columns",
  "editions": "2002,2014,2023",
- "notes": "§2023:9.2.1: the terminal screen belongs to the ACCEPT/DISPLAY screen facility, which is not claimed (docs/conformance/5/A.4.2.md); SCREEN SECTION is refused by name (COBOL1560) at 2023. The national column correspondence does not arise."
+ "notes": "The virtual screen is a grid of lines and columns, and a column holds one character position of a display or a national item. The program 2002-GR-9_2_1-p1 shows it through what it prints. The case scr-dump-national-item-columns shows it on the screen or in the data after the statement. retired-witness: conformance:wiseowl/cases/9.2.3-CRT-status/a42-screen-section (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#DiagnosticCatalog (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }
