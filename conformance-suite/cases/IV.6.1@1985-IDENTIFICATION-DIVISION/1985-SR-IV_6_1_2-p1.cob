@@ -2,7 +2,8 @@
       *> id: 1985-SR-IV_6_1_2-p1
       *> rules: [1985-SR-IV.6.1.2-p1]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: [85]}
+      *> control: 1985-SR-IV_6_1_2-p1-control
       *>---
       *> §1985:IV.6.1.2 p1 (IDENTIFICATION DIVISION). A refusal: the
       *> rule forbids line 7 of the program below, and WiseOwl refuses
@@ -16,7 +17,7 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. IDBAD.
        DATE-WRITTEN. 1985-01-01.
-       AUTHOR. A WRITER.
+<<     AUTHOR. A WRITER.
        PROCEDURE DIVISION.
        P0.
            DISPLAY "ID OK".

@@ -2,7 +2,8 @@
       *> id: 1985-SR-IV_4_2_1-5
       *> rules: [1985-SR-IV.4.2.1-5]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: [85]}
+      *> control: 1985-SR-IV_4_2_1-5-control
       *>---
       *> §1985:IV.4.2.1 SR5 (LANGUAGE STRUCTURE). A refusal: the rule
       *> forbids line 7 of the program below, and WiseOwl refuses it at
@@ -15,5 +16,5 @@
        DATA DIVISION.
        PROCEDURE DIVISION.
        P1.
-           DISPLAY"HI".
+<<         DISPLAY"HI".
            STOP RUN.

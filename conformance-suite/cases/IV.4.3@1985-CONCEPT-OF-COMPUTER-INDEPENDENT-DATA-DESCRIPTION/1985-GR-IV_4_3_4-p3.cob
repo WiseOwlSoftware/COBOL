@@ -2,7 +2,10 @@
       *> id: 1985-GR-IV_4_3_4-p3
       *> rules: [1985-GR-IV.4.3.4-p3]
       *> source-format: fixed
-      *> portable: unverified
+      *> requires: [intrinsic-function-module]
+      *> flag: {kind: syntax, at: [85], why: "the source text shows
+      *>    where the function-identifier stands"}
+      *> control: 1985-GR-IV_4_3_4-p3-control
       *>---
       *> §1985:IV.4.3.4 p3 (CONCEPT OF COMPUTER INDEPENDENT DATA
       *> DESCRIPTION). A refusal: the rule forbids line 12 of the
@@ -21,6 +24,6 @@
        01  N                 PIC 9(4).
        PROCEDURE DIVISION.
        MAIN-PARA.
-           MOVE FUNCTION LENGTH(SRC) TO N.
-           DISPLAY N.
+<<         MOVE FUNCTION LENGTH(SRC) TO N.
+           IF N = 5 DISPLAY "OK".
            STOP RUN.

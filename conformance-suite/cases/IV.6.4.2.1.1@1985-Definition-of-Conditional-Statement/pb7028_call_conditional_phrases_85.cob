@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7028_call_conditional_phrases_85
-      *> rules: [1985-GR-IV.6.4.2.1.1-8]
+      *> rules: [1985-GR-IV.6.4.2.1.1-8, 1985-GR-IV.6.4.2.1.1.1-7]
       *> accept: [85]
       *> source-format: fixed
       *>---

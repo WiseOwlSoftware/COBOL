@@ -2,7 +2,8 @@
       *> id: 1985-SR-IV_4_2_2_2_3-L3_1
       *> rules: [1985-SR-IV.4.2.2.2.3-L3.1]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: [85]}
+      *> control: 1985-SR-IV_4_2_2_2_3-L3_1-control
       *>---
       *> §1985:IV.4.2.2.2.3 SRL3.1 (Literals). A refusal: the rule
       *> forbids line 8 of the program below, and WiseOwl refuses it at
@@ -16,6 +17,6 @@
        01  X PIC 9(3) VALUE 5.
        PROCEDURE DIVISION.
        P1.
-           ADD SPACE TO X.
-           DISPLAY X.
+<<         ADD SPACE TO X.
+           IF X = 5 DISPLAY "OK".
            STOP RUN.

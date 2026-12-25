@@ -2,7 +2,8 @@
       *> id: 1985-SR-IV_7_3_3-p2
       *> rules: [1985-SR-IV.7.3.3-p2]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: [85]}
+      *> control: 1985-SR-IV_7_3_3-p2-control
       *>---
       *> §1985:IV.7.3.3 p2 (DIVISION, SECTION, PARAGRAPH FORMATS). A
       *> refusal: the rule forbids line 8 of the program below, and
@@ -17,5 +18,5 @@
        PROCEDURE DIVISION.
        P1.
            DISPLAY "X".
-            P2.
+<<          P2.
            STOP RUN.

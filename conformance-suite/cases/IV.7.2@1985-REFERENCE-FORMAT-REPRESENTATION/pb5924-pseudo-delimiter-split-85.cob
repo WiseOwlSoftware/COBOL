@@ -2,17 +2,18 @@
       *> id: pb5924-pseudo-delimiter-split-85
       *> rules: [1985-SR-IV.7.2.2-p4]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: [85]}
+      *> control: pb5924-pseudo-delimiter-split-85-control
       *>---
-      *> kb/Work PB5924. §1985:IV.7.2.2 (cite.py: OK):
-      *> "Both characters composing the separator"
-      *> An opening == whose two characters straddle a continued line and its
-      *> continuation line is refused.
+      *> §1985:IV.7.2.2 p4: "Both characters composing the separator
+      *> '==' must be on the same line." The first of the two ends the
+      *> continued line, and the second begins the continuation line,
+      *> which is marked.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. EQEQS.
        PROCEDURE DIVISION.
        P1.
-                                                               REPLACE =
-      -    =AAA== BY =="OK"==.
+           REPLACE =
+<<    -    =AAA== BY =="OK"==.
            DISPLAY AAA.
            STOP RUN.

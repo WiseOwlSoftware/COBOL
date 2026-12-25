@@ -2,7 +2,8 @@
       *> id: pb5924-declaratives-not-first-85
       *> rules: [1985-SR-IV.6.4.1.1-p1]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: [85]}
+      *> control: pb5924-declaratives-not-first-85-control
       *>---
       *> kb/Work PB5924. §1985:IV.6.4.1.1 (cite.py: OK): "Declarative sections must be grouped at the beginning of the Procedure Division"
       *> The DECLARATIVES portion follows a nondeclarative section; it is not at the beginning: refused.
@@ -24,7 +25,7 @@
        P1.
            DISPLAY "MAIN".
            STOP RUN.
-       DECLARATIVES.
+<<     DECLARATIVES.
        D1 SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON F1.
        D1-P.

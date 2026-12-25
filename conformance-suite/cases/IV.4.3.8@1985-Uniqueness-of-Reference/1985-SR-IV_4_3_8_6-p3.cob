@@ -2,7 +2,8 @@
       *> id: 1985-SR-IV_4_3_8_6-p3
       *> rules: [1985-SR-IV.4.3.8.6-p3]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: [85]}
+      *> control: 1985-SR-IV_4_3_8_6-p3-control
       *>---
       *> §1985:IV.4.3.8.6 p3 (Uniqueness of Reference). A refusal: the
       *> rule forbids line 14 of the program below, and WiseOwl refuses
@@ -23,6 +24,6 @@
        P1.
            MOVE ALL "N" TO G1.
            MOVE "Y" TO V (2).
-           IF V-ON
+<<         IF V-ON
                DISPLAY "ON".
            STOP RUN.

@@ -2,7 +2,8 @@
       *> id: 1985-SR-IV_2_1_2-p2
       *> rules: [1985-SR-IV.2.1.2-p2]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: [85]}
+      *> control: 1985-SR-IV_2_1_2-p2-control
       *>---
       *> §1985:IV.2.1.2 p2 (DEFINITION OF A GENERAL FORMAT). A refusal:
       *> the rule forbids line 10 of the program below, and WiseOwl
@@ -16,9 +17,9 @@
       * supplied by the user. MOVE omits identifier-1/literal-1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 X PIC 9 VALUE 0.
+       01 X PIC X VALUE "0".
        PROCEDURE DIVISION.
        M.
-           MOVE TO X.
+<<         MOVE TO X.
            DISPLAY "X=" X.
            STOP RUN.

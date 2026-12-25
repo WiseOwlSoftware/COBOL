@@ -2,7 +2,8 @@
       *> id: 1985-SR-IV_4_3_2_1-p1
       *> rules: [1985-SR-IV.4.3.2.1-p1]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: [85]}
+      *> control: 1985-SR-IV_4_3_2_1-p1-control
       *>---
       *> §1985:IV.4.3.2.1 p1 (Concept of Levels). A refusal: the rule
       *> forbids line 8 of the program below, and WiseOwl refuses it at
@@ -17,7 +18,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  G.
-           50  G1            PIC X VALUE "A".
+<<         50  G1            PIC X VALUE "A".
        PROCEDURE DIVISION.
        MAIN-PARA.
            DISPLAY G.

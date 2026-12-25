@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: 1985-SR-X_2_2-p1
-      *> rules: [1985-SR-X.2.2-p1]
+      *> rules: [1985-SR-X.2.2-p1, 1985-SR-IV.5.2-p1,
+      *>    1985-SR-VI.2.2-p1, 1985-SR-IV.7.1-p3]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: [85]}
+      *> control: 1985-SR-X_2_2-p1-control
       *>---
       *> §1985:X.2.2 p1 (NESTED SOURCE PROGRAMS). A refusal: the rule
       *> forbids line 6 of the program below, and WiseOwl refuses it at
@@ -15,9 +17,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 W PIC XX VALUE "OK".
-       ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       SOURCE-COMPUTER. X.
+<<     ENVIRONMENT DIVISION.
        PROCEDURE DIVISION.
        P-1.
            DISPLAY "W=" W.

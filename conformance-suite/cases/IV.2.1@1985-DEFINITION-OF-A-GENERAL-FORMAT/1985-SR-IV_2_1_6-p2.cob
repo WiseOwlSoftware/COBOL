@@ -2,7 +2,8 @@
       *> id: 1985-SR-IV_2_1_6-p2
       *> rules: [1985-SR-IV.2.1.6-p2]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: [85]}
+      *> control: 1985-SR-IV_2_1_6-p2-control
       *>---
       *> §1985:IV.2.1.6 p2 (DEFINITION OF A GENERAL FORMAT). A refusal:
       *> the rule forbids line 3 of the program below, and WiseOwl
@@ -12,7 +13,7 @@
       *> (kb/Work PB4995).
       * PB5453 pilot s-01: the separator period of a format is required
        IDENTIFICATION DIVISION.
-       PROGRAM-ID P02PER.
+<<     PROGRAM-ID P02PER.
        PROCEDURE DIVISION.
        P1.
            DISPLAY "RAN".

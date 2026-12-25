@@ -2,7 +2,8 @@
       *> id: 1985-SR-IV_6_4_1_2-p4
       *> rules: [1985-SR-IV.6.4.1.2-p4]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: [85]}
+      *> control: 1985-SR-IV_6_4_1_2-p4-control
       *>---
       *> §1985:IV.6.4.1.2 p4 (General Description). A refusal: the rule
       *> forbids line 8 of the program below, and WiseOwl refuses it at
@@ -17,5 +18,5 @@
        PROCEDURE DIVISION.
        MAIN-PARA.
            DISPLAY "OK".
-           "BAD" DISPLAY.
+<<         "BAD" DISPLAY.
            STOP RUN.

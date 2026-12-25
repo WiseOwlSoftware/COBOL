@@ -2,7 +2,8 @@
       *> id: 1985-SR-IV_4_2_2_1_3-p1
       *> rules: [1985-SR-IV.4.2.2.1.3-p1]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: [85]}
+      *> control: 1985-SR-IV_4_2_2_1_3-p1-control
       *>---
       *> §1985:IV.4.2.2.1.3 p1 (COBOL Words). A refusal: the rule
       *> forbids line 7 of the program below, and WiseOwl refuses it at
@@ -16,7 +17,7 @@
        PROGRAM-ID. P07RESV.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SOURCE-COMPUTER. MERGE.
+<<     SOURCE-COMPUTER. MERGE.
        PROCEDURE DIVISION.
        MAIN-PARA.
            DISPLAY "RAN".
