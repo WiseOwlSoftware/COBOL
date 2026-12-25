@@ -275,7 +275,7 @@ RED NOT FOUND FROM 4
 ## Proven by
 
 <!-- generated:proven-by -->
-66 conformance-suite test(s) name a rule of this entry in their header:
+68 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.34-RETURN/pb351_delimited_conditional_operand`
 - `conformance-suite/cases/14.9.37-SEARCH/pb211-search-varying-noninteger`
@@ -314,6 +314,8 @@ RED NOT FOUND FROM 4
 - `conformance-suite/cases/14.9.37-SEARCH/pb6096-search-no-when`
 - `conformance-suite/cases/14.9.37-SEARCH/search-all-key-second-index`
 - `conformance-suite/cases/14.9.37-SEARCH/search-all-key-second-index-control`
+- `conformance-suite/cases/14.9.37-SEARCH/search-varying-subscripted-by-first-of-two-indexes`
+- `conformance-suite/cases/14.9.37-SEARCH/search-varying-subscripted-by-first-of-two-indexes-control`
 - `conformance-suite/cases/VI.6.22@1985-SEARCH-STATEMENT/1985-GR-VI_6_22_4-1`
 - `conformance-suite/cases/VI.6.22@1985-SEARCH-STATEMENT/1985-GR-VI_6_22_4-10`
 - `conformance-suite/cases/VI.6.22@1985-SEARCH-STATEMENT/1985-GR-VI_6_22_4-2`
