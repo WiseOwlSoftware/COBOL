@@ -1,0 +1,36 @@
+=== screen 1: 5 lines, 10 columns, cursor 1,2 shown ===
+1       AB
+
+
+
+
+=== screen 2: 5 lines, 10 columns, cursor 2,2 shown ===
+1       AB
+2       CD
+
+
+
+=== screen 3: 5 lines, 10 columns, cursor 3,2 shown ===
+1       AB
+2       CD
+3        F
+
+
+=== screen 4: 5 lines, 10 columns, cursor 4,2 shown ===
+1       AB
+2       CD
+3        F
+4
+
+=== screen 5: 5 lines, 10 columns, cursor 4,3 shown ===
+1       AB
+2       CD
+3        F
+45      HI
+
+=== screen 6: 5 lines, 10 columns, cursor 5,2 shown ===
+1       AB
+2       CD
+3        F
+45      HI
+m

@@ -1,0 +1,27 @@
+=== screen 1: 6 lines, 30 columns, cursor 2,8 shown ===
+ TITLE
+   ABCD
+
+
+
+
+1,2-6: UNDERLINE
+=== screen 2: 6 lines, 30 columns, cursor 3,9 shown ===
+ TITLE
+   ABCD
+   ab  cd
+
+
+
+1,2-6: UNDERLINE
+3,4-5: HIGHLIGHT
+=== screen 3: 6 lines, 30 columns, cursor 5,6 shown ===
+ TITLE
+   ABCD
+   ab  cd
+
+ab/cd
+
+1,2-6: UNDERLINE
+3,4-5: HIGHLIGHT
+5,1-5: REVERSE-VIDEO

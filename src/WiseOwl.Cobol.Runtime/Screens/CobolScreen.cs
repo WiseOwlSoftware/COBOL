@@ -5,7 +5,7 @@ namespace WiseOwl.Cobol.Runtime.Screens;
 
 /// <summary>
 /// The engine of one screen record (docs/rearchitecture/DESIGN-screen-facility.md section 4.3): it places the record, draws its fields
-/// on the run unit's <see cref="VirtualScreen"/>, runs the field editor, and answers what happened. The program's callbacks are the only
+/// on the terminal's <see cref="VirtualScreen"/>, runs the field editor, and answers what happened. The program's callbacks are the only
 /// code that touches COBOL data. An item number is the entry's index in the layout; occurrence numbers count from 1, and are 0 for a
 /// dimension the item does not have.
 /// </summary>
@@ -24,32 +24,36 @@ public sealed class CobolScreen
     private const string NoScreenMode = "9002";         // row I7: the terminal does not show the screen
 
     private readonly ScreenFieldSpec[] _layout;
+    private readonly ScreenAttributeSettings _attributes;
     private readonly Func<int, int, int, string> _load;
-    private readonly Func<int, int, int, string, bool> _store;
+    private readonly Func<int, int, int, string, ScreenConditions> _store;
     private readonly Func<int, string, bool> _consistent;
     private readonly Func<int, long> _operand;
     private readonly Func<int, string> _unchanged;
     private readonly bool _decimalPointIsComma;
     private readonly string _currencySigns;
 
-    // What SET ATTRIBUTE changed, one setting for each entry; empty until the first SET (§2023:14.9.39.4 GR11). A new engine has
-    // the attributes "as specified in the screen description entry" (§2023:14.6.2.3.2).
-    private ScreenAttributeSetting[] _settings = [];
-
-    /// <summary>The engine of a layout. <paramref name="load"/> (item, occurrence 1, occurrence 2) runs the item's MOVE from its source,
+    /// <summary>The engine of a layout. <paramref name="attributes"/> holds what the SET ATTRIBUTE statements changed for the
+    /// record's entries: it is the generated code's, which keeps it where the source element's static items are, because several
+    /// engines of one record (an activation each of a function or of a recursive program) share the one copy
+    /// (<see cref="ScreenAttributeSettings"/>). <paramref name="load"/> (item, occurrence 1, occurrence 2) runs the item's MOVE from its source,
     /// or for an item without a source the fill of its category (§2023:14.9.1.4 GR13), and returns the whole device form (row I4);
-    /// <paramref name="store"/> transfers the field's characters to the receiving item and answers false when the argument rule of
-    /// NUMVAL or NUMVAL-C refuses them; <paramref name="consistent"/> is that rule alone, for the editor; <paramref name="operand"/>
+    /// <paramref name="store"/> transfers the field's characters to the receiving item and answers what happened: no condition
+    /// when the field is transferred, <see cref="ScreenConditions.DataIncompatible"/> when the argument rule of NUMVAL or NUMVAL-C
+    /// refuses the characters, <see cref="ScreenConditions.SizeTruncation"/> when the transfer has a size error where checking for
+    /// it is on, and in both of these the receiving item is unchanged; <paramref name="consistent"/> is the argument rule alone,
+    /// for the editor; <paramref name="operand"/>
     /// reads an identifier operand of LINE, COLUMN or a color clause; <paramref name="unchanged"/> (item) is asked in ACCEPT right
     /// after <paramref name="load"/> of the same input field and answers what <paramref name="store"/> receives when the operator
     /// does not change the field: for a numeric-edited item the numeric form of its de-edited value (row I4), for every other
     /// item the device form <paramref name="load"/> returned.</summary>
     [GeneratedCodeCallable]
-    public CobolScreen(ScreenFieldSpec[] layout, Func<int, int, int, string> load, Func<int, int, int, string, bool> store,
-        Func<int, string, bool> consistent, Func<int, long> operand, Func<int, string> unchanged, bool decimalPointIsComma,
-        string currencySigns)
+    public CobolScreen(ScreenFieldSpec[] layout, ScreenAttributeSettings attributes, Func<int, int, int, string> load,
+        Func<int, int, int, string, ScreenConditions> store, Func<int, string, bool> consistent, Func<int, long> operand,
+        Func<int, string> unchanged, bool decimalPointIsComma, string currencySigns)
     {
         ArgumentNullException.ThrowIfNull(layout);
+        ArgumentNullException.ThrowIfNull(attributes);
         ArgumentNullException.ThrowIfNull(load);
         ArgumentNullException.ThrowIfNull(store);
         ArgumentNullException.ThrowIfNull(consistent);
@@ -57,6 +61,7 @@ public sealed class CobolScreen
         ArgumentNullException.ThrowIfNull(unchanged);
         ArgumentNullException.ThrowIfNull(currencySigns);
         _layout = layout;
+        _attributes = attributes;
         _load = load;
         _store = store;
         _consistent = consistent;
@@ -180,16 +185,24 @@ public sealed class CobolScreen
         // §2023:14.9.1.4 GR22: each input field is transferred to its TO or USING item, in declaration order (row I1). A field the
         // operator changed gives its characters; any other gives the whole device form of its value, for a numeric-edited item
         // the numeric form of that value, so it returns the value even when its positions could not show it
-        // (EditorField.Transfer). GR21: "the fields with inconsistent data are not transferred".
+        // (EditorField.Transfer). GR21: "the fields with inconsistent data are not transferred", and the completion is unsuccessful:
+        // CRT status 8001. A numeric field is transferred as a COMPUTE of its NUMVAL (GR22 a; b with NUMVAL-C), and "if the result
+        // of the arithmetic statement is a value further from zero than permitted for the associated resultant data item, the
+        // EC-SIZE-TRUNCATION exception condition is set to exist" (§2023:14.7.5). That field is not transferred either, every
+        // other one is, and the completion stays what the key made it: no rule of §2023:9.2.3 gives a size error a CRT status.
         string crtStatus = editor.CrtStatus!;
         bool terminatorPressed = crtStatus[0] is '0' or '1' or '2';
         for (int i = 0; i < fields.Length; i++)
         {
             PlacedField field = inputs[i].Field;
-            if (_store(field.Item, field.Occurrence1, field.Occurrence2, fields[i].Transfer)) continue;
-            crtStatus = InconsistentData;
+            ScreenConditions answer = _store(field.Item, field.Occurrence1, field.Occurrence2, fields[i].Transfer);
+            if (answer is not (ScreenConditions.None or ScreenConditions.DataIncompatible or ScreenConditions.SizeTruncation))
+            {
+                throw new InvalidOperationException($"The store of a screen record answered {answer} for item {field.Item}.");
+            }
+            statement.Log.Add(answer);
+            if (answer == ScreenConditions.DataIncompatible) crtStatus = InconsistentData;
         }
-        if (crtStatus == InconsistentData) statement.Log.Add(ScreenConditions.DataIncompatible);
 
         // Rows U5 and U6: the cursor locator is stored as the cursor stood, except after 8000 and 9xxx.
         return statement.End(crtStatus, cursor: terminatorPressed || crtStatus == InconsistentData);
@@ -199,11 +212,12 @@ public sealed class CobolScreen
     [GeneratedCodeCallable]
     public void SetAttribute(int item, ScreenAttributes attributes, bool on)
     {
-        if (_settings.Length == 0) _settings = new ScreenAttributeSetting[_layout.Length];
-        _settings[item].Set(attributes, on);
+        ArgumentOutOfRangeException.ThrowIfNegative(item);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(item, _layout.Length);
+        _attributes.Set(_layout.Length, item, attributes, on);
     }
 
-    private ScreenAttributes Attributes(int item) => ScreenAppearance.Attributes(_layout, item, _settings);
+    private ScreenAttributes Attributes(int item) => ScreenAppearance.Attributes(_layout, item, _attributes.Entries);
 
     /// <summary>The start of a screen statement: the run unit's screen and terminal, the operands read at most once, and the whole
     /// record placed (§2023:14.9.1.4 GR15: "evaluated once at the start of execution of the statement").</summary>
@@ -279,11 +293,18 @@ public sealed class CobolScreen
             (entry.Behavior & (ScreenBehavior.Secure | ScreenBehavior.Input)) == (ScreenBehavior.Secure | ScreenBehavior.Input));
     }
 
+    /// <summary>Put the characters of a field's visible positions on the screen. A surrogate pair that the end of the line cuts
+    /// shows a space in its one visible position: half a character is none (row I11), and the field keeps the pair whole in the
+    /// positions beyond the line (row U8).</summary>
     private static void Draw(VirtualScreen screen, Shown shown, ReadOnlySpan<char> characters)
     {
         PlacedField field = shown.Field;
-        screen.Put(field.Line, field.Column, characters[..Math.Min(characters.Length, field.VisibleLength)], shown.Attributes,
-            shown.Foreground, shown.Background);
+        int visible = Math.Min(characters.Length, field.VisibleLength);
+        bool cut = visible > 0 && visible < characters.Length && char.IsHighSurrogate(characters[visible - 1])
+            && char.IsLowSurrogate(characters[visible]);
+        if (cut) visible--;
+        screen.Put(field.Line, field.Column, characters[..visible], shown.Attributes, shown.Foreground, shown.Background);
+        if (cut) screen.Put(field.Line, field.Column + visible, " ", shown.Attributes, shown.Foreground, shown.Background);
     }
 
     /// <summary>

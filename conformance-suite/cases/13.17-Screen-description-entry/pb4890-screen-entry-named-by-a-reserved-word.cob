@@ -8,8 +8,7 @@
 *> entry-name clause is 13.18.20, the rule the data description entry reads too (13.18.20.4 GR1: "The word FILLER may
 *> be used to name a data, report, or screen item"). 8.9 reserves CRT from COBOL-2002, and 8.3.2.1 1) says "Reserved
 *> words shall not be used as user-defined words or system-names", so 01 CRT LINE 1. names a screen item with a
-*> reserved word: COBOL0901 names 8.9, exactly as 01 CRT PIC X. does in WORKING-STORAGE. The screen facility is
-*> declined (Annex A.4.2, docs/CONFORMANCE.md section 5), so the section also draws COBOL1560.
+*> reserved word: COBOL0901 names 8.9, exactly as 01 CRT PIC X. does in WORKING-STORAGE.
 *> Fails if the name slot admits no reserved word and the section loop reports the entry as a missing CONSTANT
 *> (COBOL5506 "expected CONSTANT") in place of the named reserved-word refusal. Below COBOL-2002 CRT is a user word:
 *> conformance:cases/13.17-Screen-description-entry/pb4890-screen-entry-named-by-a-free-word-at-85.

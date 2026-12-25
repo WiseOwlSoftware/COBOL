@@ -1,0 +1,40 @@
+=== screen 1: 9 lines, 30 columns, cursor 2,7 shown ===
+AAA BB
+  CCxy
+
+
+
+
+
+
+
+=== screen 2: 9 lines, 30 columns, cursor 4,7 shown ===
+AAA BB
+  CCxy
+    BB
+  CCxy
+
+
+
+
+
+=== screen 3: 9 lines, 30 columns, cursor 6,17 shown ===
+AAA BB
+  CCxy
+    BB
+  CCxy
+
+              xy
+
+
+
+=== screen 4: 9 lines, 30 columns, cursor 8,7 shown ===
+AAA BB
+  CCxy
+    BB
+  CCxy
+
+              xy
+
+     Qy
+

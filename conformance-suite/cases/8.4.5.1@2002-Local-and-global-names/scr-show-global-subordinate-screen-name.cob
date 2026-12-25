@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: scr-show-global-subordinate-screen-name
-*> rules: [2002-GR-8.4.5.1.1-p1, 2014-GR-8.4.5.1.1-p1, GR-8.4.6.2.2-p1]
+*> rules: [2002-GR-8.4.5.1.1-p1, 2014-GR-8.4.5.1.1-p1, GR-8.4.6.2.2-p1, 2002-GR-8.3.1.1.1-p2, 2014-GR-8.3.1.1.1-p2]
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> stdin: scr-show-global-subordinate-screen-name.in
@@ -13,6 +13,9 @@
 *> the ACCEPT, so the outer program finds ABC in WS-B, the item of F2's TO clause, and KEP in WS-A, since F1 is not
 *> referenced. A compiler in which the record's name alone is global does not translate the contained program, and one
 *> that takes the name F2 for the record accepts F1 too and gives WS-A the keys.
+*> §2002:8.3.1.1.1 and §2014:8.3.1.1.1 list screen-name among "The types of user-defined words". S1, F1 and F2 are
+*> words the program forms and declares as screen-names, and the statements name them; a compiler that has no
+*> screen-name among its user-defined words does not translate the program.
 *> The standard input holds the keys of the operator; a line end is the enter key.
 *> The later texts have the same sentence: §2014:8.4.5.1.1 p1, §2023:8.4.6.2.2 p1.
 IDENTIFICATION DIVISION.
