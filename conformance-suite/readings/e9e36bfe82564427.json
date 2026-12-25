@@ -7,4 +7,5 @@
   {"id": "data-name", "text": "b. GENERATE data-name: then the detail group is processed", "observable": "yes", "restricts": "no"},
   {"id": "report-name", "text": "b. GENERATE report-name: the same groups, and no detail group is presented", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-XIII_4_3_4-6", "test-digest": "a8f75258bf382a45", "shows": ["prior", "footings", "headings", "data-name"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-XIII_4_3_4-6", "test-digest": "a8f75258bf382a45", "shows": ["prior", "footings", "headings", "data-name"], "how": "read", "reader": "opus"},
+  {"test": "pb7034_report_group_types_85", "test-digest": "a771daf5be42b094", "shows": ["prior", "no-break", "data-name", "report-name"], "how": "read", "reader": "opus"}]}

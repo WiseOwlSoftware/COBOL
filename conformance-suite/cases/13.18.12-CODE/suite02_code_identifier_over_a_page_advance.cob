@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: suite02_code_identifier_over_a_page_advance
       *> rules: [GR-13.18.12.4-3, 2014-GR-13.18.12.3-3,
-      *>    2002-GR-13.16.12.3-3]
+      *>    2002-GR-13.16.12.3-3, 2014-GR-13.18.12.3-1, GR-13.18.12.4-1,
+      *>    2002-GR-13.16.12.3-2, 2014-GR-13.18.12.3-2, GR-13.18.12.4-2,
+      *>    2002-GR-13.16.12.3-1]
       *> accept: {from: 2002}
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed

@@ -2,4 +2,6 @@
  "parts": [
   {"id": "level-1", "text": "the count is 1, a value at execution and a limit of level 1", "observable": "no", "restricts": "yes", "clause": "§1985:XIV.2.2.3 SR13", "quote": "In level 1, the value of the data item referenced by data-name-1 must be 1"},
   {"id": "level-2", "text": "in level 2 the count has any value", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "1985-GR-XIV_2_2_4-16", "test-digest": "97a2c2cba3e8d901", "shows": ["level-2"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7024_send_forms_accepted", "test-digest": "6ca9c3283471e7b6", "shows": [], "how": "read", "reader": "opus"}]}

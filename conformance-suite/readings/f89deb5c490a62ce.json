@@ -1,7 +1,12 @@
 {"rule-digest": "f89deb5c490a62ce",
  "parts": [
   {"id": "store", "text": "different occurrences are stored in different occurrences of a destination data item", "observable": "yes", "restricts": "no"},
-  {"id": "compare", "text": "different occurrences are compared during content or relation validation", "observable": "yes", "restricts": "no"},
+  {"id": "compare-content", "text": "different occurrences are compared during content validation", "observable": "yes", "restricts": "no"},
+  {"id": "compare-relation", "text": "different occurrences are compared during relation validation", "observable": "yes", "restricts": "no"},
   {"id": "obsolete", "text": "the VARYING clause of the VALIDATE facility is an obsolete element, which the compiler can flag", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "obsolete-2023-varying", "test-digest": "5e8b2359f425de0b", "shows": ["obsolete"], "how": "read", "reader": "opus"}]}
+  {"test": "obsolete-2023-varying", "test-digest": "5e8b2359f425de0b", "shows": ["obsolete"], "how": "read", "reader": "opus"},
+  {"test": "obsolete-2023-varying-control", "test-digest": "c291246d34cee335", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-varying", "test-digest": "9d1b4ebcb0ebbcda", "shows": ["store", "compare-relation"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-varying-contained", "test-digest": "60a4772f87091f8f", "shows": ["store"], "how": "read", "reader": "opus"},
+  {"test": "validate_varying_compares_in_content_validation", "test-digest": "b395f81bd57fca61", "shows": ["compare-content"], "how": "read", "reader": "opus"}]}

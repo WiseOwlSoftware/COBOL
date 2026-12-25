@@ -7,4 +7,5 @@
   {"id": "no-with", "text": "the optional word WITH left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-12_2_4_1", "test-digest": "d8f7beb244becd4c", "shows": ["no-name", "debugging"], "how": "read", "reader": "opus"},
-  {"test": "g2src01_debugging_mode_contained", "test-digest": "f000ef848b8c010d", "shows": ["name", "debugging"], "how": "read", "reader": "opus"}]}
+  {"test": "g2002_debugging_lines_are_comments", "test-digest": "8cb054f903fb6f12", "shows": ["name", "no-debugging"], "how": "read", "reader": "opus"},
+  {"test": "g2src01_debugging_mode_contained", "test-digest": "03d42819361e6743", "shows": ["name", "debugging", "no-with"], "how": "read", "reader": "opus"}]}

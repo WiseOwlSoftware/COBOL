@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-GR-VI_5_9_5-4
-      *> rules: [1985-GR-VI.5.9.5-4]
-      *> accept: [85]
+      *> rules: [1985-GR-VI.5.9.5-4, 2002-SR-13.16.38.2-8]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.5.9.5 GR4 (THE PICTURE CLAUSE). An output test: the

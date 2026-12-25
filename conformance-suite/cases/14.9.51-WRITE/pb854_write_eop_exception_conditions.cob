@@ -3,7 +3,7 @@
 *> rules: [GR-14.9.51.4-27, 2014-GR-14.9.47.3-24,
 *>    2014-GR-14.6.12.1.5-T14.36, 2002-GR-14.8.47.3-23, GR-9.1.12-p1]
 *> accept: {from: 2002}
-*> requires: [A.3-46, A.4.11]
+*> requires: [A.3-37, A.3-46, A.4.11]
 *> source-format: free
 *>---
        >>TURN EC-I-O-EOP EC-I-O-EOP-OVERFLOW CHECKING ON
@@ -25,12 +25,13 @@
       *>   END-OF-PAGE phrase is specified, control is transferred to
       *>   imperative-statement-1."           -> OK  §2023:14.9.51.4 GR27b
       *>
-      *> THE PAGE. LINAGE IS 3 LINES WITH FOOTING AT 2: OPEN OUTPUT sets
+      *> THE PAGE. LINAGE IS 4 LINES WITH FOOTING AT 2: OPEN OUTPUT sets
       *> LINAGE-COUNTER to 1 (§2023:13.18.34.4 GR7d); each plain WRITE is a
-      *> one-line advance (§2023:14.9.51.4 GR25, §2023:13.18.34.4 GR7c.3.
+      *> one-line advance (§2023:14.9.51.4 GR25, §2023:13.18.34.4 GR7c.3),
+      *> and W3 advances two lines.
       *>   W1 -> counter 2: in the footing area, GR26 b) -> EC-I-O-EOP
       *>   W2 -> counter 3: in the footing area, GR26 b) -> EC-I-O-EOP
-      *>   W3 -> 4 exceeds the page body: overflow, GR26 a), counter 1
+      *>   W3 -> 5 exceeds the page body: overflow, GR26 a), counter 1
       *>         -> EC-I-O-EOP-OVERFLOW
       *>   W4 -> counter 2: GR26 b) -> EC-I-O-EOP
       *>   W5 (AT END-OF-PAGE phrase) -> counter 3: GR26 b); the PHRASE
@@ -38,8 +39,8 @@
       *>         END-OF-PAGE phrase is not specified") -- but the
       *>         condition still EXISTS (a)), so EXCEPTION-STATUS inside
       *>         the phrase names it.
-      *>   The counter==page-size boundary is kb/Work PB686's recorded
-      *>   determination (docs/CONFORMANCE.md §4).
+      *>   No WRITE stops on line 4, the page size, where GR26 a) and b)
+      *>   do not agree.
       *>
       *> WHY EACH LEG CAN FAIL. With no mask bit (the defect), no
       *> DECL line prints and EXCEPTION-STATUS is spaces; with the two
@@ -53,7 +54,7 @@
            SELECT PRTF ASSIGN TO "pb854.prt".
        DATA DIVISION.
        FILE SECTION.
-       FD PRTF LINAGE IS 3 LINES WITH FOOTING AT 2.
+       FD PRTF LINAGE IS 4 LINES WITH FOOTING AT 2.
        01 PREC PIC X(8).
        WORKING-STORAGE SECTION.
        01 N PIC 9.
@@ -75,7 +76,11 @@
            PERFORM VARYING N FROM 1 BY 1 UNTIL N > 4
                MOVE N TO N-E
                DISPLAY "W" N-E
-               WRITE PREC FROM "LINE"
+               IF N = 3
+                   WRITE PREC FROM "LINE" AFTER ADVANCING 2 LINES
+               ELSE
+                   WRITE PREC FROM "LINE"
+               END-IF
            END-PERFORM
            DISPLAY "W5"
            WRITE PREC FROM "EOPPH" AT END-OF-PAGE

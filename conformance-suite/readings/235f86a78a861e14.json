@@ -1,9 +1,11 @@
 {"rule-digest": "235f86a78a861e14",
  "parts": [
-  {"id": "rule", "text": "the program-name must conform to the rules for forming a user-defined word", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "1985-SR-X_2_5_3-1", "test-digest": "3576bb066a9aa96f", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-X_2_5_3-1-control", "test-digest": "f423a1a8a76169ac", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7029-end-program-header-85", "test-digest": "4ad7697236c1960f", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb7033_end_program_nesting_85", "test-digest": "21d2cac01e0c0f44", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7033_end_program_nesting_85", "test-digest": "21d2cac01e0c0f44", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-end-program-name-with-a-last-hyphen", "test-digest": "b163f98a958dcb64", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "r85-end-program-name-with-a-last-hyphen-control", "test-digest": "6369316d15562a49", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "r85_end_program_name_is_a_user_word", "test-digest": "e6a88a0f66af3b66", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

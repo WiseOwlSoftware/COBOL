@@ -3,13 +3,17 @@
       *> rules: [2014-GR-14.9.35.3-6, 2014-GR-14.9.35.3-7]
       *> accept: [2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:14.9.35.3 GR6; §2014:14.9.35.3 GR7 (SET statement). An
       *> output test: the program must translate and run at 2014 and
       *> DISPLAY exactly the lines its .out holds, the outcome the rule
       *> requires. Placed from written and run by inventory-2014 r20 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> Each group is read at the count of the SET, whose length it
+      *> had: a SET that takes the maximum gives the same characters
+      *> there, so what is shown is the value placed, and a length of
+      *> zero that stays zero. No element above the count is read,
+      *> for its content is undefined (§2014:13.18.38.3 GR7).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. GR6GRP.
        DATA DIVISION.
@@ -30,42 +34,63 @@
            SET G-ON TO FALSE
            MOVE 2 TO N
            SET G-ON TO TRUE
-           MOVE 4 TO N
            DISPLAY "A1=" G
+           MOVE 4 TO N
            SET G-ON TO TRUE
            MOVE 2 TO N
            SET G-ON TO FALSE
-           MOVE 4 TO N
            DISPLAY "A2=" G
+           MOVE 4 TO N
            SET G-ON TO TRUE
            MOVE 0 TO N
            SET G-ON TO FALSE
-           MOVE 4 TO N
            DISPLAY "A3=" G
            SET NG-ON TO FALSE
            MOVE 2 TO M
            SET NG-ON TO TRUE
-           MOVE 4 TO M
-           DISPLAY "N1=" NG
+           IF FUNCTION LENGTH (NG) = 2
+              AND NG = N"CC"
+               DISPLAY "N1 OK"
+           ELSE
+               DISPLAY "N1 WRONG"
+           END-IF
            MOVE 1 TO M
            SET NG-ON TO FALSE
-           MOVE 4 TO M
-           DISPLAY "N2=" NG
+           IF FUNCTION LENGTH (NG) = 1
+              AND NG = N"D"
+               DISPLAY "N2 OK"
+           ELSE
+               DISPLAY "N2 WRONG"
+           END-IF
            MOVE 0 TO M
            SET NG-ON TO TRUE
-           MOVE 4 TO M
-           DISPLAY "N3=" NG
+           IF FUNCTION LENGTH (NG) = 0
+               DISPLAY "N3 OK"
+           ELSE
+               DISPLAY "N3 WRONG"
+           END-IF
            SET BG-ON TO FALSE
            MOVE 2 TO K
            SET BG-ON TO TRUE
-           MOVE 4 TO K
-           DISPLAY "B1=" BG
+           IF FUNCTION LENGTH (BG) = 2
+              AND BG = B"11"
+               DISPLAY "B1 OK"
+           ELSE
+               DISPLAY "B1 WRONG"
+           END-IF
            MOVE 1 TO K
            SET BG-ON TO FALSE
-           MOVE 4 TO K
-           DISPLAY "B2=" BG
+           IF FUNCTION LENGTH (BG) = 1
+              AND BG = B"0"
+               DISPLAY "B2 OK"
+           ELSE
+               DISPLAY "B2 WRONG"
+           END-IF
            MOVE 0 TO K
            SET BG-ON TO TRUE
-           MOVE 4 TO K
-           DISPLAY "B3=" BG
+           IF FUNCTION LENGTH (BG) = 0
+               DISPLAY "B3 OK"
+           ELSE
+               DISPLAY "B3 WRONG"
+           END-IF
            STOP RUN.

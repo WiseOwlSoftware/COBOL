@@ -8,5 +8,7 @@
   {"id": "national", "text": "alphabet-name-2 converts each item of usage national", "observable": "yes", "restricts": "no"},
   {"id": "others", "text": "an item of another usage is not converted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "code-set-of-a-from-literal-and-of-a-rewrite", "test-digest": "af9c3cd5b9552f5a", "shows": ["from-literal", "from-rewrite", "display", "others"], "how": "read", "reader": "opus"},
   {"test": "code_set_by_selected_or_from_entry", "test-digest": "17b462e13d7e8427", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "suite02_code_set_by_the_selected_description", "test-digest": "c7d237029b70218a", "shows": ["select", "from", "display", "national", "others"], "how": "read", "reader": "opus"}]}
+  {"test": "suite02_code_set_by_the_selected_description", "test-digest": "c7d237029b70218a", "shows": ["select", "from", "display", "national", "others"], "how": "read", "reader": "opus"},
+  {"test": "suite02_code_set_of_a_from_operand", "test-digest": "fd2d46581c05fb94", "shows": ["from-literal", "from-rewrite"], "how": "read", "reader": "opus"}]}

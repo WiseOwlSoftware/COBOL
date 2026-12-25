@@ -9,6 +9,10 @@
       *> its .out holds, the outcome the rule requires. Placed from the
       *> confirmation pass's redraft (WEAK original) by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> T has 3 elements at each CALL. By reference its maximum
+      *> length, 10, is used, so the formal parameter of 10 characters
+      *> is as long as it. By content it is a sending item of 3
+      *> characters. No element above the count is read.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAINP.
        DATA DIVISION.
@@ -20,12 +24,11 @@
            MOVE "ABCDEFGHIJ" TO T
            MOVE 3 TO N
            CALL "SUBREF" USING BY REFERENCE T
-           MOVE 10 TO N
            DISPLAY T
+           MOVE 10 TO N
            MOVE "ABCDEFGHIJ" TO T
            MOVE 3 TO N
            CALL "SUBCON" USING BY CONTENT T
-           MOVE 10 TO N
            DISPLAY T
            STOP RUN.
        END PROGRAM MAINP.
@@ -35,8 +38,9 @@
        LINKAGE SECTION.
        01 L PIC X(10).
        PROCEDURE DIVISION USING L.
-           DISPLAY L
+           DISPLAY L (1:3)
            MOVE "0123456789" TO L
+           DISPLAY L
            EXIT PROGRAM.
        END PROGRAM SUBREF.
        IDENTIFICATION DIVISION.

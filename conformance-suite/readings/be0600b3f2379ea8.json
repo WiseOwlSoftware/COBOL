@@ -10,4 +10,5 @@
   {"test": "c13r-type-report-operands-legal", "test-digest": "0c92d8b80b781919", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5116_control_operand_forms_2002", "test-digest": "9b24188a8037010e", "shows": ["heading-ok"], "how": "read", "reader": "opus"},
   {"test": "pb5602-control-subscripted-2002", "test-digest": "ccaedc3eed824f43", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "report_type_every_spelling", "test-digest": "660fa34fc0bf9617", "shows": ["heading-ok", "footing-ok"], "how": "read", "reader": "opus"},
   {"test": "rw_suppress", "test-digest": "c2f173185400c97f", "shows": ["heading-ok"], "how": "read", "reader": "opus"}]}

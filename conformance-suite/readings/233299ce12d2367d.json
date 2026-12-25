@@ -1,11 +1,17 @@
 {"rule-digest": "233299ce12d2367d",
  "parts": [
   {"id": "based", "text": "A based data item may be referenced", "observable": "yes", "restricts": "no"},
-  {"id": "conditions", "text": "a data item defined in the linkage section of a source element may be referenced within the procedure division of that source element if, and only if, it satisfies one of the following conditions", "observable": "yes", "restricts": "yes"}],
+  {"id": "a-using", "text": "a) an operand of the USING phrase", "observable": "yes", "restricts": "no"},
+  {"id": "a-returning", "text": "a) an operand of the RETURNING phrase", "observable": "yes", "restricts": "no"},
+  {"id": "b", "text": "b) an item subordinate to an operand", "observable": "yes", "restricts": "no"},
+  {"id": "c", "text": "c) an item with a REDEFINES or RENAMES clause", "observable": "yes", "restricts": "no"},
+  {"id": "d", "text": "d) an item subordinate to an item of c)", "observable": "yes", "restricts": "no"},
+  {"id": "e", "text": "e) a condition-name and an index-name", "observable": "yes", "restricts": "no"},
+  {"id": "conditions", "text": "an item that satisfies none of the conditions may not be referenced", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "SR-13_7_3-2", "test-digest": "d802791170695000", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "SR-13_7_3-2", "test-digest": "d802791170695000", "shows": ["a-using", "a-returning"], "how": "read", "reader": "opus"},
   {"test": "pb1249-linkage-item-not-referenceable", "test-digest": "1199234ec310dd84", "shows": ["conditions"], "how": "read", "reader": "opus"},
-  {"test": "pb1249-linkage-item-not-referenceable-ok", "test-digest": "b9cea45f02ba67d1", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "pb1249_linkage_based_item_referenceable", "test-digest": "1461631be49305c3", "shows": ["based"], "how": "read", "reader": "sonnet"},
-  {"test": "pb1249_linkage_referenceable_legs", "test-digest": "734dcc4715b770f2", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "pb5846-sr4-linkage-using-operand-position", "test-digest": "0a1e329a0cbfdc68", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb1249-linkage-item-not-referenceable-ok", "test-digest": "b9cea45f02ba67d1", "shows": ["a-using"], "how": "read", "reader": "opus"},
+  {"test": "pb1249_linkage_based_item_referenceable", "test-digest": "1461631be49305c3", "shows": ["based"], "how": "read", "reader": "opus"},
+  {"test": "pb1249_linkage_referenceable_legs", "test-digest": "734dcc4715b770f2", "shows": ["a-using", "b", "c", "d", "e"], "how": "read", "reader": "opus"},
+  {"test": "pb5846-sr4-linkage-using-operand-position", "test-digest": "0a1e329a0cbfdc68", "shows": ["a-using", "b"], "how": "read", "reader": "opus"}]}

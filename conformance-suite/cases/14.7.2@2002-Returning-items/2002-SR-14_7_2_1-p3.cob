@@ -9,6 +9,8 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> R comes back with the count 2: X has 2 and two elements, and
+      *> the elements above the count are not read.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAINP.
        DATA DIVISION.
@@ -24,7 +26,6 @@
            CALL "SUBP" RETURNING X
            MOVE XN TO XN-E
            DISPLAY XN-E
-           MOVE 5 TO XN
            DISPLAY X
            STOP RUN.
        IDENTIFICATION DIVISION.

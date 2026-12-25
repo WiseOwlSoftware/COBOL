@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 1985-GR-XIV_2_2_4-31-changed-terminal
-      *> rules: [1985-GR-XIV.2.2.4-31]
+      *> rules: [1985-GR-XIV.2.2.4-31, 1985-GR-XIV.2.2.5-p1]
       *> accept: [85]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed

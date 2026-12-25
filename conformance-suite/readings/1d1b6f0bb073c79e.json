@@ -17,4 +17,7 @@
   {"test": "pb586-level88-literal-out-of-range", "test-digest": "9719eff3503e4bf2", "shows": ["picture-range"], "how": "read", "reader": "opus"},
   {"test": "pb586-level88-literal-out-of-range-ok", "test-digest": "1142374ba5a82beb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb94-value-alphanumeric-on-numeric", "test-digest": "b172402b893f1010", "shows": ["numeric"], "how": "read", "reader": "opus"},
-  {"test": "pb94-value-alphanumeric-on-numeric-ok", "test-digest": "ecb8074d46270e17", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb94-value-alphanumeric-on-numeric-ok", "test-digest": "ecb8074d46270e17", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "value-of-a-float-item-is-not-exact", "test-digest": "1c6ff8949cadaa37", "shows": ["float-exempt"], "how": "read", "reader": "opus"},
+  {"test": "value-one-of-several-literals-not-numeric", "test-digest": "d8b858ceaaf7d859", "shows": ["each-literal"], "how": "read", "reader": "opus"},
+  {"test": "value-one-of-several-literals-not-numeric-control", "test-digest": "d2b012f045809c18", "shows": [], "how": "read", "reader": "opus"}]}

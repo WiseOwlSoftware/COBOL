@@ -4,8 +4,8 @@
   {"id": "method", "text": "but not in a method definition", "observable": "yes", "restricts": "yes"},
   {"id": "interface", "text": "shall not be specified within an interface definition", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "SR-13_4_3-1", "test-digest": "d6174b697651c07a", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "SR-13_4_3-1", "test-digest": "d6174b697651c07a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13r-file-section-in-method-flagged", "test-digest": "aebdaa00895e8654", "shows": ["method"], "how": "read", "reader": "opus"},
   {"test": "c13r-file-section-in-method-prototype-flagged", "test-digest": "20f214a731edbd20", "shows": ["interface"], "how": "read", "reader": "opus"},
-  {"test": "c13r-file-section-in-object-legal", "test-digest": "b0b025b74ec286dd", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "g2-file-section-placement", "test-digest": "7bd90bcfbd32912d", "shows": ["allowed"], "how": "read", "reader": "sonnet"}]}
+  {"test": "c13r-file-section-in-object-legal", "test-digest": "b0b025b74ec286dd", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2-file-section-placement", "test-digest": "7bd90bcfbd32912d", "shows": ["allowed"], "how": "read", "reader": "opus"}]}

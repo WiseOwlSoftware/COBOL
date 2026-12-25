@@ -3,6 +3,6 @@
  "rule-digest": "9208d14f0e43",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#ScreenInheritsNames",
- "test-ref": "conformance:cases/_unassigned/pb1020-inherits-repeated-class; conformance:cases/11.2@2002-CLASS-ID-PARAGRAPH/2002-SR-11_2_2-8; conformance:cases/11.2@2002-CLASS-ID-PARAGRAPH/pb5580_multiple_inheritance",
- "notes": "§2014:11.3.2 SR7. Arms: a class name twice in INHERITS refused (pb1020-inherits-repeated-class, one violation, COBOL2791 message pinned); distinct names accepted (2002-SR-11_2_2-8)."
+ "test-ref": "conformance:cases/11.2@2002-CLASS-ID-PARAGRAPH/2002-SR-11_2_2-8; conformance:cases/11.2@2002-CLASS-ID-PARAGRAPH/pb5580_multiple_inheritance; conformance:cases/11.3-CLASS-ID/pb1020-inherits-repeated-class",
+ "notes": "§2014:11.3.2 SR7. Arms: a class name twice in INHERITS refused (pb1020-inherits-repeated-class, one violation, COBOL2791 message pinned); distinct names accepted (2002-SR-11_2_2-8). retired-witness: conformance:cases/_unassigned/pb1020-inherits-repeated-class (the test moved to cases/11.3-CLASS-ID and is cited there)"
 }

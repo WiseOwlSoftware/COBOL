@@ -9,4 +9,4 @@
   {"test": "GR-13_7_4-5", "test-digest": "d620add70e326556", "shows": ["explicit", "implicit", "caller"], "how": "read", "reader": "calibration: fable, opus and sonnet agree"},
   {"test": "g2-lk-value-implicit-initialize", "test-digest": "841d33222d410af0", "shows": ["explicit", "implicit"], "how": "read", "reader": "opus"},
   {"test": "g2-value-linkage-initialize", "test-digest": "c418a9b7d54f393a", "shows": ["explicit", "caller"], "how": "read", "reader": "opus"},
-  {"test": "pb499_table_value_by_section_2002", "test-digest": "67e51cc5226f4916", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb499_table_value_by_section_2002", "test-digest": "c001c05cc2aedf84", "shows": ["implicit"], "how": "read", "reader": "opus"}]}

@@ -5,6 +5,8 @@
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
+      *> INITIALIZE: a statement in which the rule permits a
+      *> data-pointer; it sets WA to NULL.
       *> §2002:13.16.58.2 SR8: "A data-pointer data item may be
       *> referenced explicitly only in a CALL statement, an INITIALIZE
       *> statement, an INVOKE statement, a SET statement, a relation
@@ -25,5 +27,8 @@
        MAIN-P.
            ALLOCATE 8 CHARACTERS RETURNING WA
            SET ADDRESS OF BP TO WA
+           INITIALIZE WA
+           IF WA = NULL DISPLAY "NULL"
+           ELSE DISPLAY "WRONG: NOT NULL" END-IF
            DISPLAY "DONE"
            STOP RUN.

@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: 2002-FMT-13_12_1-2
-      *> rules: [2002-FMT-13.12.1, 2014-FMT-13.18.39.1,
-      *>    2014-FMT-13.14.1]
-      *> accept: [2002, 2014]
+      *> rules: [2002-FMT-13.12.1, 2014-FMT-13.18.39.1, 2014-FMT-13.14.1,
+      *>    FMT-13.4.5.2]
+      *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---
@@ -17,10 +17,12 @@
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT RPT-FILE ASSIGN TO "RPTOUT".
+           SELECT RPT-FILE2 ASSIGN TO "RPTOUT2".
        DATA DIVISION.
        FILE SECTION.
        FD  RPT-FILE
-           REPORT IS RPT1.
+           REPORTS RPT1 RPT2.
+       FD  RPT-FILE2 REPORT RPT3.
        WORKING-STORAGE SECTION.
        01  WS-KEY     PIC X(3) VALUE "AAA".
        01  WS-VAL     PIC X(5) VALUE "HELLO".
@@ -35,11 +37,23 @@
            FOOTING IS 19.
        01  DET-LINE TYPE IS DETAIL LINE PLUS 1.
            05  COLUMN 1 PIC X(5) SOURCE WS-VAL.
+       RD  RPT2 CONTROLS FINAL WS-KEY
+           PAGE 20
+           HEADING 1
+           FIRST DETAIL 3
+           LAST CONTROL HEADING 10
+           LAST DETAIL 18
+           FOOTING 19.
+       01  DET-LINE2 TYPE IS DETAIL LINE PLUS 1.
+           05  COLUMN 1 PIC X(5) SOURCE WS-VAL.
+       RD  RPT3 CONTROL WS-KEY.
+       01  DET-LINE3 TYPE IS DETAIL LINE PLUS 1.
+           05  COLUMN 1 PIC X(5) SOURCE WS-VAL.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           OPEN OUTPUT RPT-FILE
-           INITIATE RPT1
-           TERMINATE RPT1
-           CLOSE RPT-FILE
+           OPEN OUTPUT RPT-FILE RPT-FILE2
+           INITIATE RPT1 RPT2 RPT3
+           TERMINATE RPT1 RPT2 RPT3
+           CLOSE RPT-FILE RPT-FILE2
            DISPLAY "RD OK"
            STOP RUN.

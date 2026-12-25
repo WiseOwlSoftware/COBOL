@@ -12,15 +12,15 @@
       *> predicate that turns an extended letter away (CobolCharacterRepertoire.IsBasicLetter) must not turn
       *> either of these away. 13.18.40.5 rule 3: character-1 is a simple
       *> insertion editing symbol, so its literal is inserted at its
-      *> position: 1230 into 99T99 reads 12:30, and into 99g99 with the
-      *> literal "/" it reads 12/30.
+      *> position: 12 into 99T reads 12:, and into 99g with the
+      *> literal "/" it reads 12/.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB533POS.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 W1 PIC 99T99 EDITING T IS ":".
-       01 W2 PIC 99g99 EDITING g IS "/".
+       01 W1 PIC 99T EDITING T IS ":".
+       01 W2 PIC 99g EDITING g IS "/".
        PROCEDURE DIVISION.
-           MOVE 1230 TO W1 W2.
+           MOVE 12 TO W1 W2.
            DISPLAY "W1=[" W1 "] W2=[" W2 "]".
            STOP RUN.

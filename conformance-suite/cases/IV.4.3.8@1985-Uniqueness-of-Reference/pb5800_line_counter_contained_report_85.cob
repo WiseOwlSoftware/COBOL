@@ -3,8 +3,13 @@
       *> rules: [1985-SR-IV.4.3.8.1-L2.9]
       *> accept: [85, 2002]
       *> requires: [A.4.11]
+      *> portable: unverified
       *> source-format: fixed
       *>---
+      *> NOT PORTABLE: the text does not say whether the report of a
+      *> contained program counts against the program that contains it;
+      *> that it does not is the choice of WiseOwl COBOL
+      *> (D-85-COUNTER-QUAL).
       *> kb/Work PB5800. §1985:IV.4.3.8.1 SRL2.9: LINE-COUNTER must be
       *> qualified "if more than one report description entry is
       *> specified in the source program"; the text does not say

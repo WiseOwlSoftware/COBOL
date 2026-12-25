@@ -8,4 +8,5 @@
   {"id": "common-indirect", "text": "the same where that program contains the caller indirectly", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "call-of-a-common-program-from-within-it-85", "test-digest": "c6334b0be793cfbe", "shows": ["unless"], "how": "read", "reader": "opus"},
-  {"test": "g85_f02_04", "test-digest": "b76557121aab1075", "shows": ["same-name", "contained", "common", "separate"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_f02_04", "test-digest": "b76557121aab1075", "shows": ["same-name", "contained", "common", "separate"], "how": "read", "reader": "opus"},
+  {"test": "r85-call-common-program-of-an-outer-program", "test-digest": "c95909d9817fe04a", "shows": ["same-name", "separate", "common-indirect"], "how": "read", "reader": "opus"}]}

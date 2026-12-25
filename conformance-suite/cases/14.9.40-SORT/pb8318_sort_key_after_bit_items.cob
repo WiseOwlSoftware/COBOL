@@ -77,14 +77,17 @@
            END-PERFORM.
            CLOSE A3.
            STOP RUN.
-       IP. MOVE B"0" TO SB (1) SB (2) SB (3) SB (4) SB (5) SB (6)
-               SB (7). MOVE B"1" TO SB (8).
-           MOVE B"0011" TO SC SD1.
-           MOVE "c" TO SK. MOVE 7 TO SL. RELEASE SR.
-           MOVE "a" TO SK. MOVE 5 TO SL. RELEASE SR.
-           MOVE "b" TO SK. MOVE 6 TO SL. RELEASE SR.
-       IP2. MOVE B"1" TO SB (7).
+       IP.
+           PERFORM FILL. MOVE "c" TO SK. MOVE 7 TO SL. RELEASE SR.
+           PERFORM FILL. MOVE "a" TO SK. MOVE 5 TO SL. RELEASE SR.
+           PERFORM FILL. MOVE "b" TO SK. MOVE 6 TO SL. RELEASE SR.
+       IP2.
+           PERFORM FILL. MOVE B"1" TO SB (7).
            MOVE "d" TO SK. MOVE 1 TO SL. RELEASE SR.
+           PERFORM FILL. MOVE B"1" TO SB (7).
            MOVE "f" TO SK. MOVE 2 TO SL. RELEASE SR.
        OP. RETURN S AT END EXIT PARAGRAPH END-RETURN
            DISPLAY "S " SK SL " " SB (8) SC. GO TO OP.
+       FILL. MOVE B"0" TO SB (1) SB (2) SB (3) SB (4) SB (5) SB (6)
+               SB (7). MOVE B"1" TO SB (8).
+           MOVE B"0011" TO SC SD1.

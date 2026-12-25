@@ -8,6 +8,6 @@
   {"id": "b-semicolon", "text": "so does a separator semicolon", "observable": "yes", "restricts": "no"},
   {"id": "b-spaces", "text": "so does a sequence of several spaces", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-XII_2_4-5", "test-digest": "037218cb7e4b8c0c", "shows": ["a-d", "b", "c", "e"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-XII_2_4-5", "test-digest": "e305d42623d6223c", "shows": ["a-d", "b", "c", "e", "b-semicolon", "b-spaces"], "how": "read", "reader": "opus"},
   {"test": "copy-replacing-ignores-the-case-of-words-85", "test-digest": "b5cfe9d95638fea8", "shows": ["b-case"], "how": "read", "reader": "opus"},
   {"test": "pb5470-copy-star-greater-is-a-text-word", "test-digest": "e358a2e2e22503c8", "shows": ["a-d"], "how": "read", "reader": "opus"}]}

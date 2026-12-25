@@ -3,4 +3,11 @@
   {"id": "once", "text": "a file-name has one file control entry only", "observable": "yes", "restricts": "yes"},
   {"id": "specified", "text": "a file-name of the Data Division has a file control entry", "observable": "yes", "restricts": "yes"},
   {"id": "described", "text": "a file-name of a SELECT clause has a description entry in the same program", "observable": "yes", "restricts": "yes"}],
- "pairs": []}
+ "pairs": [
+  {"test": "pb773_legal_file_control_entries_85", "test-digest": "8739cbb7688a5216", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-sort-file-in-two-entries", "test-digest": "4ecd98aa85c0a87a", "shows": ["once"], "how": "read", "reader": "opus"},
+  {"test": "r85-sort-file-in-two-entries-control", "test-digest": "d91a92cab6b6fb53", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-sort-file-without-description", "test-digest": "c569b73041adac4c", "shows": ["described"], "how": "read", "reader": "opus"},
+  {"test": "r85-sort-file-without-description-control", "test-digest": "2224b502193c8e90", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-sort-file-without-entry", "test-digest": "58c6c9031ae03aaa", "shows": ["specified"], "how": "read", "reader": "opus"},
+  {"test": "r85-sort-file-without-entry-control", "test-digest": "04c904ed8259b2bb", "shows": [], "how": "read", "reader": "opus"}]}

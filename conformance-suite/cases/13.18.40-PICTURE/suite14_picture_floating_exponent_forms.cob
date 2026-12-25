@@ -19,6 +19,10 @@
        01 E2 PIC 9.99E+9(2).
        01 E3 PIC 9.99E+9.
        01 E4 PIC -9.9E+9(3).
+       01 E5 PIC 9.9E+99.
+       01 E6 PIC 9.9E+999.
+       01 E7 PIC 9.9E+9(1).
+       01 E8 PIC 9.9E+9(4).
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE 1230 TO E1
@@ -29,4 +33,9 @@
            DISPLAY E3
            MOVE -25 TO E4
            DISPLAY E4
+           MOVE 120 TO E5 E6 E7 E8
+           DISPLAY E5
+           DISPLAY E6
+           DISPLAY E7
+           DISPLAY E8
            STOP RUN.

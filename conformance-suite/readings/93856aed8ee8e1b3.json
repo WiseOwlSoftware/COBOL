@@ -15,4 +15,6 @@
   {"test": "e85-seq-go-to-declarative-control", "test-digest": "e378527920b50062", "shows": ["perform-nondeclarative"], "how": "read", "reader": "opus"},
   {"test": "pb7032_indexed_invalid_key_and_use_85", "test-digest": "5ea3910b1c2b36b9", "shows": ["perform-nondeclarative"], "how": "read", "reader": "opus"},
   {"test": "pb7034_report_files_open_close_use_85", "test-digest": "1bf0914b138e93e8", "shows": ["perform-nondeclarative"], "how": "read", "reader": "opus"},
+  {"test": "r85-go-to-another-declarative-section", "test-digest": "995bd7c1f31f0d5b", "shows": ["only-declarative"], "how": "read", "reader": "opus", "places": 4},
+  {"test": "r85-go-to-another-declarative-section-control", "test-digest": "3db2930682d8ef54", "shows": ["perform-nondeclarative", "perform-declarative"], "how": "read", "reader": "opus", "places": 4},
   {"test": "w85_pb362_declaratives_reference_boundary", "test-digest": "7dfd6d4a3040e466", "shows": ["perform-nondeclarative", "perform-declarative"], "how": "read", "reader": "opus", "places": 4}]}

@@ -4,4 +4,5 @@
   {"id": "after-level-number", "text": "if the entry-name clause is not specified, the REDEFINES clause shall immediately follow the level-number", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "redefines-after-picture-clause", "test-digest": "c42ad9cb764f1035", "shows": ["after-name"], "how": "read", "reader": "opus"},
-  {"test": "redefines-after-picture-unnamed", "test-digest": "b8ed7f4c28a4ff81", "shows": ["after-level-number"], "how": "read", "reader": "opus"}]}
+  {"test": "redefines-after-picture-unnamed", "test-digest": "b8ed7f4c28a4ff81", "shows": ["after-level-number"], "how": "read", "reader": "opus"},
+  {"test": "redefines_first_after_level_number", "test-digest": "6dafaf992b536b8a", "shows": [], "how": "read", "reader": "opus"}]}

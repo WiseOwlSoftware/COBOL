@@ -91,6 +91,8 @@
            MOVE "DATA01" TO B-DATA.
            WRITE B-REC.
            DISPLAY "WR-1 " FS-B.
+           MOVE "K001" TO B-KEY.
+           MOVE "DATA01" TO B-DATA.
            WRITE B-REC.
            DISPLAY "WR-DUP " FS-B.
            WRITE B-REC

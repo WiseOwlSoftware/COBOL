@@ -70,10 +70,10 @@
            DISPLAY "ROUNDTRIP=[" R2 "]"
            OPEN INPUT FR
            READ FR END-READ
-           CLOSE FR
            MOVE SPACES TO LINE-OUT
            PERFORM VARYING I FROM 1 BY 1 UNTIL I > 5
                COMPUTE N1 = FUNCTION ORD(RR(I:1))
                DISPLAY "MEDIUM-" I "=" N1
            END-PERFORM
+           CLOSE FR
            STOP RUN.

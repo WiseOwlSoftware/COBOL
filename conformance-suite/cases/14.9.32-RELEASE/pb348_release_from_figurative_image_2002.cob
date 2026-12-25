@@ -46,10 +46,9 @@
            STOP RUN.
        FEED.
            RELEASE SRT-NUM FROM QUOTE
-           DISPLAY "AFTER-FROM=[" SRT-NUM "]"
            MOVE QUOTE TO SRT-NUM
-           RELEASE SRT-NUM
-           DISPLAY "AFTER-MOVE=[" SRT-NUM "]".
+           DISPLAY "AFTER-MOVE=[" SRT-NUM "]"
+           RELEASE SRT-NUM.
        DRAIN.
            PERFORM UNTIL EOF-FLAG = "Y"
                RETURN SRTF RECORD

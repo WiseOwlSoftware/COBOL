@@ -3,13 +3,16 @@
   {"id": "data", "text": "a numeric data description entry whose picture character-string contains the symbol 'S'", "observable": "yes", "restricts": "yes"},
   {"id": "screen", "text": "a numeric screen description entry whose picture character-string contains the symbol 'S'", "observable": "yes", "restricts": "yes"},
   {"id": "report", "text": "a numeric report group description entry whose picture character-string contains the symbol 'S'", "observable": "yes", "restricts": "yes"},
-  {"id": "group", "text": "an alphanumeric group item, national group item, or strongly-typed group item", "observable": "yes", "restricts": "no"}],
+  {"id": "other-group", "text": "only for the listed groups: another group item (a bit group, a variable-length group) is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "alphanumeric-group", "text": "an alphanumeric group item", "observable": "yes", "restricts": "no"},
+  {"id": "national-group", "text": "a national group item", "observable": "yes", "restricts": "no"},
+  {"id": "strongly-typed-group", "text": "a strongly-typed group item", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-GR-13_18_49_3-3", "test-digest": "a140471e787623a1", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "SR-13_18_52_3-1", "test-digest": "bc4e50ee5e7e04f2", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "2014-GR-13_18_49_3-3", "test-digest": "a140471e787623a1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_52_3-1", "test-digest": "bc4e50ee5e7e04f2", "shows": ["alphanumeric-group"], "how": "read", "reader": "opus"},
   {"test": "c13r-sign-alphanumeric-item-flagged", "test-digest": "5be439e856c09a7c", "shows": ["data"], "how": "read", "reader": "opus"},
-  {"test": "c13r-sign-clause-legal", "test-digest": "2e881d75a2343363", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "c13r-sign-clause-legal", "test-digest": "9b4e5dda55b0a8d6", "shows": ["alphanumeric-group"], "how": "read", "reader": "opus"},
   {"test": "c13r-sign-numeric-edited-flagged", "test-digest": "899f3448d18660e2", "shows": ["data"], "how": "read", "reader": "opus"},
   {"test": "c13r-sign-report-unsigned-flagged", "test-digest": "d97564c73c323bbc", "shows": ["report"], "how": "read", "reader": "opus"},
   {"test": "c13r-sign-unsigned-numeric-flagged", "test-digest": "e0dedb79d56dd0f1", "shows": ["data"], "how": "read", "reader": "opus"},
-  {"test": "sign_clause_every_subject", "test-digest": "e2b2f2cf7f5968ba", "shows": ["group"], "how": "read", "reader": "sonnet"}]}
+  {"test": "sign_clause_every_subject", "test-digest": "e2b2f2cf7f5968ba", "shows": ["alphanumeric-group", "national-group", "strongly-typed-group"], "how": "read", "reader": "opus"}]}

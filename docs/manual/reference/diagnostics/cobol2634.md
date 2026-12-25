@@ -16,7 +16,7 @@ sidebar:
 - **Severity:** error
 - **Reported by:** the descriptor `file-name-selected-twice`
 - **Rule:** ISO [§2023:12.4.5.2 SR2](../../../standard/2023/clause-12/#12-4-5-2-sr2)
-- **At `--std 85`:** [§1985:VII.2.3.3 SR2](../../../standard/1985/section-vii/#vii-2-3-3-sr2)
+- **At `--std 85`:** [§1985:VII.2.3.3 SR2](../../../standard/1985/section-vii/#vii-2-3-3-sr2) / [§1985:VIII.2.3.3 SR2](../../../standard/1985/section-viii/#viii-2-3-3-sr2) / [§1985:IX.2.3.3 SR2](../../../standard/1985/section-ix/#ix-2-3-3-sr2) / [§1985:XIII.2.3.3 SR2](../../../standard/1985/section-xiii/#xiii-2-3-3-sr2) / [§1985:XI.2.3.3 SR1](../../../standard/1985/section-xi/#xi-2-3-3-sr1)
 
 A file-name is specified in more than one SELECT clause. ISO [§2023:12.4.5.2 SR2](../../../standard/2023/clause-12/#12-4-5-2-sr2): "A given file-name may be specified in only one SELECT clause within a factory, function, object, or program." Give each file control entry its own file-name, or remove the duplicate entry.
 <!-- /generated:summary -->

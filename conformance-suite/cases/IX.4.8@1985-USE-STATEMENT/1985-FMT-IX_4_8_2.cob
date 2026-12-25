@@ -4,6 +4,8 @@
       *> accept: [85]
       *> source-format: fixed
       *>---
+      *> The USE statement is written without the optional word ON;
+      *> g85_bf28_03 writes it with ON.
       *> §1985:IX.4.8.2 (THE USE STATEMENT). An output test: the program
       *> must translate and run at 85 and DISPLAY exactly the lines its
       *> .out holds, the outcome the rule requires. Placed from the
@@ -31,7 +33,7 @@
        PROCEDURE DIVISION.
        DECLARATIVES.
        ERR-SECT SECTION.
-           USE AFTER STANDARD ERROR PROCEDURE ON IFILE.
+           USE AFTER STANDARD ERROR PROCEDURE IFILE.
        ERR-PARA.
            DISPLAY "USE " FS.
        END DECLARATIVES.

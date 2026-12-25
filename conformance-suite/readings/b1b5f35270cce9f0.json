@@ -1,4 +1,1 @@
-{"rule-digest": "b1b5f35270cce9f0",
- "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+{"rule-digest": "b1b5f35270cce9f0", "parts": [{"id": "executed", "text": "a condition other than those of Successful Completion: an applicable USE procedure may be executed", "observable": "yes", "restricts": "no"}, {"id": "not-executed", "text": "a condition of Successful Completion: no such procedure is executed", "observable": "yes", "restricts": "no"}], "pairs": [{"test": "1985-GR-VIII_1_3_1-p1-use-85", "test-digest": "054380e44a2b5b24", "shows": ["executed", "not-executed"], "how": "read", "reader": "opus"}]}

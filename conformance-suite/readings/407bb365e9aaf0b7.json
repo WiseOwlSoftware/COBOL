@@ -1,13 +1,17 @@
 {"rule-digest": "407bb365e9aaf0b7",
  "parts": [
-  {"id": "string", "text": "the string, its simple insertion characters and its limits", "observable": "yes", "restricts": "no"},
-  {"id": "partial", "text": "to the left of the point only: one character before the first nonzero digit or the point", "observable": "yes", "restricts": "no"},
+  {"id": "embedded", "text": "a simple insertion character inside the string is part of it", "observable": "yes", "restricts": "no"},
+  {"id": "right", "text": "a simple insertion character immediately to its right is part of it", "observable": "yes", "restricts": "no"},
+  {"id": "limit", "text": "the second symbol is the leftmost limit of the digits", "observable": "yes", "restricts": "no"},
+  {"id": "stop-digit", "text": "a) the character stands before the first nonzero digit", "observable": "yes", "restricts": "no"},
+  {"id": "stop-position", "text": "a) or before the first position with no floating insertion, the digits before it being zeros", "observable": "yes", "restricts": "no"},
+  {"id": "stop-point", "text": "a) or before the decimal point position", "observable": "yes", "restricts": "no"},
   {"id": "whole", "text": "every position: as before, and spaces for zero", "observable": "yes", "restricts": "no"},
   {"id": "signs", "text": "+ and - by the sign of the value", "observable": "yes", "restricts": "no"},
-  {"id": "truncation", "text": "the value after truncation is edited", "observable": "yes", "restricts": "no"},
-  {"id": "limit-of-string", "text": "the floating character stops at the last symbol of the string: the first position without floating insertion keeps its digit 0", "observable": "yes", "restricts": "no"}],
+  {"id": "truncation", "text": "the value after truncation is edited", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-13_16_38_4-6", "test-digest": "9a38ce17b4c12e7e", "shows": ["partial", "whole", "signs"], "how": "read", "reader": "opus"},
-  {"test": "pb7860_picture_floating_across_implied_point", "test-digest": "236b4bf939c9efcb", "shows": ["string", "whole", "signs", "truncation"], "how": "read", "reader": "opus"},
-  {"test": "pb8165_decimal_point_ends_editing_strings", "test-digest": "4c9eaf4f63f852d7", "shows": ["string"], "how": "read", "reader": "opus"},
-  {"test": "pb8165_decimal_point_ends_editing_strings_comma", "test-digest": "8b6bf22917ed582d", "shows": ["string"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-13_16_38_4-6", "test-digest": "1a0e6342682d92e3", "shows": ["right", "stop-digit", "stop-position", "signs"], "how": "read", "reader": "opus"},
+  {"test": "pb7860_picture_floating_across_implied_point", "test-digest": "236b4bf939c9efcb", "shows": ["embedded", "limit", "stop-point", "whole", "signs", "truncation"], "how": "read", "reader": "opus"},
+  {"test": "pb8165_decimal_point_ends_editing_strings", "test-digest": "4c9eaf4f63f852d7", "shows": ["embedded", "stop-point"], "how": "read", "reader": "opus"},
+  {"test": "pb8165_decimal_point_ends_editing_strings_comma", "test-digest": "8b6bf22917ed582d", "shows": ["embedded", "stop-point"], "how": "read", "reader": "opus"},
+  {"test": "picture-floating-plus-stops-before-the-nine", "test-digest": "52ad9df0b7536c6c", "shows": ["stop-position"], "how": "read", "reader": "opus"}]}

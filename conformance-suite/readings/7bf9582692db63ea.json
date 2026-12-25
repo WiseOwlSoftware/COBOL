@@ -5,5 +5,5 @@
   {"id": "size", "text": "characters of a uniform size equal to or a multiple of the size of alphanumeric characters", "observable": "yes", "restricts": "no"},
   {"id": "effect", "text": "Each implementor shall specify the size and representation of characters", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.60.4 GR8", "quote": "Each implementor shall specify the size and representation of characters stored for usage NATIONAL"}],
  "pairs": [
-  {"test": "2002-GR-13_16_58_3-8", "test-digest": "5c4943290bdf7182", "shows": ["explicit", "size"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-13_16_58_3-8", "test-digest": "d2994b4dd5509804", "shows": ["explicit", "implicit", "size"], "how": "read", "reader": "opus"},
   {"test": "GR-13_18_60_4-8", "test-digest": "640f05d31a45cd9c", "shows": ["explicit", "implicit", "size"], "how": "read", "reader": "opus"}]}

@@ -6,6 +6,9 @@
   {"id": "edited-zero", "text": "no digit position at all is refused for category numeric-edited", "observable": "yes", "restricts": "yes"},
   {"id": "limits", "text": "31 digit positions are accepted, numeric and numeric-edited", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-13_16_38_3-11", "test-digest": "7cb919fe06e26573", "shows": ["numeric-zero"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-13_16_38_2-9", "test-digest": "4763fc5d2d418f56", "shows": ["edited-zero"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-13_16_38_2-9-control", "test-digest": "ccb5b15253bcd16d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-32-digits-edited-flagged", "test-digest": "c1d15fde444249b0", "shows": ["edited"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-32-digits-numeric-flagged", "test-digest": "050e9a61397455dd", "shows": ["numeric"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-strings-2002-legal", "test-digest": "a3f0157adc880b68", "shows": ["limits"], "how": "read", "reader": "opus"},

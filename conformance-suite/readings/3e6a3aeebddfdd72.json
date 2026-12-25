@@ -1,13 +1,10 @@
 {"rule-digest": "3e6a3aeebddfdd72",
  "parts": [
+  {"id": "permitted", "text": "the USE statement, the CLOSE statement and the OPEN statement with OUTPUT and with EXTEND may refer to the file", "observable": "yes", "restricts": "no"},
   {"id": "statements", "text": "may be referenced in the procedure division only by the statements listed", "observable": "yes", "restricts": "yes"},
-  {"id": "open-phrase", "text": "the OPEN statement with the OUTPUT or EXTEND phrase", "observable": "yes", "restricts": "yes"},
-  {"id": "use", "text": "referenced by a USE statement", "observable": "yes", "restricts": "no"},
-  {"id": "close", "text": "referenced by a CLOSE statement", "observable": "yes", "restricts": "no"},
-  {"id": "open-output", "text": "OPEN OUTPUT", "observable": "yes", "restricts": "no"},
-  {"id": "open-extend", "text": "OPEN EXTEND", "observable": "yes", "restricts": "no"}],
+  {"id": "open-phrase", "text": "the OPEN statement with the OUTPUT or EXTEND phrase", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-13_3_4_2-8", "test-digest": "906d775f7803c691", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "2002-SR-13_3_4_2-8", "test-digest": "906d775f7803c691", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-report-file-open-input", "test-digest": "2b67d7bcb831512e", "shows": ["open-phrase"], "how": "read", "reader": "opus"},
   {"test": "c13d-report-file-open-input-control", "test-digest": "cf346acb66da08cc", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-report-file-read", "test-digest": "c059f94b8244ebb5", "shows": ["statements"], "how": "read", "reader": "opus"},
@@ -15,8 +12,8 @@
   {"test": "c13d-report-file-unlock", "test-digest": "8c653d77f32a2649", "shows": ["statements"], "how": "read", "reader": "opus"},
   {"test": "c13d-report-file-unlock-control", "test-digest": "743fb4fb66261b8f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "fd-open-input-of-a-report-file", "test-digest": "f3611d436cf81aed", "shows": ["open-phrase"], "how": "read", "reader": "opus"},
-  {"test": "fd-open-input-of-a-report-file-ok", "test-digest": "599de7a2ab7f90b3", "shows": ["close", "open-output"], "how": "read", "reader": "opus"},
+  {"test": "fd-open-input-of-a-report-file-ok", "test-digest": "599de7a2ab7f90b3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "fd-unlock-of-a-report-file", "test-digest": "f0eaa64050b6af39", "shows": ["statements"], "how": "read", "reader": "opus"},
-  {"test": "fd-unlock-of-a-report-file-ok", "test-digest": "3f687939bf8c67f2", "shows": ["close", "open-output"], "how": "read", "reader": "opus"},
-  {"test": "g2-report-clause-file-references", "test-digest": "c69cfd890f27e7c7", "shows": ["use", "close", "open-output", "open-extend"], "how": "read", "reader": "opus", "places": 2},
-  {"test": "open-report-file-input-control", "test-digest": "9814972bbb832943", "shows": ["close", "open-output"], "how": "read", "reader": "opus"}]}
+  {"test": "fd-unlock-of-a-report-file-ok", "test-digest": "3f687939bf8c67f2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2-report-clause-file-references", "test-digest": "c69cfd890f27e7c7", "shows": ["permitted"], "how": "read", "reader": "opus", "places": 2},
+  {"test": "open-report-file-input-control", "test-digest": "9814972bbb832943", "shows": [], "how": "read", "reader": "opus"}]}

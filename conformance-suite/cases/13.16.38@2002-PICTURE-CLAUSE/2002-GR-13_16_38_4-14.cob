@@ -1,11 +1,14 @@
       *>--- conformance-case
       *> id: 2002-GR-13_16_38_4-14
       *> rules: [2002-GR-13.16.38.4-14, 2014-FMT-13.18.40.1,
-      *>    GR-13.18.40.5-14]
+      *>    GR-13.18.40.5-14, 2014-GR-13.18.40.4-14, FMT-13.18.40.2]
       *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.9]
       *> source-format: fixed
       *>---
+      *> E9 and EZ: the truncated character is a zero and "a space caused
+      *> by a suppressed zero", so no exception condition is set to exist
+      *> and EC SET is not displayed for them.
       *> §2002:13.16.38.4 GR14 (PICTURE clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
@@ -18,6 +21,8 @@
        WORKING-STORAGE SECTION.
        01 SRC PIC 9(5) VALUE 12345.
        01 ED PICTURE $9(5) LOCALE SIZE 3.
+       01 E9 PICTURE 999 LOCALE SIZE 2.
+       01 EZ PICTURE ZZ9 LOCALE SIZE 2.
        PROCEDURE DIVISION.
        DECLARATIVES.
        LS-ERR SECTION.
@@ -27,5 +32,11 @@
        END DECLARATIVES.
        MAIN SECTION.
        M1.
+           MOVE 12 TO E9.
+           IF E9 = "12" DISPLAY "ZERO TRUNCATED"
+           ELSE DISPLAY "WRONG: ZERO TRUNCATED".
+           MOVE 12 TO EZ.
+           IF EZ = "12" DISPLAY "SPACE TRUNCATED"
+           ELSE DISPLAY "WRONG: SPACE TRUNCATED".
            MOVE SRC TO ED.
            STOP RUN.

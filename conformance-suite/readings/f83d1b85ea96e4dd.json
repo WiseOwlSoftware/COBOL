@@ -1,4 +1,8 @@
 {"rule-digest": "f83d1b85ea96e4dd",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
- "pairs": []}
+ "pairs": [
+  {"test": "pb7033_sd_record_forms_85", "test-digest": "6a1e523405da5696", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7033_sort_sd_forms_85", "test-digest": "79d31706a9881ec9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-sort-description-without-indicator", "test-digest": "55decc235f99e1f6", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "r85-sort-description-without-indicator-control", "test-digest": "fdd504d66e8ae81a", "shows": [], "how": "read", "reader": "opus"}]}

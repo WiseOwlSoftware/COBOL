@@ -5,4 +5,5 @@
   {"id": "other-letters", "text": "lowercase a, b, n, p, s, e, cr and db are equivalent to their uppercase letters", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-13_16_38_2-3", "test-digest": "3210548907780a48", "shows": ["x-z-v"], "how": "read", "reader": "opus"},
-  {"test": "g2002u-pic-cd-case-length-currency", "test-digest": "032c3237ffd406a4", "shows": ["x-z-v", "currency"], "how": "read", "reader": "opus"}]}
+  {"test": "g2002u-pic-cd-case-length-currency", "test-digest": "032c3237ffd406a4", "shows": ["x-z-v", "currency"], "how": "read", "reader": "opus"},
+  {"test": "suite23_picture_letters_of_either_case", "test-digest": "9e9f1ebeb8697e2e", "shows": ["x-z-v", "currency", "other-letters"], "how": "read", "reader": "opus"}]}

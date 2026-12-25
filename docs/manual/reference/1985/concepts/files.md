@@ -382,8 +382,9 @@ WRITE, OPEN INPUT     48
 ## Proven by
 
 <!-- generated:proven-by -->
-119 conformance-suite test(s) name a rule of this entry in their header:
+134 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/14.8.9@2002-DELETE-STATEMENT/2002-GR-14_8_9_3-2`
 - `conformance-suite/cases/14.9.30-READ/pb810_read_46_takes_no_at_end`
 - `conformance-suite/cases/9.1.13.4-At-end-condition-with-unsuccessful-completion/pb336_optional_absent_read_46_85`
 - `conformance-suite/cases/A.1-Implementor-defined-language-element-list/pb690_file_character_set_85`
@@ -397,6 +398,7 @@ WRITE, OPEN INPUT     48
 - `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-IX_1_3_5-1`
 - `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-IX_1_3_5-3`
 - `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/e85-idx-rewrite-creates-duplicate`
+- `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/e85-invalid-key-phrase-branches-away`
 - `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/g85_bf18_06`
 - `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/g85_bf26_06`
 - `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/g85_bf29_03`
@@ -411,6 +413,8 @@ WRITE, OPEN INPUT     48
 - `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/pb5924-io-critical-use-continues-85-use-85`
 - `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/pb7032_indexed_invalid_key_and_use_85`
 - `conformance-suite/cases/IX.1@1985-INTRODUCTION-TO-THE-INDEXED-I-O/1985-GR-IX_1_1-p1`
+- `conformance-suite/cases/IX.4.2@1985-CLOSE-STATEMENT/g85_bf18_07-use-85`
+- `conformance-suite/cases/IX.4.2@1985-CLOSE-STATEMENT/pb140_close_status-indexed-use-85`
 - `conformance-suite/cases/IX.4.3@1985-DELETE-STATEMENT/g85_bf30_04-use-85`
 - `conformance-suite/cases/IX.4.3@1985-DELETE-STATEMENT/g85_f25_01-use-85`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/pb7032_indexed_sequential_statements_85`
@@ -418,12 +422,17 @@ WRITE, OPEN INPUT     48
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/1985-GR-IX_4_5_4-11-use-85`
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/1985-GR-IX_4_5_4-12-use-85`
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/e85-not-phrase-branches-away`
+- `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/pb810_read_46_takes_no_at_end-indexed-use-85`
 - `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/e85-idx-position-kept-by-update`
+- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/e85-idx-rewrite-size-not-allowed`
 - `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/g85_bf26_07-use-85`
 - `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/g85_f16_07`
+- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/g85_f25_04-use-85`
+- `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/g85_f20_08-use-85`
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/1985-GR-IX_4_9_4-1-use-85`
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/1985-SR-IX_4_9_3-3`
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/1985-SR-IX_4_9_3-3-control`
+- `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/e85-idx-write-size-not-allowed`
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/pb1190_varying_advancing_bounds-max-indexed-use-85`
 - `conformance-suite/cases/IX.4@1985-PROCEDURE-DIVISION-IN-THE-INDEXED-I/1985-SR-IX_4_1-p1`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/inspect_linage_counter_85`
@@ -498,6 +507,12 @@ WRITE, OPEN INPUT     48
 - `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/pb6888-rel-exception-not-invalid-key-85`
 - `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/pb7032_relative_invalid_key_and_use_85`
 - `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/suite85_length_conflict_relative`
+- `conformance-suite/cases/VIII.4.2@1985-CLOSE-STATEMENT/g85_bf18_05-use-85`
+- `conformance-suite/cases/VIII.4.3@1985-DELETE-STATEMENT/g85_bf30_03-use-85`
+- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/e85-rel-rewrite-size-not-allowed`
+- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/g85_bf26_03-use-85`
+- `conformance-suite/cases/VIII.4.7@1985-START-STATEMENT/g85_bf26_04-use-85`
+- `conformance-suite/cases/VIII.4.7@1985-START-STATEMENT/g85_f20_06`
 - `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/pb6888-rel-write-size-large-85`
 - `conformance-suite/cases/XI.1.2@1985-LANGUAGE-CONCEPTS/1985-GR-XI_1_2_1-p1`
 - `conformance-suite/cases/XI.1@1985-INTRODUCTION-OF-THE-SORT-MERGE-MODULE/1985-GR-XI_1_1-p1`

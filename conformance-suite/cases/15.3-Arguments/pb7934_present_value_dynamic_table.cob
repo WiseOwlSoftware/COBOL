@@ -4,8 +4,13 @@
 *>    2014-AR-15.3-p8]
 *> accept: {from: 2014}
 *> requires: [A.4.4]
+*> portable: unverified
 *> source-format: free
 *>---
+*> NOT PORTABLE: the text may be read to let a table (ALL) stand only for the argument
+*> that a function repeats; that it may stand at argument-1 is the reading of WiseOwl
+*> COBOL (D-ALL-SUBSCRIPT-ARGUMENTS).
+*> table-all-of-a-dynamic-table-as-the-repeated-argument shows the rules.
 *> kb/Work PB7934 - "If the subscript ALL is specified for a
 *> dynamic-capacity table, the range of values of the subscript is from 1
 *> to the current capacity of the table" (15.3, 2014 and 2023), here as the

@@ -622,6 +622,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         SpecialNames.BindSpecialNames(program);           // SPECIAL-NAMES switch clauses → the external-switch registry (ISO §2023:12.3.7)
         FileControl.BindFileControl(program);                  // SELECT clauses → FileModels (before the FD records bind)
         FileControl.BindFileSection(program, _rootNames);      // FD records → Roots + FileModel.Records + the shared-area REDEFINES
+        FileControl.ScreenFileNamesSelectedOnce();             // §2023:12.4.5.2 SR2 — the file's kind, which the 1985 rule is of, is known here
         FileControl.ScreenSelectsHaveDescriptions();           // §2023:12.4.5.2 SR3 — after every FD and SD has attached
         ReportSection.BindReportSection(program);               // RD entries → ReportModels (ISO §2023:13.14; ReportSectionBinder.cs)
         FileControl.BindIoControl(program);                  // I-O-CONTROL: SAME RECORD AREA → cross-file shared record area (§2023:12.4.6.4.4 GR2)

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb5789_page_heading_nonprintable_85
       *> rules: [1985-GR-XIII.3.10.7-3, 1985-GR-XIII.3.10.7-4,
-      *>    1985-GR-XIII.3.20.4-9]
+      *>    1985-GR-XIII.3.20.4-9, 1985-SR-XIII.3.9.3-4,
+      *>    1985-GR-XIII.3.10.7-p1]
       *> accept: [85, 2002]
       *> requires: [A.4.11]
       *> source-format: fixed

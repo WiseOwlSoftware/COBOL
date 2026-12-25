@@ -262,6 +262,7 @@
            CLOSE FG.
       *> ===== S5 - the same group ending in a partial byte =====
            OPEN OUTPUT FG3.
+           MOVE LOW-VALUES TO G3R.
            MOVE "Z" TO G3A.
            MOVE B"101" TO G3B.
            WRITE G3R.

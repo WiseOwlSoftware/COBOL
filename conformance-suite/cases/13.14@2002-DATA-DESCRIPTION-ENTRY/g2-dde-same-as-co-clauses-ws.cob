@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-dde-same-as-co-clauses-ws
-      *> rules: [2002-SR-13.14.2-12, 2014-SR-13.16.2-12]
-      *> accept: [2002, 2014]
+      *> rules: [2002-SR-13.14.2-12, 2014-SR-13.16.2-12, SR-13.16.3-12]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> Derived from g2-dde-same-as-co-clauses: its entries and

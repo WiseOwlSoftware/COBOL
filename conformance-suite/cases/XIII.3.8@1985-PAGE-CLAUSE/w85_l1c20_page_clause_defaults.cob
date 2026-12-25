@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: w85_l1c20_page_clause_defaults
-      *> rules: [1985-GR-XIII.3.8.4-2, 1985-GR-XIII.3.10.8-2]
+      *> rules: [1985-GR-XIII.3.8.4-2, 1985-GR-XIII.3.10.8-2,
+      *>    1985-GR-XIII.3.8.4-1]
       *> accept: [85, 2002]
       *> requires: [A.4.11]
       *> source-format: fixed

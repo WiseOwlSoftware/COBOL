@@ -1,7 +1,7 @@
 {"rule-digest": "438101c7d0c714fb",
  "parts": [
   {"id": "final-sigma", "text": "03C2 maps to 03C3: the two spellings are one word", "observable": "yes", "restricts": "no"},
-  {"id": "dotless-i", "text": "0131 maps to 0069: the two spellings are one word", "observable": "yes", "restricts": "no"}],
+  {"id": "dotless-i", "text": "0131 maps to 0069: the two spellings are one word", "observable": "no", "restricts": "no", "clause": "§2002:8.1.2.1 GR4c", "quote": "An uppercase extended letter is treated as though it were folded to its corresponding lowercase extended letter", "reason": "0069 is a basic letter, and GR4 excludes the basic letters from the extended letters, so the one rule that applies the mapping does not reach the pair (kb/Work PB4420)."}],
  "pairs": [
   {"test": "2002-GR-D_2_2-p1", "test-digest": "0fbc62755f4449bc", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "2002-GR-D_2_2-p1-2", "test-digest": "c6571ab248b32339", "shows": ["final-sigma"], "how": "read", "reader": "sonnet"}]}

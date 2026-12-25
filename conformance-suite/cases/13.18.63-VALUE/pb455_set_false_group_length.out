@@ -2,8 +2,8 @@ T4=[AAAA]
 ON4=yes
 F2=[BB]
 ON2=no
-Z2=[BB]
-Z3=[BB]
+Z2=[]
+Z3=[]
 BIT, NATIONAL T4
 BIT F2
 NATIONAL F2

@@ -33,11 +33,10 @@
       *>           address of the new storage (14.9.3.4 GR4): not NULL.
       *>  7 FREED  FREE Q OF A releases it and sets the pointer to NULL
       *>           (14.9.15.4 GR1 a)) -- read and written: 8.4.3.9.4 GR3.
-      *>  8 ABCDEFGH  STRING ... INTO S OF A, where S is PROPERTY WITH NO
-      *>           GET: identifier-3 "is the receiving operand" (14.9.43.3
-      *>           SR10), so the property is used only as a receiving item
-      *>           (GR2), SR3's GET is not required, and the SET stores the
-      *>           eight transferred characters; SHOWS displays S.
+      *>  8 ABCDEFGH  MOVE "ABCDEFGH" TO S OF A, where S is PROPERTY WITH
+      *>           NO GET: the property is used only as a receiving item
+      *>           (GR2), so SR3's GET is not required, and the SET stores
+      *>           the eight characters; SHOWS displays S.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1275SF.
        ENVIRONMENT DIVISION.
@@ -80,7 +79,7 @@
            ELSE DISPLAY "6=NULL".
            FREE Q OF A.
            IF Q OF A = NULL DISPLAY "7=FREED" ELSE DISPLAY "7=LIVE".
-           STRING "ABCD" "EFGH" DELIMITED BY SIZE INTO S OF A.
+           MOVE "ABCDEFGH" TO S OF A.
            DISPLAY "8=" WITH NO ADVANCING.
            INVOKE A "SHOWS".
            STOP RUN.

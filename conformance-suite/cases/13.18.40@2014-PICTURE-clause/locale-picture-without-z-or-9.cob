@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: locale-picture-without-z-or-9
       *> rules: [2014-SR-13.18.40.2-30, 2002-SR-13.16.38.2-28,
-      *>    SR-13.18.40.3-33]
+      *>    SR-13.18.40.3-33, 2014-SR-13.18.40.2-32, SR-13.18.40.3-35]
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: locale_picture_with_a_9
       *> requires: [A.4.9]

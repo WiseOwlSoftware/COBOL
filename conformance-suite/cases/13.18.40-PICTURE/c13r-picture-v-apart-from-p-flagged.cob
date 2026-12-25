@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: c13r-picture-v-apart-from-p-flagged
       *> rules: [2002-SR-13.16.38.2-15, 2014-SR-13.18.40.2-16,
-      *>     SR-13.18.40.3-19]
+      *>     SR-13.18.40.3-19, 2002-SR-13.16.38.5-p2,
+      *>    2014-SR-13.18.40.5-p2, SR-13.18.40.6-p2]
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: c13r-picture-strings-legal
       *> source-format: fixed

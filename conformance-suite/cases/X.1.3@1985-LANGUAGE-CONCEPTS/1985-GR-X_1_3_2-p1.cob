@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-GR-X_1_3_2-p1
       *> rules: [1985-GR-X.1.3.2-p1, 1985-GR-X.1.3.4-p1, 1985-GR-X.1.3.4-p2, 1985-GR-X.1.3.4-p3, 1985-GR-X.1.3.4-p5, 1985-GR-X.1.3.4-p6, 1985-GR-X.1.3.4-p7,
-      *>    1985-GR-X.4.3.1-p2]
+      *>    1985-GR-X.4.3.1-p2, 1985-GR-X.4.2.1-p1]
       *> accept: [85]
       *> source-format: fixed
       *>---
@@ -18,7 +18,9 @@
       * for the run unit, shared by every program that describes it
       * (separate descriptions, same object); data subordinate to an
       * external record or to an EXTERNAL FD is external; data with no
-      * EXTERNAL clause is internal to the program describing it.
+      * EXTERNAL clause is internal to the program describing it. Each
+      * program opens its own internal file IF1, so that its record
+      * area is available (§1985:VII.4.3.4 GR2).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S15EXA.
        ENVIRONMENT DIVISION.
@@ -43,12 +45,13 @@
        MAIN-P.
            MOVE "ONE " TO XD-A.
            MOVE 1 TO XD-B.
-           OPEN OUTPUT XF.
+           OPEN OUTPUT XF IF1.
            MOVE "SHAR" TO XREC-A.
            MOVE "AAAA" TO IREC.
            CALL "S15EXB".
            MOVE XD-B TO XD-B-E
            DISPLAY "A-XD=" XD-A XD-B-E " A-INT1=" INT1 " A-IREC=" IREC.
+           CLOSE IF1.
            MOVE "AREC" TO XREC-A.
            WRITE XREC.
            CLOSE XF.
@@ -82,11 +85,13 @@
        PROCEDURE DIVISION.
        MAIN-P.
            DISPLAY "B-XD=" XD " B-XREC=" XREC.
+           OPEN OUTPUT IF1.
            MOVE "ZZZZ" TO IREC.
            MOVE "TWO 0002" TO XD.
            MOVE "ZZZZ" TO INT1.
            MOVE "BREC" TO XREC.
            WRITE XREC.
+           CLOSE IF1.
            EXIT PROGRAM.
        END PROGRAM S15EXB.
        IDENTIFICATION DIVISION.

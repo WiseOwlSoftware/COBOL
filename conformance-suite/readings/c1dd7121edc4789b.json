@@ -1,5 +1,15 @@
 {"rule-digest": "c1dd7121edc4789b",
  "parts": [
   {"id": "section", "text": "an entry of another section has no EXTERNAL clause", "observable": "yes", "restricts": "yes"},
-  {"id": "level", "text": "in the Working-Storage Section the entry is a record description entry, of level 01", "observable": "yes", "restricts": "yes"}],
- "pairs": []}
+  {"id": "level", "text": "in the Working-Storage Section the entry is a record description entry, of level 01", "observable": "yes", "restricts": "yes"},
+  {"id": "file-entry", "text": "a file description entry may have the clause", "observable": "yes", "restricts": "no"},
+  {"id": "record-entry", "text": "a record description entry of the Working-Storage Section may have the clause", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-SR-X_4_5_3-1", "test-digest": "3812702912f45644", "shows": ["section"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-X_4_5_3-1-control", "test-digest": "496e81fbccf7964d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7033_external_record_rules_85", "test-digest": "80cc70abb0ad4623", "shows": ["file-entry", "record-entry"], "how": "read", "reader": "opus"},
+  {"test": "r85-external-in-file-section-record", "test-digest": "1b0e6e9edc2d4dff", "shows": ["section"], "how": "read", "reader": "opus"},
+  {"test": "r85-external-in-file-section-record-control", "test-digest": "9e41c75742a35ae2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14-external-level-5", "test-digest": "ceb008f1229db015", "shows": ["level"], "how": "read", "reader": "opus"},
+  {"test": "suite14-external-level-77", "test-digest": "df300eb7f4415a69", "shows": ["level"], "how": "read", "reader": "opus"},
+  {"test": "suite14_external_level_1", "test-digest": "ee61b80e87dc644e", "shows": ["record-entry"], "how": "read", "reader": "opus"}]}

@@ -33,6 +33,7 @@
            WRITE F1-REC INVALID KEY DISPLAY "NOT WRITTEN".
            CLOSE F1.
            OPEN I-O F1.
+           MOVE "K1" TO F1-K.
 <<         DELETE F1 RECORD.
            READ F1 INVALID KEY DISPLAY "GONE".
            CLOSE F1.

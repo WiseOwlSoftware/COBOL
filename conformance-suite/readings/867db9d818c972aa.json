@@ -9,4 +9,6 @@
   {"id": "all", "text": "all occurrences are replaced, more than one", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-XII_2_2-named-libraries", "test-digest": "6ffa7ba73bd20504", "shows": ["libraries"], "how": "read", "reader": "opus"},
-  {"test": "1985-GR-XII_1_1-p1", "test-digest": "993dab028b940e47", "shows": ["replacing", "replace", "word", "group"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-XII_1_1-p1", "test-digest": "993dab028b940e47", "shows": ["replacing", "replace", "word", "group"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-XII_2_4-7", "test-digest": "a25c8a2f5e738cfe", "shows": ["all"], "how": "read", "reader": "opus"},
+  {"test": "pb5469-replacing-identifier-operands", "test-digest": "bdd3fd5357cd5322", "shows": ["identifier"], "how": "read", "reader": "opus"}]}

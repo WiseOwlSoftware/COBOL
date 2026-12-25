@@ -1,4 +1,7 @@
 {"rule-digest": "a3627acea4aaa34c",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
- "pairs": []}
+ "pairs": [
+  {"test": "pb660-duplicate-contained-program-name", "test-digest": "42dd8a86bff6099b", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb660-duplicate-contained-program-name-control", "test-digest": "6495fdd5cbea4eac", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7033_program_id_forms_85", "test-digest": "28c2e8d4a8f2e445", "shows": [], "how": "read", "reader": "opus"}]}

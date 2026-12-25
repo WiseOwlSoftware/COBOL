@@ -2058,6 +2058,100 @@ def initialization_issues(tokens: list[Token]) -> list[PortabilityIssue]:
     return issues
 
 
+#: The statements `occurrence_issues` reads past: each runs once where it stands and changes only the items it names.
+_PLAIN_STATEMENTS = frozenset({"MOVE", "DISPLAY", "ADD", "SUBTRACT", "MULTIPLY", "DIVIDE", "COMPUTE", "INITIALIZE", "SET",
+                               "STRING", "UNSTRING", "INSPECT"})
+
+
+def occurrence_issues(tokens: list[Token]) -> list[PortabilityIssue]:
+    """Every DISPLAY of a table element, or of a group with the table, whose content the program made undefined by lowering
+    the DEPENDING ON item: "The content of a data item whose occurrence number exceeds the value of the data item
+    referenced by data-name-1 is undefined" (§2023:13.18.38.4 GR7, §1985:VI.5.8.4 GR2 the same), so the elements above the
+    lower count stay undefined when a later statement raises it, until one stores them.
+
+    Judged is only what no run can make otherwise: within one paragraph, a MOVE of a numeric literal gives the item one
+    value, a later one a higher value, and a DISPLAY that names the group, or an element by a literal subscript, follows with
+    no statement between them that names the table, an item of it or a group above it, except as the sending operand of
+    a MOVE or in another DISPLAY. A statement that is not one of `_PLAIN_STATEMENTS` (a condition, a loop, a CALL) or
+    that names the item in another way ends the reading, and so does one that stores into a group holding the item."""
+    issues: list[PortabilityIssue] = []
+    for unit in source_units(tokens):
+        rows = _data_rows(unit)
+        proc = reachable_procedure(unit.procedure)
+        for n, row in enumerate(rows):
+            words = [t.upper for t in row.sentence]
+            at = words.index("DEPENDING") + 1 if "OCCURS" in words and "DEPENDING" in words else 0
+            if not at or at + 1 >= len(words):
+                continue
+            at += words[at] == "ON"
+            count = words[at]
+            if at + 1 < len(words) and words[at + 1] in ("(", "OF", "IN"):
+                continue
+            above = {g.name for g in row.groups if g.name}
+            table = {r.name for r in rows[n:] if r.name and (r is row or row in r.groups)}
+            holders = {g.name for r in rows if r.name == count for g in r.groups if g.name}
+            written = above | table | {c for r in rows if r.name in above | table for c in r.conditions}
+            if row.section not in ("WORKING-STORAGE", "LOCAL-STORAGE"):  # its records may share the storage of others
+                written |= {r.name for r in rows if r.name and r.section == row.section}
+            issues.extend(_undefined_occurrences(proc, count, above, table, written, holders))
+    return issues
+
+
+def _undefined_occurrences(proc: list[Token], count: str, above: set[str], table: set[str], written: set[str],
+                           holders: set[str]) -> list[PortabilityIssue]:
+    """The DISPLAY operands of `proc` that `occurrence_issues` refuses for one table: `count` is its DEPENDING ON item, `above`
+    the groups that hold it, `table` its own name and those of its items, `written` every name through which a statement may
+    store them, `holders` the groups that hold `count`."""
+    issues: list[PortabilityIssue] = []
+    value: int | None = None     # what `count` holds, when a MOVE of a literal gave it
+    defined = 0                  # the elements up to this one can hold what a statement stored
+    j = 0
+    while j < len(proc):
+        t = proc[j]
+        if t.kind == PERIOD:
+            j += 1
+            continue
+        end = _statement_after(proc, j)
+        names = [k for k in range(j + 1, end) if proc[k].kind == WORD]
+        verb = t.upper if t.kind == WORD else ""
+        words = {proc[k].upper for k in names}
+        if verb not in _PLAIN_STATEMENTS or words & {"OVERFLOW", "ERROR", "CORRESPONDING", "CORR"}:
+            value = None         # a paragraph header, a conditional statement, or one that leaves the text's order
+            j = end
+            continue
+        to = next((k for k in names if proc[k].upper == "TO"), end) if verb == "MOVE" else end
+        if verb == "DISPLAY":
+            if value is not None and value > defined:
+                skipped: set[int] = set()
+                for k in names:  # an argument of a function shows no content (FUNCTION LENGTH)
+                    if proc[k].upper == "FUNCTION" and k + 2 < end and proc[k + 2].text == "(":
+                        skipped.update(range(k, _function_span(proc, k)[0]))
+                for k in names:
+                    name = proc[k].upper
+                    subscripted = k + 1 < end and proc[k + 1].text == "("
+                    if k in skipped or proc[k - 1].upper in ("OF", "IN"):
+                        continue
+                    if name in above and not subscripted or name in table and subscripted and k + 3 < end \
+                            and proc[k + 3].text == ")" and proc[k + 2].text.isdigit() and defined < int(proc[k + 2].text) <= value:
+                        issues.append(PortabilityIssue(proc[k].line, proc[k].source, proc[k].upper, (
+                            f"an occurrence above {defined} is undefined since {count} was {defined}: its content is what no "
+                            "statement stored after the count grew (§2023:13.18.38.4 GR7)")))
+        else:
+            stored = {proc[k].upper for k in names if k > to} if verb == "MOVE" else words
+            sent = proc[j + 1].text if to == j + 2 and proc[j + 1].kind == NUMBER else ""
+            if count in stored and sent.isdigit() and not stored & (written | holders):
+                defined = int(sent) if value is None else min(defined, int(sent))
+                value = int(sent)
+            elif stored & (holders | {count}):
+                value = None
+            elif value is not None and stored & written:
+                defined = value
+        if words & {"ELSE", "WHEN"} or any(w.startswith("END-") and w != f"END-{verb}" for w in words):
+            value = None         # another branch, or the end of a conditional statement or loop, follows
+        j = end
+    return issues
+
+
 def _symbolic_holders(proc: list[Token], symbolic: set[str]) -> set[str]:
     """The data-names that receive a symbolic-character, or what holds one, in `proc`: the receiver of a MOVE whose sender
     is one, of a STRING with one among its senders, of an INSPECT ... REPLACING or CONVERTING that puts one in, of an
@@ -2580,7 +2674,9 @@ def _special_names(env: list[Token]) -> list[SpecialName]:
         return k + 2 if word(k) == "IN" else k
 
     def for_phrase(k: int) -> int:
-        return k + 2 if word(k) == "FOR" else k
+        """Past `[FOR] {ALPHANUMERIC | NATIONAL}`: FOR is an optional word (§2023:12.3.7.2)."""
+        at = k + (word(k) == "FOR")
+        return at + 1 if word(at) in ("ALPHANUMERIC", "NATIONAL") else k
 
     i = 0
     while i < n:
@@ -2604,13 +2700,14 @@ def _special_names(env: list[Token]) -> list[SpecialName]:
                 i = literal_phrase(j)
             elif w == "SYMBOLIC":
                 j = for_phrase(i + 1 + (word(i + 1) == "CHARACTERS"))
-                while True:  # a group: names, IS or ARE, integers, and an optional IN phrase
+                while True:  # a group: names, an optional IS or ARE, integers, and an optional IN phrase
                     k = j
-                    while word(k) and word(k) not in ("IS", "ARE"):
+                    while word(k) and word(k) not in {"IS", "ARE"} | _SPECIAL_NAMES_CLAUSES_STANDARD:
                         k += 1
-                    if not (word(k) in ("IS", "ARE") and k > j and k + 1 < n and env[k + 1].kind == NUMBER):
+                    named = k > j
+                    k += word(k) in ("IS", "ARE")
+                    if not (named and k < n and env[k].kind == NUMBER):
                         break
-                    k += 1
                     while k < n and env[k].kind == NUMBER:
                         k += 1
                     j = in_alphabet(k)
@@ -3707,7 +3804,7 @@ def _thru_ranges_of_characters(tokens: list[Token], bounds: _Sequences, held: Ca
     settled for the values `held` gives for the word at an index (`_range_settled`), nor for every value of an item of the size
     `width` gives for it (`_range_settled_for_any_value`): the values they bound are the
     characters between the two in the sequence of the operands' class among `bounds`, or
-    of the alphabet an IN phrase after the range names (§2002:14.8.13.1; §2002:13.16.61.1)."""
+    of the alphabet named after the range (`_sequence_named`)."""
     def unsettled(j: int) -> _Places | None:
         low, high = _characters(tokens[j - 1]), _characters(tokens[j + 1])
         fixed = bounds.of(tokens[j - 1].kind == NATIONAL)
@@ -3723,12 +3820,13 @@ def _thru_ranges_of_characters(tokens: list[Token], bounds: _Sequences, held: Ca
             and tokens[j - 1].text != tokens[j + 1].text and (sequence := unsettled(j)) is not None]
 
 
-def _sequence_named(sentence: list[Token], environment: list[Token]) -> str | None:
-    """The alphabet the IN phrase of a condition-name's VALUE clause (§2002:13.16.61.1) or of an EVALUATE's range
-    (§2002:14.8.13.1) names, whose sequence bounds the range in place of the program's, or None."""
-    words = [t.upper for t in sentence]
-    named = words[words.index("IN") + 1] if "IN" in words[:-1] else None
-    return named if named is not None and _alphabet_start(environment, named) is not None else None
+def _sequence_named(phrase: list[Token], environment: list[Token]) -> str | None:
+    """The alphabet-name-1 of `phrase`, a condition-name's or a content-validation entry's VALUE clause (§2002:13.16.61.1,
+    §2014:13.18.63.1, §2023:13.18.63.2, formats 3 and 5) or the words after the range of an EVALUATE's WHEN (§2002:14.8.13.1,
+    §2014:14.9.13.1, §2023:14.9.13.2), whose sequence bounds the range in place of the implementor's, or None. Each format
+    prints `[ IN alphabet-name-1 ]` with IN an optional word, so the name is known by the ALPHABET clause that defines it and
+    not by the word before it: no other operand of these formats may be an alphabet-name."""
+    return next((t.upper for t in phrase if t.kind == WORD and _alphabet_start(environment, t.upper) is not None), None)
 
 
 def _of_evaluate_subject[T](proc: list[Token], j: int, known: Callable[[str], T | None]) -> T | None:
@@ -3909,7 +4007,7 @@ def ordering_issues(tokens: list[Token], editions: Iterable[str] = (), runs: boo
     character's place is fixed by a sequence that is a locale's (an alphabet that IS LOCALE); a read of it is settled when
     the program judges what it compares by FUNCTION LOCALE-COMPARE (`_judged_by_the_locale`), one of index data items when a relation and a function judge each
     other (`_judged_by_a_relation`), and one of a code-name's sequence when the native one judges it (`_judged_by_the_code_name`). A THRU
-    range with no IN phrase is read by the implementor's sequence, whatever the program's is, when one of `editions`, those
+    range that names no alphabet is read by the implementor's sequence, whatever the program's is, when one of `editions`, those
     the test is accepted at, is 2002 or later (`_RANGE_IN_PROGRAM_SEQUENCE`).
     A CLASS clause's THRU range of alphanumeric literals (`_class_ranges_of_characters`) is the native character set's, which no
     PROGRAM COLLATING SEQUENCE clause changes. Only the statements a run can execute are judged

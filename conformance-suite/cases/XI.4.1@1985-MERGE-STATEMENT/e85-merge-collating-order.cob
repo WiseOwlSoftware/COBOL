@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: e85-merge-collating-order
-      *> rules: [1985-GR-XI.4.1.4-5]
+      *> rules: [1985-GR-XI.4.1.4-5, 1985-SR-XI.4.3.3-3,
+      *>    1985-GR-XI.4.3.4-2]
       *> accept: [85]
       *> source-format: fixed
       *>---

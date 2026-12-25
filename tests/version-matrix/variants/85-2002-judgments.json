@@ -5647,6 +5647,14 @@
    "VCR-7.63": {
     "reached": false,
     "why": "FD D uses RECORD IS VARYING 5 TO 8, not RECORD CONTAINS n TO m, and every WRITE is 8 bytes."
+   },
+   "F.1-2": {
+    "reached": false,
+    "why": "The 23 shown is that of a random READ and DELETE of a record that is not in the file, the same at both editions; the other statuses are 00, 10 and 49."
+   },
+   "R:1985-GR-IX.1.3.4-L2.5": {
+    "reached": false,
+    "why": "Each SELECT names a file of its own; no OPEN names a file that is open through another file-name."
    }
   },
   "g85_bf31_04": {
@@ -7031,6 +7039,10 @@
    "VCR-7.63": {
     "reached": false,
     "why": "R is RECORD IS VARYING 1 TO 8, writes of 2 and 4 bytes are in range, and no CONTAINS n TO m exists."
+   },
+   "F.1-2": {
+    "reached": false,
+    "why": "The 23 shown is that of a START with no record that satisfies it and of a START on an optional file that is not present, causes 1985 names too; the others are 00 and 05."
    }
   },
   "g85_f20_07": {
@@ -7057,6 +7069,14 @@
    "VCR-7.63": {
     "reached": false,
     "why": "X uses RECORD IS VARYING 4 TO 8, not RECORD CONTAINS n TO m."
+   },
+   "F.1-2": {
+    "reached": false,
+    "why": "The 23 shown is that of a START on an optional file that is not present, a cause 1985 names too; the others are 00, 05 and 47."
+   },
+   "R:1985-GR-IX.1.3.4-L2.5": {
+    "reached": false,
+    "why": "Each SELECT names a file of its own; no OPEN names a file that is open through another file-name."
    }
   },
   "g85_f21_05": {
@@ -18257,6 +18277,10 @@
    "R:1985-GR-VIII.1.3.4-L2.5": {
     "reached": false,
     "why": "The program has one SELECT entry, so no second file-name names an open file; the one status of the rule shown is the 46 of a READ NEXT with no valid next record."
+   },
+   "F.1-18": {
+    "reached": false,
+    "why": "The USE procedures name relative files; the program has no sort or merge file."
    }
   },
   "record_length_item_unaltered_85": {
@@ -18313,6 +18337,56 @@
    "R:1985-GR-VII.3.4.4-3": {
     "reached": false,
     "why": "The program has no file: its one EXTERNAL clause stands in a data description entry of the Working-Storage Section."
+   }
+  },
+  "2002-GR-14_8_9_3-2": {
+   "F.1-2": {
+    "reached": false,
+    "why": "The statuses shown are 00 and 43; none of 23, 42, 48, 5x or 6x."
+   },
+   "R:1985-GR-VIII.1.3.4-L2.5": {
+    "reached": false,
+    "why": "Each SELECT names a file of its own; no OPEN names a file that is open through another file-name."
+   }
+  },
+  "pb810_read_46_takes_no_at_end-indexed-use-85": {
+   "F.1-2": {
+    "reached": false,
+    "why": "The statuses shown are 00, 10 and 46; none of 23, 42, 48, 5x or 6x."
+   },
+   "R:1985-GR-IX.1.3.4-L2.5": {
+    "reached": false,
+    "why": "Each SELECT names a file of its own; no OPEN names a file that is open through another file-name."
+   }
+  },
+  "g85_bf26_03-use-85": {
+   "F.1-2": {
+    "reached": false,
+    "why": "The 23 shown is that of a REWRITE and a READ of a record that is not in the file, the same at both editions; the others are 00 and 49."
+   },
+   "R:1985-GR-VIII.1.3.4-L2.5": {
+    "reached": false,
+    "why": "Each SELECT names a file of its own; no OPEN names a file that is open through another file-name."
+   }
+  },
+  "g85_bf26_04-use-85": {
+   "F.1-2": {
+    "reached": false,
+    "why": "The statuses shown are 00 and 47; none of 23, 42, 48, 5x or 6x."
+   },
+   "R:1985-GR-VIII.1.3.4-L2.5": {
+    "reached": false,
+    "why": "Each SELECT names a file of its own; no OPEN names a file that is open through another file-name."
+   }
+  },
+  "linage-footing-operand-not-unsigned-integer-control": {
+   "VCR-7.84": {
+    "reached": false,
+    "why": "LINAGE IS 7 LINES WITH FOOTING AT FT-LINE with FT-LINE = 6 satisfies the value rules. No OPEN OUTPUT meets a violating LINAGE."
+   },
+   "VCR-7.145": {
+    "reached": false,
+    "why": "LINAGE IS 7 LINES WITH FOOTING AT FT-LINE with FT-LINE = 6 satisfies the value rules. No WRITE is executed."
    }
   }
  }

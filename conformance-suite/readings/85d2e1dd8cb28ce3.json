@@ -4,4 +4,6 @@
   {"id": "positive", "text": "the positive value in the manner of the locale", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "edited_sign_conforms_to_the_locale", "test-digest": "b163d8e8281e9591", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "locale_picture_sign_of_two_locales", "test-digest": "0a8048ca22a1dc36", "shows": ["negative"], "how": "read", "reader": "opus"},
+  {"test": "suite02_locale_picture_signs", "test-digest": "1ec29629e86576f6", "shows": ["negative", "positive"], "how": "read", "reader": "opus"},
   {"test": "suite14_locale_picture_current", "test-digest": "61a105744ec435ac", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

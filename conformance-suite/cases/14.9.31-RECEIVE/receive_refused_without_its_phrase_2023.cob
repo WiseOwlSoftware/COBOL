@@ -7,20 +7,21 @@
       *>---
       *> §2023:14.9.31.4 GR5 b), an unsuccessful RECEIVE statement
       *> without the ON EXCEPTION phrase: 1. a WHEN phrase of the
-      *> exception-checking PERFORM statement around it; 2. "If there
+      *> exception-checking PERFORM statement around it, from which
+      *> "control is then transferred to the end of the RECEIVE
+      *> statement": the statement after it, still in the PERFORM,
+      *> is executed and counted; 2. "If there
       *> is no applicable WHEN phrase and there is an applicable USE
       *> declarative, control is transferred to that declarative",
       *> and then "to the end of the RECEIVE statement"; 3.
       *> "Otherwise, control is transferred to the end of the RECEIVE
       *> statement."
       *> The tags are made as in the test
-      *> receive_from_a_tag_of_no_requestor_2023: a message tag filled
-      *> with one character is refused. Where the implementor's MCS
-      *> holds such a tag to be NULL (§2023:3.131), a RECEIVE statement
-      *> would wait, so none is executed and the counts are zero. Each
-      *> leg is counted once for each tag that is not NULL. In the WHEN
-      *> leg the USE procedure is applicable as well, and is not
-      *> executed.
+      *> receive_from_a_tag_of_no_requestor_2023: a message tag
+      *> filled with one character is refused, and with two
+      *> characters at least one is not NULL. Each leg is counted
+      *> once for each tag that is not NULL. In the WHEN leg the USE
+      *> procedure is applicable as well, and is not executed.
        >>TURN EC-MCS CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RCVNOPH.
@@ -29,6 +30,7 @@
        01 CNT.
           02 TAGS PIC 9 VALUE 0.
           02 WHENS PIC 9 VALUE 0.
+          02 WHEN-ENDS PIC 9 VALUE 0.
           02 USES PIC 9 VALUE 0.
           02 ENDS PIC 9 VALUE 0.
           02 NONE-TAGS PIC 9 VALUE 0.
@@ -39,7 +41,8 @@
            CALL "RCVNOPHB" USING CNT
            CALL "RCVNOPHC" USING CNT
            CALL "RCVNOPHD" USING CNT
-           IF WHENS = TAGS
+           IF TAGS = 0 DISPLAY "NO TAG: WRONG" END-IF
+           IF WHENS = TAGS AND WHEN-ENDS = TAGS
                DISPLAY "WHEN PHRASE EXECUTED"
            ELSE
                DISPLAY "WHEN PHRASE IS WRONG"
@@ -69,6 +72,7 @@
        01 CNT.
           02 TAGS PIC 9.
           02 WHENS PIC 9.
+          02 WHEN-ENDS PIC 9.
           02 USES PIC 9.
           02 ENDS PIC 9.
           02 NONE-TAGS PIC 9.
@@ -87,6 +91,7 @@
                ADD 1 TO TAGS
                PERFORM
                    RECEIVE FROM T GIVING BUF LEN END-RECEIVE
+                   ADD 1 TO WHEN-ENDS
                WHEN EC-MCS
                    ADD 1 TO WHENS
                END-PERFORM
@@ -108,6 +113,7 @@
        01 CNT.
           02 TAGS PIC 9.
           02 WHENS PIC 9.
+          02 WHEN-ENDS PIC 9.
           02 USES PIC 9.
           02 ENDS PIC 9.
           02 NONE-TAGS PIC 9.
@@ -126,6 +132,7 @@
                ADD 1 TO TAGS
                PERFORM
                    RECEIVE FROM T GIVING BUF LEN END-RECEIVE
+                   ADD 1 TO WHEN-ENDS
                WHEN EC-MCS
                    ADD 1 TO WHENS
                END-PERFORM
@@ -147,6 +154,7 @@
        01 CNT.
           02 TAGS PIC 9.
           02 WHENS PIC 9.
+          02 WHEN-ENDS PIC 9.
           02 USES PIC 9.
           02 ENDS PIC 9.
           02 NONE-TAGS PIC 9.
@@ -174,6 +182,7 @@
        01 CNT.
           02 TAGS PIC 9.
           02 WHENS PIC 9.
+          02 WHEN-ENDS PIC 9.
           02 USES PIC 9.
           02 ENDS PIC 9.
           02 NONE-TAGS PIC 9.

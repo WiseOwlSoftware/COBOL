@@ -1,6 +1,8 @@
       *>--- conformance-case
       *> id: suite14_pointer_arguments_of_length_functions
-      *> rules: [AR-15.3-13, 2002-AR-15.2-12, 2014-AR-15.3-12]
+      *> rules: [AR-15.3-13, 2002-AR-15.2-12, 2014-AR-15.3-12,
+      *>    2002-SR-13.16.58.2-7, 2014-SR-13.18.60.2-8, SR-13.18.60.3-8,
+      *>    2002-SR-13.16.58.2-8, 2014-SR-13.18.60.2-9, SR-13.18.60.3-9]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

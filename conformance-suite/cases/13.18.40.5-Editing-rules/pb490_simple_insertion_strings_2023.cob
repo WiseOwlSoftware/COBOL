@@ -5,6 +5,8 @@
 *> accept: {from: 2023}
 *> source-format: free
 *>---
+*> CR9, MR9: a simple insertion symbol "to the immediate right of this string" is part
+*> of the string, so the floating character stands in its place (§2023:13.18.40.5 GR6).
       *> kb/Work PB490 - the SIMPLE INSERTION editing symbols are a SET, and every consumer of that
       *> set reads ONE definition. 13.18.40.5 rule 3: "the symbols 'B', '0', '/', ',' and, if literal=1
       *> is specified, character-1 are used as the simple insertion editing symbols". Rules 6 and 7
@@ -63,6 +65,8 @@
        01 PZ       PIC ++0++9.
        01 CS       PIC $$/$$9.
        01 MS       PIC --/--9.
+       01 CR9      PIC $$$,999.
+       01 MR9      PIC --/99.
        PROCEDURE DIVISION.
            MOVE 12 TO SL ZE BE CO ST
            DISPLAY "SL12=[" SL "] ZE12=[" ZE "] BE12=[" BE "]"
@@ -77,4 +81,7 @@
            DISPLAY "PSN5=[" PS "] MSN5=[" MS "]"
            MOVE 123 TO PS CS
            DISPLAY "PS123=[" PS "] CS123=[" CS "]"
+           MOVE 5 TO CR9
+           MOVE -5 TO MR9
+           DISPLAY "CR5=[" CR9 "] MR5=[" MR9 "]"
            STOP RUN.

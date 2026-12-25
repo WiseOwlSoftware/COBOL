@@ -47,9 +47,9 @@
            PERFORM VARYING I FROM 1 BY 1 UNTIL I > 4
                MOVE I TO XK
                MOVE LETTERS(I:1) TO XA
+               MOVE XREC TO RREC
                WRITE XREC
                MOVE I TO RK
-               MOVE XREC TO RREC
                WRITE RREC
            END-PERFORM
            CLOSE X

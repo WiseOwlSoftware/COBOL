@@ -1,10 +1,9 @@
 *>--- conformance-case
 *> id: report_file_use_open_extend_close
-*> rules: [SR-13.18.46.3-3, 2002-SR-13.16.44.2-3, 2014-SR-13.18.46.2-3]
+*> rules: [SR-13.18.46.3-3, 2002-SR-13.16.44.2-3, 2014-SR-13.18.46.2-3, SR-13.4.5.3-9]
 *> accept: {from: 2002}
 *> requires: [A.3-34, A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
 *> 13.18.46.3 SR3 (2002 13.16.44.2 SR3, 2014 13.18.46.2 SR3): the subject of a file description entry with a REPORT clause "may be
 *> referenced in the procedure division only by" the USE, CLOSE and OPEN statements, the OPEN "with the OUTPUT or EXTEND phrase",

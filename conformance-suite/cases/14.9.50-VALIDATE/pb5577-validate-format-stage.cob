@@ -8,7 +8,8 @@
       *>    2014-GR-13.18.40.3-14, 2014-GR-13.18.60.3-3,
       *>    2014-DOC-A.4.13-9, 2014-DOC-A.1-79, 2014-GR-14.9.46.3-5,
       *>    2014-GR-14.9.46.3-2, 2014-GR-14.9.46.3-4,
-      *>    2014-FMT-14.9.46.1, 2014-GR-14.9.46.3-6, GR-13.18.40.1-p1]
+      *>    2014-FMT-14.9.46.1, 2014-GR-14.9.46.3-6, GR-13.18.40.1-p1,
+      *>    2002-GR-13.16.38.3-14]
       *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.14]
       *> source-format: fixed
@@ -75,6 +76,8 @@
            DISPLAY "one subscripted occurrence, valid"
            MOVE "12ABC01x203123" TO REC-A
            VALIDATE A-WEEK (1)
+           DISPLAY "one subscripted occurrence, not numeric"
+           VALIDATE A-WEEK (2)
            DISPLAY "two identifiers, both invalid"
            MOVE "x1" TO REC-B
            MOVE "1xABC010203123" TO REC-A

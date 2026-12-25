@@ -1,6 +1,8 @@
 {"rule-digest": "2ae576484d9510b6",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "one", "text": "subject to one OCCURS clause: each occurrence for the corresponding occurrence of identifier-2", "observable": "yes", "restricts": "no"},
+  {"id": "more", "text": "subject to more than one OCCURS clause: the same for each occurrence", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-13_16_60_3-8", "test-digest": "3350ee90d2e03bd9", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "SR-13_18_62_3-7", "test-digest": "2c51ffc0ab38446e", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-13_16_60_3-8", "test-digest": "3350ee90d2e03bd9", "shows": ["one"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-13_18_62_3-8", "test-digest": "5a08366b6a606ba7", "shows": ["more"], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_62_3-7", "test-digest": "2c51ffc0ab38446e", "shows": ["one"], "how": "read", "reader": "opus"}]}

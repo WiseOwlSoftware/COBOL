@@ -3,4 +3,5 @@
   {"id": "one", "text": "a matched occurrence of pseudo-text-1 is replaced by its pseudo-text-2", "observable": "yes", "restricts": "no"},
   {"id": "each", "text": "each of several matched occurrences is replaced", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-XII_3_4-10", "test-digest": "2dae610b137094cb", "shows": ["one", "each"], "how": "read", "reader": "opus"},
   {"test": "pb1350_text_words_85", "test-digest": "d7786ed2b48f5bec", "shows": ["one"], "how": "read", "reader": "opus"}]}

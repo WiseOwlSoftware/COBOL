@@ -6,7 +6,8 @@
   {"id": "comma", "text": "the comma (the period in comma mode)", "observable": "yes", "restricts": "no"},
   {"id": "char", "text": "character-1 with literal-1", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb490_editing_simple_insertion", "test-digest": "1c1385e94aed9671", "shows": ["slant", "char"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb490_editing_simple_insertion", "test-digest": "482430c7f79ea9cd", "shows": ["slant", "char"], "how": "read", "reader": "opus"},
   {"test": "pb490_simple_insertion_comma_mode", "test-digest": "6a78d3a042504957", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb490_simple_insertion_strings_2023", "test-digest": "8ab3467a891738cb", "shows": ["comma"], "how": "read", "reader": "claude-sonnet-5-6"},
-  {"test": "pb492_national_edited_2023", "test-digest": "3f2c2b6ffd7810ee", "shows": ["b", "zero", "slant"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "pb490_simple_insertion_strings_2023", "test-digest": "560bfe03d464f951", "shows": ["zero", "slant", "comma"], "how": "read", "reader": "opus"},
+  {"test": "pb492_national_edited_2023", "test-digest": "3f2c2b6ffd7810ee", "shows": ["b", "zero", "slant"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "picture_numeric_edited_by_character_1", "test-digest": "e3871a4bc8f73108", "shows": ["char"], "how": "read", "reader": "opus"}]}

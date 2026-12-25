@@ -43,6 +43,7 @@
                INVALID KEY DISPLAY "INVALID 1"
                NOT INVALID KEY DISPLAY "VALID 1"
            END-WRITE
+           MOVE "0001" TO IDX-KEY
            MOVE "SECOND" TO IDX-DATA
            WRITE IDX-REC
                INVALID KEY DISPLAY "INVALID 2"

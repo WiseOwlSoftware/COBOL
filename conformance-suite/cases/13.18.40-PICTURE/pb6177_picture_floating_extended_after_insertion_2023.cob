@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb6177_picture_floating_extended_after_insertion_2023
-*> rules: [GR-13.18.40.5-6, SR-13.18.40.3-2]
+*> rules: [GR-13.18.40.5-6, SR-13.18.40.3-2, SR-13.18.40.3-12]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

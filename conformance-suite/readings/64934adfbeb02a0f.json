@@ -5,6 +5,8 @@
   {"id": "rightmost", "text": "CR and DB are accepted rightmost", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_38_4-5", "test-digest": "448b4fe8b74c041f", "shows": ["rightmost"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_40_2-23-2", "test-digest": "05ec7b96a3e7b91e", "shows": ["db"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_40_2-23-2-control", "test-digest": "6bc9dc8d84907ac1", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-cr-not-rightmost-flagged", "test-digest": "e01d9f37b5a766c6", "shows": ["cr"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-strings-legal", "test-digest": "9cde1198f1e6a513", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2002u-pic-cd-sign-currency-forms", "test-digest": "2f746dd9e5db15e3", "shows": ["rightmost"], "how": "read", "reader": "opus"},

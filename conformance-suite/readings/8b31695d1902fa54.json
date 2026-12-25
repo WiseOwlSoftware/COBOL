@@ -4,4 +4,5 @@
   {"id": "indirect", "text": "or of a program which directly contains the containing program", "observable": "yes", "restricts": "no"},
   {"id": "outermost", "text": "or of a program which indirectly contains the containing program", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "e85-global-names-of-the-outermost-program", "test-digest": "fe7d650061f241e5", "shows": ["outermost"], "how": "read", "reader": "opus"},
   {"test": "l1c31_global_indirect_container", "test-digest": "02e7d354be22414a", "shows": ["container", "indirect"], "how": "read", "reader": "opus"}]}

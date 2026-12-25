@@ -105,6 +105,7 @@
            CLOSE RV.
            DISPLAY "CLOSE1=" FS.
            OPEN I-O RV.
+           MOVE "FIVE" TO RVR.
            MOVE 3000000000 TO RK.
            MOVE "NONE" TO BR.
            WRITE RVR INVALID KEY MOVE "INVALID" TO BR

@@ -1,6 +1,1 @@
-{"rule-digest": "a890dc465ed1e156",
- "parts": [
-  {"id": "none", "text": "OPEN does not read or write a record: the first READ takes the first record", "observable": "yes", "restricts": "no"}],
- "pairs": [
-  {"test": "g85_bf24_11", "test-digest": "d635252df35180f7", "shows": ["none"], "how": "read", "reader": "sonnet"},
-  {"test": "pb7032_indexed_access_and_keys_85", "test-digest": "9e188b1ce8175edb", "shows": ["none"], "how": "read", "reader": "sonnet"}]}
+{"rule-digest": "a890dc465ed1e156", "parts": [{"id": "obtain", "text": "OPEN does not obtain the first record: the first READ takes it", "observable": "yes", "restricts": "no"}, {"id": "release", "text": "OPEN does not release a record: nothing is added to the file", "observable": "yes", "restricts": "no"}], "pairs": [{"test": "g85_bf24_11", "test-digest": "d635252df35180f7", "shows": ["obtain"], "how": "read", "reader": "opus"}, {"test": "open_of_a_relative_file_releases_no_record_85", "test-digest": "4326f520d15ee8c0", "shows": ["obtain", "release"], "how": "read", "reader": "opus"}, {"test": "pb7032_indexed_access_and_keys_85", "test-digest": "9e188b1ce8175edb", "shows": ["obtain", "release"], "how": "read", "reader": "opus"}, {"test": "w85_l1_open_no_first_record", "test-digest": "9ba7662aeb606caf", "shows": ["obtain", "release"], "how": "read", "reader": "opus"}]}

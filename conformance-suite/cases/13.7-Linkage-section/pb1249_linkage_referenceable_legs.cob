@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1249_linkage_referenceable_legs
       *> rules: [SR-13.7.3-4, 2014-SR-13.7.2-4]
-      *> accept: [85, 2002, 2014]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> ISO 13.7.3 SR4 a)-e): every linkage item the procedure division MAY reference.

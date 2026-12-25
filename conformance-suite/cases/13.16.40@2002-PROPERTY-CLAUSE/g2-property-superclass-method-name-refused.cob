@@ -1,6 +1,9 @@
       *>--- conformance-case
       *> id: g2-property-superclass-method-name-refused
-      *> rules: [2002-SR-13.16.40.2-4, 2014-SR-13.18.42.2-4]
+      *> rules: [2002-SR-13.16.40.2-4, 2014-SR-13.18.42.2-4,
+      *>    SR-13.18.42.3-4]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: g2_property_superclass_method_name_differs
       *> source-format: fixed
       *>---
       *> §2002:13.16.40.2 SR4 - "The data-name for the subject of the
@@ -47,8 +50,7 @@
        01 LS-Q PIC 9.
        PROCEDURE DIVISION RETURNING LS-Q.
        Q-PARA.
-           MOVE V TO LS-Q
-           EXIT METHOD.
+           MOVE V TO LS-Q.
        END METHOD.
        END OBJECT.
        END CLASS G2PRMB.
@@ -63,7 +65,7 @@
        OBJECT.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 Q PIC 9 VALUE 2 PROPERTY.
+<<     01 Q PIC 9 VALUE 2 PROPERTY.
        PROCEDURE DIVISION.
        END OBJECT.
        END CLASS G2PRMS.

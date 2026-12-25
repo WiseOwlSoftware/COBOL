@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g2src01_debugging_mode_contained
-      *> rules: [2002-GR-12.2.4.3-1, 2002-FMT-12.2.4.1]
+      *> rules: [2002-GR-12.2.4.3-1, 2002-FMT-12.2.4.1, 2002-GR-12.2.3-1,
+      *>    2002-GR-12.2.4.3-4]
       *> accept: [2002]
       *> source-format: fixed
       *>---
@@ -9,7 +10,8 @@
       *> explicitly or implicitly specified and to any source unit
       *> contained within that source unit." At 2002 the paragraph's
       *> clauses are computer-name-1 and WITH DEBUGGING MODE
-      *> (§2002:12.2.4.1), so the rule carries DEBUGGING MODE into
+      *> (§2002:12.2.4.1; the optional word WITH is left out here, and
+      *> 2002-FMT-12_2_4_1 writes it), so the rule carries DEBUGGING MODE into
       *> contained programs, where §2002:12.2.4.3 GR4 then applies:
       *> "If the DEBUGGING MODE clause is specified in a source unit,
       *> all debugging lines are compiled as if the debugging
@@ -43,7 +45,7 @@
        PROGRAM-ID. G2SCP01.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SOURCE-COMPUTER. SUITE-COMPUTER WITH DEBUGGING MODE.
+       SOURCE-COMPUTER. SUITE-COMPUTER DEBUGGING MODE.
        PROCEDURE DIVISION.
            DISPLAY "OUTER".
       D    DISPLAY "OUTER-DEBUG".

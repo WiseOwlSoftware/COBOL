@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: suite14_occurs_clauses_of_each_occurrence
       *> rules: [GR-13.18.38.4-1, 2014-GR-8.5.1-p1, 2014-DOC-A.3-17,
-      *>    2014-GR-13.18.38.3-1, 2014-GR-13.18.60.3-10]
+      *>    2014-GR-13.18.38.3-1, 2014-GR-13.18.60.3-10,
+      *>    2014-FMT-13.18.38.1]
       *> accept: {from: 2014}
       *> requires: [A.3-15, A.3-23, A.4.4]
       *> source-format: fixed

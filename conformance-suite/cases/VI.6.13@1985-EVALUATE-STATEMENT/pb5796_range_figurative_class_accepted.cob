@@ -2,8 +2,13 @@
       *> id: pb5796_range_figurative_class_accepted
       *> rules: [1985-SR-VI.6.13.3-4, SR-14.9.13.3-4]
       *> accept: [85, 2002]
+      *> portable: unverified
       *> source-format: fixed
       *>---
+      *> NOT PORTABLE: the text gives SPACE the category alphabetic in a
+      *> MOVE statement and no class elsewhere, so a compiler may refuse
+      *> the range SPACE THRU "Z"; that it is accepted is the choice of
+      *> WiseOwl COBOL (D-85-SPACE-CLASS).
       *> §1985:VI.6.13.3 SR4 - "Two operands connected by a THROUGH
       *> phrase must be of the same class." (cite.py --check OK.)
       *> The legal twins of the refused ranges: ZERO also stands for the

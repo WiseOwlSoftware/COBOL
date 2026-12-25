@@ -1,8 +1,10 @@
 {"rule-digest": "ea1afa92bbfe32d6",
  "parts": [
-  {"id": "rule", "text": "the program-name must conform to the rules for formation of a user-defined word", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-SR-VI_3_3_3-1", "test-digest": "298777b47219a6bb", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "1985-SR-VI_3_3_3-1-control", "test-digest": "ad8e863b3c314079", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "1985-SR-X_3_1_3-1", "test-digest": "e1bf63f1ec11c55d", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-X_3_1_3-1-control", "test-digest": "d3958a5d8da4dc47", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7029-program-name-user-defined-word-85", "test-digest": "bcf2162b13afeed2", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb7033_program_id_forms_85", "test-digest": "28c2e8d4a8f2e445", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "pb7033_program_id_forms_85", "test-digest": "28c2e8d4a8f2e445", "shows": [], "how": "read", "reader": "opus"}]}

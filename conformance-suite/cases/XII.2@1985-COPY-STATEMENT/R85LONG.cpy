@@ -1,0 +1,3 @@
+           DISPLAY                                          XX.
+           DISPLAY YY "THE LIBRARY LITERAL HAS ONE HUNDRED CHARACTERS AN
+      -    "D NO LINE HOLDS IT 0123456789012345678901234567890Z".

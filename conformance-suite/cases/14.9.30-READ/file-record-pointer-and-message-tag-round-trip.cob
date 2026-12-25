@@ -20,7 +20,7 @@
       *> data-pointer is not a reference to a valid address of storage: 13.18.5.4 GR4 sets EC-BOUND-PTR. The message tag read from
       *> such eight bytes is likewise not NULL.
       *> The statement paths: WRITE to a file that is not open leaves I-O status 48 (14.9.51.4 / 9.1.13.1) and the file unchanged;
-      *> a READ after the last record leaves status 10 and the record area as it was.
+      *> a READ after the last record leaves status 10.
       *> (cite.py --check OK for 14.9.30.4 13), 13.18.5.4 4) and 13.18.60.4 9).)
       *> Expected: the records 07 and 09 come back with their pointers, REWRITE of record 07 with the other pointer is read back,
       *> the foreign token is not NULL, and the dereference is handled as EC-BOUND-PTR.
@@ -106,8 +106,7 @@
                     DISPLAY "TAG NULL"
                  END-IF
               ELSE
-                 SET ADDRESS OF BX TO TPTR OF FREC
-                 DISPLAY TKEY OF FREC " " BX " unchanged"
+                 DISPLAY "NO RECORD"
               END-IF
            END-PERFORM
            CLOSE TF

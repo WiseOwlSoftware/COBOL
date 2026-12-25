@@ -64,9 +64,9 @@ MAIN-P.
     CLOSE F
     OPEN INPUT F
     READ F
-    CLOSE F
     MOVE "B-T." TO V OF I
     DISPLAY "B: " X " " K " " V OF I " " R
+    CLOSE F
     IF COND DISPLAY "B: COND" ELSE DISPLAY "B: NOT COND" END-IF
     CALL "S23C8LNC"
     DISPLAY "B: " X
@@ -80,9 +80,9 @@ PROCEDURE DIVISION.
 MAIN-P.
     OPEN INPUT F
     READ F
-    CLOSE F
     MOVE "C-T." TO V OF I
     DISPLAY "C: " X " " K " " V OF I " " R
+    CLOSE F
     IF COND DISPLAY "C: COND" ELSE DISPLAY "C: NOT COND" END-IF
     MOVE "C-X" TO X
     GOBACK.

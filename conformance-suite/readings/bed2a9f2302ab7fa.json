@@ -5,4 +5,5 @@
  "pairs": [
   {"test": "c13r-page-clause-legal", "test-digest": "87bcc377e66aa699", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13r-page-footing-over-limit-flagged", "test-digest": "25a14f6865070b4f", "shows": ["less"], "how": "read", "reader": "opus"},
-  {"test": "pb1270_report_page_region_boundaries", "test-digest": "edcc4194edf6578f", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb1270_report_page_region_boundaries", "test-digest": "edcc4194edf6578f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-page-clause-integers-equal", "test-digest": "1832baa0ed2b3bf2", "shows": ["equal"], "how": "read", "reader": "opus"}]}

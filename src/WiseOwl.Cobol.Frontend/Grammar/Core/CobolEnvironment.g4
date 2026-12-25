@@ -537,7 +537,7 @@ classValueItem
 // the claim was made in the same change set that decided the grammar, and nothing checked it against the file.
 symbolicCharactersClause
     : SYMBOLIC CHARACTERS? specialNamesForPhrase?
-      ({!keywordContinuesHere()}? defSymbolicCharacterEntry1=symbolicCharacterEntry)+ (IN refCobolWord1=cobolWord)? misplacedSpecialNamesForPhrase?
+      ({!localeClauseHere() && !keywordContinuesHere()}? defSymbolicCharacterEntry1=symbolicCharacterEntry)+ (IN refCobolWord1=cobolWord)? misplacedSpecialNamesForPhrase?
     ;
 
 // ⛔ integer-1 IS AN `integer-n` POSITION, so an integer constant-name stands there (ISO §2023:13.10.3 SR2; kb/Work PB1948)
@@ -552,10 +552,14 @@ symbolicCharactersClause
 // order and decides each WORD by whether the compilation unit defines it as a constant — the only fact that
 // separates a name from an ordinal — so a greedy parse that folded a following IS-less group into the previous
 // group's ordinals (`SC-A IS K1 SC-B K2`) is regrouped correctly.
+// ⛔ A LOCALE CLAUSE THAT FOLLOWS IS NO GROUP (kb/Work PB9740): LOCALE has no token, so the lists end before it by
+// localeClauseHere, and alternative 2 is not taken for a run of words whose IS is the LOCALE clause's
+// (`SYMBOLIC SC-A K1 LOCALE FR IS FR-FR`).
 symbolicCharacterEntry
     : defCobolWord1=cobolWord+ (IS | ARE)? integerLiteral+
-    | defCobolWord2=cobolWord+ (IS | ARE) ({!keywordContinuesHere()}? refIntegerOperand1=integerOperand)+
-    | ({!keywordContinuesHere()}? defCobolWord3=cobolWord)+
+    | {!localeClauseWithinWords()}? defCobolWord2=cobolWord+ (IS | ARE)
+      ({!localeClauseHere() && !keywordContinuesHere()}? refIntegerOperand1=integerOperand)+
+    | ({!localeClauseHere() && !keywordContinuesHere()}? defCobolWord3=cobolWord)+
     ;
 
 // ALPHABET alphabet-name-1 [FOR ALPHANUMERIC] IS {NATIVE|STANDARD-1|STANDARD-2|literal-phrase…}
@@ -596,13 +600,16 @@ misplacedSpecialNamesForPhrase
     ;
 
 // NATIVE, STANDARD-1, STANDARD-2 are dedicated lexer tokens.
+// ⛔ A WORD THAT OPENS THE NEXT CLAUSE IS NO OPERAND (kb/Work PB9740): an operand may be a word (a constant-name), IS is an
+// optional word of the LOCALE clause and of the switch, feature and device entries, and those clauses open with a word that has
+// no token, so alphabetOperandHere ends the list before them (`ALPHABET A "Z" LOCALE FR "fr-FR"`, `ALPHABET A "Z" CONSOLE CRT1`).
 alphabetDefinition
     : NATIVE
     | STANDARD_1
     | STANDARD_2
     | alphabetLocalePhrase
     | codedCharacterSetWord
-    | refAlphabetEntry1=alphabetEntry ({!keywordContinuesHere()}? COMMA? refAlphabetEntry2=alphabetEntry)*
+    | refAlphabetEntry1=alphabetEntry ({alphabetOperandHere() && !keywordContinuesHere()}? COMMA? refAlphabetEntry2=alphabetEntry)*
     ;
 
 // UCS-4 | UTF-8 | UTF-16 of the FOR NATIONAL branch (§2023:12.3.7.2). It stands before the entry list, which takes the same
@@ -616,8 +623,9 @@ codedCharacterSetWord
 // `LOWER-CASE(x LOCALE …)` as a bare word) — and locale-name-2 a REFERENCE to a SPECIAL-NAMES locale-name
 // (§2023:12.3.7.3 SR24). Not edition-gated: below 2002 the ONE construct gate (alphabet-locale-2002) names the phrase.
 // ALL(*) prefers the entry list whenever the words that follow cannot end the phrase (`LOCALE ALSO "A"`).
+// A word that opens the next clause is no locale-name-2 (kb/Work PB9740): `ALPHABET A LOCALE LOCALE FR "fr-FR"`.
 alphabetLocalePhrase
-    : {wordAhead("LOCALE")}? formatWord refCobolWord1=cobolWord?
+    : {wordAhead("LOCALE")}? formatWord ({alphabetLocaleNameHere()}? refCobolWord1=cobolWord)?
     ;
 
 // literal-1 [ {THROUGH|THRU} literal-2 | {ALSO literal-3}… ] — ⚠ A DELIBERATE SUPERSET (kb/Work PB790). The printed

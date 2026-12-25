@@ -2,4 +2,14 @@
  "parts": [
   {"id": "literal", "text": "literal-1 is alphanumeric", "observable": "yes", "restricts": "yes"},
   {"id": "item", "text": "the item is alphanumeric", "observable": "yes", "restricts": "yes"}],
- "pairs": []}
+ "pairs": [
+  {"test": "1985-SR-XIV_3_2_3-4", "test-digest": "d74cab6a4d05ef96", "shows": ["literal"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XIV_3_2_3-4-control", "test-digest": "bbb190970c208adb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XIV_3_3_3-4", "test-digest": "6117c20032489845", "shows": ["literal"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XIV_3_3_3-4-control", "test-digest": "907e51c9515a538e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-disable-key-numeric-item", "test-digest": "be12646a63d022a6", "shows": ["item"], "how": "read", "reader": "opus"},
+  {"test": "r85-disable-key-numeric-item-control", "test-digest": "09df1ad4ddbed066", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-enable-key-numeric-item", "test-digest": "7c2a1f81b7d358d2", "shows": ["item"], "how": "read", "reader": "opus"},
+  {"test": "r85-enable-key-numeric-item-control", "test-digest": "bec249b21a5315fb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7024_disable_forms_accepted", "test-digest": "43c4369adb40a531", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7024_enable_forms_accepted", "test-digest": "17b2814ccaf0aa12", "shows": [], "how": "read", "reader": "opus"}]}

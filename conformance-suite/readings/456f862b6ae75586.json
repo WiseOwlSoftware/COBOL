@@ -1,4 +1,8 @@
 {"rule-digest": "456f862b6ae75586",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
- "pairs": []}
+ "pairs": [
+  {"test": "pb7029-end-program-header-85", "test-digest": "4ad7697236c1960f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7033_end_program_nesting_85", "test-digest": "21d2cac01e0c0f44", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb988-end-program-order-reversed", "test-digest": "8e539d8de6b3db35", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb988-end-program-order-reversed-control", "test-digest": "c22d3ae551e514b7", "shows": [], "how": "read", "reader": "opus"}]}

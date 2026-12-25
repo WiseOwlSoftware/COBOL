@@ -9,16 +9,16 @@
       *> described with the CONSTANT RECORD clause, or in any item
       *> subordinate to a data item described with the CONSTANT RECORD
       *> clause"
-      *> An item subordinate to the constant record has the usage
-      *> PROGRAM-POINTER.
+      *> The level 1 entry with the CONSTANT RECORD clause has the usage
+      *> PROGRAM-POINTER itself, which SR14 allows at level 1, so only
+      *> SR4 is broken.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. WBIF1XM.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 K CONSTANT RECORD.
-          05 K-A PIC X VALUE "A".
-<<        05 K-P USAGE PROGRAM-POINTER.
+<<     01 K CONSTANT RECORD USAGE PROGRAM-POINTER.
+       01 A PIC X VALUE "A".
        PROCEDURE DIVISION.
        MAIN-P.
-           DISPLAY K-A
+           DISPLAY A
            STOP RUN.

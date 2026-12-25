@@ -1,9 +1,11 @@
       *>--- conformance-case
       *> id: e85-idx-sort-giving-random-control
-      *> rules: [1985-SR-IX.2.4.3-1]
+      *> rules: [1985-SR-IX.2.4.3-1, 1985-GR-IX.4.4.4-3]
       *> accept: [85]
       *> source-format: fixed
       *>---
+      *> SORT opens X, writes the two records and closes it: X is read
+      *> back, and its records are A1 and B2.
       *> §1985:IX.2.4.3 SR1: "The ACCESS MODE IS RANDOM clause must not
       *> be specified for file-names specified in the USING or GIVING
       *> phrase of a SORT or MERGE statement." The indexed file X
@@ -42,11 +44,25 @@
            05 S-K PIC X.
            05 S-V PIC X.
        PROCEDURE DIVISION.
+       DECLARATIVES.
+       D1 SECTION.
+           USE AFTER STANDARD ERROR PROCEDURE ON X.
+       D1-P.
+           DISPLAY "I-O ON X UNSUCCESSFUL".
+       END DECLARATIVES.
+       MAIN SECTION.
        P1.
            OPEN OUTPUT F1.
+           MOVE "B2" TO R1.
+           WRITE R1.
            MOVE "A1" TO R1.
            WRITE R1.
            CLOSE F1.
 <<         SORT SF ASCENDING KEY S-K USING F1 GIVING X.
-           DISPLAY "DONE".
+           OPEN INPUT X.
+           READ X.
+           DISPLAY X-R.
+           READ X.
+           DISPLAY X-R.
+           CLOSE X.
            STOP RUN.

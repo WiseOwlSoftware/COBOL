@@ -18,8 +18,8 @@
       *> EXPECTED VALUES, DERIVED FROM THE RULES, NOT MEASURED:
       *>   WS-N = 3 -> the group is 3 character positions, so "ABCDE" is placed by the VALUE-clause rules for an
       *>               alphanumeric group receiver (13.18.63.4 GR5 - left-justified, excess truncated) = "ABC".
-      *>   WS-N = 0 -> the length is zero, so the SET leaves the conditional variable UNCHANGED; restoring the
-      *>               extent therefore shows the value written before it, "ZZZ", and not "ABC".
+      *>   WS-N = 0 -> the length is zero: the SET stores nothing and the group keeps the length zero.  (That the
+      *>               elements are unchanged cannot be shown: 13.18.38.4 GR7 makes their content undefined.)
       *>   WS-N = 5 -> the group is 5 positions and the whole literal fits = "ABCDE".
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB462-SET-COND-ODO.
@@ -34,10 +34,8 @@
            MOVE 3 TO WS-N.
            SET CV-YES TO TRUE.
            DISPLAY "LEN3[" CV "]".
-           MOVE "ZZZ" TO CV.
            MOVE 0 TO WS-N.
            SET CV-YES TO TRUE.
-           MOVE 3 TO WS-N.
            DISPLAY "LEN0[" CV "]".
            MOVE 5 TO WS-N.
            SET CV-YES TO TRUE.

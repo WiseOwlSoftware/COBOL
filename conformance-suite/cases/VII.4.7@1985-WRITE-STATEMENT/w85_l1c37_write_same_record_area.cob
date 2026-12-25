@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: w85_l1c37_write_same_record_area
-      *> rules: [1985-GR-VII.4.7.4-2, 1985-GR-VIII.4.9.4-2]
+      *> rules: [1985-GR-VII.4.7.4-2, 1985-GR-VIII.4.9.4-2,
+      *>    1985-GR-VII.4.7.4-4]
       *> accept: [85, 2002]
       *> source-format: fixed
       *>---

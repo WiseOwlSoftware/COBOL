@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: suite14_group_indicate_format
       *> rules: [FMT-13.18.28.2, 2014-FMT-13.18.28.1,
-      *>    2002-FMT-13.16.26.1, 2002-SR-13.16.26.2-1]
+      *>    2002-FMT-13.16.26.1, 2002-SR-13.16.26.2-1, SR-13.18.28.3-1]
       *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: oo-any-length-occurs-depending
-      *> rules: [GR-13.18.2.4-1, 2014-SR-14.8.1.2.2-L2.2]
+      *> rules: [GR-13.18.2.4-1, 2014-SR-14.8.1.2.2-L2.2,
+      *>    SR-13.18.2.3-2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
@@ -32,7 +33,6 @@
            MOVE "ABCDE" TO G
            MOVE 3 TO N
            INVOKE OBJ "SHOW" USING BY CONTENT G
-           MOVE 5 TO N
            DISPLAY "G=" G
            STOP RUN.
        END PROGRAM ALOOMAIN.

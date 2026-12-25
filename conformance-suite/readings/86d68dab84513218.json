@@ -1,13 +1,16 @@
 {"rule-digest": "86d68dab84513218",
  "parts": [
   {"id": "report", "text": "not for a report file", "observable": "yes", "restricts": "yes"},
-  {"id": "sort-merge", "text": "not a sort-merge file description entry", "observable": "yes", "restricts": "yes"},
-  {"id": "file-3", "text": "the rule holds of file-name-3 as of file-name-2 and file-name-4", "observable": "yes", "restricts": "yes"}],
+  {"id": "file-name-2-sd", "text": "file-name-2 is not a sort-merge file", "observable": "yes", "restricts": "yes"},
+  {"id": "file-name-3-sd", "text": "file-name-3 is not a sort-merge file", "observable": "yes", "restricts": "yes"},
+  {"id": "file-name-4-sd", "text": "file-name-4 is not a sort-merge file", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_8_23_2-9", "test-digest": "6311ce851976fd55", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "2014-SR-14_9_23_2-9", "test-digest": "b0164d7c7467a6ed", "shows": ["sort-merge"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_23_2-9", "test-digest": "b0164d7c7467a6ed", "shows": ["file-name-2-sd"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_23_2-9-2", "test-digest": "bb8ab06114d1ea90", "shows": ["file-name-4-sd"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_23_2-9-control", "test-digest": "5f34d9389339f721", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_24_3-9", "test-digest": "d5afc7a4fd19adf8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "merge-giving-report-file", "test-digest": "2c015c3115843a8e", "shows": ["report"], "how": "read", "reader": "opus"},
   {"test": "merge-giving-report-file-control", "test-digest": "ee9e10407c778e46", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "merge-using-sort-file-second", "test-digest": "6c0923d97c5353b4", "shows": ["file-3"], "how": "read", "reader": "opus"}]}
+  {"test": "merge-using-sort-file-second", "test-digest": "6c0923d97c5353b4", "shows": ["file-name-3-sd"], "how": "read", "reader": "opus"},
+  {"test": "r85-merge-second-using-file-is-a-sort-file", "test-digest": "338001b1ac64224d", "shows": ["file-name-3-sd"], "how": "read", "reader": "opus"}]}

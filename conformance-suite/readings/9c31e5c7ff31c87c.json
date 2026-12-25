@@ -1,7 +1,8 @@
 {"rule-digest": "9c31e5c7ff31c87c",
  "parts": [
-  {"id": "length", "text": "the length and alignment with the SIGNED phrase are the same as with the UNSIGNED phrase", "observable": "yes", "restricts": "no"},
+  {"id": "length", "text": "the length with the SIGNED phrase is the same as with the UNSIGNED phrase", "observable": "yes", "restricts": "no"},
+  {"id": "alignment", "text": "the alignment with the SIGNED phrase is the same as with the UNSIGNED phrase", "observable": "yes", "restricts": "no"},
   {"id": "representation", "text": "representation and length are implementor-defined", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.60.4 GR21", "quote": "The representation and length of a data item described with USAGE BINARY-CHAR"}],
  "pairs": [
-  {"test": "2002-GR-13_16_58_3-13", "test-digest": "8e8e55236b6909fe", "shows": ["length"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-13_16_58_3-13", "test-digest": "165f3c265265b26d", "shows": ["length", "alignment"], "how": "read", "reader": "opus"},
   {"test": "GR-13_18_60_4-21", "test-digest": "8ac6a04712de1883", "shows": ["length"], "how": "read", "reader": "opus"}]}

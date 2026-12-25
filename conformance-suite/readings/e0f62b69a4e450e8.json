@@ -1,5 +1,13 @@
 {"rule-digest": "e0f62b69a4e450e8",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "file-name-1", "text": "file-name-1 is no external file", "observable": "yes", "restricts": "yes"},
+  {"id": "file-name-2", "text": "file-name-2 is no external file", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2014-SR-12_4_6_2-3-85", "test-digest": "18666257421049ad", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-SR-12_4_6_2-3-85", "test-digest": "18666257421049ad", "shows": ["file-name-2"], "how": "read", "reader": "opus", "places": 2},
+  {"test": "2014-SR-12_4_6_2-3-85-control", "test-digest": "487561effdeb914d", "shows": [], "how": "read", "reader": "opus", "places": 2},
+  {"test": "pb7031_same_clause_forms_85", "test-digest": "c51fc86e55b0d0d8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7033_sort_sd_forms_85", "test-digest": "79d31706a9881ec9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-same-record-area-external-file-name-1", "test-digest": "3e48983f25881e06", "shows": ["file-name-1"], "how": "read", "reader": "opus", "places": 2},
+  {"test": "r85-same-record-area-external-file-name-1-control", "test-digest": "3f250b41a44dc974", "shows": [], "how": "read", "reader": "opus", "places": 2},
+  {"test": "r85-same-sort-area-external-file-name-1", "test-digest": "793ec65b37789221", "shows": ["file-name-1"], "how": "read", "reader": "opus"},
+  {"test": "r85-same-sort-area-external-file-name-1-control", "test-digest": "a18a1899ebe692a9", "shows": [], "how": "read", "reader": "opus"}]}

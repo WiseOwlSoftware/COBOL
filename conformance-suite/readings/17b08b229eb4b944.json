@@ -24,4 +24,5 @@
   {"test": "pb66_float_edited_picture", "test-digest": "7481f4163b9b2cad", "shows": ["format-1", "zero"], "how": "read", "reader": "opus"},
   {"test": "pb8024_flag14_value_editing_in_the_report_section", "test-digest": "152fabaedc6196eb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb8024_flag14_value_in_the_report_section", "test-digest": "b84e3b350c57d786", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb921_numeric_edited_value_formats", "test-digest": "01294d2d6fbf5164", "shows": ["format-4"], "how": "read", "reader": "opus"}]}
+  {"test": "pb921_numeric_edited_value_formats", "test-digest": "01294d2d6fbf5164", "shows": ["format-4"], "how": "read", "reader": "opus"},
+  {"test": "suite23_table_value_literals", "test-digest": "273a951fa60734ea", "shows": ["format-2"], "how": "read", "reader": "opus"}]}

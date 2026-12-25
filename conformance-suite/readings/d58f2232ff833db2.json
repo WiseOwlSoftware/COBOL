@@ -14,10 +14,13 @@
   {"id": "pf", "text": "f) a page footing: only an item of a body group", "observable": "yes", "restricts": "yes"},
   {"id": "permitted", "text": "f) a detail, a report footing and a page footing sum an item of a different detail", "observable": "yes", "restricts": "no"},
   {"id": "lower-cf", "text": "f) a control footing sums an item of a control footing of a lower level of control", "observable": "yes", "restricts": "no"},
-  {"id": "other-report", "text": "g) an entry in a different report description: no restrictions on the combinations", "observable": "yes", "restricts": "no"}],
+  {"id": "other-report", "text": "g) an entry in a different report description: no restrictions on the combinations", "observable": "yes", "restricts": "no"},
+  {"id": "not-repeating", "text": "c) in a different report group: data-name-1 that does not repeat is accepted for a subject that repeats", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb1294-sum-data-name-chain-cycle", "test-digest": "6704420c939fa34e", "shows": ["chain"], "how": "read", "reader": "opus"},
   {"test": "pb1294-sum-data-name-fewer-levels", "test-digest": "f9d7442311a88253", "shows": ["levels"], "how": "read", "reader": "opus"},
+  {"test": "pb1294-sum-data-name-group-types", "test-digest": "656074f9978310a0", "shows": ["detail"], "how": "read", "reader": "opus"},
+  {"test": "pb1294-sum-data-name-group-types-ok", "test-digest": "222901d35b46d050", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1294-sum-data-name-not-numeric", "test-digest": "0edc2c5d603f1cd5", "shows": ["numeric"], "how": "read", "reader": "opus"},
   {"test": "pb1294-sum-data-name-repetition-maximum", "test-digest": "318e7e59c0d4ff49", "shows": ["times"], "how": "read", "reader": "opus"},
   {"test": "pb1294-sum-data-name-same-group-not-repeating", "test-digest": "f59e596c1e13a427", "shows": ["same-group"], "how": "read", "reader": "opus"},
@@ -27,4 +30,12 @@
   {"test": "suite14-sum-page-footing-of-page-heading", "test-digest": "925e5422ee1d3bf6", "shows": ["pf"], "how": "read", "reader": "opus"},
   {"test": "suite14-sum-report-footing-of-report-heading", "test-digest": "d5be7b0733affd71", "shows": ["rf"], "how": "read", "reader": "opus"},
   {"test": "suite14_sum_of_other_group_types", "test-digest": "800bd5d3f1dbefd9", "shows": ["permitted"], "how": "read", "reader": "opus"},
-  {"test": "sum_addition_times", "test-digest": "678d343d40006db7", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "suite23_sum_counter_signed_and_its_addends", "test-digest": "d82e3fa62bde5f06", "shows": ["lower-cf"], "how": "read", "reader": "opus"},
+  {"test": "sum-in-a-detail-of-a-control-footing-entry", "test-digest": "20f92491c0c48770", "shows": ["detail"], "how": "read", "reader": "opus"},
+  {"test": "sum-in-a-detail-of-a-control-footing-entry-control", "test-digest": "0dde155b81ae073f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "sum-in-a-footing-of-a-higher-footing-entry", "test-digest": "aee6f529aafdab6a", "shows": ["cf"], "how": "read", "reader": "opus"},
+  {"test": "sum-in-a-footing-of-a-higher-footing-entry-control", "test-digest": "f36db7028b6c0141", "shows": ["lower-cf"], "how": "read", "reader": "opus"},
+  {"test": "sum-of-an-item-of-a-higher-footing-flagged", "test-digest": "61bb8b22899d48b1", "shows": ["cf"], "how": "read", "reader": "opus"},
+  {"test": "sum_addition_times", "test-digest": "57fb26f384ae6d56", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "sum_in_a_footing_below_another", "test-digest": "0227be9560d0aa80", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "sum_of_an_addend_with_more_levels_of_repetition", "test-digest": "b14c14a88bba60bb", "shows": ["superordinate"], "how": "read", "reader": "opus"}]}

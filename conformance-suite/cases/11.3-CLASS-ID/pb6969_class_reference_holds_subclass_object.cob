@@ -32,6 +32,11 @@
       *> object C holds: "SAME-U", "SAME-I". A P6969C object made
       *> through an ONLY reference, through a FACTORY OF reference and
       *> into a universal reference each runs SHOW: three "C-SHOW".
+      *> Between the last two, the FACTORY OF P6969C reference, which
+      *> has no ONLY phrase, holds the factory object of the subclass
+      *> P6969D (22 d 1 a). NEW of that factory object makes a P6969D
+      *> object, which the object view AS P6969D needs: one more
+      *> "C-SHOW".
        IDENTIFICATION DIVISION.
        INTERFACE-ID. P6969I.
        PROCEDURE DIVISION.
@@ -117,6 +122,10 @@
            SET F TO P6969C
            INVOKE F "NEW" RETURNING C
            INVOKE C "SHOW"
+           SET F TO P6969D
+           INVOKE F "NEW" RETURNING C
+           SET D TO C AS P6969D
+           INVOKE D "SHOW"
            INVOKE P6969C "NEW" RETURNING U
            INVOKE U "SHOW"
            STOP RUN.

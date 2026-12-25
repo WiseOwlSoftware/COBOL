@@ -2,4 +2,5 @@
  "parts": [
   {"id": "rule", "text": "END-RECEIVE delimits the scope of the RECEIVE", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "r85-end-receive-ends-the-statement", "test-digest": "152ea820d134a34b", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_receive_forms_accepted", "test-digest": "c15369f2edacf142", "shows": ["rule"], "how": "read", "reader": "opus"}]}

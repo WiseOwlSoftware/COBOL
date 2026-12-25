@@ -10,5 +10,6 @@
   {"id": "indicate", "text": "GROUP INDICATE with the word INDICATE", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-13_13_1", "test-digest": "a060d6f1db3d4833", "shows": ["placing", "item", "content", "repeat"], "how": "read", "reader": "opus"},
+  {"test": "g2-rgd-elementary-clauses", "test-digest": "af1f63db37103d14", "shows": ["indicate"], "how": "read", "reader": "opus"},
   {"test": "report_group_clauses_without_optional_parts", "test-digest": "a851e80d7063b546", "shows": ["usage", "content", "blank-indicate"], "how": "read", "reader": "opus"},
   {"test": "report_item_clauses_as_in_data_description", "test-digest": "9c152b420ad8ec60", "shows": ["present"], "how": "read", "reader": "opus"}]}

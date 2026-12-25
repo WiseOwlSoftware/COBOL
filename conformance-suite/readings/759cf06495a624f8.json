@@ -7,7 +7,8 @@
   {"id": "literal", "text": "AS literal-1", "observable": "yes", "restricts": "no"},
   {"id": "length", "text": "LENGTH OF data-name-2", "observable": "yes", "restricts": "no"},
   {"id": "from", "text": "FROM compilation-variable-name-1", "observable": "yes", "restricts": "no"},
-  {"id": "short", "text": "GLOBAL without IS, LENGTH without OF, BYTE-LENGTH with OF", "observable": "yes", "restricts": "no"}],
+  {"id": "short", "text": "GLOBAL without IS, LENGTH without OF", "observable": "yes", "restricts": "no"},
+  {"id": "byte-length-of", "text": "BYTE-LENGTH with the optional word OF", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-13_9_1", "test-digest": "9f228053063fe055", "shows": ["global", "expression", "byte-length", "literal", "from"], "how": "read", "reader": "opus"},
   {"test": "2002-FMT-13_9_1-2", "test-digest": "f550748a523a9197", "shows": ["literal"], "how": "read", "reader": "opus"},

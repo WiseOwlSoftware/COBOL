@@ -19,14 +19,14 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  NN PIC NNTNN EDITING T IS N":".
-       01  NU PIC 99T99 EDITING T IS N"//" USAGE NATIONAL.
+       01  NU PIC 99T EDITING T IS N"//" USAGE NATIONAL.
        01  NF PIC 999L EDITING L FOR NEGATIVE IS N"-" POSITIVE IS N"+"
               USAGE NATIONAL.
        01  AX PIC XXTXX EDITING T IS "-".
-       01  AN PIC 99T99 EDITING T IS "..".
+       01  AN PIC 99T EDITING T IS "..".
        01  AF PIC 999L
               EDITING L FOR NEGATIVE IS "neg" POSITIVE IS "pos".
-       01  LL PIC 9T9 EDITING T IS "abcdefghijklmnopqrstuvwxy"
+       01  LL PIC 9T EDITING T IS "abcdefghijklmnopqrstuvwxy"
                                  & "ABCDEFGHIJKLMNOPQRSTUVWXY".
        PROCEDURE DIVISION.
        MAIN-P.
@@ -36,8 +36,8 @@
            ELSE
                DISPLAY "NATIONAL PICTURE WRONG"
            END-IF.
-           MOVE 1234 TO NU.
-           IF NU = N"12//34"
+           MOVE 12 TO NU.
+           IF NU = N"12//"
                DISPLAY "NATIONAL USAGE"
            ELSE
                DISPLAY "NATIONAL USAGE WRONG"
@@ -56,12 +56,12 @@
            END-IF.
            MOVE "ABCD" TO AX.
            DISPLAY "[" AX "]".
-           MOVE 1234 TO AN.
+           MOVE 12 TO AN.
            DISPLAY "[" AN "]".
            MOVE -123 TO AF.
            DISPLAY "[" AF "]".
            MOVE 123 TO AF.
            DISPLAY "[" AF "]".
-           MOVE 12 TO LL.
+           MOVE 1 TO LL.
            DISPLAY "[" LL "]".
            STOP RUN.

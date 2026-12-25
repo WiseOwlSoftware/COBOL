@@ -4,6 +4,8 @@
   {"id": "inserted", "text": "the grouping separator is inserted although the character-string has none", "observable": "yes", "restricts": "no"},
   {"id": "digits", "text": "the number of digits in a group is that of the locale", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "locale_picture_groups_of_two_locales", "test-digest": "f80f2627cec98f6f", "shows": ["inserted", "digits"], "how": "read", "reader": "opus"},
   {"test": "locale_picture_has_the_locale_signs", "test-digest": "a77d33c4756e8ac5", "shows": ["inserted"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "locale_picture_separators_are_the_locales", "test-digest": "99a86693d899599e", "shows": ["source"], "how": "read", "reader": "claude-sonnet-5-6"},
-  {"test": "suite23_locale_picture_every_pair", "test-digest": "5f287f2a07716d83", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "locale_picture_separators_are_the_locales", "test-digest": "6454f9110754b031", "shows": ["source"], "how": "read", "reader": "opus"},
+  {"test": "suite02_locale_picture_group_sizes", "test-digest": "2eb8739db47faaf7", "shows": ["inserted", "digits"], "how": "read", "reader": "opus"},
+  {"test": "suite23_locale_picture_every_pair", "test-digest": "49dfe9017b056629", "shows": [], "how": "read", "reader": "opus"}]}

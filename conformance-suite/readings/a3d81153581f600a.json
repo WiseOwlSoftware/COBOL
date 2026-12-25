@@ -3,4 +3,5 @@
   {"id": "is", "text": "IS GLOBAL", "observable": "yes", "restricts": "no"},
   {"id": "no-is", "text": "GLOBAL without IS", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g2-global-cd-constant", "test-digest": "fbd0d4803c482c5e", "shows": ["is"], "how": "read", "reader": "opus"},
   {"test": "pb163_global_local_storage", "test-digest": "ff993c862a3754ec", "shows": ["no-is"], "how": "read", "reader": "opus"}]}

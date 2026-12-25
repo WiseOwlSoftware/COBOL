@@ -3,6 +3,6 @@
  "rule-digest": "9143dfd5d2ce",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PtrBinder.cs#BindAllocate",
- "test-ref": "conformance:cases/_unassigned/allocate-chars-no-returning; conformance:cases/14.9.3-ALLOCATE/pointer_alloc; conformance:cases/14.9.3-ALLOCATE/SR-14_9_3_3-2",
- "notes": "§2014:14.9.3.2 SR2. Arms: data-name-1 without RETURNING (pointer_alloc ALLOCATE B) and with it (allocate_initialized, SR-14_9_3_3-3); CHARACTERS without RETURNING refused (allocate-chars-no-returning) and with it accepted (SR-14_9_3_3-2 'PTR OK'). Passed at 2014."
+ "test-ref": "conformance:cases/14.9.3-ALLOCATE/pointer_alloc; conformance:cases/14.9.3-ALLOCATE/SR-14_9_3_3-2; conformance:cases/14.9.3-ALLOCATE/allocate-chars-no-returning",
+ "notes": "§2014:14.9.3.2 SR2. Arms: data-name-1 without RETURNING (pointer_alloc ALLOCATE B) and with it (allocate_initialized, SR-14_9_3_3-3); CHARACTERS without RETURNING refused (allocate-chars-no-returning) and with it accepted (SR-14_9_3_3-2 'PTR OK'). Passed at 2014. retired-witness: conformance:cases/_unassigned/allocate-chars-no-returning (the test moved to cases/14.9.3-ALLOCATE and is cited there)"
 }

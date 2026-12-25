@@ -2,5 +2,13 @@
  "parts": [
   {"id": "several", "text": "a file may have more than one RERUN clause", "observable": "yes", "restricts": "no"},
   {"id": "records", "text": "no two RECORDS phrases name one file", "observable": "yes", "restricts": "yes"},
-  {"id": "reel", "text": "no two END OF REEL or UNIT phrases name one file", "observable": "yes", "restricts": "yes"}],
- "pairs": []}
+  {"id": "reel", "text": "no two END OF REEL phrases name one file", "observable": "yes", "restricts": "yes"},
+  {"id": "unit", "text": "an END OF UNIT phrase names no file that another END OF REEL or END OF UNIT phrase names", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-SR-VII_2_12_3-4", "test-digest": "2d2a8621210cc466", "shows": ["records"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-VII_2_12_3-4-control", "test-digest": "6961999a0ec7265c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7031_rerun_every_forms_85", "test-digest": "e5c6d41065e7d15a", "shows": ["several"], "how": "read", "reader": "opus"},
+  {"test": "r85-rerun-reel-and-unit-same-file", "test-digest": "c94895da305cf857", "shows": ["unit"], "how": "read", "reader": "opus"},
+  {"test": "r85-rerun-reel-and-unit-same-file-control", "test-digest": "e8283aef9ea90cf1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-rerun-reel-same-file-twice", "test-digest": "71c25c63b8dac114", "shows": ["reel"], "how": "read", "reader": "opus"},
+  {"test": "r85-rerun-reel-same-file-twice-control", "test-digest": "2b812f4e94786b0b", "shows": [], "how": "read", "reader": "opus"}]}

@@ -4,7 +4,7 @@
   {"id": "depending", "text": "an occurs-depending table as one of the value of its DEPENDING operand", "observable": "yes", "restricts": "no"},
   {"id": "length", "text": "for compatibility the dynamic-capacity table has the length of the corresponding table", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1c20_move_dyn_table_superfluous", "test-digest": "9cbba25d85c0ec46", "shows": ["fixed", "depending"], "how": "read", "reader": "opus"},
+  {"test": "l1c20_move_dyn_table_superfluous", "test-digest": "e6e57359d7448f7d", "shows": ["fixed", "depending"], "how": "read", "reader": "opus"},
   {"test": "pb393_move_varlen_table", "test-digest": "54e1c820237d8ee0", "shows": ["fixed"], "how": "read", "reader": "opus"},
   {"test": "pb965_vlg_into_fixed_boundary", "test-digest": "e4641264a9a66e14", "shows": ["fixed"], "how": "read", "reader": "opus"},
   {"test": "suite14_dynamic_tables_of_group_elements_moved", "test-digest": "95733e7d2ac27849", "shows": ["length"], "how": "read", "reader": "opus"}]}

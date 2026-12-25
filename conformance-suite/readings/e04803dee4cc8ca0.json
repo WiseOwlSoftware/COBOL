@@ -7,4 +7,7 @@
   {"id": "words", "text": "the words IS and KEY left out", "observable": "yes", "restricts": "no"},
   {"id": "no-mode", "text": "the word MODE left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-FMT-VIII_2_4_2", "test-digest": "8cdfc1bd32f31df5", "shows": ["sequential", "random", "dynamic"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-FMT-VIII_2_4_2", "test-digest": "8cdfc1bd32f31df5", "shows": ["sequential", "random", "dynamic"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VIII_4_8_4-1", "test-digest": "434f587c3c6521a1", "shows": ["no-key-phrase"], "how": "read", "reader": "opus"},
+  {"test": "e85-rel-select-optional-words-omitted", "test-digest": "28e8fe3116238216", "shows": ["random", "dynamic", "no-key-phrase", "words", "no-mode"], "how": "read", "reader": "opus"},
+  {"test": "pb7032_relative_access_modes_85", "test-digest": "ae5024236fdc4682", "shows": ["sequential", "random", "dynamic", "words"], "how": "read", "reader": "opus"}]}

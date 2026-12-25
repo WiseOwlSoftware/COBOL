@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: control_operands_set_the_hierarchy
-      *> rules: [2014-GR-13.18.16.3-1, 2014-GR-14.9.15.3-5,
-      *>    GR-14.9.16.4-5]
-      *> accept: {from: 2014}
+      *> rules: [2014-GR-13.18.16.3-1, 2002-GR-13.16.15.3-1,
+      *>    GR-13.18.16.4-1, 2014-GR-14.9.15.3-5, GR-14.9.16.4-5]
+      *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---

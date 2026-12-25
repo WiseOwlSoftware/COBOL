@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: suite02_global_redefines_subject_only
       *> rules: [GR-13.18.27.4-3, 2014-GR-13.18.27.3-3,
-      *>    2002-GR-13.16.25.3-3]
+      *>    2002-GR-13.16.25.3-3, GR-13.16.1-p1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

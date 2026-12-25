@@ -7,6 +7,9 @@
       *> requires: [A.4.9]
       *> source-format: fixed
       *>---
+      *> E13: of 0.05 the Z positions are spaces and "the decimal point
+      *> position" stops the suppression, so the zero after the point
+      *> stays, as in E14.
       *> The PICTURE clause with the LOCALE phrase, format 2.
       *> §2014:13.18.40.2 SR30: "Character-string-1 shall contain at
       *> least one of the symbols 'Z' or '9'." E1 has the 9 alone, E2
@@ -42,6 +45,8 @@
            05  E10 PIC $Z9        LOCALE SIZE IS 12.
            05  E11 PIC .ZZ        LOCALE SIZE IS 12.
            05  E12 PIC +Z9        LOCALE SIZE IS 12.
+       01  E13 PIC ZZ.99 LOCALE SIZE IS 12.
+       01  E14 PIC .99 LOCALE SIZE IS 12.
        01  L PIC 999.
        PROCEDURE DIVISION.
        MAIN-P.
@@ -72,5 +77,11 @@
                DISPLAY "WRONG: ZERO BY ZZ9 HAS A DIGIT"
            ELSE
                DISPLAY "ZERO BY ZZ9 HAS A DIGIT"
+           END-IF
+           MOVE 0.05 TO E13 E14
+           IF E13 = E14
+               DISPLAY "Z STOPS AT THE POINT"
+           ELSE
+               DISPLAY "WRONG: Z STOPS AT THE POINT"
            END-IF
            STOP RUN.

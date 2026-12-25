@@ -67,7 +67,7 @@
            OPEN OUTPUT F. DISPLAY "O " FS.
            MOVE "ZK2xE" TO FR. WRITE FR. DISPLAY FS.
            MOVE "YK1ZF" TO FR. MOVE B"11" TO FBT (4).
-           WRITE FR. DISPLAY FS "[" FR "]" FUNCTION LENGTH (FR).
+           DISPLAY "[" FR "]" FUNCTION LENGTH (FR). WRITE FR. DISPLAY FS.
            CLOSE F. OPEN I-O F.
            MOVE "K2" TO K. READ F KEY IS K INVALID KEY DISPLAY "INV".
            DISPLAY FS "[" FR "]" FA.

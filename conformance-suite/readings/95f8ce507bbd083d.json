@@ -1,10 +1,21 @@
 {"rule-digest": "95f8ce507bbd083d",
  "parts": [
   {"id": "rerun-records", "text": "RERUN ON implementor-name-1 EVERY integer-1 RECORDS OF file-name-2", "observable": "yes", "restricts": "no"},
-  {"id": "rerun-other", "text": "the other RERUN forms; the implementor provides at least one of the forms (General Rule 2)", "observable": "implementor", "restricts": "no", "clause": "§1985:VII.2.12.4", "quote": "The implementor must provide at least one of the specified forms of the RERUN clause."},
+  {"id": "rerun-other", "text": "the other RERUN forms: END OF REEL and UNIT, CLOCK-UNITS, condition-name-1, and ON left out", "observable": "yes", "restricts": "no"},
   {"id": "same", "text": "SAME with and without RECORD", "observable": "yes", "restricts": "no"},
   {"id": "multiple", "text": "MULTIPLE FILE TAPE", "observable": "yes", "restricts": "no"},
-  {"id": "words", "text": "the optional words and phrases left out: AREA and FOR, TAPE and CONTAINS, POSITION, END OF", "observable": "yes", "restricts": "no"}],
+  {"id": "end-of", "text": "END OF left out", "observable": "yes", "restricts": "no"},
+  {"id": "area-for", "text": "AREA and FOR left out", "observable": "yes", "restricts": "no"},
+  {"id": "tape-contains", "text": "TAPE and CONTAINS left out", "observable": "yes", "restricts": "no"},
+  {"id": "position", "text": "POSITION integer-3 left out", "observable": "yes", "restricts": "no"},
+  {"id": "every-of", "text": "the optional words EVERY and OF (after END, before file-name-2) left out", "observable": "yes", "restricts": "no"},
+  {"id": "header-alone", "text": "the paragraph header alone, every clause left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-VII_2_10_2", "test-digest": "3c9abcb69877fdf6", "shows": ["same", "multiple"], "how": "read", "reader": "opus"},
-  {"test": "pb7031_rerun_every_forms_85", "test-digest": "d0a3dafe242b871d", "shows": ["rerun-records"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-FMT-VII_2_11_2", "test-digest": "220183ca9b186182", "shows": ["tape-contains"], "how": "read", "reader": "opus"},
+  {"test": "1985-FMT-VII_2_13_2", "test-digest": "25b2a8c5d96fa8df", "shows": ["same", "area-for"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VII_2_11_3-1", "test-digest": "b6d3449ce7311f72", "shows": ["multiple", "position"], "how": "read", "reader": "opus"},
+  {"test": "e85-io-control-optional-words-omitted", "test-digest": "633139e943806cdd", "shows": ["end-of", "area-for", "tape-contains", "position"], "how": "read", "reader": "opus"},
+  {"test": "pb4919_rerun_optional_words_85", "test-digest": "138f33ed7299cb6f", "shows": ["rerun-records", "every-of"], "how": "read", "reader": "opus"},
+  {"test": "pb7031_rerun_every_forms_85", "test-digest": "e5c6d41065e7d15a", "shows": ["rerun-records", "rerun-other", "end-of"], "how": "read", "reader": "opus"},
+  {"test": "pb7034_io_control_and_select_forms_85", "test-digest": "ec9be50751edc172", "shows": ["multiple", "area-for", "position"], "how": "read", "reader": "opus"}]}

@@ -14,9 +14,11 @@
       *> with its count inside, GN a national group, GB a bit group
       *> and GS a strongly-typed group.
       *> A compiler that uses the maximum length in the first case
-      *> prints ABCDE at A, and 5 in place of 2 and 0; one that
+      *> has no overflow at A and E, and prints 5 in place of 2 and 0
+      *> and more than 111 at G; one that
       *> uses the current length for the receiver H stores 3A only
-      *> and does not print 3ABC.
+      *> and does not print 3ABC. No element above the count is
+      *> read, for its content is undefined (GR7).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S02ODK.
        DATA DIVISION.
@@ -42,9 +44,12 @@
            MOVE "-----" TO G
            MOVE 2 TO N
            MOVE "ABCDE" TO G
-           MOVE 5 TO N
            DISPLAY "A [" G "]"
-           MOVE 2 TO N
+           STRING "xyz" DELIMITED BY SIZE INTO G
+               ON OVERFLOW
+                   DISPLAY "A OVERFLOW [" G "]"
+           END-STRING
+           MOVE "ABCDE" TO G
            MOVE G TO T
            MOVE FUNCTION LENGTH (G) TO L
            DISPLAY "B [" T "]" L
@@ -59,10 +64,12 @@
            MOVE N"-----" TO GN
            MOVE 2 TO N
            MOVE N"ABCDE" TO GN
-           MOVE 5 TO N
-           IF GN = N"AB---"
-               DISPLAY "E NATIONAL RECEIVER"
-           END-IF
+           STRING N"xyz" DELIMITED BY SIZE INTO GN
+               ON OVERFLOW
+                   IF GN = N"xy"
+                       DISPLAY "E NATIONAL RECEIVER"
+                   END-IF
+           END-STRING
            MOVE 3 TO N
            MOVE FUNCTION LENGTH (GN) TO L
            DISPLAY "F" L
@@ -70,11 +77,8 @@
            MOVE B"00000000" TO GB
            MOVE 3 TO N
            MOVE B"11111111" TO GB
-           MOVE 8 TO N
-           IF GB = B"11100000"
-               DISPLAY "G BIT RECEIVER"
-           END-IF
-           MOVE 3 TO N
+           MOVE GB TO T
+           DISPLAY "G [" T "]"
            MOVE FUNCTION LENGTH (GB) TO L
            DISPLAY "H" L
            MOVE 2 TO SN OF GS

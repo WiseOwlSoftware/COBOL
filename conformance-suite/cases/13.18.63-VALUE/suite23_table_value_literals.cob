@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: suite23_table_value_literals
       *> rules: [SR-13.18.63.3-16, SR-13.18.63.3-18,
-      *>    GR-13.18.63.4-7, SR-13.18.63.3-11]
+      *>    GR-13.18.63.4-7, SR-13.18.63.3-11, SR-13.18.63.3-6]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

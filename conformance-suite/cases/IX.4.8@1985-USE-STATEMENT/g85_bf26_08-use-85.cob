@@ -94,6 +94,8 @@
            MOVE "K001" TO B-KEY.
            MOVE "DATA01" TO B-DATA.
            WRITE B-REC.
+           MOVE "K001" TO B-KEY.
+           MOVE "DATA01" TO B-DATA.
            WRITE B-REC.
            DISPLAY "WR-DUP " FS-B.
            CLOSE IX-B.
@@ -114,6 +116,7 @@
            CLOSE IX-C.
            OPEN EXTEND IX-C.
            MOVE "K002" TO C-KEY.
+           MOVE "DATA02" TO C-DATA.
            WRITE C-REC.
            DISPLAY "WR-EXT".
            CLOSE IX-C.

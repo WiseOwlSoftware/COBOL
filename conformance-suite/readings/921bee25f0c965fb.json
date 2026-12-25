@@ -10,4 +10,5 @@
  "pairs": [
   {"test": "2002-GR-13_16_49_3-4", "test-digest": "1506bfb2e0f98bfe", "shows": ["select"], "how": "read", "reader": "opus"},
   {"test": "code_set_by_selected_or_from_entry", "test-digest": "17b462e13d7e8427", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "suite02_code_set_by_the_selected_description", "test-digest": "c7d237029b70218a", "shows": ["select", "from", "display", "others"], "how": "read", "reader": "opus"}]}
+  {"test": "suite02_code_set_by_the_selected_description", "test-digest": "c7d237029b70218a", "shows": ["select", "from", "display", "others"], "how": "read", "reader": "opus"},
+  {"test": "suite02_code_set_of_a_from_operand", "test-digest": "fd2d46581c05fb94", "shows": ["from-literal", "from-rewrite"], "how": "read", "reader": "opus"}]}

@@ -6,4 +6,5 @@
   {"id": "words", "text": "the optional words AREA and FOR are left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g85_bf07_10", "test-digest": "5de049382c0de1ac", "shows": ["record"], "how": "read", "reader": "opus"},
+  {"test": "pb7033_sort_sd_forms_85", "test-digest": "79d31706a9881ec9", "shows": ["sort", "sort-merge", "record", "words"], "how": "read", "reader": "opus"},
   {"test": "w85_l1c28_same_sort_merge_area", "test-digest": "5510f6f0cc03ea41", "shows": ["sort", "sort-merge"], "how": "read", "reader": "opus"}]}

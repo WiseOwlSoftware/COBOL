@@ -6,6 +6,7 @@
   {"id": "range", "text": "the value shall be above zero and not above the page size", "observable": "yes", "restricts": "no"},
   {"id": "zero", "text": "a footing start of zero is out of range", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "linage-footing-of-zero-and-page-size-of-zero-at-write", "test-digest": "5aa3f44234058699", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb489_linage_qualified_operands", "test-digest": "c22ef58b71fceb3b", "shows": ["data-name"], "how": "read", "reader": "sonnet"},
   {"test": "pb5658_linage_subscripted", "test-digest": "e130ec987032139d", "shows": ["data-name"], "how": "read", "reader": "opus"},
   {"test": "pb7031_linage_data_names_next_page_85", "test-digest": "9a189e047fd40dcd", "shows": ["data-name", "area"], "how": "read", "reader": "opus"},

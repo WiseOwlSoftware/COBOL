@@ -14,4 +14,5 @@
   {"test": "1985-GR-XI_4_1_4-11", "test-digest": "c6172743f01d614b", "shows": ["written", "relative-key", "closed", "not-open"], "how": "read", "reader": "opus"},
   {"test": "e85-sort-merge-keep-record-sizes", "test-digest": "b99d20ccdc643b56", "shows": ["size"], "how": "read", "reader": "opus"},
   {"test": "pb6755-merge-giving-failed-write-use-85", "test-digest": "7849f59756dd0f5c", "shows": ["written", "closed", "use", "not-open"], "how": "read", "reader": "opus"},
-  {"test": "pb7033_merge_forms_85", "test-digest": "cbd5a66927f82170", "shows": ["series"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7033_merge_forms_85", "test-digest": "cbd5a66927f82170", "shows": ["series"], "how": "read", "reader": "opus"},
+  {"test": "r85-sort-merge-keep-sizes-occurs-depending", "test-digest": "cc7293d523bb7a0c", "shows": ["written", "size-occurs"], "how": "read", "reader": "opus"}]}

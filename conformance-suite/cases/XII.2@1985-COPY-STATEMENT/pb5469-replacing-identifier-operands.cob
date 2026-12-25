@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb5469-replacing-identifier-operands
-      *> rules: [1985-FMT-XII.2.2, 1985-GR-XII.2.4-3, 1985-GR-XII.2.4-4]
+      *> rules: [1985-FMT-XII.2.2, 1985-GR-XII.2.4-3, 1985-GR-XII.2.4-4,
+      *>    1985-GR-XII.1.2-p2]
       *> accept: [85]
       *> files: [PB5469LB.cpy]
       *> requires: [intrinsic-function-module]

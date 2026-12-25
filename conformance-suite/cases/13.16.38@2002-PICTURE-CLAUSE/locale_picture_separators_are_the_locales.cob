@@ -8,6 +8,9 @@
       *> requires: [A.4.9]
       *> source-format: fixed
       *>---
+      *> A and B moved to a numeric item: the locale of the item's own
+      *> locale-name-1 is used in de-editing too (§2023:13.18.40.5 GR11).
+      *> One locale for both would misread one of the two images.
       *> §2002:13.16.38.4 GR12 and §2014:13.18.40.4 GR12: "The decimal
       *> separator, the grouping separator, and the number of digits in
       *> a group are determined from the locale category LC_MONETARY."
@@ -50,4 +53,12 @@
            MOVE FUNCTION NUMVAL-C (X LOCALE L2) TO V
            IF V = 1234567.89 DISPLAY "B READ BACK"
            ELSE DISPLAY "B WRONG" END-IF
+           MOVE 0 TO V
+           MOVE A TO V
+           IF V = 1234567.89 DISPLAY "A DE-EDITED"
+           ELSE DISPLAY "A NOT DE-EDITED" END-IF
+           MOVE 0 TO V
+           MOVE B TO V
+           IF V = 1234567.89 DISPLAY "B DE-EDITED"
+           ELSE DISPLAY "B NOT DE-EDITED" END-IF
            STOP RUN.

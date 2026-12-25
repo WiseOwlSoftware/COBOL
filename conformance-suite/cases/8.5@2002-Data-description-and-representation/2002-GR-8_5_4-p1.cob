@@ -25,5 +25,6 @@
            MOVE G TO T
            DISPLAY "[" T "]"
            MOVE 2 TO N
+           MOVE "RS" TO G
            DISPLAY "[" G "]"
            STOP RUN.

@@ -88,6 +88,7 @@
        MAIN SECTION.
        MAIN-PARA.
       * three lines, written raw: XY<SOH>Z, FINE!, ABCDEFGHIJKL
+           OPEN OUTPUT RAWF.
            MOVE "XY" TO RREC (1:2).
            MOVE SOHC TO RREC (3:1).
            MOVE "Z" TO RREC (4:1).
@@ -96,7 +97,6 @@
            MOVE LFC TO RREC (11:1).
            MOVE "ABCDEFGHIJKL" TO RREC (12:12).
            MOVE LFC TO RREC (24:1).
-           OPEN OUTPUT RAWF.
            WRITE RREC.
            CLOSE RAWF.
            DISPLAY "RF " FSR.

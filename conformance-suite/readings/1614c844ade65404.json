@@ -11,6 +11,8 @@
   {"id": "invalid-write", "text": "an invalid value determined at a WRITE sets EC-I-O-LINAGE", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_32_3-6", "test-digest": "f91e5f73ce8f18f9", "shows": ["open", "page"], "how": "read", "reader": "opus"},
+  {"test": "linage-footing-of-zero-and-page-size-of-zero-at-write", "test-digest": "5aa3f44234058699", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "linage-margins-are-read-again-for-the-next-page", "test-digest": "6657ca3b1bd1b6b2", "shows": ["open", "page", "overflow", "margins"], "how": "read", "reader": "opus"},
   {"test": "pb7031_linage_data_names_next_page_85", "test-digest": "9a189e047fd40dcd", "shows": ["overflow"], "how": "read", "reader": "opus"},
   {"test": "suite14_linage_end_of_page", "test-digest": "e26e3eda03a45f53", "shows": ["literal"], "how": "read", "reader": "opus"},
   {"test": "suite14_linage_exception_name", "test-digest": "0f3d688a9e7d4a20", "shows": ["invalid", "after"], "how": "read", "reader": "opus"},

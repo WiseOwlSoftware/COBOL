@@ -1,6 +1,12 @@
 {"rule-digest": "8fb8802d61daf6ff",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "other", "text": "a usage other than DISPLAY or NATIONAL is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "display", "text": "the DISPLAY phrase may be specified", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "the NATIONAL phrase may be specified", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "usage-report-group-binary", "test-digest": "d12bd1536316b7e7", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "usage-report-item-binary", "test-digest": "31951353475d385b", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "constants_among_the_report_groups", "test-digest": "816ac7c9f1840d5b", "shows": ["display", "national"], "how": "read", "reader": "opus"},
+  {"test": "national_columns_fixed_correspondence", "test-digest": "b20ca16a2ef8b892", "shows": ["display", "national"], "how": "read", "reader": "opus"},
+  {"test": "usage-report-group-binary", "test-digest": "d12bd1536316b7e7", "shows": ["other"], "how": "read", "reader": "opus"},
+  {"test": "usage-report-item-binary", "test-digest": "31951353475d385b", "shows": ["other"], "how": "read", "reader": "opus"},
+  {"test": "usage_report_group_display", "test-digest": "39b7747d57a1a0db", "shows": ["display"], "how": "read", "reader": "opus"},
+  {"test": "usage_report_item_display", "test-digest": "446d35517d74d5a8", "shows": ["display"], "how": "read", "reader": "opus"}]}

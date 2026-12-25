@@ -8,4 +8,5 @@
   {"id": "s05", "text": "05 for OPEN of an absent optional file", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-IX_1_3_4-L2_1", "test-digest": "becfb9aa836afe2a", "shows": ["s00", "s02-read", "s02-write", "s05"], "how": "read", "reader": "opus"},
-  {"test": "e85-idx-rewrite-creates-duplicate", "test-digest": "f82a6e832a591fcb", "shows": ["s00", "s02-rewrite"], "how": "read", "reader": "sonnet"}]}
+  {"test": "e85-idx-rewrite-creates-duplicate", "test-digest": "f82a6e832a591fcb", "shows": ["s00", "s02-rewrite"], "how": "read", "reader": "sonnet"},
+  {"test": "suite85_length_conflict_indexed", "test-digest": "d8a6644d1da07c4b", "shows": ["s04"], "how": "read", "reader": "opus"}]}

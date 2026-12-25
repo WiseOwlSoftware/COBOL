@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: e85-sort-duplicates-order-of-using
-      *> rules: [1985-GR-XI.4.4.4-3]
+      *> rules: [1985-GR-XI.4.4.4-3, 1985-GR-XI.4.4.4-9]
       *> accept: [85]
       *> source-format: fixed
       *>---

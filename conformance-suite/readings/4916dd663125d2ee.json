@@ -6,6 +6,7 @@
   {"id": "local", "text": "without GLOBAL the file-name is a local name", "observable": "yes", "restricts": "no"},
   {"id": "internal-data", "text": "without EXTERNAL the data records and data items are internal", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-X_1_3_2-p1", "test-digest": "d06281fb4f713b76", "shows": ["external"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-X_4_2_1-p1", "test-digest": "99aab96472506d94", "shows": ["external", "global"], "how": "read", "reader": "opus"},
   {"test": "external-names-are-not-global-85", "test-digest": "3caabe05c48b7ea9", "shows": ["local"], "how": "read", "reader": "opus"},
   {"test": "file-connectors-of-one-name-are-internal-85", "test-digest": "abc4bbaadc04d366", "shows": ["internal"], "how": "read", "reader": "opus"},

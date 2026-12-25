@@ -3,4 +3,5 @@
   {"id": "output", "text": "OPEN OUTPUT is executed before INITIATE", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:XIII.4.4.4", "quote": "must be executed prior to the execution of the INITIATE statement"},
   {"id": "extend", "text": "OPEN EXTEND is executed before INITIATE", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:XIII.4.4.4", "quote": "must be executed prior to the execution of the INITIATE statement"}],
  "pairs": [
-  {"test": "1985-GR-XIII_4_4_4-2", "test-digest": "9946026032585ccb", "shows": ["output"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-XIII_4_4_4-2", "test-digest": "9946026032585ccb", "shows": ["output"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf37_04", "test-digest": "4ed9f9fd676d4533", "shows": ["extend"], "how": "read", "reader": "opus"}]}

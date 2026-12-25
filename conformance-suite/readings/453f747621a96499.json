@@ -1,4 +1,11 @@
 {"rule-digest": "453f747621a96499",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
- "pairs": []}
+ "pairs": [
+  {"test": "1985-SR-XII_2_3-3", "test-digest": "c0ef08962479014f", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XII_2_3-3-control", "test-digest": "3e80b48afb50867a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XII_3_3-3", "test-digest": "225668d9084f9fe8", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XII_3_3-3-control", "test-digest": "eb9bc40f4d1a32bc", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5803-copy-pseudo-text-1-line-initial-gt-at-85", "test-digest": "5e1c30104436c620", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5803-replace-pseudo-text-1-line-initial-gt-at-85", "test-digest": "26f54d107ea380d3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5803-replace-pseudo-text-1-line-initial-gt-source-at-85", "test-digest": "40dd6ada1e31d420", "shows": [], "how": "read", "reader": "opus"}]}

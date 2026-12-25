@@ -12,6 +12,8 @@
   {"test": "c13d-report-file-read-control", "test-digest": "f50406fc5fbf3861", "shows": ["close", "open-output"], "how": "read", "reader": "opus", "places": 2},
   {"test": "merge-giving-report-file", "test-digest": "2c015c3115843a8e", "shows": ["other"], "how": "read", "reader": "opus"},
   {"test": "merge-giving-report-file-control", "test-digest": "ee9e10407c778e46", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "open-85-report-file-i-o", "test-digest": "9ebdcb14ffc70eb2", "shows": ["open-i-o"], "how": "read", "reader": "opus", "places": 2},
+  {"test": "open-85-report-file-input", "test-digest": "aa8c4266d599af4d", "shows": ["open-input"], "how": "read", "reader": "opus", "places": 2},
   {"test": "pb1171-sort-merge-report-file", "test-digest": "1e55f5aeb345120b", "shows": ["other"], "how": "read", "reader": "opus"},
   {"test": "pb1171-sort-merge-report-file-control", "test-digest": "1ad437de4ffca348", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7034_report_clause_and_rd_forms_85", "test-digest": "713a2a49b84c2da3", "shows": ["close", "open-output"], "how": "read", "reader": "opus"},

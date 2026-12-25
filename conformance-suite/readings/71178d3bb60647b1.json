@@ -13,7 +13,11 @@
   {"test": "pb1283-renames-occurs-ancestor-ok", "test-digest": "3c8f70ef14f0455c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1283-renames-occurs-operand", "test-digest": "9bbf3c68484e462c", "shows": ["occurs-own-2"], "how": "read", "reader": "opus"},
   {"test": "pb1283-renames-occurs-operand-ok", "test-digest": "27205b5fe2806d9f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1283-renames-thru-occurs-operand", "test-digest": "e921df21f13c7c30", "shows": ["occurs-own-3"], "how": "read", "reader": "opus"},
   {"test": "renames-name-as-qualifier", "test-digest": "9f15817dca90a1c0", "shows": ["no-qualifier"], "how": "read", "reader": "opus"},
   {"test": "renames-name-as-qualifier-ok", "test-digest": "cef0b96d7f433fed", "shows": [], "how": "read", "reader": "opus"},
   {"test": "renames-qualified-by-level-05-group", "test-digest": "5c0c3719c06d681a", "shows": ["qualified"], "how": "read", "reader": "opus"},
-  {"test": "renames-qualified-by-level-05-group-ok", "test-digest": "caeb74d6b64f475e", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "renames-qualified-by-level-05-group-ok", "test-digest": "caeb74d6b64f475e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "renames-through-an-item-of-an-occurs-group", "test-digest": "e66b27ed81823688", "shows": ["occurs-above-3"], "how": "read", "reader": "opus"},
+  {"test": "renames-through-an-item-of-an-occurs-group-control", "test-digest": "258d557519fc5269", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "renames_qualified_by_file_sort_file_and_record", "test-digest": "68f185bb1f043373", "shows": ["qualifiers"], "how": "read", "reader": "opus"}]}

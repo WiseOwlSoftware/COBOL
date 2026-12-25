@@ -4,4 +4,5 @@
   {"id": "same-division", "text": "and shall reference a data item that is described in the same data division", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "c13d-occurs-depending-not-global", "test-digest": "66ee1efc3f026947", "shows": ["global"], "how": "read", "reader": "opus"},
+  {"test": "c13d-occurs-depending-not-global-control", "test-digest": "674781291f1c279c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-depending-outer-division", "test-digest": "0eca3fcb7d458d1d", "shows": ["same-division"], "how": "read", "reader": "opus"}]}

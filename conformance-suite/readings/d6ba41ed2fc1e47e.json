@@ -5,4 +5,6 @@
  "pairs": [
   {"test": "b3-item-2-character-first", "test-digest": "47eaea26da444f7c", "shows": ["start"], "how": "read", "reader": "opus"},
   {"test": "b3-item-2-character-first-control", "test-digest": "b13202064043cf9e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "b3-item-2-combining-mark-first", "test-digest": "da38bf1eef82a64f", "shows": ["start"], "how": "read", "reader": "opus"},
+  {"test": "b3-item-2-combining-mark-first-control", "test-digest": "0c1bdc3989b7c3d5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "b3_item_2_characters", "test-digest": "25858cf5923973d6", "shows": ["inside"], "how": "read", "reader": "opus"}]}

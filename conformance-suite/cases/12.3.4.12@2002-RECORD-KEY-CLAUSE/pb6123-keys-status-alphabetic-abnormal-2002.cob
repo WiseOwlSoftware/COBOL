@@ -48,6 +48,7 @@
            MOVE "HELLO" TO DT
            WRITE REC INVALID KEY DISPLAY "IK W1" END-WRITE
            DISPLAY "W1 " FS
+           MOVE "ABCD" TO RK
            MOVE "XYW" TO AK
            WRITE REC INVALID KEY DISPLAY "IK W2" END-WRITE
            DISPLAY "W2 " FS

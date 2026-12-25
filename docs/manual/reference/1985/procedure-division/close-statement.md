@@ -254,7 +254,7 @@ OPEN AGAIN:  38
 ## Proven by
 
 <!-- generated:proven-by -->
-57 conformance-suite test(s) name a rule of this entry in their header:
+59 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.6-CLOSE/suite14_close_by_file_category`
 - `conformance-suite/cases/9.1.13.2-Successful-completion/pb141_close_forms`
@@ -267,6 +267,7 @@ OPEN AGAIN:  38
 - `conformance-suite/cases/IX.4.2@1985-CLOSE-STATEMENT/g85_bf18_07`
 - `conformance-suite/cases/IX.4.2@1985-CLOSE-STATEMENT/g85_bf18_07-use-85`
 - `conformance-suite/cases/IX.4.2@1985-CLOSE-STATEMENT/pb140_close_status-indexed-use-85`
+- `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/pb7032_indexed_sequential_statements_85`
 - `conformance-suite/cases/VII.3.6@1985-LABEL-RECORDS-CLAUSE/1985-GR-VII_3_6_1-p1`
 - `conformance-suite/cases/VII.3.6@1985-LABEL-RECORDS-CLAUSE/1985-GR-VII_3_6_1-p1-use-85`
 - `conformance-suite/cases/VII.4.2@1985-CLOSE-STATEMENT/1985-FMT-VII_4_2_2`
@@ -298,6 +299,7 @@ OPEN AGAIN:  38
 - `conformance-suite/cases/VIII.4.2@1985-CLOSE-STATEMENT/g85_bf18_05-use-85`
 - `conformance-suite/cases/VIII.4.2@1985-CLOSE-STATEMENT/g85_bf18_05-use2-85`
 - `conformance-suite/cases/VIII.4.2@1985-CLOSE-STATEMENT/pb140_close_status-relative-use-85`
+- `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/pb7032_relative_sequential_statements_85`
 - `conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/pb5847_cancel_implicit_close_status_85`
 - `conformance-suite/cases/X.5.4@1985-EXIT-PROGRAM-STATEMENT/pb5847_initial_exit_implicit_close_status_85`
 - `conformance-suite/cases/XIII.3.2@1985-FILE-DESCRIPTION-ENTRY/pb7034_file_and_io_clause_forms_85`

@@ -1,10 +1,13 @@
 {"rule-digest": "dcd69e844e203be6",
  "parts": [
   {"id": "format-2", "text": "In format 2 the level-number may be any integer from 02 to 48 inclusive.", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:XIII.3.9.3 SR4c", "quote": "At least one format 3 entry must be immediately subordinate to a format 2 entry"},
-  {"id": "format-3", "text": "In format 3 the level-number may be any integer from 02 to 49 inclusive.", "observable": "yes", "restricts": "yes"}],
+  {"id": "format-3-high", "text": "In format 3 the level-number is not greater than 49", "observable": "yes", "restricts": "yes"},
+  {"id": "format-3-low", "text": "In format 3 the level-number is not less than 02", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "1985-SR-XIII_3_9_3-3", "test-digest": "92ba15db99a3e944", "shows": ["format-3"], "how": "read", "reader": "sonnet"},
-  {"test": "1985-SR-XIII_3_9_3-3-control", "test-digest": "5628819da4a52338", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "c13d-rgd-level-50", "test-digest": "96d8668a830716b9", "shows": ["format-3"], "how": "read", "reader": "sonnet"},
-  {"test": "c13d-rgd-level-50-control", "test-digest": "8883eed05ec53128", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "pb7034_report_group_entry_formats_85", "test-digest": "518233be379c73e1", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "1985-SR-XIII_3_9_3-3", "test-digest": "92ba15db99a3e944", "shows": ["format-3-high"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XIII_3_9_3-3-control", "test-digest": "5628819da4a52338", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13d-rgd-level-50", "test-digest": "96d8668a830716b9", "shows": ["format-3-high"], "how": "read", "reader": "opus"},
+  {"test": "c13d-rgd-level-50-control", "test-digest": "8883eed05ec53128", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7034_report_group_entry_formats_85", "test-digest": "518233be379c73e1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite85-line-entry-level-49", "test-digest": "2b3d71893955e61f", "shows": ["format-2"], "how": "read", "reader": "opus"},
+  {"test": "suite85-line-entry-level-49-control", "test-digest": "ada1b7ef6b0eaa3a", "shows": [], "how": "read", "reader": "opus"}]}

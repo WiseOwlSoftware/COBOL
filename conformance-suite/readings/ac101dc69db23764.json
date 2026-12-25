@@ -6,5 +6,6 @@
   {"id": "replacement-alphanumeric", "text": "a replacement character, otherwise", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_38_3-2", "test-digest": "c5869271b71ea26b", "shows": ["insertion-national", "insertion-alphanumeric"], "how": "read", "reader": "opus"},
-  {"test": "pb490_editing_simple_insertion", "test-digest": "1c1385e94aed9671", "shows": ["insertion-alphanumeric", "replacement-alphanumeric"], "how": "read", "reader": "opus"},
-  {"test": "pb492_national_edited_2023", "test-digest": "3f2c2b6ffd7810ee", "shows": ["insertion-national"], "how": "read", "reader": "opus"}]}
+  {"test": "pb490_editing_simple_insertion", "test-digest": "482430c7f79ea9cd", "shows": ["insertion-alphanumeric", "replacement-alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "pb492_national_edited_2023", "test-digest": "3f2c2b6ffd7810ee", "shows": ["insertion-national"], "how": "read", "reader": "opus"},
+  {"test": "picture_category_of_each_character_string", "test-digest": "8b20fb3283b53cac", "shows": ["insertion-national", "replacement-national", "insertion-alphanumeric", "replacement-alphanumeric"], "how": "read", "reader": "opus"}]}

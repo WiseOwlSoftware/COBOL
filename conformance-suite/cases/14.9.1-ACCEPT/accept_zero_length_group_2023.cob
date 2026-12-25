@@ -8,7 +8,8 @@
 *> §2023:14.9.1.4 GR4b: "If identifier-1 references a zero-length item, all the characters of the transferred data are
 *> ignored." The group has no occurrence when the ACCEPT statement is executed, and the input holds a line for it.
 *> The other parts of GR4 rest on the size of a transfer, which is the implementor's (GR2), so they are not here.
-*> Fails if a character of the input is stored: the occurrences keep their value, and so do the items beside the group.
+*> Fails if a character of the input is stored in the items beside the group, or if the group is given a length.
+*> (The occurrences are not read afterwards: §2023:13.18.38.4 GR7 makes their content undefined while N is 0.)
 IDENTIFICATION DIVISION.
 PROGRAM-ID. ACCZLEN23.
 DATA DIVISION.
@@ -25,7 +26,6 @@ MAIN-P.
     MOVE 0 TO N
     ACCEPT G
     IF N = 0 DISPLAY "N KEPT" ELSE DISPLAY "N CHANGED" END-IF
-    MOVE 5 TO N
     DISPLAY "[" G "]"
     DISPLAY B4 AF
     STOP RUN.

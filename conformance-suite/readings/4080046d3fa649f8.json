@@ -16,4 +16,7 @@
  "pairs": [
   {"test": "1985-GR-VIII_2_3_4-1", "test-digest": "b066f9601d40ea73", "shows": ["optional"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VIII_4_8_4-1", "test-digest": "434f587c3c6521a1", "shows": ["name"], "how": "read", "reader": "opus"},
-  {"test": "pb7032_relative_access_modes_85", "test-digest": "ae5024236fdc4682", "shows": ["literal", "reserve", "organization", "sequential", "random", "dynamic", "status"], "how": "read", "reader": "opus"}]}
+  {"test": "e85-rel-select-optional-words-omitted", "test-digest": "28e8fe3116238216", "shows": ["literal", "random", "dynamic", "status", "no-mode", "no-to", "status-no-is"], "how": "read", "reader": "opus"},
+  {"test": "pb7032_relative_access_modes_85", "test-digest": "ae5024236fdc4682", "shows": ["literal", "reserve", "organization", "sequential", "random", "dynamic", "status"], "how": "read", "reader": "opus"},
+  {"test": "pb7032_relative_fd_record_forms_85", "test-digest": "0e326f7b1076badb", "shows": ["literal", "no-access"], "how": "read", "reader": "opus"},
+  {"test": "record_length_item_unaltered_85", "test-digest": "79c8a1748cdc6353", "shows": ["literal", "dynamic", "status", "status-no-is"], "how": "read", "reader": "opus"}]}
