@@ -267,6 +267,6 @@ internal sealed class OperandCharacters(NumericRenderer num)
         public bool Visit(BoundNumericLiteral n) => false;
         public bool Visit(BoundOperandError n) => false;
         public bool Visit(BoundAddressOperand n) => false;   // class pointer — never string-carried
-        public bool Visit(BoundBoolOperand n) => false;
+        public bool Visit(BoundBoolOperand n) => true;   // its '0'/'1' positions: a boolean relation compares them by value (§2023:8.8.4.2.8)
     }
 }
