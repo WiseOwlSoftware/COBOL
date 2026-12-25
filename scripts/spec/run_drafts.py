@@ -99,7 +99,7 @@ def tests_of(root: pathlib.Path, rule_id: str, draft: dict[str, Any]) -> list[di
                                                                    "expected-output": {"": f"{folder}/{stem}.out"}})]
     control = test(f"{stem}_control", expected["control"], expect="accept", **{"implementor-defined": [],
                                                                                "expected-output": {}})
-    return [test(stem, draft["program"], expect="flag", flag="syntax", line=expected["line"], control=control["id"]),
+    return [test(stem, draft["program"], expect="flag", flag="syntax", lines=[expected["line"]], control=control["id"]),
             control]
 
 
@@ -112,7 +112,7 @@ def judge(run: harness.Run, edition: str, test: dict[str, Any]) -> dict[str, Any
             return {"expected": "output", "verdict": VERDICT_OF.get(verdict, NO_VERDICT), "reason": reason}
         verdict, reason = run.flagged(edition, test, work)
         return {"expected": "refused", "verdict": VERDICT_OF.get(verdict, NO_VERDICT),
-                "reason": reason or f"a diagnostic at the violating line {test['line']}"}
+                "reason": reason or f"a diagnostic at the violating line {test['lines'][0]}"}
     except (harness.HarnessError, OSError) as e:
         return {"expected": "output" if test["expect"] == "accept" else "refused", "verdict": NO_VERDICT,
                 "reason": f"the harness could not run it: {e}"}
