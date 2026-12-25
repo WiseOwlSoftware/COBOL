@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb1273-property-constant-record-without-no-set
 *> rules: [SR-13.18.42.3-5, 2014-SR-13.18.42.2-5]
+*> flag: {kind: syntax, at: {from: 2014}}
+*> control: property_in_a_constant_record_with_no_set
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1273 — ISO/IEC 1989:2023 §2023:13.18.42.3 SR5: "If the PROPERTY clause is specified in a data item
       *> described with the CONSTANT RECORD clause, or in any data item subordinate to a data item described with the
@@ -34,7 +35,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 CR CONSTANT RECORD.
-          05 N PIC 9 VALUE 1 PROPERTY.
+          05 N PIC 9 VALUE 1 PROPERTY. *> <<
        PROCEDURE DIVISION.
        METHOD-ID. SHOW.
        PROCEDURE DIVISION.

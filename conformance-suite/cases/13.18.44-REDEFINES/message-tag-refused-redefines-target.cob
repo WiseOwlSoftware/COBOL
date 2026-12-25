@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: message-tag-refused-redefines-target
 *> rules: [SR-13.18.44.3-14]
+*> flag: {kind: syntax, at: {from: 2023}}
+*> control: redefines_target_not_a_message_tag
+*> requires: [A.3-4]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB4740 - a message tag (USAGE MESSAGE-TAG, ISO 13.18.60.4 GR9: class and category message-tag) in a position its rules refuse.
       *> ISO 13.18.44.3 SR14: "Data-name-2 shall not be of class object, message-tag, or pointer, a strongly-typed
@@ -15,7 +17,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 T USAGE MESSAGE-TAG.
-       01 U REDEFINES T PIC X(8).
+       01 U REDEFINES T PIC X(8). *> <<
        PROCEDURE DIVISION.
        MAIN-PARA.
            CONTINUE

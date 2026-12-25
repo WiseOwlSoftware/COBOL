@@ -202,8 +202,14 @@ advances the page, and the first detail after the page advance prints `S` again
 ## Proven by
 
 <!-- generated:proven-by -->
-7 conformance-suite test(s) name a rule of this entry in their header:
+13 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/13.18.28-GROUP-INDICATE/pb1245-group-indicate-no-column`
+- `conformance-suite/cases/13.18.28-GROUP-INDICATE/pb1245-group-indicate-no-column-ok`
+- `conformance-suite/cases/13.18.28-GROUP-INDICATE/pb1245-group-indicate-not-detail`
+- `conformance-suite/cases/13.18.28-GROUP-INDICATE/pb1245-group-indicate-not-detail-ok`
+- `conformance-suite/cases/13.18.28@2014-GROUP-INDICATE-clause/2014-SR-13_18_28_2-1`
+- `conformance-suite/cases/13.18.28@2014-GROUP-INDICATE-clause/2014-SR-13_18_28_2-1-ok`
 - `conformance-suite/cases/XIII.3.13@1985-GROUP-INDICATE-CLAUSE/1985-GR-XIII_3_13_4-1`
 - `conformance-suite/cases/XIII.3.13@1985-GROUP-INDICATE-CLAUSE/1985-GR-XIII_3_13_4-2`
 - `conformance-suite/cases/XIII.3.13@1985-GROUP-INDICATE-CLAUSE/g85_f30_02`

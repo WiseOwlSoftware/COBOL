@@ -1,0 +1,6 @@
+{"rule-digest": "2c71ba9a9b0a77fc",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-8_3_1_2_1_2-1", "test-digest": "88c5ffdd1fb4cb97", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "alphanumeric-literal-of-8192-positions", "test-digest": "54194bfb94f3f2c4", "shows": ["rule"], "how": "read", "reader": "opus"}]}

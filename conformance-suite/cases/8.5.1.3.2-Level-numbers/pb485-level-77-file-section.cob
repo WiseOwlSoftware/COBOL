@@ -1,10 +1,12 @@
-*>--- conformance-case
-*> id: pb485-level-77-file-section
-*> rules: [GR-8.5.1.3.2-2, SR-13.18.33.3-2, 2014-FMT-13.2.1,
-*>    2014-FMT-13.4.1, 2014-SR-13.18.33.2-2]
-*> source-format: free
-*> portable: unverified
-*>---
+      *>--- conformance-case
+      *> id: pb485-level-77-file-section
+      *> rules: [2002-SR-13.16.31.2-2, 2014-SR-13.18.33.2-2, SR-13.18.33.3-2,
+      *>    GR-8.5.1.3.2-2, 2014-FMT-13.2.1, 2014-FMT-13.4.1]
+      *> flag: {kind: syntax, at: {from: 2002},
+      *>    why: "the level-number and the section it is written in are both in the source text"}
+      *> control: pb485-level-77-file-section-ok
+      *> source-format: fixed
+      *>---
       *> ISO 13.18.33.3 SR2: "Data description entries subordinate to a
       *> FD or SD entry shall have level-numbers with the values 66, 88,
       *> or 1 through 49." 77 is ABSENT from that set and present in SR5's
@@ -27,8 +29,9 @@
        FILE SECTION.
        FD  F.
        01  F-REC PIC X(10).
-       77  F-BAD PIC X(3).
+<<     77  F-BAD PIC X(3).
        PROCEDURE DIVISION.
+       MAIN-PARA.
            OPEN OUTPUT F
            CLOSE F
            STOP RUN.

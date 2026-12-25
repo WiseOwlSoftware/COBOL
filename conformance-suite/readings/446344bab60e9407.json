@@ -1,0 +1,7 @@
+{"rule-digest": "446344bab60e9407",
+ "parts": [
+  {"id": "whole", "text": "shall not be renamed in whole", "observable": "yes", "restricts": "yes"},
+  {"id": "part", "text": "or in part", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13r-type-strong-renamed-part-flagged", "test-digest": "166347428af982f9", "shows": ["part"], "how": "read", "reader": "opus"},
+  {"test": "c13r-type-strong-renamed-whole-flagged", "test-digest": "4237d670227655c3", "shows": ["whole"], "how": "read", "reader": "opus"}]}

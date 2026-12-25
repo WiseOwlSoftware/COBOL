@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 13.18.54-SUM", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.52.2 SR2", "defects": ["PB9398"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "accepted-must-reject: 13.18.54-SUM"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "accepted-must-reject: 13.18.54-SUM"}}}

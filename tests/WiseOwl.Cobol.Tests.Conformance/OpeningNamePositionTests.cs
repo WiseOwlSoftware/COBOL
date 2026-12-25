@@ -85,6 +85,18 @@ public sealed partial class OpeningNamePositionTests
         Assert.True(source.IsMisplaced("PIC", 2, 8));
     }
 
+    /// <summary>An entry after the procedure division of an earlier source unit is an entry, not a statement.</summary>
+    [Theory]
+    [InlineData("A", 5, 8, false)]      // the entry's own name
+    [InlineData("PIC", 5, 8, true)]     // a clause the entry writes
+    [InlineData("A", 7, 8, true)]       // on the verb of the second unit's statement
+    public void TheMeasure_ReadsTheDivisionsOfEachSourceUnit(string name, int line, int column, bool misplaced)
+    {
+        var source = new SourceWords("       PROCEDURE DIVISION.\n       END FUNCTION F.\n       PROGRAM-ID. P.\n       DATA DIVISION.\n       01  A  PIC 9.\n"
+            + "       PROCEDURE DIVISION.\n       MOVE 1 TO A.\n", "fixed");
+        Assert.Equal(misplaced, source.IsMisplaced(name, line, column));
+    }
+
     /// <summary>A name in quotes within the first words of a message; a longer quotation is known by its first word.</summary>
     [GeneratedRegex(@"^[^']{0,60}'((?=[\w-]*[A-Za-z])[A-Za-z0-9][\w-]*)[^']*'")]
     private static partial Regex OpeningName();
@@ -103,7 +115,8 @@ public sealed partial class OpeningNamePositionTests
     private sealed partial class SourceWords
     {
         private readonly List<(string Text, int Line, int Column)> _words = [];
-        private readonly int _procedure;
+        /// <summary>For each word, whether a procedure division holds it: a source may hold several source units, each with its own divisions.</summary>
+        private readonly bool[] _inProcedure;
 
         public SourceWords(string text, string format)
         {
@@ -123,8 +136,15 @@ public sealed partial class OpeningNamePositionTests
                     _words.Add((m.Value.ToUpperInvariant(), i + 1, m.Index + 1));
                 }
             }
-            _procedure = _words.FindIndex(w => w.Text == "PROCEDURE");
-            if (_procedure < 0) _procedure = _words.Count;
+            _inProcedure = new bool[_words.Count];
+            bool procedure = false;
+            for (int i = 0; i < _words.Count; i++)
+            {
+                if (i + 1 < _words.Count && _words[i + 1].Text == "DIVISION") procedure = _words[i].Text == "PROCEDURE";
+                else if (_words[i].Text is "PROGRAM-ID" or "FUNCTION-ID" or "CLASS-ID" or "INTERFACE-ID" or "METHOD-ID" or "FACTORY" or "OBJECT"
+                    && i > 0 && _words[i - 1].Text == "." && i + 1 < _words.Count && _words[i + 1].Text == ".") procedure = false;   // its division header is optional
+                _inProcedure[i] = procedure;
+            }
         }
 
         /// <summary>Whether the statement or entry at the position writes <paramref name="name"/> and the position is not that word.</summary>
@@ -136,11 +156,11 @@ public sealed partial class OpeningNamePositionTests
             int first = at, last = at;
             while (first > 0 && !Begins(first) && _words[first - 1].Text != ".") first--;
             while (last + 1 < _words.Count && _words[last].Text != "." && !Begins(last + 1)) last++;
-            if (first < _procedure && first < last && _words[first + 1].Text == name) return false;   // the subject of an entry
+            if (!_inProcedure[first] && first < last && _words[first + 1].Text == name) return false;   // the subject of an entry
             return _words.FindIndex(first, last - first + 1, w => w.Text == name) >= 0;
         }
 
-        private bool Begins(int word) => word > _procedure && Verbs.Contains(_words[word].Text);
+        private bool Begins(int word) => _inProcedure[word] && Verbs.Contains(_words[word].Text);
 
         private static readonly HashSet<string> Verbs = [.. ("ACCEPT ADD ALLOCATE ALTER CALL CANCEL CLOSE COMMIT COMPUTE CONTINUE DELETE DISABLE DISPLAY DIVIDE "
             + "ENABLE ENTER EVALUATE EXIT FREE GENERATE GO GOBACK IF INITIALIZE INITIATE INSPECT INVOKE MERGE MOVE MULTIPLY OPEN PERFORM PURGE RAISE READ "

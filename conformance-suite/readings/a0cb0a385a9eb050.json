@@ -1,0 +1,8 @@
+{"rule-digest": "a0cb0a385a9eb050",
+ "parts": [
+  {"id": "permitted", "text": "may be specified in a function definition or a program definition, a factory definition or an instance definition", "observable": "yes", "restricts": "no"},
+  {"id": "method", "text": "but not in a method definition", "observable": "yes", "restricts": "yes"},
+  {"id": "interface", "text": "shall not be specified within an interface definition", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "l1m8-report-section-in-interface", "test-digest": "94d4f3368e1b61b3", "shows": ["interface"], "how": "read", "reader": "opus"},
+  {"test": "l1m8-report-section-in-method", "test-digest": "2138ac8a98be3a9a", "shows": ["method"], "how": "read", "reader": "opus"}]}

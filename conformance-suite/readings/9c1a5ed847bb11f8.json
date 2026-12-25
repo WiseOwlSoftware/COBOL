@@ -1,0 +1,11 @@
+{"rule-digest": "9c1a5ed847bb11f8",
+ "parts": [
+  {"id": "function-pointer", "text": "FUNCTION-POINTER", "observable": "yes", "restricts": "yes"},
+  {"id": "message-tag", "text": "MESSAGE-TAG", "observable": "yes", "restricts": "yes"},
+  {"id": "object-reference", "text": "OBJECT-REFERENCE", "observable": "yes", "restricts": "yes"},
+  {"id": "program-pointer", "text": "PROGRAM-POINTER", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13n2-value-on-function-pointer", "test-digest": "91d402136cdfb2d9", "shows": ["function-pointer"], "how": "read", "reader": "opus"},
+  {"test": "c13n2-value-on-message-tag", "test-digest": "c8571a31b5e16a81", "shows": ["message-tag"], "how": "read", "reader": "opus"},
+  {"test": "c13n2-value-on-program-pointer", "test-digest": "58209e157ec29aa1", "shows": ["program-pointer"], "how": "read", "reader": "opus"},
+  {"test": "pb557-value-on-object-reference", "test-digest": "63fa268009c0b1ec", "shows": ["object-reference"], "how": "read", "reader": "opus"}]}

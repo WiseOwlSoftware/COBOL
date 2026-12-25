@@ -1,0 +1,5 @@
+{"rule-digest": "976dad152a0bf7c5",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "numeric-function-outside-arithmetic-expression", "test-digest": "4839a84657969b0a", "shows": ["rule"], "how": "read", "reader": "opus"}]}

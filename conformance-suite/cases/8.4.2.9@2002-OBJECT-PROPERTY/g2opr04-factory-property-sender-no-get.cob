@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: g2opr04-factory-property-sender-no-get
-      *> rules: [2002-SR-8.4.2.9.2-3, 2014-SR-8.4.2.9.2-3]
+      *> rules: [2002-SR-8.4.2.9.2-3, 2014-SR-8.4.2.9.2-3,
+      *>    SR-8.4.3.9.3-3]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: g2opr04-factory-property-sender-no-get-control
       *>---
       *> §2002:8.4.2.9.2 SR3 - "If the object property is used as a
       *> sending item, a get property method shall exist for
@@ -29,8 +31,8 @@
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE 7 TO PV OF G2OPR04C.
-           MOVE PV OF G2OPR04C TO W.
-           DISPLAY "W=" W.
+<<         MOVE PV OF G2OPR04C TO W.
+           DISPLAY "OK".
            STOP RUN.
        END PROGRAM G2OPR04.
 

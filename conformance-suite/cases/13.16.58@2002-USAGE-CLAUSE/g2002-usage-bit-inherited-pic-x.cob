@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: g2002-usage-bit-inherited-pic-x
-      *> rules: [2002-SR-13.16.58.2-4]
+      *> rules: [SR-13.18.60.3-5, 2014-SR-13.18.60.2-5,
+      *>    2002-SR-13.16.58.2-4]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: usage_bit_inherited_boolean_picture
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.58.2 SR4 - "a USAGE clause specifying BIT shall be
       *> specified only with a picture character-string that describes a
@@ -17,6 +19,6 @@
        WORKING-STORAGE SECTION.
        01  G USAGE BIT.
            05 BB PIC 1.
-           05 BA PIC X.
+<<         05 BA PIC X.
        PROCEDURE DIVISION.
            STOP RUN.

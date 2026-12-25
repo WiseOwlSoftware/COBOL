@@ -1,0 +1,4 @@
+{"rule-digest": "b2ac48a0b48696ee",
+ "parts": [
+  {"id": "list", "text": "Reserved words shall not begin with 1 or 2 letters followed by a hyphen, except for the words I-O and I-O-CONTROL and words beginning with 'B-'.", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

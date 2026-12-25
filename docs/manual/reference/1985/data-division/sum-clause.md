@@ -359,8 +359,20 @@ total adds the two SALE-LINE amounts and the returns column adds the one RETURN-
 ## Proven by
 
 <!-- generated:proven-by -->
-25 conformance-suite test(s) name a rule of this entry in their header:
+45 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/13.18.54-SUM/c13n2-sum-reset-final-not-a-control`
+- `conformance-suite/cases/13.18.54-SUM/c13n2-sum-reset-final-not-a-control-ok`
+- `conformance-suite/cases/13.18.54-SUM/c13n2-sum-reset-not-a-control`
+- `conformance-suite/cases/13.18.54-SUM/c13n2-sum-reset-not-a-control-ok`
+- `conformance-suite/cases/13.18.54-SUM/pb1295-sum-entry-alphabetic`
+- `conformance-suite/cases/13.18.54-SUM/pb1295-sum-entry-alphabetic-ok`
+- `conformance-suite/cases/13.18.54-SUM/pb482-sum-addend-not-numeric`
+- `conformance-suite/cases/13.18.54-SUM/pb482-sum-addend-not-numeric-ok`
+- `conformance-suite/cases/13.18.54-SUM/pb482-sum-upon-not-detail`
+- `conformance-suite/cases/13.18.54-SUM/pb482-sum-upon-not-detail-ok`
+- `conformance-suite/cases/13.18.54-SUM/pb5079-reset-higher-control`
+- `conformance-suite/cases/13.18.54-SUM/pb5079-reset-lower-control`
 - `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/1985-FMT-XIII_3_19_2`
 - `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/1985-GR-XIII_3_19_4-1`
 - `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/1985-GR-XIII_3_19_4-2`
@@ -372,6 +384,14 @@ total adds the two SALE-LINE amounts and the returns column adds the one RETURN-
 - `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/1985-SR-XIII_3_19_3-3`
 - `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/1985-SR-XIII_3_19_3-4`
 - `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/1985-SR-XIII_3_19_3-5`
+- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/c13n2-sum-addend-report-item-85`
+- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/c13n2-sum-addend-report-item-85-ok`
+- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/c13n2-sum-counter-of-higher-footing-85`
+- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/c13n2-sum-counter-of-higher-footing-85-ok`
+- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/c13n2-sum-counter-upon-85`
+- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/c13n2-sum-counter-upon-85-ok`
+- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/c13n2-sum-upon-detail-of-another-report`
+- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/c13n2-sum-upon-detail-of-another-report-ok`
 - `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/g85_bf09_09`
 - `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/pb5247_alphanumeric_sum_counter_18_digits`
 - `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/pb5253_sum_counter_of_another_report_refused_at_85`

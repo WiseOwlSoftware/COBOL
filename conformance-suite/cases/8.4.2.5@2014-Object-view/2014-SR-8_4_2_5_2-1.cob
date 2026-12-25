@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: 2014-SR-8_4_2_5_2-1
-      *> rules: [2014-SR-8.4.2.5.2-1]
+      *> rules: [2014-SR-8.4.2.5.2-1, 2002-SR-8.4.2.5.2-1,
+      *>    SR-8.4.3.5.3-1]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2014-SR-8_4_2_5_2-1-control
       *>---
       *> §2014:8.4.2.5.2 SR1 (Object-view). A refusal: the rule forbids
       *> line 16 of the program below, and WiseOwl refuses it at 2014
@@ -24,7 +26,7 @@
        PROCEDURE DIVISION.
        MAIN.
            INVOKE S9OVZC "NEW" RETURNING O.
-           SET U TO NULL AS UNIVERSAL.
+<<         SET U TO NULL AS UNIVERSAL.
            STOP RUN.
        END PROGRAM S9OVZ.
        IDENTIFICATION DIVISION.

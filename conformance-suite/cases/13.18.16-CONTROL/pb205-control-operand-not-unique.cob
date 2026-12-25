@@ -1,9 +1,11 @@
       *>--- conformance-case
       *> id: pb205-control-operand-not-unique
-      *> rules: [SR-13.18.16.3-6, 2014-SR-13.18.16.2-6,
-      *>    2014-FMT-13.18.16.1]
+      *> rules: [2002-SR-13.16.15.2-6, 2014-SR-13.18.16.2-6,
+      *>    SR-13.18.16.3-6, 2014-FMT-13.18.16.1]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb205-control-operand-not-unique-ok
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 13.18.16.3 SR6: "Data-name-1 shall be unique in any given CONTROL
       *> clause." Uniqueness is of the WRITTEN reference - SR6's own second
@@ -28,7 +30,7 @@
        01 CX     PIC X(6) VALUE SPACES.
        01 WS-SRC PIC 99 VALUE 7.
        REPORT SECTION.
-       RD R-1 CONTROLS ARE CX CX.
+<<     RD R-1 CONTROLS ARE CX CX.
        01 DET-A TYPE DE LINE PLUS 1.
           02 COLUMN 1 PIC 99 SOURCE IS WS-SRC.
        PROCEDURE DIVISION.

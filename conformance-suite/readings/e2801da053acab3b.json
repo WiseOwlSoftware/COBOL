@@ -1,0 +1,9 @@
+{"rule-digest": "e2801da053acab3b",
+ "parts": [
+  {"id": "object", "text": "Identifier-1 shall be of class object", "observable": "yes", "restricts": "yes"},
+  {"id": "super", "text": "the predefined object reference SUPER shall not be specified", "observable": "yes", "restricts": "yes"},
+  {"id": "null", "text": "the predefined object reference NULL shall not be specified", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-8_4_2_5_2-1", "test-digest": "4fceaecc63a600d5", "shows": ["null"], "how": "read", "reader": "opus"},
+  {"test": "object-view-of-non-object", "test-digest": "547a956a2da33ede", "shows": ["object"], "how": "read", "reader": "opus"},
+  {"test": "object-view-of-super", "test-digest": "262fe1fd5e6523b3", "shows": ["super"], "how": "read", "reader": "opus"}]}

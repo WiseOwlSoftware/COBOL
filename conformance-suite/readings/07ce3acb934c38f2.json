@@ -1,0 +1,5 @@
+{"rule-digest": "07ce3acb934c38f2",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13r-picture-v-apart-from-p-flagged", "test-digest": "24efdd046ed07fe2", "shows": ["rule"], "how": "read", "reader": "opus"}]}

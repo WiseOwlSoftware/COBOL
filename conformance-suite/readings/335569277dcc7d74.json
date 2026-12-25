@@ -1,0 +1,7 @@
+{"rule-digest": "335569277dcc7d74",
+ "parts": [
+  {"id": "contain", "text": "The entry containing the VALIDATE-STATUS clause shall not contain an OCCURS clause with the DEPENDING phrase.", "observable": "yes", "restricts": "yes"},
+  {"id": "subordinate", "text": "The entry containing the VALIDATE-STATUS clause shall not be subordinate to an OCCURS clause with the DEPENDING phrase.", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13d-vstat-entry-is-depending-table", "test-digest": "aa781b345f0b9738", "shows": ["contain"], "how": "read", "reader": "opus"},
+  {"test": "c13d-vstat-in-depending-table", "test-digest": "ab42c00c33135f78", "shows": ["subordinate"], "how": "read", "reader": "opus"}]}

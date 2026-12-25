@@ -1,0 +1,8 @@
+{"rule-digest": "17ce3e41dfaa02c2",
+ "parts": [
+  {"id": "directly", "text": "the file shall not be referenced directly by any input-output statements in any contained program", "observable": "yes", "restricts": "yes"},
+  {"id": "indirectly", "text": "or indirectly", "observable": "yes", "restricts": "yes"},
+  {"id": "external", "text": "unless they are defined as external files in each of the source elements in which they are referenced", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "global-absent-file-closed-by-a-contained-program", "test-digest": "667c6cdccc441062", "shows": ["directly"], "how": "read", "reader": "opus"},
+  {"test": "pb1193-rewrite-global-record-local-fd", "test-digest": "86c673867c536ad8", "shows": ["indirectly"], "how": "read", "reader": "opus"}]}

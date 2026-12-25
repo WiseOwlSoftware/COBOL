@@ -1,0 +1,8 @@
+{"rule-digest": "ce6eebb8a70b2836",
+ "parts": [
+  {"id": "detail", "text": "Data-name-1 must be the name of a detail report group", "observable": "yes", "restricts": "yes"},
+  {"id": "same-report", "text": "described in the same report as the control footing report group in which the SUM clause appears", "observable": "yes", "restricts": "yes"},
+  {"id": "qualified", "text": "Data-name-1 may be qualified by a report-name", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "c13n2-sum-upon-detail-of-another-report", "test-digest": "9ea129d02bea6702", "shows": ["same-report"], "how": "read", "reader": "opus"},
+  {"test": "pb482-sum-upon-not-detail", "test-digest": "05748db97c3afd1d", "shows": ["detail"], "how": "read", "reader": "opus"}]}

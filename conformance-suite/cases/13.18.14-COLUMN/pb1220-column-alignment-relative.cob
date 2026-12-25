@@ -1,12 +1,16 @@
 *>--- conformance-case
 *> id: pb1220-column-alignment-relative
-*> rules: [SR-13.18.14.3-9, 2014-SR-13.18.14.2-9]
+*> rules: [SR-13.18.14.3-9, 2014-SR-13.18.14.2-9,
+*>    2002-SR-13.16.14.2-9]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb1220-column-alignment-relative-ok
+*> requires: [A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
-      *> kb/Work PB1220. ISO/IEC 1989:2023 13.18.14.3 SR9: "If LEFT, CENTER, or RIGHT is specified, all the
-      *> operands shall be absolute." (cite.py OK). COLUMN RIGHT PLUS 5 writes the alignment word with a
-      *> relative operand, which SR9 forbids (COBOL2711).
+      *> §2023:13.18.14.3 SR9: "If LEFT, CENTER, or RIGHT is specified, all
+      *> the operands shall be absolute." (§2002:13.16.14.2 SR9 and
+      *> §2014:13.18.14.2 SR9 say the same.)
+      *> RIGHT is specified with a relative operand.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1220NR.
        ENVIRONMENT DIVISION.
@@ -21,7 +25,7 @@
        01 DET-A TYPE DE.
           02 LINE PLUS 1.
              03 COLUMN 1 PIC X VALUE "A".
-             03 COLUMN RIGHT PLUS 5 PIC XXX VALUE "RRR".
+             03 COLUMN RIGHT PLUS 5 PIC XXX VALUE "RRR". *> <<
        PROCEDURE DIVISION.
        MAIN.
            OPEN OUTPUT RPT
@@ -29,4 +33,5 @@
            GENERATE DET-A
            TERMINATE R-1
            CLOSE RPT
+           DISPLAY "DONE"
            STOP RUN.
