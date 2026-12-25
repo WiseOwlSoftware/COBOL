@@ -157,12 +157,13 @@ COUNTER 1
 ## Proven by
 
 <!-- generated:proven-by -->
-25 conformance-suite test(s) name a rule of this entry in their header:
+26 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.5@2002-CANCEL-STATEMENT/2002-SR-14_8_5_2-1`
 - `conformance-suite/cases/14.9.5-CANCEL/cancel-second-identifier-numeric`
 - `conformance-suite/cases/14.9.5-CANCEL/strong14-cancel-identifier-legal`
 - `conformance-suite/cases/X.2.4@1985-INITIAL-STATE-OF-A-PROGRAM/e85-cancel-of-indirect-container`
+- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/external-file-and-data-after-the-exit-of-an-initial-program-85`
 - `conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/1985-FMT-X_5_3_2`
 - `conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/1985-GR-X_5_3_4-1`
 - `conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/1985-GR-X_5_3_4-5`
