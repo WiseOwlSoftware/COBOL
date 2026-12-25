@@ -1,19 +1,20 @@
       *>--- conformance-case
       *> id: pb7450-debugging-line-before-source-computer
       *> rules: [2002-SR-6.2.7-p2]
+      *> flag: {kind: syntax, at: [2002]}
+      *> control: debugging-line-after-source-computer-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:6.2.7: "A debugging line is permitted anywhere in a
       *> compilation unit after the SOURCE-COMPUTER paragraph." The
-      *> debugging line below stands in the ENVIRONMENT DIVISION before
-      *> that paragraph, so the program is refused at the line, mode or
-      *> no mode (kb/Work PB7450); its control is
-      *> suite02-debugging-line-after-source-computer.
+      *> marked debugging line stands before that paragraph. What it
+      *> holds is a paragraph in its place, so that nothing else is
+      *> wrong.
+      *> Fails if the marked line is accepted in silence.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7450A.
+<<    D OPTIONS. ARITHMETIC IS NATIVE.
        ENVIRONMENT DIVISION.
-      D    DISPLAY "BEFORE SOURCE-COMPUTER".
        CONFIGURATION SECTION.
        SOURCE-COMPUTER. SUITE-COMPUTER.
        PROCEDURE DIVISION.

@@ -1,17 +1,18 @@
 *>--- conformance-case
 *> id: pb7450-floating-debugging-line-before-source-computer
 *> rules: [2002-SR-6.3.4-p2]
+*> flag: {kind: syntax, at: [2002]}
+*> control: floating-debugging-line-after-source-computer-control
 *> source-format: free
-*> portable: unverified
 *>---
->>SOURCE FORMAT FREE
-*> §2002:6.3.4: "A debugging line may be written as any line in a
-*> source unit after the SOURCE-COMPUTER paragraph." The >>D line below
-*> stands in the IDENTIFICATION DIVISION, before that paragraph, so the
-*> program is refused at the line (kb/Work PB7450).
+*> §2002:6.3.4: "A debugging line may be written as any line in a source
+*> unit after the SOURCE-COMPUTER paragraph." The marked debugging line
+*> stands before that paragraph. What it holds is a paragraph in its
+*> place, so that nothing else is wrong.
+*> Fails if the marked line is accepted in silence.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. PB7450C.
->>D DATE-WRITTEN. TODAY.
+>>D OPTIONS. ARITHMETIC IS NATIVE. *> <<
 ENVIRONMENT DIVISION.
 CONFIGURATION SECTION.
 SOURCE-COMPUTER. SUITE-COMPUTER.
