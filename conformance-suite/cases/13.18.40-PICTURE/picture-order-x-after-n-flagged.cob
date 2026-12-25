@@ -1,5 +1,5 @@
       *>--- conformance-case
-      *> id: picture-order-point-after-n-flagged
+      *> id: picture-order-x-after-n-flagged
       *> rules: [2002-SR-13.16.38.5-p2, 2014-SR-13.18.40.5-p2,
       *>    SR-13.18.40.6-p2]
       *> flag: {kind: syntax, at: {from: 2002}, why: "The picture
@@ -9,11 +9,11 @@
       *>---
       *> §2023:13.18.40.6, Table 10: "An 'x' at an intersection indicates
       *> that the symbol(s) at the top of the column may precede" the
-      *> symbol(s) at the left of the row. The row of the point has no x
-      *> in the column of N; in N.N that symbol precedes it.
-      *> §2002:13.16.38.5 and §2014:13.18.40.5 have the same table.
+      *> symbol(s) at the left of the row. The row of A X has no x in the
+      *> column of N; in NNX that symbol precedes it. §2002:13.16.38.5
+      *> and §2014:13.18.40.5 have the same table.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. PICORD03.
+       PROGRAM-ID. PICORD31.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  E1 PIC 9B90/9,9.9.
@@ -33,7 +33,7 @@
        01  G1 PIC -9.9.
        01  G2 PIC ZZ9.
        01  G3 PIC .999.
-<<     01  O1 PIC N.N USAGE NATIONAL.
+<<     01  O1 PIC NNX.
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE 1234.5 TO E1. DISPLAY "[" E1 "]".

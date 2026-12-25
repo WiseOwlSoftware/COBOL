@@ -1,5 +1,5 @@
       *>--- conformance-case
-      *> id: picture-order-comma-after-x-flagged
+      *> id: picture-order-digit-after-z-of-fraction-flagged
       *> rules: [2002-SR-13.16.38.5-p2, 2014-SR-13.18.40.5-p2,
       *>    SR-13.18.40.6-p2]
       *> flag: {kind: syntax, at: {from: 2002}, why: "The picture
@@ -9,11 +9,12 @@
       *>---
       *> §2023:13.18.40.6, Table 10: "An 'x' at an intersection indicates
       *> that the symbol(s) at the top of the column may precede" the
-      *> symbol(s) at the left of the row. The row of the comma has no x
-      *> in the column of A X; in XX,XX that symbol precedes it.
-      *> §2002:13.16.38.5 and §2014:13.18.40.5 have the same table.
+      *> symbol(s) at the left of the row. The row of 9 has no x in the
+      *> column of Z and * right of the point; in .Z9 that symbol
+      *> precedes it. §2002:13.16.38.5 and §2014:13.18.40.5 have the same
+      *> table.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. PICORD02.
+       PROGRAM-ID. PICORD26.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  E1 PIC 9B90/9,9.9.
@@ -33,7 +34,7 @@
        01  G1 PIC -9.9.
        01  G2 PIC ZZ9.
        01  G3 PIC .999.
-<<     01  O1 PIC XX,XX.
+<<     01  O1 PIC .Z9.
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE 1234.5 TO E1. DISPLAY "[" E1 "]".

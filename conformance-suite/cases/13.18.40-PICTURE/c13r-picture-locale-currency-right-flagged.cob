@@ -13,6 +13,9 @@
       *> position."
       *> The currency symbol is to the right of the decimal point
       *> position.
+      *> In the precedence table of format 2 the point may not stand
+      *> before the currency symbol; the 9 may follow both, so that cell
+      *> alone refuses the string.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. C13RLCRT.
        ENVIRONMENT DIVISION.
@@ -25,7 +28,7 @@
        01  A2 PIC +9 LOCALE IS L SIZE IS 8.
        01  A3 PIC $9 LOCALE IS L SIZE IS 8.
        01  B1 PIC +9.99 LOCALE IS L SIZE IS 12.
-<<     01  B2 PIC 9.$ LOCALE IS L SIZE IS 12.
+<<     01  B2 PIC .$9 LOCALE IS L SIZE IS 12.
        01  C1 PIC 9(31) LOCALE IS L SIZE IS 60.
        PROCEDURE DIVISION.
        MAIN-P.
