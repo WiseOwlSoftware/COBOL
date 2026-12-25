@@ -8,8 +8,10 @@
       *> §1985:VI.6.26.3 SR3: "The composite of operands must not
       *> contain more than 18 digits." The marked statement is of
       *> format 3: X of G1 with 10 integer places and X of G3 with 9
-      *> decimal places give 19. Fails if the limit is not checked for
-      *> CORRESPONDING.
+      *> decimal places give 19. It is the second pair: "determined
+      *> separately for each pair of corresponding data items", and the
+      *> first pair, W, has one digit. Fails if the limit is not checked
+      *> for CORRESPONDING, or for the first pair only.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUBCOMP3.
        DATA DIVISION.
@@ -19,12 +21,15 @@
        01  V PIC V9(9) VALUE 0.
        01  C PIC 9(9)V9(9) VALUE 0.
        01  G1.
+           05  W PIC 9 VALUE 0.
            05  X PIC 9(10) VALUE 7.
            05  Y PIC V9(9) VALUE .25.
        01  G2.
+           05  W PIC 9 VALUE 0.
            05  X PIC 9(10) VALUE 12.
            05  Y PIC V9(9) VALUE .75.
        01  G3.
+           05  W PIC 9 VALUE 0.
            05  X PIC V9(9) VALUE 0.
        01  C-E PIC Z9.9.
        01  X-E PIC Z9.

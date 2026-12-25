@@ -12,6 +12,12 @@
       *> The elementary items move without conversion too: the characters
       *> 125 of NV (1.25) to the group G3, and the first three characters
       *> of G1 to ED, of which none is edited (edited: A B).
+      *> The group G1 to the numeric item NR of the same five
+      *> characters leaves them as they are, ABC12. The computational
+      *> item BE to the group GB: "there is no conversion of data
+      *> from one form of internal representation to another", so BI,
+      *> described as BE is, has its value. Fails if BE is converted to
+      *> its digits first, as for an elementary alphanumeric item.
 000100 IDENTIFICATION DIVISION.
 000200 PROGRAM-ID. GRPMOVE.
 000300 ENVIRONMENT DIVISION.
@@ -28,6 +34,11 @@
 001130     05  X3  PIC X(3).
 001140 01  GE.
 001150     05  ED  PIC XBX.
+001160 01  GN.
+001170     05  NR  PIC 9(3)V99.
+001180 01  BE  PIC 9(4) USAGE COMPUTATIONAL VALUE 1234.
+001190 01  GB.
+001195     05  BI  PIC 9(4) USAGE COMPUTATIONAL.
 001200 PROCEDURE DIVISION.
 001300 P1.
 001400     MOVE G1 TO G2.
@@ -37,4 +48,8 @@
 001620     DISPLAY G3.
 001630     MOVE G1 TO ED.
 001640     DISPLAY GE.
+001650     MOVE G1 TO NR.
+001660     DISPLAY GN.
+001670     MOVE BE TO GB.
+001680     IF BI = 1234 DISPLAY "SAME" ELSE DISPLAY "CONVERTED".
 001700     STOP RUN.

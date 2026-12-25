@@ -179,7 +179,7 @@ BALANCE=-50.00
 ## Proven by
 
 <!-- generated:proven-by -->
-39 conformance-suite test(s) name a rule of this entry in their header:
+44 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.44-SUBTRACT/l1-subtract-sr2-format2-minuend-alphanumeric`
 - `conformance-suite/cases/14.9.44-SUBTRACT/l1-subtract-sr2-receiver-numeric-edited`
@@ -189,6 +189,8 @@ BALANCE=-50.00
 - `conformance-suite/cases/14.9.44-SUBTRACT/l1-subtract-sr4-giving-alphanumeric`
 - `conformance-suite/cases/14.9.44-SUBTRACT/l1_subtract_format1_initial_evaluation`
 - `conformance-suite/cases/14.9.44-SUBTRACT/pb6096-subtract-corr-two-receivers`
+- `conformance-suite/cases/14.9.44-SUBTRACT/subtract-from-an-edited-minuend-giving`
+- `conformance-suite/cases/14.9.44-SUBTRACT/subtract-from-an-edited-minuend-giving-control`
 - `conformance-suite/cases/14.9.44-SUBTRACT/subtract-giving-literal1-nonnumeric`
 - `conformance-suite/cases/14.9.44-SUBTRACT/subtract-later-literal-nonnumeric`
 - `conformance-suite/cases/14.9.44-SUBTRACT/subtract-operand-refusal-control`
@@ -211,9 +213,12 @@ BALANCE=-50.00
 - `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/subtract-1985-second-sending-alphanumeric`
 - `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/subtract-a-group-item`
 - `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/subtract-a-group-item-control`
+- `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/subtract-composite-of-a-later-receiver-85`
+- `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/subtract-composite-of-a-later-sender-85`
 - `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/subtract-composite-of-each-format-85-control`
 - `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/subtract-composite-of-format-2-85`
 - `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/subtract-composite-of-format-3-85`
+- `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/subtract-composite-of-later-operands-85-control`
 - `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/subtract-corresponding-elementary-receiver-85`
 - `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/subtract-corresponding-elementary-sender-85`
 - `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/subtract-corresponding-groups-refusal-control-85`
