@@ -6,13 +6,13 @@
       *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
       *>---
-      *> §2002:14.5.12.1.5 Table 14, the same in Table 14 of
-      *> §2014:14.6.12.1.5 and Table 13 of §2023:14.6.13.1.6:
-      *> "EC-RAISING-NOT-SPECIFIED | Fatal | EXIT … RAISING or GOBACK
-      *> RAISING an EC-USER exception condition not specified in
-      *> RAISING phrase of procedure division header". SUBE leaves with
-      *> EXIT PROGRAM and SUBP with GOBACK, each with the user-defined
-      *> condition that its header does not name.
+      *> §2002:14.5.12.1.5 Table 14 (without EC-IMP, Table 14 of
+      *> §2014:14.6.12.1.5 and Table 13 of §2023:14.6.13.1.6):
+      *> "EC-RAISING-NOT-SPECIFIED | Fatal | EXIT ... RAISING or GOBACK
+      *> RAISING an EC-IMP or EC-USER exception condition not specified
+      *> in RAISING phrase of procedure division header". SUBE leaves
+      *> with EXIT PROGRAM and SUBP with GOBACK, each with the
+      *> user-defined condition that its header does not name.
       *> The procedure of MAINP resumes after the first CALL; after the
       *> second it completes normally, and the run unit ends because
       *> the condition is fatal.
