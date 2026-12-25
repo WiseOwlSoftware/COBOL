@@ -3,13 +3,14 @@
       *> rules: [2014-FMT-14.9.35.1]
       *> accept: [2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:14.9.35.1 (SET statement). An output test: the program
-      *> must translate and run at 2014 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from
-      *> written and run by inventory-2014 r3 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:14.9.35.1, the SET statement: in format 7 the word OF of
+      *> ADDRESS OF data-name-1 is optional and is left out for B1, and
+      *> in format 10 more than one pointer is named before UP BY and
+      *> DOWN BY.
+      *> P1 and P2 hold the address of T, "abcd". Two bytes up is c, and
+      *> one down from there b, for each of the two pointers. Fails if a
+      *> form is refused or if only the first pointer moves.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RF088.
        DATA DIVISION.

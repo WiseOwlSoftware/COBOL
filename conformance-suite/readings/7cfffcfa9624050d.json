@@ -7,6 +7,7 @@
   {"id": "by-nonzero", "text": "BY phrase shall be a nonzero", "observable": "yes", "restricts": "yes"},
   {"id": "by-integer", "text": "nonzero integer", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "pb432_varying_brace_group", "test-digest": "eb6335baa62a0bca", "shows": [], "how": "read", "reader": "opus"},
   {"test": "perform-after-index-noninteger-by", "test-digest": "427cc6bfebda2f43", "shows": ["by-item"], "how": "read", "reader": "opus"},
   {"test": "perform-index-varying-by-noninteger-literal", "test-digest": "b34b73169d60806c", "shows": ["by-integer"], "how": "read", "reader": "opus"},
   {"test": "perform-index-varying-from-noninteger-literal", "test-digest": "a3381da3cace437d", "shows": ["from-integer"], "how": "read", "reader": "opus"},

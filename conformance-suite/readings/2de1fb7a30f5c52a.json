@@ -10,6 +10,7 @@
   {"id": "optional-words", "text": "the optional words ON, KEY, COLLATING, FOR and IS left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-14_8_23_1-2", "test-digest": "d9a026606965446a", "shows": ["collating-both", "using"], "how": "read", "reader": "opus"},
+  {"test": "2014-FMT-14_9_36_1-legal", "test-digest": "555be0e2e3dffa07", "shows": ["using", "giving"], "how": "read", "reader": "opus"},
   {"test": "g2mrg-format-arms", "test-digest": "e44b638b440d7554", "shows": ["keys", "collating-for", "using", "output", "giving"], "how": "read", "reader": "opus"},
   {"test": "merge_general_format_every_phrase", "test-digest": "de48877a6ec09d1c", "shows": ["keys", "collating-both", "collating-for", "using", "output", "giving", "optional-words"], "how": "read", "reader": "opus"},
   {"test": "suite14-merge-duplicates", "test-digest": "deb42b2c8efb373f", "shows": ["no-other"], "how": "read", "reader": "opus"},

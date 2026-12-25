@@ -15,6 +15,7 @@
   {"id": "zero-numeric", "text": "ZERO is numeric for a numeric or numeric-edited receiver", "observable": "yes", "restricts": "no"},
   {"id": "archaic", "text": "the MOVE of an alphanumeric figurative constant to a numeric item is an archaic feature, which the compiler can flag", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-14_8_24_3-5", "test-digest": "5b3c68737e411fb0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_24_2-6-legal", "test-digest": "f33bff9278a18194", "shows": ["space-alphanumeric", "zero-alphanumeric", "zero-numeric"], "how": "read", "reader": "opus"},
   {"test": "archaic-2002-move-figurative-numeric", "test-digest": "b38a6ef1b6755f82", "shows": ["archaic"], "how": "read", "reader": "opus"},
   {"test": "archaic-2002-move-figurative-numeric-control", "test-digest": "55e5ac6d4201ab94", "shows": [], "how": "read", "reader": "opus"},

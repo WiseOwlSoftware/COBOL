@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: suite02_occurs_keys_and_indexes_repeated
-      *> rules: [2002-FMT-13.16.36.1, FMT-13.18.38.2]
+      *> rules: [2002-FMT-13.16.36.1, FMT-13.18.38.2, FMT-14.9.37.2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

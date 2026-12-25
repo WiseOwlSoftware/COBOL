@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: merge_opens_its_using_files_shared_read_only
-*> rules: [GR-14.9.24.4-7, 2014-GR-14.9.23.3-7, 2002-GR-14.8.23.3-7]
+*> rules: [GR-14.9.24.4-7, 2014-GR-14.9.23.3-7, 2002-GR-14.8.23.3-7, GR-14.9.27.4-4]
 *> accept: {from: 2002}
 *> requires: [A.3-34, A.4.7]
 *> source-format: free

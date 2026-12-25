@@ -4,4 +4,6 @@
   {"id": "same-type", "text": "shall be a strongly-typed group item of the same type as identifier-1", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb337-return-into-strong-record-areas", "test-digest": "67426742b1fdd2aa", "shows": ["one-area"], "how": "read", "reader": "opus"},
-  {"test": "return-into-strong-group-from-other-record", "test-digest": "b03247c4b2e13371", "shows": ["same-type"], "how": "read", "reader": "opus"}]}
+  {"test": "return-into-strong-group-from-other-record", "test-digest": "b03247c4b2e13371", "shows": ["same-type"], "how": "read", "reader": "opus"},
+  {"test": "return-into-strong-group-of-another-type", "test-digest": "2248d01d31c5aff9", "shows": ["same-type"], "how": "read", "reader": "opus"},
+  {"test": "return-into-strong-group-of-another-type-control", "test-digest": "7c7fa20e56126eec", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,8 +1,8 @@
 *>--- conformance-case
 *> id: l1m8_rewrite_format_phrases
 *> rules: [FMT-14.7.9.2, FMT-14.9.35.2, SR-8.10-T3.12, SR-8.10-T2.4,
-*>    GR-14.9.35.4-19]
-*> accept: {from: 2023}
+*>    GR-14.9.35.4-19, 2014-FMT-14.9.33.1]
+*> accept: {from: 2014}
 *> requires: [A.3-32, A.3-35, A.4.7]
 *> source-format: free
 *>---
@@ -125,6 +125,12 @@
                INVALID KEY MOVE "I" TO W-BR
            END-REWRITE.
            DISPLAY "R7 " F-ST " " W-BR.
+           MOVE "-" TO W-BR.
+           REWRITE F-REC
+               INVALID MOVE "I" TO W-BR
+               NOT INVALID MOVE "N" TO W-BR
+           END-REWRITE.
+           DISPLAY "R8 " F-ST " " W-BR.
            CLOSE F.
            OPEN INPUT F.
            PERFORM UNTIL W-EOF = 1

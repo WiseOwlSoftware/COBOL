@@ -10,4 +10,5 @@
   {"test": "figurative_every_word", "test-digest": "3db65f318670ac85", "shows": ["item"], "how": "read", "reader": "opus"},
   {"test": "g2002_figurative_all_literal_length", "test-digest": "df8722027170a869", "shows": ["item", "justified"], "how": "read", "reader": "opus"},
   {"test": "pb1910_value_all_literal_redefined_record", "test-digest": "2f0b59f82e3081c0", "shows": ["value-clause"], "how": "read", "reader": "opus"},
+  {"test": "pb3468_figurative_constant_receivers", "test-digest": "fe3e892534615fd1", "shows": ["item"], "how": "read", "reader": "opus"},
   {"test": "pb7005_all_literal_opposite_literal_2002", "test-digest": "f2e3bf49d35b20dc", "shows": ["item"], "how": "read", "reader": "opus"}]}

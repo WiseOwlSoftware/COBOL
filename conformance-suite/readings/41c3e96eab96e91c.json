@@ -1,8 +1,11 @@
 {"rule-digest": "41c3e96eab96e91c",
  "parts": [
   {"id": "serial", "text": "the search starts at the occurrence the index holds, not at 1", "observable": "yes", "restricts": "no"},
-  {"id": "invalid", "text": "an index of zero, negative or too high is unsuccessful and sets EC-RANGE-SEARCH-INDEX", "observable": "yes", "restricts": "no"},
-  {"id": "order", "text": "the WHEN conditions are evaluated in the order written and the index is incremented", "observable": "yes", "restricts": "no"}],
+  {"id": "zero", "text": "an index of occurrence 0 at the start: unsuccessful, EC-RANGE-SEARCH-INDEX", "observable": "yes", "restricts": "no"},
+  {"id": "negative", "text": "an index of a negative occurrence at the start: the same", "observable": "yes", "restricts": "no"},
+  {"id": "too-high", "text": "an index beyond the highest occurrence at the start: the same", "observable": "yes", "restricts": "no"},
+  {"id": "order", "text": "the conditions are evaluated in the order written; the index is then incremented", "observable": "yes", "restricts": "no"},
+  {"id": "no-match", "text": "no condition satisfied up to the last occurrence: unsuccessful, EC-RANGE-SEARCH-NO-MATCH, AT END", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_34_3-4", "test-digest": "1852cfdb4b4ce13e", "shows": ["serial", "order"], "how": "read", "reader": "sonnet"},
-  {"test": "ec_range_search", "test-digest": "8f6eab98362428fb", "shows": ["invalid"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-14_8_34_3-4", "test-digest": "1852cfdb4b4ce13e", "shows": ["serial", "order"], "how": "read", "reader": "opus"},
+  {"test": "ec_range_search", "test-digest": "912d3660e2958584", "shows": ["zero", "negative", "too-high", "no-match"], "how": "read", "reader": "opus"}]}

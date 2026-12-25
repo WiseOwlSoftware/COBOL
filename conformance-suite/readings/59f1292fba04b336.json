@@ -59,4 +59,5 @@
   {"test": "set_optional_word_of_left_out", "test-digest": "6b515141c1fd0fda", "shows": ["data-pointer", "content", "size", "of-omitted"], "how": "read", "reader": "opus"},
   {"test": "set_screen_attribute", "test-digest": "3b5c9c3afae2a3f7", "shows": ["attribute"], "how": "read", "reader": "opus"},
   {"test": "set_size", "test-digest": "45c9b1a21070086f", "shows": ["size"], "how": "read", "reader": "opus"},
-  {"test": "set_switch_groups_repeated", "test-digest": "fb3ac55323f93a74", "shows": ["switch", "repeated-switch"], "how": "read", "reader": "opus"}]}
+  {"test": "set_switch_groups_repeated", "test-digest": "fb3ac55323f93a74", "shows": ["switch", "repeated-switch"], "how": "read", "reader": "opus"},
+  {"test": "set_switches_and_conditions_in_repeated_groups", "test-digest": "4d57b80f9a3f43df", "shows": ["switch"], "how": "read", "reader": "opus"}]}

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb5077_from_into_outside_the_record_area
-      *> rules: [GR-14.9.30.4-4, GR-14.9.51.4-5, GR-14.9.35.4-7, GR-14.9.32.4-4, GR-14.9.34.4-5,
-      *>    2014-GR-14.9.32.3-3, 1985-FMT-XI.4.3.2]
+      *> rules: [GR-14.9.30.4-4, GR-14.9.51.4-5, GR-14.9.35.4-7,
+      *>    GR-14.9.32.4-4, GR-14.9.34.4-5, 2014-GR-14.9.32.3-3,
+      *>    1985-FMT-XI.4.3.2, FMT-14.9.34.2]
       *> accept: {from: 85}
       *> requires: [A.3-32, A.3-35]
       *> source-format: fixed

@@ -4,7 +4,7 @@
   {"id": "fatality", "text": "the condition is nonfatal", "observable": "yes", "restricts": "no"},
   {"id": "meaning", "text": "the condition exists in the situation the description states", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "ec_range_search", "test-digest": "8f6eab98362428fb", "shows": ["name", "fatality", "meaning"], "how": "read", "reader": "sonnet"},
+  {"test": "ec_range_search", "test-digest": "912d3660e2958584", "shows": ["name", "fatality", "meaning"], "how": "read", "reader": "sonnet"},
   {"test": "suite14_ec_range_search_index_is_nonfatal", "test-digest": "0b0391b3291e887b", "shows": ["name", "fatality"], "how": "read", "reader": "sonnet"},
   {"test": "table13-nonfatal", "test-digest": "5dde1127075aebc0", "shows": ["name", "fatality"], "how": "read", "reader": "sonnet"},
   {"test": "table14-nonfatal", "test-digest": "273cf720b3041d7b", "shows": ["name", "fatality"], "how": "read", "reader": "claude-opus-5-6"}]}
