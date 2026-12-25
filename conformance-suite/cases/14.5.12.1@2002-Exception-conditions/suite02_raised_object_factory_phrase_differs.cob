@@ -1,9 +1,16 @@
       *>--- conformance-case
       *> id: suite02_raised_object_factory_phrase_differs
-      *> rules: [2002-GR-14.5.12.1.4-L2.1, 2002-GR-14.5.12.1-p9]
+      *> rules: [2002-GR-14.5.12.1.4-L2.1]
       *> accept: [2002]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: a GOBACK RAISING identifier-1 with another FACTORY
+      *> phrase than the header is a syntax error, so only RAISING LAST
+      *> EXCEPTION can meet the rule, and no text says which description
+      *> it then has: that of F, or that of EXCEPTION-OBJECT, a universal
+      *> object reference (§2002:8.4.2.6 SR2), which has no FACTORY
+      *> phrase. In the second reading S02RFDA prints EC-OO-EXCEPTION.
       *> §2002:14.5.12.1.4, rule 1 for EXIT and GOBACK: the class of the
       *> object is in the RAISING phrase of the header, but "the presence
       *> or absence of the FACTORY phrase" is not "the same", so the
