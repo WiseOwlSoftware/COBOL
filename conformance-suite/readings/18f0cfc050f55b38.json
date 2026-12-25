@@ -8,4 +8,5 @@
  "pairs": [
   {"test": "2002-GR-13_16_61_3-7", "test-digest": "28dea8f1a96fc4e8", "shows": ["aligned", "justified"], "how": "read", "reader": "opus"},
   {"test": "g2-value-cd-initial-image", "test-digest": "5baadd58e099fbf8", "shows": ["aligned", "justified", "no-editing"], "how": "read", "reader": "opus"},
+  {"test": "g2-value-ws-report-no-editing", "test-digest": "fa36d3cad29ae26a", "shows": ["aligned", "justified", "no-editing", "format-2", "format-4"], "how": "read", "reader": "opus"},
   {"test": "value_is_not_edited_nor_justified", "test-digest": "496097ae841832af", "shows": ["aligned", "justified", "no-editing", "format-2"], "how": "read", "reader": "opus"}]}

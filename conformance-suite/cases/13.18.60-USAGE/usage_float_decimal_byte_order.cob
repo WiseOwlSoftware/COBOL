@@ -10,11 +10,14 @@
 *> big-endian, HIGH-ORDER-RIGHT little-endian, and "if neither the
 *> HIGH-ORDER-LEFT phrase nor the HIGH-ORDER-RIGHT phrase is specified,
 *> 11.9.9, FLOAT-DECIMAL clause, specifies which of these phrases is
-*> implied". Here the clause says HIGH-ORDER-RIGHT.
+*> implied". The clause says HIGH-ORDER-RIGHT in FLTDORD and
+*> HIGH-ORDER-LEFT in FLTDORDL, so an order that a compiler gives such an
+*> item without reading the clause is wrong in one of the two.
 *> 1.5 as 15 times 10 to the power -1 in the decimal encoding of
 *> decimal64: sign 0, exponent 397 (398 - 1), and the digits 015 in the
 *> last ten bits: 2234000000000015. The program writes these bytes from
-*> left to right into L and from right to left into R and D, and each item
+*> left to right into L (and into D of FLTDORDL) and from right to left
+*> into R and D, and each item
 *> is 1.5 when its bytes are read in the order that its phrase, or for D
 *> the clause, states. In the other order the exponent and the digits are
 *> others, so a compiler that ignores a phrase or the clause does not find
@@ -38,4 +41,20 @@ MAIN-P.
     IF L = 1.5 DISPLAY "L BIG-ENDIAN" ELSE DISPLAY "L OTHER" END-IF
     IF R = 1.5 DISPLAY "R LITTLE-ENDIAN" ELSE DISPLAY "R OTHER" END-IF
     IF D = 1.5 DISPLAY "D LITTLE-ENDIAN" ELSE DISPLAY "D OTHER" END-IF
+    CALL "FLTDORDL"
     STOP RUN.
+END PROGRAM FLTDORD.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. FLTDORDL.
+OPTIONS.
+    FLOAT-DECIMAL DEFAULT IS DECIMAL-ENCODING HIGH-ORDER-LEFT.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  D USAGE FLOAT-DECIMAL-16.
+01  DX REDEFINES D PIC X(8).
+PROCEDURE DIVISION.
+MAIN-P.
+    MOVE X"2234000000000015" TO DX
+    IF D = 1.5 DISPLAY "D BIG-ENDIAN" ELSE DISPLAY "D OTHER" END-IF
+    GOBACK.
+END PROGRAM FLTDORDL.

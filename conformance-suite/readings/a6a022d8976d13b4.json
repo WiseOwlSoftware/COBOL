@@ -5,5 +5,5 @@
  "pairs": [
   {"test": "2002-SR-14_8_3_2-5", "test-digest": "bb09b436f16db16f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb153-allocate-strong-group-unrestricted-returning", "test-digest": "99964fa97077a727", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb153-allocate-strong-group-unrestricted-returning-ok", "test-digest": "0e94641e2e59c2dd", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb153-allocate-strong-group-unrestricted-returning-ok", "test-digest": "ee81a4ae14c476b6", "shows": ["typed-not-strong"], "how": "read", "reader": "opus"},
   {"test": "pb153_restricted_pointer", "test-digest": "89dc99df5e617d35", "shows": [], "how": "read", "reader": "opus"}]}

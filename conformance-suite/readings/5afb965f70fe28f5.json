@@ -11,6 +11,8 @@
  "pairs": [
   {"test": "2002-GR-14_5_12_1_4-L2_1", "test-digest": "bf873be5c4386395", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_5_12_1_4-L2_1-2", "test-digest": "710069225aa31ad7", "shows": ["mismatch"], "how": "read", "reader": "opus"},
+  {"test": "exit_raising_object_outside_the_raising_phrase", "test-digest": "4f4a4938a16892f9", "shows": ["mismatch", "interface", "interface-mismatch", "exit"], "how": "read", "reader": "opus"},
+  {"test": "factory_object_raised_with_no_factory_in_the_header", "test-digest": "8f141c1720104e60", "shows": ["factory-object"], "how": "read", "reader": "opus"},
   {"test": "g2-exit-raising-active-class-factory", "test-digest": "82e696bc425409e2", "shows": ["factory", "exit"], "how": "read", "reader": "opus"},
   {"test": "pb1425_predefined_object_operands", "test-digest": "52c78cde7053fc6b", "shows": ["subclass"], "how": "read", "reader": "opus"},
   {"test": "pb815_raising_factory_interface", "test-digest": "2737000fb77589ea", "shows": ["match", "interface"], "how": "read", "reader": "opus"},

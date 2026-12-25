@@ -5,7 +5,9 @@
   {"id": "without-or-page", "text": "a control heading without OR PAGE takes an absolute LINE clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-13_16_33_2-9", "test-digest": "17721e103ff3f6f8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_35_2-9-control", "test-digest": "298c4def7739ae54", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_35_2-9-later-absolute", "test-digest": "9365a329499f3450", "shows": ["rule", "later-absolute"], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_35_3-9", "test-digest": "11422b0dd5faeb63", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "c13r-line-clause-paged-2002-legal", "test-digest": "7acedb60daabb081", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13r-line-clause-paged-2002-legal", "test-digest": "b8fd75495b3e7d57", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13r-line-paged-or-page-heading-absolute-flagged", "test-digest": "d43a2a8bfd817193", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "upper_limits_beside_or_page_headings", "test-digest": "55fe99a73ea6999c", "shows": ["without-or-page"], "how": "read", "reader": "opus"}]}

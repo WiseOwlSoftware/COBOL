@@ -7,4 +7,5 @@
   {"id": "trim", "text": "TRIM of alphabetic arguments alone is of type alphanumeric", "observable": "yes", "restricts": "no"},
   {"id": "upper-case", "text": "UPPER-CASE of alphabetic arguments alone is of type alphanumeric", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-RV-15_65-T1_1-2", "test-digest": "47054341f81aec4f", "shows": ["reverse"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-RV-15_65-T1_1-2", "test-digest": "f4c9828e89afc990", "shows": ["reverse"], "how": "read", "reader": "opus"},
+  {"test": "functions_of_alphabetic_argument_are_alphanumeric", "test-digest": "936ddc6c25dde56c", "shows": ["lower-case", "max", "min", "reverse", "trim", "upper-case"], "how": "read", "reader": "opus"}]}

@@ -18,6 +18,6 @@
   {"test": "classification_from_locale_ctype", "test-digest": "6aeb97e20798b673", "shows": ["alphabetic", "locale"], "how": "read", "reader": "opus"},
   {"test": "g2_class_truth_values", "test-digest": "2ed68ab291d4b372", "shows": ["alphabetic", "boolean-class-name", "numeric", "numeric-usage"], "how": "read", "reader": "opus"},
   {"test": "numeric_extreme_class_conditions", "test-digest": "d9632a1a35be1a72", "shows": ["extremes", "arithmetic-range"], "how": "read", "reader": "opus"},
-  {"test": "pb109_class_condition_alphabet", "test-digest": "9909be10e5962e55", "shows": ["alphabet-name"], "how": "read", "reader": "opus"},
+  {"test": "pb109_class_condition_alphabet", "test-digest": "74787b6d7f4aab0f", "shows": ["alphabet-name", "alphabet-name-mixed"], "how": "read", "reader": "opus"},
   {"test": "set_content_limited_by_the_arithmetic", "test-digest": "3faa340a690e84c0", "shows": ["arithmetic-range", "outside-arithmetic-range"], "how": "read", "reader": "opus"},
   {"test": "standard_float_class_conditions", "test-digest": "06d3635d19b6ef12", "shows": ["float", "numeric-standard-float"], "how": "read", "reader": "opus"}]}

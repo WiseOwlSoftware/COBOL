@@ -8,6 +8,8 @@
   {"id": "constant-record", "text": "excluding the CONSTANT RECORD clause", "observable": "no", "restricts": "no", "clause": "§2023:13.18.49.3 SR10", "quote": "The description of data-name-1 shall not contain a CONSTANT RECORD clause"}],
  "pairs": [
   {"test": "g2-same-as-excluded-clauses", "test-digest": "b722c9ee45e8224f", "shows": ["external", "redefines", "select-when"], "how": "read", "reader": "opus"},
+  {"test": "g2-same-as-global-excluded", "test-digest": "9e7955727e40e588", "shows": ["global"], "how": "read", "reader": "opus"},
+  {"test": "g2-same-as-global-excluded-control", "test-digest": "0f70d6698b0d3181", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb3682_same_as_after_length_constant", "test-digest": "27d5cb601b76f700", "shows": ["effect"], "how": "read", "reader": "opus"},
   {"test": "pb3682_same_as_picture_less_group_usage", "test-digest": "2db03b2e1881a841", "shows": ["effect"], "how": "read", "reader": "opus"},
   {"test": "pb7851_property_through_type_and_same_as", "test-digest": "db8cf586e7191921", "shows": ["effect"], "how": "read", "reader": "opus"}]}

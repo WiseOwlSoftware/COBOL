@@ -9,6 +9,8 @@
  "pairs": [
   {"test": "2002-AR-15_2-5", "test-digest": "f76f959a1c2b2af7", "shows": ["expr", "value", "sign"], "how": "read", "reader": "opus"},
   {"test": "annuity-argument-2-not-an-integer", "test-digest": "541526a96f88c78a", "shows": ["item-with-decimals-refused"], "how": "read", "reader": "opus"},
+  {"test": "pb124-char-integer-additive", "test-digest": "805bc2c970c02071", "shows": ["expr", "value"], "how": "read", "reader": "opus"},
+  {"test": "pb124-char-scaled-additive", "test-digest": "d20b50bbde283b01", "shows": ["expression-not-always-integer-refused"], "how": "read", "reader": "opus"},
   {"test": "pb124_always_integral_zoo", "test-digest": "1cbcbb562644dd5e", "shows": ["expr", "value"], "how": "read", "reader": "opus"},
   {"test": "pb4709_integer_expression_argument", "test-digest": "77b763c87fd783c8", "shows": ["expr", "value"], "how": "read", "reader": "opus"},
   {"test": "pb4757-abs-negated-sum-non-integral", "test-digest": "5d3b65a3c04710ad", "shows": [], "how": "read", "reader": "opus"},

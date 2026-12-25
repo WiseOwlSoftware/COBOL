@@ -11,4 +11,4 @@
   {"test": "2014-GR-9_3_6-L3_1-5", "test-digest": "a65edc5679be9014", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb757_invoke_omitted", "test-digest": "ab3c58f4750bede2", "shows": ["optional"], "how": "read", "reader": "opus"},
   {"test": "pb7676_factory_new_no_match", "test-digest": "a7bfce8da8543ed5", "shows": ["no-returning"], "how": "read", "reader": "opus"},
-  {"test": "w67q_pb1500_universal_no_match", "test-digest": "63c4e010750c9695", "shows": ["count", "more", "optional-all", "extra-returning"], "how": "read", "reader": "opus"}]}
+  {"test": "w67q_pb1500_universal_no_match", "test-digest": "53cc51637aaf4453", "shows": ["count", "more", "optional-all", "extra-returning"], "how": "read", "reader": "opus"}]}

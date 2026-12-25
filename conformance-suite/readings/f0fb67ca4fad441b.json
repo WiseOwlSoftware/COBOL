@@ -10,5 +10,5 @@
   {"test": "external_redefinition_in_one_element_is_no_conflict", "test-digest": "9feb5676184c63bd", "shows": ["name", "bytes", "redefines"], "how": "read", "reader": "opus"},
   {"test": "g2-external-complete-redefines", "test-digest": "fa2df5f5a94fe67a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1236_external_value_literal_case_is_significant", "test-digest": "77aa5bbb02e8be25", "shows": ["value"], "how": "read", "reader": "opus"},
-  {"test": "pb7957_external_strong_type_equivalence", "test-digest": "30477cb8ff453627", "shows": ["strong"], "how": "read", "reader": "opus"},
+  {"test": "pb7957_external_strong_type_equivalence", "test-digest": "763cf89ab79afb67", "shows": ["strong"], "how": "read", "reader": "opus"},
   {"test": "pb9154_description_of_an_unchecked_element", "test-digest": "d03bf9fb1e081c8d", "shows": ["bytes"], "how": "read", "reader": "opus"}]}

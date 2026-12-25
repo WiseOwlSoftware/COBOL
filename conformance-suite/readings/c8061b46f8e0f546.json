@@ -10,4 +10,6 @@
   {"test": "SR-8_8_4_2_3-1", "test-digest": "46e6ddcdb36b8d89", "shows": ["strongly-typed"], "how": "read", "reader": "opus"},
   {"test": "SR-8_8_4_2_3-2", "test-digest": "ffd9088ef4eec01e", "shows": ["permitted"], "how": "read", "reader": "opus"},
   {"test": "boolean-item-in-a-general-relation", "test-digest": "5a6dc6cafd087df9", "shows": ["other-class"], "how": "read", "reader": "opus"},
-  {"test": "boolean-item-in-a-general-relation-control", "test-digest": "ecef29646dac0e83", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "boolean-item-in-a-general-relation-control", "test-digest": "ecef29646dac0e83", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "boolean-item-second-in-a-general-relation", "test-digest": "01449c2a62631c49", "shows": ["second-identifier"], "how": "read", "reader": "opus"},
+  {"test": "boolean-item-second-in-a-general-relation-control", "test-digest": "66d9d3383a02df23", "shows": [], "how": "read", "reader": "opus"}]}

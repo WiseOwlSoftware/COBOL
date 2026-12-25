@@ -12,7 +12,7 @@
  "pairs": [
   {"test": "2002-FMT-12_3_4_6_1", "test-digest": "3015baab95d6e027", "shows": ["one"], "how": "read", "reader": "opus"},
   {"test": "2014-FMT-12_4_4_6_1-4", "test-digest": "a207f49deafba9eb", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "2014-FMT-12_4_4_6_1-5", "test-digest": "8c44afbbd01099db", "shows": ["is-for"], "how": "read", "reader": "opus"},
+  {"test": "2014-FMT-12_4_4_6_1-5", "test-digest": "ad2dcc101b5a914c", "shows": ["collating", "is-for"], "how": "read", "reader": "opus"},
   {"test": "pb7695_national_literal_key_sequence", "test-digest": "4c062b89a744a407", "shows": ["key-data", "national-alone"], "how": "read", "reader": "opus"},
   {"test": "record_key_name_collating_sequence", "test-digest": "18af9519a6c53ee8", "shows": ["key-name"], "how": "read", "reader": "opus"},
-  {"test": "suite14_file_collating_forms", "test-digest": "f5c88ac6cac4b2b6", "shows": ["two", "for", "key-data", "collating"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_file_collating_forms", "test-digest": "a9cb841d577cd102", "shows": ["two", "for", "key-data", "collating", "key-level-is-omitted"], "how": "read", "reader": "opus"}]}

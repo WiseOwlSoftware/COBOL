@@ -5,7 +5,7 @@
   {"id": "day", "text": "eight digits with a day that CURRENT-DATE cannot return are an incorrect argument", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-AR-15_41_2-2", "test-digest": "bec9da87c45bab52", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "2002-AR-15_41_2-2-2", "test-digest": "2604b6d3d1611aee", "shows": ["valid"], "how": "read", "reader": "opus"},
+  {"test": "2002-AR-15_41_2-2-2", "test-digest": "794908d2a2a1721c", "shows": ["valid", "day"], "how": "read", "reader": "opus"},
   {"test": "AR-15_52_3-2", "test-digest": "594fcb0bb9392493", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7656_locale_date_year_floor_2002", "test-digest": "b2a281fbfa544cea", "shows": ["valid"], "how": "read", "reader": "opus"},
   {"test": "suite14_locale_date_not_eight_digits", "test-digest": "df36d9d5bc790e27", "shows": ["format"], "how": "read", "reader": "opus"}]}

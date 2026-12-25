@@ -62,7 +62,8 @@
   {"id": "interface-inherits-one", "text": "an interface that inherits one interface, without FROM", "observable": "yes", "restricts": "no"},
   {"id": "method-final-alone", "text": "METHOD-ID with IS FINAL and no OVERRIDE", "observable": "yes", "restricts": "no"},
   {"id": "function-prototype-forms", "text": "a function prototype without IDENTIFICATION DIVISION and with an environment division", "observable": "yes", "restricts": "no"},
-  {"id": "program-prototype-without-procedure", "text": "a program prototype without a procedure division", "observable": "yes", "restricts": "no"}],
+  {"id": "program-prototype-without-procedure", "text": "a program prototype without a procedure division", "observable": "yes", "restricts": "no"},
+  {"id": "program-without-procedure", "text": "a program definition without a procedure division", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-10_5_1", "test-digest": "47a8f69648cbc77b", "shows": ["header", "no-header", "program", "contained", "end-program"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-9_3_7_1_2-1", "test-digest": "e874ff1ac3dbfa82", "shows": ["id-omitted-class-interface"], "how": "read", "reader": "opus"},
@@ -94,4 +95,5 @@
   {"test": "s14-call-nested-sibling-ok", "test-digest": "4e7ae41560746272", "shows": ["contained-several"], "how": "read", "reader": "opus"},
   {"test": "strong02_by_content_converts_for_a_specifier_and_a_method", "test-digest": "09548bd37226ff60", "shows": ["id-omitted-program-prototype"], "how": "read", "reader": "opus"},
   {"test": "strong02_generate_resumes_at_the_next_line_and_group", "test-digest": "cd4be9c3ab755d4f", "shows": ["id-omitted-function"], "how": "read", "reader": "opus"},
+  {"test": "units_without_optional_divisions", "test-digest": "458ad201461f4778", "shows": ["no-header", "program", "end-program", "program-prototype", "function-prototype", "function", "id-omitted-program-prototype", "function-prototype-forms", "program-prototype-without-procedure", "program-without-procedure"], "how": "read", "reader": "opus"},
   {"test": "w73d2_pb1460_common_recursive_nested", "test-digest": "92713f22ec4c5978", "shows": ["common-recursive"], "how": "read", "reader": "opus"}]}

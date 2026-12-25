@@ -6,4 +6,4 @@
   {"id": "goback-raising", "text": "two spaces after a GOBACK statement with RAISING", "observable": "yes", "restricts": "no"},
   {"id": "otherwise", "text": "otherwise the I-O status and the file-name as the SELECT clause has it, as long as they are", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "exception_file_of_last_exception_and_of_named_file", "test-digest": "3d9b659a0388dbd5", "shows": ["not-ec-i-o", "raise", "goback-raising", "otherwise"], "how": "read", "reader": "opus"}]}
+  {"test": "exception_file_of_last_exception_and_of_named_file", "test-digest": "2b98622979856359", "shows": ["not-ec-i-o", "raise", "exit-raising", "goback-raising", "otherwise"], "how": "read", "reader": "opus"}]}

@@ -8,4 +8,6 @@
   {"test": "2002-SR-14_1_2-3-2", "test-digest": "f485f1129e372e68", "shows": ["definition"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_2_2-3", "test-digest": "461df4c3b65afadd", "shows": ["prototype"], "how": "read", "reader": "opus"},
   {"test": "SR-14_2_2-3", "test-digest": "7a4af9b2b9395c81", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "function-with-sections-returning-control", "test-digest": "8bc09087d1d4d286", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "function-with-sections-without-returning", "test-digest": "8b49fc5e070e95a0", "shows": ["format-1"], "how": "read", "reader": "opus"},
   {"test": "strong14-pd-returning-legal", "test-digest": "f4c48d39322a746a", "shows": [], "how": "read", "reader": "opus"}]}

@@ -9,5 +9,5 @@
   {"test": "2002-SR-12_2_7_2-3-2", "test-digest": "5d9159c22eff8e9f", "shows": ["class"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-12_2_7_2-3-2-control", "test-digest": "f7e91a2189a1f619", "shows": ["class-without"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-12_3_7_2-3", "test-digest": "2cda92c22d3db4f4", "shows": ["interface"], "how": "read", "reader": "opus"},
-  {"test": "2014-SR-12_3_7_2-3-control", "test-digest": "7e284238927d5802", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-12_3_7_2-3-control", "test-digest": "7f18f2687f7831a3", "shows": ["interface-without"], "how": "read", "reader": "opus"},
   {"test": "SR-12_3_8_3-3", "test-digest": "086081ffdc8cb274", "shows": ["class-without"], "how": "read", "reader": "opus"}]}

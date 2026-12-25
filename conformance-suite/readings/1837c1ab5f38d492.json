@@ -10,6 +10,10 @@
  "pairs": [
   {"test": "SR-14_2_2-1", "test-digest": "4353185e7418fc28", "shows": ["77"], "how": "read", "reader": "opus"},
   {"test": "call_by_reference_formal_passed_on", "test-digest": "9028b9b1fed196d1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "procedure-header-with-sections-formal-not-in-linkage", "test-digest": "4e9558ad7734fa7e", "shows": ["linkage", "format-1"], "how": "read", "reader": "opus"},
+  {"test": "procedure-header-with-sections-formal-redefines", "test-digest": "0ee4affd38faaaae", "shows": ["redefines", "format-1"], "how": "read", "reader": "opus"},
+  {"test": "procedure-header-with-sections-formal-repeated", "test-digest": "52f81a8b27086522", "shows": ["unique", "format-1"], "how": "read", "reader": "opus"},
+  {"test": "procedure_header_with_sections_control", "test-digest": "cbdb46f482482661", "shows": [], "how": "read", "reader": "opus"},
   {"test": "strong14-formal-not-in-linkage", "test-digest": "10c93fa7d76ea6b3", "shows": ["linkage"], "how": "read", "reader": "opus"},
   {"test": "strong14-formal-redefines", "test-digest": "c5dca1ffaf95c4a9", "shows": ["redefines"], "how": "read", "reader": "opus"},
   {"test": "strong14-formal-repeated", "test-digest": "08bad136acc41974", "shows": ["unique"], "how": "read", "reader": "opus"},

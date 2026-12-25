@@ -12,6 +12,8 @@
   {"id": "function", "text": "EXIT FUNCTION: identifier-1 is subject to the constraints", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-14_9_14_3-5", "test-digest": "fada72b6581e7466", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "exit-function-raising-universal-reference", "test-digest": "97c89c18afad3ea2", "shows": ["universal", "function"], "how": "read", "reader": "opus"},
+  {"test": "exit-function-raising-universal-reference-ok", "test-digest": "a2abcd6b332c1838", "shows": [], "how": "read", "reader": "opus"},
   {"test": "exit-raising-active-class-factory-differs", "test-digest": "84d3a6e0b5caff47", "shows": ["active-factory"], "how": "read", "reader": "opus"},
   {"test": "exit-raising-active-class-factory-differs-ok", "test-digest": "6daffc87e26de510", "shows": [], "how": "read", "reader": "opus"},
   {"test": "exit-raising-active-class-not-in-raising", "test-digest": "6d776addead51295", "shows": ["active-class"], "how": "read", "reader": "opus"},
@@ -27,5 +29,7 @@
   {"test": "exit-raising-not-an-object-reference-ok", "test-digest": "ba3c7f074dbfbbe9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "exit-raising-universal-reference", "test-digest": "7112f2351268ae25", "shows": ["universal"], "how": "read", "reader": "opus"},
   {"test": "exit-raising-universal-reference-ok", "test-digest": "912859a1b8e5db59", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "exit_program_raising_a_conforming_interface", "test-digest": "d96f863ebb0d2012", "shows": ["interface-conforming"], "how": "read", "reader": "opus"},
   {"test": "exit_program_raising_subclass_object", "test-digest": "d8a368729193e810", "shows": ["superclass"], "how": "read", "reader": "opus"},
+  {"test": "exit_raising_interface_that_inherits", "test-digest": "c7a351767854e50b", "shows": ["interface-conforming"], "how": "read", "reader": "opus"},
   {"test": "pb9188_exit_raising_active_class_itself", "test-digest": "db3656d0eb0f7a5b", "shows": [], "how": "read", "reader": "opus"}]}

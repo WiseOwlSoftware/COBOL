@@ -9,6 +9,10 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:13.18.38.4 GR3: the KEY phrase of this occurs-depending
+      *> table says that its values ascend. The search for 5 looks
+      *> above the middle element: a compiler that takes the order as
+      *> descending, or none, looks below it and does not find 5.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OCCKEY.
        DATA DIVISION.
@@ -41,6 +45,11 @@
            SEARCH ALL ENT
                AT END DISPLAY "NOT FOUND"
                WHEN ENT-KEY (IX) = 4
+                   DISPLAY ENT-VAL (IX)
+           END-SEARCH
+           SEARCH ALL ENT
+               AT END DISPLAY "NOT FOUND"
+               WHEN ENT-KEY (IX) = 5
                    DISPLAY ENT-VAL (IX)
            END-SEARCH
            STOP RUN.

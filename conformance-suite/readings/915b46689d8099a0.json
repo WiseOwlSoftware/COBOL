@@ -7,6 +7,6 @@
   {"id": "minimum-run-unit", "text": "a run unit can hold at least 255 locks", "observable": "yes", "restricts": "no"},
   {"id": "exceeded", "text": "a lock beyond a maximum is unsuccessful", "observable": "implementor", "restricts": "no", "clause": "§2014:12.4.4.8.3", "quote": "The implementor shall specify the maximum number of record locks that may be held by a file connector"}],
  "pairs": [
-  {"test": "l1c25_rewrite_record_lock_release", "test-digest": "45bcae863259f535", "shows": ["several", "denied", "free"], "how": "read", "reader": "opus"},
+  {"test": "l1c25_rewrite_record_lock_release", "test-digest": "593a57cfa9eccf1a", "shows": ["several", "denied", "free"], "how": "read", "reader": "opus"},
   {"test": "run_unit_holds_255_record_locks", "test-digest": "f6dfecd725a0bbdb", "shows": ["several", "minimum-connector", "minimum-run-unit"], "how": "read", "reader": "opus"},
   {"test": "suite14_run_unit_lock_maximum", "test-digest": "2d3e30f7a0576fc1", "shows": [], "how": "read", "reader": "opus"}]}

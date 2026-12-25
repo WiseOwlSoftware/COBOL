@@ -15,4 +15,5 @@
   {"test": "pb548-set-unrestricted-into-restricted-control", "test-digest": "d73b724744fa452d", "shows": ["address"], "how": "read", "reader": "opus"},
   {"test": "pb548_set_restricted_pointer_plain", "test-digest": "f6eb6e5ede6a62d9", "shows": ["address", "holds"], "how": "read", "reader": "opus"},
   {"test": "pb5604-output-cd-pointer-records", "test-digest": "5fafef2c6cd07a91", "shows": ["address"], "how": "read", "reader": "opus"},
-  {"test": "pointer_data", "test-digest": "a0809a9fcebff9f8", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pointer_data", "test-digest": "a0809a9fcebff9f8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "set-pointer-restricted-to-other-type", "test-digest": "b09ea6a98715eedd", "shows": ["restricted", "a-pointer-restricted-to-another-type-is-refused"], "how": "read", "reader": "opus"}]}

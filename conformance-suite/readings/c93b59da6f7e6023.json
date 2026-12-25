@@ -6,4 +6,5 @@
   {"id": "redefines", "text": "LS-data-name has no REDEFINES clause when the subject of the entry has one", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g2-property-implicit-accessor-arms", "test-digest": "a1ddaaf61a6b6f69", "shows": ["object", "edited", "other"], "how": "read", "reader": "opus"},
-  {"test": "pb5598-active-class-property-2002", "test-digest": "0ac83bfd8ddf6156", "shows": ["object"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5598-active-class-property-2002", "test-digest": "0ac83bfd8ddf6156", "shows": ["object"], "how": "read", "reader": "opus"},
+  {"test": "property_of_a_redefining_item", "test-digest": "69c69cda731178bc", "shows": ["other", "redefines"], "how": "read", "reader": "opus"}]}

@@ -1,17 +1,15 @@
       *>--- conformance-case
       *> id: 1985-SR-VI_6_23_3-2
       *> rules: [1985-SR-VI.6.23.3-2]
+      *> flag: {kind: syntax, at: [85]}
+      *> control: 1985-SR-VI_6_23_3-2-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §1985:VI.6.23.3 SR2 (THE SET STATEMENT). A refusal: the rule
-      *> forbids line 11 of the program below, and WiseOwl refuses it at
-      *> 85 with COBOL0900 there; a compiler that accepts it fails.
-      *> Placed from written and run by the confirmation pass (the
-      *> redraft of a WEAK or WRONG record, whose filed defect was
-      *> fixed; re-run to MATCH with its expectation unchanged,
-      *> witnesses-85g) by scripts/spec/place_witnesses.py (kb/Work
-      *> PB4995).
+      *> §1985:VI.6.23.3 SR2: "Identifier-1 and identifier-2 must each
+      *> reference an index data item or an elementary item described
+      *> as an integer." FRC, identifier-2 of the marked statement, is
+      *> numeric and not an integer. Fails if only its class is
+      *> checked.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SETTS2.
        DATA DIVISION.
@@ -22,7 +20,7 @@
        01 FRC PIC 9V9 VALUE 3.
        PROCEDURE DIVISION.
        P1.
-           SET IX TO FRC.
+<<         SET IX TO FRC.
            SET NUM TO IX.
-           DISPLAY NUM.
+           DISPLAY "DONE".
            STOP RUN.

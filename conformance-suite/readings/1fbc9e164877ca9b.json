@@ -6,5 +6,5 @@
   {"id": "t-num", "text": "the function is of type numeric: a result that is no integer keeps its fraction", "observable": "yes", "restricts": "no"},
   {"id": "value", "text": "the present value of the amounts at the rate", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "AR-15_74_3-1", "test-digest": "a7ff4c5318bdc5b3", "shows": ["num", "many", "value"], "how": "read", "reader": "opus"},
+  {"test": "AR-15_74_3-1", "test-digest": "48b35a0bf507ec35", "shows": ["num", "num2-fraction", "many", "value"], "how": "read", "reader": "opus"},
   {"test": "numeric_type_functions_return_fractions_2", "test-digest": "b1cdeeeaf16e724c", "shows": ["t-num", "value"], "how": "read", "reader": "opus"}]}

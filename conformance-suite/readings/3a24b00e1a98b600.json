@@ -3,5 +3,6 @@
   {"id": "rule", "text": "LOWER-CASE mapping follows LC_CTYPE when a locale is in effect for classification", "observable": "yes", "restricts": "no"},
   {"id": "no-locale", "text": "LOWER-CASE mapping does not follow the current locale when none is in effect for classification", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "case_functions_without_a_locale", "test-digest": "31b57fc2c5663641", "shows": ["no-locale"], "how": "read", "reader": "opus"},
   {"test": "lower_case_by_the_classification_locale", "test-digest": "3d45ba0b932d8f14", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "lower_case_changes_only_letters_of_the_locale", "test-digest": "5429b9f8eabc1df4", "shows": [], "how": "read", "reader": "opus"}]}

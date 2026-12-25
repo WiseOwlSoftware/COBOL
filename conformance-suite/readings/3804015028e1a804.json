@@ -25,5 +25,5 @@
   {"test": "pb5716-goback-raising-active-class-factory", "test-digest": "38995c9290b0ef05", "shows": ["active-factory-in-header"], "how": "read", "reader": "opus"},
   {"test": "pb815-raising-factory-presence-mismatch", "test-digest": "97bdab9cf887f971", "shows": ["factory-in-item"], "how": "read", "reader": "opus"},
   {"test": "pb815_raising_factory_interface", "test-digest": "2737000fb77589ea", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "strong14-goback-object-legal", "test-digest": "db4b1ebc02b42b2a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "strong14-goback-object-legal", "test-digest": "2a0ae825d31bbe14", "shows": ["interface-conforming", "active-factory-both"], "how": "read", "reader": "opus"},
   {"test": "strong14-goback-raising-interface", "test-digest": "2496dd8ed8ab43c9", "shows": ["interface"], "how": "read", "reader": "opus"}]}
