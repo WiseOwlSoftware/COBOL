@@ -117,7 +117,7 @@ internal sealed class ScreenSectionEmitter(EmitContext ctx, NumericRenderer num,
         var ctor = RuntimeRefs.ScreenFieldSpec.New;
         return b.New(ctor, I(spec.Parent), b.Constant(Bool, spec.IsGroup), I(spec.Size), b.Constant(ctor.ParameterTypes[3], (int)spec.Category),
             b.Constant(ctor.ParameterTypes[4], (int)spec.Attributes), b.Constant(ctor.ParameterTypes[5], (int)spec.Behavior),
-            Position(spec.Line), Position(spec.Column), Position(spec.Foreground), Position(spec.Background), I(spec.Occurs));
+            Position(spec.Line), Position(spec.Column), Position(spec.Foreground), Position(spec.Background), I(spec.Occurs), I(spec.FullDigits));
     }
 
     /// <summary>One LINE, COLUMN or color clause of the layout table.</summary>
