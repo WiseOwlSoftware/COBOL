@@ -7,5 +7,15 @@
  "pairs": [
   {"test": "2014-SR-14_9_47_2-7", "test-digest": "7fa917e68d09dc00", "shows": ["sending"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_47_2-7-2", "test-digest": "25397f5f3296212f", "shows": ["figurative"], "how": "read", "reader": "opus"},
+  {"test": "pb5579-rewrite-file-no-from", "test-digest": "fb76d3d6e55ff9bd", "shows": ["from"], "how": "read", "reader": "opus"},
+  {"test": "pb5579-rewrite-file-no-from-control", "test-digest": "9529fcaa7b0f8345", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5579-write-file-numeric-literal", "test-digest": "7207654db0949417", "shows": ["literal-class"], "how": "read", "reader": "opus"},
+  {"test": "pb5579_rewrite_file", "test-digest": "e2b180e14c2f3233", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5579_rewrite_file_2002", "test-digest": "769ac4992de29a67", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "rewrite-file-from-figurative-constant", "test-digest": "f3b78cb98f382818", "shows": ["figurative"], "how": "read", "reader": "opus"},
+  {"test": "rewrite-file-from-figurative-constant-control", "test-digest": "42d1fb61831e6871", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "rewrite-file-from-index-data-item", "test-digest": "ae0fc4ac75948f0e", "shows": ["sending"], "how": "read", "reader": "opus"},
+  {"test": "rewrite-file-from-index-data-item-control", "test-digest": "06fad1633f84dd61", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "rewrite-file-from-numeric-literal", "test-digest": "d1b1f0d34cdc5124", "shows": ["literal-class"], "how": "read", "reader": "opus"},
+  {"test": "rewrite-file-from-numeric-literal-control", "test-digest": "47f76582d7799040", "shows": [], "how": "read", "reader": "opus"},
   {"test": "w-file-without-from", "test-digest": "7cc5df75d5f1e72a", "shows": ["from"], "how": "read", "reader": "opus"}]}

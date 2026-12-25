@@ -5,4 +5,6 @@
   {"id": "sequential-only", "text": "applicable only to files with sequential organization", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-9_1_9-p1", "test-digest": "23dad4daf8d3d1ef", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "g2clo05_sequential_phrases_non_unit", "test-digest": "23390dde54635be8", "shows": ["synonyms", "equivalent"], "how": "read", "reader": "opus"}]}
+  {"test": "g2clo05_sequential_phrases_non_unit", "test-digest": "23390dde54635be8", "shows": ["synonyms", "equivalent"], "how": "read", "reader": "opus"},
+  {"test": "pb140-close-reel-relative", "test-digest": "4876d3ea9c6536e6", "shows": ["sequential-only"], "how": "read", "reader": "opus"},
+  {"test": "pb140-close-reel-relative-ok", "test-digest": "3e8e20796cdbd212", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,4 +1,6 @@
 {"rule-digest": "e2144d499964ecf2",
  "parts": [
   {"id": "synonym", "text": "EC does what EXCEPTION CONDITION does", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "SR-14_9_49_3-12", "test-digest": "93d9fe13cb6706f3", "shows": ["synonym"], "how": "read", "reader": "opus"},
+  {"test": "g2_use_ec_synonym", "test-digest": "580837c2e392c677", "shows": ["synonym"], "how": "read", "reader": "opus"}]}

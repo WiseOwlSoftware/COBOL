@@ -2,4 +2,5 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "FMT-14_9_6_2", "test-digest": "cc8457ba300444e9", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "GR-14_9_6_4-7", "test-digest": "8548c4e5d758be85", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,11 @@
+{"rule-digest": "abe653e78a81aa20",
+ "parts": [
+  {"id": "before", "text": "The separator space may optionally immediately precede all separators except", "observable": "yes", "restricts": "no"},
+  {"id": "reference-format", "text": "a) As specified by reference format rules", "observable": "no", "restricts": "yes", "clause": "§2023:8.3.5 SR8", "quote": "As specified by reference format rules"},
+  {"id": "literal", "text": "b) before the closing delimiter of a literal a space is part of the literal", "observable": "yes", "restricts": "no"},
+  {"id": "pseudo-text", "text": "c) The opening pseudo-text delimiter, where the preceding space is required", "observable": "yes", "restricts": "yes"},
+  {"id": "picture-period", "text": "d) The terminating period of a data description entry that ends with a PICTURE clause whose character-string ends in a comma or period", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "SR-8_3_5-8", "test-digest": "029afdbd6b57f075", "shows": ["before", "literal"], "how": "read", "reader": "opus"},
+  {"test": "opening-pseudo-text-delimiter-without-a-space", "test-digest": "55e540202145a939", "shows": ["pseudo-text"], "how": "read", "reader": "opus"},
+  {"test": "opening-pseudo-text-delimiter-without-a-space-control", "test-digest": "e978f9232fbee478", "shows": [], "how": "read", "reader": "opus"}]}

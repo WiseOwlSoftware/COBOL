@@ -3,4 +3,5 @@
   {"id": "condition", "text": "a LINAGE data item out of range sets EC-I-O-LINAGE", "observable": "yes", "restricts": "no"},
   {"id": "fatal", "text": "the condition is fatal", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "strong14_ec_i_o_linage_is_fatal", "test-digest": "3be32d70c34c1079", "shows": ["fatal"], "how": "read", "reader": "opus"},
   {"test": "suite14_linage_exception_name", "test-digest": "0f3d688a9e7d4a20", "shows": ["condition"], "how": "read", "reader": "claude-opus-5-6"}]}

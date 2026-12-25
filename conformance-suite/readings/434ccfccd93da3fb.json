@@ -6,6 +6,13 @@
   {"id": "prohibited", "text": "A figurative constant shall not be specified where a syntax rule prohibits it.", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "all-literal-as-a-string-sending-operand", "test-digest": "1dabe9f343332ccc", "shows": ["prohibited"], "how": "read", "reader": "opus"},
+  {"test": "all-literal-as-a-string-sending-operand-control", "test-digest": "638d65c8e743fa6e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "constant-figurative", "test-digest": "c3093bc35dbef1aa", "shows": ["prohibited"], "how": "read", "reader": "opus"},
+  {"test": "constant-figurative-ok", "test-digest": "fe7dc4ddb1def123", "shows": [], "how": "read", "reader": "opus"},
   {"test": "numeric-value-of-spaces", "test-digest": "5a7b628690b13c99", "shows": ["numeric-zero"], "how": "read", "reader": "opus"},
+  {"test": "numeric-value-of-spaces-control", "test-digest": "c6d9bb3926742d6b", "shows": ["literal"], "how": "read", "reader": "opus"},
   {"test": "pb1415-value-all-zero-numeric", "test-digest": "2b4590c014ccd405", "shows": ["numeric-no-all"], "how": "read", "reader": "opus"},
+  {"test": "pb1415-value-all-zero-numeric-control", "test-digest": "6062ae1eb20677b5", "shows": ["literal"], "how": "read", "reader": "opus"},
+  {"test": "pb3962_figurative_zero_before_a_signed_literal", "test-digest": "f5e1c2abbab3f996", "shows": ["literal"], "how": "read", "reader": "opus"},
+  {"test": "suite02-value-all-zeros-condition-name-control", "test-digest": "5a6fbfb07c7006a6", "shows": ["literal"], "how": "read", "reader": "opus"},
   {"test": "suite02-value-all-zeros-condition-name-flagged", "test-digest": "dc8abda46454177c", "shows": ["numeric-no-all"], "how": "read", "reader": "opus"}]}

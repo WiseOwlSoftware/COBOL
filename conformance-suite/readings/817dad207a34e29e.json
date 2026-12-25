@@ -1,4 +1,7 @@
 {"rule-digest": "817dad207a34e29e",
  "parts": [
   {"id": "status", "text": "UNLOCK gives the I-O status of the file connector a value", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "2002-GR-14_8_43_3-3", "test-digest": "f644c31c3cfb4fe8", "shows": ["status"], "how": "read", "reader": "opus"},
+  {"test": "pb345_record_less_fd_area_2023", "test-digest": "b6dd3679cf5ad709", "shows": ["status"], "how": "read", "reader": "opus"},
+  {"test": "unlock_not_open_42", "test-digest": "18907fec32f5924e", "shows": ["status"], "how": "read", "reader": "opus"}]}

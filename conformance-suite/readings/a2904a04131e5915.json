@@ -3,4 +3,5 @@
   {"id": "close", "text": "an implicit CLOSE for each open file", "observable": "yes", "restricts": "no"},
   {"id": "use", "text": "USE procedures of these files are not executed", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "debugging-procedure-does-not-follow-the-close-of-stop-run-85", "test-digest": "5af4aeb010363316", "shows": ["use"], "how": "read", "reader": "opus"},
   {"test": "g85_z07", "test-digest": "bcec0fb0b29b5995", "shows": ["close"], "how": "read", "reader": "opus"}]}

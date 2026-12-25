@@ -1,5 +1,8 @@
 {"rule-digest": "4585c3fb6e72fd72",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "conflict", "text": "the file locked by another file connector and no RETRY phrase: the statement is unsuccessful and the file is not deleted", "observable": "yes", "restricts": "no"},
+  {"id": "retry-fails", "text": "with the RETRY phrase, too, when the file remains locked", "observable": "yes", "restricts": "no"},
+  {"id": "attempts", "text": "the additional attempts; needs a second run unit", "observable": "no", "restricts": "no", "clause": "§2023:14.9.10.4 GR15", "quote": "additional attempts may be made to delete the file"}],
  "pairs": [
+  {"test": "pb142_retry_conflict_class_ec", "test-digest": "93b8775d9ee634d5", "shows": ["conflict", "retry-fails"], "how": "read", "reader": "opus"},
   {"test": "pb3492_keyed_file_replaced_or_removed", "test-digest": "09fac59ea3762a3b", "shows": [], "how": "read", "reader": "opus"}]}

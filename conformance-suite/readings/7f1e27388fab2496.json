@@ -1,4 +1,7 @@
 {"rule-digest": "7f1e27388fab2496",
  "parts": [
   {"id": "form", "text": "UNLOCK file-name with RECORD, RECORDS or neither", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "2002-GR-14_8_43_3-1", "test-digest": "2673456fd66d81cf", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "file_sharing", "test-digest": "0eb3870565c9407a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_unlock_forms", "test-digest": "639c414a03418199", "shows": ["form"], "how": "read", "reader": "opus"}]}

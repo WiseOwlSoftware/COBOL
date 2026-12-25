@@ -1,4 +1,7 @@
 {"rule-digest": "4ed0238cd7465ec2",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "SR-14_9_6_3-2", "test-digest": "3dddb28274eba308", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g2clo05_sequential_phrases_non_unit", "test-digest": "23390dde54635be8", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb6888-report-close-forms-85", "test-digest": "89d541fdd8a4011b", "shows": ["rule"], "how": "read", "reader": "opus"}]}

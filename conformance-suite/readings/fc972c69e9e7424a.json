@@ -4,5 +4,11 @@
   {"id": "digits", "text": "The significand shall be from 1 to 36 digits in length.", "observable": "yes", "restricts": "yes"},
   {"id": "sign", "text": "If the significand is signed, the floating-point numeric literal is considered to be signed. If the significand is unsigned, the floating-point numeric literal is considered to be positive.", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-SR-8_3_1_2_2_2-2-legal", "test-digest": "febacd6cf8ece18a", "shows": ["sign"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-8_3_1_2_2_2-2", "test-digest": "173694190dc86e12", "shows": ["digits"], "how": "read", "reader": "opus"},
-  {"test": "floating-literal-significand-without-decimal-point", "test-digest": "e133d8ecffed635a", "shows": ["point"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-SR-8_3_1_2_2_2-2-control", "test-digest": "8962fed5cfda8bea", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "floating-literal-significand-without-decimal-point", "test-digest": "e133d8ecffed635a", "shows": ["point"], "how": "read", "reader": "opus"},
+  {"test": "floating-literal-significand-without-decimal-point-control", "test-digest": "e35e2c3f6ca22f67", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5613-floating-literal-wide-limits-2014", "test-digest": "39bfe7aecf516164", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7751_36_digit_literal_moved_and_added", "test-digest": "df2a044588206eb9", "shows": ["sign"], "how": "read", "reader": "opus"},
+  {"test": "pb99_floating_literal_extremes", "test-digest": "5d9435cbe5787014", "shows": ["sign"], "how": "read", "reader": "opus"}]}

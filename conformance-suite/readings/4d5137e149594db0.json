@@ -3,4 +3,5 @@
   {"id": "not-written", "text": "an unsuccessful WRITE adds no record", "observable": "yes", "restricts": "no"},
   {"id": "area", "text": "it leaves the record area as it was", "observable": "yes", "restricts": "no"},
   {"id": "status", "text": "the I-O status tells the cause", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "write_unsuccessful_keeps_record_area", "test-digest": "0564cbd8f27f8b7f", "shows": ["not-written", "area", "status"], "how": "read", "reader": "opus"}]}

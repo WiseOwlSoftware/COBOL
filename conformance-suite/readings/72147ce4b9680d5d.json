@@ -4,4 +4,6 @@
   {"id": "no-match", "text": "and only if they are the same", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_7_2_2-L2_1", "test-digest": "c58b299f87ac3fda", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_7_2_2-L2_1-2", "test-digest": "600881686c5b9291", "shows": ["no-match"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_7_2_2-L2_1-2-ok", "test-digest": "3b0e87cefe79baae", "shows": [], "how": "read", "reader": "opus"},
   {"test": "w61b_pb1166_picture_identity", "test-digest": "5974288d5f71795e", "shows": ["match"], "how": "read", "reader": "sonnet"}]}

@@ -1,4 +1,6 @@
 {"rule-digest": "9a005c24c83f1c01",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "GR-14_9_10_4-10", "test-digest": "92f41cecb10ac6ca", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "file_sharing_mutate", "test-digest": "f8db91c02450374f", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -3,7 +3,13 @@
   {"id": "any", "text": "a relative or indexed file may be used in any access mode, whatever mode created it", "observable": "yes", "restricts": "no"},
   {"id": "sequential", "text": "a file with sequential organization may be accessed only in sequential mode", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-GR-9_1_8-p2", "test-digest": "a541109b081a0df5", "shows": ["sequential"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-9_1_8-p2-legal", "test-digest": "549b8182a782e5dd", "shows": ["any"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-9_1_8-p2-ok", "test-digest": "59b887e1b4098a6a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g85_bf21_07", "test-digest": "573a4dfb1a6e8fa6", "shows": ["any"], "how": "read", "reader": "opus"},
   {"test": "l1_open_extend_position", "test-digest": "f61f55b9461b2b01", "shows": ["any"], "how": "read", "reader": "opus"},
-  {"test": "pb338_random_read_conflict_position", "test-digest": "82b6d8abbf5be260", "shows": ["any"], "how": "read", "reader": "opus"}]}
+  {"test": "pb338_random_read_conflict_position", "test-digest": "82b6d8abbf5be260", "shows": ["any"], "how": "read", "reader": "opus"},
+  {"test": "pb692-access-dynamic-organization-sequential", "test-digest": "45e3b29cbda0994d", "shows": ["sequential"], "how": "read", "reader": "opus"},
+  {"test": "pb692-access-dynamic-organization-sequential-control", "test-digest": "954b6dba134fc25e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb692-access-random-organization-sequential", "test-digest": "a2326b8cfb9ad89a", "shows": ["sequential"], "how": "read", "reader": "opus"},
+  {"test": "pb692-access-random-organization-sequential-control", "test-digest": "583a73611a454ae4", "shows": [], "how": "read", "reader": "opus"}]}

@@ -4,6 +4,8 @@
   {"id": "read-only", "text": "READ ONLY: other connectors may only read", "observable": "yes", "restricts": "no"},
   {"id": "all-other", "text": "ALL OTHER: other connectors may read and write", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-14_8_26_3-22", "test-digest": "b5036954478ee449", "shows": ["no-other", "all-other"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-9_1_12_8-1", "test-digest": "9d576795d7cfbb49", "shows": ["no-other", "read-only"], "how": "read", "reader": "sonnet"},
   {"test": "2014-GR-14_9_26_3-2", "test-digest": "ca7e84d66e77e3f8", "shows": ["no-other", "read-only", "all-other"], "how": "read", "reader": "sonnet"},
-  {"test": "file_sharing", "test-digest": "0eb3870565c9407a", "shows": ["no-other"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "file_sharing", "test-digest": "0eb3870565c9407a", "shows": ["no-other"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb321_table19_open_arbitration", "test-digest": "3dd4686176ca71f9", "shows": [], "how": "read", "reader": "opus"}]}

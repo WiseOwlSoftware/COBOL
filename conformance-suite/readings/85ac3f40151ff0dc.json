@@ -1,4 +1,5 @@
 {"rule-digest": "85ac3f40151ff0dc",
  "parts": [
   {"id": "file-first", "text": "USE naming the file is taken before USE naming the open mode", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "use_global_and_file_name_2023", "test-digest": "73f1800860dfb338", "shows": ["file-first"], "how": "read", "reader": "opus"}]}

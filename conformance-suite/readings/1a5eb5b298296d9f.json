@@ -1,4 +1,5 @@
 {"rule-digest": "1a5eb5b298296d9f",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "l1_delete_invalid_key_transfer_2023", "test-digest": "bfefba1e3eb14818", "shows": ["rule"], "how": "read", "reader": "opus"}]}

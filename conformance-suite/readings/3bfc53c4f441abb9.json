@@ -1,4 +1,7 @@
 {"rule-digest": "3bfc53c4f441abb9",
  "parts": [
   {"id": "file-open", "text": "the file of the report stays open after TERMINATE", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "2002-GR-14_8_42_3-6", "test-digest": "7f9b6f858de6c2a4", "shows": ["file-open"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_46_4-6", "test-digest": "1624fcbc2439b90c", "shows": ["file-open"], "how": "read", "reader": "opus"},
+  {"test": "l1c33_terminate_multi_order_no_close", "test-digest": "3442df5419c1ab35", "shows": ["file-open"], "how": "read", "reader": "opus"}]}

@@ -1,4 +1,6 @@
 {"rule-digest": "f8b6186a764c4a47",
  "parts": [
   {"id": "released", "text": "with single record locking a WRITE releases the lock of that file connector", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "2002-GR-14_8_47_3-7", "test-digest": "57c118fedc2ef426", "shows": ["released"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_51_4-10", "test-digest": "a6c845cc7fafd224", "shows": ["released"], "how": "read", "reader": "opus"}]}

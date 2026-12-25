@@ -1,4 +1,8 @@
 {"rule-digest": "965a9624b48f1593",
  "parts": [
   {"id": "count", "text": "the COUNT IN item gets the number of characters isolated by the delimiters, without the delimiters", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "GR-14_9_48_4-4", "test-digest": "f9b1af30ae7dfb68", "shows": ["count"], "how": "read", "reader": "opus"},
+  {"test": "g85_f14_04", "test-digest": "5e942b0c0541f5d0", "shows": ["count"], "how": "read", "reader": "opus"},
+  {"test": "l1c35_unstring_or_operands_equal", "test-digest": "5d3cb028e49dae58", "shows": ["count"], "how": "read", "reader": "opus"},
+  {"test": "pb979_unstring_any_length_national", "test-digest": "cbf27d72100f4d47", "shows": ["count"], "how": "read", "reader": "opus"}]}

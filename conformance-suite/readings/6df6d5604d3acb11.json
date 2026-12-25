@@ -1,4 +1,6 @@
 {"rule-digest": "6df6d5604d3acb11",
  "parts": [
   {"id": "receiving", "text": "identifier-4 receives the data and identifier-5 the delimiters", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "SR-14_9_48_3-9", "test-digest": "2d9b13765b224445", "shows": ["receiving"], "how": "read", "reader": "opus"},
+  {"test": "l1c35_unstring_receiving_operands", "test-digest": "a962656aebd65ffc", "shows": ["receiving"], "how": "read", "reader": "opus"}]}

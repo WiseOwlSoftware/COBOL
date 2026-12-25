@@ -1,4 +1,14 @@
 {"rule-digest": "ddaceafb55ac51c2",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "2002-SR-14_8_12_2-8", "test-digest": "e78b198773478259", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g2eva01_communication_section_operands", "test-digest": "a2f412b29bbc79a1", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1412_evaluate_boolean_expression_operands", "test-digest": "e005f20d7a7f9599", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb398-evaluate-partial-true-subject", "test-digest": "01bca2096dcb7312", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb398-evaluate-partial-true-subject-ok", "test-digest": "cdbab34ca5d72af2", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb398_evaluate_partial_expression", "test-digest": "2424e21b547ebb84", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb6329_evaluate_sign_numeric_subjects", "test-digest": "c0fa3fb4d50edc19", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb9160_evaluate_class_condition_content", "test-digest": "0dcfe93cd60410d9", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb9160_evaluate_function_subject_content", "test-digest": "9ad8871e7ac54a8b", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb9163_evaluate_subject_changed_by_object", "test-digest": "13de004a43b5677f", "shows": ["rule"], "how": "read", "reader": "opus"}]}

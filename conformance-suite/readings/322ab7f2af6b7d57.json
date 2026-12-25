@@ -1,5 +1,7 @@
 {"rule-digest": "322ab7f2af6b7d57",
  "parts": [
-  {"id": "position", "text": "a WRITE does not move the file position indicator of a sequential file: no READ can follow it without CLOSE and OPEN", "observable": "no", "restricts": "no", "clause": "§1985:VII.4.7.4 GR1", "quote": "at the time of the execution of this statement"}],
+  {"id": "position", "text": "a WRITE does not move the file position indicator", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1c37_write_keeps_fpi", "test-digest": "3a8733631861201e", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "GR-14_9_51_4-2", "test-digest": "19d1ceaa257f62fd", "shows": ["position"], "how": "read", "reader": "opus"},
+  {"test": "l1c37_write_keeps_fpi", "test-digest": "3a8733631861201e", "shows": ["position"], "how": "read", "reader": "opus"},
+  {"test": "pb5579_indexed_write_rewrite_keys_2002", "test-digest": "79b98cb06eeed84c", "shows": ["position"], "how": "read", "reader": "opus"}]}

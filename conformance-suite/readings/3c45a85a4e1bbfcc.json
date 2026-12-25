@@ -4,4 +4,6 @@
   {"id": "function", "text": "function-pointer items are of class pointer", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-8_5_2-T3_8", "test-digest": "082c26600bad8762", "shows": ["data-program"], "how": "read", "reader": "opus"},
-  {"test": "pointer_categories_of_class_pointer", "test-digest": "23136b9fc8f996ec", "shows": ["function"], "how": "read", "reader": "opus"}]}
+  {"test": "pb488-cond-var-class-pointer", "test-digest": "ab29b3f9802d6bd0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb488-cond-var-class-pointer-ok", "test-digest": "50278188d5a4dda5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pointer_categories_of_class_pointer", "test-digest": "23136b9fc8f996ec", "shows": ["data-program", "function"], "how": "read", "reader": "opus"}]}

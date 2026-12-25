@@ -2,6 +2,8 @@
  "parts": [
   {"id": "conflict", "text": "record locked by another file connector and no RETRY phrase: the record is not removed, a value is placed in the I-O status, the DELETE is unsuccessful", "observable": "yes", "restricts": "no"},
   {"id": "retry-fails", "text": "the same when the record is not removed as specified by the RETRY phrase", "observable": "yes", "restricts": "no"},
-  {"id": "retry-attempts", "text": "if the RETRY phrase is specified additional attempts may be made to delete the record", "observable": "yes", "restricts": "no"}],
+  {"id": "retry-attempts", "text": "if the RETRY phrase is specified additional attempts may be made to delete the record; needs a second run unit", "observable": "no", "restricts": "no", "clause": "§2002:14.8.9.3 GR6", "quote": "additional attempts may be made to delete the record"}],
  "pairs": [
-  {"test": "delete_retry_makes_more_attempts", "test-digest": "f41944d09f97139c", "shows": ["conflict"], "how": "read", "reader": "sonnet"}]}
+  {"test": "delete_retry_makes_more_attempts", "test-digest": "f41944d09f97139c", "shows": ["conflict"], "how": "read", "reader": "opus"},
+  {"test": "file_sharing_mutate", "test-digest": "f8db91c02450374f", "shows": ["conflict", "retry-fails"], "how": "read", "reader": "opus"},
+  {"test": "pb142_retry_open_sharing", "test-digest": "760a29674adab360", "shows": [], "how": "read", "reader": "opus"}]}

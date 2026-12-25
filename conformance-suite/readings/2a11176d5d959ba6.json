@@ -3,6 +3,8 @@
   {"id": "floating", "text": "National literals may be continued with a floating literal continuation indicator", "observable": "yes", "restricts": "no"},
   {"id": "only", "text": "only with a floating literal continuation indicator", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-6_2_4-p6", "test-digest": "4cf1a3938bc1bb34", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-6_2_4-p6-control", "test-digest": "abbc65b0e1942e81", "shows": ["floating"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-6_2_4-p6-legal", "test-digest": "3574ff93bbf05f07", "shows": ["floating"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "floating_continuation_in_fixed_form", "test-digest": "0f07dc04f67d6da5", "shows": ["floating"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb1359_floating_continuation_fixed", "test-digest": "183e11f4db077418", "shows": ["floating"], "how": "read", "reader": "claude-opus-5-6"},
