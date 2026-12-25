@@ -1,9 +1,8 @@
 *>--- conformance-case
 *> id: pb848_pointer_usage_to_optional
 *> rules: [FMT-13.18.60.2, 2014-FMT-13.18.60.1]
-*> accept: [2014]
+*> accept: {from: 2014}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO/IEC 1989:2023 §2023:13.18.60.2 — TO is an OPTIONAL word in all three pointer usages. kb/Work PB848.
       *>
@@ -76,6 +75,7 @@
        01 W TYPE REC-T.
        01 WS-N PIC 9(4) VALUE 0042.
        01 WS-R PIC 9(9).
+       01 WS-R-E PIC Z(8)9.
        PROCEDURE DIVISION.
        MAIN.
            SET DP1 TO ADDRESS OF W
@@ -93,7 +93,8 @@
                DISPLAY "FP-DIFF"
            END-IF
            COMPUTE WS-R = FUNCTION PBF848(21)
-           DISPLAY "FP-CALL " WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY "FP-CALL " WS-R-E
            SET PP1 TO ADDRESS OF PROGRAM PBT848
            SET PP2 TO PP1
            IF PP2 = PP1
@@ -110,6 +111,7 @@
        LINKAGE SECTION.
        01 L-X PIC 9(4).
        PROCEDURE DIVISION USING L-X.
-           DISPLAY "CALLED " L-X
+           IF L-X = 42 DISPLAY "CALLED 42"
+           ELSE DISPLAY "CALLED WRONG" END-IF
            GOBACK.
        END PROGRAM PBT848.

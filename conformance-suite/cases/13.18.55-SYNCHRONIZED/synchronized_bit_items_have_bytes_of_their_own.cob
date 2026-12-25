@@ -6,6 +6,8 @@
 *> accept: {from: 2002}
 *> source-format: free
 *>---
+*> G and Y: the unused bit positions count in the size of a bit group (its length is in
+*> bits: G2 starts at bit 9) and of a strongly-typed group too.
 *> §2023:13.18.55.4 GR2: the item is aligned "such that no other data item
 *> occupies any of the byte positions between the leftmost and rightmost
 *> natural boundaries delimiting this data item". The unused positions are
@@ -44,12 +46,21 @@ WORKING-STORAGE SECTION.
     05  UT OCCURS 3 TIMES.
         10  U1 PIC 1 USAGE BIT.
         10  U2 PIC 1 USAGE BIT SYNCHRONIZED.
+01  G GROUP-USAGE BIT.
+    05  G1 PIC 1 USAGE BIT SYNCHRONIZED.
+    05  G2 PIC 1 USAGE BIT SYNCHRONIZED.
+01  ST TYPEDEF STRONG.
+    05  ST1 PIC 1 USAGE BIT.
+    05  ST2 PIC 1 USAGE BIT SYNCHRONIZED.
+01  Y TYPE ST.
 PROCEDURE DIVISION.
 MAIN-P.
     IF FUNCTION BYTE-LENGTH (P) = 1 DISPLAY "P: ONE BYTE" ELSE DISPLAY "P: MORE" END-IF
     IF FUNCTION BYTE-LENGTH (V) < 3 DISPLAY "V: SHARED BYTES" ELSE DISPLAY "V: OWN BYTES" END-IF
     IF FUNCTION BYTE-LENGTH (T) < 3 DISPLAY "T: SHARED BYTES" ELSE DISPLAY "T: OWN BYTES" END-IF
     IF FUNCTION BYTE-LENGTH (U) < 6 DISPLAY "U: SHARED BYTES" ELSE DISPLAY "U: OWN BYTES" END-IF
+    IF FUNCTION LENGTH (G) < 9 DISPLAY "G: SHARED BYTES" ELSE DISPLAY "G: OWN BYTES" END-IF
+    IF FUNCTION BYTE-LENGTH (Y) < 2 DISPLAY "Y: SHARED BYTES" ELSE DISPLAY "Y: OWN BYTES" END-IF
     MOVE "#" TO X
     MOVE "abc" TO W
     DISPLAY "[" X "]"

@@ -2,10 +2,12 @@
       *> id: pb5175-trailing-currency
       *> rules: [SR-13.18.40.3-26, SR-13.18.40.6-p3,
       *>    2014-SR-13.18.40.2-24, 2014-GR-13.18.40.4-5,
-      *>    SR-13.18.40.6-p5]
+      *>    SR-13.18.40.6-p5, 2002-SR-13.16.38.2-23]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
+      *> E4 to E7: the currency symbol followed by each of the other
+      *> symbols, and preceded by '-' (§2023:13.18.40.3 SR26).
       *> kb/Work PB5175 - 13.18.40.3 SR26: the currency symbol is the leftmost symbol, optionally preceded by + or -,
       *> "or the rightmost symbol in character-string-1, optionally followed by one of the symbols '+', '-', 'CR', or
       *> 'DB'" (cite.py: OK; 2002 13.16.38.2 SR23 first). 12 in 999$ is 012$; -12 in +999$ is -012$; -12 in 999$CR
@@ -18,6 +20,10 @@
        01  E1 PIC 999$.
        01  E2 PIC +999$.
        01  E3 PIC 999$CR.
+       01  E4 PIC 999$+.
+       01  E5 PIC 999$-.
+       01  E6 PIC 999$DB.
+       01  E7 PIC -$999.
        01  C1 PIC $999.
        PROCEDURE DIVISION.
        MAIN-PARA.
@@ -29,4 +35,6 @@
            DISPLAY "[" E3 "]".
            MOVE 12 TO C1.
            DISPLAY "[" C1 "]".
+           MOVE -12 TO E4 E5 E6 E7.
+           DISPLAY "[" E4 "][" E5 "][" E6 "][" E7 "]".
            STOP RUN.

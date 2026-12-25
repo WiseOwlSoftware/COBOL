@@ -2,7 +2,7 @@
       *> id: g2src01_source_cd_compute_and_operands-ws
       *> rules: [2002-GR-13.16.51.3-2, 2002-FMT-13.16.51.1,
       *>    2014-FMT-13.18.53.1, 2014-GR-13.18.53.3-4,
-      *>    2002-GR-13.16.51.3-4, GR-13.18.53.4-4]
+      *>    2002-GR-13.16.51.3-4, GR-13.18.53.4-4, FMT-13.18.53.2]
       *> accept: {from: 2002}
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed

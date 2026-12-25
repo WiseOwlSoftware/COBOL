@@ -8,11 +8,17 @@
       *>    2014-SR-13.18.40.5-T12.3, 2002-SR-13.16.38.5-T12.3,
       *>    SR-13.18.40.6-T11.4, 2014-SR-13.18.40.5-T12.1,
       *>    2002-SR-13.16.38.5-T12.1, SR-13.18.40.6-T11.5,
-      *>    2014-SR-13.18.40.5-T12.5, 2002-SR-13.16.38.5-T12.5]
+      *>    2014-SR-13.18.40.5-T12.5, 2002-SR-13.16.38.5-T12.5,
+      *>    2002-SR-13.16.38.2-28, 2014-SR-13.18.40.2-30,
+      *>    SR-13.18.40.3-33, 2002-GR-13.16.38.4-14,
+      *>    2014-GR-13.18.40.4-14, GR-13.18.40.5-14]
       *> accept: {from: 2002}
       *> requires: [A.4.9]
       *> source-format: fixed
       *>---
+      *> O and R: "the data is aligned on the decimal point position with
+      *> zero fill or truncation on either end" (§2023:13.18.40.5 GR14):
+      *> 12.89 is 12 in 99, 1234 is 34.
       *> §2023:13.18.40.6 p10 and Table 11: a symbol may precede
       *> another in a format 2 picture where the table has an x. Every
       *> x is used: 9 after 9, cs, ., + and Z (A to E, row 1 of the
@@ -60,6 +66,7 @@
        01  O PIC 99 LOCALE SIZE 40 USAGE NATIONAL.
        01  P PIC 99 LOCALE SIZE 40 USAGE NATIONAL.
        01  Q PIC ZZ9 LOCALE SIZE 3 USAGE NATIONAL.
+       01  R PIC 99 LOCALE SIZE 40 USAGE NATIONAL.
        01  X PIC N(40).
        01  V PIC S9(7)V99.
        01  W PIC X.
@@ -93,10 +100,14 @@
            MOVE 12.89 TO O. MOVE O TO X. MOVE "O" TO W.
            MOVE 12 TO V.
            PERFORM CHECK-P.
+           MOVE 1234 TO R. MOVE R TO X. MOVE "R" TO W.
+           MOVE 34 TO V.
+           PERFORM CHECK-P.
+           MOVE 12 TO V.
            MOVE -12 TO P. MOVE P TO X. MOVE "P" TO W.
            PERFORM CHECK-P.
            IF BAD-COUNT = 0
-               DISPLAY "SIXTEEN PICTURES CONFORM"
+               DISPLAY "SEVENTEEN PICTURES CONFORM"
            END-IF.
            MOVE 5 TO Q.
            IF Q (1:2) = N"  " AND Q (3:1) NOT = N" "

@@ -4,6 +4,8 @@
       *> accept: [2002]
       *> source-format: fixed
       *>---
+      *> C: the entry may be of usage national too; its sign is then the
+      *> national character - before the digits.
       *> §2002:13.16.50.2 SR2 (SIGN clause). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
       *> its .out holds, the outcome the rule requires. Placed from the
@@ -19,6 +21,8 @@
              SIGN TRAILING SEPARATE VALUE 5.
        01  A-E PIC +999.
        01  B-E PIC 999+.
+       01  C PIC S9(3) USAGE NATIONAL SIGN LEADING SEPARATE.
+       01  C-N REDEFINES C PIC N(4).
        PROCEDURE DIVISION.
            MOVE A TO A-E
            DISPLAY A-E
@@ -30,4 +34,7 @@
            SUBTRACT 9 FROM B
            MOVE B TO B-E
            DISPLAY B-E
+           MOVE -12 TO C
+           IF C-N = N"-012" DISPLAY "NATIONAL"
+           ELSE DISPLAY "WRONG: NATIONAL" END-IF
            STOP RUN.

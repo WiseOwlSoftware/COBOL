@@ -9,6 +9,8 @@ A-VAR(3) not numeric but past the count
 A-VAR(2) not numeric
   EC-VALIDATE-FORMAT
 one subscripted occurrence, valid
+one subscripted occurrence, not numeric
+  EC-VALIDATE-FORMAT
 two identifiers, both invalid
   EC-VALIDATE-FORMAT
   EC-VALIDATE-FORMAT

@@ -16,6 +16,7 @@
        WORKING-STORAGE SECTION.
        01 F-L USAGE FLOAT-LONG VALUE 2.5.
        01 F-S USAGE FLOAT-SHORT VALUE 0.1.
+       01 F-E USAGE FLOAT-EXTENDED VALUE 0.2.
        01 D PIC 9.9.
        PROCEDURE DIVISION.
            COMPUTE D ROUNDED = F-L
@@ -29,5 +30,10 @@
                DISPLAY "SHORT OK"
            ELSE
                DISPLAY "SHORT BAD"
+           END-IF
+           IF F-E > 0.19 AND F-E < 0.21
+               DISPLAY "EXTENDED OK"
+           ELSE
+               DISPLAY "EXTENDED BAD"
            END-IF
            STOP RUN.
