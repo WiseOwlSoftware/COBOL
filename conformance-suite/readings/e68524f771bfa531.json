@@ -12,6 +12,7 @@
   {"test": "pb133_omitted_args", "test-digest": "7893b34b4df5002b", "shows": ["prototype", "arguments"], "how": "read", "reader": "sonnet"},
   {"test": "pb233_call_exception_partition", "test-digest": "f51d3ee802e92de7", "shows": ["exception"], "how": "read", "reader": "sonnet"},
   {"test": "pb238_call_format2_operands", "test-digest": "88b4d08d71d5669a", "shows": ["prototype", "arguments"], "how": "read", "reader": "sonnet"},
+  {"test": "pb239_call_address_identifier", "test-digest": "12876991db9ff0ec", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb3760_literal_and_expression_arguments", "test-digest": "dcf1d41de507ec91", "shows": ["arguments"], "how": "read", "reader": "sonnet"},
   {"test": "pb46_call_format2_as_nested", "test-digest": "65c0ab50034ddbf7", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5129_call_by_content_function_identifier", "test-digest": "c90745cc92cb9435", "shows": [], "how": "read", "reader": "opus"},

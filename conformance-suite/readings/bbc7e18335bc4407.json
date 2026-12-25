@@ -1,6 +1,9 @@
 {"rule-digest": "bbc7e18335bc4407",
  "parts": [
-  {"id": "pointer", "text": "The association may cease to exist because the implicit data-address pointer no longer references the actual data", "observable": "yes", "restricts": "no"},
-  {"id": "data-gone", "text": "because the actual data no longer exists", "observable": "no", "restricts": "no", "clause": "§2002:8.6.4", "quote": "The association may cease to exist because the actual data no longer exists, as specified 8.6.3, Automatic, initial, and static internal items, and in 14.8.3, ALLOCATE statement"}],
+  {"id": "gone", "text": "the association ceases because the actual data no longer exists (8.6.3)", "observable": "yes", "restricts": "no"},
+  {"id": "freed", "text": "or because the allocated storage is freed (ALLOCATE statement)", "observable": "yes", "restricts": "no"},
+  {"id": "repointed", "text": "or because the pointer no longer references the actual data", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-8_6_4-p2", "test-digest": "22487d7b1051a91f", "shows": ["pointer"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-14_5_12_1_5-T14_8", "test-digest": "ac8a3a224f3fdb80", "shows": ["freed"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-8_6_4-p2", "test-digest": "22487d7b1051a91f", "shows": ["repointed"], "how": "read", "reader": "opus"},
+  {"test": "pb1216_ls_and_cancel_pointer_lifetime", "test-digest": "945eb5332eb85c33", "shows": ["gone", "repointed"], "how": "read", "reader": "opus"}]}

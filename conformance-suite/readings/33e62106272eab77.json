@@ -1,15 +1,17 @@
 {"rule-digest": "33e62106272eab77",
  "parts": [
-  {"id": "all", "text": "ALL", "observable": "yes", "restricts": "no"},
+  {"id": "all", "text": "the subscript ALL", "observable": "yes", "restricts": "no"},
   {"id": "arithmetic", "text": "arithmetic-expression-1", "observable": "yes", "restricts": "no"},
-  {"id": "index", "text": "index-name-1, alone and with + or - integer-1", "observable": "yes", "restricts": "no"},
+  {"id": "index", "text": "index-name-1 alone", "observable": "yes", "restricts": "no"},
+  {"id": "index-plus", "text": "index-name-1 + integer-1", "observable": "yes", "restricts": "no"},
+  {"id": "index-minus", "text": "index-name-1 - integer-1", "observable": "yes", "restricts": "no"},
   {"id": "several", "text": "more than one subscript", "observable": "yes", "restricts": "no"},
-  {"id": "condition", "text": "format 2: a subscripted qualified-condition-name", "observable": "yes", "restricts": "no"}],
+  {"id": "condition", "text": "format 2, a subscripted qualified-condition-name", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g2-subscript-all-function-and-sort", "test-digest": "7598cfc7af8bc749", "shows": ["all", "several"], "how": "read", "reader": "opus"},
   {"test": "pb136_subscript_expressions", "test-digest": "79540d8828ded79f", "shows": ["arithmetic", "several"], "how": "read", "reader": "opus"},
   {"test": "pb4305_arithmetic_expression_subscript_2002", "test-digest": "c21f991a2b50426e", "shows": ["arithmetic"], "how": "read", "reader": "opus"},
   {"test": "pb5074_noninteger_dataname_subscript_2002", "test-digest": "c14f55cf7ecc4b37", "shows": ["arithmetic"], "how": "read", "reader": "opus"},
-  {"test": "pb8021_index_subscript_constant_integer", "test-digest": "867d28f05ffff851", "shows": ["index", "condition"], "how": "read", "reader": "opus"},
-  {"test": "pb8211_index_offset_constant", "test-digest": "07a9952e22d42dfb", "shows": ["index"], "how": "read", "reader": "opus"},
-  {"test": "pb877_subscripted_subscript", "test-digest": "4964ccd225d7248e", "shows": ["arithmetic", "several"], "how": "read", "reader": "opus"}]}
+  {"test": "pb8021_index_subscript_constant_integer", "test-digest": "867d28f05ffff851", "shows": ["index-plus", "index-minus", "condition"], "how": "read", "reader": "opus"},
+  {"test": "pb8211_index_offset_constant", "test-digest": "07a9952e22d42dfb", "shows": ["index-plus", "index-minus"], "how": "read", "reader": "opus"},
+  {"test": "pb877_subscripted_subscript", "test-digest": "4964ccd225d7248e", "shows": ["arithmetic", "index", "several"], "how": "read", "reader": "opus"}]}

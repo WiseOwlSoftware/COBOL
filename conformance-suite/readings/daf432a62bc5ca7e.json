@@ -1,7 +1,8 @@
 {"rule-digest": "daf432a62bc5ca7e",
  "parts": [
-  {"id": "working-local", "text": "items described in the working-storage section or the local-storage section grouped into logical records", "observable": "yes", "restricts": "no"},
-  {"id": "linkage", "text": "items described in the linkage section grouped into logical records", "observable": "yes", "restricts": "no"}],
+  {"id": "working-storage", "text": "data items of the working-storage section are grouped into a record", "observable": "yes", "restricts": "no"},
+  {"id": "local-storage", "text": "data items of the local-storage section are grouped into a record", "observable": "yes", "restricts": "no"},
+  {"id": "linkage", "text": "data items of the linkage section are grouped into a record", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-8_5_1_1-p3", "test-digest": "2c8279afbcb3a690", "shows": ["working-local"], "how": "read", "reader": "opus"},
-  {"test": "pb757_invoke_omitted", "test-digest": "ab3c58f4750bede2", "shows": ["linkage"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-8_5_1_1-p3", "test-digest": "2c8279afbcb3a690", "shows": ["working-storage", "local-storage"], "how": "read", "reader": "opus"},
+  {"test": "pb757_invoke_omitted", "test-digest": "ab3c58f4750bede2", "shows": ["working-storage", "linkage"], "how": "read", "reader": "opus"}]}

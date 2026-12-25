@@ -5,7 +5,7 @@
   {"id": "static", "text": "an internal item may be static", "observable": "yes", "restricts": "no"},
   {"id": "designation", "text": "the designation relates to persistence", "observable": "no", "restricts": "no", "clause": "§2023:8.6.4", "quote": "The designation of automatic, initial, and static items relates to their persistence"}],
  "pairs": [
-  {"test": "2002-GR-8_6_3-p1", "test-digest": "fdf026918bd1f88d", "shows": ["automatic", "static"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-8_6_3-p1", "test-digest": "987e3ba13813e494", "shows": ["automatic", "static"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-8_6_3-p5", "test-digest": "a2eeff2016004e8d", "shows": ["initial"], "how": "read", "reader": "opus"},
   {"test": "GR-13_5_4-1", "test-digest": "68d1b28fd62dbee8", "shows": ["initial", "static"], "how": "read", "reader": "opus"},
   {"test": "GR-13_6_4-1", "test-digest": "e9772f00f059adb9", "shows": ["automatic", "static"], "how": "read", "reader": "opus"}]}
