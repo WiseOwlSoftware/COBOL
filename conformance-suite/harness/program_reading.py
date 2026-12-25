@@ -306,6 +306,7 @@ class Store:
             self._db = sqlite3.connect(path, timeout=60)
             self._db.execute("PRAGMA journal_mode=WAL")
             self._db.execute("PRAGMA synchronous=NORMAL")
+            self._db.execute(f"PRAGMA mmap_size={2 ** 31}")   # the keys are digests, so a run reads pages all over the file
             self._db.execute("CREATE TABLE IF NOT EXISTS reading (key BLOB PRIMARY KEY, value BLOB NOT NULL, "
                              "used INTEGER NOT NULL)")
         except (OSError, sqlite3.Error) as e:

@@ -432,6 +432,7 @@ class Inputs:
 
 # ── the header ───────────────────────────────────────────────────────────────────────────────────────────────────────
 
+_BARE_VALUE = re.compile(r'[^\s\[\]{},:"]+')
 _VALUE_TOKEN = re.compile(r'\s*(?:(?P<punct>[\[\]{},:])|"(?P<quoted>(?:[^"]|"")*)"|(?P<bare>[^\s\[\]{},:"]+))')
 
 
@@ -444,6 +445,8 @@ def parse_value(text: str) -> Any:
     tokens: list[tuple[str, str]] = []
     pos = 0
     text = text.strip()
+    if _BARE_VALUE.fullmatch(text):   # a scalar of one word, the value of most fields
+        return text
     while pos < len(text):
         m = _VALUE_TOKEN.match(text, pos)
         if not m or m.end() == pos:
@@ -523,6 +526,7 @@ def _block_line(raw: str) -> tuple[str | None, str]:
 #: A comment line that writes the mark of an unverified test. Below the metadata block it is no field, so the test it stands in
 #: would be read as cleared.
 STRAY_MARK = re.compile(r"(?:.{6}[*/]|\s*\*>).*\bportable\s*:\s*unverified\b", re.I)
+_UNVERIFIED = re.compile("unverified", re.I)   # only a line that holds the word can hold the mark
 
 
 def read_header(text: str) -> tuple[Header | None, list[tuple[int, str]]]:
@@ -530,9 +534,9 @@ def read_header(text: str) -> tuple[Header | None, list[tuple[int, str]]]:
     before it, a SOURCE FORMAT directive: a test of the rule that lets the directive be "the first line of a compilation
     group" in either form (§2002:7.2.18.2 GR4) can have it nowhere else. The block is then in the form the directive gives."""
     problems: list[tuple[int, str]] = []
-    lines = [line.rstrip("\r") for line in text.split("\n")]
+    lines = text.split("\n")
     opening = cobol_text.ReferenceFormat("fixed")
-    led = opening.directive(lines[0])
+    led = opening.directive(lines[0].rstrip("\r"))
     seen, first = _block_line(lines[1] if led and len(lines) > 1 else lines[0])
     if led and seen not in (None, opening.name):
         problems.append((2, f"the metadata block is in {seen} form after a directive that gives {opening.name} form"))
@@ -643,8 +647,9 @@ class Reader:
 
     # ── one test ──
 
-    def read_case(self, tree: str, folder: str, cob: Path) -> Case | None:
-        rel = cob.relative_to(self.root)
+    def read_case(self, tree: str, folder: str, rel: Path) -> Case | None:
+        """The test of the file `rel`, a path from the root."""
+        cob = self.root / rel
         # Bytes, never read_text: universal newlines would read a lone CR, a character of the line (docs/CONFORMANCE.md
         # DOC-A.1-156), as a line end, and every line number after it would be wrong.
         text = cob.read_bytes().decode("utf-8")
@@ -683,8 +688,8 @@ class Reader:
         if raw_flag is not None:
             flag = self._flag(rel, h.lines["flag"], raw_flag)
         portable_value = self._shaped(rel, h, "portable", "scalar")
-        for number, raw in enumerate(text.split("\n")[h.end_line:], start=h.end_line + 1):
-            if STRAY_MARK.match(raw):
+        for number in dict.fromkeys(text.count("\n", 0, m.start()) + 1 for m in _UNVERIFIED.finditer(text)):
+            if number > h.end_line and STRAY_MARK.match(text.split("\n")[number - 1]):
                 self.refuse(rel, number, "`portable: unverified` in a comment below the metadata block marks nothing: write it as "
                                          "a field of the block, or delete it where the test is cleared (§3.1)")
         if portable_value is not None and portable_value != "unverified":
@@ -1064,14 +1069,17 @@ class Reader:
             self.store.close()
 
     def _read_folder(self, tree: str, folder: Path) -> None:
-        cases = []
-        for cob in sorted(folder.glob("*.cob")):
-            case = self.read_case(tree, folder.name, cob)
+        cases, rel_folder = [], folder.relative_to(self.root)
+        with os.scandir(folder) as found:   # each entry says what it is, without a question to the file system for each
+            listing = sorted((os.path.normcase(f.name), f.name, f.is_dir()) for f in found)
+        for normal, name, _ in listing:
+            if not normal.endswith(".cob"):
+                continue
+            case = self.read_case(tree, folder.name, rel_folder / name)
             if case is not None:
                 cases.append(case)
         claimed: set[str] = set()
-        listing = sorted(folder.iterdir())
-        outputs = self._outputs_by_prefix(listing)
+        outputs = self._outputs_by_prefix([rel_folder / name for _, name, _ in listing if name.endswith(".out")])
         for case in cases:
             claimed.add(case.path.name)
             claimed.update(case.files)
@@ -1083,18 +1091,17 @@ class Reader:
         declared_libraries = {name for case in cases for name in case.library_files}
         libraries = {name.split("/")[0] for name in claimed
                      if name.count("/") == 1 and (tree == "wiseowl" or name in declared_libraries)}
-        for f in listing:
-            rel = f.relative_to(self.root)
-            if f.is_dir() and f.name in libraries:
-                for inner in sorted(f.iterdir()):
-                    if f"{f.name}/{inner.name}" not in claimed:
+        for _, name, is_dir in listing:
+            if is_dir and name in libraries:
+                for inner in sorted((folder / name).iterdir()):
+                    if f"{name}/{inner.name}" not in claimed:
                         self.refuse(inner.relative_to(self.root), 1, "a file of a library folder no test of this folder "
                                                                      "declares (`files`)")
-            elif f.is_dir():
-                self.refuse(rel, 1, "a folder inside a clause folder: a test's files lie beside it (a library's texts lie in "
+            elif is_dir:
+                self.refuse(rel_folder / name, 1, "a folder inside a clause folder: a test's files lie beside it (a library's texts lie in "
                                     "the folder of its name, which the test declares in `libraries`)")
-            elif f.name not in claimed and not f.name.endswith(".cob"):
-                self.refuse(rel, 1, "a file no test of this folder declares (`files`) or expects as its output")
+            elif name not in claimed and not name.endswith(".cob"):
+                self.refuse(rel_folder / name, 1, "a file no test of this folder declares (`files`) or expects as its output")
         for case in cases:
             self._check_run_files(case, folder)
             for name in case.files:
@@ -1125,15 +1132,13 @@ class Reader:
             self.refuse(case.path, 1, f"output-file expected names {case.output_file[1]!r}, which is not beside the test")
 
     @staticmethod
-    def _outputs_by_prefix(listing: list[Path]) -> dict[str, list[Path]]:
-        """The `.out` files of a folder's sorted `listing`, under each part of their name that ends before a dot: a test's outputs are
-        those under its id."""
+    def _outputs_by_prefix(outs: list[Path]) -> dict[str, list[Path]]:
+        """A folder's `.out` files, sorted, under each part of their name that ends before a dot: a test's outputs are those under its id."""
         found: dict[str, list[Path]] = {}
-        for p in listing:
-            if p.name.endswith(".out"):
-                name = os.path.normcase(p.name)
-                for i in (i for i, ch in enumerate(name) if ch == "."):
-                    found.setdefault(name[:i], []).append(p)
+        for p in outs:
+            name = os.path.normcase(p.name)
+            for i in (i for i, ch in enumerate(name) if ch == "."):
+                found.setdefault(name[:i], []).append(p)
         return found
 
     def _outputs(self, case: Case, by_prefix: dict[str, list[Path]]) -> None:
@@ -1151,13 +1156,13 @@ class Reader:
             for p in parts_list:
                 m = OUTPUT_PART.match(p)
                 if not m:
-                    self.refuse(out.relative_to(self.root), 1, f"an expected output is <id>[.<edition>]"
+                    self.refuse(out, 1, f"an expected output is <id>[.<edition>]"
                                                                f"[.<item>=<value>].out; {p!r} is neither")
                     bad = True
                     break
                 assignment.append((int(m.group("item")), m.group("value")))
             if not bad:
-                case.outputs[(edition, tuple(sorted(assignment)))] = out.relative_to(self.root)
+                case.outputs[(edition, tuple(sorted(assignment)))] = out
 
 
 # ── the refusals that read more than one test ────────────────────────────────────────────────────────────────────────
