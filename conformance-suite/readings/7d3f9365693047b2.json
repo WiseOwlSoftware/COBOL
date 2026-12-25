@@ -1,7 +1,8 @@
 {"rule-digest": "7d3f9365693047b2",
  "parts": [
   {"id": "format", "text": "content that is not eight digits, the format of positions 1 through 8 of CURRENT-DATE, is an incorrect argument", "observable": "yes", "restricts": "no"},
-  {"id": "valid", "text": "eight digits that are no date CURRENT-DATE can return are an incorrect argument", "observable": "yes", "restricts": "no"}],
+  {"id": "valid", "text": "eight digits with a year or month that CURRENT-DATE cannot return are an incorrect argument", "observable": "yes", "restricts": "no"},
+  {"id": "day", "text": "eight digits with a day that CURRENT-DATE cannot return are an incorrect argument", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-AR-15_41_2-2", "test-digest": "bec9da87c45bab52", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-AR-15_41_2-2-2", "test-digest": "2604b6d3d1611aee", "shows": ["valid"], "how": "read", "reader": "opus"},

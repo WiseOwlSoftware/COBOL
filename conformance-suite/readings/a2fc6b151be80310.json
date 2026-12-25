@@ -4,7 +4,8 @@
   {"id": "merge-output", "text": "a MERGE statement may not appear in an output procedure of another MERGE statement", "observable": "yes", "restricts": "yes"},
   {"id": "sort-input", "text": "a MERGE statement may not appear in an input procedure of a file format SORT statement", "observable": "yes", "restricts": "yes"},
   {"id": "sort-output", "text": "a MERGE statement may not appear in an output procedure of a file format SORT statement", "observable": "yes", "restricts": "yes"},
-  {"id": "declarative", "text": "a MERGE statement may not appear in a declarative procedure", "observable": "yes", "restricts": "yes"}],
+  {"id": "declarative", "text": "a MERGE statement may not appear in a declarative procedure", "observable": "yes", "restricts": "yes"},
+  {"id": "other-in-line-perform", "text": "a MERGE statement in an in-line PERFORM that is not exception-checking is permitted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-14_9_24_3-1", "test-digest": "2f01b01558b3bd3e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "merge-in-merge-output-procedure", "test-digest": "3a8f6db2e5b7e2f2", "shows": ["merge-output"], "how": "read", "reader": "opus"},

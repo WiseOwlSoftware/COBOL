@@ -4,7 +4,8 @@
   {"id": "library", "text": "so is a text-word on a debugging line of the library text", "observable": "yes", "restricts": "no"},
   {"id": "by-phrase", "text": "so is a BY text whose first replaced text-word is on a debugging line", "observable": "yes", "restricts": "no"},
   {"id": "pseudo-text", "text": "so are the text-words on debugging lines within pseudo-text-2", "observable": "yes", "restricts": "no"},
-  {"id": "only", "text": "no others are", "observable": "yes", "restricts": "no"}],
+  {"id": "only", "text": "no others are", "observable": "yes", "restricts": "no"},
+  {"id": "first-word", "text": "a BY text whose first replaced text-word is not on a debugging line is on none, though a later one is", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g2-copy-debugging-pseudo-text-mode", "test-digest": "70afa47140ddebe4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2-copy-debugging-pseudo-text-no-mode", "test-digest": "2795f69de110b395", "shows": ["library", "by-phrase", "pseudo-text", "only"], "how": "read", "reader": "opus"},

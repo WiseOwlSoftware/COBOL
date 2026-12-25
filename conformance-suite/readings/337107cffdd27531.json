@@ -1,6 +1,7 @@
 {"rule-digest": "337107cffdd27531",
  "parts": [
-  {"id": "rule", "text": "each hex-character-sequence-1 has the implementor-specified number of digits", "observable": "yes", "restricts": "yes"}],
+  {"id": "number", "text": "a hex-character-sequence-1 consists of the number of hexadecimal digits that the implementor has specified", "observable": "yes", "restricts": "yes"},
+  {"id": "each", "text": "Each: a later sequence is short and the first complies", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "g2002-hex-national-literal-misgrouped", "test-digest": "c9221026d79555cc", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "g2002-hex-national-literal-misgrouped-control", "test-digest": "ae6aed4709ca0a53", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "g2002-hex-national-literal-misgrouped", "test-digest": "c9221026d79555cc", "shows": ["number"], "how": "read", "reader": "opus"},
+  {"test": "g2002-hex-national-literal-misgrouped-control", "test-digest": "ae6aed4709ca0a53", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,5 +1,6 @@
 {"rule-digest": "96ac2b3a44d0e71c",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "digit-33-dropped", "text": "the exact sum is truncated, not rounded, and keeps no more than 32 digits", "observable": "yes", "restricts": "no"},
+  {"id": "digit-32-kept", "text": "it keeps 32 significant digits", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-8_8_1_3_2-p1", "test-digest": "7931411b351e1446", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-8_8_1_3_2-p1", "test-digest": "7931411b351e1446", "shows": ["digit-33-dropped"], "how": "read", "reader": "opus"}]}

@@ -1,7 +1,8 @@
 {"rule-digest": "c1602c43b3e08de5",
  "parts": [
   {"id": "file-section", "text": "record-name-1 must name a logical record of the file section", "observable": "yes", "restricts": "yes"},
-  {"id": "qualified", "text": "it may be qualified by the file-name", "observable": "yes", "restricts": "no"}],
+  {"id": "qualified", "text": "it may be qualified by the file-name", "observable": "yes", "restricts": "no"},
+  {"id": "record-outside-the-file-section", "text": "the name of a logical record in the file section of the data division (record outside the file section)", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_8_47_2-5", "test-digest": "9c471e4b5852a9bf", "shows": ["qualified"], "how": "read", "reader": "opus"},
   {"test": "pb347-rewrite-subordinate-item", "test-digest": "8e39193b9166d434", "shows": ["file-section"], "how": "read", "reader": "opus"},
@@ -10,6 +11,6 @@
   {"test": "pb347-write-subordinate-item-control", "test-digest": "709d4b8ae51d8365", "shows": ["qualified"], "how": "read", "reader": "opus"},
   {"test": "pb347_record_name_identity", "test-digest": "a6f503fd9c14be42", "shows": ["qualified"], "how": "read", "reader": "opus", "places": 2},
   {"test": "pb347_record_name_identity_85", "test-digest": "0f4032063ca5ebb7", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb600-rewrite-record-of-no-file", "test-digest": "0ca1861456422126", "shows": ["file-section"], "how": "read", "reader": "opus"},
+  {"test": "pb600-rewrite-record-of-no-file", "test-digest": "0ca1861456422126", "shows": ["file-section", "record-outside-the-file-section"], "how": "read", "reader": "opus"},
   {"test": "pb600-rewrite-record-of-no-file-control", "test-digest": "2fdc622ded168a6f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7032_indexed_duplicate_keys_85", "test-digest": "d2a563a4c90a0638", "shows": ["qualified"], "how": "read", "reader": "opus"}]}

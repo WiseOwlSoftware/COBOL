@@ -2,7 +2,8 @@
  "parts": [
   {"id": "directives", "text": "DEFINE, IF and EVALUATE are processed in the order encountered", "observable": "yes", "restricts": "no"},
   {"id": "constants", "text": "compilation-variable values are substituted into constant entries", "observable": "yes", "restricts": "no"},
-  {"id": "copy", "text": "the replacing actions of COPY statements are applied", "observable": "yes", "restricts": "no"}],
+  {"id": "copy", "text": "the replacing actions of COPY statements are applied", "observable": "yes", "restricts": "no"},
+  {"id": "copy-in-order", "text": "processed in the order encountered: the replacing actions of COPY act on the text that the directives of the library text leave", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "l1c07_evaldir_copy_replace", "test-digest": "e1a66e5eeb0a8cab", "shows": ["directives", "copy"], "how": "read", "reader": "opus"},
   {"test": "l1c24_replace_source_text_is_cc_group", "test-digest": "56c551d2e2be633a", "shows": ["directives", "copy"], "how": "read", "reader": "opus"},

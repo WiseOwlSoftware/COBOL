@@ -14,7 +14,10 @@
   {"id": "currency-bare", "text": "CURRENCY with SIGN and IS left out", "observable": "yes", "restricts": "no"},
   {"id": "point", "text": "DECIMAL-POINT IS COMMA", "observable": "yes", "restricts": "no"},
   {"id": "point-bare", "text": "DECIMAL-POINT COMMA, IS left out", "observable": "yes", "restricts": "no"},
-  {"id": "names", "text": "implementor-names and their switches", "observable": "implementor", "restricts": "no", "clause": "§1985:VI.4.5.4", "quote": "that defined by the implementor"}],
+  {"id": "names", "text": "implementor-names and their switches", "observable": "implementor", "restricts": "no", "clause": "§1985:VI.4.5.4", "quote": "that defined by the implementor"},
+  {"id": "also-repeated", "text": "ALSO written more than once after a literal", "observable": "yes", "restricts": "no"},
+  {"id": "symbolic-no-is", "text": "SYMBOLIC CHARACTERS with IS and ARE left out", "observable": "yes", "restricts": "no"},
+  {"id": "empty", "text": "the paragraph header with no clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-VI_4_5_2", "test-digest": "188bc3308e3ffc8c", "shows": ["thru", "class-thru", "currency", "point"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_4_5_4-4-standard-85", "test-digest": "463263e6e37e4eec", "shows": ["standard"], "how": "read", "reader": "opus"},

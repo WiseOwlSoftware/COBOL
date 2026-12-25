@@ -5,11 +5,18 @@
   {"id": "level-66", "text": "A 66 level entry cannot rename another 66 level entry", "observable": "yes", "restricts": "yes"},
   {"id": "level-77", "text": "77", "observable": "yes", "restricts": "yes"},
   {"id": "level-88", "text": "88", "observable": "yes", "restricts": "yes"},
-  {"id": "level-01", "text": "01 level entry", "observable": "yes", "restricts": "yes"}],
+  {"id": "level-01", "text": "01 level entry", "observable": "yes", "restricts": "yes"},
+  {"id": "group", "text": "data-name-2 and data-name-3 may be groups of elementary items", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g2-renames-ws-same-name", "test-digest": "d28e7a11af1efd58", "shows": ["different-name"], "how": "read", "reader": "opus"},
+  {"test": "g2-renames-ws-same-name-ok", "test-digest": "d356ea768d020ebf", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2-renames-ws-two-records", "test-digest": "e089e4da41b4e40a", "shows": ["same-record"], "how": "read", "reader": "opus"},
+  {"test": "g2-renames-ws-two-records-ok", "test-digest": "e630cca156052f01", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1283-renames-level-01-record", "test-digest": "9bc9754b96107d0e", "shows": ["level-01"], "how": "read", "reader": "opus"},
+  {"test": "pb1283-renames-level-01-record-ok", "test-digest": "14588390987217d4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1283-renames-level-77-item", "test-digest": "eb8c51e7c4190305", "shows": ["level-77"], "how": "read", "reader": "opus"},
+  {"test": "pb1283-renames-level-77-item-ok", "test-digest": "042137cdcf9b5949", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7868-renames-level-66-entry", "test-digest": "438837304813aa92", "shows": ["level-66"], "how": "read", "reader": "opus"},
-  {"test": "pb7868-renames-thru-condition-name", "test-digest": "eb7b063d2c749010", "shows": ["level-88"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7868-renames-level-66-entry-ok", "test-digest": "61e091451b9627d9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7868-renames-thru-condition-name", "test-digest": "eb7b063d2c749010", "shows": ["level-88"], "how": "read", "reader": "opus"},
+  {"test": "pb7868-renames-thru-condition-name-ok", "test-digest": "f0922ea2eb1a4313", "shows": [], "how": "read", "reader": "opus"}]}

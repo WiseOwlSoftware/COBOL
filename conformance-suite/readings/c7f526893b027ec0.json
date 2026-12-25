@@ -1,7 +1,8 @@
 {"rule-digest": "c7f526893b027ec0",
  "parts": [
   {"id": "incl", "text": "a strongly-typed group item is accepted where Anum is listed", "observable": "yes", "restricts": "no"},
-  {"id": "alnum", "text": "where the argument type determines the function type, the function is alphanumeric when an argument is strongly typed", "observable": "yes", "restricts": "no"}],
+  {"id": "alnum", "text": "where the argument type determines the function type, the function is alphanumeric when an argument is strongly typed", "observable": "yes", "restricts": "no"},
+  {"id": "strong-group-not-of-alphanumeric-members", "text": "the function is alphanumeric also where the members of the strongly-typed group are of another class", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-RV-15_5-p5", "test-digest": "9e1ea7d8a874623f", "shows": ["incl", "alnum"], "how": "read", "reader": "sonnet"},
-  {"test": "strong_group_of_national_is_alphanumeric", "test-digest": "af22aaa76ff38fcc", "shows": ["incl", "alnum"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-RV-15_5-p5", "test-digest": "9e1ea7d8a874623f", "shows": ["incl", "alnum"], "how": "read", "reader": "opus"},
+  {"test": "strong_group_of_national_is_alphanumeric", "test-digest": "af22aaa76ff38fcc", "shows": ["incl", "alnum", "strong-group-not-of-alphanumeric-members"], "how": "read", "reader": "opus"}]}

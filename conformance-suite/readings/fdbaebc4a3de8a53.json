@@ -5,7 +5,8 @@
   {"id": "sign", "text": "one less when the sign of the receiving item is separate", "observable": "yes", "restricts": "no"},
   {"id": "move", "text": "the characters, the delimiter and the count are moved by the rules for the MOVE statement", "observable": "yes", "restricts": "no"},
   {"id": "end", "text": "the delimiter item is space filled when the end of identifier-1 ends the examination", "observable": "yes", "restricts": "no"},
-  {"id": "next", "text": "examination goes on behind the delimiter, or the last character, with the next identifier-4", "observable": "yes", "restricts": "no"}],
+  {"id": "next", "text": "examination goes on behind the delimiter, or the last character, with the next identifier-4", "observable": "yes", "restricts": "no"},
+  {"id": "sign-not-separate", "text": "a signed receiving item whose sign has no position of its own receives as many characters as its size", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "l1c35_unstring_receiving_operands", "test-digest": "a962656aebd65ffc", "shows": ["move", "end"], "how": "read", "reader": "opus"},
   {"test": "pb7030_unstring_forms_85", "test-digest": "8f7a6b86a4167739", "shows": ["start", "size", "move", "next"], "how": "read", "reader": "opus"},

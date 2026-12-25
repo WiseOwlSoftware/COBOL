@@ -2,6 +2,7 @@
  "parts": [
   {"id": "no-data", "text": "NO DATA: control goes to imperative-statement-1", "observable": "implementor", "restricts": "no", "clause": "§2002:A.2.5.3 GR5", "quote": "The conditions under which data is not made available are defined by the implementor"},
   {"id": "waits", "text": "no NO DATA phrase: the run unit waits for data", "observable": "implementor", "restricts": "no", "clause": "§2002:A.2.5.3 GR5", "quote": "The conditions under which data is not made available are defined by the implementor"},
-  {"id": "unknown", "text": "an unknown queue: the status is stored and control goes on as if data had been made available", "observable": "yes", "restricts": "no"}],
+  {"id": "status", "text": "an unknown queue: the status key code 20 is stored", "observable": "yes", "restricts": "no"},
+  {"id": "unknown", "text": "an unknown queue: control goes on as if data had been made available", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-A_2_5_3-4", "test-digest": "9505c53dea203984", "shows": ["unknown"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-GR-A_2_5_3-4", "test-digest": "9505c53dea203984", "shows": ["unknown"], "how": "read", "reader": "opus"}]}

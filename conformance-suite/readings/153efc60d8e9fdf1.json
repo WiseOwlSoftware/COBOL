@@ -1,6 +1,6 @@
 {"rule-digest": "153efc60d8e9fdf1",
  "parts": [
-  {"id": "balanced", "text": "parentheses may appear only in balanced pairs", "observable": "yes", "restricts": "yes"},
+  {"id": "balanced", "text": "a left parenthesis without its right one is refused", "observable": "yes", "restricts": "yes"},
   {"id": "other-place", "text": "parentheses that delimit none of the listed things are refused", "observable": "yes", "restricts": "yes"},
   {"id": "subscripts", "text": "parentheses delimit subscripts", "observable": "yes", "restricts": "no"},
   {"id": "function-arguments", "text": "parentheses delimit a list of function arguments", "observable": "yes", "restricts": "no"},
@@ -9,7 +9,8 @@
   {"id": "arithmetic", "text": "parentheses delimit an arithmetic expression", "observable": "yes", "restricts": "no"},
   {"id": "boolean", "text": "parentheses delimit a boolean expression", "observable": "yes", "restricts": "no"},
   {"id": "conditions", "text": "parentheses delimit conditions", "observable": "yes", "restricts": "no"},
-  {"id": "pseudo-text", "text": "the exception: in pseudo-text a parenthesis need not be balanced", "observable": "yes", "restricts": "no"}],
+  {"id": "pseudo-text", "text": "the exception: in pseudo-text a parenthesis need not be balanced", "observable": "yes", "restricts": "no"},
+  {"id": "surplus-right", "text": "a right parenthesis without its left one is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-8_4_2_4_3-1", "test-digest": "6c17dc448ae27752", "shows": ["method-arguments"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_3_2-4", "test-digest": "6038f624dd747b11", "shows": ["balanced"], "how": "read", "reader": "opus"},

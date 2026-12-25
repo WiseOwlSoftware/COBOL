@@ -1,7 +1,8 @@
 {"rule-digest": "c5ce1fb2106b86dc",
  "parts": [
-  {"id": "range", "text": "the value is at least 0 and less than 1", "observable": "yes", "restricts": "no"}],
+  {"id": "below-one", "text": "the value is less than one", "observable": "yes", "restricts": "no"},
+  {"id": "not-negative", "text": "the value is greater than or equal to zero", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf38_03", "test-digest": "2ab96059ff8659d4", "shows": ["range"], "how": "read", "reader": "sonnet"},
-  {"test": "pb636_random_total_seed", "test-digest": "e2cd6971678046a5", "shows": ["range"], "how": "read", "reader": "sonnet"},
-  {"test": "random_is_at_least_zero_and_less_than_one", "test-digest": "bf888c396306310e", "shows": ["range"], "how": "read", "reader": "sonnet"}]}
+  {"test": "g85_bf38_03", "test-digest": "2ab96059ff8659d4", "shows": ["below-one", "not-negative"], "how": "read", "reader": "opus"},
+  {"test": "pb636_random_total_seed", "test-digest": "e2cd6971678046a5", "shows": ["below-one"], "how": "read", "reader": "opus"},
+  {"test": "random_is_at_least_zero_and_less_than_one", "test-digest": "bf888c396306310e", "shows": ["below-one", "not-negative"], "how": "read", "reader": "opus"}]}

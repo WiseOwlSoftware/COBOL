@@ -1,5 +1,6 @@
 {"rule-digest": "bbd385318f58deeb",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rest", "text": "an index data item as the receiving operand", "observable": "yes", "restricts": "yes"},
+  {"id": "an-index-data-item-as-the-sending-operand", "text": "an index data item as the sending operand", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "move-index-item-sender", "test-digest": "d34459be1ba18a62", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "move-index-item-sender", "test-digest": "d34459be1ba18a62", "shows": ["rest"], "how": "read", "reader": "opus"}]}

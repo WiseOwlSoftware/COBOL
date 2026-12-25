@@ -4,7 +4,8 @@
   {"id": "smaller", "text": "a record shorter than the smallest size allowed makes the WRITE unsuccessful", "observable": "yes", "restricts": "no"},
   {"id": "record-name", "text": "the size is that of the record of record-name-1", "observable": "yes", "restricts": "no"},
   {"id": "identifier", "text": "with the FILE phrase the size is that of identifier-1", "observable": "yes", "restricts": "no"},
-  {"id": "literal", "text": "with the FILE phrase the size is that of literal-1", "observable": "yes", "restricts": "no"}],
+  {"id": "literal", "text": "with the FILE phrase the size is that of literal-1", "observable": "yes", "restricts": "no"},
+  {"id": "length-after-the-format-clause", "text": "after any changes made to the record length by the FORMAT clause (length after the format clause)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "format_write_longer_than_record_clause_allows", "test-digest": "943e3d05995df48f", "shows": ["larger", "identifier"], "how": "read", "reader": "opus"},
   {"test": "pb8135_line_sequential_operand_size_depending", "test-digest": "095bcb80a2772f1f", "shows": ["larger", "smaller", "identifier", "literal"], "how": "read", "reader": "opus"},

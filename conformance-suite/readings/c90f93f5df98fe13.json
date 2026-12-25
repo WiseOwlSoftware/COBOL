@@ -1,6 +1,7 @@
 {"rule-digest": "c90f93f5df98fe13",
  "parts": [
   {"id": "at-31", "text": "an argument-1 of 31 digits is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "over", "text": "an argument-1 of 32 digits is an incorrect argument", "observable": "yes", "restricts": "no"}],
+  {"id": "over", "text": "an argument-1 of 32 digits is an incorrect argument", "observable": "yes", "restricts": "no"},
+  {"id": "total", "text": "the digits before and after the decimal separator are counted together", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb5718_numval_family_31_digits_standard", "test-digest": "ed77514c7ddf8d21", "shows": ["at-31", "over"], "how": "read", "reader": "opus", "places": 2}]}

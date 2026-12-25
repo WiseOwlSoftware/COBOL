@@ -3,7 +3,8 @@
   {"id": "converted", "text": "fixed-form lines are processed as though converted to free form", "observable": "yes", "restricts": "no"},
   {"id": "requirements", "text": "the equivalent free-form lines shall meet the requirements of free-form reference format", "observable": "no", "restricts": "no", "clause": "§2002:6", "quote": "the equivalent free-form lines shall meet the requirements of free-form reference format"},
   {"id": "longer", "text": "lines after conversion may be longer", "observable": "yes", "restricts": "no"},
-  {"id": "retained", "text": "all characters of the computer's coded character set shall be retained in alphanumeric and national literals. (See rule 3b.)", "observable": "implementor", "restricts": "no", "clause": "§2002:6", "quote": "whether such control characters may be specified in comments and the content of alphanumeric and national literals"}],
+  {"id": "retained-alphanumeric", "text": "all characters of the computer's coded character set shall be retained in alphanumeric ... literals", "observable": "yes", "restricts": "no"},
+  {"id": "retained-national", "text": "all characters of the computer's coded character set shall be retained in ... national literals", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-6-2-2", "test-digest": "87e6ccfb5662c104", "shows": ["converted", "longer"], "how": "read", "reader": "opus"},
   {"test": "pb1491_continued_literal_logical_line", "test-digest": "c65da7ffb70d60f9", "shows": ["converted"], "how": "read", "reader": "opus"}]}

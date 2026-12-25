@@ -6,10 +6,11 @@
   {"id": "alternate-22", "text": "an alternate key without DUPLICATES that is already in the file gives status 22", "observable": "yes", "restricts": "no"},
   {"id": "locks-ignored", "text": "a record lock does not prevent the detection", "observable": "yes", "restricts": "no"},
   {"id": "collating", "text": "the keys are compared by the collating sequence of the file", "observable": "yes", "restricts": "no"},
-  {"id": "boundary", "text": "where the file ends is a matter outside the language", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.51.4", "quote": "would reside outside the externally defined boundaries of the physical file"}],
+  {"id": "boundary", "text": "where the file ends is a matter outside the language", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.51.4", "quote": "would reside outside the externally defined boundaries of the physical file"},
+  {"id": "equal-key", "text": "with sequential access a prime key equal to the last one written is refused, by a) or b)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-GR-14_9_47_3-38", "test-digest": "cce2897a3812b555", "shows": ["prime-22", "alternate-22", "locks-ignored"], "how": "read", "reader": "opus"},
   {"test": "GR-14_9_51_4-42", "test-digest": "f4e7fcf647227a48", "shows": ["output-21", "prime-22", "alternate-22"], "how": "read", "reader": "opus"},
   {"test": "pb5579_indexed_write_rewrite_keys_2002", "test-digest": "79b98cb06eeed84c", "shows": ["output-21", "extend-21"], "how": "read", "reader": "opus"},
-  {"test": "write_indexed_key_collating_uniqueness", "test-digest": "8877a62e5405f1b7", "shows": ["output-21", "extend-21", "prime-22", "alternate-22", "collating"], "how": "read", "reader": "opus"},
+  {"test": "write_indexed_key_collating_uniqueness", "test-digest": "8877a62e5405f1b7", "shows": ["output-21", "extend-21", "prime-22", "alternate-22", "collating", "equal-key"], "how": "read", "reader": "opus"},
   {"test": "write_indexed_uniqueness_by_the_collating_sequence", "test-digest": "0fd478c8226968d1", "shows": ["prime-22", "alternate-22", "collating"], "how": "read", "reader": "opus"}]}

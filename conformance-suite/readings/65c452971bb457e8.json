@@ -1,7 +1,7 @@
 {"rule-digest": "65c452971bb457e8",
  "parts": [
-  {"id": "left", "text": "Z in leading positions gives spaces up to the first non-zero digit, the first position without Z or the decimal point", "observable": "yes", "restricts": "no"},
-  {"id": "all", "text": "with Z in every numeric position a value not zero gives the same result", "observable": "yes", "restricts": "no"},
+  {"id": "left", "text": "with the LOCALE phrase, Z in leading positions gives spaces up to the first non-zero digit, the first position without Z or the decimal point", "observable": "yes", "restricts": "no"},
+  {"id": "all", "text": "with the LOCALE phrase and Z in every numeric position a value not zero gives the same result", "observable": "yes", "restricts": "no"},
   {"id": "all-zero", "text": "and the value zero gives all spaces", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-13_16_38_4-15", "test-digest": "b1b76ffe18679abe", "shows": ["left", "all", "all-zero"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-13_16_38_4-15", "test-digest": "b1b76ffe18679abe", "shows": [], "how": "read", "reader": "opus"}]}

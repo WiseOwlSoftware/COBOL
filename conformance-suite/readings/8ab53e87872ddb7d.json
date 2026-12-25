@@ -8,7 +8,8 @@
   {"id": "quotation-symbol", "text": "The first nonblank character on the continuation line shall be a quotation symbol", "observable": "yes", "restricts": "yes"},
   {"id": "matching", "text": "matching the quotation symbol used in the opening delimiter", "observable": "yes", "restricts": "yes"},
   {"id": "content-continued-line", "text": "At least one alphanumeric character, national character, or hexadecimal digit of the literal content shall be specified on the continued line", "observable": "yes", "restricts": "yes"},
-  {"id": "content-continuation-line", "text": "and on each continuation line", "observable": "yes", "restricts": "yes"},
+  {"id": "content-continuation-line", "text": "and on [a] continuation line", "observable": "yes", "restricts": "yes"},
+  {"id": "content-each-continuation-line", "text": "and on each continuation line: on the second and later ones too", "observable": "yes", "restricts": "yes"},
   {"id": "content-national", "text": "At least one ... national character ... of the literal content shall be specified", "observable": "yes", "restricts": "yes"},
   {"id": "content-hexadecimal", "text": "At least one ... hexadecimal digit of the literal content shall be specified", "observable": "yes", "restricts": "yes"}],
  "pairs": [

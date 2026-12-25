@@ -1,5 +1,8 @@
 {"rule-digest": "dba59112f7189b6d",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "other-record", "text": "a RENAMES entry after another record is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb1283-renames-entry-mid-record", "test-digest": "b8d906e6b26e0775", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1283-renames-entry-mid-record", "test-digest": "b8d906e6b26e0775", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1283-renames-entry-mid-record-ok", "test-digest": "f49aeb4d18f31de0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1283_renames_legal", "test-digest": "65509bdf896492ac", "shows": [], "how": "read", "reader": "opus"}]}

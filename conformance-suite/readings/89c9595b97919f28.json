@@ -1,8 +1,10 @@
 {"rule-digest": "89c9595b97919f28",
  "parts": [
   {"id": "match", "text": "comment and blank lines in library text and pseudo-text-1 are ignored for matching", "observable": "yes", "restricts": "no"},
-  {"id": "format", "text": "the text words are those the reference format gives", "observable": "yes", "restricts": "no"},
-  {"id": "copied", "text": "comment and blank lines are copied into the resultant program", "observable": "no", "restricts": "no", "clause": "§1985:XII.2.4", "quote": "Comment lines or blank lines appearing in pseudo-text-2 are copied into the resultant program unchanged whenever pseudo-text-2 is placed into the source program as a result of text replacement."}],
+  {"id": "star-greater", "text": "the text words are those the reference format gives: *> is a text word", "observable": "yes", "restricts": "no"},
+  {"id": "continued", "text": "a word continued on the next line is one text word", "observable": "yes", "restricts": "no"},
+  {"id": "comment-pseudo-2", "text": "a comment line and a blank line of pseudo-text-2 stay a comment line and a blank line", "observable": "yes", "restricts": "no"},
+  {"id": "comment-library", "text": "a comment line and a blank line of library text outside a match stay a comment line and a blank line", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-XII_2_4-6", "test-digest": "52322126fa3041b8", "shows": ["match"], "how": "read", "reader": "opus"},
-  {"test": "pb5470-copy-star-greater-is-a-text-word", "test-digest": "e358a2e2e22503c8", "shows": ["format"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5470-copy-star-greater-is-a-text-word", "test-digest": "e358a2e2e22503c8", "shows": ["star-greater"], "how": "read", "reader": "opus"}]}

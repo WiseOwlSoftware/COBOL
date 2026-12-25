@@ -2,8 +2,10 @@
  "parts": [
   {"id": "named", "text": "an ordering-name of the ORDER TABLE clause is accepted", "observable": "yes", "restricts": "no"},
   {"id": "default", "text": "without ordering-name-1 the default ISO/IEC 14651 table is used", "observable": "yes", "restricts": "no"},
-  {"id": "refuse", "text": "a name not associated with a table in ORDER TABLE is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "refuse", "text": "a name not associated with a table in ORDER TABLE is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "table-2020", "text": "the default table is 'ISO 14651_2020_TABLE1', not the table of an earlier edition", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "AR-15_85_3-5", "test-digest": "b8bc9a8b5f0dee51", "shows": ["default"], "how": "read", "reader": "sonnet"},
-  {"test": "standard-compare-alphabet-as-ordering-name", "test-digest": "9c8dcafc06da4ccf", "shows": ["refuse"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_standard_compare_order_table", "test-digest": "fe3c573f5e8df693", "shows": ["named"], "how": "read", "reader": "sonnet"}]}
+  {"test": "AR-15_85_3-5", "test-digest": "b8bc9a8b5f0dee51", "shows": ["default"], "how": "read", "reader": "opus"},
+  {"test": "character_arguments_of_the_compare_functions", "test-digest": "16fc429ed456ffb2", "shows": ["named", "default"], "how": "read", "reader": "opus"},
+  {"test": "standard-compare-alphabet-as-ordering-name", "test-digest": "9c8dcafc06da4ccf", "shows": ["refuse"], "how": "read", "reader": "opus"},
+  {"test": "suite14_standard_compare_order_table", "test-digest": "fe3c573f5e8df693", "shows": ["named"], "how": "read", "reader": "opus"}]}

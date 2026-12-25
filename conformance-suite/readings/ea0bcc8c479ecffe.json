@@ -1,7 +1,8 @@
 {"rule-digest": "ea0bcc8c479ecffe",
  "parts": [
   {"id": "ascending", "text": "associated with an ASCENDING phrase", "observable": "yes", "restricts": "yes"},
-  {"id": "position", "text": "shall occupy the same byte positions", "observable": "yes", "restricts": "yes"}],
+  {"id": "position", "text": "shall occupy the same byte positions", "observable": "yes", "restricts": "yes"},
+  {"id": "first-only", "text": "a data-name-1 after the first may be DESCENDING and lie outside the prime record key", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_8_23_2-10", "test-digest": "32a947c592a0f2fc", "shows": ["position"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_23_2-10-2", "test-digest": "33a2726dff5d65db", "shows": [], "how": "read", "reader": "opus"},

@@ -5,11 +5,14 @@
   {"id": "last", "text": "a hyphen or underscore is not the last character", "observable": "yes", "restricts": "yes"},
   {"id": "define", "text": "the name is defined by specifying it anywhere an exception-name may be", "observable": "yes", "restricts": "no"},
   {"id": "nonfatal", "text": "user-defined conditions are nonfatal", "observable": "yes", "restricts": "no"},
-  {"id": "turn", "text": "checking is not enabled unless a TURN directive enables it", "observable": "yes", "restricts": "no"}],
+  {"id": "turn", "text": "checking is not enabled unless a TURN directive enables it", "observable": "yes", "restricts": "no"},
+  {"id": "digit", "text": "a basic digit in the suffix is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "hyphen", "text": "a hyphen inside the suffix is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-14_5_12_1-p7-legal", "test-digest": "1217530d761486d8", "shows": ["prefix", "define", "nonfatal"], "how": "read", "reader": "sonnet"},
-  {"test": "2002-SR-14_5_12_1-p7-legal-2", "test-digest": "1f6d096d9b85d9cf", "shows": ["turn"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14-user-exception-name-extended-letter", "test-digest": "f2752a6d530bf0f5", "shows": ["chars"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14-user-exception-name-trailing-hyphen", "test-digest": "bdac742f92be6b15", "shows": ["last"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14-user-exception-name-trailing-underscore", "test-digest": "add24cb3ab38ea36", "shows": ["last"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_user_exception_name_with_underscore", "test-digest": "2177b4fef715a720", "shows": ["prefix", "define", "nonfatal"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-SR-14_5_12_1-p7-legal", "test-digest": "1217530d761486d8", "shows": ["prefix", "define", "nonfatal"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_5_12_1-p7-legal-2", "test-digest": "1f6d096d9b85d9cf", "shows": ["turn"], "how": "read", "reader": "opus"},
+  {"test": "suite14-user-exception-name-extended-letter", "test-digest": "f2752a6d530bf0f5", "shows": ["chars"], "how": "read", "reader": "opus"},
+  {"test": "suite14-user-exception-name-trailing-hyphen", "test-digest": "bdac742f92be6b15", "shows": ["last"], "how": "read", "reader": "opus"},
+  {"test": "suite14-user-exception-name-trailing-underscore", "test-digest": "add24cb3ab38ea36", "shows": ["last"], "how": "read", "reader": "opus"},
+  {"test": "suite14-user-exception-name-without-user", "test-digest": "2d5f657a42362f63", "shows": ["prefix"], "how": "read", "reader": "opus"},
+  {"test": "suite14_user_exception_name_with_underscore", "test-digest": "2177b4fef715a720", "shows": ["prefix", "define", "nonfatal"], "how": "read", "reader": "opus"}]}

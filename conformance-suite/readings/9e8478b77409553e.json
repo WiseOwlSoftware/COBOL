@@ -1,10 +1,12 @@
 {"rule-digest": "9e8478b77409553e",
  "parts": [
   {"id": "identifier-3", "text": "identifier-3 after OR acts as identifier-2 does", "observable": "yes", "restricts": "no"},
-  {"id": "literal-2", "text": "literal-2 after OR acts as literal-1 does", "observable": "yes", "restricts": "no"}],
+  {"id": "literal-2", "text": "literal-2 after OR acts as literal-1 does", "observable": "yes", "restricts": "no"},
+  {"id": "recursion", "text": "identifier-3 and literal-2 written again after a further OR act alike", "observable": "yes", "restricts": "no"},
+  {"id": "all-or", "text": "ALL before an operand after OR acts as before identifier-2 or literal-1", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_44_3-1", "test-digest": "c957f0a53afbfa5c", "shows": ["identifier-3"], "how": "read", "reader": "opus"},
   {"test": "GR-14_9_48_4-1", "test-digest": "d196dceae2dd8ce2", "shows": ["identifier-3"], "how": "read", "reader": "opus"},
-  {"test": "GR-14_9_48_4-10", "test-digest": "7abb3d3a1b9e9424", "shows": ["literal-2"], "how": "read", "reader": "sonnet"},
-  {"test": "l1c35_unstring_or_operands_equal", "test-digest": "5d3cb028e49dae58", "shows": ["identifier-3", "literal-2"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "GR-14_9_48_4-10", "test-digest": "7abb3d3a1b9e9424", "shows": ["literal-2"], "how": "read", "reader": "opus"},
+  {"test": "l1c35_unstring_or_operands_equal", "test-digest": "5d3cb028e49dae58", "shows": ["identifier-3", "literal-2", "recursion", "all-or"], "how": "read", "reader": "opus"},
   {"test": "pb7030_unstring_forms_85", "test-digest": "8f7a6b86a4167739", "shows": ["literal-2"], "how": "read", "reader": "opus"}]}

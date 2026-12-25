@@ -1,7 +1,9 @@
 {"rule-digest": "85417e79f9f5e4c1",
  "parts": [
   {"id": "size", "text": "without a record description the current record has the maximum size of the RECORD clause", "observable": "yes", "restricts": "no"},
-  {"id": "group", "text": "it is moved as an alphanumeric group item", "observable": "yes", "restricts": "no"}],
+  {"id": "group", "text": "it is moved as an alphanumeric group item", "observable": "yes", "restricts": "no"},
+  {"id": "maximum", "text": "where the RECORD clause gives a minimum and a maximum, the size is the maximum", "observable": "yes", "restricts": "no"},
+  {"id": "format-2", "text": "a random READ INTO of a file without record descriptions moves such a record too", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_29_3-5", "test-digest": "94f206b0da6cd6d9", "shows": ["size"], "how": "read", "reader": "opus"},
   {"test": "pb345_record_less_fd_area_2023", "test-digest": "b6dd3679cf5ad709", "shows": ["size", "group"], "how": "read", "reader": "opus"}]}

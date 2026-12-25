@@ -1,7 +1,8 @@
 {"rule-digest": "2c398ceb8e2256e4",
  "parts": [
   {"id": "container", "text": "a program that contains another has the header", "observable": "yes", "restricts": "yes"},
-  {"id": "contained", "text": "a contained program has the header", "observable": "yes", "restricts": "yes"}],
+  {"id": "contained", "text": "a contained program has the header", "observable": "yes", "restricts": "yes"},
+  {"id": "neither", "text": "must be present if: a program that neither contains nor is contained needs no header", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb7033_program_id_forms_85", "test-digest": "28c2e8d4a8f2e445", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb988-end-program-missing-container", "test-digest": "53d00399344acff2", "shows": ["container"], "how": "read", "reader": "opus"},

@@ -7,7 +7,9 @@
   {"id": "interface", "text": "the interface referenced by that interface-name shall conform to an interface specified in the RAISING phrase", "observable": "yes", "restricts": "yes"},
   {"id": "active-class", "text": "If the data description entry of identifier-1 specifies an ACTIVE-CLASS phrase, the class of the object containing this EXIT statement is the same in the RAISING phrase", "observable": "yes", "restricts": "yes"},
   {"id": "active-factory", "text": "(of an ACTIVE-CLASS phrase) the presence or absence of the FACTORY phrase is the same in the data description entry of identifier-1 as in the RAISING phrase", "observable": "yes", "restricts": "yes"},
-  {"id": "universal", "text": "Identifier-1 shall not be a universal object reference", "observable": "yes", "restricts": "yes"}],
+  {"id": "universal", "text": "Identifier-1 shall not be a universal object reference", "observable": "yes", "restricts": "yes"},
+  {"id": "interface-conforming", "text": "an interface that conforms to the listed one without being the same is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "function", "text": "EXIT FUNCTION: identifier-1 is subject to the constraints", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-14_9_14_3-5", "test-digest": "fada72b6581e7466", "shows": [], "how": "read", "reader": "opus"},
   {"test": "exit-raising-active-class-factory-differs", "test-digest": "84d3a6e0b5caff47", "shows": ["active-factory"], "how": "read", "reader": "opus"},

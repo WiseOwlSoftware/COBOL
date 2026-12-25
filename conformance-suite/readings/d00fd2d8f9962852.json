@@ -5,11 +5,20 @@
   {"id": "program", "text": "program-prototype-name-1", "observable": "yes", "restricts": "yes"},
   {"id": "function", "text": "function-prototype-name-1", "observable": "yes", "restricts": "yes"},
   {"id": "intrinsic", "text": "intrinsic-function-name-1", "observable": "yes", "restricts": "yes"},
-  {"id": "property", "text": "property-name-1", "observable": "yes", "restricts": "yes"}],
+  {"id": "property", "text": "property-name-1", "observable": "yes", "restricts": "yes"},
+  {"id": "expands", "text": "two specifiers that differ only in EXPANDS ... USING", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-12_3_7_2-1-3", "test-digest": "b4b43d1c3446e9a3", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-12_3_7_2-1-3-control", "test-digest": "63795e3869c55e66", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2002-repository-intrinsic-and-prototype", "test-digest": "cc765f605373dd4d", "shows": ["intrinsic"], "how": "read", "reader": "opus"},
+  {"test": "g2002-repository-intrinsic-and-prototype-control", "test-digest": "afb459d417f1d6b0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2002-repository-two-function-specifiers", "test-digest": "1131c556401897f1", "shows": ["function"], "how": "read", "reader": "opus"},
+  {"test": "g2002-repository-two-function-specifiers-control", "test-digest": "11288af2948c389e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2002-repository-two-interface-specifiers", "test-digest": "2888a814b80c80a9", "shows": ["interface"], "how": "read", "reader": "opus"},
+  {"test": "g2002-repository-two-interface-specifiers-control", "test-digest": "6597b5e7eb54020c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2002-repository-two-program-specifiers", "test-digest": "a5d5b6c48719803e", "shows": ["program"], "how": "read", "reader": "opus"},
-  {"test": "g2002-repository-two-property-specifiers", "test-digest": "6c6eca2df7636b86", "shows": ["property"], "how": "read", "reader": "opus"}]}
+  {"test": "g2002-repository-two-program-specifiers-control", "test-digest": "da6fdeb1e6e9cb38", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2002-repository-two-property-specifiers", "test-digest": "6c6eca2df7636b86", "shows": ["property"], "how": "read", "reader": "opus"},
+  {"test": "g2002-repository-two-property-specifiers-control", "test-digest": "533e9e8115eced96", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1017_repository_identical_repeats", "test-digest": "5fbf10279ef7335f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb974_repository_as_phrase", "test-digest": "5ef6bb32f97a84a6", "shows": [], "how": "read", "reader": "opus"}]}

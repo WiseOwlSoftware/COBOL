@@ -4,7 +4,8 @@
   {"id": "format-2", "text": "in format 2 it counts every operand before GIVING", "observable": "yes", "restricts": "yes"},
   {"id": "giving", "text": "in format 2 the items after GIVING are left out of the composite", "observable": "yes", "restricts": "no"},
   {"id": "corr", "text": "in format 3 the composite is determined for each pair, not for all together", "observable": "yes", "restricts": "no"},
-  {"id": "corr-limit", "text": "in format 3 the composite of one pair may not exceed the limit", "observable": "yes", "restricts": "yes"}],
+  {"id": "corr-limit", "text": "in format 3 the composite of one pair may not exceed the limit", "observable": "yes", "restricts": "yes"},
+  {"id": "not-native", "text": "the limit holds only when native arithmetic is in effect", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "ca4_giving_composite", "test-digest": "1540bd805dde1b78", "shows": ["giving"], "how": "read", "reader": "opus"},
   {"test": "sr_14_9_44_3_1_corresponding_composite_per_pair", "test-digest": "f9aecbbc4165b66e", "shows": ["corr"], "how": "read", "reader": "opus"},

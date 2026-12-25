@@ -1,5 +1,10 @@
 {"rule-digest": "57190aceca85fdb1",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "order", "text": "records are ordered by a user-specified key", "observable": "yes", "restricts": "no"},
+  {"id": "sort-files", "text": "the SORT orders the records of one or more files", "observable": "yes", "restricts": "no"},
+  {"id": "combine", "text": "the MERGE combines two identically ordered files", "observable": "yes", "restricts": "no"},
+  {"id": "key-set", "text": "several keys order the records", "observable": "yes", "restricts": "no"},
+  {"id": "procedures", "text": "input and output procedures process the records before and after the SORT and after the MERGE", "observable": "yes", "restricts": "no"},
+  {"id": "no-procedure", "text": "the procedures are optional: USING and GIVING alone", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-XI_1_1-p1", "test-digest": "3e2f7beadd734459", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-XI_1_1-p1", "test-digest": "3e2f7beadd734459", "shows": ["order", "combine", "procedures"], "how": "read", "reader": "opus"}]}

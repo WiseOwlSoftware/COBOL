@@ -1,7 +1,12 @@
 {"rule-digest": "00eae4dea4d92049",
  "parts": [
   {"id": "with-lock", "text": "neither the WITH LOCK phrase", "observable": "yes", "restricts": "yes"},
-  {"id": "no-lock", "text": "nor the WITH NO LOCK phrase", "observable": "yes", "restricts": "yes"}],
+  {"id": "no-lock", "text": "nor the WITH NO LOCK phrase", "observable": "yes", "restricts": "yes"},
+  {"id": "phrases-without-automatic-locking", "text": "the phrases are accepted when automatic locking is not specified for the rewrite file", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-SR-14_8_33_2-5", "test-digest": "8f18ad42e9378e8e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_35_3-4", "test-digest": "e0d74800dfdaf42d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "l1c25-rewrite-lock-phrase-automatic", "test-digest": "371b6e37226142ee", "shows": ["no-lock"], "how": "read", "reader": "opus"},
-  {"test": "rewrite-with-lock-automatic", "test-digest": "b78a47697fa0da92", "shows": ["with-lock"], "how": "read", "reader": "opus"}]}
+  {"test": "l1c25-rewrite-lock-phrase-automatic-control", "test-digest": "aee4dac4be768519", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "rewrite-with-lock-automatic", "test-digest": "b78a47697fa0da92", "shows": ["with-lock"], "how": "read", "reader": "opus"},
+  {"test": "rewrite-with-lock-automatic-control", "test-digest": "682e8c9f7b23ac48", "shows": [], "how": "read", "reader": "opus"}]}

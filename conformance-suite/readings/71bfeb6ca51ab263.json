@@ -1,6 +1,6 @@
 {"rule-digest": "71bfeb6ca51ab263",
  "parts": [
   {"id": "type", "text": "an alphanumeric character string", "observable": "yes", "restricts": "no"},
-  {"id": "loc", "text": "the location of the statement of the last exception status", "observable": "implementor", "restricts": "no", "clause": "§2002:15.25", "quote": "the implementor-defined location of the statement associated with the last exception status"}],
+  {"id": "last", "text": "the location is that of the statement associated with the last exception status", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-RV-15_25-p1-legal", "test-digest": "14c4d37cbdabf11a", "shows": ["type"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-RV-15_25-p1-legal", "test-digest": "14c4d37cbdabf11a", "shows": ["type"], "how": "read", "reader": "opus"}]}

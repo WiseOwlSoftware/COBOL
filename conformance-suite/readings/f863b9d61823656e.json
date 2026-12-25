@@ -14,7 +14,9 @@
   {"id": "alphanumeric", "text": "a key of class alphanumeric", "observable": "yes", "restricts": "no"},
   {"id": "national", "text": "a key of class national", "observable": "yes", "restricts": "no"},
   {"id": "suppressed", "text": "a record whose alternate key is suppressed does not take part", "observable": "yes", "restricts": "no"},
-  {"id": "invalid", "text": "no record satisfies: the invalid key condition", "observable": "yes", "restricts": "no"}],
+  {"id": "invalid", "text": "no record satisfies: the invalid key condition", "observable": "yes", "restricts": "no"},
+  {"id": "record-area", "text": "the relevant parts of the record area, also past data-name-1, are the specified key", "observable": "yes", "restricts": "no"},
+  {"id": "national-order", "text": "GREATER, LESS and the like on a national key follow the national sequence of the file", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "altkey_suppress_when", "test-digest": "f96ceb9d9f5fce29", "shows": ["greater-or-equal"], "how": "read", "reader": "opus"},
   {"test": "file_collating_seq", "test-digest": "7f605f2172460555", "shows": ["greater-or-equal", "collating", "alphanumeric"], "how": "read", "reader": "opus"},

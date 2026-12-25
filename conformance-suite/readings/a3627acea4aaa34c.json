@@ -1,6 +1,8 @@
 {"rule-digest": "a3627acea4aaa34c",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the same name on two programs directly in one container", "observable": "yes", "restricts": "yes"},
+  {"id": "nest", "text": "the same name on two programs of the nest that are not directly in one container", "observable": "yes", "restricts": "yes"},
+  {"id": "other-unit", "text": "the same name on a program contained in another separately compiled program is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb660-duplicate-contained-program-name", "test-digest": "42dd8a86bff6099b", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb660-duplicate-contained-program-name-control", "test-digest": "6495fdd5cbea4eac", "shows": [], "how": "read", "reader": "opus"},

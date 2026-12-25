@@ -2,8 +2,8 @@
  "parts": [
   {"id": "standard", "text": "under standard arithmetic the argument is not rounded", "observable": "yes", "restricts": "no"},
   {"id": "decimal", "text": "under standard-decimal the argument is not rounded", "observable": "yes", "restricts": "no"},
-  {"id": "binary", "text": "under standard-binary", "observable": "implementor", "restricts": "no", "clause": "§2023:A.3", "quote": "The ARITHMETIC IS STANDARD-BINARY clause in the OPTIONS paragraph is dependent on the capabilities of the processor."}],
+  {"id": "binary", "text": "under standard-binary the argument is not rounded", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-RV-15_68_3-1", "test-digest": "2776cfa8c314671b", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "2002-RV-15_68_3-1-2", "test-digest": "4b671009503e3ee6", "shows": ["standard"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_sqrt_standard_decimal_argument_not_rounded", "test-digest": "36eff87d878c2bec", "shows": ["decimal"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-RV-15_68_3-1", "test-digest": "2776cfa8c314671b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-RV-15_68_3-1-2", "test-digest": "4b671009503e3ee6", "shows": ["standard"], "how": "read", "reader": "opus"},
+  {"test": "suite14_sqrt_standard_decimal_argument_not_rounded", "test-digest": "36eff87d878c2bec", "shows": ["decimal"], "how": "read", "reader": "opus"}]}

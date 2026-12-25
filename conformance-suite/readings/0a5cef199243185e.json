@@ -15,7 +15,10 @@
   {"id": "no-by-value", "text": "the optional word BY left out before VALUE", "observable": "yes", "restricts": "no"},
   {"id": "no-by-reference", "text": "the optional word BY left out before REFERENCE", "observable": "yes", "restricts": "no"},
   {"id": "section-sentences", "text": "sentences of a section before its first paragraph-name", "observable": "yes", "restricts": "no"},
-  {"id": "raising-several", "text": "RAISING with more than one name (the ellipsis)", "observable": "yes", "restricts": "no"}],
+  {"id": "raising-several", "text": "RAISING with more than one name (the ellipsis)", "observable": "yes", "restricts": "no"},
+  {"id": "declarative-sentence", "text": "a declarative section with a sentence and no paragraph-name", "observable": "yes", "restricts": "no"},
+  {"id": "no-method", "text": "format 3 without a method-definition", "observable": "yes", "restricts": "no"},
+  {"id": "no-sentence", "text": "a paragraph, a section and a procedure division without a sentence", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-14_1_1", "test-digest": "a3cff08b9a535b55", "shows": ["format2"], "how": "read", "reader": "opus"},
   {"test": "pb1146_procedure_division_formats", "test-digest": "fd3946056b3d6fb9", "shows": ["declaratives", "sections"], "how": "read", "reader": "opus"},

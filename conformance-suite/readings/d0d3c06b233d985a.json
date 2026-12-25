@@ -1,9 +1,12 @@
 {"rule-digest": "d0d3c06b233d985a",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rounded", "text": "the argument of a function without an equivalent arithmetic expression is rounded to 31 digits", "observable": "yes", "restricts": "no"},
+  {"id": "equivalent", "text": "the argument of a function with an equivalent arithmetic expression is not", "observable": "yes", "restricts": "no"},
+  {"id": "otherwise", "text": "nor one that the rules of the function exempt", "observable": "yes", "restricts": "no"},
+  {"id": "situation-1", "text": "nor one that is compared among the arguments of the function", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-GR-8_8_1_3_1_3_2-p1", "test-digest": "da9ccf9387ab1d4a", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "2014-GR-8_8_1_3_1_3_4-2", "test-digest": "72d3bc107aaef94f", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb5575-std-arith-function-values", "test-digest": "0909750a49742d04", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "suite14_function_argument_nearest_away", "test-digest": "0181ff4f21bc6560", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "suite14_function_argument_nearest_even", "test-digest": "2333f99c87dc798b", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-GR-8_8_1_3_1_3_2-p1", "test-digest": "da9ccf9387ab1d4a", "shows": ["rounded"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-8_8_1_3_1_3_4-2", "test-digest": "72d3bc107aaef94f", "shows": ["rounded", "equivalent", "otherwise", "situation-1"], "how": "read", "reader": "opus"},
+  {"test": "pb5575-std-arith-function-values", "test-digest": "0909750a49742d04", "shows": ["equivalent", "otherwise"], "how": "read", "reader": "opus"},
+  {"test": "suite14_function_argument_nearest_away", "test-digest": "0181ff4f21bc6560", "shows": ["rounded", "equivalent", "otherwise", "situation-1"], "how": "read", "reader": "opus"},
+  {"test": "suite14_function_argument_nearest_even", "test-digest": "2333f99c87dc798b", "shows": ["rounded", "equivalent", "otherwise", "situation-1"], "how": "read", "reader": "opus"}]}

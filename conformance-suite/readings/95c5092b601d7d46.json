@@ -2,11 +2,13 @@
  "parts": [
   {"id": "one", "text": "IS alphabet-name-1", "observable": "yes", "restricts": "no"},
   {"id": "two", "text": "IS alphabet-name-1 alphabet-name-2", "observable": "yes", "restricts": "no"},
-  {"id": "for", "text": "FOR ALPHANUMERIC and FOR NATIONAL", "observable": "yes", "restricts": "no"},
+  {"id": "for", "text": "FOR ALPHANUMERIC and FOR NATIONAL together", "observable": "yes", "restricts": "no"},
   {"id": "key-data", "text": "format 2: OF data-name-1 ...", "observable": "yes", "restricts": "no"},
   {"id": "key-name", "text": "format 2: OF record-key-name-1", "observable": "yes", "restricts": "no"},
   {"id": "collating", "text": "COLLATING left out", "observable": "yes", "restricts": "no"},
-  {"id": "is-for", "text": "IS and FOR left out", "observable": "yes", "restricts": "no"}],
+  {"id": "is-for", "text": "IS and FOR left out", "observable": "yes", "restricts": "no"},
+  {"id": "national-alone", "text": "FOR NATIONAL IS alphabet-name-2 without FOR ALPHANUMERIC", "observable": "yes", "restricts": "no"},
+  {"id": "key-level-is-omitted", "text": "format 2: IS left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-12_3_4_6_1", "test-digest": "3015baab95d6e027", "shows": ["one"], "how": "read", "reader": "opus"},
   {"test": "2014-FMT-12_4_4_6_1-4", "test-digest": "a207f49deafba9eb", "shows": [], "how": "read", "reader": "opus"},

@@ -1,9 +1,10 @@
 {"rule-digest": "516158ee4ed998d6",
  "parts": [
   {"id": "count", "text": "the number of subscripts shall equal the number of OCCURS clauses in the description of the table element being referenced", "observable": "yes", "restricts": "yes"},
-  {"id": "order", "text": "the subscripts are written in the order of successively less inclusive dimensions of the table", "observable": "yes", "restricts": "no"}],
+  {"id": "order", "text": "the subscripts are written in the order of successively less inclusive dimensions of the table", "observable": "yes", "restricts": "no"},
+  {"id": "seven", "text": "This allows a maximum of seven subscripts to be specified", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_1_2-p2", "test-digest": "fb62d7c2b95aba6a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_1_2-p2", "test-digest": "fb62d7c2b95aba6a", "shows": ["seven"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_4_1_2_2-3", "test-digest": "08ffb18c405857b6", "shows": ["order"], "how": "read", "reader": "opus"},
   {"test": "fewer-subscripts-than-occurs-clauses", "test-digest": "20bd7a445a4c8b0d", "shows": ["count"], "how": "read", "reader": "opus"},
   {"test": "fewer-subscripts-than-occurs-clauses-control", "test-digest": "7e7bff9792ac7d76", "shows": ["order"], "how": "read", "reader": "opus"},

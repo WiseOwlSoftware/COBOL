@@ -1,6 +1,7 @@
 {"rule-digest": "9991d9fc88a8716f",
  "parts": [
-  {"id": "rule", "text": "the index stands for the occurrence number of an element", "observable": "yes", "restricts": "no"},
-  {"id": "value", "text": "its value", "observable": "implementor", "restricts": "no", "clause": "§1985:IV.4.3.8.2.4", "quote": "This correspondence is defined by the implementor"}],
+  {"id": "rule", "text": "the value of the index compares and is moved as the occurrence number", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "its value", "observable": "implementor", "restricts": "no", "clause": "§1985:IV.4.3.8.2.4", "quote": "This correspondence is defined by the implementor"},
+  {"id": "element", "text": "an index of value n as a subscript references the n-th element", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "index_name_r7_windows", "test-digest": "947f0ed4aa5a80ae", "shows": ["rule"], "how": "read", "reader": "opus"}]}

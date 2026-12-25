@@ -10,7 +10,8 @@
   {"id": "content-continued-line", "text": "At least one alphanumeric character, national character, or hexadecimal digit of the literal content shall be specified on the continued line", "observable": "yes", "restricts": "yes"},
   {"id": "content-continuation-line", "text": "and on each continuation line", "observable": "yes", "restricts": "yes"},
   {"id": "content-national", "text": "At least one ... national character ... of the literal content shall be specified", "observable": "yes", "restricts": "yes"},
-  {"id": "content-hexadecimal", "text": "At least one ... hexadecimal digit of the literal content shall be specified", "observable": "yes", "restricts": "yes"}],
+  {"id": "content-hexadecimal", "text": "At least one ... hexadecimal digit of the literal content shall be specified", "observable": "yes", "restricts": "yes"},
+  {"id": "content-each-continuation-line", "text": "and on each continuation line: one of several has no content", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-6_3_1-p2", "test-digest": "4566ffc8610f24f9", "shows": ["alphanumeric", "spaces"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-6_4_1-p2", "test-digest": "5c525b279851465f", "shows": ["boolean"], "how": "read", "reader": "opus"},

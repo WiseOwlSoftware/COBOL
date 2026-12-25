@@ -1,7 +1,8 @@
 {"rule-digest": "0e443e9b5a3d7994",
  "parts": [
   {"id": "category", "text": "the key is alphanumeric", "observable": "yes", "restricts": "yes"},
-  {"id": "record", "text": "the key is in a record of the file", "observable": "yes", "restricts": "yes"}],
+  {"id": "record", "text": "the key is in a record of the file", "observable": "yes", "restricts": "yes"},
+  {"id": "other-file", "text": "a key in a record of another file is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-SR-IX_2_7_3-2", "test-digest": "8789e0ba2ff5bb0d", "shows": ["category"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-IX_2_7_3-2-control", "test-digest": "e20e485521f1b4a9", "shows": [], "how": "read", "reader": "opus"},

@@ -1,5 +1,8 @@
 {"rule-digest": "2d21025f81b84c29",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "delimiter", "text": "literal-2 or the content of identifier-2 delimits the move", "observable": "yes", "restricts": "no"},
+  {"id": "size", "text": "SIZE: the content of the complete data item is moved", "observable": "yes", "restricts": "no"},
+  {"id": "figurative", "text": "a figurative constant delimiter is a single character", "observable": "yes", "restricts": "no"},
+  {"id": "several-characters", "text": "a delimiter of several characters delimits as a whole", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf02_03", "test-digest": "148abe6b846f58f4", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf02_03", "test-digest": "148abe6b846f58f4", "shows": ["delimiter", "size", "figurative"], "how": "read", "reader": "opus"}]}

@@ -1,7 +1,9 @@
 {"rule-digest": "5c5cb47ce3a2c718",
  "parts": [
-  {"id": "next", "text": "a later reference without argument-1 returns the next number of the current sequence", "observable": "yes", "restricts": "no"}],
+  {"id": "current", "text": "a reference without argument-1 after a seeded one returns the numbers of that sequence", "observable": "yes", "restricts": "no"},
+  {"id": "advances", "text": "each further reference returns the next number, not the same one again", "observable": "yes", "restricts": "no"},
+  {"id": "unseeded", "text": "the same after a first reference without argument-1", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf42_04", "test-digest": "c806abed4e1858db", "shows": ["next"], "how": "read", "reader": "sonnet"},
-  {"test": "l1_random_unseeded_first_reference", "test-digest": "7d975151fe7b644a", "shows": ["next"], "how": "read", "reader": "sonnet"},
-  {"test": "pb1_intrinsic_formats", "test-digest": "e16ea0714c8d633c", "shows": ["next"], "how": "read", "reader": "sonnet"}]}
+  {"test": "g85_bf42_04", "test-digest": "c806abed4e1858db", "shows": ["current"], "how": "read", "reader": "opus"},
+  {"test": "l1_random_unseeded_first_reference", "test-digest": "7d975151fe7b644a", "shows": ["advances", "unseeded"], "how": "read", "reader": "opus"},
+  {"test": "pb1_intrinsic_formats", "test-digest": "e16ea0714c8d633c", "shows": ["current", "advances"], "how": "read", "reader": "opus"}]}

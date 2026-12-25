@@ -3,7 +3,8 @@
   {"id": "one-imperative", "text": "statement-1 is one or more imperative statements", "observable": "yes", "restricts": "no"},
   {"id": "one-conditional", "text": "statement-1 is a conditional statement, preceded by imperative statements", "observable": "yes", "restricts": "no"},
   {"id": "two-imperative", "text": "statement-2 is one or more imperative statements", "observable": "yes", "restricts": "no"},
-  {"id": "two-conditional", "text": "statement-2 is a conditional statement, preceded by imperative statements", "observable": "yes", "restricts": "no"}],
+  {"id": "two-conditional", "text": "statement-2 is a conditional statement, preceded by imperative statements", "observable": "yes", "restricts": "no"},
+  {"id": "conditional-alone", "text": "a conditional statement with no imperative statement before it is allowed", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb7030_if_next_sentence_forms_85", "test-digest": "9572b8c9de45fc6e", "shows": ["one-imperative", "one-conditional", "two-imperative"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "suite14_if_statement_2_forms", "test-digest": "eb999ee0e0b9d7fc", "shows": ["one-imperative", "two-imperative", "two-conditional"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "pb7030_if_next_sentence_forms_85", "test-digest": "9572b8c9de45fc6e", "shows": ["one-imperative", "one-conditional", "two-imperative"], "how": "read", "reader": "opus"},
+  {"test": "suite14_if_statement_2_forms", "test-digest": "eb999ee0e0b9d7fc", "shows": ["one-imperative", "two-imperative", "two-conditional"], "how": "read", "reader": "opus"}]}

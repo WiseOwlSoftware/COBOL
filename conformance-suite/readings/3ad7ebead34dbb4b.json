@@ -1,7 +1,8 @@
 {"rule-digest": "3ad7ebead34dbb4b",
  "parts": [
   {"id": "operands", "text": "the multiplier and the multiplicand are in the composite", "observable": "yes", "restricts": "yes"},
-  {"id": "receiver", "text": "the item after GIVING is in the composite too: all of the operands", "observable": "yes", "restricts": "yes"}],
+  {"id": "receiver", "text": "the item after GIVING is in the composite too: all of the operands", "observable": "yes", "restricts": "yes"},
+  {"id": "standard-arithmetic", "text": "when native arithmetic is not in effect the composite has no limit", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_8_25_2-4", "test-digest": "9d4302b9cdc42a00", "shows": [], "how": "read", "reader": "opus"},
   {"test": "multiply-composite-of-32-digits", "test-digest": "9106204007c6d9c3", "shows": ["operands"], "how": "read", "reader": "opus"},

@@ -6,7 +6,8 @@
   {"id": "to-end", "text": "If length is not specified, the unique data item extends from leftmost-position up to and including the rightmost position", "observable": "yes", "restricts": "no"},
   {"id": "leftmost-exception", "text": "a leftmost-position that is zero, not an integer or beyond the item raises EC-BOUND-REF-MOD", "observable": "yes", "restricts": "no"},
   {"id": "length-exception", "text": "a length that is zero or not an integer raises EC-BOUND-REF-MOD", "observable": "yes", "restricts": "no"},
-  {"id": "sum-exception", "text": "a leftmost-position within the item with a length that passes its end raises EC-BOUND-REF-MOD", "observable": "yes", "restricts": "no"}],
+  {"id": "sum-exception", "text": "a leftmost-position within the item with a length that passes its end raises EC-BOUND-REF-MOD", "observable": "yes", "restricts": "no"},
+  {"id": "last-position", "text": "a leftmost-position equal to the number of positions is within the item and raises nothing", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "FMT-8_4_3_3_2", "test-digest": "013d9b499a830701", "shows": ["leftmost", "length", "to-end"], "how": "read", "reader": "opus"},
   {"test": "ec_bound_ref_mod", "test-digest": "a17769194b1607cd", "shows": ["leftmost-exception"], "how": "read", "reader": "opus"},

@@ -1,9 +1,10 @@
 {"rule-digest": "9a5823dee69bdfb1",
  "parts": [
-  {"id": "break", "text": "a) at a control break each control footing and heading up to that level is printed, in order", "observable": "yes", "restricts": "no"},
+  {"id": "break", "text": "a) at a control break the control footing and the control heading are printed, in order", "observable": "yes", "restricts": "no"},
   {"id": "detail", "text": "b) the specified detail is printed after them", "observable": "yes", "restricts": "no"},
-  {"id": "summary", "text": "b) no detail when summary reporting is specified", "observable": "yes", "restricts": "no"}],
+  {"id": "summary", "text": "b) no detail when summary reporting is specified", "observable": "yes", "restricts": "no"},
+  {"id": "lower-levels", "text": "a) a break at a major control prints the footings and headings of the lower levels too", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_15_3-5", "test-digest": "b4bf94f07860895c", "shows": ["break", "detail"], "how": "read", "reader": "sonnet"},
-  {"test": "g2-generate-first-and-later", "test-digest": "d372a635e3b4d3aa", "shows": ["break"], "how": "read", "reader": "sonnet"},
-  {"test": "generate_report_name_prints_no_detail", "test-digest": "72e9d5c2adab1bc5", "shows": ["break", "detail", "summary"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-14_8_15_3-5", "test-digest": "b4bf94f07860895c", "shows": ["break", "detail"], "how": "read", "reader": "opus"},
+  {"test": "g2-generate-first-and-later", "test-digest": "d372a635e3b4d3aa", "shows": ["break"], "how": "read", "reader": "opus"},
+  {"test": "generate_report_name_prints_no_detail", "test-digest": "72e9d5c2adab1bc5", "shows": ["break", "detail", "summary"], "how": "read", "reader": "opus"}]}

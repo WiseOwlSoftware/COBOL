@@ -1,7 +1,8 @@
 {"rule-digest": "81b8611a7d5bd970",
  "parts": [
   {"id": "ascending", "text": "the integers of successive absolute LINE clauses are in ascending order", "observable": "yes", "restricts": "yes"},
-  {"id": "not-consecutive", "text": "the integers need not be consecutive", "observable": "yes", "restricts": "no"}],
+  {"id": "not-consecutive", "text": "the integers need not be consecutive", "observable": "yes", "restricts": "no"},
+  {"id": "third", "text": "a third absolute clause out of order is refused, the first two in order", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "c13r-line-clause-paged-legal", "test-digest": "fcfd4169519daa4e", "shows": ["not-consecutive"], "how": "read", "reader": "opus"},
   {"test": "c13r-line-paged-lines-not-increasing-flagged", "test-digest": "974a6811fa64e7e5", "shows": ["ascending"], "how": "read", "reader": "opus"},

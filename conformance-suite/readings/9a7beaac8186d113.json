@@ -5,7 +5,8 @@
   {"id": "literal-1-all", "text": "literal-1 shall not be a figurative constant that begins with the word ALL", "observable": "yes", "restricts": "yes"},
   {"id": "literal-2-all", "text": "literal-2 shall not be a figurative constant that begins with the word ALL", "observable": "yes", "restricts": "yes"},
   {"id": "literal-1-zero-length", "text": "literal-1 shall not be a zero-length literal", "observable": "yes", "restricts": "yes"},
-  {"id": "literal-2-zero-length", "text": "literal-2 shall not be a zero-length literal", "observable": "yes", "restricts": "yes"}],
+  {"id": "literal-2-zero-length", "text": "literal-2 shall not be a zero-length literal", "observable": "yes", "restricts": "yes"},
+  {"id": "other-figurative", "text": "a figurative constant that does not begin with the word ALL is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-SR-14_9_44_2-1", "test-digest": "07d2b0474c064867", "shows": ["literal-2-category"], "how": "read", "reader": "opus"},
   {"test": "pb1181-unstring-numeric-literal-delimiter", "test-digest": "a01e4e192f67f37f", "shows": ["literal-1-category"], "how": "read", "reader": "opus"},

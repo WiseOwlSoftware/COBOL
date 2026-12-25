@@ -2,7 +2,7 @@
  "parts": [
   {"id": "mode", "text": "a successful OPEN sets the open mode, which decides the statements that may refer to the file connector", "observable": "yes", "restricts": "no"},
   {"id": "input-absent", "text": "table 18, INPUT: the open is unsuccessful for an unavailable file", "observable": "yes", "restricts": "no"},
-  {"id": "input-optional", "text": "table 18, INPUT (optional file): normal open, the first read is at end or an invalid key", "observable": "yes", "restricts": "no"},
+  {"id": "input-optional", "text": "table 18, INPUT (optional file), unavailable: normal open, the first read causes the at end condition", "observable": "yes", "restricts": "no"},
   {"id": "io-absent", "text": "table 18, I-O: the open is unsuccessful for an unavailable file", "observable": "yes", "restricts": "no"},
   {"id": "io-optional", "text": "table 18, I-O (optional file): the open creates the file", "observable": "yes", "restricts": "no"},
   {"id": "output-absent", "text": "table 18, OUTPUT: the open creates the file", "observable": "yes", "restricts": "no"},
@@ -16,7 +16,9 @@
   {"id": "request-all-input", "text": "table 19, row SHARING WITH ALL OTHER, INPUT: unsuccessful only for sharing with no other", "observable": "yes", "restricts": "no"},
   {"id": "request-all-io-extend", "text": "table 19, row SHARING WITH ALL OTHER, EXTEND and I-O: normal for sharing with all other, unsuccessful for the rest", "observable": "yes", "restricts": "no"},
   {"id": "request-all-output", "text": "table 19, row SHARING WITH ALL OTHER, OUTPUT: unsuccessful", "observable": "yes", "restricts": "no"},
-  {"id": "sort-merge", "text": "table 19 with the implicit opens of SORT and MERGE", "observable": "yes", "restricts": "no"}],
+  {"id": "sort-merge", "text": "table 19 with the implicit opens of SORT and MERGE", "observable": "yes", "restricts": "no"},
+  {"id": "output-available", "text": "table 18, OUTPUT: normal open of an available file; the file contains no records", "observable": "yes", "restricts": "no"},
+  {"id": "input-optional-invalid-key", "text": "table 18, INPUT (optional file), unavailable: the first read causes the invalid key condition", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-9_1_12_8-1", "test-digest": "9d576795d7cfbb49", "shows": ["open-no-other", "request-no-other", "request-all-output"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-14_9_26_3-2", "test-digest": "ca7e84d66e77e3f8", "shows": ["open-no-other", "request-no-other", "request-read-only-input", "request-read-only-io-extend", "request-read-only-output", "request-all-input", "request-all-io-extend", "request-all-output"], "how": "read", "reader": "opus"},

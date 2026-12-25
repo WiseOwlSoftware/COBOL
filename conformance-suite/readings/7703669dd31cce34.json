@@ -2,7 +2,8 @@
  "parts": [
   {"id": "literal-1", "text": "literal-1 of a category that a MOVE does not admit to the category named after REPLACING is refused", "observable": "yes", "restricts": "yes"},
   {"id": "identifier-2", "text": "a data item referenced by identifier-2 of such a category is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "permissible", "text": "a sending item of a permissible category is accepted for each category", "observable": "yes", "restricts": "no"}],
+  {"id": "permissible", "text": "a sending item of a permissible category is accepted for each category", "observable": "yes", "restricts": "no"},
+  {"id": "each", "text": "the second of two categories is checked too", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "initialize-numeric-by-an-alphabetic-item", "test-digest": "9d16f2694b7fdd4d", "shows": ["identifier-2"], "how": "read", "reader": "opus"},
   {"test": "initialize-numeric-by-an-alphabetic-item-control", "test-digest": "2914d7b2dd4e303e", "shows": [], "how": "read", "reader": "opus"},

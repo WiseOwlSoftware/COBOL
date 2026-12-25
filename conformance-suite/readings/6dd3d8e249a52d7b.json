@@ -2,7 +2,8 @@
  "parts": [
   {"id": "null-or-restricted", "text": "identifier-8 shall be the predefined address NULL or shall reference a program-pointer", "observable": "yes", "restricts": "yes"},
   {"id": "signature", "text": "the program-prototypes associated with identifier-7 and identifier-8 shall have the same signature", "observable": "yes", "restricts": "yes"},
-  {"id": "null", "text": "the predefined address NULL is allowed for a restricted program-pointer", "observable": "yes", "restricts": "no"}],
+  {"id": "null", "text": "the predefined address NULL is allowed for a restricted program-pointer", "observable": "yes", "restricts": "no"},
+  {"id": "unrestricted-receiver", "text": "identifier-7 that is no restricted program-pointer from a restricted one: allowed", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_8_35_2-21", "test-digest": "119265d834d2328d", "shows": ["null"], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_39_3-22", "test-digest": "41f74930fa34fbc8", "shows": ["null"], "how": "read", "reader": "opus"},

@@ -2,8 +2,11 @@
  "parts": [
   {"id": "separate", "text": "several identifiers are validated as by one VALIDATE each", "observable": "yes", "restricts": "no"},
   {"id": "order", "text": "in the order written", "observable": "yes", "restricts": "no"},
-  {"id": "resume", "text": "a RESUME NEXT STATEMENT in a declarative run by one implicit VALIDATE continues with the next implicit VALIDATE", "observable": "yes", "restricts": "no"}],
+  {"id": "resume", "text": "a RESUME NEXT STATEMENT in a declarative run by one implicit VALIDATE continues with the next implicit VALIDATE", "observable": "yes", "restricts": "no"},
+  {"id": "separate-statements", "text": "the result of executing this statement is the same as if a separate VALIDATE statement had been written for each identifier-1 (separate statements)", "observable": "yes", "restricts": "no"},
+  {"id": "none-left", "text": "processing resumes at the next implicit VALIDATE statement, if any (none left)", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_46_3-3", "test-digest": "d1b5029cb24c0704", "shows": ["resume"], "how": "read", "reader": "sonnet"},
-  {"test": "2002-GR-14_8_46_3-3-2", "test-digest": "56e1c3539b9eb269", "shows": ["separate", "order"], "how": "read", "reader": "sonnet"},
-  {"test": "pb7243-validate-resume-next-statement", "test-digest": "affba41d2aa81709", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-14_8_46_3-3", "test-digest": "d1b5029cb24c0704", "shows": ["resume"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_46_3-3-2", "test-digest": "56e1c3539b9eb269", "shows": ["separate", "order"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-format-stage", "test-digest": "60929269deaa6c15", "shows": ["separate", "separate-statements"], "how": "read", "reader": "opus"},
+  {"test": "pb7243-validate-resume-next-statement", "test-digest": "affba41d2aa81709", "shows": ["none-left"], "how": "read", "reader": "opus"}]}

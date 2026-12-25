@@ -10,7 +10,8 @@
   {"id": "invalid-footing-high", "text": "a footing start greater than the page size sets EC-I-O-LINAGE, one equal to it does not", "observable": "yes", "restricts": "no"},
   {"id": "invalid-footing-zero", "text": "a footing start of zero sets EC-I-O-LINAGE", "observable": "yes", "restricts": "no"},
   {"id": "invalid-at-write", "text": "a value found out of range during a WRITE sets EC-I-O-LINAGE", "observable": "yes", "restricts": "no"},
-  {"id": "after", "text": "then LINAGE-COUNTER is 0 and later WRITEs raise the condition again", "observable": "yes", "restricts": "no"}],
+  {"id": "after", "text": "then LINAGE-COUNTER is 0 and later WRITEs raise the condition again", "observable": "yes", "restricts": "no"},
+  {"id": "footing-again", "text": "b) the data-name of the footing start is read again during a WRITE with ADVANCING PAGE or page overflow, for the next page", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_32_3-6", "test-digest": "f91e5f73ce8f18f9", "shows": ["open", "page"], "how": "read", "reader": "opus"},
   {"test": "linage-footing-of-zero-and-page-size-of-zero-at-write", "test-digest": "9e14f7f90744e942", "shows": ["invalid-size", "invalid-footing-zero", "invalid-at-write", "after"], "how": "read", "reader": "opus"},

@@ -1,11 +1,17 @@
 {"rule-digest": "0f87f5025a58a49b",
  "parts": [
-  {"id": "as-name", "text": "the content of the literal of the AS phrase is the externalized name", "observable": "yes", "restricts": "no"},
+  {"id": "program", "text": "the literal of the AS phrase is the externalized name of a program", "observable": "yes", "restricts": "no"},
+  {"id": "class-interface", "text": "of a class and an interface", "observable": "yes", "restricts": "no"},
+  {"id": "function-property", "text": "of a function and a property", "observable": "yes", "restricts": "no"},
+  {"id": "external", "text": "of an external record and an external file", "observable": "yes", "restricts": "no"},
+  {"id": "method", "text": "of a method", "observable": "yes", "restricts": "no"},
   {"id": "mapping", "text": "the formation and mapping rules of these names", "observable": "implementor", "restricts": "no", "clause": "§2002:8.3.1.1.1", "quote": "The implementor defines the formation and mapping rules of these names."}],
  "pairs": [
-  {"test": "2002-GR-11_2_3-1", "test-digest": "f5af22e63359422a", "shows": ["as-name"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-11_5_3-1", "test-digest": "05d363a2b2ad6b4e", "shows": ["as-name"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-8_3_1_1_1-p8", "test-digest": "2fc386a2e88c7359", "shows": ["as-name"], "how": "read", "reader": "opus"},
-  {"test": "GR-13_18_22_4-5", "test-digest": "b885821c3fccd1ae", "shows": ["as-name"], "how": "read", "reader": "opus"},
-  {"test": "SR-11_7_3-8", "test-digest": "e02084b523834eab", "shows": ["as-name"], "how": "read", "reader": "opus"},
-  {"test": "pb511_external_as_name", "test-digest": "aedd362cae0a688b", "shows": ["as-name"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-11_2_3-1", "test-digest": "f5af22e63359422a", "shows": ["class-interface"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-11_5_3-1", "test-digest": "05d363a2b2ad6b4e", "shows": ["class-interface"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-8_3_1_1_1-p8", "test-digest": "2fc386a2e88c7359", "shows": ["program"], "how": "read", "reader": "opus"},
+  {"test": "GR-13_18_22_4-5", "test-digest": "b885821c3fccd1ae", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-11_7_3-8", "test-digest": "e02084b523834eab", "shows": ["method"], "how": "read", "reader": "opus"},
+  {"test": "class_and_interface_by_externalized_name", "test-digest": "019ab47ae6237163", "shows": ["class-interface"], "how": "read", "reader": "opus"},
+  {"test": "pb511_external_as_name", "test-digest": "aedd362cae0a688b", "shows": ["external"], "how": "read", "reader": "opus"},
+  {"test": "pb974_repository_as_phrase", "test-digest": "5ef6bb32f97a84a6", "shows": ["class-interface", "function-property"], "how": "read", "reader": "opus"}]}

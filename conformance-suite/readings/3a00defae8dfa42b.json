@@ -2,10 +2,12 @@
  "parts": [
   {"id": "partial", "text": "the number of characters used as a partial key", "observable": "yes", "restricts": "no"},
   {"id": "alphanumeric", "text": "counted in alphanumeric positions", "observable": "yes", "restricts": "no"},
-  {"id": "national", "text": "counted in national positions", "observable": "yes", "restricts": "no"}],
+  {"id": "national", "text": "counted in national positions", "observable": "yes", "restricts": "no"},
+  {"id": "record-key-name-alphanumeric", "text": "record-key-name-1 of class alphanumeric", "observable": "yes", "restricts": "no"},
+  {"id": "record-key-name-national", "text": "record-key-name-1 of class national", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_9_41_4-13", "test-digest": "1d796c734ec0d3c6", "shows": ["partial", "alphanumeric"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "g2st01-indexed-key-operand-length", "test-digest": "927eae40e25e5da5", "shows": ["partial", "alphanumeric", "national"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb1099_record_key_source", "test-digest": "12b2b2f127f2b2ec", "shows": ["partial", "alphanumeric"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb355_start_length_past_operand", "test-digest": "119e9bf9009ec7c7", "shows": ["partial", "alphanumeric"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb357_start_length_not_integer", "test-digest": "0e1dafdd22cb7522", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "GR-14_9_41_4-13", "test-digest": "1d796c734ec0d3c6", "shows": ["partial", "alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "g2st01-indexed-key-operand-length", "test-digest": "927eae40e25e5da5", "shows": ["partial", "alphanumeric", "national"], "how": "read", "reader": "opus"},
+  {"test": "pb1099_record_key_source", "test-digest": "12b2b2f127f2b2ec", "shows": ["partial", "alphanumeric", "record-key-name-alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "pb355_start_length_past_operand", "test-digest": "119e9bf9009ec7c7", "shows": ["partial", "alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "pb357_start_length_not_integer", "test-digest": "0e1dafdd22cb7522", "shows": [], "how": "read", "reader": "opus"}]}

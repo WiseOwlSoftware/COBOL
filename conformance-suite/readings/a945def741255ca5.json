@@ -5,7 +5,8 @@
   {"id": "usage", "text": "a data item of another usage is refused", "observable": "yes", "restricts": "yes"},
   {"id": "alphanumeric-function", "text": "an alphanumeric function is accepted", "observable": "yes", "restricts": "no"},
   {"id": "national-function", "text": "a national function is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "function", "text": "a function of another type is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "function", "text": "a function of another type is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "numeric-exempt", "text": "If the NUMERIC phrase is not specified: a NUMERIC test of another usage is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-SR-8_8_4_1_3_2-3", "test-digest": "91c38b18330fb049", "shows": ["usage"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-8_8_4_1_3_2-3-2", "test-digest": "879b6bcedb1aaeae", "shows": ["function"], "how": "read", "reader": "opus"},

@@ -2,10 +2,13 @@
  "parts": [
   {"id": "data-name", "text": "data-name-1 must be the first word following the level-number", "observable": "yes", "restricts": "yes"},
   {"id": "filler", "text": "so must the key word FILLER", "observable": "yes", "restricts": "yes"},
-  {"id": "optional", "text": "either may be left out", "observable": "yes", "restricts": "no"}],
+  {"id": "optional", "text": "either may be left out", "observable": "yes", "restricts": "no"},
+  {"id": "file", "text": "the rule holds in the File Section", "observable": "yes", "restricts": "yes"},
+  {"id": "linkage", "text": "the rule holds in the Linkage Section", "observable": "yes", "restricts": "yes"},
+  {"id": "communication", "text": "the rule holds in the Communication Section", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb7029-data-name-and-filler-entries-85", "test-digest": "8e82dbc1ccf595f5", "shows": ["optional"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "r85-data-name-after-picture", "test-digest": "50beb423932442b0", "shows": ["data-name"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "r85-data-name-after-picture-control", "test-digest": "0bd9d55b25b10d85", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "r85-filler-after-picture", "test-digest": "2da7484e8448df04", "shows": ["filler"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "r85-filler-after-picture-control", "test-digest": "43f1d6d7357c07a0", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "pb7029-data-name-and-filler-entries-85", "test-digest": "8e82dbc1ccf595f5", "shows": ["optional"], "how": "read", "reader": "opus"},
+  {"test": "r85-data-name-after-picture", "test-digest": "50beb423932442b0", "shows": ["data-name"], "how": "read", "reader": "opus"},
+  {"test": "r85-data-name-after-picture-control", "test-digest": "0bd9d55b25b10d85", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-filler-after-picture", "test-digest": "2da7484e8448df04", "shows": ["filler"], "how": "read", "reader": "opus"},
+  {"test": "r85-filler-after-picture-control", "test-digest": "43f1d6d7357c07a0", "shows": [], "how": "read", "reader": "opus"}]}

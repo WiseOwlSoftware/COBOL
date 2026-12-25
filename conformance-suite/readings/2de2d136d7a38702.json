@@ -5,7 +5,10 @@
   {"id": "super", "text": "invoked with SUPER: the sending object reference is described with ACTIVE-CLASS", "observable": "yes", "restricts": "no"},
   {"id": "interface", "text": "invoked with an object reference described with an interface-name: the sending object reference is universal", "observable": "yes", "restricts": "no"},
   {"id": "other", "text": "invoked with any other object reference: the same description", "observable": "yes", "restricts": "no"},
-  {"id": "factory", "text": "the presence or absence of the FACTORY phrase is that of the returning item", "observable": "yes", "restricts": "yes"}],
+  {"id": "factory", "text": "the presence or absence of the FACTORY phrase is that of the returning item", "observable": "yes", "restricts": "yes"},
+  {"id": "class-name-refused", "text": "invoked with a class-name: a receiver that does not conform to that name with ONLY is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "self-refused", "text": "invoked with SELF: a receiver to which an ACTIVE-CLASS sender does not conform is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "other-no-only", "text": "invoked with an object reference without the ONLY phrase: the sending object reference has none, and a receiver with ONLY is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_7_2_2-2-legal", "test-digest": "7af7f88d8b5b8e06", "shows": ["class-name"], "how": "read", "reader": "opus"},
   {"test": "pb1112_active_class_invocation", "test-digest": "370c47af3b46b7c5", "shows": ["self", "other"], "how": "read", "reader": "opus"},

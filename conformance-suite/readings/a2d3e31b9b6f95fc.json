@@ -1,6 +1,7 @@
 {"rule-digest": "a2d3e31b9b6f95fc",
  "parts": [
   {"id": "contained", "text": "a program that is not common and is directly contained is called", "observable": "yes", "restricts": "no"},
-  {"id": "only-if", "text": "from another program the call does not find it", "observable": "yes", "restricts": "no"}],
+  {"id": "only-if", "text": "from another program the call does not find it", "observable": "yes", "restricts": "no"},
+  {"id": "indirect", "text": "a program contained indirectly is not found by the call", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-SR-II_6_4_1_2-4", "test-digest": "5210618f359850a3", "shows": ["contained", "only-if"], "how": "read", "reader": "opus"}]}

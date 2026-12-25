@@ -17,7 +17,9 @@
   {"id": "excl-high", "text": "the base 17 is rejected at execution, 16 is taken", "observable": "yes", "restricts": "no"},
   {"id": "excl-zero", "text": "the base 0 is rejected at execution", "observable": "yes", "restricts": "no"},
   {"id": "excl-neg", "text": "a negative base is rejected at execution", "observable": "yes", "restricts": "no"},
-  {"id": "excl-equal", "text": "two equal bases are rejected at execution", "observable": "yes", "restricts": "no"}],
+  {"id": "excl-equal", "text": "two equal bases are rejected at execution", "observable": "yes", "restricts": "no"},
+  {"id": "base-10-refused", "text": "an argument-1 that is no integer is not permitted at base 10, the last below 11", "observable": "yes", "restricts": "yes"},
+  {"id": "base-11-accepted", "text": "an argument-1 that is no integer is accepted at base 11", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "baseconvert-argument-1-not-an-integer", "test-digest": "da8c825a257f8dec", "shows": ["refuse-arg1-integer"], "how": "read", "reader": "opus"},
   {"test": "baseconvert-argument-2-not-an-integer", "test-digest": "9fd21e3903d1de82", "shows": ["refuse-arg2"], "how": "read", "reader": "opus"},

@@ -1,5 +1,8 @@
 {"rule-digest": "bb5a163bddad930f",
  "parts": [
-  {"id": "form", "text": "VALIDATE is followed by one or more identifiers", "observable": "yes", "restricts": "no"}],
+  {"id": "form", "text": "VALIDATE followed by several identifiers is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "single", "text": "VALIDATE of one identifier", "observable": "yes", "restricts": "no"},
+  {"id": "each-operand", "text": "every one of several identifiers is validated", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-FMT-14_8_46_1", "test-digest": "48dc352a58d2c55e", "shows": ["form"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-FMT-14_8_46_1", "test-digest": "48dc352a58d2c55e", "shows": ["form"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-format-stage", "test-digest": "60929269deaa6c15", "shows": ["form", "single", "each-operand"], "how": "read", "reader": "opus"}]}

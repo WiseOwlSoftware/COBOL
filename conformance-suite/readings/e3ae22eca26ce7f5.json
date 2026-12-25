@@ -4,7 +4,8 @@
   {"id": "declarative", "text": "and the statements of declarative procedures that are executed in it", "observable": "yes", "restricts": "no"},
   {"id": "active-merge", "text": "a MERGE executed in the range: the exception condition", "observable": "yes", "restricts": "no"},
   {"id": "active-release", "text": "a RELEASE executed in the range: the exception condition", "observable": "yes", "restricts": "no"},
-  {"id": "active-sort", "text": "a format 1 SORT executed in the range: the exception condition", "observable": "yes", "restricts": "no"}],
+  {"id": "active-sort", "text": "a format 1 SORT executed in the range: the exception condition", "observable": "yes", "restricts": "no"},
+  {"id": "format-2-sort", "text": "a format 2 SORT executed in the range raises no exception condition", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_36_3-12", "test-digest": "1facfaaca74d8737", "shows": ["range", "active-release"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_36_3-12-3", "test-digest": "8f06d06f05e17226", "shows": ["active-merge"], "how": "read", "reader": "opus"},

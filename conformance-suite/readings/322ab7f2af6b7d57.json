@@ -1,8 +1,9 @@
 {"rule-digest": "322ab7f2af6b7d57",
  "parts": [
-  {"id": "position", "text": "a WRITE does not move the file position indicator", "observable": "yes", "restricts": "no"}],
+  {"id": "position", "text": "a WRITE does not move the file position indicator", "observable": "yes", "restricts": "no"},
+  {"id": "relative-file", "text": "The file position indicator is not affected by the execution of a WRITE statement (relative file)", "observable": "yes", "restricts": "no", "open-at": ["1985-GR-IX.4.9.4-5"], "clause": "§1985:IX.1.1", "quote": "Each record in an indexed file is uniquely identified by the value of one or more keys within that record.", "reason": "This rule stands in the section of the Indexed I-O module; the row of section VIII has the relative file."}],
  "pairs": [
   {"test": "GR-14_9_51_4-2", "test-digest": "19d1ceaa257f62fd", "shows": ["position"], "how": "read", "reader": "opus"},
   {"test": "indexed-write-keeps-the-file-position-85", "test-digest": "816b85326e815efa", "shows": ["position"], "how": "read", "reader": "opus"},
-  {"test": "l1c37_write_keeps_fpi", "test-digest": "3a8733631861201e", "shows": ["position"], "how": "read", "reader": "opus"},
+  {"test": "l1c37_write_keeps_fpi", "test-digest": "3a8733631861201e", "shows": ["position", "relative-file"], "how": "read", "reader": "opus"},
   {"test": "pb5579_indexed_write_rewrite_keys_2002", "test-digest": "79b98cb06eeed84c", "shows": ["position"], "how": "read", "reader": "opus"}]}

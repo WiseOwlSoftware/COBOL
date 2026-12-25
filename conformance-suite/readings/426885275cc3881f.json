@@ -4,7 +4,8 @@
   {"id": "identifier-7", "text": "the data item referenced by identifier-7", "observable": "yes", "restricts": "yes"},
   {"id": "literal-4", "text": "the size of literal-4", "observable": "yes", "restricts": "yes"},
   {"id": "identifier-6", "text": "the data item referenced by identifier-6", "observable": "yes", "restricts": "yes"},
-  {"id": "figurative", "text": "When a figurative constant is used as literal-5, its size is equal to the size of literal-4 or of the data item referenced by identifier-6", "observable": "yes", "restricts": "no"}],
+  {"id": "figurative", "text": "When a figurative constant is used as literal-5, its size is equal to the size of literal-4 or of the data item referenced by identifier-6", "observable": "yes", "restricts": "no"},
+  {"id": "a-figurative-constant-as-literal-5-with-identifi", "text": "a figurative constant as literal-5 with identifier-6", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "inspect-converting-shorter-item", "test-digest": "a2d0fc42fc39ea9b", "shows": ["literal-5", "identifier-6"], "how": "read", "reader": "opus"},
   {"test": "inspect-converting-shorter-item-control", "test-digest": "afbb61b3bb273a14", "shows": [], "how": "read", "reader": "opus"},

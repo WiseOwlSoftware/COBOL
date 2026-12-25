@@ -1,5 +1,6 @@
 {"rule-digest": "a3167854dee1b820",
  "parts": [
-  {"id": "own-record", "text": "WRITE FILE from a record of the file itself does what WRITE record-name does", "observable": "yes", "restricts": "no"}],
+  {"id": "own-record", "text": "WRITE FILE from a record of the file itself does what WRITE record-name does", "observable": "yes", "restricts": "no"},
+  {"id": "one-of-several-records", "text": "record-name-1 is identified by identifier-1 (one of several records)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "suite14_write_file_same_record_area", "test-digest": "1811bd2643882c4e", "shows": ["own-record"], "how": "read", "reader": "opus"}]}

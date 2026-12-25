@@ -1,7 +1,9 @@
 {"rule-digest": "ae8a866066300879",
  "parts": [
   {"id": "within", "text": "RELEASE in the range of the input procedure of its SORT is executed", "observable": "yes", "restricts": "no"},
-  {"id": "outside", "text": "at any other time EC-FLOW-RELEASE exists", "observable": "yes", "restricts": "no"}],
+  {"id": "outside", "text": "at any other time EC-FLOW-RELEASE exists", "observable": "yes", "restricts": "no"},
+  {"id": "sort-of-another-file", "text": "executed in the input procedure of a SORT of another file: EC-FLOW-RELEASE exists", "observable": "yes", "restricts": "no"},
+  {"id": "output-procedure", "text": "executed in the output procedure of the SORT of its own file: EC-FLOW-RELEASE exists", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_30_3-1", "test-digest": "bb0774392f4451cf", "shows": ["within", "outside"], "how": "read", "reader": "opus"},
   {"test": "pb7684_release_global_sort_record_outside_sort", "test-digest": "bd03ef5efe3ad6b2", "shows": ["within", "outside"], "how": "read", "reader": "opus"}]}

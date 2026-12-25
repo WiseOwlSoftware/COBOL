@@ -3,7 +3,8 @@
   {"id": "procedure", "text": "PAGE-COUNTER must be qualified each time it is referenced in the Procedure Division if more than one report description entry is specified in the source program.", "observable": "yes", "restricts": "yes"},
   {"id": "one-report", "text": "with one report description entry PAGE-COUNTER need not be qualified in the Procedure Division", "observable": "yes", "restricts": "no"},
   {"id": "implicit", "text": "in the Report Section an unqualified reference to PAGE-COUNTER is qualified implicitly by the report in whose entry it is made", "observable": "yes", "restricts": "no"},
-  {"id": "different", "text": "the PAGE-COUNTER of a different report is referenced with its report-name", "observable": "yes", "restricts": "no"}],
+  {"id": "different", "text": "the PAGE-COUNTER of a different report is referenced with its report-name", "observable": "yes", "restricts": "no"},
+  {"id": "each-time", "text": "each reference: an unqualified one after a qualified one is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-IV_4_2_2_1_3_3_1-3", "test-digest": "72f551dc90459398", "shows": ["one-report"], "how": "read", "reader": "opus"},
   {"test": "pb1456_other_report_counters_85", "test-digest": "e0599788ac95d02e", "shows": ["implicit", "different"], "how": "read", "reader": "opus"},

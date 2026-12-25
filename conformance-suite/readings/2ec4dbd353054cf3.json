@@ -4,7 +4,8 @@
   {"id": "name", "text": "program-prototype-name-1, if literal-4 is not specified", "observable": "yes", "restricts": "yes"},
   {"id": "prototype", "text": "the name of a prototype of the compilation group", "observable": "yes", "restricts": "no"},
   {"id": "definition", "text": "the name of a definition specified previously", "observable": "yes", "restricts": "no"},
-  {"id": "external", "text": "a name for which the external repository has information", "observable": "yes", "restricts": "no"}],
+  {"id": "external", "text": "a name for which the external repository has information", "observable": "yes", "restricts": "no"},
+  {"id": "previously", "text": "a definition that follows does not count", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "GR-12_3_8_4-10", "test-digest": "f3d3b2e7f1ff779d", "shows": ["definition"], "how": "read", "reader": "opus"},
   {"test": "g2002-repository-program-names-nothing", "test-digest": "140ffcfbab858fdc", "shows": ["name"], "how": "read", "reader": "opus"},

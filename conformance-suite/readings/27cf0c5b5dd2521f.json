@@ -2,9 +2,11 @@
  "parts": [
   {"id": "data", "text": "the data items are set to their initial state", "observable": "yes", "restricts": "no"},
   {"id": "connectors", "text": "the file connectors are", "observable": "yes", "restricts": "no"},
-  {"id": "contained", "text": "those of the contained programs are", "observable": "yes", "restricts": "no"}],
+  {"id": "contained", "text": "those of the contained programs are", "observable": "yes", "restricts": "no"},
+  {"id": "contained-connectors", "text": "the file connectors of the contained programs are", "observable": "yes", "restricts": "no"},
+  {"id": "otherwise", "text": "a program without INITIAL keeps its state", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-11_9_3-3", "test-digest": "67da74238f65b138", "shows": ["data", "contained"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-11_9_3-3-2", "test-digest": "5942317fcd02f33f", "shows": ["connectors"], "how": "read", "reader": "opus"},
-  {"test": "l1c15_initial_container_resets_nested", "test-digest": "6ce96319ff0499f5", "shows": ["data", "connectors", "contained"], "how": "read", "reader": "opus"},
+  {"test": "l1c15_initial_container_resets_nested", "test-digest": "6ce96319ff0499f5", "shows": ["data", "connectors", "contained", "contained-connectors", "otherwise"], "how": "read", "reader": "opus"},
   {"test": "l1c21_initial_program_state", "test-digest": "ab133495350e0098", "shows": ["data", "connectors", "contained"], "how": "read", "reader": "opus"}]}

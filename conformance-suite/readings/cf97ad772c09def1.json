@@ -3,6 +3,7 @@
   {"id": "format1", "text": "format 1 with ASCENDING, DESCENDING and INDEXED", "observable": "yes", "restricts": "no"},
   {"id": "format2", "text": "format 2 with the same phrases", "observable": "yes", "restricts": "no"},
   {"id": "format2-bare", "text": "format 2 without a KEY phrase and without INDEXED", "observable": "yes", "restricts": "no"},
+  {"id": "format2-times", "text": "format 2 without the optional word TIMES", "observable": "yes", "restricts": "no"},
   {"id": "integer", "text": "an integer follows OCCURS", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-FMT-VI_5_8_2", "test-digest": "4790b07691333660", "shows": ["format1", "format2"], "how": "read", "reader": "opus"},

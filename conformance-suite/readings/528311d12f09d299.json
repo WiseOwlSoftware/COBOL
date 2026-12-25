@@ -5,7 +5,9 @@
   {"id": "from-positive", "text": "FROM phrase must be a positive", "observable": "yes", "restricts": "yes"},
   {"id": "from-integer", "text": "positive integer", "observable": "yes", "restricts": "yes"},
   {"id": "by-nonzero", "text": "BY phrase must be a nonzero", "observable": "yes", "restricts": "yes"},
-  {"id": "by-integer", "text": "nonzero integer", "observable": "yes", "restricts": "yes"}],
+  {"id": "by-integer", "text": "nonzero integer", "observable": "yes", "restricts": "yes"},
+  {"id": "a-negative-by-literal-with-an-index-name-is-lega", "text": "a negative BY literal with an index-name is legal", "observable": "yes", "restricts": "no"},
+  {"id": "without-an-index-name-noninteger-from-and-by-ite", "text": "without an index-name noninteger FROM and BY items are legal", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb432_varying_brace_group", "test-digest": "eb6335baa62a0bca", "shows": [], "how": "read", "reader": "opus"},
   {"test": "perform-after-index-noninteger-by", "test-digest": "427cc6bfebda2f43", "shows": ["by-item"], "how": "read", "reader": "opus"},

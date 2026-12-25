@@ -4,7 +4,8 @@
   {"id": "source", "text": "lines introduced for text on a source line are source lines", "observable": "yes", "restricts": "no"},
   {"id": "hyphen", "text": "if that line has a hyphen the introduced line has a space", "observable": "yes", "restricts": "no"},
   {"id": "literal", "text": "a literal too long for the line is continued", "observable": "yes", "restricts": "no"},
-  {"id": "error", "text": "a literal that must be continued on a debugging line is in error", "observable": "yes", "restricts": "yes"}],
+  {"id": "error", "text": "a literal that must be continued on a debugging line is in error", "observable": "yes", "restricts": "yes"},
+  {"id": "debug-next", "text": "so are the second and later lines introduced for it", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-XII_3_4-11", "test-digest": "25f28862c5f16ee4", "shows": ["literal"], "how": "read", "reader": "opus"},
   {"test": "pb5382-replace-literal-on-debugging-line", "test-digest": "6cd6e735d3c17310", "shows": ["error"], "how": "read", "reader": "opus"},

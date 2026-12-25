@@ -11,7 +11,9 @@
   {"id": "b-only", "text": "b) The argument shall be an object reference described with a class-name and the ONLY phrase", "observable": "yes", "restricts": "yes"},
   {"id": "b-factory", "text": "b) where the presence or absence of the FACTORY phrase is the same as in the formal parameter", "observable": "yes", "restricts": "yes"},
   {"id": "b-invoked", "text": "b) invoked with that name or with an object reference described with that name and the ONLY phrase", "observable": "yes", "restricts": "yes"},
-  {"id": "b-class", "text": "b) that name: the class of the argument is the one the method is invoked with", "observable": "yes", "restricts": "yes"}],
+  {"id": "b-class", "text": "b) that name: the class of the argument is the one the method is invoked with", "observable": "yes", "restricts": "yes"},
+  {"id": "factory-both", "text": "the FACTORY phrase on the argument and on the formal parameter", "observable": "yes", "restricts": "no"},
+  {"id": "factory-formal", "text": "the FACTORY phrase on the formal parameter alone", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_7_1_2_1-4", "test-digest": "379283ed248124f7", "shows": ["b-only"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_7_1_2_1-4-legal", "test-digest": "9d386f42a45e1594", "shows": ["only-reference"], "how": "read", "reader": "opus"},

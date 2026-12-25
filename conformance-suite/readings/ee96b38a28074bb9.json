@@ -3,7 +3,8 @@
   {"id": "format-1", "text": "VALUE IS literal-1", "observable": "yes", "restricts": "no"},
   {"id": "values-are", "text": "VALUES ARE with literals and a THRU range, repeated", "observable": "yes", "restricts": "no"},
   {"id": "value-is", "text": "VALUE IS in format 2", "observable": "yes", "restricts": "no"},
-  {"id": "through", "text": "THROUGH", "observable": "yes", "restricts": "no"}],
+  {"id": "through", "text": "THROUGH", "observable": "yes", "restricts": "no"},
+  {"id": "format-1-is", "text": "format 1 with the optional word IS", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-VI_5_15_2", "test-digest": "c0505fc8b01a91b2", "shows": ["format-1", "values-are"], "how": "read", "reader": "opus"},
   {"test": "pb7029-data-description-entry-forms-85", "test-digest": "45cb54fae60a5d95", "shows": ["value-is", "through"], "how": "read", "reader": "opus"}]}

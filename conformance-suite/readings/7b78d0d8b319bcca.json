@@ -1,8 +1,10 @@
 {"rule-digest": "7b78d0d8b319bcca",
  "parts": [
   {"id": "statement", "text": "without the clause the USE FOR DEBUGGING statements are comment", "observable": "yes", "restricts": "no"},
-  {"id": "section", "text": "and so are the debugging sections", "observable": "yes", "restricts": "no"}],
+  {"id": "section", "text": "and so are the debugging sections", "observable": "yes", "restricts": "no"},
+  {"id": "all", "text": "with more than one debugging section, every one is comment", "observable": "yes", "restricts": "no"},
+  {"id": "specified", "text": "with the clause the debugging sections are compiled", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-XV_2_1_3-2", "test-digest": "f3edbd6ecf15e64f", "shows": ["statement", "section"], "how": "read", "reader": "opus"},
   {"test": "pb5291_debug_section_is_comment_without_mode_85", "test-digest": "0397b10046a580c4", "shows": ["statement", "section"], "how": "read", "reader": "opus"},
-  {"test": "pb5588_floating_text_in_debugging_comment_85", "test-digest": "1887d18c7dce0321", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb5588_floating_text_in_debugging_comment_85", "test-digest": "1887d18c7dce0321", "shows": ["statement", "section"], "how": "read", "reader": "opus"}]}

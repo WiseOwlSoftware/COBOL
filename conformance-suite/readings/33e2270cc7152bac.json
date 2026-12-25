@@ -1,5 +1,8 @@
 {"rule-digest": "33e2270cc7152bac",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "an absolute LINE clause after a relative first one is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "all", "text": "an absolute clause after a relative one that is not the first is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "c13r-line-paged-absolute-after-relative-flagged", "test-digest": "511ffbdc48c71508", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "c13r-line-clause-paged-legal", "test-digest": "fcfd4169519daa4e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13r-line-paged-absolute-after-relative-flagged", "test-digest": "511ffbdc48c71508", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb7034_line_and_next_group_forms_85", "test-digest": "41958fbcff1a001b", "shows": [], "how": "read", "reader": "opus"}]}

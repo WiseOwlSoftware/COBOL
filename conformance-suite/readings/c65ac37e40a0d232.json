@@ -1,9 +1,12 @@
 {"rule-digest": "c65ac37e40a0d232",
  "parts": [
-  {"id": "organization", "text": "the organization of a file stays that of its creation", "observable": "yes", "restricts": "no"},
-  {"id": "others", "text": "another attribute set when the file is created (a key, the record size) is not changed by a later OPEN", "observable": "yes", "restricts": "no"},
-  {"id": "list", "text": "the list of the attributes", "observable": "no", "restricts": "no", "clause": "§2002:9.1.6", "quote": "Other fixed attributes of the physical file provided through COBOL are"},
-  {"id": "sharing", "text": "whether sharing is a fixed attribute", "observable": "implementor", "restricts": "no", "clause": "§2002:9.1.6", "quote": "The implementor shall specify whether the ability to share a physical file is a fixed file attribute"}],
+  {"id": "organization", "text": "the organization of a sequential file stays that of its creation", "observable": "yes", "restricts": "no"},
+  {"id": "sharing", "text": "whether sharing is a fixed attribute", "observable": "implementor", "restricts": "no", "clause": "§2002:9.1.6", "quote": "The implementor shall specify whether the ability to share a physical file is a fixed file attribute"},
+  {"id": "relative-indexed", "text": "the organization of a relative and of an indexed file stays that of its creation", "observable": "yes", "restricts": "no"},
+  {"id": "record-size", "text": "the logical record size stays that of the creation", "observable": "yes", "restricts": "no"},
+  {"id": "keys", "text": "the prime and the alternate record keys stay those of the creation", "observable": "yes", "restricts": "no"},
+  {"id": "key-sequence", "text": "the collating sequence of the keys stays that of the creation", "observable": "yes", "restricts": "no"},
+  {"id": "format", "text": "code set, record type, physical record size, padding character and record delimiter", "observable": "implementor", "restricts": "no", "clause": "§2002:14.8.26.3 GR8", "quote": "The implementor defines which of the fixed-file attributes are validated during the execution of the OPEN statement", "reason": "what these attributes leave in the physical file, and whether a different description is refused, is the choice of the implementor"}],
  "pairs": [
-  {"test": "a_later_open_leaves_the_record_size_of_the_file", "test-digest": "535daeaa60348659", "shows": ["others"], "how": "read", "reader": "opus"},
+  {"test": "a_later_open_leaves_the_record_size_of_the_file", "test-digest": "535daeaa60348659", "shows": ["record-size"], "how": "read", "reader": "opus"},
   {"test": "suite23_organization_of_a_file", "test-digest": "1f0e7056e0a4d4b0", "shows": ["organization"], "how": "read", "reader": "opus"}]}

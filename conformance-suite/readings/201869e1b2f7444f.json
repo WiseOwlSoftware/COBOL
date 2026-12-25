@@ -13,7 +13,10 @@
   {"id": "numeric-edited-national", "text": "a numeric-edited data item of usage national is inspected as though redefined as category national", "observable": "yes", "restricts": "no"},
   {"id": "unsigned-national", "text": "an unsigned numeric data item of usage national is inspected as though redefined as category national", "observable": "yes", "restricts": "no"},
   {"id": "signed-national", "text": "a signed numeric data item of usage national is inspected as though moved to an unsigned one and then as national (general rule 4c)", "observable": "yes", "restricts": "no"},
-  {"id": "operand", "text": "the same holds of an operand other than identifier-1 (identifier-3 to identifier-7)", "observable": "yes", "restricts": "no"}],
+  {"id": "operand", "text": "the same holds of identifier-6 and identifier-7", "observable": "yes", "restricts": "no"},
+  {"id": "identifier-3", "text": "the same holds of identifier-3", "observable": "yes", "restricts": "no"},
+  {"id": "identifier-4", "text": "the same holds of identifier-4", "observable": "yes", "restricts": "no"},
+  {"id": "identifier-5", "text": "the same holds of identifier-5", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-SR-VI_6_18_3-1", "test-digest": "58e9834c6fb163da", "shows": ["unsigned", "alphabetic"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_21_3-3", "test-digest": "3153a78ef73ab59e", "shows": ["unsigned", "signed", "alphabetic", "alphanumeric-edited", "numeric-edited"], "how": "read", "reader": "opus"},

@@ -4,4 +4,5 @@
   {"id": "subclass", "text": "and all the methods defined in any subclass of that class", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "l1c28_self_super_invoking_object", "test-digest": "d7ded813fe1dd4cb", "shows": ["own", "subclass"], "how": "read", "reader": "opus"},
-  {"test": "pb5580_super_reaches_shadowed_method", "test-digest": "d3edd6d48daca49b", "shows": ["own", "subclass"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5580_super_reaches_shadowed_method", "test-digest": "d3edd6d48daca49b", "shows": ["own"], "how": "read", "reader": "opus"},
+  {"test": "super_in_an_object_that_inherits_another_signature", "test-digest": "6fd60e5f3f7d576b", "shows": ["own"], "how": "read", "reader": "opus"}]}

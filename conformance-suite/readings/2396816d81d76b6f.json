@@ -1,5 +1,6 @@
 {"rule-digest": "2396816d81d76b6f",
  "parts": [
-  {"id": "rule", "text": "the syntax of the element is accepted (the item only says that support is optional; what the element does belongs to its own rules)", "observable": "yes", "restricts": "no"}],
+  {"id": "accepted", "text": "the RESUME statement is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "transfers", "text": "the RESUME statement transfers control", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_9_33_4-1", "test-digest": "4e39c56d3a781b86", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "GR-14_9_33_4-1", "test-digest": "4e39c56d3a781b86", "shows": ["accepted"], "how": "read", "reader": "opus"}]}

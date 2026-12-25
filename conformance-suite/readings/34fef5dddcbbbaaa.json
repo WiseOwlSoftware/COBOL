@@ -1,11 +1,12 @@
 {"rule-digest": "34fef5dddcbbbaaa",
  "parts": [
-  {"id": "rule", "text": "within a USE procedure no statement is executed that would cause the execution of a USE procedure previously invoked and not yet returned", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:VII.4.6.4", "quote": "there must not be the execution of any statement that would cause the execution of a USE procedure that had previously been invoked"}],
+  {"id": "rule", "text": "within a USE procedure no statement is executed that would cause the execution of a USE procedure previously invoked and not yet returned", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:VII.4.6.4", "quote": "there must not be the execution of any statement that would cause the execution of a USE procedure that had previously been invoked"},
+  {"id": "again", "text": "a USE procedure that has returned control may be executed again", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-IX_4_8_4-7", "test-digest": "f456c33212d8460e", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VIII_4_8_4-7", "test-digest": "96b8451382709f83", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "1985-GR-VII_4_6_4-7", "test-digest": "92b5ef475aac25fc", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VII_4_6_4-7", "test-digest": "92b5ef475aac25fc", "shows": ["rule", "again"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-XIII_4_8_4-7", "test-digest": "5dc367bed215030f", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-XIII_4_9_4-5", "test-digest": "a8f33007899eef0b", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "e85-rel-use-within-use", "test-digest": "2e87e7589fd794ce", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "e85-use-within-before-reporting", "test-digest": "84324451dafae1a0", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "e85-rel-use-within-use", "test-digest": "2e87e7589fd794ce", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "e85-use-within-before-reporting", "test-digest": "84324451dafae1a0", "shows": ["rule"], "how": "read", "reader": "opus"}]}

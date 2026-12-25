@@ -3,7 +3,7 @@
   {"id": "conflict", "text": "If the RETRY phrase is not specified, the record operation conflict condition exists, with its I-O status, and the REWRITE is unsuccessful", "observable": "yes", "restricts": "no"},
   {"id": "retry", "text": "If the record is not successfully rewritten as specified by the RETRY phrase, the record operation conflict condition exists", "observable": "yes", "restricts": "no"},
   {"id": "position", "text": "The file position indicator is unchanged", "observable": "yes", "restricts": "no"},
-  {"id": "attempts", "text": "additional attempts may be made to rewrite the record as specified in the RETRY phrase", "observable": "no", "restricts": "no", "clause": "§2014:14.9.33.3", "quote": "additional attempts may be made to rewrite the record as specified in the rules"}],
+  {"id": "retry-succeeds", "text": "an additional attempt specified by the RETRY phrase rewrites the record once it is no longer locked", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_33_3-10-2", "test-digest": "844bef9f2d338a98", "shows": ["conflict", "retry", "position"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "file_sharing_mutate", "test-digest": "f8db91c02450374f", "shows": ["conflict", "retry"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-GR-14_8_33_3-10-2", "test-digest": "844bef9f2d338a98", "shows": ["conflict", "retry", "position"], "how": "read", "reader": "opus"},
+  {"test": "file_sharing_mutate", "test-digest": "f8db91c02450374f", "shows": ["conflict", "retry"], "how": "read", "reader": "opus"}]}

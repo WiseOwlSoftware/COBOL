@@ -10,7 +10,10 @@
   {"id": "sign-before-currency", "text": "the currency symbol may be preceded by a '+' or a '-'", "observable": "yes", "restricts": "no"},
   {"id": "plus-minus", "text": "+ gives + or -, - gives space or -, in the position of the character-string", "observable": "yes", "restricts": "no"},
   {"id": "cr", "text": "CR gives 2 spaces or CR, two character positions of the item", "observable": "yes", "restricts": "no"},
-  {"id": "db", "text": "DB gives 2 spaces or DB, two character positions of the item", "observable": "yes", "restricts": "no"}],
+  {"id": "db", "text": "DB gives 2 spaces or DB, two character positions of the item", "observable": "yes", "restricts": "no"},
+  {"id": "zero", "text": "each sign control symbol gives its positive result for zero", "observable": "yes", "restricts": "no"},
+  {"id": "minus-before-currency", "text": "the currency symbol preceded by '-' is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "uppercase", "text": "CR and DB written in lowercase insert uppercase letters", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_5_9_5-6", "test-digest": "83f9ea7a13d4f58e", "shows": ["plus-minus", "cr"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-cr-not-rightmost-flagged", "test-digest": "e01d9f37b5a766c6", "shows": ["cr-rightmost"], "how": "read", "reader": "opus"},

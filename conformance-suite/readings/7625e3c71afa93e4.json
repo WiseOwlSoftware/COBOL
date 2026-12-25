@@ -2,6 +2,6 @@
  "parts": [
   {"id": "end", "text": "no exception: control goes to the end of the statement", "observable": "yes", "restricts": "no"},
   {"id": "not-invalid", "text": "with NOT INVALID KEY, to its imperative-statement and then to the end of the statement", "observable": "yes", "restricts": "no"},
-  {"id": "transfer", "text": "an explicit transfer of control in it follows its own rules", "observable": "no", "restricts": "no", "clause": "§1985:VIII.1.3.5", "quote": "control is transferred in accordance with the rules for that statement"}],
+  {"id": "transfer", "text": "an explicit transfer of control in it follows the rules of that statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb7032_relative_invalid_key_and_use_85", "test-digest": "93dfc3564bf01ef6", "shows": ["end", "not-invalid"], "how": "read", "reader": "opus"}]}

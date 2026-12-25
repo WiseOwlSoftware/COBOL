@@ -1,5 +1,6 @@
 {"rule-digest": "e43ab7ea4845849a",
  "parts": [
-  {"id": "rule", "text": "the FROM identifier of an index-name must have a positive value", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:VI.6.21.4", "quote": "the data item referenced by the identifier must have a positive value"}],
+  {"id": "rest", "text": "the FROM identifier of an index-name in the VARYING phrase must have a positive value", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:VI.6.21.4", "quote": "the data item referenced by the identifier must have a positive value"},
+  {"id": "an-index-name-in-the-after-phrase-set-from-an-id", "text": "an index-name in the AFTER phrase set from an identifier", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:VI.6.21.4", "quote": "the data item referenced by the identifier must have a positive value"}],
  "pairs": [
-  {"test": "1985-GR-VI_6_21_4-2", "test-digest": "f3d1bff089a692f3", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VI_6_21_4-2", "test-digest": "f3d1bff089a692f3", "shows": ["rest"], "how": "read", "reader": "opus"}]}

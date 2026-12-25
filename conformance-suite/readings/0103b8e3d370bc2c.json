@@ -1,6 +1,9 @@
 {"rule-digest": "0103b8e3d370bc2c",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "subordinate", "text": "the description of type-name-1, including its subordinate data items, shall not contain a data item described with a USAGE OBJECT REFERENCE clause: a subordinate item", "observable": "yes", "restricts": "yes"},
+  {"id": "itself", "text": "so it is when type-name-1 itself is described with USAGE OBJECT REFERENCE", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "c13r-type-file-section-object-flagged", "test-digest": "1676daa7d552f17f", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "c13r-type-file-section-object-nested-flagged", "test-digest": "67376869502f701a", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-13_16_55_2-8", "test-digest": "b54dfd416baf3f66", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13r-type-file-section-legal", "test-digest": "8dc377eb8c776527", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13r-type-file-section-object-flagged", "test-digest": "1676daa7d552f17f", "shows": ["subordinate"], "how": "read", "reader": "opus"},
+  {"test": "c13r-type-file-section-object-nested-flagged", "test-digest": "67376869502f701a", "shows": ["subordinate"], "how": "read", "reader": "opus"}]}

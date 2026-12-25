@@ -1,5 +1,7 @@
 {"rule-digest": "b35c2670523cbe1c",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "function", "text": "The STANDARD-COMPARE intrinsic function", "observable": "yes", "restricts": "no"},
+  {"id": "condition", "text": "the EC-ORDER-NOT-SUPPORTED exception condition", "observable": "yes", "restricts": "no"},
+  {"id": "order-table", "text": "the ORDER TABLE clause in the SPECIAL-NAMES paragraph", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb101_standard_compare", "test-digest": "c98cfb2c270004a2", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb101_standard_compare", "test-digest": "c98cfb2c270004a2", "shows": ["function", "order-table"], "how": "read", "reader": "opus"}]}

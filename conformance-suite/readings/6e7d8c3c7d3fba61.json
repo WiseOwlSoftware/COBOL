@@ -1,6 +1,8 @@
 {"rule-digest": "6e7d8c3c7d3fba61",
  "parts": [
   {"id": "level-1", "text": "the restriction of level 1 to one character", "observable": "no", "restricts": "no", "clause": "§1985:VI.6.18.3", "quote": "In level 1, literal-1, literal-2, and literal-3, and the data items referenced by identifier-3, identifier-4, and identifier-5 must be one character in length."},
-  {"id": "level-2", "text": "in level 2 they may be longer", "observable": "yes", "restricts": "no"}],
+  {"id": "level-2", "text": "in level 2 they may be longer", "observable": "yes", "restricts": "no"},
+  {"id": "format-3-operands-longer-than-one-character", "text": "format 3: operands longer than one character", "observable": "yes", "restricts": "no"},
+  {"id": "format-4-literal-2-longer-than-one-character", "text": "format 4: literal-2 longer than one character", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-SR-VI_6_18_3-5", "test-digest": "a1bed2f90c3e74f0", "shows": ["level-2"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "1985-SR-VI_6_18_3-5", "test-digest": "a1bed2f90c3e74f0", "shows": ["level-2"], "how": "read", "reader": "opus"}]}

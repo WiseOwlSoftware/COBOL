@@ -1,6 +1,7 @@
 {"rule-digest": "02ff097f1924c7e5",
  "parts": [
-  {"id": "flow-use", "text": "an exception that would activate again a USE procedure still active sets EC-FLOW-USE to exist", "observable": "yes", "restricts": "no"}],
+  {"id": "flow-use", "text": "an exception that would activate again a USE procedure still active sets EC-FLOW-USE to exist", "observable": "yes", "restricts": "no"},
+  {"id": "returned", "text": "a USE procedure that has returned control is executed again and does not set EC-FLOW-USE to exist", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_45_3-2", "test-digest": "a33ce034ccd60eee", "shows": ["flow-use"], "how": "read", "reader": "opus"},
   {"test": "GR-14_9_49_4-2", "test-digest": "815b2429fdb7a8b5", "shows": ["flow-use"], "how": "read", "reader": "opus"}]}

@@ -1,7 +1,8 @@
 {"rule-digest": "128b74722e045b16",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "subordinate-level", "text": "GLOBAL in an entry whose level-number is 2 to 49", "observable": "yes", "restricts": "yes"},
+  {"id": "level-77", "text": "GLOBAL in an entry whose level-number is 77", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "g2-dde-global-level-1", "test-digest": "0c9630b125647c40", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb518-global-below-level-1", "test-digest": "79f033bef5492d80", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb518-global-below-level-1", "test-digest": "79f033bef5492d80", "shows": ["subordinate-level"], "how": "read", "reader": "opus"},
   {"test": "pb518-global-below-level-1-ok", "test-digest": "53d550cfd1d3bf2b", "shows": [], "how": "read", "reader": "opus"}]}

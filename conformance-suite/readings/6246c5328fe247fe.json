@@ -17,7 +17,9 @@
   {"id": "pf-low", "text": "e, a page footing: not below integer-1", "observable": "yes", "restricts": "yes"},
   {"id": "rf-low", "text": "f, a report footing: not below integer-1", "observable": "yes", "restricts": "yes"},
   {"id": "rf-alone", "text": "f, a report footing alone on its page may lie from integer-2", "observable": "yes", "restricts": "no"},
-  {"id": "rf-alone-high", "text": "f, a report footing alone on its page: not above integer-2", "observable": "yes", "restricts": "yes"}],
+  {"id": "rf-alone-high", "text": "f, a report footing alone on its page: not above integer-2", "observable": "yes", "restricts": "yes"},
+  {"id": "rh-alone-high", "text": "a, a report heading alone on its page: not above integer-2", "observable": "yes", "restricts": "yes"},
+  {"id": "rf-alone-low", "text": "f, a report footing alone on its page: not below integer-1", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "c13r-line-clause-heading-region-legal", "test-digest": "afefc012debc56f9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13r-line-clause-paged-legal", "test-digest": "fcfd4169519daa4e", "shows": [], "how": "read", "reader": "opus"},

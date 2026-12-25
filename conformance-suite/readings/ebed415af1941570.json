@@ -1,5 +1,6 @@
 {"rule-digest": "ebed415af1941570",
  "parts": [
-  {"id": "rule", "text": "falling into the segment from another one finds the initial state", "observable": "yes", "restricts": "no"}],
+  {"id": "from-another", "text": "falling into the segment from another one finds the initial state", "observable": "yes", "restricts": "no"},
+  {"id": "same-segment", "text": "falling from one section into the next of the same segment-number is no such transfer: the state is kept", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-XVI_1_4_3-1", "test-digest": "71a781b16c255cfe", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-XVI_1_4_3-1", "test-digest": "71a781b16c255cfe", "shows": ["from-another"], "how": "read", "reader": "opus"}]}

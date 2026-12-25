@@ -5,9 +5,10 @@
   {"id": "modifier", "text": "a reference modifier", "observable": "yes", "restricts": "no"},
   {"id": "expressions", "text": "an arithmetic expression", "observable": "yes", "restricts": "no"},
   {"id": "conditions", "text": "a condition", "observable": "yes", "restricts": "no"},
-  {"id": "balanced", "text": "they may appear only in balanced pairs", "observable": "yes", "restricts": "yes"},
+  {"id": "balanced", "text": "they may appear only in balanced pairs: a left one without its right one", "observable": "yes", "restricts": "yes"},
   {"id": "delimiting", "text": "they may appear only where they delimit one of these", "observable": "yes", "restricts": "yes"},
-  {"id": "pseudo-text", "text": "except in pseudo-text: an unbalanced parenthesis is accepted there", "observable": "yes", "restricts": "no"}],
+  {"id": "pseudo-text", "text": "except in pseudo-text: an unbalanced parenthesis is accepted there", "observable": "yes", "restricts": "no"},
+  {"id": "balanced-right", "text": "a right one without its left one", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-SR-IV_4_2_1-4", "test-digest": "591135c3d607c6aa", "shows": ["subscripts", "expressions", "conditions"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_3_2-4", "test-digest": "6038f624dd747b11", "shows": ["balanced"], "how": "read", "reader": "opus"},

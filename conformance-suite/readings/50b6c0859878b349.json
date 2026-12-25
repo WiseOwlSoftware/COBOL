@@ -2,7 +2,7 @@
  "parts": [
   {"id": "pointer", "text": "with POINTER the examination begins at the position the item gives (a)", "observable": "yes", "restricts": "no"},
   {"id": "leftmost", "text": "without POINTER it begins at the leftmost position (a)", "observable": "yes", "restricts": "no"},
-  {"id": "delimited", "text": "it stops at a delimiter given by a literal or by an identifier (b)", "observable": "yes", "restricts": "no"},
+  {"id": "delimited", "text": "it stops at a delimiter given by literal-1 (b)", "observable": "yes", "restricts": "no"},
   {"id": "size", "text": "without DELIMITED BY as many characters as the receiving item has (b)", "observable": "yes", "restricts": "no"},
   {"id": "sign", "text": "one less for a separate sign (b)", "observable": "yes", "restricts": "no"},
   {"id": "end", "text": "it stops at the end of the item (b)", "observable": "yes", "restricts": "no"},
@@ -13,7 +13,8 @@
   {"id": "delimiter-end", "text": "DELIMITER IN is space filled when the end of the item is the delimiting condition (d)", "observable": "yes", "restricts": "no"},
   {"id": "count", "text": "COUNT IN receives the number of characters examined (e)", "observable": "yes", "restricts": "no"},
   {"id": "next", "text": "the examination goes on to the right of the delimiter, or of the last character transferred (f)", "observable": "yes", "restricts": "no"},
-  {"id": "repeat", "text": "with the next receiving items, until the characters are exhausted or there are no more of them (g)", "observable": "yes", "restricts": "no"}],
+  {"id": "repeat", "text": "with the next receiving items, until the characters are exhausted or there are no more of them (g)", "observable": "yes", "restricts": "no"},
+  {"id": "delimited-identifier", "text": "it stops at a delimiter given by identifier-2 (b)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-14_9_48_3-3", "test-digest": "e8051a8232f77253", "shows": ["leftmost", "delimited", "end", "move-national", "delimiter-national", "count", "next", "repeat"], "how": "read", "reader": "opus"},
   {"test": "g85_f14_04", "test-digest": "5e942b0c0541f5d0", "shows": ["leftmost", "delimited", "end", "move", "delimiter", "delimiter-end", "count", "next", "repeat"], "how": "read", "reader": "opus"},

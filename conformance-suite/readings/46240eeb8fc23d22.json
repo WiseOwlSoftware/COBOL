@@ -18,7 +18,9 @@
   {"id": "duplicate-previous", "text": "with duplicates, PREVIOUS gives the one before in the set", "observable": "yes", "restricts": "no"},
   {"id": "duplicate-previous-out", "text": "before the first duplicate, PREVIOUS gives the last record of the key value before", "observable": "yes", "restricts": "no"},
   {"id": "key-size", "text": "a relative record number too large for the relative key gives status 14 and at end", "observable": "yes", "restricts": "no"},
-  {"id": "none", "text": "when no record is found, status 10 and the at end condition", "observable": "yes", "restricts": "no"}],
+  {"id": "none", "text": "when no record is found, status 10 and the at end condition", "observable": "yes", "restricts": "no"},
+  {"id": "previous-open-sequential", "text": "after OPEN, PREVIOUS gives the first record of a sequential file", "observable": "yes", "restricts": "no"},
+  {"id": "previous-open-relative", "text": "after OPEN, PREVIOUS gives the first record of a relative file", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-12_4_5_7_4-1", "test-digest": "39ab079aaef912fe", "shows": ["collating", "none"], "how": "read", "reader": "opus"},
   {"test": "g2_read_selection_fpi", "test-digest": "59edc3d92a462764", "shows": ["invalid", "optional", "next-open", "next-start", "next-sequential", "duplicate-next", "duplicate-previous", "duplicate-previous-out", "key-size", "none"], "how": "read", "reader": "opus"},

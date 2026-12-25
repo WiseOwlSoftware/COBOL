@@ -47,7 +47,10 @@
   {"id": "options-element", "text": "the OPTIONS paragraph of a factory, instance or method definition", "observable": "yes", "restricts": "no"},
   {"id": "environment", "text": "the environment division of a program, function, class or interface definition", "observable": "yes", "restricts": "no"},
   {"id": "environment-prototype", "text": "the environment division of a program or function prototype", "observable": "yes", "restricts": "no"},
-  {"id": "environment-element", "text": "the environment division of a factory, instance or method definition", "observable": "yes", "restricts": "no"}],
+  {"id": "environment-element", "text": "the environment division of a factory, instance or method definition", "observable": "yes", "restricts": "no"},
+  {"id": "environment-each", "text": "the environment division of a function, factory and instance definition", "observable": "yes", "restricts": "no"},
+  {"id": "environment-function-prototype", "text": "the environment division of a function prototype", "observable": "yes", "restricts": "no"},
+  {"id": "no-procedure", "text": "a program definition without a procedure division", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-10_5_3-1", "test-digest": "c3ea9cb91e5a64bc", "shows": ["header", "program", "end-program", "function-prototype", "function", "environment"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-10_2-2-2-control", "test-digest": "3ea2e1efc3564e7e", "shows": ["environment-element"], "how": "read", "reader": "opus"},

@@ -1,7 +1,8 @@
 {"rule-digest": "c39d9403eb290521",
  "parts": [
   {"id": "separator", "text": "a period with a space after it ends a sentence", "observable": "yes", "restricts": "no"},
-  {"id": "only", "text": "it may be used only there and where a format shows it", "observable": "yes", "restricts": "yes"}],
+  {"id": "only", "text": "it may be used only there and where a format shows it", "observable": "yes", "restricts": "yes"},
+  {"id": "followed", "text": "a period is a separator only when a space follows it", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-8_3_2-3-2", "test-digest": "01dc1123cf44abd3", "shows": ["only"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_3_2-3-2-control", "test-digest": "c426a8630b49ea77", "shows": [], "how": "read", "reader": "opus"},

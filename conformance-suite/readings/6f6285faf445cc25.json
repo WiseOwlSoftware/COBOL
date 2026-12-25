@@ -1,9 +1,10 @@
 {"rule-digest": "6f6285faf445cc25",
  "parts": [
-  {"id": "value", "text": "the value is MAX(argument-list) - MIN(argument-list)", "observable": "yes", "restricts": "no"}],
+  {"id": "value", "text": "the value is MAX(argument-list) - MIN(argument-list)", "observable": "yes", "restricts": "no"},
+  {"id": "unordered", "text": "the same, the first argument not being the least or the last not the greatest", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-RV-15_61-p2", "test-digest": "05e098d25311d067", "shows": ["value"], "how": "read", "reader": "sonnet"},
-  {"test": "2002-RV-15_63_3-1", "test-digest": "fa11f5500045a144", "shows": ["value"], "how": "read", "reader": "sonnet"},
-  {"test": "AR-15_76_3-1", "test-digest": "b7d7fe28713bd669", "shows": ["value"], "how": "read", "reader": "sonnet"},
-  {"test": "pb2_float_argument_exact_family", "test-digest": "1cc7c34261c1a4d4", "shows": ["value"], "how": "read", "reader": "sonnet"},
-  {"test": "pb62_standard_decimal_summing_family", "test-digest": "10a8b4ef4f1bbb79", "shows": ["value"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-RV-15_61-p2", "test-digest": "05e098d25311d067", "shows": ["value"], "how": "read", "reader": "opus"},
+  {"test": "2002-RV-15_63_3-1", "test-digest": "fa11f5500045a144", "shows": ["value", "unordered"], "how": "read", "reader": "opus"},
+  {"test": "AR-15_76_3-1", "test-digest": "b7d7fe28713bd669", "shows": ["value"], "how": "read", "reader": "opus"},
+  {"test": "pb2_float_argument_exact_family", "test-digest": "1cc7c34261c1a4d4", "shows": ["value"], "how": "read", "reader": "opus"},
+  {"test": "pb62_standard_decimal_summing_family", "test-digest": "10a8b4ef4f1bbb79", "shows": ["value", "unordered"], "how": "read", "reader": "opus"}]}

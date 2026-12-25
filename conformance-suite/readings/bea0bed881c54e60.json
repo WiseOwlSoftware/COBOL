@@ -7,7 +7,8 @@
   {"id": "p-maximum", "text": "each symbol 'P' is counted in the maximum number of digit positions", "observable": "yes", "restricts": "no"},
   {"id": "s-v", "text": "S counted only with SEPARATE, V not counted", "observable": "yes", "restricts": "no"},
   {"id": "suppress", "text": "Z and *: a digit or the replacement character, counted", "observable": "yes", "restricts": "no"},
-  {"id": "currency", "text": "the currency string, then one position for each further symbol", "observable": "yes", "restricts": "no"}],
+  {"id": "currency", "text": "the symbol of a CURRENCY SIGN clause: the currency string, then one position for each further symbol", "observable": "yes", "restricts": "no"},
+  {"id": "currency-sign", "text": "the currency sign itself represents the currency string", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_38_3-13", "test-digest": "ebd9291f32f724f6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2002u-pic-cd-symbols-categories", "test-digest": "ee1c6257545dcb27", "shows": ["chars", "inserted", "s-v", "suppress", "currency"], "how": "read", "reader": "opus"},

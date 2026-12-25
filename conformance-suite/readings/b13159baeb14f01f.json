@@ -4,9 +4,10 @@
   {"id": "clauses-d2", "text": "items of D2 with REDEFINES or OCCURS are ignored", "observable": "yes", "restricts": "no"},
   {"id": "renames", "text": "items with RENAMES are ignored", "observable": "yes", "restricts": "no"},
   {"id": "subordinates", "text": "items subordinate to a REDEFINES or OCCURS item are ignored too", "observable": "yes", "restricts": "no"},
-  {"id": "index", "text": "USAGE IS INDEX items are ignored: the move and numeric conditions exclude them already", "observable": "no", "restricts": "no", "clause": "§2023:14.7.6", "quote": "the resulting move is valid according to the rules for the MOVE statement"},
   {"id": "refmod-d1", "text": "D1 may not be reference modified", "observable": "yes", "restricts": "yes"},
-  {"id": "refmod-d2", "text": "D2 may not be reference modified", "observable": "yes", "restricts": "yes"}],
+  {"id": "refmod-d2", "text": "D2 may not be reference modified", "observable": "yes", "restricts": "yes"},
+  {"id": "usage-index", "text": "an item of D1 or D2 with USAGE IS INDEX is ignored", "observable": "yes", "restricts": "no"},
+  {"id": "subordinate-to-index", "text": "items subordinate to an item with USAGE IS INDEX are ignored too", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_6_4_3-4", "test-digest": "d0dffc67536c05c7", "shows": ["clauses-d1", "clauses-d2", "subordinates"], "how": "read", "reader": "opus"},
   {"test": "g85_bf04_05", "test-digest": "7f31b96cb37b5815", "shows": ["clauses-d1", "renames", "subordinates"], "how": "read", "reader": "opus"},

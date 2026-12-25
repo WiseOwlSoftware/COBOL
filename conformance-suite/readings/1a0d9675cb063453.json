@@ -3,7 +3,9 @@
   {"id": "operand", "text": "Each identifier must refer to a numeric elementary item", "observable": "yes", "restricts": "yes"},
   {"id": "giving", "text": "each identifier following the word GIVING must refer to either an elementary numeric item or an elementary numeric edited item", "observable": "yes", "restricts": "yes"},
   {"id": "edited-operand", "text": "a numeric edited item that does not follow the word GIVING is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "edited-giving", "text": "a numeric edited item after the word GIVING is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "edited-giving", "text": "a numeric edited item after the word GIVING is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "a-second-identifier-2-of-format-1-that-is-not-nu", "text": "a second identifier-2 of format 1 that is not numeric", "observable": "yes", "restricts": "yes"},
+  {"id": "a-second-identifier-after-giving-that-is-neither", "text": "a second identifier after GIVING that is neither numeric nor numeric edited", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "multiply-alphanumeric-multiplier", "test-digest": "248a11fb8ac1ab9b", "shows": ["operand"], "how": "read", "reader": "opus"},
   {"test": "multiply-alphanumeric-multiplier-control", "test-digest": "6cae7cfa40f669e6", "shows": [], "how": "read", "reader": "opus"},

@@ -8,7 +8,9 @@
   {"id": "sender-end", "text": "or up to the end of the sender when the delimiter is not met", "observable": "yes", "restricts": "no"},
   {"id": "receiver-end", "text": "or up to the end of the receiver", "observable": "yes", "restricts": "no"},
   {"id": "size", "text": "SIZE: the entire content", "observable": "yes", "restricts": "no"},
-  {"id": "zero-length-delimiter", "text": "a zero-length identifier-2: the entire content", "observable": "yes", "restricts": "no"}],
+  {"id": "zero-length-delimiter", "text": "a zero-length identifier-2: the entire content", "observable": "yes", "restricts": "no"},
+  {"id": "several-characters", "text": "the delimiter is matched as a whole when it has several characters: one of them alone does not end the move", "observable": "yes", "restricts": "no"},
+  {"id": "receiver-end-delimited", "text": "or up to the end of the receiver, when a delimiter is specified", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_39_3-3", "test-digest": "d09ae8b05e39bb55", "shows": ["no-fill", "zero-length", "delimiter-identifier", "size", "zero-length-delimiter"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_39_3-3-2", "test-digest": "0244dc8e51047806", "shows": ["no-fill", "delimiter-literal", "sender-end", "receiver-end", "size"], "how": "read", "reader": "opus"},

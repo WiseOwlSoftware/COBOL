@@ -1,7 +1,8 @@
 {"rule-digest": "656ab52543d4e871",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "common", "text": "a common program is called from a program other than its container", "observable": "yes", "restricts": "no"},
+  {"id": "only-common", "text": "a contained program without COMMON is not callable there", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-11_9_3-2", "test-digest": "0278aa4c2fcc82b9", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "g2-program-id-common-sibling-call", "test-digest": "eb6c91a1bf289dc6", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "l1c21_common_program_visibility", "test-digest": "1046aa6f7f4013ba", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-11_9_3-2", "test-digest": "0278aa4c2fcc82b9", "shows": ["common"], "how": "read", "reader": "opus"},
+  {"test": "g2-program-id-common-sibling-call", "test-digest": "eb6c91a1bf289dc6", "shows": ["common"], "how": "read", "reader": "opus"},
+  {"test": "l1c21_common_program_visibility", "test-digest": "1046aa6f7f4013ba", "shows": ["common", "only-common"], "how": "read", "reader": "opus"}]}

@@ -1,6 +1,7 @@
 {"rule-digest": "a5751af4b55a42ba",
  "parts": [
-  {"id": "lines", "text": "integer-3 or data-name-3 is the number of lines of the top margin", "observable": "yes", "restricts": "no"},
+  {"id": "data-name", "text": "data-name-3 is the number of lines of the top margin", "observable": "yes", "restricts": "no"},
+  {"id": "integer", "text": "integer-3, other than zero, is the number of lines of the top margin", "observable": "yes", "restricts": "no"},
   {"id": "zero", "text": "the value may be zero", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb7031_linage_top_bottom_margins_85", "test-digest": "b59e8a9d4ae5eb88", "shows": ["lines", "zero"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb7031_linage_top_bottom_margins_85", "test-digest": "b59e8a9d4ae5eb88", "shows": ["data-name", "zero"], "how": "read", "reader": "opus"}]}

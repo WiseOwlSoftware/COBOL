@@ -1,7 +1,8 @@
 {"rule-digest": "a2abe4e73ad26436",
  "parts": [
   {"id": "one", "text": "a) the only record description entry is selected", "observable": "yes", "restricts": "no"},
-  {"id": "select-when", "text": "b) the entry identified by SELECT WHEN is selected", "observable": "yes", "restricts": "no"},
+  {"id": "select-when", "text": "b) SELECT WHEN identifies the first of several entries: it is selected", "observable": "yes", "restricts": "no"},
+  {"id": "select-other", "text": "b) SELECT WHEN identifies an entry other than the first: that one is selected", "observable": "yes", "restricts": "no"},
   {"id": "into", "text": "c1) READ: the description of the INTO identifier", "observable": "yes", "restricts": "no"},
   {"id": "from-item", "text": "c2) WRITE: the description of the FROM identifier", "observable": "yes", "restricts": "no"},
   {"id": "from-literal", "text": "c3a) an implicit entry PIC X(n) describes an alphanumeric literal", "observable": "yes", "restricts": "no"},

@@ -3,7 +3,8 @@
   {"id": "no-invalid-key", "text": "a random READ with neither INVALID KEY nor a USE procedure is refused", "observable": "yes", "restricts": "yes"},
   {"id": "no-at-end", "text": "a sequential READ with neither AT END nor a USE procedure is refused", "observable": "yes", "restricts": "yes"},
   {"id": "phrase", "text": "with the phrase and no USE procedure it is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "with-use", "text": "with an applicable USE procedure it is accepted without the phrase", "observable": "yes", "restricts": "no"}],
+  {"id": "with-use", "text": "with an applicable USE procedure it is accepted without the phrase", "observable": "yes", "restricts": "no"},
+  {"id": "use-other-file", "text": "a USE procedure for another file does not replace the phrase", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-SR-IX_4_5_3-7", "test-digest": "33b6dfa4a712ff24", "shows": ["no-at-end"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-IX_4_5_3-7-control", "test-digest": "8376b8e4d9f1fc10", "shows": ["phrase"], "how": "read", "reader": "opus"},

@@ -5,7 +5,8 @@
   {"id": "same", "text": "SAME AREA FOR", "observable": "yes", "restricts": "no"},
   {"id": "same-record", "text": "SAME RECORD AREA FOR", "observable": "yes", "restricts": "no"},
   {"id": "rerun-words", "text": "the optional words of RERUN left out: EVERY and OF", "observable": "yes", "restricts": "no"},
-  {"id": "same-words", "text": "the optional words of SAME left out: AREA and FOR", "observable": "yes", "restricts": "no"}],
+  {"id": "same-words", "text": "the optional words of SAME left out: AREA and FOR", "observable": "yes", "restricts": "no"},
+  {"id": "more-files", "text": "file-name-4 repeated: more than two files in one SAME clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-VIII_2_6_2", "test-digest": "1acb45f85586642a", "shows": ["same"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-IX_1_1-p1", "test-digest": "0c4e271036f9ebcb", "shows": ["same"], "how": "read", "reader": "opus"},

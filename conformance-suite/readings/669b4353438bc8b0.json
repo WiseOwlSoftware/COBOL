@@ -1,5 +1,6 @@
 {"rule-digest": "669b4353438bc8b0",
  "parts": [
-  {"id": "rule", "text": "the syntax of the element is accepted (the item only says that support is optional; what the element does belongs to its own rules)", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the syntax of the element is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "compares", "text": "the functionality is provided: the result is not the same for every pair of arguments", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "RV-15_51_4-1", "test-digest": "f00a1c57b49ff7e0", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "RV-15_51_4-1", "test-digest": "f00a1c57b49ff7e0", "shows": ["rule"], "how": "read", "reader": "opus"}]}

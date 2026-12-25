@@ -3,7 +3,7 @@
   {"id": "reference", "text": "a reference to the saved locale goes to the item", "observable": "yes", "restricts": "no"},
   {"id": "content", "text": "it is the user default locale, not the current one", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_35_3-24", "test-digest": "3f1d49f5acf35163", "shows": ["reference"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "GR-14_9_39_4-27", "test-digest": "ac40a00bd02c4f89", "shows": ["reference"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "set_locale_from_saved_locale", "test-digest": "2ccf56ea3d0bef19", "shows": ["content"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "set_locale_user_default_and_category", "test-digest": "59b8427582dd7740", "shows": ["reference"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-GR-14_8_35_3-24", "test-digest": "3f1d49f5acf35163", "shows": ["reference"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_39_4-27", "test-digest": "ac40a00bd02c4f89", "shows": ["reference"], "how": "read", "reader": "opus"},
+  {"test": "set_locale_from_saved_locale", "test-digest": "2ccf56ea3d0bef19", "shows": ["reference"], "how": "read", "reader": "opus"},
+  {"test": "set_locale_user_default_and_category", "test-digest": "59b8427582dd7740", "shows": ["reference"], "how": "read", "reader": "opus"}]}

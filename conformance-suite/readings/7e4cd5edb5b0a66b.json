@@ -6,10 +6,12 @@
   {"id": "page-fit", "text": "d) the page fit test disregards the absent lines", "observable": "yes", "restricts": "no"},
   {"id": "columns", "text": "e) absent absolute printable items do not overlap", "observable": "yes", "restricts": "no"},
   {"id": "page-width", "text": "f) absent trailing items do not exceed the page width", "observable": "yes", "restricts": "no"},
-  {"id": "sum", "text": "g) the sum counter of an absent item is not printed and not reset", "observable": "yes", "restricts": "no"}],
+  {"id": "sum-not-printed", "text": "g) the sum counter of an absent item is not printed", "observable": "yes", "restricts": "no"},
+  {"id": "sum-not-reset", "text": "g) the sum counter of an absent item is not reset", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-13_16_36_3-13-2", "test-digest": "82e7ea850af32066", "shows": ["page-fit"], "how": "read", "reader": "sonnet"},
-  {"test": "2002-GR-13_16_39_3-3", "test-digest": "85636e6780dddff4", "shows": ["sum"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-13_16_36_3-13-2", "test-digest": "82e7ea850af32066", "shows": ["page-fit"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-13_16_39_3-3", "test-digest": "85636e6780dddff4", "shows": ["sum-not-reset"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-13_16_39_3-3-2", "test-digest": "0df2119c3193948f", "shows": ["lines", "columns"], "how": "read", "reader": "opus"},
-  {"test": "arrangement_under_different_present_when", "test-digest": "7e32dc837cbe7129", "shows": ["first-line", "columns"], "how": "read", "reader": "sonnet"},
-  {"test": "suite02_absent_lines_and_items_pass_no_limit", "test-digest": "8ae3666fc8637de4", "shows": ["lines", "lower-limit", "page-width"], "how": "read", "reader": "sonnet"}]}
+  {"test": "arrangement_under_different_present_when", "test-digest": "7e32dc837cbe7129", "shows": ["first-line", "columns"], "how": "read", "reader": "opus"},
+  {"test": "suite02_absent_lines_and_items_pass_no_limit", "test-digest": "8ae3666fc8637de4", "shows": ["lines", "lower-limit", "page-width"], "how": "read", "reader": "opus"},
+  {"test": "suite02_sum_size_error_and_line_overlap", "test-digest": "437aa0c1d3aa777b", "shows": ["sum-not-reset"], "how": "read", "reader": "opus"}]}

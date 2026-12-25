@@ -2,7 +2,8 @@
  "parts": [
   {"id": "or", "text": "a match with any of the delimiters", "observable": "yes", "restricts": "no"},
   {"id": "single", "text": "the characters matched are one delimiter and belong to no other", "observable": "yes", "restricts": "no"},
-  {"id": "sequence", "text": "the delimiters are applied in the sequence written", "observable": "yes", "restricts": "no"}],
+  {"id": "sequence", "text": "the delimiters are applied in the sequence written", "observable": "yes", "restricts": "no"},
+  {"id": "or-second-first", "text": "the delimiter written second that stands first in the sending field ends the examination", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb7030_unstring_forms_85", "test-digest": "8f7a6b86a4167739", "shows": ["or", "single"], "how": "read", "reader": "opus"},
   {"test": "r85-unstring-delimiters-in-sequence", "test-digest": "589034925e015eff", "shows": ["sequence"], "how": "read", "reader": "opus"}]}

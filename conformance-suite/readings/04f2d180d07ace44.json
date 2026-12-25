@@ -3,5 +3,5 @@
   {"id": "infinity", "text": "the content is set to infinity", "observable": "yes", "restricts": "no"},
   {"id": "sign", "text": "with the sign that the SIGN phrase gives", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_9_39_4-33", "test-digest": "739cf9c26af747b9", "shows": ["infinity", "sign"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb452_set_content_float", "test-digest": "8e536ef4987dffb8", "shows": ["infinity", "sign"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "GR-14_9_39_4-33", "test-digest": "739cf9c26af747b9", "shows": ["sign"], "how": "read", "reader": "opus"},
+  {"test": "pb452_set_content_float", "test-digest": "8e536ef4987dffb8", "shows": ["sign"], "how": "read", "reader": "opus"}]}

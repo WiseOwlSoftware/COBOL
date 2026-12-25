@@ -48,7 +48,8 @@
   {"id": "other-exception", "text": "WHEN OTHER EXCEPTION", "observable": "yes", "restricts": "no"},
   {"id": "common", "text": "WHEN COMMON without the optional word EXCEPTION", "observable": "yes", "restricts": "no"},
   {"id": "common-exception", "text": "WHEN COMMON EXCEPTION", "observable": "yes", "restricts": "no"},
-  {"id": "finally", "text": "FINALLY", "observable": "yes", "restricts": "no"}],
+  {"id": "finally", "text": "FINALLY", "observable": "yes", "restricts": "no"},
+  {"id": "inline-alone", "text": "an inline PERFORM without a times-, until- or varying-phrase", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "exception_location_in_function_method_and_perform", "test-digest": "5bfbfb2957b98910", "shows": ["location", "when-name"], "how": "read", "reader": "opus"},
   {"test": "exit_leaves_when_from_any_nesting", "test-digest": "a17ebca7b7233f2d", "shows": ["inline-times", "when-name", "other", "common-exception", "finally"], "how": "read", "reader": "opus"},

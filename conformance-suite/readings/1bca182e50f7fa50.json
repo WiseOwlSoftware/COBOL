@@ -2,7 +2,8 @@
  "parts": [
   {"id": "format-2", "text": "Format 2 can be used only in connection with condition-names", "observable": "yes", "restricts": "yes"},
   {"id": "ascending", "text": "literal-2 greater than literal-3 is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "equal", "text": "literal-2 equal to literal-3 is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "equal", "text": "literal-2 equal to literal-3 is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "wherever", "text": "a THRU phrase after one that complies does not ascend: wherever the THRU phrase is used", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-VI_5_15_5-2", "test-digest": "75083c6b2f074d64", "shows": ["ascending"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_5_15_5-2-control", "test-digest": "fcc5e4388b598dfc", "shows": [], "how": "read", "reader": "opus"},
