@@ -12,6 +12,9 @@
 *> condition: in TYPED and UNIVERSAL a USE procedure completes normally, in
 *> TYPED NONE and UNIVERSAL NONE no USE statement names the condition. The
 *> method would display INVOKED and change the RETURNING item, which stays 0.
+*> In OBJECT the condition arises in the subscript of identifier-1, the object
+*> reference, which GR7a names among the operands: a compiler that evaluates it
+*> after its look at the conditions invokes the method.
 *> In METHOD the method itself propagates the condition: it was invoked, its
 *> result is in the RETURNING item, and the USE procedure runs (GR7f, GR7g).
 IDENTIFICATION DIVISION.
@@ -65,6 +68,9 @@ WORKING-STORAGE SECTION.
    05 R PIC 9 VALUE 0.
 01 O USAGE OBJECT REFERENCE PB8292C.
 01 U USAGE OBJECT REFERENCE.
+01 OT-T TYPEDEF STRONG.
+   05 OE USAGE OBJECT REFERENCE PB8292C OCCURS 2.
+01 OT TYPE OT-T.
 PROCEDURE DIVISION.
 DECLARATIVES.
 S1 SECTION.
@@ -76,6 +82,8 @@ MS SECTION.
 MP.
     INVOKE PB8292C "NEW" RETURNING O
     SET U TO O
+    SET OE(1) TO O
+    SET OE(2) TO O
     >>TURN EC-USER CHECKING ON
     DISPLAY "TYPED"
     INVOKE O "MO" USING T(PB8292G(1)) RETURNING R
@@ -88,6 +96,9 @@ MP.
     DISPLAY "  R=" RR
     DISPLAY "UNIVERSAL NONE"
     INVOKE U "MO" USING T(PB8292G(2)) RETURNING R
+    DISPLAY "  R=" RR
+    DISPLAY "OBJECT"
+    INVOKE OE(PB8292G(1)) "MO" USING T(1) RETURNING R
     DISPLAY "  R=" RR
     DISPLAY "CONTROL"
     INVOKE O "MO" USING T(PB8292G(4)) RETURNING R

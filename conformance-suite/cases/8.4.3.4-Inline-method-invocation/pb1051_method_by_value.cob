@@ -22,7 +22,7 @@
       *> parameter, BY VALUE is assumed": a bare argument into a BY VALUE formal is BY VALUE.
       *> §2002:14.1.3 GR10: the formal is a copy; the callee's store never reaches the caller.
       *> §2002:14.1.3 GR4: "Both the BY REFERENCE and the BY VALUE phrases are transitive": the second formal
-      *> of USING BY VALUE A B is BY VALUE too. §2002:9.3.11: the class implements the interface's method
+      *> of USING BY VALUE A B is BY VALUE too: ADD2 stores 0 in both, and N and M keep their values. §2002:9.3.11: the class implements the interface's method
       *> with the identical BY VALUE formal. Every value stays within its PICTURE.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1051D.
@@ -61,6 +61,10 @@
            INVOKE O "ADD2" USING N M RETURNING TOT.
            MOVE TOT TO E.
            DISPLAY "TOT=" E.
+           MOVE N TO E.
+           DISPLAY "ADD2 N=" E.
+           MOVE M TO E.
+           DISPLAY "ADD2 M=" E.
       *> pointer: the callee SETs its copy to NULL; the caller's pointer is untouched
            SET PTR TO ADDRESS OF N.
            INVOKE O "SETPTR" USING BY VALUE PTR.
@@ -143,6 +147,7 @@
        PROCEDURE DIVISION USING BY VALUE A B RETURNING R.
            COMPUTE R = A + B.
            MOVE 0 TO A.
+           MOVE 0 TO B.
        END METHOD ADD2.
        METHOD-ID. MIX.
        DATA DIVISION.

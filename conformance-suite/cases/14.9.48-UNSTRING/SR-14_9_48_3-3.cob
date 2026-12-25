@@ -2,7 +2,7 @@
       *> id: SR-14_9_48_3-3
       *> rules: [SR-14.9.48.3-3, 2014-GR-14.9.44.3-11,
       *>    2014-SR-14.9.44.2-3, 2014-SR-14.9.44.2-4, GR-14.9.48.4-11,
-      *>    SR-14.9.48.3-4]
+      *>    SR-14.9.48.3-4, SR-14.9.48.3-1, 2014-SR-14.9.44.2-1]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---
@@ -11,6 +11,9 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> SR1: "Literal-1 and literal-2 shall be literals of the category
+      *> alphanumeric or national": the last UNSTRING has a national
+      *> literal in both places, and each of them is found.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. UNSNAT.
        DATA DIVISION.
@@ -55,4 +58,11 @@
            DISPLAY C1-E
            MOVE T TO T-E
            DISPLAY T-E
+           MOVE N"AB,CDE;F" TO SRC
+           UNSTRING SRC DELIMITED BY N"," OR N";" INTO R1 R2 R3
+           IF R1 = N"AB" AND R2 = N"CDE" AND R3 = N"F"
+              DISPLAY "LITERAL-2 OK"
+           ELSE
+              DISPLAY "LITERAL-2 BAD"
+           END-IF
            STOP RUN.

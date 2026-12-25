@@ -1,18 +1,19 @@
       *>--- conformance-case
       *> id: 2002-GR-14_5_12_1_1-2
-      *> rules: [2002-GR-14.5.12.1.1-2]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.5.12.1.1-2, 2014-GR-14.6.12.1.1-2,
+      *>    GR-14.6.13.1.2-2]
+      *> accept: {from: 2002}
+      *> requires: [A.3-46]
       *> source-format: fixed
       *>---
-      *> §2002:14.5.12.1.1 GR2 (Exception conditions). An output test:
-      *> the program must translate and run at 2002 and DISPLAY exactly
-      *> the lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
-      *> 14.5.12.1.1: a declarative ends abnormally only if a
-      *> STOP/GOBACK/EXIT of this program runs in it or an activated
-      *> element terminates the run unit; SUBP's GOBACK returns to D1;
-      *> by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:14.5.12.1.1 (§2014:14.6.12.1.1, §2023:14.6.13.1.2): a
+      *> declarative procedure does not complete normally if "Any
+      *> directly or indirectly activated runtime element terminates
+      *> the run unit." SUBP, which the declarative calls, only
+      *> returns, so D1 completes normally, and after the nonfatal
+      *> EC-OVERFLOW-STRING the main program goes on after STRING.
+      *> Fails if every activation in a declarative counts as an
+      *> abnormal completion: AFTER is then not displayed.
 000100 >>TURN EC-ALL CHECKING ON
 000200 IDENTIFICATION DIVISION.
 000300 PROGRAM-ID. MAINP.
