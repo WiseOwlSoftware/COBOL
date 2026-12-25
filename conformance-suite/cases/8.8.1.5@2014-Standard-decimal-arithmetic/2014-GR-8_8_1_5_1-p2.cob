@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2014-GR-8_8_1_5_1-p2
-      *> rules: [2014-GR-8.8.1.5.1-p2, 2014-GR-8.8.1.5.1-2]
-      *> accept: [2014]
+      *> rules: [2014-GR-8.8.1.5.1-p2, 2014-GR-8.8.1.5.1-2,
+      *>    GR-8.8.1.5.2-2]
+      *> accept: {from: 2014}
       *> requires: [A.3-1, A.3-3, A.3-46]
       *> source-format: fixed
       *>---
@@ -10,7 +11,8 @@
       *> exactly the lines its .out holds, the outcome the rule
       *> requires. Placed from written and run by inventory-2014
       *> repair-r1 by scripts/spec/place_witnesses.py (kb/Work PB4995).
-      *> §2014:8.8.1.5.1 GR2: "The size error condition is set to exist
+      *> §2014:8.8.1.5.1 GR2, §2023:8.8.1.5.2 GR2: "The size error
+      *> condition is set to exist
       *> and the EC-SIZE-OVERFLOW or EC-SIZE-UNDERFLOW exception
       *> condition is set to exist if the value is too large or too
       *> small, respectively, to be contained in an item in decimal128

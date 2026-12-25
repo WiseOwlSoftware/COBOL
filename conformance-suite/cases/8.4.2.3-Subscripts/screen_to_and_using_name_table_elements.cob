@@ -1,11 +1,11 @@
       *>--- conformance-case
       *> id: screen_to_and_using_name_table_elements
-      *> rules: [SR-8.4.2.3.3-5]
-      *> accept: {from: 2023}
+      *> rules: [SR-8.4.2.3.3-5, 2014-SR-8.4.1.2.2-5]
+      *> accept: {from: 2014}
       *> requires: [A.4.2]
       *> source-format: fixed
       *>---
-      *> §2023:8.4.2.3.3 SR5: "Each table element reference shall be
+      *> §2014:8.4.1.2.2 SR5, §2023:8.4.2.3.3 SR5: "Each table element reference shall be
       *> subscripted except when such reference appears: ... f) In the
       *> FROM, TO, or USING clause of a screen description entry when
       *> the subject of the entry has an OCCURS clause."
