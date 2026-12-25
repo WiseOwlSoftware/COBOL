@@ -2,7 +2,7 @@
 *> id: external-linage-externality-at-2023
 *> rules: [GR-14.8.4.2-p1]
 *> flag: {kind: syntax, at: {from: 2023}, why: "the 2023 text states the rule among its general rules of conformance"}
-*> control: external_file_linage_item_is_external
+*> control: external_linage_item_with_the_external_clause
 *> requires: [A.4.11]
 *> source-format: free
 *>---
@@ -23,7 +23,8 @@
            .
        01 REC PIC X(10).
        WORKING-STORAGE SECTION.
-       01 WS-LN PIC 99 VALUE 10.
+       01 WS-LN PIC 99.
        PROCEDURE DIVISION.
        MAIN.
+           DISPLAY "RUNS"
            STOP RUN.
