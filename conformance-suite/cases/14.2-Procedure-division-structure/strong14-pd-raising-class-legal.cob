@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: strong14-pd-raising-class-legal
       *> rules: [SR-14.2.2-8, SR-14.2.2-9, 2014-SR-14.2.2-8,
-      *>    2014-SR-14.2.2-9, 2002-SR-14.1.2-8, 2002-SR-14.1.2-9]
+      *>    2014-SR-14.2.2-9, 2002-SR-14.1.2-8, 2002-SR-14.1.2-9,
+      *>    FMT-14.2.1, 2014-FMT-14.2.1, 2002-FMT-14.1.1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

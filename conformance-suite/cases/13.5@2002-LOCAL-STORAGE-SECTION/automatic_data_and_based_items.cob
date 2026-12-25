@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: automatic_data_and_based_items
-      *> rules: [2002-GR-13.5.3-1, 2002-GR-13.16.5.3-2]
-      *> accept: [2002]
+      *> rules: [2002-GR-13.5.3-1, 2002-GR-13.16.5.3-2,
+      *>    2002-GR-14.5.2.1.2.1-L2.4, 2014-GR-14.6.2.1.2.1-L2.4,
+      *>    GR-14.6.2.3.2-L2.5]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:13.5.3 GR1: the items of the section are automatic

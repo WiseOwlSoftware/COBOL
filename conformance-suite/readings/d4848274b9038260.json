@@ -1,6 +1,9 @@
 {"rule-digest": "d4848274b9038260",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "string", "text": "the currency string is placed into a numeric-edited receiving item", "observable": "yes", "restricts": "no"},
+  {"id": "to-numeric", "text": "it is de-edited when the receiving item is numeric", "observable": "yes", "restricts": "no"},
+  {"id": "to-edited", "text": "it is de-edited when the receiving item is numeric-edited", "observable": "yes", "restricts": "no"},
+  {"id": "symbol", "text": "the currency symbol of the PICTURE character-string", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2002_currency_string_and_symbol", "test-digest": "6928c7c96ff154d7", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb60_currency_sign_set", "test-digest": "f78c72afebb24e77", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g2002_currency_string_and_symbol", "test-digest": "6928c7c96ff154d7", "shows": ["string", "to-numeric", "to-edited", "symbol"], "how": "read", "reader": "opus"},
+  {"test": "pb60_currency_sign_set", "test-digest": "f3a09e3f99576ed9", "shows": ["string", "to-numeric", "to-edited", "symbol"], "how": "read", "reader": "opus"}]}

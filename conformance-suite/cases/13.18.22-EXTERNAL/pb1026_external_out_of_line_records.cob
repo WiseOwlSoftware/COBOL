@@ -55,6 +55,7 @@
        01 N PIC 9(4).
        PROCEDURE DIVISION.
        MAIN.
+           OPEN OUTPUT EF
            MOVE "ABC" TO WG1
            MOVE "HELLO" TO WG2
            MOVE "DYNREC" TO AR2
@@ -71,13 +72,13 @@
            END-IF
            MOVE FUNCTION LENGTH(WG) TO N
            DISPLAY "A3 " N
-           OPEN OUTPUT EF
            MOVE "0123456789" TO AR1
            WRITE AR1
            CLOSE EF
            CALL "PB1026XC"
            DISPLAY "A4 [" AR1 "] [" AR2 "] [" AR3A "][" AR3B "]["
                AR3C "]"
+           CLOSE EF
            SET P TO ADDRESS OF LG
            MOVE "PQR" TO LG1
            MOVE FUNCTION LENGTH(LG) TO N
@@ -140,6 +141,5 @@
        MAIN.
            OPEN INPUT EF
            READ EF
-           CLOSE EF
            GOBACK.
        END PROGRAM PB1026XC.

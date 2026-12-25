@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2_exit_program_main_is_continue
       *> rules: [2002-GR-14.8.13.3-5, 2014-GR-14.9.13.3-5,
-      *>    2014-GR-14.6.2.1.1-p4, GR-14.9.14.4-2]
+      *>    2014-GR-14.6.2.1.1-p4, GR-14.9.14.4-2,
+      *>    2002-GR-14.5.2.1.1-p4, GR-14.6.2.2-p4]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

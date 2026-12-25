@@ -4,4 +4,5 @@
   {"id": "when-phrase", "text": "(it may be specified in) a WHEN phrase in a PERFORM statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "exit-raising-last-in-a-when-phrase", "test-digest": "38bffb673db74cae", "shows": ["when-phrase"], "how": "read", "reader": "opus"},
-  {"test": "g2-exit-raising-last-program-outside-decl", "test-digest": "16c2b1a5fc6a0bbc", "shows": ["only"], "how": "read", "reader": "opus"}]}
+  {"test": "g2-exit-raising-last-program-outside-decl", "test-digest": "16c2b1a5fc6a0bbc", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "pb407_goback_general_format", "test-digest": "8396869bd0377ab0", "shows": [], "how": "read", "reader": "opus"}]}

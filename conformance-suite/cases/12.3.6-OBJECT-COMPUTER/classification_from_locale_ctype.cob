@@ -18,7 +18,7 @@
 *> in the lowercase class too it does not say, so ALPHABETIC-LOWER of "AXZ" and ALPHABETIC-UPPER of "axz" are not shown.
 *> So with the locale, "A C" is not alphabetic: ALPHABETIC takes "characters identified as alphabetic in locale category
 *> LC_CTYPE" (§2014:8.8.4.1.3.3 GR3b 1). Without one, space is among the characters that ALPHABETIC allows (GR3b 2). The
-*> second program, which has no clause, shows the same items the other way: the clause is what made the difference.
+*> same is true of "A C" and ALPHABETIC-UPPER (d) and of "a c" and ALPHABETIC-LOWER (c). The second program, which has no clause, shows the same items the other way: the clause is what made the difference.
 *> Each line shows ALPHABETIC, ALPHABETIC-UPPER and ALPHABETIC-LOWER as Y or N, a condition not shown as -, alphanumeric and
 *> then national.
 IDENTIFICATION DIVISION.
@@ -53,6 +53,9 @@ M1.
     MOVE "A1C" TO T MOVE N"A1C" TO U
     PERFORM CLASSES
     DISPLAY " A1C " R " " S
+    MOVE "a c" TO T MOVE N"a c" TO U
+    PERFORM CLASSES
+    DISPLAY " a c " R " " S
     CALL "CTYPENO"
     STOP RUN.
 CLASSES.
@@ -84,6 +87,9 @@ M1.
     MOVE "A1C" TO T MOVE N"A1C" TO U
     PERFORM CLASSES
     DISPLAY " A1C " R " " S
+    MOVE "a c" TO T MOVE N"a c" TO U
+    PERFORM CLASSES
+    DISPLAY " a c " R " " S
     EXIT PROGRAM.
 CLASSES.
     MOVE "NNN" TO R S

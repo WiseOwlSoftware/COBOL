@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.21.3-3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.21.3 GR3, the arms that 2002-GR-14_8_21_3-3 does
       *> not have. a) An alphabetic, a boolean and a national

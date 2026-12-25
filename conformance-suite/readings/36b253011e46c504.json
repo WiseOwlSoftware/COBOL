@@ -1,9 +1,11 @@
 {"rule-digest": "36b253011e46c504",
  "parts": [
   {"id": "order", "text": "the operands are transferred in the order listed", "observable": "yes", "restricts": "no"},
-  {"id": "zero-length", "text": "nothing is transferred for a zero-length operand", "observable": "yes", "restricts": "no"},
+  {"id": "zero-item", "text": "nothing is transferred for a zero-length data item", "observable": "yes", "restricts": "no"},
+  {"id": "zero-literal", "text": "nothing is transferred for a zero-length literal", "observable": "yes", "restricts": "no"},
   {"id": "conversion", "text": "conversion for the device", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.11.4 GR1", "quote": "Any conversion of data required between literal-1"}],
  "pairs": [
-  {"test": "g2-any-length-zero-length-by-content", "test-digest": "5c7d0d085181187f", "shows": ["order", "zero-length"], "how": "read", "reader": "opus"},
-  {"test": "pb148_display_zero_length", "test-digest": "1770f3b9c0af54b7", "shows": ["order", "zero-length"], "how": "read", "reader": "opus"},
+  {"test": "g2-any-length-zero-length-by-content", "test-digest": "5c7d0d085181187f", "shows": ["order", "zero-item"], "how": "read", "reader": "opus"},
+  {"test": "pb148_display_zero_length", "test-digest": "1770f3b9c0af54b7", "shows": ["order", "zero-item", "zero-literal"], "how": "read", "reader": "opus"},
+  {"test": "pb895_zero_length_literal", "test-digest": "a500b380a25b3ffe", "shows": ["order", "zero-literal"], "how": "read", "reader": "opus"},
   {"test": "suite14_accept_and_display_without_a_mnemonic", "test-digest": "5d9865238f90a4b8", "shows": [], "how": "read", "reader": "opus"}]}

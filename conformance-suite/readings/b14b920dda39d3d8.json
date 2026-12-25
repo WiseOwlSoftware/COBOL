@@ -5,5 +5,5 @@
   {"id": "signed", "text": "the comparison is algebraic, so negative ranges work", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_6_7-1", "test-digest": "e1cbabb75a671434", "shows": ["ends", "between"], "how": "read", "reader": "sonnet"},
-  {"test": "g2_condition_name_values", "test-digest": "101f8f8731e89475", "shows": ["signed"], "how": "read", "reader": "sonnet"},
+  {"test": "g2_condition_name_values", "test-digest": "a1de20d9b41f0f3d", "shows": ["signed"], "how": "read", "reader": "sonnet"},
   {"test": "through_ranges_2023", "test-digest": "663408569cfd5489", "shows": ["ends", "between", "signed"], "how": "read", "reader": "sonnet"}]}

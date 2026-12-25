@@ -5,4 +5,5 @@
   {"test": "2002-GR-12_3_4_12_3-2", "test-digest": "47317e061bd01680", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "GR-12_4_5_12_4-2", "test-digest": "e891dcfb6a5b5fda", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "GR-12_4_5_6_4-2", "test-digest": "adaa03ebd5a530a6", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "GR-12_4_5_6_4-6", "test-digest": "0d64a498bd3196a6", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb1099_record_key_source", "test-digest": "12b2b2f127f2b2ec", "shows": ["rule"], "how": "read", "reader": "opus", "places": 2}]}

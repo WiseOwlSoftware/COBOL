@@ -9,5 +9,5 @@
  "pairs": [
   {"test": "pb1123_returning_item_identification_once", "test-digest": "19a639c8b6ac3ae8", "shows": ["identify", "transfer"], "how": "read", "reader": "opus"},
   {"test": "pb8292_condition_in_an_argument_of_invoke", "test-digest": "afaf0edecf951ed9", "shows": ["exception-first", "transfer", "propagated"], "how": "read", "reader": "opus"},
-  {"test": "universal_reference_and_the_rules_of_conformance", "test-digest": "0bbd182016e26a90", "shows": ["universal"], "how": "read", "reader": "opus"},
+  {"test": "universal_reference_and_the_rules_of_conformance", "test-digest": "f7a686ad1b44d76f", "shows": ["universal"], "how": "read", "reader": "opus"},
   {"test": "w67q_pb1405_universal_externalized_name", "test-digest": "f48fbb0628b97252", "shows": ["not-found", "transfer"], "how": "read", "reader": "opus"}]}

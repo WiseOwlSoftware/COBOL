@@ -1,6 +1,8 @@
 {"rule-digest": "fcc297893222ce35",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "random", "text": "random access: the record identified by the prime record key data item is logically removed", "observable": "yes", "restricts": "no"},
+  {"id": "dynamic", "text": "dynamic access: the same", "observable": "yes", "restricts": "no"},
+  {"id": "invalid", "text": "If the physical file does not contain the record, the invalid key condition exists", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf30_04-use-85", "test-digest": "bdd702bb80254616", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "suite14_indexed_delete_by_key", "test-digest": "5130f9b61106a7e3", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf30_04-use-85", "test-digest": "bdd702bb80254616", "shows": ["random", "dynamic", "invalid"], "how": "read", "reader": "opus"},
+  {"test": "suite14_indexed_delete_by_key", "test-digest": "5130f9b61106a7e3", "shows": ["random", "dynamic", "invalid"], "how": "read", "reader": "opus"}]}

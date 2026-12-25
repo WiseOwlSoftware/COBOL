@@ -1,9 +1,13 @@
 {"rule-digest": "c9db1bbd7609b8ce",
  "parts": [
-  {"id": "literal", "text": "the literal of the FALSE phrase goes to the conditional variable", "observable": "yes", "restricts": "no"},
-  {"id": "group-length", "text": "a group with occurs-depending items: the maximum length", "observable": "yes", "restricts": "no"},
-  {"id": "zero-length", "text": "a zero-length literal", "observable": "yes", "restricts": "no"}],
+  {"id": "literal", "text": "the literal of the FALSE phrase is placed in the conditional variable by the rules for the VALUE clause", "observable": "yes", "restricts": "no"},
+  {"id": "alphanumeric-group", "text": "an alphanumeric group with a subordinate table: its length is the one of the OCCURS clause", "observable": "yes", "restricts": "no"},
+  {"id": "bit-group", "text": "the same for a bit group", "observable": "yes", "restricts": "no"},
+  {"id": "national-group", "text": "the same for a national group", "observable": "yes", "restricts": "no"},
+  {"id": "zero-length", "text": "a conditional variable of length zero (a dynamic-length item) is left unchanged", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb455_set_false_group_length", "test-digest": "953493c1ed62f56c", "shows": ["literal", "zero-length"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb560_condition_value_numeric_edited_2023", "test-digest": "9aa60fec3698bf43", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "set_condition_group_holds_its_count", "test-digest": "a3db1b62395db5bd", "shows": ["group-length"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2014-GR-14_9_35_3-6", "test-digest": "32cebab40151b2bd", "shows": ["literal", "alphanumeric-group", "bit-group", "national-group"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-14_9_35_3-7-2", "test-digest": "145345566972fa96", "shows": ["literal", "alphanumeric-group"], "how": "read", "reader": "opus"},
+  {"test": "pb455_set_false_group_length", "test-digest": "5bbafa377bff7005", "shows": ["literal", "alphanumeric-group"], "how": "read", "reader": "opus"},
+  {"test": "pb560_condition_value_numeric_edited_2023", "test-digest": "9aa60fec3698bf43", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "set_condition_group_holds_its_count", "test-digest": "a3db1b62395db5bd", "shows": ["literal", "alphanumeric-group"], "how": "read", "reader": "opus"}]}

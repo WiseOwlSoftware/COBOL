@@ -15,5 +15,6 @@
   {"test": "communication_status_and_error_keys_output", "test-digest": "17e52703e6369709", "shows": ["output", "table"], "how": "read", "reader": "opus"},
   {"test": "communication_status_input", "test-digest": "edf6d588e5b2a333", "shows": ["input"], "how": "read", "reader": "opus"},
   {"test": "communication_status_input_output", "test-digest": "3958afdd4e7978f7", "shows": ["input-output"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7196_cd_input_optional_phrases", "test-digest": "1039cd4145c119a9", "shows": ["input", "words-input"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7196_cd_io_optional_phrases", "test-digest": "8c2bf466a7d2ca3b", "shows": ["input-output", "io-clauses-left-out", "words-io"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7196_cd_output_optional_phrases", "test-digest": "36d10015abbcdf0f", "shows": ["output", "table", "words-output"], "how": "read", "reader": "opus"}]}

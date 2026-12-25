@@ -6,4 +6,5 @@
   {"id": "ident", "text": "set for a class condition or VALIDATE when invalid data is met during item identification", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "strong14_incompatible_content_in_validate_and_class_condition", "test-digest": "de7cb28d698cde9e", "shows": ["validate", "ident"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_boolean_content_sent", "test-digest": "ff3549b7f63e1823", "shows": ["raise", "class"], "how": "read", "reader": "sonnet"}]}
+  {"test": "suite14_boolean_content_sent", "test-digest": "ff3549b7f63e1823", "shows": ["raise", "class"], "how": "read", "reader": "sonnet"},
+  {"test": "validate_operand_content_is_not_incompatible", "test-digest": "4454cf744ea9b39d", "shows": ["validate", "ident"], "how": "read", "reader": "opus"}]}

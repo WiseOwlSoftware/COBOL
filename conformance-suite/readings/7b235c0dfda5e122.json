@@ -1,6 +1,13 @@
 {"rule-digest": "7b235c0dfda5e122",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "address", "text": "identifier-3 may be an address-identifier", "observable": "yes", "restricts": "no"},
+  {"id": "communication", "text": "identifier-3 may reference a data item of the communication section", "observable": "yes", "restricts": "no"},
+  {"id": "sections", "text": "identifier-3 may reference a data item of the file, working-storage, local-storage, or linkage section", "observable": "yes", "restricts": "no"},
+  {"id": "other", "text": "identifier-3 shall reference no other item", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "invoke-universal-by-reference-page-counter", "test-digest": "15fe13047540a2bc", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb1137-invoke-by-reference-page-counter", "test-digest": "c287b357fb90f957", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-14_8_22_2-9", "test-digest": "7b72b0b72cf6aaed", "shows": ["sections"], "how": "read", "reader": "opus"},
+  {"test": "g2inv42-cd-operand-reach", "test-digest": "5a81ced286b4f774", "shows": ["address", "communication"], "how": "read", "reader": "opus"},
+  {"test": "invoke-universal-by-reference-page-counter", "test-digest": "15fe13047540a2bc", "shows": ["other"], "how": "read", "reader": "opus"},
+  {"test": "invoke-universal-by-reference-page-counter-control", "test-digest": "2294c1709fec262e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1137-invoke-by-reference-page-counter", "test-digest": "c287b357fb90f957", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1137-invoke-by-reference-page-counter-control", "test-digest": "424dfb2370643144", "shows": [], "how": "read", "reader": "opus"}]}

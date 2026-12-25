@@ -19,7 +19,7 @@
   {"test": "format_roundtrip_bit", "test-digest": "02bdc8681bc615d8", "shows": ["format-clause"], "how": "read", "reader": "opus"},
   {"test": "g2-format-any-order-data-omitted", "test-digest": "a44d9c622b0bee1f", "shows": ["format-clause"], "how": "read", "reader": "opus"},
   {"test": "g85_f17_08", "test-digest": "cd8698384b05e286", "shows": ["relative-indexed"], "how": "read", "reader": "opus"},
-  {"test": "l1c02_block_contains_forms", "test-digest": "c198f058742d0736", "shows": ["block-record"], "how": "read", "reader": "opus"},
+  {"test": "l1c02_block_contains_forms", "test-digest": "91e9bbdefc37e221", "shows": ["block-record"], "how": "read", "reader": "opus"},
   {"test": "pb1238-fd-linage-relative", "test-digest": "fb7949fdf2958504", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1238-fd-linage-relative-ok", "test-digest": "b7a3dd2ae6b7648d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb4454_global_file_operand_beside_intermediate_same_name", "test-digest": "d4d8363dcd7b1637", "shows": ["relative-indexed"], "how": "read", "reader": "opus"},

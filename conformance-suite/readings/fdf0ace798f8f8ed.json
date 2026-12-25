@@ -1,5 +1,18 @@
 {"rule-digest": "fdf0ace798f8f8ed",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "computer", "text": "computer-name is a type of system-name", "observable": "yes", "restricts": "no"},
+  {"id": "device", "text": "device-name is a type of system-name", "observable": "yes", "restricts": "no"},
+  {"id": "feature", "text": "feature-name is a type of system-name", "observable": "yes", "restricts": "no"},
+  {"id": "switch", "text": "switch-name is a type of system-name", "observable": "yes", "restricts": "no"},
+  {"id": "text", "text": "text-name is a type of system-name", "observable": "yes", "restricts": "no"},
+  {"id": "code", "text": "code-name is a type of system-name", "observable": "yes", "restricts": "no"},
+  {"id": "locale", "text": "external-locale-name is a type of system-name", "observable": "yes", "restricts": "no"},
+  {"id": "library", "text": "library-name is a type of system-name", "observable": "yes", "restricts": "no"},
+  {"id": "call-convention", "text": "call-convention-name is a type of system-name", "observable": "implementor", "restricts": "no", "clause": "§2023:8.3.2.3.2", "quote": "A call-convention-name identifies an implementor-defined convention for mapping a method-name or a program-name to its externalized name"},
+  {"id": "entry-convention", "text": "entry-convention-name is a type of system-name", "observable": "implementor", "restricts": "no", "clause": "§2023:11.9.7.4 GR3", "quote": "When entry-convention-name-1 is specified, the meaning of the entry convention is implementor-defined."},
+  {"id": "physical-structure", "text": "physical-structure-name is a type of system-name", "observable": "implementor", "restricts": "no", "clause": "§2023:8.3.2.3.10", "quote": "A physical-structure-name identifies an implementor-defined physical layout of a dynamic-length elementary item."}],
  "pairs": [
-  {"test": "system_names_in_their_roles", "test-digest": "1c54fc20117a09eb", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c8a"}]}
+  {"test": "2002-GR-7_1_2_3-2", "test-digest": "69468aacb9177cd0", "shows": ["text", "library"], "how": "read", "reader": "opus"},
+  {"test": "code_name_a_set_and_a_sequence", "test-digest": "b989e47eedbb45c5", "shows": ["code"], "how": "read", "reader": "opus"},
+  {"test": "suite14_locale_clause_external_locale_name", "test-digest": "1ba48d540b92e53f", "shows": ["locale"], "how": "read", "reader": "opus"},
+  {"test": "system_names_in_their_roles", "test-digest": "1c54fc20117a09eb", "shows": ["computer", "device", "feature", "switch", "text"], "how": "read", "reader": "opus"}]}

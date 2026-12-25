@@ -1,13 +1,14 @@
 {"rule-digest": "118b4c8627fceee4",
  "parts": [
   {"id": "stored", "text": "the quotient is stored first", "observable": "yes", "restricts": "no"},
+  {"id": "quotient-size-error", "text": "a size error of the quotient: no remainder is stored", "observable": "yes", "restricts": "no"},
   {"id": "subsidiary", "text": "the subsidiary quotient is truncated and signed, like identifier-3", "observable": "yes", "restricts": "no"},
   {"id": "remainder-size-error", "text": "a remainder that does not fit leaves identifier-4 unchanged", "observable": "yes", "restricts": "no"},
   {"id": "identified-after", "text": "identifier-4 is identified after the quotient is stored", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "divide_remainder_size_error", "test-digest": "32524ace0354de72", "shows": ["stored", "remainder-size-error"], "how": "read", "reader": "sonnet"},
-  {"test": "pb2923_divide_remainder_float_edited", "test-digest": "a5a536ab024e4e28", "shows": ["subsidiary"], "how": "read", "reader": "sonnet"},
-  {"test": "pb2923_divide_remainder_float_edited_standard_decimal", "test-digest": "990169fdc9123114", "shows": ["stored", "subsidiary"], "how": "read", "reader": "opus"},
+  {"test": "divide_remainder_size_error", "test-digest": "32524ace0354de72", "shows": ["stored", "remainder-size-error"], "how": "read", "reader": "opus"},
+  {"test": "pb2923_divide_remainder_float_edited", "test-digest": "a5a536ab024e4e28", "shows": ["quotient-size-error", "subsidiary"], "how": "read", "reader": "opus"},
+  {"test": "pb2923_divide_remainder_float_edited_standard_decimal", "test-digest": "990169fdc9123114", "shows": ["stored", "quotient-size-error", "subsidiary"], "how": "read", "reader": "opus"},
   {"test": "pb5182-unsigned-quotient-remainder-signed-subsidiary", "test-digest": "5e41cf32b3ce37d9", "shows": ["stored", "subsidiary"], "how": "read", "reader": "opus"},
   {"test": "pb5386_arith_receiver_identified_at_store", "test-digest": "ec32a0d9b600d6df", "shows": ["stored", "identified-after"], "how": "read", "reader": "opus"},
-  {"test": "pb84_sdidi_intermediate_consumers", "test-digest": "617f32954a664232", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb84_sdidi_intermediate_consumers", "test-digest": "617f32954a664232", "shows": [], "how": "read", "reader": "opus"}]}

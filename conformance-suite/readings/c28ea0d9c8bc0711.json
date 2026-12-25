@@ -1,7 +1,11 @@
 {"rule-digest": "c28ea0d9c8bc0711",
  "parts": [
   {"id": "initial", "text": "at activation data may be in the initial state", "observable": "yes", "restricts": "no"},
-  {"id": "last-used", "text": "or in the last-used state", "observable": "yes", "restricts": "no"}],
+  {"id": "last-used", "text": "or in the last-used state", "observable": "yes", "restricts": "no"},
+  {"id": "program", "text": "the data of a program", "observable": "yes", "restricts": "no"},
+  {"id": "function", "text": "the data of a function", "observable": "yes", "restricts": "no"},
+  {"id": "method", "text": "the data of a method", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-13_5_4-1", "test-digest": "68d1b28fd62dbee8", "shows": ["last-used"], "how": "read", "reader": "sonnet"},
-  {"test": "GR-14_6_2_3_2-L2_2", "test-digest": "29cb4370f8963f72", "shows": ["initial"], "how": "read", "reader": "sonnet"}]}
+  {"test": "GR-13_5_4-1", "test-digest": "68d1b28fd62dbee8", "shows": ["initial", "last-used", "program"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_6_2_3_2-L2_2", "test-digest": "29cb4370f8963f72", "shows": ["initial", "program"], "how": "read", "reader": "opus"},
+  {"test": "automatic_data_initial_in_function_and_method", "test-digest": "d2961ee5765c9df6", "shows": ["initial", "last-used", "function", "method"], "how": "read", "reader": "opus"}]}

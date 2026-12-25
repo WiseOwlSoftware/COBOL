@@ -1,6 +1,9 @@
 {"rule-digest": "720569238e32229f",
  "parts": [
-  {"id": "remove", "text": "the record identified by the relative key data item is logically removed", "observable": "yes", "restricts": "no"},
-  {"id": "invalid", "text": "if the file does not contain that record the invalid key condition exists", "observable": "yes", "restricts": "no"}],
+  {"id": "random", "text": "random access: the record identified by the relative key data item is logically removed", "observable": "yes", "restricts": "no"},
+  {"id": "dynamic", "text": "dynamic access: the same", "observable": "yes", "restricts": "no"},
+  {"id": "invalid", "text": "If the physical file does not contain the record, the invalid key condition exists", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_9_3-11", "test-digest": "d0d42ddc6b8e9ac8", "shows": ["remove", "invalid"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-14_8_9_3-11", "test-digest": "d0d42ddc6b8e9ac8", "shows": ["random", "invalid"], "how": "read", "reader": "opus"},
+  {"test": "file_sharing_mutate", "test-digest": "f8db91c02450374f", "shows": ["random"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf31_01", "test-digest": "33c792f95cf5f35a", "shows": ["dynamic", "invalid"], "how": "read", "reader": "opus"}]}

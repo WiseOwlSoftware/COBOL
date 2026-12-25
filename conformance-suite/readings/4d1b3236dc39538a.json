@@ -1,9 +1,10 @@
 {"rule-digest": "4d1b3236dc39538a",
  "parts": [
   {"id": "value", "text": "the algebraic value regardless of the manner in which their usage is described", "observable": "yes", "restricts": "no"},
-  {"id": "digits", "text": "the number of digits of a literal or arithmetic expression is not significant", "observable": "yes", "restricts": "no"},
+  {"id": "literal-digits", "text": "the number of digits of a literal is not significant", "observable": "yes", "restricts": "no"},
+  {"id": "expression-digits", "text": "the number of digits of an arithmetic expression is not significant", "observable": "yes", "restricts": "no"},
   {"id": "zero", "text": "zero is a unique value regardless of the sign", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-8_8_4_1_1_3-p1", "test-digest": "c61a9b05982a3060", "shows": ["value", "digits", "zero"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-8_8_4_1_1_3-p1", "test-digest": "c61a9b05982a3060", "shows": ["value", "literal-digits", "zero"], "how": "read", "reader": "opus"},
   {"test": "GR-8_8_4_2_1-1", "test-digest": "91ee16169260a17b", "shows": ["value", "zero"], "how": "read", "reader": "opus"},
-  {"test": "l1_perform_until_condition_forms", "test-digest": "8a1f77eb7f252e54", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "g2_relation_formats", "test-digest": "0440704efba5e975", "shows": ["expression-digits"], "how": "read", "reader": "opus"}]}

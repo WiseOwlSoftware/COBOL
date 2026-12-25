@@ -52,7 +52,6 @@
                        END-IF
                END-READ
            END-PERFORM
-           CLOSE IN-FILE
            IF WS-FOUND = "Y"
                DISPLAY IN-REC(200:3)
                IF IN-REC(1:199) = SPACES
@@ -63,4 +62,5 @@
            ELSE
                DISPLAY "NO LINE"
            END-IF
+           CLOSE IN-FILE
            STOP RUN.

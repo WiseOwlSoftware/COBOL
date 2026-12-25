@@ -18,7 +18,7 @@
   {"test": "fd_two_formats_each_its_own_file", "test-digest": "f9692ba4c50d4b98", "shows": ["block", "record", "linage", "format-2"], "how": "read", "reader": "opus"},
   {"test": "g2-format-any-order-data-omitted", "test-digest": "a44d9c622b0bee1f", "shows": ["format-bare"], "how": "read", "reader": "opus"},
   {"test": "l1_fd_clauses_any_order", "test-digest": "9130b84dc42d7966", "shows": ["record", "linage"], "how": "read", "reader": "opus"},
-  {"test": "l1c02_block_contains_forms", "test-digest": "c198f058742d0736", "shows": ["block"], "how": "read", "reader": "opus"},
+  {"test": "l1c02_block_contains_forms", "test-digest": "91e9bbdefc37e221", "shows": ["block"], "how": "read", "reader": "opus"},
   {"test": "pb1050_reports_share_file", "test-digest": "68a96e0f22e6f53b", "shows": ["format-3"], "how": "read", "reader": "opus"},
   {"test": "pb5069_external_entries_agree", "test-digest": "27e78a67ff6d1f99", "shows": ["format-2-external"], "how": "read", "reader": "opus"},
   {"test": "pb695_code_set_for_omitted", "test-digest": "c2b7256e00e3fef9", "shows": ["code-set-short"], "how": "read", "reader": "opus"},

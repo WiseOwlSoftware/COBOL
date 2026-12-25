@@ -1,5 +1,17 @@
 {"rule-digest": "c0aa932059a4c66a",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "only", "text": "a statement other than RETURN and MERGE may not reference a merge file", "observable": "yes", "restricts": "yes"},
+  {"id": "described", "text": "a merge file is described by a sort-merge file description entry", "observable": "yes", "restricts": "yes"},
+  {"id": "permitted", "text": "RETURN and MERGE reference it", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb7681-release-of-merge-file-2002", "test-digest": "b9cbc5ef21c90d92", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-9_1_17-p1", "test-digest": "1e906b091db95b1e", "shows": ["permitted"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_8_47_2-12-2", "test-digest": "22076a27b1f4fcca", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_8_47_2-12-2-ok", "test-digest": "dcf1920a3214598d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-9_1_17-p2", "test-digest": "4c27a1b889491577", "shows": ["permitted"], "how": "read", "reader": "opus"},
+  {"test": "g2-sd-open", "test-digest": "6e488dcc979602b2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2-sd-open-ok", "test-digest": "5a185222dad2349a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1c18-merge-file-not-sort-merge", "test-digest": "32f8784b7eb07ca5", "shows": ["described"], "how": "read", "reader": "opus"},
+  {"test": "l1c18-merge-file-not-sort-merge-control", "test-digest": "c9c353e54168e2ab", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7681-release-of-merge-file-2002", "test-digest": "b9cbc5ef21c90d92", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "pb7681-release-of-merge-file-2002-control", "test-digest": "b643abd86ed990a4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite23_merge_file_merge_and_return", "test-digest": "6f2c614265d2501a", "shows": ["permitted"], "how": "read", "reader": "opus"}]}

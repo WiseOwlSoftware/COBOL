@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb1091-alphabet-ordinal-beyond-int32
-*> rules: [SR-12.3.7.3-14, 2014-SR-12.3.6.2-14]
+*> rules: [SR-12.3.7.3-14, 2014-SR-12.3.6.2-14, 2002-SR-12.2.6.2-14]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: alphabet-literals-control
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 12.3.7.3 SR14 b1 (cite.py --check 12.3.7.3 "Each numeric literal
       *> shall be an unsigned integer and shall have a value within the range
@@ -20,7 +21,7 @@
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
-           ALPHABET AX IS 99999999999.
+           ALPHABET AX IS 99999999999. *> <<
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 FILLER PIC X.

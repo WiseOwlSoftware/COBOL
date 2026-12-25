@@ -1,6 +1,7 @@
 {"rule-digest": "5409f9d1b70965ed",
  "parts": [
   {"id": "contents", "text": "the contents of literals are described in the character set known at compile time and converted to the runtime one when a different one is in effect", "observable": "implementor", "restricts": "no", "clause": "§2002:8.1.1", "quote": "The coded character set used during compilation may be the same as or different from the coded character set used during execution of the resultant runtime elements."},
-  {"id": "hex", "text": "The hexadecimal literal formats specify the bit patterns to be used at runtime", "observable": "yes", "restricts": "no"}],
+  {"id": "hex-boolean", "text": "a hexadecimal boolean literal specifies the bit pattern used at runtime", "observable": "yes", "restricts": "no"},
+  {"id": "hex-character", "text": "the hexadecimal formats of alphanumeric and national literals specify the bit pattern of characters, whose number of digits and whose characters the implementor defines", "observable": "implementor", "restricts": "no", "clause": "§2002:8.3.1.2.1.2", "quote": "Each hex-character-sequence-1 shall consist of the number of hexadecimal digits that the implementor has specified as the number of hexadecimal digits that map to an alphanumeric character."}],
  "pairs": [
-  {"test": "2002-GR-8_5_1-p2", "test-digest": "3c4324b5b617e1ac", "shows": ["hex"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-8_5_1-p2", "test-digest": "3c4324b5b617e1ac", "shows": ["hex-boolean"], "how": "read", "reader": "opus"}]}

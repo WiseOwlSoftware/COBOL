@@ -46,11 +46,25 @@
        WORKING-STORAGE SECTION.
        01  X-N PIC 99.
        PROCEDURE DIVISION.
+       DECLARATIVES.
+       D1 SECTION.
+           USE AFTER STANDARD ERROR PROCEDURE ON X.
+       D1-P.
+           DISPLAY "I-O ON X UNSUCCESSFUL".
+       END DECLARATIVES.
+       MAIN SECTION.
        P1.
            OPEN OUTPUT F1.
+           MOVE "B2" TO R1.
+           WRITE R1.
            MOVE "A1" TO R1.
            WRITE R1.
            CLOSE F1.
 <<         SORT SF ASCENDING KEY S-K USING F1 GIVING X.
-           DISPLAY "DONE".
+           OPEN INPUT X.
+           READ X.
+           DISPLAY X-R.
+           READ X.
+           DISPLAY X-R.
+           CLOSE X.
            STOP RUN.

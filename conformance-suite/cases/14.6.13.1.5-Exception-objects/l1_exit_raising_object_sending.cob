@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: l1_exit_raising_object_sending
       *> rules: [GR-14.6.13.1.5-1, SR-14.9.14.3-4, 2014-GR-14.2.3-12,
-      *>    2014-GR-14.6.12.1.4-1, 2014-SR-14.9.13.2-4]
-      *> accept: [2002, 2014]
+      *>    2014-GR-14.6.12.1.4-1, 2014-SR-14.9.13.2-4,
+      *>    2002-GR-14.5.12.1.4-1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.14.3 SR4 — "Identifier-1 is a sending operand."
@@ -14,7 +15,7 @@
       *> CONTENT of the object reference specified in the RAISE
       *> statement or the RAISING phrase of the EXIT or GOBACK
       *> statement that caused the exception object to be raised."
-      *> So the object placed INTO W-E in L1SUB03 is exactly what
+      *> So the object that W-E of L1SUB03 references is exactly what
       *> EXCEPTION-OBJECT holds in the activator: the value travels OUT
       *> of identifier-1, which is what "sending operand" means. Had
       *> the statement written to the operand instead, no object could
@@ -29,6 +30,9 @@
       *> execution continues as specified in the activating statement
       *> for normal execution."  Hence SUB-RAISING (before the EXIT),
       *> then the declarative, then AFTER-CALL.
+      *> L1EXT03 passes the object of W-M to L1SUB03, which raises it,
+      *> and the declarative compares EXCEPTION-OBJECT with W-M:
+      *> THE SAME OBJECT.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1EXT03.
        ENVIRONMENT DIVISION.
@@ -38,6 +42,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 U USAGE OBJECT REFERENCE.
+       01 W-M USAGE OBJECT REFERENCE CL1ERR.
        PROCEDURE DIVISION.
        DECLARATIVES.
        ERR-SEC SECTION.
@@ -46,10 +51,16 @@
            DISPLAY "HANDLED".
            SET U TO EXCEPTION-OBJECT.
            IF U NOT = NULL DISPLAY "OBJECT-SENT" END-IF.
+           IF EXCEPTION-OBJECT = W-M
+               DISPLAY "THE SAME OBJECT"
+           ELSE
+               DISPLAY "ANOTHER OBJECT"
+           END-IF.
        END DECLARATIVES.
        MAIN SECTION.
        MAIN-P.
-           CALL "L1SUB03".
+           INVOKE CL1ERR "NEW" RETURNING W-M.
+           CALL "L1SUB03" USING BY CONTENT W-M.
            DISPLAY "AFTER-CALL".
            STOP RUN.
        END PROGRAM L1EXT03.
@@ -61,11 +72,10 @@
        REPOSITORY.
            CLASS CL1ERR.
        DATA DIVISION.
-       WORKING-STORAGE SECTION.
+       LINKAGE SECTION.
        01 W-E USAGE OBJECT REFERENCE CL1ERR.
-       PROCEDURE DIVISION RAISING CL1ERR.
+       PROCEDURE DIVISION USING W-E RAISING CL1ERR.
        SUB-P.
-           INVOKE CL1ERR "NEW" RETURNING W-E.
            DISPLAY "SUB-RAISING".
            EXIT PROGRAM RAISING W-E.
        END PROGRAM L1SUB03.

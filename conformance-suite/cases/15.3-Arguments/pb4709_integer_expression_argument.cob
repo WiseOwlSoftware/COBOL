@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb4709_integer_expression_argument
-*> rules: [AR-15.3-6, RV-15.44.1-p2, RV-15.59.1-T1.4, RV-15.63.1-T1.4]
+*> rules: [AR-15.3-6, RV-15.44.1-p2, RV-15.59.1-T1.4, RV-15.63.1-T1.4, GR-8.4.3.2.4-2]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

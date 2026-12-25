@@ -9,4 +9,4 @@
   {"test": "numval-c-without-argument-2-with-two-currency-strings", "test-digest": "7b8cf8b4e01d18c2", "shows": ["one-only"], "how": "read", "reader": "sonnet"},
   {"test": "pb33_numval_c_format_validation", "test-digest": "42852b89b33ec517", "shows": ["default"], "how": "read", "reader": "sonnet"},
   {"test": "pb60_currency_sign_bare_implied_dollar", "test-digest": "d56ffec842c28d4a", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "pb60_currency_sign_set", "test-digest": "f78c72afebb24e77", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb60_currency_sign_set", "test-digest": "f3a09e3f99576ed9", "shows": [], "how": "read", "reader": "sonnet"}]}

@@ -1,5 +1,7 @@
 {"rule-digest": "9192063b9eff7e26",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "merge", "text": "a fatal condition of a MERGE statement: the rules of MERGE apply", "observable": "yes", "restricts": "no"},
+  {"id": "sort", "text": "a fatal condition under a SORT statement: the rules of SORT apply", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "fatal_condition_in_merge", "test-digest": "3d1f256743d45b86", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "fatal_condition_in_merge", "test-digest": "3d1f256743d45b86", "shows": ["merge"], "how": "read", "reader": "opus"},
+  {"test": "table13-fatal-i-o-ends-the-sort", "test-digest": "3f2fc563ebfb88bd", "shows": ["sort"], "how": "read", "reader": "opus"}]}

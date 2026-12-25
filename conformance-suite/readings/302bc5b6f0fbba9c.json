@@ -11,4 +11,4 @@
   {"test": "l1c34-strong-type-currency-string-differs", "test-digest": "f6b79477b0f67018", "shows": ["no-match"], "how": "read", "reader": "opus"},
   {"test": "l1c34_strong_type_currency_string_match", "test-digest": "d868b92f9f851a5a", "shows": ["match"], "how": "read", "reader": "opus"},
   {"test": "one_currency_symbol_and_one_string_control", "test-digest": "a4c9120a59e84eb7", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "w61b_pb1166_picture_identity", "test-digest": "5974288d5f71795e", "shows": ["match"], "how": "read", "reader": "sonnet"}]}
+  {"test": "w61b_pb1166_picture_identity", "test-digest": "0fae72ec2dc1b053", "shows": ["match"], "how": "read", "reader": "sonnet"}]}

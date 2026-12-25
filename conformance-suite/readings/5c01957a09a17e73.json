@@ -1,5 +1,19 @@
 {"rule-digest": "5c01957a09a17e73",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "data-name", "text": "a subscript on a data-name whose entry has no OCCURS clause and is subordinate to none is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "condition-name", "text": "a subscript on a condition-name whose conditional variable is no table element is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "own-occurs", "text": "the entry of the subscripted data-name contains an OCCURS clause", "observable": "yes", "restricts": "no"},
+  {"id": "subordinate", "text": "the entry of the subscripted data-name is subordinate to one with an OCCURS clause", "observable": "yes", "restricts": "no"},
+  {"id": "condition", "text": "a condition-name whose conditional variable is a table element is subscripted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-8_4_1_2_2-2", "test-digest": "c42fc418e5129899", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-8_4_1_2_2-2", "test-digest": "c42fc418e5129899", "shows": ["data-name"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_4_1_2_2-2-control", "test-digest": "a5adce91b736c25d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_4_1_2_2-3", "test-digest": "08ffb18c405857b6", "shows": ["own-occurs", "subordinate"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_4_1_2_2-7", "test-digest": "b58f7fbee34830bb", "shows": ["subordinate", "condition"], "how": "read", "reader": "opus"},
+  {"test": "g2-subscript-cd-table-element", "test-digest": "d47614190fde18ae", "shows": ["own-occurs", "subordinate", "condition"], "how": "read", "reader": "opus"},
+  {"test": "l1c32_subscript_qualified_names", "test-digest": "a8c9d9bc1e6e8f6f", "shows": ["own-occurs", "condition"], "how": "read", "reader": "opus"},
+  {"test": "pb5781_argument_after_non_table_name", "test-digest": "facedf86ca5e6d50", "shows": ["own-occurs"], "how": "read", "reader": "opus"},
+  {"test": "pb8021_index_subscript_constant_integer", "test-digest": "867d28f05ffff851", "shows": ["own-occurs", "condition"], "how": "read", "reader": "opus"},
+  {"test": "pb877_subscripted_subscript", "test-digest": "4964ccd225d7248e", "shows": ["own-occurs", "subordinate"], "how": "read", "reader": "opus"},
+  {"test": "subscript-on-condition-name-of-no-table", "test-digest": "c42e035829687bf2", "shows": ["condition-name"], "how": "read", "reader": "opus"},
+  {"test": "subscript-on-condition-name-of-no-table-control", "test-digest": "afe84c6746f24b70", "shows": [], "how": "read", "reader": "opus"}]}

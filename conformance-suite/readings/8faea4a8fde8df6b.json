@@ -1,13 +1,18 @@
 {"rule-digest": "8faea4a8fde8df6b",
  "parts": [
   {"id": "format-1", "text": "format 1: THEN statement-1 ELSE statement-2 END-IF", "observable": "yes", "restricts": "no"},
+  {"id": "format-1-no-else", "text": "format 1 without the ELSE phrase", "observable": "yes", "restricts": "no"},
   {"id": "then-statement", "text": "format 2 with statement-1", "observable": "yes", "restricts": "no"},
   {"id": "then-next", "text": "format 2 with NEXT SENTENCE in the THEN phrase", "observable": "yes", "restricts": "no"},
   {"id": "else-statement", "text": "format 2 with ELSE statement-2", "observable": "yes", "restricts": "no"},
   {"id": "else-next", "text": "format 2 with ELSE NEXT SENTENCE", "observable": "yes", "restricts": "no"},
+  {"id": "format-2-no-else", "text": "format 2 without the ELSE phrase", "observable": "yes", "restricts": "no"},
+  {"id": "no-then", "text": "the optional word THEN is left out", "observable": "yes", "restricts": "no"},
   {"id": "archaic", "text": "NEXT SENTENCE is an archaic feature, which the compiler can flag", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "archaic-2002-next-sentence-if", "test-digest": "f1dccc3804fdcaf4", "shows": ["then-next", "else-statement", "archaic"], "how": "read", "reader": "opus"},
-  {"test": "l1_if_format1_arms", "test-digest": "9cf7a5709a77375e", "shows": ["format-1"], "how": "read", "reader": "sonnet"},
-  {"test": "pb492_national_edited_2014", "test-digest": "f2db6d0aaa3e1f9c", "shows": ["format-1", "then-statement", "else-statement"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb5723_if_next_sentence_archaic", "test-digest": "5963ae4582f756a5", "shows": ["then-statement", "then-next", "else-statement", "else-next"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "l1_if_format1_arms", "test-digest": "9cf7a5709a77375e", "shows": ["format-1"], "how": "read", "reader": "opus"},
+  {"test": "l1_if_format2_arms", "test-digest": "bdf1390d35d00f51", "shows": ["then-statement", "else-statement", "format-2-no-else", "no-then"], "how": "read", "reader": "opus"},
+  {"test": "l1_if_nested_else_endif_match", "test-digest": "ddb33503f063d87d", "shows": ["format-1", "format-1-no-else", "then-statement", "else-statement", "format-2-no-else", "no-then"], "how": "read", "reader": "opus"},
+  {"test": "pb492_national_edited_2014", "test-digest": "f2db6d0aaa3e1f9c", "shows": ["format-1", "then-statement", "else-statement", "no-then"], "how": "read", "reader": "opus"},
+  {"test": "pb5723_if_next_sentence_archaic", "test-digest": "5963ae4582f756a5", "shows": ["then-statement", "then-next", "else-statement", "else-next", "no-then"], "how": "read", "reader": "opus"}]}

@@ -66,8 +66,8 @@
            OPEN INPUT FR.
            MOVE SPACES TO RR.
            READ FR AT END DISPLAY "FR-EOF".
-           CLOSE FR.
            PERFORM P2 VARYING I FROM 1 BY 1 UNTIL I > 5.
+           CLOSE FR.
            OPEN OUTPUT FR.
            MOVE "AB012" TO RR.
            WRITE RR.

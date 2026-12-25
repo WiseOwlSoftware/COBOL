@@ -86,6 +86,7 @@
        01 FS         PIC XX.
        01 TAGS       PIC X(10).
        01 P          PIC 99.
+       01 W-TAG      PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        NATF-S SECTION.
@@ -168,9 +169,10 @@
            END-IF
            STOP RUN.
        PUT.
+           MOVE TAG TO W-TAG
            WRITE IX-REC
-             INVALID KEY DISPLAY "WRITE " TAG " INVALID " FS
-             NOT INVALID KEY DISPLAY "WRITE " TAG " " FS
+             INVALID KEY DISPLAY "WRITE " W-TAG " INVALID " FS
+             NOT INVALID KEY DISPLAY "WRITE " W-TAG " " FS
            END-WRITE.
        WALK.
            MOVE SPACES TO TAGS

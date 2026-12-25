@@ -1,14 +1,17 @@
 {"rule-digest": "dec625791d4524a5",
  "parts": [
-  {"id": "record-invalid", "text": "format 1 with the INVALID KEY phrases", "observable": "yes", "restricts": "no"},
+  {"id": "record-invalid", "text": "format 1 with INVALID KEY and NOT INVALID KEY, each alone, both in either order, and neither", "observable": "yes", "restricts": "no"},
+  {"id": "record-word", "text": "format 1 with the word RECORD written and left out", "observable": "yes", "restricts": "no"},
+  {"id": "record-key", "text": "format 1 with the word KEY left out of INVALID KEY and NOT INVALID KEY", "observable": "yes", "restricts": "no"},
   {"id": "record-retry", "text": "format 1 with the retry phrase", "observable": "yes", "restricts": "no"},
   {"id": "file-names", "text": "format 2 with OVERRIDE and several file-names", "observable": "yes", "restricts": "no"},
-  {"id": "file-exception", "text": "format 2 with the EXCEPTION phrases", "observable": "yes", "restricts": "no"},
+  {"id": "file-exception", "text": "format 2 with ON EXCEPTION and NOT ON EXCEPTION, both, one and neither", "observable": "yes", "restricts": "no"},
+  {"id": "file-on", "text": "format 2 with the word ON left out before NOT EXCEPTION", "observable": "yes", "restricts": "no"},
   {"id": "file-retry", "text": "format 2 with the retry phrase", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "delete_file_absent", "test-digest": "bdc250865afdc5d5", "shows": ["file-exception"], "how": "read", "reader": "opus"},
-  {"test": "delete_file_each_name_its_own_statement", "test-digest": "94b0d3c3d8638744", "shows": ["file-names", "file-exception"], "how": "read", "reader": "sonnet"},
-  {"test": "g2del01_record_format_phrases", "test-digest": "39a6af34244b6799", "shows": ["record-invalid", "record-retry"], "how": "read", "reader": "sonnet"},
+  {"test": "delete_file_each_name_its_own_statement", "test-digest": "f02bb933c8b04b90", "shows": ["file-names", "file-exception", "file-on"], "how": "read", "reader": "opus"},
+  {"test": "g2del01_record_format_phrases", "test-digest": "39a6af34244b6799", "shows": ["record-invalid", "record-word", "record-retry"], "how": "read", "reader": "opus"},
   {"test": "pb134_delete_file_format2", "test-digest": "8b9b490b45b30c35", "shows": ["file-names"], "how": "read", "reader": "opus"},
   {"test": "pb142_retry_conflict_class_ec", "test-digest": "93b8775d9ee634d5", "shows": ["file-exception", "file-retry"], "how": "read", "reader": "opus"},
-  {"test": "pb5158_io_phrases_reversed", "test-digest": "f095b0ebec3ba042", "shows": ["record-invalid"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5158_io_phrases_reversed", "test-digest": "2f0c532bb81ddc8b", "shows": ["record-invalid", "record-key"], "how": "read", "reader": "opus"}]}

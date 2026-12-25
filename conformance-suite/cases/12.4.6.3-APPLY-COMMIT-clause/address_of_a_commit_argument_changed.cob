@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: address_of_a_commit_argument_changed
-*> rules: [GR-12.4.6.3.4-6, GR-14.6.13.1.6-T13.31]
+*> rules: [GR-12.4.6.3.4-6, GR-14.6.13.1.6-T13.31, SR-12.4.6.3.3-3]
 *> accept: {from: 2023}
 *> requires: [A.3-6, A.3-46, A.4.3, A.4.12]
 *> source-format: free

@@ -1,7 +1,14 @@
 {"rule-digest": "8712d5ba741187b6",
  "parts": [
-  {"id": "keyword", "text": "the word is a keyword in the named construct", "observable": "yes", "restricts": "no"},
-  {"id": "user-word", "text": "elsewhere the word is a user-defined word", "observable": "yes", "restricts": "no"}],
+  {"id": "raise", "text": "an exception-name follows RAISE", "observable": "yes", "restricts": "no"},
+  {"id": "goback", "text": "an exception-name follows RAISING in GOBACK", "observable": "yes", "restricts": "no"},
+  {"id": "exit-function", "text": "an exception-name follows RAISING in EXIT FUNCTION", "observable": "yes", "restricts": "no"},
+  {"id": "exit-method", "text": "an exception-name follows RAISING in EXIT METHOD", "observable": "yes", "restricts": "no"},
+  {"id": "exit-program", "text": "an exception-name follows RAISING in EXIT PROGRAM", "observable": "yes", "restricts": "no"},
+  {"id": "use", "text": "an exception-name follows USE EXCEPTION", "observable": "yes", "restricts": "no"},
+  {"id": "turn", "text": "an exception-name stands in the TURN directive", "observable": "yes", "restricts": "no"},
+  {"id": "elsewhere", "text": "elsewhere the word is a user-defined word", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-8_10-p2-2", "test-digest": "2aa77c190d5104db", "shows": ["keyword", "user-word"], "how": "read", "reader": "opus"},
-  {"test": "g2exi04_exit_raising_each_format", "test-digest": "2cbe5f6c2edff2f1", "shows": ["keyword"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-8_10-p2-2", "test-digest": "2aa77c190d5104db", "shows": ["raise", "goback", "use", "turn", "elsewhere"], "how": "read", "reader": "opus"},
+  {"test": "exception_names_are_user_words_elsewhere", "test-digest": "4e68d73a0681a91b", "shows": ["raise", "use", "turn", "elsewhere"], "how": "read", "reader": "opus"},
+  {"test": "g2exi04_exit_raising_each_format", "test-digest": "2cbe5f6c2edff2f1", "shows": ["raise", "exit-function", "exit-method", "exit-program", "use", "turn"], "how": "read", "reader": "opus"}]}

@@ -12,6 +12,7 @@
   {"test": "initialize_replacing_message_tag_by_item", "test-digest": "26463ed4f8096854", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "message-tag-refused-initialize-replacing-literal", "test-digest": "72d48b9c573a5765", "shows": ["message-tag"], "how": "read", "reader": "opus"},
   {"test": "pb415-initialize-replacing-pointer-literal", "test-digest": "34c601c471bdd0e1", "shows": ["data-pointer"], "how": "read", "reader": "opus"},
+  {"test": "pb415_initialize_function_pointer", "test-digest": "d265144ea5173edc", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb415_initialize_replacing_set_form", "test-digest": "d28b53aa9d62c328", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "suite14-initialize-replacing-function-literal", "test-digest": "a3c3ea4d442b0486", "shows": ["function-pointer"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "suite14-initialize-replacing-object-literal", "test-digest": "c2b36db91518f413", "shows": ["object-reference"], "how": "read", "reader": "claude-opus-5-6"},

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2002-gr-11-2-3-3-final-class-not-superclass
-      *> rules: [2002-GR-11.2.3-3, 2014-SR-11.3.2-5, 2014-GR-11.3.3-3]
-      *> accept: [2002, 2014]
+      *> rules: [2002-GR-11.2.3-3, 2014-SR-11.3.2-5, 2014-GR-11.3.3-3,
+      *>    2002-FMT-11.2.1, 2014-FMT-11.3.1, FMT-11.3.2]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:11.2.3 GR3 - "If the FINAL clause is specified, the class
@@ -37,7 +38,7 @@
        END OBJECT.
        END CLASS G2CLBS.
        IDENTIFICATION DIVISION.
-       CLASS-ID. G2CLFN IS FINAL INHERITS FROM G2CLBS.
+       CLASS-ID. G2CLFN FINAL INHERITS FROM G2CLBS.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.

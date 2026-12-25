@@ -2,8 +2,9 @@
 *> id: pb3817-initialize-replacing-restricted-function-pointer
 *> rules: [SR-14.9.20.3-4, GR-14.9.20.4-4, GR-13.18.60.4-26, SR-14.9.39.3-20,
 *>    2014-SR-14.9.19.2-3, 2014-GR-13.18.60.3-25]
+*> flag: {kind: syntax, at: {from: 2014}, why: "SR4 of INITIALIZE and SR20 of SET"}
+*> control: pb3817-initialize-replacing-restricted-function-pointer-control
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB3817 - the function-pointer sibling of pb3817-initialize-replacing-restricted-program-pointer.
       *> 14.9.20.4 GR4 makes the REPLACING store of a function-pointer "SET receiving-operand TO sending-operand",
@@ -45,6 +46,6 @@
        PROCEDURE DIVISION.
        MAIN-P.
            SET FP1 TO ADDRESS OF FUNCTION PBFA3817
-           INITIALIZE FP2 REPLACING FUNCTION-POINTER DATA BY FP1
+           INITIALIZE FP2 REPLACING FUNCTION-POINTER DATA BY FP1  *> <<
            STOP RUN.
        END PROGRAM PB3817N2.

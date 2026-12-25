@@ -68,22 +68,20 @@
        PROCEDURE DIVISION.
        P0.
            OPEN OUTPUT FA.
-           MOVE "ABC" TO RA-A.
-           MOVE 4 TO RA-N.
-           MOVE "11" TO RA-T (1).
-           MOVE "22" TO RA-T (2).
-           MOVE "33" TO RA-T (3).
-           MOVE "44" TO RA-T (4).
            MOVE 5 TO LA.
+           PERFORM FILL-RA.
            WRITE RA.
            DISPLAY "FA 05 " FS.
            MOVE 6 TO LA.
+           PERFORM FILL-RA.
            WRITE RA.
            DISPLAY "FA 06 " FS.
            MOVE 12 TO LA.
+           PERFORM FILL-RA.
            WRITE RA.
            DISPLAY "FA 12 " FS.
            MOVE 13 TO LA.
+           PERFORM FILL-RA.
            WRITE RA.
            DISPLAY "FA 13 " FS.
            CLOSE FA.
@@ -123,3 +121,10 @@
            DISPLAY "FB END " K-E.
            CLOSE FB.
            STOP RUN.
+       FILL-RA.
+           MOVE "ABC" TO RA-A.
+           MOVE 4 TO RA-N.
+           MOVE "11" TO RA-T (1).
+           MOVE "22" TO RA-T (2).
+           MOVE "33" TO RA-T (3).
+           MOVE "44" TO RA-T (4).

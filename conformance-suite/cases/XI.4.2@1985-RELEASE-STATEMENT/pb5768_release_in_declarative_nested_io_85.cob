@@ -32,7 +32,7 @@
        FD  F.
        01  FR PIC X(3).
        WORKING-STORAGE SECTION.
-       01  FS PIC XX.
+       01  FS PIC XX VALUE SPACES.
        PROCEDURE DIVISION.
        DECLARATIVES.
        D SECTION.
@@ -45,7 +45,7 @@
            STOP RUN.
        IN-P SECTION.
        I1. MOVE "ZZZ" TO RA. RELEASE RA.
-           IF KA = "ZZZ"
+           IF FS = SPACES
                OPEN INPUT F
                DISPLAY "OPEN " FS.
        OUT-P SECTION.

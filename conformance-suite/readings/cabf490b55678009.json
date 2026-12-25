@@ -1,5 +1,7 @@
 {"rule-digest": "cabf490b55678009",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "item", "text": "a data-name identifies a data item of a data description entry", "observable": "yes", "restricts": "no"},
+  {"id": "record", "text": "a data-name identifies a record of a record description entry", "observable": "yes", "restricts": "no"},
+  {"id": "screen", "text": "a data-name identifies a screen item of a screen description entry", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb1403_letterless_words_by_type", "test-digest": "2f65700860da5778", "shows": ["rule"], "how": "read", "reader": "calibration: fable, opus and sonnet agree"}]}
+  {"test": "pb1403_letterless_words_by_type", "test-digest": "2f65700860da5778", "shows": ["item", "record"], "how": "read", "reader": "opus"}]}

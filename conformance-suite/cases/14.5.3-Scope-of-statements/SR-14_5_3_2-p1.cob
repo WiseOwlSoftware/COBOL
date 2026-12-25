@@ -66,6 +66,7 @@
                OPEN I-O F
                MOVE "AC" TO R
                REWRITE R INVALID KEY DISPLAY "A13" END-REWRITE
+               MOVE "A" TO K
                DELETE F INVALID KEY DISPLAY "A14" END-DELETE
                CLOSE F
                OPEN INPUT F

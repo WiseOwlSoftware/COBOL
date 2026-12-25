@@ -1,6 +1,8 @@
 {"rule-digest": "55a189e0d11739c8",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "category", "text": "the name of a class or category used in a rule means the category", "observable": "yes", "restricts": "no"},
+  {"id": "class", "text": "unless the rule names the class: then it covers every category of the class", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-8_5_2-p6", "test-digest": "39444b8a7dfdd4ff", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-8_5_2-p6", "test-digest": "39444b8a7dfdd4ff", "shows": ["category"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_5_2_1-T2_2", "test-digest": "94f664355c1b4bca", "shows": ["class"], "how": "read", "reader": "opus"},
   {"test": "l1_picture_alphabetic_only_a", "test-digest": "40ef17d0a0e8f2db", "shows": [], "how": "read", "reader": "opus"}]}

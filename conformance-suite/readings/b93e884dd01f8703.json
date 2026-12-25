@@ -1,12 +1,15 @@
 {"rule-digest": "b93e884dd01f8703",
  "parts": [
-  {"id": "file", "text": "Identifier-3 shall not reference a data item defined in the file section of a factory or instance object", "observable": "yes", "restricts": "yes"},
-  {"id": "working-storage", "text": "Identifier-3 shall not reference a data item defined in the working-storage section of a factory or instance object", "observable": "yes", "restricts": "yes"}],
+  {"id": "file", "text": "identifier-3 shall not reference a data item defined in the file section of a factory or instance object", "observable": "yes", "restricts": "yes"},
+  {"id": "working-storage", "text": "identifier-3 shall not reference a data item defined in the working-storage section of a factory or instance object", "observable": "yes", "restricts": "yes"},
+  {"id": "factory", "text": "the data item of a factory object is not allowed", "observable": "yes", "restricts": "yes"},
+  {"id": "instance", "text": "the data item of an instance object is not allowed", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "SR-14_9_23_3-10", "test-digest": "37dc2a272db3f3bd", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "invoke-factory-working-storage-item-by-reference", "test-digest": "8fc1c8a1caebd147", "shows": ["working-storage"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "invoke-instance-working-storage-item-by-reference", "test-digest": "dc5fba50a984ee73", "shows": ["working-storage"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "SR-14_9_23_3-10", "test-digest": "37dc2a272db3f3bd", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2inv04-sr10-instance-ws-by-reference", "test-digest": "5e5283b8ca7170fc", "shows": ["working-storage", "instance"], "how": "read", "reader": "opus"},
+  {"test": "invoke-factory-working-storage-item-by-reference", "test-digest": "8fc1c8a1caebd147", "shows": ["working-storage", "factory"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "invoke-instance-working-storage-item-by-reference", "test-digest": "dc5fba50a984ee73", "shows": ["working-storage", "instance"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "invoke_working_storage_item_by_content", "test-digest": "2223b7876008fbad", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb5610_factory_ws_invoke_arg", "test-digest": "e0aea224f7adebb6", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "suite14-invoke-factory-file-item", "test-digest": "2f0e513b2f13ba68", "shows": ["file"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "suite14_invoke_factory_file_item_control", "test-digest": "167310ac166f3077", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "pb5610_factory_ws_invoke_arg", "test-digest": "e0aea224f7adebb6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14-invoke-factory-file-item", "test-digest": "2f0e513b2f13ba68", "shows": ["file", "factory"], "how": "read", "reader": "opus"},
+  {"test": "suite14_invoke_factory_file_item_control", "test-digest": "167310ac166f3077", "shows": [], "how": "read", "reader": "opus"}]}
