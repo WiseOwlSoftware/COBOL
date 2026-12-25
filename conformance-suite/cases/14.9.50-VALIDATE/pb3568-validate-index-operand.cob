@@ -1,22 +1,26 @@
       *>--- conformance-case
       *> id: pb3568-validate-index-operand
-      *> rules: [SR-14.9.50.3-2, 2014-SR-14.9.46.2-2]
+      *> rules: [SR-14.9.50.3-2, 2014-SR-14.9.46.2-2,
+      *>     2002-SR-14.8.46.2-2]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: validate-operand-class-refusal-control
+      *> requires: [A.4.14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> A data item of class index (USAGE INDEX): VALIDATE WS-I. Expected: COBOL4778.
-      *> ISO §2023:14.9.50.3 SR2 - "Identifier-1 shall not reference a data item of class index, message-tag,
-      *> object, or pointer."
-      *>   cite.py: OK  §2023:14.9.50.3 SR2  (Syntax rules)
-      *> The VALIDATE statement is implemented (kb/Work PB5577) and its syntax rules are the statement's own: the operand of
-      *> the statement is an identifier (kb/Work PB3568). The statement is the only violation; the program is
-      *> otherwise legal. VALIDATE exists from COBOL-2002; at --std 85 it is a user word, so no 85 refusal is named.
+      *> ISO 14.9.50.3 SR2: "Identifier-1 shall not reference a data
+      *> item of class index, message-tag, object, or pointer." The
+      *> marked line breaks it: WI is of class index.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB3568E.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 WS-I USAGE INDEX.
+       01 WA PIC X(5) VALUE "ABCDE".
+       01 WI USAGE INDEX.
+       01 WO USAGE OBJECT REFERENCE.
+       01 WP USAGE POINTER.
        PROCEDURE DIVISION.
        MAIN-P.
-           VALIDATE WS-I.
+           VALIDATE
+<<             WI.
+           DISPLAY "OK".
            STOP RUN.
