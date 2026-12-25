@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: l1c04-bwz-not-numeric-operand
       *> rules: [GR-8.5.2.12-1, SR-8.8.1.1-p1, 2014-GR-13.18.8.3-2,
-      *>    2014-SR-8.8.1-p1, 2002-SR-8.8.1-p1]
+      *>    2014-SR-8.8.1-p1, 2002-SR-8.8.1-p1,
+      *>    2002-GR-13.16.8.3-2,
+      *>    GR-13.18.8.4-2]
       *> flag: {kind: syntax, at: {from: 2002}, why: "The BLANK WHEN
       *>    ZERO clause and the operand are in the source text"}
       *> control: l1c04_bwz_numeric_operand_control
