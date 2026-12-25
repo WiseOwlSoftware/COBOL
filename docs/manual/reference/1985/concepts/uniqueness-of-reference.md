@@ -278,7 +278,7 @@ SECOND
 ## Proven by
 
 <!-- generated:proven-by -->
-103 conformance-suite test(s) name a rule of this entry in their header:
+107 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.27-GLOBAL/pb5073-global-data-name-duplicated`
 - `conformance-suite/cases/13.18.27-GLOBAL/pb5073-global-data-name-duplicated-control`
@@ -293,6 +293,7 @@ SECOND
 - `conformance-suite/cases/8.4.2.2-Qualification/pb1456_other_report_counters_85`
 - `conformance-suite/cases/8.4.2.2-Qualification/pb466-paragraph-name-duplicated-in-section`
 - `conformance-suite/cases/8.4.2.2-Qualification/pb466-paragraph-name-duplicated-in-section-control`
+- `conformance-suite/cases/8.4.2.2-Qualification/pb466_procedure_name_uniqueness`
 - `conformance-suite/cases/8.4.2.2-Qualification/pb567_condition_name_qualification`
 - `conformance-suite/cases/8.4.2.2-Qualification/qualified-ambiguous-match`
 - `conformance-suite/cases/8.4.2.2-Qualification/qualified-ambiguous-match-control`
@@ -327,6 +328,8 @@ SECOND
 - `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/1985-SR-IV_4_3_8_6-p3`
 - `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/1985-SR-IV_4_3_8_6-p3-control`
 - `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/condition-name-qualified-by-its-cd-name-85`
+- `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/condition-name-with-fewer-subscripts-than-its-variable-85`
+- `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/condition-name-with-fewer-subscripts-than-its-variable-85-control`
 - `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/g85_f04_06`
 - `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/pb5165-key-duplicate-name-1985`
 - `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/pb5165-odo-duplicate-name-1985`
@@ -376,6 +379,7 @@ SECOND
 - `conformance-suite/cases/IV.4.3@1985-CONCEPT-OF-COMPUTER-INDEPENDENT-DATA-DESCRIPTION/pb5924-uniq-ref-qualified-85`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/1985-SR-X_1_3_8_2-p5`
 - `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/1985-SR-X_1_3_8-3`
+- `conformance-suite/cases/X.4.5@1985-EXTERNAL-CLAUSE/external-names-are-not-global-85`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-FMT-XII_2_2-named-libraries`
 - `conformance-suite/cases/XIII.1.2@1985-LANGUAGE-CONCEPTS/rw85-special-registers-ok`
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/g85_f29_03`
