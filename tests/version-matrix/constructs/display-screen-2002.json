@@ -4,11 +4,11 @@
  "description": "The screen format of the DISPLAY statement (ISO §2023:14.9.11 format 2: DISPLAY screen-name-1 with the AT phrase and the ON EXCEPTION phrases), which COBOL-2002 introduces (§2002:14.8.10). The ANSI X3.23-1985 DISPLAY has one format, of identifiers and literals UPON a device (§1985:VI.6.10.2). The statement binder tells the format and reports the gate there; below 2002 it binds no screen statement.",
  "display": "the screen format of DISPLAY",
  "diagnosticCode": "COBOL0900",
- "citation": "§2002:14.8.10; §2014:14.9.10; §2023:14.9.11",
- "citation2002": "§2002:14.8.10",
+ "citation": "§2002:14.8.10.2 SR3; §2014:14.9.10.2 SR3; §2023:14.9.11.3 SR3",
+ "citation2002": "§2002:14.8.10.2 SR3",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",
- "vcr": "2002 introduction (§2002:14.8.10)",
+ "vcr": "2002 introduction (§2002:14.8.10.2 SR3)",
  "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. VMDS.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 W PIC X(4) VALUE \"ABCD\".\nSCREEN SECTION.\n01 SG.\n   05 SI LINE 1 COLUMN 1 PIC X(4) USING W.\nPROCEDURE DIVISION.\nMAIN.\n    DISPLAY SG AT LINE 2 COLUMN 3.\n    STOP RUN.\n"
 }

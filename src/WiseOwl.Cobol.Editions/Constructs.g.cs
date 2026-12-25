@@ -287,8 +287,6 @@ public static class Constructs
     public const string SmallestAlgebraic2023 = "smallest-algebraic-2023";
     public const string SortCollatingNational2002 = "sort-collating-national-2002";
     public const string SourceFormatDirective2002 = "source-format-directive-2002";
-    public const string SpecialNamesCrtStatus2002 = "special-names-crt-status-2002";
-    public const string SpecialNamesCursor2002 = "special-names-cursor-2002";
     public const string SpecialNamesForNational2002 = "special-names-for-national-2002";
     public const string SpecialNamesLocale2002 = "special-names-locale-2002";
     public const string StandardCompare2002 = "standard-compare-2002";

@@ -4,10 +4,10 @@
 *> source-format: free
 *> portable: unverified
 *>---
-      *> ISO 13.9 - the SCREEN SECTION at --std 85, where SCREEN is not even a reserved word (8.9 reserves it from 2002): the module does not exist in COBOL-85, so the refusal is the same one and not a silent accept
-      *> Annex A.4.2 (ACCEPT and DISPLAY screen handling) is Not claimed - docs/CONFORMANCE.md
-      *> section 5; A.4.1 admits an optional element's syntax only when support is claimed.
-      *> Witness for kb/Work PB260.
+      *> The SCREEN SECTION at --std 85. ANSI X3.23-1985 has no screen section (§1985:VI.4.5.2 lists
+      *> the sections of its Data Division); the section begins with COBOL-2002 (§2002:13.8), so the
+      *> program is refused by the introduction gate of the section, COBOL0900, which names it.
+      *> Fails if the section compiles at 85 or draws a syntax error in place of the named refusal.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. A42S85.
        DATA DIVISION.
