@@ -1,7 +1,6 @@
 *>--- conformance-case
 *> id: pb305-numval-c-edited-category
-*> rules: [AR-15.68.3-1, 2014-AR-15.63.2-1, 2002-AR-15.55.2-1,
-*>    AR-15.68.3-2]
+*> rules: [AR-15.68.3-1, 2014-AR-15.63.2-1, 2002-AR-15.55.2-1]
 *> flag: {kind: syntax, at: {from: 2002},
 *>    why: "The argument rule states the number, class, category or
 *>    type of an argument, and SR8 of the function-identifier sends
