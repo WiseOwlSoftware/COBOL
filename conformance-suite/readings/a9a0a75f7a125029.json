@@ -2,4 +2,4 @@
  "parts": [
   {"id": "rule", "text": "LINAGE-COUNTER is a special register: used without a declaration", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-IV_4_2_2_1_3_3_1-2", "test-digest": "9b99da5630f8f787", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-IV_4_2_2_1_3_3_1-2", "test-digest": "a58a20fb0e18fce0", "shows": ["rule"], "how": "read", "reader": "opus"}]}

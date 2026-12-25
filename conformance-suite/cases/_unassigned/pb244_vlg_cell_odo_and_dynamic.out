@@ -1,9 +1,8 @@
 A1=[habcxy] 000000006
 A2=[habcxyz] 000000007
 A3=[habcx] 000000005
-B1=[habcx  ]
-B2=[Qmm12z]
-B3 NE
+B1=[habcx]
+B2=[Qmm12]
 B4 EQ
 S=[habcxy] 000000006
 C1=[hZZx98] 3

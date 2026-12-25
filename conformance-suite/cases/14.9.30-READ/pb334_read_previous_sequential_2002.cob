@@ -6,6 +6,9 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> The characters of the record area beyond the record that is read are undefined
+*> (§2002:14.8.29.3 GR3), so the records of the variable-length file are shown at their
+*> own length.
       *> kb/Work PB334 — READ ... PREVIOUS on a file with SEQUENTIAL organization, the 2002 leg.
       *> Until PB334 this arm of the binder never called readDirection(): PREVIOUS bound as a forward
       *> read at every edition and the COBOL0900 gate never fired.
@@ -126,11 +129,11 @@
            READ VRF NEXT RECORD
            READ VRF NEXT RECORD
            READ VRF NEXT RECORD
-           DISPLAY "V3=" VR-REC "|" WS-LEN "|" WS-V
+           DISPLAY "V3=" VR-REC (1:WS-LEN) "|" WS-LEN "|" WS-V
            READ VRF PREVIOUS RECORD
-           DISPLAY "V4=" VR-REC "|" WS-LEN "|" WS-V
+           DISPLAY "V4=" VR-REC (1:WS-LEN) "|" WS-LEN "|" WS-V
            READ VRF PREVIOUS RECORD
-           DISPLAY "V5=" VR-REC "|" WS-LEN "|" WS-V
+           DISPLAY "V5=" VR-REC (1:WS-LEN) "|" WS-LEN "|" WS-V
            READ VRF PREVIOUS RECORD
                AT END DISPLAY "V6=ATEND|" WS-V
            END-READ

@@ -4,4 +4,4 @@
   {"id": "refused", "text": "a symbol that may not precede another is refused before it", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-13_16_38_5-p9-2", "test-digest": "5b5238ba1c14454a", "shows": ["refused"], "how": "read", "reader": "opus"},
-  {"test": "suite23_locale_picture_every_pair", "test-digest": "49dfe9017b056629", "shows": ["accepted"], "how": "read", "reader": "opus"}]}
+  {"test": "suite23_locale_picture_every_pair", "test-digest": "31694424299f2717", "shows": ["accepted"], "how": "read", "reader": "opus"}]}

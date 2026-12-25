@@ -197,6 +197,15 @@ def case_12_a_part_an_edition_leaves_open_is_owed_at_the_others(expect):
     expect.equal("no part is left there", _state([ACCEPTED], second, parts=parts[1:], edition="2023"), ("not-observable", "no-program"))
 
 
+def case_13_a_part_a_row_leaves_open_is_owed_at_the_other_rows_of_the_text(expect):
+    def parts(row):
+        return (R.Part("a", "x", "yes", False), R.Part("b", "y", "yes", False, "§2002:4.2.2", "w", reason="z", open_at=(row,)))
+    first = _pair(shows=("a",))
+    expect.equal("the other parts are enough for the row", _state([ACCEPTED], first, parts=parts("r")), ("strong", ""))
+    expect.equal("another row owes the part", _state([ACCEPTED], first, parts=parts("2002-GR-9.9-1")), ("not-shown", "all-read"))
+    expect.equal("a row with no part left owes no test", _state([ACCEPTED], first, parts=parts("r")[1:]), ("not-observable", "no-program"))
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

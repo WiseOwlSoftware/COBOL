@@ -21,8 +21,8 @@
       *> N3  GR1: "For purposes of determining its length, identifier-1 is treated as a sending data
       *>     item". NOD's table depends on NCNT INSIDE the group, so as a SENDING operand it is its
       *>     current extent (13.18.38.4 GR8): with NCNT = 3 the image is N"3AAA"; ALL N"A" BY N"Z"
-      *>     makes it N"3ZZZ" and positions 5-6 are not part of the operand, so at NCNT = 5 the group
-      *>     reads 5ZZZAA. Fails if the store uses the RECEIVING maximum length (4 positions over 6).
+      *>     makes it N"3ZZZ". The elements above the count have an undefined content (13.18.38.4 GR7), so
+      *>     they are not looked at.
       *> N4  STRING's receiver is the same group-value store (14.9.43.4): STRING N"AB" INTO NG3
       *>     holding N"XXXYY" writes positions 1-2 and leaves the rest => ABXYY.
       *> N5  8.5.2.1 Table 2: numeric-edited "(if usage is national)" is class NATIONAL, and GR4 c)
@@ -44,7 +44,7 @@
       *>
       *>   N1=ZZZZZ
       *>   N2=QBQCQ
-      *>   N3=5ZZZAA
+      *>   N3=3ZZZ
       *>   N4=ABXYY
       *>   N5=02
       *>   N6=QQQDEF QRQDEF
@@ -88,7 +88,6 @@
            MOVE N"AAAAA" TO NDE(1) NDE(2) NDE(3) NDE(4) NDE(5)
            MOVE 3 TO NCNT
            INSPECT NOD REPLACING ALL N"A" BY N"Z"
-           MOVE 5 TO NCNT
            DISPLAY "N3=" NOD
            STRING N"AB" DELIMITED BY SIZE INTO NG3
            DISPLAY "N4=" NG3

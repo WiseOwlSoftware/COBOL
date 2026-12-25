@@ -95,6 +95,8 @@
            MOVE XC TO XC-E
            MOVE TN (2) TO TN-E1
            DISPLAY "B1 " XC-E " " TA(2) " " TN-E1
+           MOVE SPACES TO TA(3)
+           MOVE 0 TO TN(3)
            MOVE "DD" TO TA(4)
            MOVE 44 TO TN(4)
            GOBACK.

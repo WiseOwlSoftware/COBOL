@@ -9,23 +9,38 @@
       *> §2014:14.9.35.3 GR6 and GR7): "If the length of the conditional
       *> variable is zero, the SET statement leaves it unchanged."
       *> LG is a group with no occurrence while its counter is 0, and it
-      *> stands on the storage of W, whose five characters the calling
-      *> program displays: neither SET writes one of them. With the
-      *> counter at 2 the group is two characters long, and the SET
-      *> writes two.
+      *> stands on the storage of W. The called program does one SET
+      *> statement and W is displayed after it: the five characters of W
+      *> are those of its VALUE clause after the SET TO TRUE and after
+      *> the SET TO FALSE. The occurrences of LG above the counter are
+      *> undefined (§2023:13.18.38.4 GR7), so LG is not displayed.
+      *> With the counter at 5 the group is five characters long, and
+      *> each SET stores its literal in W: the called program does reach
+      *> the storage of W.
       *> Fails if a SET writes in the storage of the group of length
-      *> zero, or past the length of the group.
+      *> zero.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. R7KZG.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  W PIC X(5) VALUE "abcde".
        01  N PIC 9 VALUE 0.
+       01  P PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
-           CALL "R7KZH" USING W N.
-           MOVE 2 TO N.
-           CALL "R7KZH" USING W N.
+           MOVE "T" TO P.
+           CALL "R7KZH" USING W N P.
+           DISPLAY "0 TRUE  " W.
+           MOVE "F" TO P.
+           CALL "R7KZH" USING W N P.
+           DISPLAY "0 FALSE " W.
+           MOVE 5 TO N.
+           MOVE "T" TO P.
+           CALL "R7KZH" USING W N P.
+           DISPLAY "5 TRUE  " W.
+           MOVE "F" TO P.
+           CALL "R7KZH" USING W N P.
+           DISPLAY "5 FALSE " W.
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. R7KZH.
@@ -35,22 +50,14 @@
            88  LG-ON VALUE "UVWXY" WHEN SET TO FALSE "PQRST".
            02  E PIC X OCCURS 0 TO 5 TIMES DEPENDING ON LN.
        01  LN PIC 9.
-       PROCEDURE DIVISION USING LG LN.
+       01  LP PIC X.
+       PROCEDURE DIVISION USING LG LN LP.
        SUB-P.
-           SET LG-ON TO TRUE.
-           CALL "R7KZI" USING LG.
-           SET LG-ON TO FALSE.
-           CALL "R7KZI" USING LG.
+           IF LP = "T"
+               SET LG-ON TO TRUE
+           ELSE
+               SET LG-ON TO FALSE
+           END-IF.
            GOBACK.
        END PROGRAM R7KZH.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. R7KZI COMMON.
-       DATA DIVISION.
-       LINKAGE SECTION.
-       01  W5 PIC X(5).
-       PROCEDURE DIVISION USING W5.
-       SHOW-P.
-           DISPLAY W5.
-           GOBACK.
-       END PROGRAM R7KZI.
        END PROGRAM R7KZG.

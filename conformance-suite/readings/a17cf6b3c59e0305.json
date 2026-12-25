@@ -19,4 +19,4 @@
   {"test": "suite14_linage_end_of_page", "test-digest": "e26e3eda03a45f53", "shows": ["literal"], "how": "read", "reader": "opus"},
   {"test": "suite14_linage_exception_name", "test-digest": "128c455a20a7387e", "shows": ["invalid-size", "after"], "how": "read", "reader": "opus"},
   {"test": "suite14_linage_footing_above_page_size", "test-digest": "37f2fcd825a6f066", "shows": ["open", "invalid-footing-high"], "how": "read", "reader": "opus"},
-  {"test": "suite23_linage_logical_page_sizes", "test-digest": "f22c057fbd37f8af", "shows": ["literal-margin"], "how": "read", "reader": "opus"}]}
+  {"test": "suite23_linage_logical_page_sizes", "test-digest": "df85e65515073119", "shows": ["literal-margin"], "how": "read", "reader": "opus"}]}

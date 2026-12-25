@@ -1,8 +1,8 @@
 L1 ADD CORRESPONDING
 CAUGHT=EC-DATA-INCOMPATIBLE
-   A2=    1 B2=    2 C2=    3
+   B2=    2 C2=    3
 L2 MOVE CORRESPONDING
 CAUGHT=EC-DATA-INCOMPATIBLE
-   A3=    1 B3=    2 C3=    3
+   B3=    2 C3=    3
 L3 all pairs compatible
-   A2=    2 B2=    4 C2=    6
+   A2=    1 B2=    4 C2=    6

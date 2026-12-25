@@ -240,7 +240,11 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBinder host)
                 }
                 varyingRefused = !admitted;
                 ctx.Data.Procedure.ClaimInterleavedReceiver(p);   // SET with each increment, before the next WHEN reads it
-                also = new SetPlaceTarget(p);
+                // §2023:14.6.4 GR7 (§1985:IV.4.3.8): identifier-2 is identified once, as the first operation of the statement. §2023:14.9.37.4 GR1 evaluates again
+                // only the subscripting "specified in a WHEN phrase", so no WHEN is tested before identifier-2's subscript is, and each step increments the one item.
+                var identification = new OperandIdentification(ctx.Data);
+                also = new SetPlaceTarget(identification.Identify(p));
+                identification.Queue();
             }
             else varyingRefused = true;   // the receiving chokepoint reported it — not a deferral
         }

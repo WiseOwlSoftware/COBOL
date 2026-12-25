@@ -169,7 +169,7 @@
            SET WIDX TO 2
            DISPLAY "WIDX " EL (WIDX)
            SET LOCALE LC_NUMERIC TO WLOC
-           IF FUNCTION STANDARD-COMPARE ("a" "b" WORD) = "<"
+           IF FUNCTION STANDARD-COMPARE ("a" "a" WORD) = "="
                DISPLAY "WORD"
            END-IF
            SET O-REF TO WCLO

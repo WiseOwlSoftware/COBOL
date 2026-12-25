@@ -87,21 +87,30 @@ PLACEHOLDERS: dict[str, Placeholder] = {
                                                    "writes where DISPLAY without UPON does"),
     SUITE_ACCEPT_DEVICE: Placeholder(SYSTEM_NAME, "a device-name of the standard input device: ACCEPT FROM its mnemonic-name reads "
                                                   "where ACCEPT without FROM does"),
-    SUITE_LOCALE: Placeholder(LITERAL, "a literal the LOCALE clause accepts, of a locale available when the program runs"),
+    SUITE_LOCALE: Placeholder(LITERAL, "a literal the LOCALE clause accepts, of a locale available when the program runs, whose text "
+                                       "of a date (LOCALE-DATE) shows the year, the month and the day, whose text of a time "
+                                       "(LOCALE-TIME) shows the hour, the minute and the second, and which gives each basic letter "
+                                       "but i and I its own counterpart in UPPER-CASE and in LOWER-CASE; that it has a currency "
+                                       "string, a separator or a sign is not promised"),
     SUITE_LOCALE_2: Placeholder(LITERAL, "the same for another locale; that a result differs between the two is not promised"),
     SUITE_OTHER_LC_TIME: Placeholder(LITERAL, "the same for a locale that writes the date 2002-12-31 (LOCALE-DATE) and the time "
                                               "13:45:07 (LOCALE-TIME, LOCALE-TIME-FROM-SECONDS) in another way than SUITE-LOCALE's"),
     SUITE_OTHER_LC_COLLATE: Placeholder(LITERAL, "the same for a locale that puts the letters i and I in the other order than "
                                                  "SUITE-LOCALE's, and gives a single space another place than no character "
                                                  "(LOCALE-COMPARE)"),
-    SUITE_OTHER_LC_CTYPE: Placeholder(LITERAL, "the same for a locale that maps the basic letters A to Z, a to z in another way than "
-                                               "SUITE-LOCALE's, both in UPPER-CASE and in LOWER-CASE"),
+    SUITE_OTHER_LC_CTYPE: Placeholder(LITERAL, "the same for a locale that maps the letters i and I in another way than SUITE-LOCALE's, "
+                                               "both in UPPER-CASE and in LOWER-CASE, and the other basic letters in the same way; each "
+                                               "of the two gives an uppercase and a lowercase letter, and one of them, in either "
+                                               "function, a letter that is none of A to Z, a to z"),
     SUITE_OTHER_LC_MONETARY: Placeholder(LITERAL, "the same for a locale that edits the amount 12 by the picture $Z9 in another way "
                                                   "than SUITE-LOCALE's, and gives TEST-NUMVAL-C another result for 1,234.50, for the "
-                                                  "two have other separators; each has a decimal separator, and its currency "
-                                                  "code has three letters"),
+                                                  "two have other separators, and neither takes the other's text of "
+                                                  "1234567.89 edited by Z(6)9.99; each has a currency string, a decimal separator, two decimals and a sign "
+                                                  "of a negative amount; the currency code of the locale is three capital "
+                                                  "letters, none of them I, and is not its currency_symbol, whatever the "
+                                                  "case of the letters"),
     SUITE_OTHER_LC_MONETARY_SIGN: Placeholder(LITERAL, "the same for a locale that edits a negative amount by a picture with the symbol + in "
-                                                       "another way than SUITE-LOCALE's"),
+                                                       "another way than SUITE-LOCALE's; each has a sign of a negative amount"),
     SUITE_OTHER_LC_MONETARY_GROUP: Placeholder(LITERAL, "the same for a locale that edits the amount 1234567 with more than one digit before the "
                                                         "first separator, and with another number of them than SUITE-LOCALE's, which has a "
                                                         "separator there too"),

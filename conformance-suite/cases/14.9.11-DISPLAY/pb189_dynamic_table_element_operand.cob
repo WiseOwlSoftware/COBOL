@@ -40,6 +40,8 @@
            MOVE "a" TO GT-A(1)
            DISPLAY "E1=[" GT(1) "]"
            DISPLAY "G1=[" G "]"
+           MOVE 0 TO GT-N(2)
+           MOVE SPACE TO GT-A(2)
            MOVE 7 TO GT-N(3)
            MOVE "c" TO GT-A(3)
            DISPLAY "E1=[" GT(1) "] E2=[" GT(2) "] E3=[" GT(3) "]"

@@ -53,6 +53,7 @@
            DISPLAY "K=" K-E " KG=" KG-E " KT=" KT-E
                " A=" FN-LENGTH-E1 " B=" FN-LENGTH-E2
                " C=" FN-LENGTH-E3 " R=" FN-LENGTH-E4
+           MOVE SPACES TO TE (1) TE (2)
            MOVE "X" TO TE (3)
            DISPLAY G "|" W OF H "|" F
            IF W-SEVEN

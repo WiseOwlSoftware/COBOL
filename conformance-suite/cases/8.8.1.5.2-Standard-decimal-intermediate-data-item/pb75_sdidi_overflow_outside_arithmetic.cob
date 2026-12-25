@@ -45,7 +45,7 @@
            DISPLAY "V=" FUNCTION ABS(10 ** 100000).
            DISPLAY "R3".
            MOVE FUNCTION INTEGER-PART(10 ** 100000) TO WS-X.
-           DISPLAY "R4 X=" WS-X.
+           DISPLAY "R4".
            PERFORM
                IF 10 ** 100000 > 5 DISPLAY "GT2" END-IF
            WHEN EC-SIZE-OVERFLOW

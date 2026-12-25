@@ -8,7 +8,8 @@
       *>---
       *> E9 and EZ: the truncated character is a zero and "a space caused
       *> by a suppressed zero", so no exception condition is set to exist
-      *> and EC SET is not displayed for them.
+      *> and EC SET is not displayed for them. One digit is kept, for
+      *> the size of a group is the locale's.
       *> §2002:13.16.38.4 GR14 (PICTURE clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
@@ -21,8 +22,8 @@
        WORKING-STORAGE SECTION.
        01 SRC PIC 9(5) VALUE 12345.
        01 ED PICTURE $9(5) LOCALE SIZE 3.
-       01 E9 PICTURE 999 LOCALE SIZE 2.
-       01 EZ PICTURE ZZ9 LOCALE SIZE 2.
+       01 E9 PICTURE 99 LOCALE SIZE 1.
+       01 EZ PICTURE Z9 LOCALE SIZE 1.
        PROCEDURE DIVISION.
        DECLARATIVES.
        LS-ERR SECTION.
@@ -32,11 +33,11 @@
        END DECLARATIVES.
        MAIN SECTION.
        M1.
-           MOVE 12 TO E9.
-           IF E9 = "12" DISPLAY "ZERO TRUNCATED"
+           MOVE 5 TO E9.
+           IF E9 = "5" DISPLAY "ZERO TRUNCATED"
            ELSE DISPLAY "WRONG: ZERO TRUNCATED".
-           MOVE 12 TO EZ.
-           IF EZ = "12" DISPLAY "SPACE TRUNCATED"
+           MOVE 5 TO EZ.
+           IF EZ = "5" DISPLAY "SPACE TRUNCATED"
            ELSE DISPLAY "WRONG: SPACE TRUNCATED".
            MOVE SRC TO ED.
            STOP RUN.

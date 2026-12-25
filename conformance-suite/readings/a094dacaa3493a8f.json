@@ -2,8 +2,9 @@
  "parts": [
   {"id": "named-edit", "text": "with locale-name-1 the item is edited by the locale of that name", "observable": "yes", "restricts": "no"},
   {"id": "named-deedit", "text": "and de-edited by it", "observable": "yes", "restricts": "no"},
-  {"id": "current", "text": "without it the current locale", "observable": "yes", "restricts": "no"}],
+  {"id": "current-edit", "text": "without locale-name-1 the item is edited by the current locale", "observable": "yes", "restricts": "no"},
+  {"id": "current-deedit", "text": "and de-edited by it", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-13_18_40_5-11", "test-digest": "6185080a3da1c99f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-13_18_40_5-11", "test-digest": "1bed4a92f0201b93", "shows": [], "how": "read", "reader": "opus"},
   {"test": "locale_picture_separators_are_the_locales", "test-digest": "6454f9110754b031", "shows": ["named-edit", "named-deedit"], "how": "read", "reader": "opus"},
-  {"test": "suite14_locale_picture_current", "test-digest": "61a105744ec435ac", "shows": ["current"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_locale_picture_current", "test-digest": "d9174b55e0fc1b63", "shows": [], "how": "read", "reader": "opus"}]}

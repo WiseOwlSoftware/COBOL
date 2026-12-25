@@ -30,6 +30,9 @@
            SYMBOLIC DESTINATION IS OD.
        CD CIN FOR INPUT
            SYMBOLIC QUEUE IS Q
+           SYMBOLIC SUB-QUEUE-1 IS Q-S1
+           SYMBOLIC SUB-QUEUE-2 IS Q-S2
+           SYMBOLIC SUB-QUEUE-3 IS Q-S3
            SYMBOLIC SOURCE IS SRC
            TEXT LENGTH IS TL
            END KEY IS EK
@@ -37,6 +40,7 @@
            MESSAGE COUNT IS MC.
        PROCEDURE DIVISION.
        MAIN.
+           MOVE SPACES TO Q-S1 Q-S2 Q-S3.
            MOVE "HOLD" TO Q.
            MOVE 1 TO DC.
            MOVE "LOOP" TO OD (1).

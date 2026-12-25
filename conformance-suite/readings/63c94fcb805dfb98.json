@@ -2,4 +2,4 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "locale_comparison_of_alphanumeric_operands", "test-digest": "7db80a4b87469403", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "locale_comparison_of_alphanumeric_operands", "test-digest": "4cd455a6bc7c8684", "shows": ["rule"], "how": "read", "reader": "opus"}]}

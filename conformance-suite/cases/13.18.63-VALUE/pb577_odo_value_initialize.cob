@@ -17,16 +17,13 @@
       *>      initialized is determined by the rules of the OCCURS clause for a receiving data item") reaches
       *>      13.18.38.4 GR8a, "only that part of the table area that is specified by the value of the data item
       *>      referenced by data-name-1 AT THE START OF THE OPERATION will be used" - occurrences 1 and 2.
-      *>   L2 ⚖ DETERMINATION D-ODO1 (docs/CONFORMANCE.md §3): the same statement leaves occurrence 5 untouched.
-      *>      13.18.63.4 GR6's maximum-pretence governs the occasions on which no statement supplies a count;
-      *>      14.9.20.4 GR8 is the more specific rule for how many occurrences an INITIALIZE statement
-      *>      initializes, and it is the one that answers here. T1(5) therefore keeps the dirtying MOVE's ZZ.
+      *>      The occurrences above the count have an undefined content (13.18.38.4 GR7) and are not shown.
       *>   L3 The OTHER quadrant of 13.18.38.4 GR8: N2 is INSIDE S2, and S2 is a receiving operand, so GR8b's
       *>      "If the group is a receiving operand, the maximum length of the group will be used" gives all five
       *>      occurrences - and GR6's last sentence, "If a VALUE clause is associated with the data item
       *>      referenced by a DEPENDING phrase, that value is considered to be placed in the data item AFTER the
-      *>      occurs-depending table is initialized", is why N2 reads 2 while the table beside it carries five.
-      *>      Reading N2 BEFORE it is re-raised is what makes this a witness of the order rather than a DERIVATION.
+      *>      occurs-depending table is initialized", is why N2, 1 before the statement, reads 5, and the
+      *>      five elements are inside the count when they are shown.
       *>   L4 GR6 case c, "a data item that is subordinate to an occurs-depending table", at this occasion.
       *>   L5 GR9's SECOND named arm, "an entry that is SUBORDINATE to an OCCURS clause", at this occasion -
       *>      the arm conformance:cases/13.18.63-VALUE/table_value_occurs cannot reach, because all three of its elements carry
@@ -39,7 +36,7 @@
        01 S1.
           05 T1 PIC X(2) OCCURS 1 TO 5 DEPENDING ON N1 VALUE "AB".
        01 S2.
-          05 N2 PIC 9 VALUE 2.
+          05 N2 PIC 9 VALUE 5.
           05 T2 PIC X(2) OCCURS 1 TO 5 DEPENDING ON N2 VALUE "CD".
        01 N3 PIC 9 VALUE 2.
        01 S3.
@@ -62,16 +59,13 @@
            MOVE 2 TO N1
            INITIALIZE S1 ALL TO VALUE
            DISPLAY "L1 OUT-CUR 1=[" T1(1) "] 2=[" T1(2) "]"
-           MOVE 5 TO N1
-           DISPLAY "L2 OUT-MAX 5=[" T1(5) "]"
            MOVE 5 TO N2
            MOVE "ZZ" TO T2(1)
            MOVE "ZZ" TO T2(5)
-           MOVE 9 TO N2
+           MOVE 1 TO N2
            INITIALIZE S2 ALL TO VALUE
            MOVE N2 TO N2-E
            DISPLAY "L3 IN-N2=" N2-E
-           MOVE 5 TO N2
            DISPLAY "L3 IN-MAX  1=[" T2(1) "] 5=[" T2(5) "]"
            MOVE "ZZ" TO A3(1)
            MOVE 9 TO B3(1)

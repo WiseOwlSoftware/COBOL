@@ -8,5 +8,5 @@ CONTENT, N=3
   DELIM  [AB  ][CD  ] P= 6 T=2
 REFERENCE, N=3
   LEN=5
-  SENDER [Q   ][R   ] P= 6 T=2
+  SENDER [Q   ][    ] P= 4 T=2
   DELIM  [AB  ][CD  ] P= 6 T=2

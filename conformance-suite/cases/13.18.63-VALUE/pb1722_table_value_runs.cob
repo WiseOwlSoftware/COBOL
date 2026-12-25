@@ -17,7 +17,8 @@
       *> R1 is 1000 x 1000: "A" "B" "C" cycle from (1 2) through (999 999)
       *> and "Z" overrides row 500, so T1 (2 1) is run position 999 = A,
       *> T1 (501 1) is 499999 = B, T1 (999 999) is 998997 = A, and
-      *> T1 (1 1) / T1 (1000 1000) are outside every phrase.
+      *> T1 (1 1) / T1 (1000 1000) are outside every phrase: they have no
+      *> initial value (GR4) and are shown only after a MOVE.
       *> R2 seeds a REDEFINES-aliased image: X Y cycle over ranks 1..10.
       *> R3 is an ALL "AB" group fill over a nested table (15 positions).
       *> R4 cycles 1 2 3 4 over 20 x 30 x 7: rank 6 = 3, 7 = 4, 4199 = 4.
@@ -42,10 +43,9 @@
            05 H4 OCCURS 30.
              07 T4 PIC 99 OCCURS 7 VALUE 1 2 3 4 FROM (1 1 1).
        PROCEDURE DIVISION.
-           DISPLAY "[" T1 (1 1) T1 (1 2) T1 (1 3) T1 (1 4) T1 (2 1)
-                   T1 (500 1) T1 (500 1000) T1 (501 1) T1 (999 999)
-                   T1 (1000 1000) "]".
-           DISPLAY "[" R2V "]".
+           DISPLAY "[" T1 (1 2) T1 (1 3) T1 (1 4) T1 (2 1)
+                   T1 (500 1) T1 (500 1000) T1 (501 1) T1 (999 999) "]".
+           DISPLAY "[" R2V (2:10) "]".
            DISPLAY "[" G3 (2) T3 (5 3) "]".
            DISPLAY T4 (1 1 1) T4 (1 1 7) T4 (1 2 1) T4 (20 30 7).
            MOVE ALL "*" TO R1.

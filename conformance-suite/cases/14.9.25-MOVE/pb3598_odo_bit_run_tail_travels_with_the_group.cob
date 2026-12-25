@@ -5,6 +5,9 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> The bits of the unused occurrences that C1 to C3 read through whole characters have
+*> an undefined content (§2023:13.18.38.4 GR7): those values are WiseOwl's own
+*> determination, so the test is not portable.
       *> kb/Work PB3598 - THE IMPLICIT FILLER AFTER A RUN THAT HOLDS AN OCCURS DEPENDING BIT TABLE IS DATA OF THE GROUP AT EVERY
       *> COUNT.  ISO 8.5.1.6.3: the bit positions that complete the characters the bit items occupy ("as needed to increase the
       *> number of bits to fill an integral number of characters") are "implicitly described as a filler elementary bit data
