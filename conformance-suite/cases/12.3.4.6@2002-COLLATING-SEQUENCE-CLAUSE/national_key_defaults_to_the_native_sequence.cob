@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: national_key_defaults_to_the_native_sequence
-      *> rules: [2002-GR-12.3.4.6.3-5, 2002-GR-12.2.6.3-7]
+      *> rules: [2002-GR-12.3.4.6.3-5]
       *> accept: [2002]
       *> requires: [A.3-41]
       *> source-format: fixed
