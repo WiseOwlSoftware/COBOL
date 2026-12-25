@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb488-cond-var-any-length
-*> rules: [SR-13.16.3-24, 2014-SR-13.16.2-24]
+*> rules: [2002-SR-13.14.2-22, 2014-SR-13.16.2-24, SR-13.16.3-24]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb488-cond-var-any-length-ok
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO 1989:2023 13.16.3 syntax rule 24 - "... f) A data item described with the ANY LENGTH clause."
 *>
@@ -23,9 +24,9 @@
        DATA DIVISION.
        LINKAGE SECTION.
        01 AL PIC X ANY LENGTH.
-       88 AL-C VALUE "AAA".
+       88 AL-C VALUE "AAA".  *> <<
        PROCEDURE DIVISION USING AL.
-           IF AL-C DISPLAY "T" ELSE DISPLAY "F" END-IF
+           DISPLAY "OK"
            GOBACK.
        END PROGRAM PB488-COND-VAR-ANY-LENGTH-SUB.
        END PROGRAM PB488-COND-VAR-ANY-LENGTH.

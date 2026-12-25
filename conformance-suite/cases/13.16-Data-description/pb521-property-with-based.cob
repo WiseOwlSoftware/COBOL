@@ -1,9 +1,9 @@
 *>--- conformance-case
 *> id: pb521-property-with-based
-*> rules: [SR-13.16.3-21, 2014-SR-13.16.2-21,
-*>    2002-SR-13.14.2-19]
+*> rules: [2002-SR-13.14.2-19, 2014-SR-13.16.2-21, SR-13.16.3-21]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb521-property-with-based-ok
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB521 / PB956 -- ISO 13.16.3 SR21: "The PROPERTY clause shall not be specified in the same
       *> data description entry as: a) a BASED clause, b) a TYPEDEF clause."  PB is BASED and PROPERTY at once.
@@ -21,7 +21,7 @@
        OBJECT.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01  PB PIC X(4) BASED PROPERTY.
+       01  PB PIC X(4) BASED PROPERTY.  *> <<
        PROCEDURE DIVISION.
        END OBJECT.
        END CLASS PB521CB.

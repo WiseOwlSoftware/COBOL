@@ -1,9 +1,9 @@
       *>--- conformance-case
       *> id: 2002-SR-8_4_5-p4-2
-      *> rules: [2002-SR-8.4.5-p4, 2014-SR-14.9.27.2-11, SR-8.4.6.1-p3,
-      *>    2014-SR-14.4-p1, 2014-SR-8.4.5-p4]
+      *> rules: [2002-SR-8.4.5-p4, SR-8.4.6.1-p3]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: [2002]}
+      *> control: 2002-SR-8_4_5-p4-2-control
       *>---
       *> §2002:8.4.5 p4 (References). A refusal: the rule forbids line
       *> 13 of the program below, and WiseOwl refuses it at 2002 with
@@ -22,7 +22,7 @@
        PROGRAM-ID. INNERP.
        PROCEDURE DIVISION.
        IN-MAIN.
-           PERFORM OUT-ONLY
+<<         PERFORM OUT-ONLY
            GOBACK.
        END PROGRAM INNERP.
        END PROGRAM OUTERP.

@@ -1,0 +1,5 @@
+{"rule-digest": "ec0acdb35e0b53f8",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13r-picture-locale-32-digits-flagged", "test-digest": "6e4752bc0cdae3ff", "shows": ["rule"], "how": "read", "reader": "opus"}]}

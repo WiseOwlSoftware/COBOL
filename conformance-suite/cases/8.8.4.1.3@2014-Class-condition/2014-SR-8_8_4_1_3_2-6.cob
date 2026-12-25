@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: 2014-SR-8_8_4_1_3_2-6
-      *> rules: [2014-SR-8.8.4.1.3.2-6]
+      *> rules: [2014-SR-8.8.4.1.3.2-6, SR-8.8.4.4.3-6]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2014}}
+      *> control: 2014-SR-8_8_4_1_3_2-6-control
       *>---
       *> §2014:8.8.4.1.3.2 SR6 (Class condition). A refusal: the rule
       *> forbids line 9 of the program below, and WiseOwl refuses it at
@@ -17,7 +18,7 @@
        01  N PIC 9(3) VALUE 123.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           IF X IS IN-ARITHMETIC-RANGE
+<<         IF X IS IN-ARITHMETIC-RANGE
                DISPLAY "R T"
            ELSE
                DISPLAY "R F"

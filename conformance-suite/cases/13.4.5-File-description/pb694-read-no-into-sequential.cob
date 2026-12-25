@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb694-read-no-into-sequential
-*> rules: [SR-13.4.5.3-3, 2014-SR-13.4.4.2-3]
+*> rules: [2002-SR-13.3.4.2-3, 2014-SR-13.4.4.2-3, SR-13.4.5.3-3]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb694-read-no-into-sequential-ok
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO/IEC 1989:2023 §2023:13.4.5.3 syntax rule 3 c): "When no record description entries
 *> are specified: ... c) an INTO phrase shall be specified on all READ statements
@@ -27,8 +28,11 @@
        WORKING-STORAGE SECTION.
        01  W PIC X(10).
        PROCEDURE DIVISION.
+           DISPLAY "OK".
+           STOP RUN.
+       NOT-RUN.
            OPEN INPUT FIN.
            READ FIN INTO W AT END CONTINUE END-READ.
-           READ FIN AT END CONTINUE END-READ.
+           READ FIN AT END CONTINUE END-READ.  *> <<
            CLOSE FIN.
            STOP RUN.

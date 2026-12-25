@@ -159,8 +159,10 @@ BACK 026
 ## Proven by
 
 <!-- generated:proven-by -->
-12 conformance-suite test(s) name a rule of this entry in their header:
+14 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/13.18.22-EXTERNAL/c13d-external-name-twice`
+- `conformance-suite/cases/13.18.22-EXTERNAL/c13d-external-name-twice-control`
 - `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/g85_bf31_04`
 - `conformance-suite/cases/X.4.5@1985-EXTERNAL-CLAUSE/1985-FMT-X_4_5_2`
 - `conformance-suite/cases/X.4.5@1985-EXTERNAL-CLAUSE/1985-GR-X_4_5_4-2`

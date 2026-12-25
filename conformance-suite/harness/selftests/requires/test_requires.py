@@ -241,7 +241,7 @@ def case_06_the_tests_read_are_those_of_cases_at_their_editions(expect):
     def case(id, accept, tree="cases", requires=(), at=None):
         return SimpleNamespace(test_id=id, accept=tuple(accept), tree=tree, requires=tuple(requires), path=f"{tree}/F/{id}.cob",
                                output_file=None, termination=None,
-                               flag=None if at is None else SimpleNamespace(at=tuple(at)), defined=frozenset(), stream=_stream("RESUME AT NEXT STATEMENT."))
+                               flag=None if at is None else SimpleNamespace(at=tuple(at)), defined=frozenset(), uses=None, stream=_stream("RESUME AT NEXT STATEMENT."))
     cases = [case("a", ["2002", "2023"]), case("b", [], at=["2014"]), case("c", ["2002"]), case("d", ["2023"], tree="wiseowl"),
              case("e", ["2023"], requires=["A.4.12"])]
     expect.equal("a test accepted or flagged where RESUME is optional that omits it, and no test of wiseowl/",
@@ -282,7 +282,7 @@ def case_08_a_cleared_test_names_the_detection_or_is_listed_with_the_reason(expe
     def case(id, accept, portable=True, tree="cases", requires=(), code=">>TURN EC-SIZE CHECKING ON\nCONTINUE."):
         return SimpleNamespace(test_id=id, accept=tuple(accept), portable=portable, tree=tree, requires=tuple(requires), flag=None,
                                output_file=None, termination=None,
-                               defined=frozenset(), path=f"{tree}/F/{id}.cob", stream=_stream(code))
+                               defined=frozenset(), uses=None, path=f"{tree}/F/{id}.cob", stream=_stream(code))
 
     def problems(cases, listed=()):
         return [(c and c.test_id, m) for c, m in T.detection_problems(cases, dict.fromkeys(listed, "why"))]
@@ -370,7 +370,7 @@ def case_11_a_report_file_read_back_assumes_its_record_structure(expect):
     expect.equal("the form feed of a page is the author's to state, and stands after it",
                  T.with_requires("*> requires: [A.4.11, A.1-159-page]\n*> source-format: free\n", ["A.1-159"]).split("\n")[0],
                  "*> requires: [A.1-159, A.1-159-page, A.4.11]")
-    case = SimpleNamespace(test_id="a", accept=("85",), tree="cases", requires=("A.4.11",), path="cases/F/a.cob", flag=None, defined=frozenset(),
+    case = SimpleNamespace(test_id="a", accept=("85",), tree="cases", requires=("A.4.11",), path="cases/F/a.cob", flag=None, defined=frozenset(), uses=None,
                            stream=_stream(_program(report)), output_file=("r.txt", "a.exp"), termination=None)
     expect.equal("a test that declares it as its output file and does not state the assumption", T.omitted(case, OPTIONAL), ["A.1-159"])
 

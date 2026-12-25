@@ -1,0 +1,5 @@
+{"rule-digest": "21d1b1f6ff3486dc",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13d-occurs-depending-on-non-integer", "test-digest": "308522af613a110a", "shows": ["rule"], "how": "read", "reader": "opus"}]}

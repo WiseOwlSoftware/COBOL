@@ -1,0 +1,5 @@
+{"rule-digest": "c5d2d365aa7a24b4",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "two-interface-definitions-of-one-interface-name", "test-digest": "73a8f11ebf182558", "shows": ["rule"], "how": "read", "reader": "opus"}]}

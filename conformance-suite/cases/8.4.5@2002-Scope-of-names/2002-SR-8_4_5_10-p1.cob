@@ -3,7 +3,8 @@
       *> rules: [2002-SR-8.4.5.10-p1, SR-8.4.6.11-p1,
       *>    2014-SR-8.4.5.10-p1]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2002-SR-8_4_5_10-p1-control
       *>---
       *> §2002:8.4.5.10 p1 (Scope of names). A refusal: the rule forbids
       *> line 26 of the program below, and WiseOwl refuses it at 2002
@@ -35,6 +36,6 @@
        01 OBJ USAGE OBJECT REFERENCE CNT.
        PROCEDURE DIVISION.
            INVOKE CNT "NEW" RETURNING OBJ
-           MOVE 7 TO VAL OF OBJ
+<<         MOVE 7 TO VAL OF OBJ
            STOP RUN.
        END PROGRAM MAINP.

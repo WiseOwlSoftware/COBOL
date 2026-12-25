@@ -1,0 +1,5 @@
+{"rule-digest": "a5e33af775585aeb",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb7803-accessor-synchronized-differs", "test-digest": "77030677fc360a7e", "shows": ["rule"], "how": "read", "reader": "opus"}]}

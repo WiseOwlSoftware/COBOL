@@ -1,0 +1,6 @@
+{"rule-digest": "fe452dcf8f00f6d9",
+ "parts": [
+  {"id": "as-phrase", "text": "In the AS phrases, only the externalized names shall be referenced.", "observable": "yes", "restricts": "yes"},
+  {"id": "statements", "text": "In the CALL, CANCEL, and INVOKE statements, the inline method invocation, and in the program-address-identifier, either the externalized names or the user-defined words may be referenced", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2014-SR-8_3_1_1_1-p13", "test-digest": "56d3e0d4acb1cfe2", "shows": ["as-phrase"], "how": "read", "reader": "opus"}]}

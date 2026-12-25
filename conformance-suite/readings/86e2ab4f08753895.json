@@ -1,0 +1,9 @@
+{"rule-digest": "86e2ab4f08753895",
+ "parts": [
+  {"id": "object", "text": "The EXTERNAL clause shall not be specified for a data item of class object", "observable": "yes", "restricts": "yes"},
+  {"id": "pointer", "text": "The EXTERNAL clause shall not be specified for a data item of class pointer", "observable": "yes", "restricts": "yes"},
+  {"id": "strong-group", "text": "The EXTERNAL clause shall not be specified for a strongly-typed group item.", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13d-external-object", "test-digest": "6e10525df3070d84", "shows": ["object"], "how": "read", "reader": "opus"},
+  {"test": "c13d-external-pointer", "test-digest": "bc7f84cc53b4b0a2", "shows": ["pointer"], "how": "read", "reader": "opus"},
+  {"test": "c13d-external-strong-group", "test-digest": "8bf4e421bf96cfaf", "shows": ["strong-group"], "how": "read", "reader": "opus"}]}

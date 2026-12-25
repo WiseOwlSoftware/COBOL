@@ -201,6 +201,7 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBinder host)
     public BoundStatement BindSearch(Core.SearchStatementContext s)
     {
         if (Identifier1(s.dataReference(), "SEARCH", out var bail, out var written) is not { } table) return bail;
+        if (!ctx.Validation.ReferenceAdmitted(table, "SEARCH", WrittenSource.Of(s.dataReference()))) return BoundRejected.Reported(ctx.Edition);
 
         string searchIx = table.Indexes[0].Cell;   // the table's OWN first declaration
         BoundSetTarget? also = null;
@@ -286,6 +287,7 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBinder host)
     public BoundStatement BindSearchAll(Core.SearchAllStatementContext s)
     {
         if (Identifier1(s.dataReference(), "SEARCH ALL", out var bail, out var written) is not { } table) return bail;
+        if (!ctx.Validation.ReferenceAdmitted(table, "SEARCH ALL", WrittenSource.Of(s.dataReference()))) return BoundRejected.Reported(ctx.Edition);
 
         // The Format-2 operand rules (ISO §2023:14.9.37.3 SR7–SR13). Screened BEFORE the WHEN phrases
         // bind, so a violation is reported against the source's own operands rather than after whatever the

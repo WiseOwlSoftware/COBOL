@@ -1,0 +1,10 @@
+{"rule-digest": "8aff0318b3166cd7",
+ "parts": [
+  {"id": "may-qualify", "text": "may be qualified and reference-modified", "observable": "yes", "restricts": "no"},
+  {"id": "literals", "text": "leftmost-position and length shall be integer literals", "observable": "yes", "restricts": "yes"},
+  {"id": "control-operand", "text": "shall be the same as one of the operands of the CONTROL clause", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13r-type-report-operand-final-not-a-control-flagged", "test-digest": "3174f0e6ae62072c", "shows": ["control-operand"], "how": "read", "reader": "opus"},
+  {"test": "c13r-type-report-operand-not-a-control-flagged", "test-digest": "ae9cfc7c787e5449", "shows": ["control-operand"], "how": "read", "reader": "opus"},
+  {"test": "c13r-type-report-operand-other-slice-flagged", "test-digest": "4f68471990852f7c", "shows": ["control-operand"], "how": "read", "reader": "opus"},
+  {"test": "c13r-type-report-operand-refmod-identifier-flagged", "test-digest": "3a769de150b677b7", "shows": ["literals"], "how": "read", "reader": "opus"}]}

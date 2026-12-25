@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: g2-dde-ws-sync-group
       *> rules: [2002-SR-13.14.2-11, 2014-SR-13.16.2-11]
+      *> flag: {kind: syntax, at: [2002, 2014]}
+      *> control: g2-dde-ws-sync-group-ok
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.14.2 SR11 - "The SYNCHRONIZED, PICTURE, JUSTIFIED,
       *> and BLANK WHEN ZERO clauses may be specified only for an
@@ -14,7 +15,8 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  WREC.
-           05 G1 SYNCHRONIZED.
+<<         05 G1 SYNCHRONIZED.
               10 B1 PIC X(4).
        PROCEDURE DIVISION.
+       MAIN-PARA.
            STOP RUN.

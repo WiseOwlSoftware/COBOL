@@ -1,0 +1,7 @@
+{"rule-digest": "ae15c231c0eb3712",
+ "parts": [
+  {"id": "item", "text": "Identifier-1 shall not reference a data item that is described with the CONSTANT RECORD clause", "observable": "yes", "restricts": "yes"},
+  {"id": "subordinate", "text": "or any data item subordinate to such a data item", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-8_4_2_11_2-3", "test-digest": "7e15e52afc02702f", "shows": ["item"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-8_4_2_11_2-3-2", "test-digest": "18a37182f82ecc3d", "shows": ["subordinate"], "how": "read", "reader": "opus"}]}
