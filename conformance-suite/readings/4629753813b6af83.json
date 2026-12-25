@@ -19,6 +19,7 @@
   {"test": "g2inv41-fmt-every-argument-form", "test-digest": "6e409e0fa3451792", "shows": ["transfer", "return", "values"], "how": "read", "reader": "opus"},
   {"test": "invoke_method_that_cannot_be_activated", "test-digest": "8decd68a33bdc4d7", "shows": ["not-found", "universal", "transfer", "return", "declarative"], "how": "read", "reader": "opus"},
   {"test": "invoke_universal_checking_off_in_the_method", "test-digest": "1a91c78a88428138", "shows": ["checking-activating-only"], "how": "read", "reader": "opus"},
+  {"test": "invoke_universal_checking_off_in_the_program", "test-digest": "abcfa2c5c191557f", "shows": ["checking-method-only"], "how": "read", "reader": "opus"},
   {"test": "pb1123_returning_item_identification_once", "test-digest": "19a639c8b6ac3ae8", "shows": ["evaluate-first", "transfer", "return"], "how": "read", "reader": "opus"},
   {"test": "pb7491_typed_group_argument_by_name", "test-digest": "bf9b546cf4bd0ec6", "shows": ["transfer", "return"], "how": "read", "reader": "opus"},
   {"test": "pb7811_covariant_override_universal_2002", "test-digest": "f02531ad5ff047e3", "shows": ["transfer", "return"], "how": "read", "reader": "opus"},

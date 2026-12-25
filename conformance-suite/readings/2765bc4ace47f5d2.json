@@ -10,8 +10,10 @@
   {"test": "2002-SR-14_8_40_2-3", "test-digest": "3874a37edd47bb06", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_11_2-3", "test-digest": "706240fc89793551", "shows": ["literal-2"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_2_2-3", "test-digest": "c4fc52d57648d5bb", "shows": ["literal-2"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_2_2-3-ok", "test-digest": "95cbceb3377217e7", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_2_3-3", "test-digest": "5dea9d0a92ba94e5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_44_3-3", "test-digest": "3f43307498794bca", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "add-giving-later-literal-nonnumeric", "test-digest": "f56e856ffa6f85dd", "shows": ["literal-1", "later-literal-format-2"], "how": "read", "reader": "opus"},
   {"test": "add-later-literal-nonnumeric", "test-digest": "419e920ddc6e3cc4", "shows": ["literal-1", "later-literal"], "how": "read", "reader": "opus"},
   {"test": "l1-subtract-sr3-literal1-nonnumeric", "test-digest": "9ab1ea52a88471a7", "shows": ["literal-1"], "how": "read", "reader": "opus"},
   {"test": "l1-subtract-sr3-literal2-nonnumeric", "test-digest": "5c9ddfac714e2825", "shows": ["literal-2"], "how": "read", "reader": "opus"},
@@ -21,6 +23,8 @@
   {"test": "pb8105-add-operand-literal", "test-digest": "ff1218b46ca2f6f0", "shows": ["literal-1"], "how": "read", "reader": "opus"},
   {"test": "pb8105-add-operand-literal-ok", "test-digest": "26cf27476882a6a1", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb8105-divide-operand-literal", "test-digest": "93a2468af136a875", "shows": ["literal-1"], "how": "read", "reader": "opus"},
+  {"test": "subtract-giving-later-literal-nonnumeric", "test-digest": "77ee0bea20987f25", "shows": ["literal-1-format-2", "later-literal-format-2"], "how": "read", "reader": "opus"},
   {"test": "subtract-giving-literal1-nonnumeric", "test-digest": "c33337efa1605867", "shows": ["literal-1-format-2"], "how": "read", "reader": "opus"},
   {"test": "subtract-later-literal-nonnumeric", "test-digest": "9b085af7a462c4bf", "shows": ["literal-1", "later-literal"], "how": "read", "reader": "opus"},
-  {"test": "subtract-operand-lists-85-control", "test-digest": "68b13f5a452512b7", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "subtract-operand-lists-85-control", "test-digest": "68b13f5a452512b7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "subtract-operand-refusal-control", "test-digest": "785134c100edcc36", "shows": [], "how": "read", "reader": "opus"}]}

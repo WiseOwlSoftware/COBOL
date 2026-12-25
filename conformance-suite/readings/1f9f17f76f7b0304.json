@@ -4,12 +4,15 @@
   {"id": "header-area", "text": "a paragraph header in area B is refused", "observable": "yes", "restricts": "yes"},
   {"id": "name", "text": "a paragraph-name may start at any position of area A", "observable": "yes", "restricts": "no"},
   {"id": "name-area", "text": "a paragraph-name in area B is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "first-line-of-section", "text": "a paragraph-name on the first line of a section, behind the section header, is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "first-line-of-section", "text": "a paragraph-name on the first line of a section, behind the section header, is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "first-line-of-division", "text": "a paragraph-name on the first line of a division, behind the division header, is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-SR-IV_7_3_3-p2", "test-digest": "41a0d82f815f7096", "shows": ["name-area"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-IV_7_3_3-p2-control", "test-digest": "397b5cd6d1fda390", "shows": ["header", "name"], "how": "read", "reader": "opus"},
   {"test": "paragraph-header-in-area-b-85", "test-digest": "4d4677307921b94b", "shows": ["header-area"], "how": "read", "reader": "opus"},
   {"test": "paragraph-header-in-area-b-85-control", "test-digest": "59205477a2ee5061", "shows": ["header", "name"], "how": "read", "reader": "opus"},
+  {"test": "paragraph-name-on-the-first-line-of-a-division-85", "test-digest": "9011ce411ef27009", "shows": ["name-area", "first-line-of-division"], "how": "read", "reader": "opus"},
+  {"test": "paragraph-name-on-the-first-line-of-a-division-85-control", "test-digest": "1a18c253fc0005c5", "shows": ["name"], "how": "read", "reader": "opus"},
   {"test": "paragraph-name-on-the-first-line-of-a-section-85", "test-digest": "7c8cc89be47316dc", "shows": ["name-area", "first-line-of-section"], "how": "read", "reader": "opus"},
   {"test": "paragraph-name-on-the-first-line-of-a-section-85-control", "test-digest": "0d100e4c7614f6a1", "shows": ["name"], "how": "read", "reader": "opus"},
   {"test": "pb7028_area_a_and_area_b_85", "test-digest": "1590234ec836927c", "shows": ["header", "name"], "how": "read", "reader": "opus"}]}

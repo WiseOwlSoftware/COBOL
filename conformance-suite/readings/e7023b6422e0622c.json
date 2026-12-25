@@ -6,6 +6,7 @@
   {"id": "one-name", "text": "one report-name in an exception checking PERFORM is accepted", "observable": "yes", "restricts": "no"},
   {"id": "outside", "text": "several report-names outside an exception checking PERFORM are accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "GR-14_9_46_4-4", "test-digest": "53a4e0c5de9c9ca6", "shows": ["outside"], "how": "read", "reader": "opus"},
   {"test": "l1c33-terminate-multi-in-exc-perform", "test-digest": "35cffb1bd7b773b9", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "l1c33_terminate_single_in_exc_perform", "test-digest": "c6098d4c5d95cca8", "shows": ["one-name"], "how": "read", "reader": "opus"},
   {"test": "sr-14_9_46_3-3-terminate-multi-in-when-and-finally", "test-digest": "da345bf32278351c", "shows": ["finally"], "how": "read", "reader": "opus"},

@@ -17,4 +17,5 @@
   {"test": "pb154_cancel_active", "test-digest": "81e3ac8637897f5f", "shows": ["called", "goback-called"], "how": "read", "reader": "opus"},
   {"test": "pb3511_implicit_goback_called_program", "test-digest": "174df70e3d03b3fd", "shows": ["exit-implicit"], "how": "read", "reader": "opus"},
   {"test": "pb5241_cancel_main_program_active", "test-digest": "e84671f5fb3bae4b", "shows": ["os"], "how": "read", "reader": "opus"},
+  {"test": "r02_cancel_of_a_program_that_contains_an_active_program", "test-digest": "4329df9534b621c1", "shows": ["called", "exit"], "how": "read", "reader": "opus"},
   {"test": "strong14_goback_ends_the_main_program", "test-digest": "1b8d8a42b0e28270", "shows": ["goback-called", "goback-main"], "how": "read", "reader": "opus"}]}

@@ -11,6 +11,8 @@
   {"id": "later-pair-format-3", "text": "the same in the REPLACING phrase of format 3", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "inspect-counter-and-sizes-control", "test-digest": "d3c16b24c35e237b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "inspect-format-3-second-pair-sizes", "test-digest": "6b4174f7ef1d45f9", "shows": ["literal-3", "literal-1", "format-3-literal-3-of-another-size-than-literal", "later-pair-format-3"], "how": "read", "reader": "opus"},
+  {"test": "inspect-format-3-second-pair-sizes-control", "test-digest": "9eb6c68be0283c61", "shows": [], "how": "read", "reader": "opus"},
   {"test": "inspect-format-3-shorter-literal-3", "test-digest": "89faa0cbdf857762", "shows": ["literal-3", "literal-1", "format-3-literal-3-of-another-size-than-literal"], "how": "read", "reader": "opus"},
   {"test": "inspect-replacing-by-longer-item", "test-digest": "637fc023b3170c73", "shows": ["identifier-5", "literal-1"], "how": "read", "reader": "opus"},
   {"test": "inspect-replacing-by-longer-item-control", "test-digest": "bf7571bd84243344", "shows": [], "how": "read", "reader": "opus"},
@@ -18,6 +20,7 @@
   {"test": "inspect-replacing-longer-item", "test-digest": "1bbaef944f8b2515", "shows": ["literal-3", "identifier-3"], "how": "read", "reader": "opus"},
   {"test": "inspect-replacing-longer-item-control", "test-digest": "0345da3657f128c5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "inspect-replacing-second-pair-sizes", "test-digest": "5606df29be491ddd", "shows": ["literal-3", "literal-1", "later-pair"], "how": "read", "reader": "opus"},
+  {"test": "inspect-replacing-second-pair-sizes-control", "test-digest": "6653fe8dc4b14e0c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb3233_inspect_figurative_pattern_size", "test-digest": "ce09dbd57a0abe2d", "shows": ["figurative", "a-figurative-constant-as-literal-3-with-identifi"], "how": "read", "reader": "opus"},
   {"test": "pb5425_static_sizes_accepted_85", "test-digest": "99206932081e8d14", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r02-inspect-replacing-literal-sizes", "test-digest": "3189b105cd385260", "shows": ["literal-3", "literal-1"], "how": "read", "reader": "opus"},

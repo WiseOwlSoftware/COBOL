@@ -3,7 +3,9 @@
   {"id": "fixed", "text": "non-variable-length subordinates", "observable": "yes", "restricts": "no"},
   {"id": "dyn-item", "text": "current lengths of dynamic-length items", "observable": "yes", "restricts": "no"},
   {"id": "dyn-table", "text": "dynamic-capacity tables at current capacity", "observable": "yes", "restricts": "no"},
-  {"id": "dyn-in-dyn-table", "text": "all subordinate dynamic-length items: those in the elements of a dynamic-capacity table count with their current lengths", "observable": "yes", "restricts": "no"}],
+  {"id": "dyn-in-dyn-table", "text": "all subordinate dynamic-length items: those in the elements of a dynamic-capacity table count with their current lengths", "observable": "yes", "restricts": "no"},
+  {"id": "dyn-table-each", "text": "the lengths of all dynamic-capacity tables of the group, each of several", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "length_of_a_group_with_a_dynamic_table", "test-digest": "96b3f0cd2efa26d5", "shows": ["fixed", "dyn-item", "dyn-table", "dyn-in-dyn-table", "dyn-table-each"], "how": "read", "reader": "opus"},
   {"test": "suite14_length_dynamic_item_in_table_and_group", "test-digest": "cc983dfd07dc9de1", "shows": ["fixed", "dyn-item"], "how": "read", "reader": "opus"},
   {"test": "variable_length_group_argument_of_length_functions", "test-digest": "7e125aa55d79c23e", "shows": ["fixed", "dyn-item", "dyn-table"], "how": "read", "reader": "opus"}]}

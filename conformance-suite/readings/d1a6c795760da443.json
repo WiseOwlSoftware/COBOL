@@ -8,6 +8,8 @@
  "pairs": [
   {"test": "inspect-counter-and-sizes-control", "test-digest": "d3c16b24c35e237b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "inspect-format-3-alphanumeric-counter", "test-digest": "21279b9c758d811b", "shows": ["format-3"], "how": "read", "reader": "opus"},
+  {"test": "inspect-format-3-second-counter-alphanumeric", "test-digest": "8ca819e2f42e9ba4", "shows": ["format-3", "later-operand-format-3"], "how": "read", "reader": "opus"},
+  {"test": "inspect-format-3-second-counter-alphanumeric-control", "test-digest": "634f266fbc9bf870", "shows": [], "how": "read", "reader": "opus"},
   {"test": "inspect-group-counter", "test-digest": "faa4c87ad123855f", "shows": ["elementary"], "how": "read", "reader": "opus"},
   {"test": "inspect-second-counter-alphanumeric", "test-digest": "4b0b8b22e44da991", "shows": ["rule", "later-operand"], "how": "read", "reader": "opus"},
   {"test": "inspect-second-counter-alphanumeric-control", "test-digest": "7ef149f878f89263", "shows": [], "how": "read", "reader": "opus"},

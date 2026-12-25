@@ -12,10 +12,12 @@
  "pairs": [
   {"test": "SR-14_9_28_3-15", "test-digest": "26a848c5e78b6354", "shows": ["turn-on-file"], "how": "read", "reader": "opus"},
   {"test": "exception_location_in_function_method_and_perform", "test-digest": "5bfbfb2957b98910", "shows": ["location"], "how": "read", "reader": "opus"},
+  {"test": "l1_perform_f3_turn_after_end_perform", "test-digest": "3f7baf83f55b4dd6", "shows": ["turn-on", "pop", "stays-on", "implicit-off"], "how": "read", "reader": "opus"},
   {"test": "pb1004_gr14_implicit_push_pop_all", "test-digest": "abd48de07182182e", "shows": ["pop"], "how": "read", "reader": "opus"},
   {"test": "pb6260_f3_when_other_skips_unenabled_io", "test-digest": "e7af1d7d45cd9a73", "shows": ["other"], "how": "read", "reader": "opus"},
   {"test": "pb8026_implicit_push_and_pop_across_copy", "test-digest": "361ce7524aabaacd", "shows": ["pop"], "how": "read", "reader": "opus"},
   {"test": "pb9228_when_enables_omitted_argument", "test-digest": "3df02a171f7d5797", "shows": ["turn-on"], "how": "read", "reader": "opus"},
   {"test": "pb9228_when_enables_operand_conditions", "test-digest": "edf7b64e627a436b", "shows": ["turn-on"], "how": "read", "reader": "opus"},
   {"test": "pb9242_when_open_mode_enables_no_other_mode", "test-digest": "56c601578a61676e", "shows": ["other"], "how": "read", "reader": "opus"},
-  {"test": "perform_checking_off_within_and_in_handlers", "test-digest": "fabe714ff4af8c99", "shows": ["turned-off", "handlers", "pop", "stays-on"], "how": "read", "reader": "opus"}]}
+  {"test": "perform_checking_off_within_and_in_handlers", "test-digest": "fabe714ff4af8c99", "shows": ["turned-off", "handlers", "pop", "stays-on"], "how": "read", "reader": "opus"},
+  {"test": "perform_retains_a_turn_directive_within", "test-digest": "f5c5de81e9b3922e", "shows": ["pop", "implicit-off"], "how": "read", "reader": "opus"}]}

@@ -11,6 +11,7 @@
   {"test": "SR-14_9_39_3-30", "test-digest": "ffe9869c9ffe6812", "shows": [], "how": "read", "reader": "opus"},
   {"test": "dyn_capacity_set", "test-digest": "9a104d964edab7a8", "shows": ["by-above-expected"], "how": "read", "reader": "opus"},
   {"test": "l1_vldi_reduce_regrow", "test-digest": "a88e6957d2a4adfd", "shows": ["no-expected"], "how": "read", "reader": "opus"},
+  {"test": "length_of_a_group_with_a_dynamic_table", "test-digest": "96b3f0cd2efa26d5", "shows": ["no-expected", "zero"], "how": "read", "reader": "opus"},
   {"test": "pb458-set-capacity-literal-below-minimum", "test-digest": "08687987de9c68fb", "shows": ["minimum"], "how": "read", "reader": "opus"},
   {"test": "pb458-set-capacity-literal-below-minimum-control", "test-digest": "c41f777c103aaa3c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb9186-negative-constant-as-set-capacity-up-by", "test-digest": "97d276e454f7adf0", "shows": ["nonnegative"], "how": "read", "reader": "opus"},
@@ -18,4 +19,5 @@
   {"test": "pb9186_constant_as_set_capacity", "test-digest": "20188ff74b857180", "shows": [], "how": "read", "reader": "opus"},
   {"test": "set-capacity-literal-above-expected", "test-digest": "63526817a9256c84", "shows": ["expected"], "how": "read", "reader": "opus"},
   {"test": "set-capacity-literal-above-expected-control", "test-digest": "d7c068c4d72b2d11", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "set_capacity_by_and_to_zero", "test-digest": "999b7de583611c36", "shows": ["zero"], "how": "read", "reader": "opus"},
   {"test": "suite14_expected_capacity_exceeded", "test-digest": "c50781c5d1691215", "shows": ["by-below-minimum", "by-above-expected"], "how": "read", "reader": "opus"}]}

@@ -1,6 +1,13 @@
 {"rule-digest": "d41b1b141c599e2a",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
-  {"id": "reporting", "text": "EXIT PROGRAM in a USE GLOBAL BEFORE REPORTING procedure is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "reporting", "text": "EXIT PROGRAM in a USE GLOBAL BEFORE REPORTING procedure is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "without-global", "text": "EXIT PROGRAM in a declarative procedure without the GLOBAL phrase is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb404-exit-program-in-global-declarative", "test-digest": "39e42aa208f4c396", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "exit-program-in-a-global-declarative-85", "test-digest": "042fe14e69685cd3", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "exit-program-in-a-global-declarative-85-control", "test-digest": "dabdc32729e25d1f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb404-exit-program-in-global-declarative", "test-digest": "39e42aa208f4c396", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb404-exit-program-in-global-declarative-ok", "test-digest": "b8c22307667cb59c", "shows": ["without-global"], "how": "read", "reader": "opus"},
+  {"test": "pb7033_exit_program_forms_85", "test-digest": "39ccb104fea9ba3b", "shows": ["without-global"], "how": "read", "reader": "opus"},
+  {"test": "r85-exit-program-in-a-global-reporting-declarative", "test-digest": "06eaf51d415abdf9", "shows": ["rule", "reporting"], "how": "read", "reader": "opus"},
+  {"test": "r85-exit-program-in-a-global-reporting-declarative-control", "test-digest": "b64621848228fa86", "shows": ["without-global"], "how": "read", "reader": "opus"}]}

@@ -14,4 +14,5 @@
   {"test": "l1_search_varying_integer_item", "test-digest": "e47967da2811ac30", "shows": ["integer"], "how": "read", "reader": "opus"},
   {"test": "l1_search_varying_other_table_index", "test-digest": "a44e3b6dcf485173", "shows": ["other", "rest"], "how": "read", "reader": "opus"},
   {"test": "l1_search_varying_same_table_index", "test-digest": "e52cc19c38474d93", "shows": ["same", "rest"], "how": "read", "reader": "opus"},
+  {"test": "suite02_index_name_set", "test-digest": "d699567b064722cb", "shows": ["same-first"], "how": "read", "reader": "opus"},
   {"test": "w85_l1_search_index_default", "test-digest": "ab2f3978ee4c368e", "shows": ["default", "rest"], "how": "read", "reader": "opus"}]}

@@ -15,4 +15,4 @@
   {"test": "e85-use-reporting-goes-to-nondeclarative", "test-digest": "231826edb2ada8c8", "shows": ["rule", "go-to"], "how": "read", "reader": "opus"},
   {"test": "e85-use-reporting-nondeclarative-reference", "test-digest": "759c6c1a0edb9d87", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "e85-use-reporting-nondeclarative-reference-control", "test-digest": "1d5d402077c1738a", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "r85-declarative-goes-to-nondeclarative", "test-digest": "ce71a5f7115f45a6", "shows": ["rule", "go-to"], "how": "read", "reader": "opus"}]}
+  {"test": "r85-declarative-goes-to-nondeclarative", "test-digest": "ce71a5f7115f45a6", "shows": ["rule", "go-to"], "how": "read", "reader": "opus", "places": 4}]}
