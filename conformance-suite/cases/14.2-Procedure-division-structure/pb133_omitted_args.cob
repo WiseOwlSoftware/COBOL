@@ -13,7 +13,8 @@
       *> kb/Work PB133 wave C - the OMITTED-argument facility whole (ISO 14.9.4.4 GR11, 8.8.4.8, 14.2.2
       *> OPTIONAL, 14.8.2.1 trailing omission): the written OMITTED (B-OMITTED), the TRAILING omission
       *> (C-OMITTED - two arguments against three formals, the third OPTIONAL), and the present argument's
-      *> NOT OMITTED reading its value (A=0005). All three presence answers ride the ONE null-carrier law.
+      *> NOT OMITTED reading its value (A=0005). The second CALL leaves both trailing OPTIONAL formals off the list
+      *> (§2023:14.8.2.1), with the same three lines. All three presence answers ride the ONE null-carrier law.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OM1.
        DATA DIVISION.
@@ -22,6 +23,7 @@
        PROCEDURE DIVISION.
        MAIN.
            CALL "S1" AS NESTED USING W-A OMITTED
+           CALL "S1" AS NESTED USING W-A
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S1.

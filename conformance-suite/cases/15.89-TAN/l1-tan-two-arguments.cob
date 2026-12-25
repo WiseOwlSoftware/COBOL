@@ -1,26 +1,20 @@
       *>--- conformance-case
       *> id: l1-tan-two-arguments
-      *> rules: [FMT-15.89.2, AR-15.3-p1, RV-15.6-T21.83,
-      *>    2014-RV-15.6-T22.76, 2014-FMT-15.82.1]
+      *> rules: [FMT-15.89.2, AR-15.3-p1, 2014-AR-15.3-p1,
+      *>    2002-AR-15.2-p1, RV-15.6-T21.83, 2014-RV-15.6-T22.76,
+      *>    2014-FMT-15.82.1]
+      *> flag: {kind: syntax, at: {from: 2002},
+      *>    why: "the general format of TAN has one argument, so the
+      *>    text of the reference shows the second"}
+      *> control: l1-tan-two-arguments-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> ISO 15.89.2 general format, the COMPLEMENT of the shape:
-      *> "<u>FUNCTION</u> <u>TAN</u> ( argument-1 )" shows exactly ONE
-      *> argument and no repetition ellipsis, and ISO 15.3 says "The
-      *> definition of a function specifies the number of arguments
-      *> required" - so a second argument is not a value the function
-      *> ignores, it is source the format does not admit.
-      *>
-      *> The positive half of this format is l1_tan_format. A format
-      *> test that only ever writes the LEGAL shape cannot
-      *> distinguish "the format is enforced" from "anything inside
-      *> the parentheses is accepted", which is why this file exists
-      *> beside it.
-      *>
-      *> Edition-invariant: TAN is a COBOL-85 Intrinsic Function
-      *> Module member and 15.89.2 carries no edition-conditional
-      *> syntax, so the rejection is owed at every edition.
+      *> §2023:15.89.2: FUNCTION TAN ( argument-1 ), exactly one argument
+      *> and no ellipsis; §2023:15.3: "The definition of a function
+      *> specifies the number of arguments required". So a second
+      *> argument is not a value the function ignores: the format does
+      *> not admit it. l1_tan_format holds the legal shapes.
+      *> Fails if anything inside the parentheses is accepted.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1TANARG.
        DATA DIVISION.
@@ -28,5 +22,6 @@
        01 R PIC S9(6)V99.
        PROCEDURE DIVISION.
        MAIN.
-           COMPUTE R = FUNCTION TAN(1, 2).
+<<         COMPUTE R = FUNCTION TAN(1, 2).
+           DISPLAY "DONE".
            STOP RUN.

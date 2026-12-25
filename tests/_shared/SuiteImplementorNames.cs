@@ -19,7 +19,7 @@ internal static partial class SuiteImplementorNames
     /// <summary>The words a portable test writes for names of the implementor's (<c>implementor_names.PLACEHOLDERS</c>).</summary>
     internal static IReadOnlySet<string> Placeholders { get; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     {
-        "SUITE-COMPUTER", "SUITE-SWITCH", "SUITE-FEATURE", "SUITE-DISPLAY-DEVICE", "SUITE-ACCEPT-DEVICE",
+        "SUITE-COMPUTER", "SUITE-SWITCH", "SUITE-SWITCH-2", "SUITE-FEATURE", "SUITE-DISPLAY-DEVICE", "SUITE-ACCEPT-DEVICE",
         "SUITE-LOCALE", "SUITE-LOCALE-2", "SUITE-OTHER-LC-TIME", "SUITE-OTHER-LC-COLLATE", "SUITE-OTHER-LC-CTYPE",
         "SUITE-OTHER-LC-MONETARY", "SUITE-OTHER-LC-MONETARY-SIGN", "SUITE-OTHER-LC-MONETARY-GROUP",
         "SUITE-LOCALE-CURRENCY", "SUITE-WIDER-LC-CTYPE", "SUITE-DISTINCT-LC-NUMERIC", "SUITE-LOCALE-NAME", "SUITE-LOCALE-MISSING", "SUITE-ORDER-TABLE",

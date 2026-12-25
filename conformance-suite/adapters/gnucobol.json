@@ -68,6 +68,7 @@
   "source-formats": {"fixed": ["-fformat=fixed"], "free": ["-fformat=free"], "default": []},
   "implementor-names": {"SUITE-COMPUTER": "SUITE-COMPUTER",
                         "SUITE-SWITCH": "SWITCH-1",
+                        "SUITE-SWITCH-2": "SWITCH-2",
                         "SUITE-FEATURE": "C01",
                         "SUITE-DISPLAY-DEVICE": "SYSOUT",
                         "SUITE-ACCEPT-DEVICE": "SYSIN",
