@@ -182,12 +182,18 @@ internal sealed partial class OoEmitter
             return Linked(b, b.BaseCall(self, selected is null || _frame is not { } at ? method : method with { DeclaringType = DeclaringTypeOf(at.Stack, selected) }, args),
                 selected?.DisplayName ?? method.Name);
         }
-        var (host, hostPosition) = frame.Stack.DefinitionSite(selected.Owner);
+        return SuperTargetCall(b, self, frame.Stack, selected, method, args);
+    }
+
+    /// <summary>The call of <paramref name="selected"/>'s SUPER TARGET on <c>this</c>, an object of <paramref name="stack"/>, in the type of its derivation that defines the method.</summary>
+    private Call SuperTargetCall(EmitBuilder b, ModuleType self, OoClassSymbol stack, OoMethodSymbol selected, MethodRef method, ImmutableArray<EmitExpr> args)
+    {
+        var (host, hostPosition) = stack.DefinitionSite(selected.Owner);
         if (host.Origin is OoSymbolOrigin.Source && !host.SuperTargets.Contains((hostPosition, selected)))
             throw new InvalidOperationException($"OoEmitter: SUPER selects '{selected.Owner.Name}'.'{selected.Name}', which no base call "
-                + $"of '{frame.Stack.Name}' reaches and no SUPER target renders (OoClassTable.ResolveSuperCalls)");
+                + $"of '{stack.Name}' reaches and no SUPER target renders (OoClassTable.ResolveSuperCalls)");
         var hostType = ClassNamed(DerivationTypeName(host, hostPosition, selected.IsFactory));
-        return Linked(b, b.Call(Named(hostType, NamingConvention.SuperTargetName(selected.Owner, selected.ClrName)),
+        return Linked(b, b.Call(method with { DeclaringType = hostType, Name = NamingConvention.SuperTargetName(selected.Owner, selected.ClrName), Role = MethodRole.Ordinary },
             b.Convert(b.Load(b.ThisAt(self)), hostType, ConversionKind.Reference, isImplicit: false), args), selected.DisplayName);
     }
 

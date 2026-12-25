@@ -88,7 +88,7 @@ public static class OoStandardClasses
 
     /// <summary>Whether <paramref name="m"/>'s C# member has the runtime member's shape too, no parameter and the universal class returned: a method of the name described as
     /// BASE's is (§2023:16.2: no parameter, an ACTIVE-CLASS returning item, FACTORY OF for FactoryObject). A method of the name described otherwise does not conform to BASE's (§2023:9.3.8.2.3
-    /// rules 1, 4 and 5), so no class inherits both (COBOL2791) and its member meets the runtime's nowhere.</summary>
+    /// rules 1, 4 and 5), so it is a CLR member of its own name (<see cref="OoMethodSymbol.Slot"/>) beside the runtime's in a class that inherits both.</summary>
     public static bool HasRuntimeMemberShape(OoMethodSymbol m) =>
         RuntimeMemberName(m) is not null && m.Binding is { Formals.Count: 0, Returning.Pic.ObjectRef: { IsActiveClass: true } described } && described.Factory != m.IsFactory;
 

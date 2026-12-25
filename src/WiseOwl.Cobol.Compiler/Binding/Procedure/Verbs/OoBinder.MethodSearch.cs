@@ -61,7 +61,7 @@ internal sealed partial class OoBinder
             var asked = new Dictionary<OoMethodSymbol, MethodMatch>(ReferenceEqualityComparer.Instance);
             var selected = candidates.Count > 1 ? MethodRoster.Resolve(candidates, m => asked.TryGetValue(m, out var known) ? known : asked[m] = Ask(m)) ?? named : named;
             if (form is InvokeForm.Super or InvokeForm.SuperOf) search.Containing!.RecordSuperSelection(selected, unqualified: form is InvokeForm.Super);
-            var elsewhere = _resolvedByObject && form is (InvokeForm.Instance or InvokeForm.Self) ? OfSubclasses(selected, asked) : [];
+            var elsewhere = _resolvedByObject ? OfSubclasses(selected, asked) : [];
             var bound = Bind(selected);
             if (madeHere || selected.Standard is not StandardMethod.None || bound is not BoundInvoke invoke) return bound;
             // the methods the CLR member of the selected one presents, the first of which gives the member its signature
@@ -100,25 +100,29 @@ internal sealed partial class OoBinder
         }
 
         // The classes of the described class or interface that inherit methods of several signatures under the name, the most derived first, each with the invocation of the
-        // method it resolves to. A class whose answer is the described class's member needs none, unless a class it inherits from has another.
+        // method it resolves to. A class whose answer is the described class's member needs none, unless a class it inherits from has another. For an unqualified SUPER they are
+        // the subclasses of the containing class, each with its restricted search as the runtime class (§2023:8.4.3.8.4 GR3), whose answer is called without dispatch.
         List<BoundInvoke> OfSubclasses(OoMethodSymbol selected, Dictionary<OoMethodSymbol, MethodMatch> asked)
         {
             var calls = new List<BoundInvoke>();
             int needed = 0;
+            bool super = form is InvokeForm.Super;
+            var described = super ? search.Containing : search.Class;
             foreach (var cls in (host.OoClasses is { } table ? table.Classes.Concat(table.ImportedClasses) : []).OrderByDescending(c => c.Lineage().Count()))
                 foreach (bool factory in search.Interface is null ? [search.Factory] : (ReadOnlySpan<bool>)[false, true])
                 {
-                    if (!(search.Interface is { } implemented ? ObjectReferenceFacts.ImplementsClosure(cls, factory).Contains(implemented) : cls.Lineage().Skip(1).Contains(search.Class))) continue;
+                    if (!(search.Interface is { } implemented ? ObjectReferenceFacts.ImplementsClosure(cls, factory).Contains(implemented) : cls.Lineage().Skip(1).Contains(described))) continue;
                     var roster = MethodRoster.Of(cls, factory);
-                    var methods = roster.Candidates(named.RosterKey);
+                    var methods = super ? cls.SuperSearchMethods(described!, named.RosterKey, factory) : roster.Candidates(named.RosterKey);
                     if (methods.All(m => m.Slot == methods[0].Slot)) continue;
                     if (MethodRoster.Resolve(methods, m => asked.TryGetValue(m, out var known) ? known : asked[m] = Ask(m)) is not { } bound) continue;
                     if (Silently(bound) is not BoundInvoke { Method.Standard: StandardMethod.None } call) continue;
                     calls.Add(WithInvocation(call with
                     {
-                        Presented = methods.First(m => m.Slot == bound.Slot), ReceiverClass = cls, FoundClass = cls.Described(factory, only: false),
+                        Presented = super ? bound : methods.First(m => m.Slot == bound.Slot), ReceiverClass = cls, FoundClass = cls.Described(factory, only: false),
                     }, bound, site.Args.Count));
                     if (bound.Slot != (search.Interface is null ? selected : OverrideResolver.Implementing(roster, selected))?.Slot) needed = calls.Count;
+                    if (super) described!.RecordSuperSelectionOf(cls, bound);
                 }
             return calls[..needed];
         }

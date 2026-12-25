@@ -30,7 +30,7 @@ internal sealed partial class OoEmitter
     public ImmutableArray<EmitStmt> EmitInvoke(BoundInvoke inv) => inv.Form switch
     {
         InvokeForm.New or InvokeForm.NewSelf or InvokeForm.NewSuper or InvokeForm.NewSuperOf => EmitNew(inv),
-        InvokeForm.Instance or InvokeForm.Self when inv.OfSubclasses.Count > 0 => EmitByClassOfObject(inv),
+        InvokeForm.Instance or InvokeForm.Self or InvokeForm.Super when inv.OfSubclasses.Count > 0 => EmitByClassOfObject(inv),
         InvokeForm.Instance or InvokeForm.Self or InvokeForm.Super or InvokeForm.SuperOf or InvokeForm.Factory => EmitInstanceInvoke(inv),
         _ => throw new InvalidOperationException($"OoEmitter: the binder produced an INVOKE of no call form ('{inv.Form}')"),
     };
@@ -263,6 +263,7 @@ internal sealed partial class OoEmitter
     {
         if (inv.FoundClass is { } found)
         {
+            if (inv.Form is InvokeForm.Super) return SuperTargetCall(b, tree.Self, inv.ReceiverClass!, m, MethodRefOf(DeclaringTypeOf(inv.ReceiverClass!, m), m.ClrName, m), args);
             var type = CarrierTypes.OfClass(found.Class);
             return b.Call(found.IsClrInterface ? MethodRefOf(type, m.ClrName, m, typed: m.OverriddenRoot) : MethodRefOf(DeclaringTypeOf(inv.ReceiverClass!, m), m.ClrName, m),
                 b.Convert(ObjectOf(b, tree, inv), type, ConversionKind.Reference), args);
