@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb451-active-class-receiver-in-factory-method
 *> rules: [GR-13.18.60.4-22, SR-14.9.39.3-14, 2014-SR-14.9.35.2-14,
-*>    2014-GR-13.18.60.3-21]
+*>    2014-GR-13.18.60.3-21, 2002-GR-13.16.58.3-14]
 *> flag: {kind: syntax, at: {from: 2002}, why: "§2023:14.9.39.3 SR14 b):
 *>    SELF is sent from a method of the other definition than the FACTORY
 *>    phrase of the receiver asks for"}

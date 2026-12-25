@@ -2855,6 +2855,18 @@
       "quote": "It is implementor defined whether format 3 of the RECORD clause produces fixed length records or variable length records",
       "argument": "The rule fixes no effect: it leaves the kind of record to the implementor. A program that writes and reads the records through one description gets the characters of each record back whichever kind they are. What can differ (the size of a record on the medium, the padding of READ INTO, whether a REWRITE of another size is accepted, the file read through a format 1 or format 2 description) is that same choice, and every result of it conforms.",
       "refuted": "conformance-suite/implementor-only-refutations/1985-rulings-dd-clauses-3.jsonl"
+    },
+    "1985-GR-XI.2.3.4-1": {
+      "citation": "§1985:XI.3.2.3 SR3",
+      "quote": "no input-output statements may be executed for this sort or merge file",
+      "argument": "The rule associates a sort or merge file with a storage medium. Only the SORT, MERGE, RELEASE and RETURN statements use the file; it cannot be opened or read, and \"The sort file is created and can be used by the sort function only\" (§1985:III.2), so no program finds out where its records were. Whether a file of the name of literal-1 is there afterwards, and what literal-1 may be, is the implementor's (§1985:C.2 item 49). A sort gives the same records whatever medium holds them.",
+      "refuted": "conformance-suite/implementor-only-refutations/strong-r5-show.jsonl"
+    },
+    "1985-GR-XIII.4.5.4-18": {
+      "citation": "§1985:C.2 item 73",
+      "quote": "The report writer logical record structure of the file associated with file-name-1 is defined by the implementor",
+      "argument": "The rule is of the record sizes of a report file, set when the file is created. No statement of a program reads a report file through its own description (§1985:XIII.3.2.3 SR5), and another description of the medium reads records of the structure the implementor gave the file, so neither their length nor the status 04 of a length conflict is fixed. A second description with other sizes in OPEN EXTEND may be refused with 39 or not, for the implementor says which attributes are validated (§1985:VII.4.3.4 GR8). That the same rule holds for a sequential file is shown under 1985-GR-VII.4.3.4-25.",
+      "refuted": "conformance-suite/implementor-only-refutations/strong-r5-show.jsonl"
     }
   }
 }
