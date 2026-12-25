@@ -123,7 +123,7 @@ internal static class UsageCollectionPass
         {
             foreach (var operand in record.Operands) v.Operand(operand);
             foreach (var item in record.Items)
-                foreach (var step in (item.Load?.Steps ?? []).Concat(item.Store?.Steps ?? [])) v.Walk(step);
+                foreach (var step in (item.Load?.Steps ?? []).Concat(item.Store?.Steps ?? []).Concat(item.Store?.Checked?.Steps ?? [])) v.Walk(step);
         }
     }
 

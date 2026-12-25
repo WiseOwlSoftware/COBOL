@@ -4452,22 +4452,20 @@ public static class DiagnosticCatalog
         "ISO §2023:14.9.1.3 SR4",
         No1985Rule: No1985Screen);
 
-    /// <summary>COBOL9812: the LINE or COLUMN operand of an ACCEPT screen statement (§2023:14.9.1.3 SR5; §2023:5.5 SR1).</summary>
+    /// <summary>COBOL9812: the LINE or COLUMN identifier of an ACCEPT screen statement (§2023:14.9.1.3 SR5).</summary>
     public static readonly DiagnosticDescriptor AcceptScreenPositionOperand = new(
         "COBOL9812", "accept-screen-position-operand", DiagnosticSeverity.Error,
-        "The LINE or COLUMN phrase of an ACCEPT screen statement names an operand that is not an unsigned integer. ISO §2023:14.9.1.3 SR5: "
-        + "\"Identifier-3 and identifier-4 shall be unsigned integer data items.\" An integer written in the phrase is unsigned and not "
-        + "zero (ISO §2023:5.5 SR1).",
-        "ISO §2023:14.9.1.3 SR5; §2023:5.5 SR1",
+        "The LINE or COLUMN phrase of an ACCEPT screen statement names an identifier that is not an unsigned integer data item. ISO "
+        + "§2023:14.9.1.3 SR5: \"Identifier-3 and identifier-4 shall be unsigned integer data items.\"",
+        "ISO §2023:14.9.1.3 SR5",
         No1985Rule: No1985Screen);
 
-    /// <summary>COBOL9813: the LINE or COLUMN operand of a DISPLAY screen statement (§2023:14.9.11.3 SR3; §2023:5.5 SR1).</summary>
+    /// <summary>COBOL9813: the LINE or COLUMN identifier of a DISPLAY screen statement (§2023:14.9.11.3 SR3).</summary>
     public static readonly DiagnosticDescriptor DisplayScreenPositionOperand = new(
         "COBOL9813", "display-screen-position-operand", DiagnosticSeverity.Error,
-        "The LINE or COLUMN phrase of a DISPLAY screen statement names an operand that is not an unsigned integer. ISO §2023:14.9.11.3 SR3: "
-        + "\"Identifier-2 and identifier-3 shall be unsigned integer data items.\" An integer written in the phrase is unsigned and not "
-        + "zero (ISO §2023:5.5 SR1).",
-        "ISO §2023:14.9.11.3 SR3; §2023:5.5 SR1",
+        "The LINE or COLUMN phrase of a DISPLAY screen statement names an identifier that is not an unsigned integer data item. ISO "
+        + "§2023:14.9.11.3 SR3: \"Identifier-2 and identifier-3 shall be unsigned integer data items.\"",
+        "ISO §2023:14.9.11.3 SR3",
         No1985Rule: No1985Screen);
 
     /// <summary>COBOL9814: an attribute written twice in one SET ATTRIBUTE statement (§2023:14.9.39.3 SR15).</summary>
@@ -4540,13 +4538,6 @@ public static class DiagnosticCatalog
     private static DiagnosticDescriptor ScreenRule(string code, string id, string title, string iso,
         DiagnosticSeverity severity = DiagnosticSeverity.Error) =>
         new(code, id, severity, title, iso, No1985Rule: NoScreenSectionIn1985);
-
-    /// <summary>COBOL9771: the level-number of a screen description entry.</summary>
-    public static readonly DiagnosticDescriptor ScreenLevelNumber = ScreenRule("COBOL9771", "screen-level-number",
-        "The level-number of a screen description entry is outside its range. ISO §2023:13.17.3 SR3, of a group screen item: "
-        + "\"Level-number shall be a number from 1 through 48.\" SR5, of an elementary screen item: \"Level-number shall be a number "
-        + "from 1 through 49.\"",
-        "ISO §2023:13.17.3 SR3 / §2023:13.17.3 SR5");
 
     /// <summary>COBOL9772: GLOBAL on an entry that is not a level-1 entry with a screen-name.</summary>
     public static readonly DiagnosticDescriptor ScreenGlobalPlacement = ScreenRule("COBOL9772", "screen-global-placement",
@@ -4695,11 +4686,13 @@ public static class DiagnosticCatalog
         + "description entry also includes a LINE clause with a PLUS or MINUS phrase.\" SR15 says the same of the LINE clause.",
         "ISO §2023:13.18.38.3 SR14 / §2023:13.18.38.3 SR15");
 
-    /// <summary>COBOL9795 (warning): two items of a screen record overlap at every execution.</summary>
+    /// <summary>COBOL9795 (warning): an ACCEPT or DISPLAY screen statement references two items that overlap at every execution.</summary>
     public static readonly DiagnosticDescriptor ScreenItemsOverlap = ScreenRule("COBOL9795", "screen-items-overlap",
-        "Two items of a screen record whose LINE and COLUMN operands are all integers occupy the same character position, so every "
-        + "DISPLAY or ACCEPT of both sets the EC-SCREEN-FIELD-OVERLAP exception condition to exist (ISO §2023:14.9.11.4 GR13, "
-        + "§2023:14.9.1.4 GR22). The program is legal: the later item is shown over the earlier.",
+        "An ACCEPT or DISPLAY screen statement names an entry that holds two items at the same character position, in a screen "
+        + "record whose LINE and COLUMN operands are all integers, so the statement sets the EC-SCREEN-FIELD-OVERLAP exception "
+        + "condition to exist each time it is executed (ISO §2023:14.9.11.4 GR13, §2023:14.9.1.4 GR22). The program is legal: the "
+        + "later item is shown over the earlier. Two items at one position that are shown by statements of their own draw no "
+        + "warning.",
         "ISO §2023:14.9.11.4 GR13 / §2023:14.9.1.4 GR22", DiagnosticSeverity.Warning);
 
     /// <summary>COBOL9796 (warning): a numeric screen item whose field cannot show all its values.</summary>
@@ -8633,8 +8626,8 @@ public static class DiagnosticCatalog
     /// cannot take: it opens a record at a level other than 1 (§2023:13.11.1, §2023:13.18.33.4 GR1) — a
     /// section or FD whose first entry is level 2-49, or a level 2-49 entry written after a level-77 item, which is
     /// not itself subdivided (§2023:8.5.1.3.2) — or it joins a group whose other immediate members carry a different
-    /// level-number (§2023:8.5.1.3.2: "numerically equal level-numbers"), which a report group description entry obeys too
-    /// (§2023:13.18.33.1). The set of level-numbers a SECTION admits is
+    /// level-number (§2023:8.5.1.3.2: "numerically equal level-numbers"), which a report group description entry and a screen
+    /// description entry obey too (§2023:13.18.33.1). The set of level-numbers a SECTION admits is
     /// COBOL1746, the FORMAT axis is COBOL1747; this is the POSITION axis, which only the binder's nesting
     /// walk can decide. One code for the family; the message names the rule.</summary>
     public static readonly DiagnosticDescriptor LevelNumberHierarchy = new(
@@ -8646,8 +8639,8 @@ public static class DiagnosticCatalog
         + "level 2 through 49 entry has to follow an entry it is subordinate to. \"All items that are immediately "
         + "subordinate to a given group item shall be described using numerically equal level-numbers greater than "
         + "the level-number used to describe that group item\" (§2023:8.5.1.3.2), in a record description and in a report "
-        + "group description alike (§2023:13.18.33.1: level-numbers 1 through 49 indicate position in the hierarchy of "
-        + "a data description entry or a report group description entry).",
+        + "group description alike, and in a screen record (§2023:13.18.33.1: level-numbers 1 through 49 indicate position in "
+        + "the hierarchy of a data description entry, a report group description entry or a screen description entry).",
         "ISO §2023:13.11.1 / §2023:13.18.33.4 GR1 / §2023:8.5.1.3.2 / §2023:13.18.33.1",
         Rule1985: "§1985:IV.4.3.2.1 / §1985:VI.5.7.4 GR1");
 

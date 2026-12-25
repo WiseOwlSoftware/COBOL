@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.ScreenSection;
+using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
@@ -34,8 +35,31 @@ public sealed partial class DataBinder
     /// <summary>Whether the PICTURE clause writes the LOCALE phrase (§2023:13.17.3 SR9 asks).</summary>
     internal bool ScreenPictureHasLocale(Core.PictureClauseContext picture, string where) => PictureLocaleOf(picture, where) is not null;
 
+    /// <summary>A SCREEN SECTION that was refused where it stands, by the edition's gate (screen-section-2002) or in a method
+    /// definition (§2023:13.9.3 SR1, COBOL1519): no entry of it is bound, and its screen-names are declared on the refusal
+    /// ledger (§2023:8.3.2.2), so a reference to one is that report's consequence and draws no report of its own.</summary>
+    internal void DeclareRefusedScreenSection(Core.ScreenSectionContext section)
+    {
+        List<string> names = [];
+        foreach (var entry in section.screenDescriptionEntry())
+            if (entry.dataName()?.cobolWord()?.GetText() is { } name) names.Add(name);
+        DeclareRefusedScreenNames(section, names);
+    }
+
+    /// <summary>Declare the screen-names of a refused declaration (a section, or one entry refused by its level-number,
+    /// §2023:13.18.33.3 SR6) on the refusal ledger: the report of the declaration is the one diagnostic, and a statement or a
+    /// condition that references one of the names reports nothing more.</summary>
+    internal void DeclareRefusedScreenNames(Antlr4.Runtime.ParserRuleContext refused, IEnumerable<string> names)
+    {
+        Edition.NoteEntryRefusalReported(refused);
+        foreach (var name in Symbols.DataNames.DeclareScreenNames(refused, names)) Words.DeclareUserWord(name, UserWordKind.ScreenName);
+    }
+
     /// <summary>The literal operands of a VALUE clause as written, or null when the clause is not a list of literals.</summary>
     internal List<string>? ScreenValueLiterals(Core.ValueClauseContext value, string where) => ExtractValueOperandList(value, where);
+
+    /// <summary>The word of a VALUE operand written as one bare word (a constant-name), or null.</summary>
+    internal Core.DataReferenceContext? ScreenValueWord(Core.ValueClauseOperandContext operand) => BareValueOperandWord(operand);
 
     /// <summary>The PICTURE of an elementary screen item: the written one, analyzed under the item's usage, sign, editing and locale,
     /// or the one its VALUE literal implies (§2023:13.17.3 SR10, by the classifier of §2023:13.16.3 SR9); null when it has neither.</summary>
@@ -43,9 +67,10 @@ public sealed partial class DataBinder
         SignSpec? inheritedSign, bool blankWhenZero, string? valueRaw, string where)
     {
         PicInfo? pic = null;
+        string? written = null;
         if (picture?.PIC_STRING() is { } text)
         {
-            string picText = Symbols.Constants.UnitHasConstants ? IntegerOperands.ExpandPicConstants(text.Symbol, where) : text.GetText();
+            string picText = written = Symbols.Constants.UnitHasConstants ? IntegerOperands.ExpandPicConstants(text.Symbol, where) : text.GetText();
             pic = PictureAnalyzer.Analyze(picText, usage, Edition, where, ownSign, currencies: State.Configuration.CurrencySigns,
                 blankWhenZero: blankWhenZero, explicitUsage: explicitUsage, editing: BuildEditingSpecs(picture, where),
                 localeFormat2: PictureLocaleOf(picture, where), decimalPointIsComma: State.Configuration.DecimalPointIsComma);
@@ -53,6 +78,16 @@ public sealed partial class DataBinder
         else if (valueRaw is not null && Sr9ImpliedFor(valueRaw, usage) is { } implied)
             pic = PictureAnalyzer.Analyze(implied.Text, usage, Edition, where, ownSign, currencies: State.Configuration.CurrencySigns,
                 explicitUsage: explicitUsage, decimalPointIsComma: State.Configuration.DecimalPointIsComma);
+        // §2023:13.18.52.3 SR1 and SR2, the one test of the data and the report group description entry: "a numeric data or screen
+        // description entry whose picture character-string contains the symbol 'S'", of usage display or national. The clause
+        // and the PICTURE contradict each other, so the description is a refused one. Beside the LOCALE phrase of the PICTURE
+        // the clause is refused by the entry's own rule (§2023:13.17.3 SR9, ScreenSectionBinder), and that is the one report.
+        if (ownSign is not null && pic is not { LocaleEdit: not null }
+            && ClauseSubjectRules.SignClauseElementaryDefect(pic, written, "screen description entry", Edition.Edition, reportGroup: false) is { } defect)
+        {
+            Edition.Error(DiagnosticCatalog.SignClauseSubject, $"{where}: {defect}");
+            return PicInfo.Recovery(pic!.Length);
+        }
         return pic is not null && ownSign is null && inheritedSign is { } inherited ? DescriptionInheritance.WithInheritedSign(pic, inherited) : pic;
     }
 }

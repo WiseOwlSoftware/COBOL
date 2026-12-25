@@ -189,6 +189,32 @@ public sealed class ScreenProgramTests
         Assert.Equal("345.67", terminal.Last.Text(5, 1, 6));
     }
 
+    /// <summary>§2023:13.18.26.3 GR3 c: the FULL clause of a numeric-edited item is satisfied when "either the value shall be zero, or there shall be no
+    /// digit position in which zero suppression has taken effect". PIC ZZ9 has three digit positions and the item shows 12 in two of them, so the
+    /// enter key is refused (one audio tone, design row I3); the operator then keys 512, which fills them, and the enter key ends the statement.
+    /// A compiler that gives the layout no count of the PICTURE's digit positions takes the first enter key and leaves 12.</summary>
+    [Theory]
+    [MemberData(nameof(BackEnds))]
+    public async Task AFullNumber_RefusesTheEnterKeyWhileADigitPositionShowsNoDigit(string backend)
+    {
+        ScriptedTerminal terminal = await Run(backend, "SFUL", Head + """
+            01 QTY PIC 9(3) VALUE 12.
+            SCREEN SECTION.
+            01 S1.
+               05 LINE 1 COLUMN 1 PIC ZZ9 FULL USING QTY.
+            01 R1.
+               05 LINE 5 COLUMN 1 PIC 9(3) FROM QTY.
+            PROCEDURE DIVISION.
+            P1.
+                ACCEPT S1.
+                DISPLAY R1.
+                GOBACK.
+            """, keys: "{Enter}512{Enter}");
+        Assert.Contains(" 12", Shown(terminal, 1, 1, 3));
+        Assert.Equal("512", terminal.Last.Text(5, 1, 3));
+        Assert.Equal(1, terminal.Bells);
+    }
+
     /// <summary>ACCEPT of a national USING item: one character position of the item is one column (design row I11), and the transfer is a MOVE
     /// (§2023:14.9.1.4 GR22).</summary>
     [Theory]
@@ -239,6 +265,46 @@ public sealed class ScreenProgramTests
             """, keys: "11{Tab}22{Tab}33{Enter}");
         Assert.Contains(terminal.Presented, screen => screen.Text(2, 3, 2) == "AA" && screen.Text(3, 3, 2) == "BB" && screen.Text(4, 3, 2) == "CC");
         Assert.Equal("112233", terminal.Last.Text(10, 1, 6));
+    }
+
+    /// <summary>Each written OCCURS clause of a screen table is a dimension, OCCURS 1 TIMES too: "The value of integer-2 represents the fixed number of occurrences
+    /// of the subject of the entry", and "the data values for corresponding table elements are moved from the data table element to the screen table element or
+    /// from the screen table element to the data table element" (§2023:13.18.38.4 GR4, GR5). A table of one by three occurrences and one of three by one are USING
+    /// data tables of the same shapes. With neither LINE nor COLUMN an item follows the one before it on its line (§2023:13.18.14.4 GR17), so the first table is
+    /// A, B, C on line 1; each occurrence of the second is one line down (§2023:13.18.38.4 GR6) in column 1 (§2023:13.18.14.4 GR16). Each of the six fields
+    /// receives one key, and each key reaches the element that corresponds to its field.</summary>
+    [Theory]
+    [MemberData(nameof(BackEnds))]
+    public async Task AScreenTableWithADimensionOfOneOccurrence_TransfersEachOccurrenceToItsTableElement(string backend)
+    {
+        ScriptedTerminal terminal = await Run(backend, "SOC1", Head + """
+            01 T-AREA VALUE "ABC".
+               03 T1 OCCURS 1.
+                  05 T PIC X OCCURS 3.
+            01 U-AREA VALUE "XYZ".
+               03 U1 OCCURS 3.
+                  05 U PIC X OCCURS 1.
+            SCREEN SECTION.
+            01 S1.
+               03 G1 OCCURS 1.
+                  05 G2 OCCURS 3.
+                     07 F PIC X USING T.
+               03 H1 LINE PLUS 1 OCCURS 3.
+                  05 H2 OCCURS 1.
+                     07 K PIC X USING U.
+            01 R1.
+               05 LINE 10 COLUMN 1 PIC X(3) FROM T-AREA.
+               05 LINE 10 COLUMN 5 PIC X(3) FROM U-AREA.
+            PROCEDURE DIVISION.
+            P1.
+                DISPLAY S1.
+                ACCEPT S1.
+                DISPLAY R1.
+                GOBACK.
+            """, keys: "a{Tab}b{Tab}c{Tab}x{Tab}y{Tab}z{Enter}");
+        PresentedScreen shown = terminal.Presented[0];
+        Assert.Equal(["ABC", "X", "Y", "Z"], [shown.Line(1), shown.Line(2), shown.Line(3), shown.Line(4)]);
+        Assert.Equal("abc xyz", terminal.Last.Line(10));
     }
 
     /// <summary>AUTO "causes the cursor to be automatically moved to the next input field" when the last character of its field is keyed, and on a field with no
@@ -620,6 +686,91 @@ public sealed class ScreenProgramTests
         Assert.Equal("8001", plain.Last.Line(7));
     }
 
+    /// <summary>An ACCEPT whose input ends before a terminator key has CRT status 9001 and, under checking, EC-SCREEN-IMP (docs/conformance, DOC-A.1-41 and
+    /// DOC-A.1-100). The condition is nonfatal: with no ON EXCEPTION phrase and no exception processing procedure, "If the EC-DATA-INCOMPATIBLE exception condition
+    /// does not exist, control is transferred to the end of the ACCEPT statement and the NOT ON EXCEPTION phrase, if specified, is ignored" (§2023:14.9.1.4
+    /// GR25 c 2). The program goes on: EXCEPTION-STATUS names the condition, the CRT status item holds 9001, and neither phrase ran.</summary>
+    [Theory]
+    [MemberData(nameof(BackEnds))]
+    public async Task AnAcceptWhoseInputEnds_SetsEcScreenImp_AndGoesOnWhenNothingTakesIt(string backend)
+    {
+        ScriptedTerminal terminal = await Run(backend, "SIMP", ">>TURN EC-SCREEN-IMP CHECKING ON\n" + Head + """
+            01 A PIC X(2) VALUE "AB".
+            SCREEN SECTION.
+            01 S1.
+               05 LINE 1 COLUMN 1 PIC X(2) USING A.
+            01 R1.
+               05 LINE 5 COLUMN 1 PIC X(3) FROM WHICH.
+               05 LINE 6 COLUMN 1 PIC X(31) FROM EC-NAME.
+               05 LINE 7 COLUMN 1 PIC X(4) FROM CRT-ST.
+            PROCEDURE DIVISION.
+            P1.
+                ACCEPT S1
+                    NOT ON EXCEPTION MOVE "NOT" TO WHICH
+                END-ACCEPT.
+                MOVE FUNCTION EXCEPTION-STATUS TO EC-NAME.
+                DISPLAY R1.
+                GOBACK.
+            """);
+        Assert.Equal("???", terminal.Last.Line(5));
+        Assert.Equal("EC-SCREEN-IMP", terminal.Last.Line(6));
+        Assert.Equal("9001", terminal.Last.Line(7));
+    }
+
+    /// <summary>EC-SCREEN-IMP with an exception processing procedure and no ON EXCEPTION phrase: "control is transferred to that declarative. If control is returned
+    /// from the declarative, control is transferred to the end of the ACCEPT statement" (§2023:14.9.1.4 GR25 b 2). The condition is nonfatal, so control is
+    /// returned: the statement after the ACCEPT runs, and the NOT ON EXCEPTION phrase, which follows only a successful completion (GR24), does not. With the ON EXCEPTION phrase, the phrase takes the condition and the procedure does not
+    /// run (GR25 a).</summary>
+    [Theory]
+    [MemberData(nameof(BackEnds))]
+    public async Task EcScreenImp_RunsTheDeclarativeAndGoesOn_OrTakesOnException(string backend)
+    {
+        const string data = """
+            01 USED PIC X(3) VALUE "NO ".
+            01 AFTER-IT PIC X(3) VALUE "NO ".
+            01 A PIC X(2) VALUE "AB".
+            SCREEN SECTION.
+            01 S1.
+               05 LINE 1 COLUMN 1 PIC X(2) USING A.
+            01 R1.
+               05 LINE 5 COLUMN 1 PIC X(3) FROM WHICH.
+               05 LINE 6 COLUMN 1 PIC X(3) FROM USED.
+               05 LINE 7 COLUMN 1 PIC X(3) FROM AFTER-IT.
+               05 LINE 8 COLUMN 1 PIC X(4) FROM CRT-ST.
+            PROCEDURE DIVISION.
+            DECLARATIVES.
+            D1 SECTION.
+                USE AFTER EXCEPTION CONDITION EC-SCREEN-IMP.
+            D1P.
+                MOVE "YES" TO USED.
+            END DECLARATIVES.
+            M1 SECTION.
+            P1.
+
+            """;
+        const string end = """
+                MOVE "YES" TO AFTER-IT.
+                DISPLAY R1.
+                GOBACK.
+            """;
+        ScriptedTerminal procedure = await Run(backend, "SIMD", ">>TURN EC-SCREEN-IMP CHECKING ON\n" + Head + data + """
+                ACCEPT S1
+                    NOT ON EXCEPTION MOVE "NOT" TO WHICH
+                END-ACCEPT.
+
+            """ + end);
+        Assert.Equal(["???", "YES", "YES", "9001"], [procedure.Last.Line(5), procedure.Last.Line(6), procedure.Last.Line(7), procedure.Last.Line(8)]);
+
+        ScriptedTerminal phrase = await Run(backend, "SIMX", ">>TURN EC-SCREEN-IMP CHECKING ON\n" + Head + data + """
+                ACCEPT S1
+                    ON EXCEPTION MOVE "EXC" TO WHICH
+                    NOT ON EXCEPTION MOVE "NOT" TO WHICH
+                END-ACCEPT.
+
+            """ + end);
+        Assert.Equal(["EXC", "NO", "YES", "9001"], [phrase.Last.Line(5), phrase.Last.Line(6), phrase.Last.Line(7), phrase.Last.Line(8)]);
+    }
+
     /// <summary>The cursor locator as a group of two three-digit items: "The first three characters represent a three-digit number giving the line number" and
     /// "The second three characters represent a three-digit number giving the column number" (§2023:9.2.5). It places the cursor in the second field
     /// (§2023:14.9.1.4 GR18 b) and receives the position the cursor has when the enter key ends the statement (GR23).</summary>
@@ -814,5 +965,399 @@ public sealed class ScreenProgramTests
         Assert.NotNull(ended);
         Assert.True(ended.Abnormal, ended.Message);
         Assert.Contains("EC-DATA-INCOMPATIBLE", ended.Message, StringComparison.Ordinal);
+    }
+
+    /// <summary>A numeric field is transferred "as though the following statement were executed: COMPUTE receiving-field = FUNCTION NUMVAL (screen-item)"
+    /// (§2023:14.9.1.4 GR22 a; b with NUMVAL-C for a numeric-edited item), so a value that does not fit the receiving item is that statement's size error: "if the
+    /// result of the arithmetic statement is a value further from zero than permitted for the associated resultant data item, the EC-SIZE-TRUNCATION exception
+    /// condition is set to exist" "and processing proceeds as specified in 14.6.13.1.3, Fatal exception conditions" (§2023:14.7.5). Under checking, with no
+    /// procedure for the condition, the run unit ends abnormally by it. The ON EXCEPTION phrase of the ACCEPT does not take it: the phrase is for an unsuccessful
+    /// completion, a function key and the EC-SCREEN conditions (GR25). Without checking the condition is not raised (§2023:14.6.13.1.1), and the receiving item
+    /// holds what the same COMPUTE written in the program stores.</summary>
+    [Theory]
+    [MemberData(nameof(BackEnds))]
+    public async Task ASizeErrorOfAFieldsTransfer_IsFatalUnderChecking_AndIsTheComputesResultWithoutIt(string backend)
+    {
+        const string program = """
+            01 N PIC 9(3) VALUE 7.
+            01 E PIC 9(3) VALUE 8.
+            01 M PIC 9(3) VALUE 9.
+            SCREEN SECTION.
+            01 S1.
+               05 LINE 1 COLUMN 1 PIC 9(5) TO N.
+               05 LINE 2 COLUMN 1 PIC ZZZZ9 TO E.
+            01 R1.
+               05 LINE 5 COLUMN 1 PIC X(3) FROM WHICH.
+               05 LINE 6 COLUMN 1 PIC 9(3) FROM N.
+               05 LINE 6 COLUMN 5 PIC 9(3) FROM E.
+               05 LINE 6 COLUMN 9 PIC 9(3) FROM M.
+               05 LINE 7 COLUMN 1 PIC X(4) FROM CRT-ST.
+            PROCEDURE DIVISION.
+            P1.
+                ACCEPT S1
+                    ON EXCEPTION MOVE "EXC" TO WHICH
+                    NOT ON EXCEPTION MOVE "NOT" TO WHICH
+                END-ACCEPT.
+                COMPUTE M = FUNCTION NUMVAL("12345").
+                DISPLAY R1.
+                GOBACK.
+            """;
+        foreach ((string stem, string keys) in new[] { ("SSZN", "12345{Enter}"), ("SSZE", "{Tab}12345{Enter}") })
+        {
+            (ScriptedTerminal fatal, RunUnitEndedException? ended) =
+                await RunToItsEnd(backend, stem, ">>TURN EC-SIZE-TRUNCATION CHECKING ON\n" + Head + program, keys: keys);
+            Assert.NotNull(ended);
+            Assert.True(ended.Abnormal, ended.Message);
+            Assert.Contains("EC-SIZE-TRUNCATION", ended.Message, StringComparison.Ordinal);
+            Assert.DoesNotContain("EXC", Shown(fatal, 5, 1, 3));
+            Assert.DoesNotContain("NOT", Shown(fatal, 5, 1, 3));
+        }
+
+        ScriptedTerminal plain = await Run(backend, "SSZP", Head + program, keys: "12345{Tab}12345{Enter}");
+        Assert.Equal("NOT", plain.Last.Line(5));
+        Assert.Equal(plain.Last.Text(6, 9, 3), plain.Last.Text(6, 1, 3));
+        Assert.Equal(plain.Last.Text(6, 9, 3), plain.Last.Text(6, 5, 3));
+        Assert.Equal("0000", plain.Last.Line(7));
+    }
+
+    /// <summary>The size error of a field's transfer with an exception processing procedure: "If checking for the exception condition is enabled and there is an
+    /// applicable USE statement in the source unit that specifies the exception-name associated with the exception condition or an exception-name of a higher level
+    /// in the same hierarchy, the associated declarative is executed" (§2023:14.6.13.1.3 item 5). The procedure sees EC-SIZE-TRUNCATION and the CRT status of the
+    /// key that ended the statement, which is stored before any phrase or procedure runs (§2023:14.9.1.4 GR23), and resumes at the next statement. The receiving
+    /// item is unchanged, the field after it is transferred (design section 4.3 step 5), and neither phrase of the ACCEPT ran: the statement was interrupted, and
+    /// the phrases do not take the condition.</summary>
+    [Theory]
+    [MemberData(nameof(BackEnds))]
+    public async Task ASizeErrorOfAFieldsTransfer_RunsItsProcedure_LeavesTheItemUnchanged_AndRunsNoPhrase(string backend)
+    {
+        ScriptedTerminal terminal = await Run(backend, "SSZD", ">>TURN EC-ALL CHECKING ON\n" + Head + """
+            01 SEEN-ST PIC X(4) VALUE "----".
+            01 N PIC 9(3) VALUE 7.
+            01 T PIC X(2) VALUE "ab".
+            SCREEN SECTION.
+            01 S1.
+               05 LINE 1 COLUMN 1 PIC 9(5) TO N.
+               05 LINE 2 COLUMN 1 PIC X(2) USING T.
+            01 R1.
+               05 LINE 5 COLUMN 1 PIC X(3) FROM WHICH.
+               05 LINE 6 COLUMN 1 PIC 9(3) FROM N.
+               05 LINE 6 COLUMN 5 PIC X(2) FROM T.
+               05 LINE 7 COLUMN 1 PIC X(31) FROM EC-NAME.
+               05 LINE 8 COLUMN 1 PIC X(4) FROM SEEN-ST.
+            PROCEDURE DIVISION.
+            DECLARATIVES.
+            D1 SECTION.
+                USE AFTER EXCEPTION CONDITION EC-SIZE.
+            D1P.
+                MOVE FUNCTION EXCEPTION-STATUS TO EC-NAME.
+                MOVE CRT-ST TO SEEN-ST.
+                RESUME AT NEXT STATEMENT.
+            END DECLARATIVES.
+            M1 SECTION.
+            P1.
+                ACCEPT S1
+                    ON EXCEPTION MOVE "EXC" TO WHICH
+                    NOT ON EXCEPTION MOVE "NOT" TO WHICH
+                END-ACCEPT.
+                DISPLAY R1.
+                GOBACK.
+            """, keys: "12345{Tab}xy{Enter}");
+        Assert.Equal("???", terminal.Last.Line(5));
+        Assert.Equal("007 xy", terminal.Last.Line(6));
+        Assert.Equal("EC-SIZE-TRUNCATION", terminal.Last.Line(7));
+        Assert.Equal("0000", terminal.Last.Line(8));
+    }
+
+    /// <summary>A size error and inconsistent data in one ACCEPT whose input ends, both checked, with an ON EXCEPTION phrase. The phrase takes the unsuccessful
+    /// completion (§2023:14.9.1.4 GR25 a) and does not take the size error, which "proceeds as specified in 14.6.13.1.3, Fatal exception conditions"
+    /// (§2023:14.7.5): the statement raises the size error (design row U7), so the run unit ends abnormally by it and the phrase does not hide it.</summary>
+    [Theory]
+    [MemberData(nameof(BackEnds))]
+    public async Task ASizeErrorIsRaised_ThoughInconsistentDataRemainsInAnotherField(string backend)
+    {
+        (_, RunUnitEndedException? ended) = await RunToItsEnd(backend, "SSZ2", ">>TURN EC-SIZE-TRUNCATION EC-DATA-INCOMPATIBLE CHECKING ON\n" + Head + """
+            01 N PIC 9(3) VALUE 7.
+            01 K PIC 9(3) VALUE 8.
+            SCREEN SECTION.
+            01 S1.
+               05 LINE 1 COLUMN 1 PIC 9(5) TO N.
+               05 LINE 2 COLUMN 1 PIC 9(3) USING K.
+            PROCEDURE DIVISION.
+            P1.
+                ACCEPT S1
+                    ON EXCEPTION MOVE "EXC" TO WHICH
+                END-ACCEPT.
+                GOBACK.
+            """, keys: "12345{Tab}1-");
+        Assert.NotNull(ended);
+        Assert.True(ended.Abnormal, ended.Message);
+        Assert.Contains("EC-SIZE-TRUNCATION", ended.Message, StringComparison.Ordinal);
+    }
+
+    /// <summary>Each back end at each edition that has the screen section.</summary>
+    public static TheoryData<string, int> BackEndsAndEditions
+    {
+        get
+        {
+            var data = new TheoryData<string, int>();
+            foreach (string backend in CilWitness.All.Select(BackendNames.Of))
+                foreach (int edition in new[] { 2002, 2014, 2023 })
+                    data.Add(backend, edition);
+            return data;
+        }
+    }
+
+    /// <summary>The attributes of each screen the terminal was asked to present, at one position.</summary>
+    private static ScreenAttributes[] AttributesAt(ScriptedTerminal terminal, int line, int column) =>
+        [.. terminal.Presented.Select(screen => screen[line, column].Attributes)];
+
+    /// <summary>The attributes of a screen item of a recursive program are static: "screen item attributes in a source element that is not an initial program are
+    /// treated as static items", and "For static items that are not object data, there is one copy in a run unit" (§2023:8.6.4). The first activation shows the item,
+    /// turns REVERSE-VIDEO on and calls the program again; the second activation, active at the same time, shows the item with "The latest settings of the
+    /// attributes" (§2023:14.9.39.4 GR11). After CANCEL the program's static data is in the initial state, in which "The attributes of screen items are set as
+    /// specified in the screen description entry" (§2023:14.6.2.3.2), and so is the count in working storage beside them: the next first activation shows the
+    /// item with no attribute and the count 1.</summary>
+    [Theory]
+    [MemberData(nameof(BackEndsAndEditions))]
+    public async Task TheAttributesOfARecursiveProgram_AreOneCopyForEveryActivation_AndInitialAfterCancel(string backend, int edition)
+    {
+        ScriptedTerminal terminal = await Run(backend, "SREC" + edition, """
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. PROGID.
+            PROCEDURE DIVISION.
+            P1.
+                CALL "PROGIDR".
+                CANCEL "PROGIDR".
+                CALL "PROGIDR".
+                GOBACK.
+            END PROGRAM PROGID.
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. PROGIDR IS RECURSIVE.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 CNT PIC 9 VALUE 0.
+            SCREEN SECTION.
+            01 S1.
+               05 FLD LINE 1 COLUMN 1 VALUE "X".
+               05 LINE 1 COLUMN 3 PIC 9 FROM CNT.
+            PROCEDURE DIVISION.
+            P1.
+                ADD 1 TO CNT.
+                DISPLAY S1.
+                IF CNT = 1
+                    SET FLD ATTRIBUTE REVERSE-VIDEO ON
+                    CALL "PROGIDR"
+                END-IF.
+                EXIT PROGRAM.
+            END PROGRAM PROGIDR.
+            """, edition: edition);
+        Assert.Equal(["X 1", "X 2", "X 1", "X 2"], terminal.Presented.Select(screen => screen.Line(1)));
+        Assert.Equal([ScreenAttributes.None, ScreenAttributes.ReverseVideo, ScreenAttributes.None, ScreenAttributes.ReverseVideo], AttributesAt(terminal, 1, 1));
+    }
+
+    /// <summary>The attributes of a screen item of a function are static as its working storage is (§2023:8.6.4; §2023:13.5.4 GR1 names the function), and static
+    /// data is placed in the initial state "The first time the function, method, or program in which it is described is activated in a run unit"
+    /// (§2023:14.6.2.3.2). The function shows its item and then turns UNDERLINE on: its first activation shows the item as its entry describes it, the second
+    /// with the latest setting (§2023:14.9.39.4 GR11) and the count 2.</summary>
+    [Theory]
+    [MemberData(nameof(BackEndsAndEditions))]
+    public async Task TheAttributesOfAFunction_AreLastUsedAtItsNextActivation(string backend, int edition)
+    {
+        ScriptedTerminal terminal = await Run(backend, "SFUN" + edition, """
+            IDENTIFICATION DIVISION.
+            FUNCTION-ID. PROGIDF.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 CNT PIC 9 VALUE 0.
+            LINKAGE SECTION.
+            01 R PIC 9.
+            SCREEN SECTION.
+            01 S1.
+               05 FLD LINE 1 COLUMN 1 VALUE "X".
+               05 LINE 1 COLUMN 3 PIC 9 FROM CNT.
+            PROCEDURE DIVISION RETURNING R.
+            P1.
+                ADD 1 TO CNT.
+                DISPLAY S1.
+                SET FLD ATTRIBUTE UNDERLINE ON.
+                MOVE CNT TO R.
+                GOBACK.
+            END FUNCTION PROGIDF.
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. PROGID.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+                FUNCTION PROGIDF.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 N PIC 9.
+            PROCEDURE DIVISION.
+            P1.
+                COMPUTE N = PROGIDF.
+                COMPUTE N = PROGIDF.
+                GOBACK.
+            END PROGRAM PROGID.
+            """, edition: edition);
+        Assert.Equal(["X 1", "X 2"], terminal.Presented.Select(screen => screen.Line(1)));
+        Assert.Equal([ScreenAttributes.None, ScreenAttributes.Underline], AttributesAt(terminal, 1, 1));
+    }
+
+    /// <summary>Static data is placed in the initial state "The first time the program in which it is described is activated after the execution of an activating
+    /// statement referencing a program that possesses the initial attribute and directly or indirectly contains the program" (§2023:14.6.2.3.2, case 2), and in
+    /// the initial state "The attributes of screen items are set as specified in the screen description entry". The program contained in an initial program
+    /// keeps its REVERSE-VIDEO setting between its two activations within one activation of the container, and starts without it at the next activation of the
+    /// container, as its count does. (A recursive program is not contained in an initial one, §2023:11.10.3 SR6.)</summary>
+    [Theory]
+    [MemberData(nameof(BackEnds))]
+    public async Task TheAttributesOfAProgramInAnInitialProgram_AreInitialAtEachActivationOfTheContainer(string backend)
+    {
+        ScriptedTerminal terminal = await Run(backend, "SICP", """
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. PROGID.
+            PROCEDURE DIVISION.
+            P1.
+                CALL "PROGIDI".
+                CALL "PROGIDI".
+                GOBACK.
+            END PROGRAM PROGID.
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. PROGIDI IS INITIAL.
+            PROCEDURE DIVISION.
+            P1.
+                CALL "PROGIDR".
+                CALL "PROGIDR".
+                EXIT PROGRAM.
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. PROGIDR.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 CNT PIC 9 VALUE 0.
+            SCREEN SECTION.
+            01 S1.
+               05 FLD LINE 1 COLUMN 1 VALUE "X".
+               05 LINE 1 COLUMN 3 PIC 9 FROM CNT.
+            PROCEDURE DIVISION.
+            P1.
+                ADD 1 TO CNT.
+                DISPLAY S1.
+                SET FLD ATTRIBUTE REVERSE-VIDEO ON.
+                EXIT PROGRAM.
+            END PROGRAM PROGIDR.
+            END PROGRAM PROGIDI.
+            """);
+        Assert.Equal(["X 1", "X 2", "X 1", "X 2"], terminal.Presented.Select(screen => screen.Line(1)));
+        Assert.Equal([ScreenAttributes.None, ScreenAttributes.ReverseVideo, ScreenAttributes.None, ScreenAttributes.ReverseVideo], AttributesAt(terminal, 1, 1));
+    }
+
+    /// <summary>A GLOBAL screen record of a recursive program is one record for the program and the programs it contains (§2023:13.18.27.4 GR2), and its attributes
+    /// are one copy in the run unit (§2023:8.6.4): the attribute the contained program turns on during the first activation of its container is on when the
+    /// second activation of the container shows the record.</summary>
+    [Theory]
+    [MemberData(nameof(BackEnds))]
+    public async Task TheAttributesOfAGlobalRecordOfARecursiveProgram_AreTheOnesItsContainedProgramSet(string backend)
+    {
+        ScriptedTerminal terminal = await Run(backend, "SGRC", """
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. PROGID IS RECURSIVE.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 CNT PIC 9 VALUE 0.
+            SCREEN SECTION.
+            01 S1 GLOBAL.
+               05 FLD LINE 1 COLUMN 1 VALUE "X".
+               05 LINE 1 COLUMN 3 PIC 9 FROM CNT.
+            PROCEDURE DIVISION.
+            P1.
+                ADD 1 TO CNT.
+                DISPLAY S1.
+                IF CNT = 1
+                    CALL "PROGIDN"
+                    CALL "PROGID"
+                END-IF.
+                GOBACK.
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. PROGIDN.
+            PROCEDURE DIVISION.
+            P1.
+                SET FLD ATTRIBUTE BLINK ON.
+                EXIT PROGRAM.
+            END PROGRAM PROGIDN.
+            END PROGRAM PROGID.
+            """);
+        Assert.Equal(["X 1", "X 2"], terminal.Presented.Select(screen => screen.Line(1)));
+        Assert.Equal([ScreenAttributes.None, ScreenAttributes.Blink], AttributesAt(terminal, 1, 1));
+    }
+
+    /// <summary>The attributes of the screen items of a factory and of an instance are object data: "In the factory object of a given class, there is one copy of
+    /// each static item" and "In each instance object of a given class, there is one copy of each static item" (§2023:8.6.4), and a new object has them as the
+    /// entries describe them (§2023:14.6.2.4). The factory's UNDERLINE is on at the next invocation of its method. The first object's HIGHLIGHT is on when that
+    /// object shows its record again, and the second object, created after it was set, shows its own record without it.</summary>
+    [Theory]
+    [MemberData(nameof(BackEnds))]
+    public async Task TheAttributesOfAFactoryAndOfEachObject_AreTheirOwn(string backend)
+    {
+        ScriptedTerminal terminal = await Run(backend, "SOBJ", """
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. PROGID.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+                CLASS PROGIDC.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 O1 USAGE OBJECT REFERENCE PROGIDC.
+            01 O2 USAGE OBJECT REFERENCE PROGIDC.
+            PROCEDURE DIVISION.
+            P1.
+                INVOKE PROGIDC "FSHOW".
+                INVOKE PROGIDC "FSHOW".
+                INVOKE PROGIDC "NEW" RETURNING O1.
+                INVOKE O1 "SHOW".
+                INVOKE PROGIDC "NEW" RETURNING O2.
+                INVOKE O2 "SHOW".
+                INVOKE O1 "SHOW".
+                GOBACK.
+            END PROGRAM PROGID.
+            IDENTIFICATION DIVISION.
+            CLASS-ID. PROGIDC INHERITS FROM BASE.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+                CLASS BASE.
+            IDENTIFICATION DIVISION.
+            FACTORY.
+            DATA DIVISION.
+            SCREEN SECTION.
+            01 FS.
+               05 FF LINE 1 COLUMN 1 VALUE "F".
+            PROCEDURE DIVISION.
+            IDENTIFICATION DIVISION.
+            METHOD-ID. FSHOW.
+            PROCEDURE DIVISION.
+            P1.
+                DISPLAY FS.
+                SET FF ATTRIBUTE UNDERLINE ON.
+            END METHOD FSHOW.
+            END FACTORY.
+            IDENTIFICATION DIVISION.
+            OBJECT.
+            DATA DIVISION.
+            SCREEN SECTION.
+            01 OS.
+               05 OFLD LINE 2 COLUMN 1 VALUE "O".
+            PROCEDURE DIVISION.
+            IDENTIFICATION DIVISION.
+            METHOD-ID. SHOW.
+            PROCEDURE DIVISION.
+            P1.
+                DISPLAY OS.
+                SET OFLD ATTRIBUTE HIGHLIGHT ON.
+            END METHOD SHOW.
+            END OBJECT.
+            END CLASS PROGIDC.
+            """);
+        Assert.Equal([ScreenAttributes.None, ScreenAttributes.Underline], AttributesAt(terminal, 1, 1)[..2]);
+        Assert.Equal([ScreenAttributes.None, ScreenAttributes.None, ScreenAttributes.Highlight], AttributesAt(terminal, 2, 1)[2..]);
     }
 }

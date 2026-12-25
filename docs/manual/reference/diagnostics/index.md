@@ -851,7 +851,6 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL9743](cobol9743/) | error | A limit of this compiler is passed: {0}. |
 | [COBOL9760](cobol9760/) | warning | The range of a PERFORM statement in a USE BEFORE REPORTING procedure stores into a control data item. |
 | [COBOL9770](cobol9770/) | error | The ASSIGN clause names a feature-name or a switch-name of this implementation where the format has device-name-1 (ISO… |
-| [COBOL9771](cobol9771/) | error | The level-number of a screen description entry is outside its range. |
 | [COBOL9772](cobol9772/) | error | The GLOBAL clause of a screen description entry is written on an entry that is not a level 1 entry with a screen-name. |
 | [COBOL9773](cobol9773/) | error | A group screen description entry writes a clause that only an elementary entry has. |
 | [COBOL9774](cobol9774/) | error | A screen description entry writes more than one of the choices of its source and destination: the FROM and TO clauses… |
@@ -873,11 +872,11 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL9790](cobol9790/) | error | A screen description entry is in a table of more than two dimensions. |
 | [COBOL9791](cobol9791/) | error | The operand of the FROM, TO or USING clause of a screen item in a table is not an element of a table of the same shape… |
 | [COBOL9792](cobol9792/) | error | A screen description entry with the OCCURS clause writes a LINE or COLUMN clause without PLUS or MINUS, and its other… |
-| [COBOL9795](cobol9795/) | warning | Two items of a screen record whose LINE and COLUMN operands are all integers occupy the same character position, so… |
+| [COBOL9795](cobol9795/) | warning | An ACCEPT or DISPLAY screen statement names an entry that holds two items at the same character position, in a screen… |
 | [COBOL9796](cobol9796/) | warning | A numeric screen item has values its field cannot show. |
 | [COBOL9811](cobol9811/) | error | An ACCEPT screen statement names a group whose screen items have FROM or VALUE clauses and none has a TO or USING… |
-| [COBOL9812](cobol9812/) | error | The LINE or COLUMN phrase of an ACCEPT screen statement names an operand that is not an unsigned integer. |
-| [COBOL9813](cobol9813/) | error | The LINE or COLUMN phrase of a DISPLAY screen statement names an operand that is not an unsigned integer. |
+| [COBOL9812](cobol9812/) | error | The LINE or COLUMN phrase of an ACCEPT screen statement names an identifier that is not an unsigned integer data item. |
+| [COBOL9813](cobol9813/) | error | The LINE or COLUMN phrase of a DISPLAY screen statement names an identifier that is not an unsigned integer data item. |
 | [COBOL9814](cobol9814/) | error | A SET statement of the attribute format writes one attribute more than once. |
 | [COBOL9815](cobol9815/) | error | The operand of an ACCEPT screen statement, a DISPLAY screen statement or a SET ATTRIBUTE statement is not the name of… |
 | [COBOL9816](cobol9816/) | error | The data item that the SPECIAL-NAMES CURSOR clause names cannot hold the cursor locator. |

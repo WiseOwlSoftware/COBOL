@@ -36,14 +36,28 @@ public sealed class CobolScreenTests
         private readonly ScreenFieldSpec[] _layout;
 
         public Program(params ScreenFieldSpec[] layout)
+            : this(new ScreenAttributeSettings(), layout)
+        {
+        }
+
+        /// <summary>A program whose engine is built over <paramref name="attributes"/>: another activation of the source element
+        /// that holds them.</summary>
+        public Program(ScreenAttributeSettings attributes, params ScreenFieldSpec[] layout)
         {
             _layout = layout;
-            Engine = new CobolScreen(layout, Load, Store, Consistent, index => { OperandReads++; return Operands[index]; },
+            Attributes = attributes;
+            Engine = new CobolScreen(layout, attributes, Load, Store, Consistent, index => { OperandReads++; return Operands[index]; },
                 item => NumericForms.TryGetValue(item, out string? form) ? form : _loaded, decimalPointIsComma: false,
                 currencySigns: "$");
         }
 
         public CobolScreen Engine { get; }
+
+        /// <summary>The items whose receiving item is too small for every value: their transfer has a size error under checking.</summary>
+        public HashSet<int> SizeErrors { get; } = [];
+
+        /// <summary>What SET ATTRIBUTE changed for the record.</summary>
+        public ScreenAttributeSettings Attributes { get; }
 
         /// <summary>The device form each item loads, by item and occurrence numbers.</summary>
         public Dictionary<(int Item, int Occurrence1, int Occurrence2), string> Data { get; } = [];
@@ -74,11 +88,12 @@ public sealed class CobolScreenTests
             return new string(_layout[item].Category is Numeric or NumericEdited or ScreenFieldCategory.Boolean ? '0' : ' ', _layout[item].Size);
         }
 
-        private bool Store(int item, int occurrence1, int occurrence2, string text)
+        private ScreenConditions Store(int item, int occurrence1, int occurrence2, string text)
         {
-            if (!Consistent(item, text)) return false;
+            if (!Consistent(item, text)) return ScreenConditions.DataIncompatible;
+            if (SizeErrors.Contains(item)) return ScreenConditions.SizeTruncation;
             Stores.Add((item, occurrence1, occurrence2, text));
-            return true;
+            return ScreenConditions.None;
         }
 
         private bool Consistent(int item, string text) => _layout[item].Category switch
@@ -241,6 +256,29 @@ public sealed class CobolScreenTests
             return program.Engine.Display(2, 1, 1);
         });
         Assert.Equal(["ONE 2ND", "END"], Enumerable.Range(1, 2).Select(terminal.Last.Line));
+    }
+
+    // §2023:8.6.4: "screen item attributes in a source element that is not an initial program are treated as static items": one
+    // copy in the run unit, whichever activation shows the record. Two engines of one record over the same settings (two
+    // activations of a recursive program, each with callbacks over its own data) see each other's SET ATTRIBUTE; an engine
+    // over new settings has every attribute "as specified in the screen description entry" (§2023:14.6.2.3.2).
+    [Fact]
+    public void TheEnginesOfARecordShareItsAttributeSettings()
+    {
+        ScreenFieldSpec[] layout = [Group(), Item(1, 1, 2, Output)];
+        var first = new Program(layout);
+        var second = new Program(first.Attributes, layout);
+        var apart = new Program(layout);
+        first.Data[(1, 0, 0)] = second.Data[(1, 0, 0)] = apart.Data[(1, 0, 0)] = "AB";
+        var terminal = new ScriptedTerminal(4, 10);
+        Run(terminal, () =>
+        {
+            first.Engine.SetAttribute(1, ScreenAttributes.Highlight, on: true);
+            second.Engine.Display(0, 1, 1);
+            return apart.Engine.Display(0, 2, 1);
+        });
+        Assert.Equal(ScreenAttributes.Highlight, terminal.Last[1, 1].Attributes);
+        Assert.Equal(ScreenAttributes.None, terminal.Last[2, 1].Attributes);
     }
 
     // §2023:13.18.7.3 GR1: BLANK LINE clears "the entire line specified for the screen item"; §2023:13.18.21.4 GR1: ERASE clears
@@ -419,6 +457,43 @@ public sealed class CobolScreenTests
         Assert.Equal((1, 2), (outcome.CursorLine, outcome.CursorColumn));
     }
 
+    // §2023:14.9.1.4 GR22 a: "If the screen item is numeric, the data is transferred as though the following statement were
+    // executed" (a COMPUTE), and §2023:14.7.5: "if the result of the arithmetic statement is a value further from zero than
+    // permitted for the associated resultant data item, the EC-SIZE-TRUNCATION exception condition is set to exist". The
+    // record's store answers that condition for the field. The statement has it among its conditions, the field is not
+    // transferred and every other one is, and the CRT status and the cursor locator are those of the key that ended the
+    // ACCEPT (§2023:9.2.3 gives a size error no status).
+    [Theory]
+    [InlineData("{Enter}", "0000")]
+    [InlineData("{F3}", "1003")]
+    [InlineData("{PageUp}", "2001")]
+    public void ASizeErrorOfAFieldsTransferLeavesTheStatusOfTheKeyAndTransfersTheOtherFields(string terminator, string status)
+    {
+        var program = new Program(Group(), Item(1, 1, 3, Input, Numeric), Item(2, 1, 3, Input));
+        program.SizeErrors.Add(1);
+        var terminal = new ScriptedTerminal(4, 20, "12{Tab}AB" + terminator);
+        ScreenOutcome outcome = Run(terminal, () => program.Engine.Accept(0, 1, 1, 0));
+        Assert.Equal(status, outcome.CrtStatus);
+        Assert.Equal((ScreenConditions.SizeTruncation, ScreenConditions.SizeTruncation), (outcome.Conditions, outcome.First));
+        Assert.Equal([(2, 0, 0, "AB ")], program.Stores);
+        Assert.Equal((2, 3), (outcome.CursorLine, outcome.CursorColumn));
+    }
+
+    // A size error in one field and inconsistent data in another (the input ended, row I3): both conditions, and the status is
+    // 8001, the one of the two that makes the completion unsuccessful (§2023:14.9.1.4 GR21).
+    [Fact]
+    public void ASizeErrorBesideInconsistentDataGivesBothConditionsAndStatus8001()
+    {
+        var program = new Program(Group(), Item(1, 1, 3, Input, Numeric), Item(2, 1, 2, Input), Item(3, 1, 4, Input, Numeric));
+        program.SizeErrors.Add(1);
+        var terminal = new ScriptedTerminal(4, 20, "12{Tab}Z{Tab}1-2");
+        ScreenOutcome outcome = Run(terminal, () => program.Engine.Accept(0, 1, 1, 0));
+        Assert.Equal("8001", outcome.CrtStatus);
+        Assert.Equal(ScreenConditions.SizeTruncation | ScreenConditions.DataIncompatible, outcome.Conditions);
+        Assert.Equal(ScreenConditions.SizeTruncation, outcome.First);
+        Assert.Equal([(2, 0, 0, "Z ")], program.Stores);
+    }
+
     // Design section 2.8: a field the operator did not change transfers the whole device form of its value, also when its
     // positions cannot show that form (row I4); a changed numeric field transfers its characters, the argument of NUMVAL.
     [Fact]
@@ -482,6 +557,24 @@ public sealed class CobolScreenTests
         Assert.Equal([(1, 0, 0, " 512")], program.Stores);
     }
 
+    // Rows I11 and U8: a character of two positions that the end of the line cuts shows a space in its one visible position,
+    // on a DISPLAY and in an ACCEPT, and the operator reaches neither half: the field is transferred with the pair whole.
+    [Fact]
+    public void ACharacterOfTwoPositionsCutByTheEndOfTheLineShowsASpaceAndStaysWhole()
+    {
+        var program = new Program(Group(), Item(1, 8, 5, Input | Output));
+        program.Data[(1, 0, 0)] = "ab\uD83D\uDE00c";
+        var terminal = new ScriptedTerminal(2, 10, "XYZ{Enter}");
+        (ScreenOutcome display, ScreenOutcome accept) = Run(terminal,
+            () => (program.Engine.Display(0, 1, 1), program.Engine.Accept(0, 1, 1, 0)));
+        Assert.Equal(ScreenConditions.ItemTruncated, display.Conditions);
+        Assert.Equal("       ab", terminal.Presented[0].Line(1));
+        Assert.Equal(' ', terminal.Presented[0][1, 10].Character);
+        Assert.Equal("0000", accept.CrtStatus);
+        Assert.Equal("       XZ", terminal.Last.Line(1));
+        Assert.Equal([(1, 0, 0, "XZ\uD83D\uDE00c")], program.Stores);
+    }
+
     // Row I11: a character outside the basic plane has two character positions, and the keys take it whole. The operator keys
     // U+1F600 and Backspace in `PIC X(4) TO W`: the field is four spaces again, not half a character the MOVE cannot encode.
     [Fact]
@@ -528,7 +621,7 @@ public sealed class CobolScreenTests
         ScreenOutcome embedded = default!;
         RunUnit.Run(runUnit =>
         {
-            Assert.Same(NoTerminal.Instance, runUnit.Terminal);
+            Assert.IsType<NoTerminal>(runUnit.Terminal);
             embedded = program.Engine.Accept(0, 1, 1, 0);
         });
         Assert.Equal("9001", embedded.CrtStatus);
@@ -703,8 +796,8 @@ public sealed class CobolScreenTests
 
     // ── The run unit's terminal ─────────────────────────────────────────────────────────────
 
-    // Design section 4.2: the first screen statement of the run unit puts its terminal in screen mode, and the run unit's end,
-    // normal or abnormal, takes it out. A run unit with no screen statement asks nothing of its terminal.
+    // Design section 4.2: the first screen statement of a run unit that has the terminal to itself puts it in screen mode, and
+    // the run unit's end, normal or abnormal, takes it out. A run unit with no screen statement asks nothing of its terminal.
     [Fact]
     public void TheRunUnitEntersScreenModeAtItsFirstScreenStatementAndLeavesItAtItsEnd()
     {
@@ -731,11 +824,77 @@ public sealed class CobolScreenTests
         Assert.Equal(2, terminal.Left);
 
         RunUnit.Run(runUnit => runUnit.Terminal = terminal);
-        Assert.Equal(2, terminal.Left);
+        Assert.Equal((2, 2), (terminal.Entered, terminal.Left));
     }
 
-    // Design section 4.1: every screen record of a run unit draws on the run unit's one screen. Row I12: the terminal's size is
-    // read at the start of each statement.
+    // Design section 4.2: the terminal owns its screen and its screen mode. A run unit that another one starts has the same
+    // terminal: it draws on the screen the operator sees, and its end takes nothing from the run unit that started it. The
+    // terminal is entered once and left once, and is given the one screen throughout (the scripted terminal refuses another).
+    [Fact]
+    public void ARunUnitStartedByAnotherDrawsOnTheSameScreenAndItsEndLeavesTheTerminalInScreenMode()
+    {
+        var outer = new Program(Group(), Item(1, 1, 5, Output));
+        outer.Data[(1, 0, 0)] = "OUTER";
+        var inner = new Program(Group(), Item(2, 1, 5, Output));
+        inner.Data[(1, 0, 0)] = "INNER";
+        var terminal = new ScriptedTerminal(3, 10);
+        RunUnit.Run(runUnit =>
+        {
+            runUnit.Terminal = terminal;
+            outer.Engine.Display(0, 1, 1);
+            RunUnit.Run(nested =>
+            {
+                Assert.Same(terminal, nested.Terminal);
+                inner.Engine.Display(0, 1, 1);
+            });
+            Assert.True(terminal.InScreenMode);
+            Assert.Equal(0, terminal.Left);
+            outer.Data[(1, 0, 0)] = "AGAIN";
+            outer.Engine.Display(0, 1, 1);
+        });
+        Assert.Equal((1, 1), (terminal.Entered, terminal.Left));
+        Assert.Equal(["OUTER", "INNER", ""], Enumerable.Range(1, 3).Select(terminal.Presented[1].Line));
+        Assert.Equal(["AGAIN", "INNER", ""], Enumerable.Range(1, 3).Select(terminal.Last.Line));
+    }
+
+    // The session ends with the last run unit that uses the screen. When the inner run unit is the only one that has shown a
+    // screen, its end takes the terminal out of screen mode, and the outer one's first screen statement begins a new session
+    // with a cleared screen.
+    [Fact]
+    public void TheLastRunUnitThatUsesTheScreenTakesTheTerminalOutOfScreenMode()
+    {
+        var outer = new Program(Group(), Item(1, 1, 5, Output));
+        outer.Data[(1, 0, 0)] = "OUTER";
+        var inner = new Program(Group(), Item(2, 1, 5, Output));
+        inner.Data[(1, 0, 0)] = "INNER";
+        var terminal = new ScriptedTerminal(3, 10);
+        RunUnit.Run(runUnit =>
+        {
+            runUnit.Terminal = terminal;
+            RunUnit.Run(_ => inner.Engine.Display(0, 1, 1));
+            Assert.False(terminal.InScreenMode);
+            Assert.Equal((1, 1), (terminal.Entered, terminal.Left));
+            outer.Engine.Display(0, 1, 1);
+        });
+        Assert.Equal((2, 2), (terminal.Entered, terminal.Left));
+        Assert.Equal(["", "INNER", ""], Enumerable.Range(1, 3).Select(terminal.Presented[0].Line));
+        Assert.Equal(["OUTER", "", ""], Enumerable.Range(1, 3).Select(terminal.Last.Line));
+    }
+
+    // A run unit that was given no terminal has a NoTerminal of its own, so two such run units share no screen; one that another
+    // starts has the terminal of the one that started it (the host configuration, as the clock).
+    [Fact]
+    public void EachRunUnitWithoutATerminalHasItsOwnAndAStartedOneInheritsIt()
+    {
+        var first = new RunUnit();
+        var second = new RunUnit();
+        Assert.IsType<NoTerminal>(first.Terminal);
+        Assert.NotSame(first.Terminal, second.Terminal);
+        RunUnit.Run(outer => RunUnit.Run(nested => Assert.Same(outer.Terminal, nested.Terminal)));
+    }
+
+    // Design section 4.1: every screen record draws on the one screen of the terminal. Row I12: the terminal's size is read at
+    // the start of each statement.
     [Fact]
     public void TheScreenRecordsOfARunUnitShareOneScreenOfTheTerminalsSize()
     {
@@ -756,10 +915,10 @@ public sealed class CobolScreenTests
         Assert.Equal(["AA", "", "BB", ""], Enumerable.Range(1, 4).Select(terminal.Last.Line));
     }
 
-    // Design section 4.2: a host may assign another terminal. The run unit's screen goes with the run unit: the terminal it was
-    // shown on leaves screen mode and the new one enters it with the same screen.
+    // Design section 4.2: a host may assign another terminal. The screen belongs to the terminal: the run unit leaves the one it
+    // was shown on, which leaves screen mode, and draws on the screen of the new one.
     [Fact]
-    public void AnotherTerminalAssignedDuringTheRunUnitTakesOverTheScreen()
+    public void ARunUnitGivenAnotherTerminalDrawsOnThatTerminalsScreen()
     {
         var program = new Program(Group(), Item(1, 1, 2, Output));
         program.Data[(1, 0, 0)] = "AA";
@@ -775,7 +934,8 @@ public sealed class CobolScreenTests
             Assert.True(second.InScreenMode);
         });
         Assert.Equal((1, 1), (first.Left, second.Left));
-        Assert.Equal(["AA", "AA"], Enumerable.Range(1, 2).Select(second.Last.Line));
+        Assert.Equal(["AA", ""], Enumerable.Range(1, 2).Select(first.Last.Line));
+        Assert.Equal(["", "AA"], Enumerable.Range(1, 2).Select(second.Last.Line));
     }
 
     // Row I7: CRT status 9002 when the terminal could not be put in screen mode; EC-SCREEN-IMP. No key is read.
@@ -791,6 +951,132 @@ public sealed class CobolScreenTests
         Assert.Equal(ScreenConditions.Implementor, display.Conditions);
         Assert.Equal(0, terminal.Asked);
         Assert.Empty(program.Stores);
+    }
+
+    // Row I7: the device fails while a statement shows the screen (an IOException of Present: a closed pipe, a console that is
+    // gone). The statement stops showing and EC-SCREEN-IMP is among its conditions; the terminal is taken out of screen mode once,
+    // and the next screen statement asks it to enter again. Nothing escapes the statement as an exception.
+    [Fact]
+    public void ADisplayWhoseDeviceFailsHasTheImplementorConditionAndTheNextStatementEntersAgain()
+    {
+        var program = new Program(Group(), Item(1, 1, 2, Output));
+        var terminal = new FailingTerminal(goodPresents: 1);
+        ScreenOutcome first = default!, second = default!, third = default!;
+        RunUnit.Run(runUnit =>
+        {
+            runUnit.Terminal = terminal;
+            first = program.Engine.Display(0, 1, 1);
+            second = program.Engine.Display(0, 1, 1);
+            third = program.Engine.Display(0, 1, 1);
+        });
+        Assert.Equal(ScreenConditions.None, first.Conditions);
+        Assert.Equal(("0000", ScreenConditions.Implementor), (second.CrtStatus, second.Conditions));
+        Assert.Equal(("0000", ScreenConditions.Implementor), (third.CrtStatus, third.Conditions));
+        Assert.Equal(["enter", "present", "present fails", "leave", "enter", "present fails", "leave"], terminal.Calls);
+    }
+
+    // The same during an ACCEPT: CRT status 9002, no key is read and nothing is transferred, because the operator saw nothing.
+    [Fact]
+    public void AnAcceptWhoseDeviceFailsGivesStatus9002AndTransfersNothing()
+    {
+        var program = new Program(Group(), Item(1, 1, 2, Input | Output));
+        var terminal = new FailingTerminal(goodPresents: 0, "A{Enter}");
+        ScreenOutcome outcome = Run(terminal, () => program.Engine.Accept(0, 1, 1, 0));
+        Assert.Equal(("9002", ScreenConditions.Implementor), (outcome.CrtStatus, outcome.Conditions));
+        Assert.Equal((0, 0), (outcome.CursorLine, outcome.CursorColumn));
+        Assert.Empty(program.Stores);
+        Assert.Equal(["enter", "present fails", "leave"], terminal.Calls);
+    }
+
+    // The device fails after the operator keyed a character: the bell of a refused key is the call that finds it out. The
+    // statement ends with 9002 before the next key is read, and the keyed character is not transferred.
+    [Fact]
+    public void ADeviceThatFailsAtTheBellEndsTheAcceptBeforeTheNextKey()
+    {
+        var program = new Program(Group(), Item(1, 1, 2, Input | Output, Numeric));
+        var terminal = new FailingTerminal(goodPresents: 9, "5x{Enter}") { BellFails = true };
+        ScreenOutcome outcome = Run(terminal, () => program.Engine.Accept(0, 1, 1, 0));
+        Assert.Equal(("9002", ScreenConditions.Implementor), (outcome.CrtStatus, outcome.Conditions));
+        Assert.Empty(program.Stores);
+        Assert.Equal(["enter", "present", "key", "present", "key", "bell fails", "leave"], terminal.Calls);
+    }
+
+    // The device fails once and works again (a console that was detached and attached). The terminal that enters screen mode
+    // again shows nothing of the screen, so the next statement shows the whole of it and not only what changed since the last
+    // good present: line 1, which no statement touched after it was first shown, is changed in every column again.
+    [Fact]
+    public void AfterADeviceFailureTheWholeScreenIsShownAgain()
+    {
+        var program = new Program(Group(), Item(1, 1, 2, Output), Item(2, 1, 2, Output));
+        var terminal = new FailingTerminal(goodPresents: 1) { Recovers = true };
+        ScreenOutcome failed = default!, shown = default!;
+        RunUnit.Run(runUnit =>
+        {
+            runUnit.Terminal = terminal;
+            program.Engine.Display(1, 1, 1);
+            failed = program.Engine.Display(2, 1, 1);
+            shown = program.Engine.Display(2, 1, 1);
+        });
+        Assert.Equal((ScreenConditions.Implementor, ScreenConditions.None), (failed.Conditions, shown.Conditions));
+        Assert.Equal(["enter", "present", "present fails", "leave", "enter", "present", "leave"], terminal.Calls);
+        Assert.Equal([(1, 20), (1, 20)], terminal.ChangedOfLine1);
+    }
+
+    /// <summary>A terminal whose device fails: its <paramref name="goodPresents"/> first presents succeed and every later one
+    /// throws, as a closed pipe does; with <see cref="Recovers"/> only the next one does.</summary>
+    private sealed class FailingTerminal(int goodPresents, string keys = "") : ITerminal
+    {
+        private readonly Queue<TerminalKey> _keys = new(ScriptedTerminal.Keys(keys));
+        private int _presents;
+
+        public List<string> Calls { get; } = [];
+
+        public bool Recovers { get; init; }
+
+        /// <summary>The first and the last changed column of line 1 at each present that succeeded; (0, 0) when none changed.</summary>
+        public List<(int First, int Last)> ChangedOfLine1 { get; } = [];
+
+        public bool BellFails { get; init; }
+
+        public TerminalSize Size => new(4, 20);
+
+        public bool HasKeyboard => true;
+
+        public void EnterScreenMode(VirtualScreen screen) => Calls.Add("enter");
+
+        public void Present(VirtualScreen screen)
+        {
+            int number = _presents++;
+            if (number < goodPresents || (Recovers && number > goodPresents))
+            {
+                Calls.Add("present");
+                screen.TryGetChanged(1, out int first, out int last);
+                ChangedOfLine1.Add((first, last));
+                screen.MarkPresented();
+                return;
+            }
+            Calls.Add("present fails");
+            throw new IOException("the pipe is closed");
+        }
+
+        public TerminalKey? ReadKey()
+        {
+            Calls.Add("key");
+            return _keys.TryDequeue(out TerminalKey key) ? key : null;
+        }
+
+        public void Bell()
+        {
+            if (!BellFails)
+            {
+                Calls.Add("bell");
+                return;
+            }
+            Calls.Add("bell fails");
+            throw new IOException("the pipe is closed");
+        }
+
+        public void LeaveScreenMode() => Calls.Add("leave");
     }
 
     private sealed class RefusingTerminal : ITerminal
