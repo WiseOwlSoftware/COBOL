@@ -16,6 +16,8 @@
       *> and N3. If all the spaces were truncated, the operands would
       *> be two zero-length ones, and "Two zero-length operands are
       *> equal."
+      *> The comparison is the locale's; L1 is one that gives a single
+      *> space another place than no character.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. LOCSPC.
        ENVIRONMENT DIVISION.
@@ -23,8 +25,9 @@
        OBJECT-COMPUTER. SUITE-COMPUTER
            PROGRAM COLLATING SEQUENCE IS LSEQ NLSEQ.
        SPECIAL-NAMES.
-           ALPHABET LSEQ IS LOCALE
-           ALPHABET NLSEQ FOR NATIONAL IS LOCALE.
+           ALPHABET LSEQ IS LOCALE L1
+           ALPHABET NLSEQ FOR NATIONAL IS LOCALE L1
+           LOCALE L1 IS SUITE-OTHER-LC-COLLATE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 C PIC 9 VALUE 0.

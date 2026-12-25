@@ -51,7 +51,6 @@
        END DECLARATIVES.
        MAIN SECTION.
        M-P.
-           MOVE "DONE" TO R
            MOVE FUNCTION OMARGI (X) TO W
            DISPLAY "AS ARGUMENT " W
            MOVE X TO W
@@ -70,6 +69,5 @@
        PROCEDURE DIVISION.
        M-P.
            MOVE FUNCTION OMARGO (OMITTED) TO W
-           DISPLAY W
            STOP RUN.
        END PROGRAM OMARGM.
