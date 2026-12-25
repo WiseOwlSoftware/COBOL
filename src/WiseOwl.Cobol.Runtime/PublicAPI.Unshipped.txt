@@ -1777,6 +1777,7 @@ WiseOwl.Cobol.Runtime.Screens.VirtualScreen.MarkPresented() -> void
 WiseOwl.Cobol.Runtime.Screens.VirtualScreen.Put(int line, int column, System.ReadOnlySpan<char> text, WiseOwl.Cobol.Runtime.Screens.ScreenAttributes attributes, int foreground, int background) -> void
 WiseOwl.Cobol.Runtime.Screens.VirtualScreen.Resize(WiseOwl.Cobol.Runtime.Screens.TerminalSize size) -> void
 WiseOwl.Cobol.Runtime.Screens.VirtualScreen.Scroll() -> void
+WiseOwl.Cobol.Runtime.Screens.VirtualScreen.ScrolledLines.get -> int
 WiseOwl.Cobol.Runtime.Screens.VirtualScreen.Size.get -> WiseOwl.Cobol.Runtime.Screens.TerminalSize
 WiseOwl.Cobol.Runtime.Screens.VirtualScreen.ToText() -> string!
 WiseOwl.Cobol.Runtime.Screens.VirtualScreen.TryGetChanged(int line, out int firstColumn, out int lastColumn) -> bool

@@ -349,6 +349,9 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
                 // LINKAGE (§2023:13.7.3), both bound below. The same screen refuses every GLOBAL clause written in the method
                 // (§2023:13.18.27.3 SR4, COBOL1520 — a method prototype of an interface included).
                 OoDefinitionRules.Screen(OoDefinition.Method, where, dd, Edition);
+                // The SCREEN SECTION of a method is refused above (§2023:13.9.3 SR1). A statement that names one of its entries is
+                // that report's consequence.
+                if (dd.screenSection() is { } screens) data.DeclareRefusedScreenSection(screens);
                 if (dd.workingStorageSection() is { } ws)
                 {
                     // §2023:13.5.3 SR1 refused this section above (OoDefinitionRules, at EVERY edition — 2002, 2014 and 2023
