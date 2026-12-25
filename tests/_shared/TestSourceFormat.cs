@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// test compiles therefore STATES its format:
 /// <list type="bullet">
 /// <item>a conformance-suite case states it in its header (<c>*&gt; source-format:</c>, which the generator requires and
-/// <c>ConformanceSuiteRunner</c> passes);</item>
+/// <c>ConformanceSuiteRunner</c> passes; <c>default</c> is fixed form that no option states, §2023:7.3.24.3 GR2);</item>
 /// <item>a NIST CCVS program and a sample are fixed form (<see cref="InitialReferenceFormat.Fixed"/>, the CLI's default,
 /// §2023:7.3.24.3 GR2);</item>
 /// <item>program text written inside a C# test is free form (<see cref="Inline"/>): it is written from column 1 with no
@@ -37,6 +37,7 @@ public static class TestSourceFormat
     {
         var stated = System.Text.RegularExpressions.Regex.Match(text, @"^\s*\*>\s*source-format:\s*(\S+)",
             System.Text.RegularExpressions.RegexOptions.Multiline);
+        if (stated is { Success: true, Groups: [_, { Value: "default" }] }) return InitialReferenceFormat.Fixed;
         if (stated.Success && InitialReferenceFormatOption.TryParse(stated.Groups[1].Value, out var format)) return format;
         throw new InvalidOperationException("the conformance-suite case states no readable '*> source-format:' line in its header");
     }
