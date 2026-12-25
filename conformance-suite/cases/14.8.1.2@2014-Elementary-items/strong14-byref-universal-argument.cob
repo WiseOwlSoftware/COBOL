@@ -11,9 +11,11 @@
       *> formal parameter or argument shall be a universal object
       *> reference." (The 2002 text, 14.7.1.2.1, and the 2014 text,
       *> 14.8.1.2.1, state the same.) The argument is a universal
-      *> object reference and the formal parameter names a class (rule
-      *> 3 is broken with it: no program breaks this direction alone).
-      *> Fails if the marked line is accepted in silence.
+      *> object reference and the formal parameter names a class. Rule
+      *> 3 is broken with this one, and a universal argument beside any
+      *> other formal parameter breaks rule 2, rule 4 or the object
+      *> reference rule. Fails if the marked line is accepted in
+      *> silence.
        IDENTIFICATION DIVISION.
        INTERFACE-ID. S14BIA.
        PROCEDURE DIVISION.
