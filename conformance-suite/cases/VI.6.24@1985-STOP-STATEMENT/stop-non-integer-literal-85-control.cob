@@ -5,7 +5,8 @@
       *> source-format: fixed
       *>---
       *> Control of stop-non-integer-literal-85: the numeric literal is
-      *> an integer.
+      *> an unsigned integer. The literal form of STOP is an obsolete
+      *> element, so both programs mark it.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. STOPDEC.
        DATA DIVISION.
@@ -14,7 +15,7 @@
        PROCEDURE DIVISION.
        MAIN-P.
            IF W = 2
-               STOP 15
+<<             STOP 1
            END-IF
            DISPLAY "DONE".
            STOP RUN.

@@ -1,13 +1,12 @@
       *>--- conformance-case
-      *> id: pb1139-sort-same-sort-area-control
-      *> rules: [SR-14.9.24.3-11, SR-14.9.40.3-10,
-      *>    2014-SR-14.9.36.2-10, 2002-SR-14.8.36.2-10,
-      *>    1985-SR-XI.4.4.3-9]
+      *> id: pb1139-sort-same-sort-merge-area-control
+      *> rules: [SR-14.9.40.3-10, 2014-SR-14.9.36.2-10,
+      *>    2002-SR-14.8.36.2-10, 1985-SR-XI.4.4.3-9]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---
-      *> Control of pb1139-sort-same-sort-area: no two files of the SORT
-      *> statement share a SAME SORT AREA clause.
+      *> Control of pb1139-sort-same-sort-merge-area: the SAME clause
+      *> names one file of the statement only.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1139G.
        ENVIRONMENT DIVISION.
@@ -19,7 +18,7 @@
            SELECT F2 ASSIGN TO "PB1139G2.dat".
            SELECT F3 ASSIGN TO "PB1139G3.dat".
        I-O-CONTROL.
-           SAME SORT AREA FOR SW F3.
+           SAME SORT-MERGE AREA FOR SW2 F1.
        DATA DIVISION.
        FILE SECTION.
        SD SW.

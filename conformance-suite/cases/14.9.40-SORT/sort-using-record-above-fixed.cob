@@ -7,8 +7,8 @@
       *> source-format: fixed
       *>---
       *> §2023:14.9.40.3 SR5. The marked SORT statement breaks it: the
-      *> USING file has a record larger than the fixed record of the
-      *> sort file.
+      *> RECORD clause of the sort file describes fixed-length records
+      *> of 6 characters, and the USING file describes a record of 7.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SRTU3.
        ENVIRONMENT DIVISION.
@@ -19,13 +19,13 @@
            SELECT F2 ASSIGN TO "SRTU3.OUT".
        DATA DIVISION.
        FILE SECTION.
-       SD  SW.
+       SD  SW RECORD CONTAINS 6 CHARACTERS.
        01  SR.
            05 SK PIC 9(2).
            05 SX PIC X(4).
-       FD  F1.
+       FD  F1 RECORD CONTAINS 7 CHARACTERS.
        01  R1 PIC 9(7).
-       FD  F2.
+       FD  F2 RECORD CONTAINS 6 CHARACTERS.
        01  R2 PIC 9(6).
        PROCEDURE DIVISION.
        MAIN-P.

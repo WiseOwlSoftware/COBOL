@@ -1,11 +1,11 @@
       *>--- conformance-case
       *> id: pb1171-sort-merge-report-file-control
-      *> rules: [SR-13.18.46.3-3, SR-13.4.5.3-9, SR-14.9.24.3-9,
-      *>    SR-14.9.40.3-8, 2002-SR-14.8.36.2-8, 2014-SR-14.9.36.2-8,
-      *>    1985-SR-XI.4.4.3-6]
+      *> rules: [SR-13.18.46.3-3, SR-13.4.5.3-9, SR-14.9.40.3-8,
+      *>    2002-SR-14.8.36.2-8, 2014-SR-14.9.36.2-8,
+      *>    1985-SR-XIII.3.3.3-3]
       *> accept: {from: 85}
-      *> requires: [A.4.11]
       *> source-format: fixed
+      *> requires: [A.4.11]
       *>---
       *> Control of pb1171-sort-merge-report-file: file-name-3 is not a
       *> report file.

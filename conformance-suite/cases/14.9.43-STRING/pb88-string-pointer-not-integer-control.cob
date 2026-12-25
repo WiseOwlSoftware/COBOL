@@ -5,7 +5,7 @@
       *> accept: {from: 85}
       *> source-format: fixed
       *>---
-      *> Control of pb88-string-pointer-not-integer: identifier-4 is an
+      *> Control of pb88-string-pointer-not-integer: the pointer is an
       *> integer data item.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB88NSTRPTR.

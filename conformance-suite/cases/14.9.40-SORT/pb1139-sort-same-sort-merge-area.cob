@@ -1,17 +1,14 @@
       *>--- conformance-case
-      *> id: pb1139-sort-same-sort-area
-      *> rules: [SR-14.9.24.3-11, SR-14.9.40.3-10,
-      *>    2014-SR-14.9.36.2-10, 2002-SR-14.8.36.2-10,
-      *>    1985-SR-XI.4.4.3-9]
+      *> id: pb1139-sort-same-sort-merge-area
+      *> rules: [SR-14.9.40.3-10, 2014-SR-14.9.36.2-10,
+      *>    2002-SR-14.8.36.2-10, 1985-SR-XI.4.4.3-9]
       *> flag: {kind: syntax, at: {from: 85}}
-      *> control: pb1139-sort-same-sort-area-control
+      *> control: pb1139-sort-same-sort-merge-area-control
       *> source-format: fixed
       *>---
-      *> kb/Work PB1139 - TWO FILE-NAMES OF ONE SORT IN THE SAME SAME SORT AREA CLAUSE ARE REFUSED.
-      *>   cite.py --check 14.9.40.3 "No pair of file-names in the same SORT statement may be specified in the same
-      *>     SAME SORT AREA or SAME SORT-MERGE AREA clause." -> OK §2023:14.9.40.3 SR10
-      *> SW (file-name-1) and F1 (a USING file) are one pair of the statement's file-names. The SAME clauses were
-      *> parsed and discarded, so nothing could read them.
+      *> §2023:14.9.40.3 SR10. The sort file and the USING file of the
+      *> marked SORT statement are named in one SAME SORT-MERGE AREA
+      *> clause.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1139G.
        ENVIRONMENT DIVISION.
@@ -23,7 +20,7 @@
            SELECT F2 ASSIGN TO "PB1139G2.dat".
            SELECT F3 ASSIGN TO "PB1139G3.dat".
        I-O-CONTROL.
-           SAME SORT AREA FOR SW F1.
+           SAME SORT-MERGE AREA FOR SW F1.
        DATA DIVISION.
        FILE SECTION.
        SD SW.

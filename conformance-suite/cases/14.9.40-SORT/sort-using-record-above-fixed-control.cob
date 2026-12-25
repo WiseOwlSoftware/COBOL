@@ -5,8 +5,8 @@
       *> accept: {from: 85}
       *> source-format: fixed
       *>---
-      *> Control of sort-using-record-above-fixed: the record of file-
-      *> name-2 is not larger than the fixed record of file-name-1.
+      *> Control of sort-using-record-above-fixed: the record of the
+      *> USING file is as large as that of the sort file.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SRTU3.
        ENVIRONMENT DIVISION.
@@ -17,13 +17,13 @@
            SELECT F2 ASSIGN TO "SRTU3.OUT".
        DATA DIVISION.
        FILE SECTION.
-       SD  SW.
+       SD  SW RECORD CONTAINS 6 CHARACTERS.
        01  SR.
            05 SK PIC 9(2).
            05 SX PIC X(4).
-       FD  F1.
+       FD  F1 RECORD CONTAINS 6 CHARACTERS.
        01  R1 PIC 9(6).
-       FD  F2.
+       FD  F2 RECORD CONTAINS 6 CHARACTERS.
        01  R2 PIC 9(6).
        PROCEDURE DIVISION.
        MAIN-P.

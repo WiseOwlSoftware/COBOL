@@ -5,8 +5,8 @@
       *> accept: {from: 85}
       *> source-format: fixed
       *>---
-      *> Control of sort-giving-record-above-fixed: the record of file-
-      *> name-1 is not larger than the fixed record of file-name-3.
+      *> Control of sort-giving-record-above-fixed: the record of the
+      *> GIVING file is as large as that of the sort file.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SRTG3.
        ENVIRONMENT DIVISION.
@@ -17,14 +17,14 @@
            SELECT F2 ASSIGN TO "SRTG3.OUT".
        DATA DIVISION.
        FILE SECTION.
-       SD  SW.
+       SD  SW RECORD CONTAINS 8 CHARACTERS.
        01  SR.
            05 SK PIC 9(2).
-           05 SX PIC X(4).
-       FD  F1.
+           05 SX PIC X(6).
+       FD  F1 RECORD CONTAINS 6 CHARACTERS.
        01  R1 PIC 9(6).
-       FD  F2.
-       01  R2 PIC 9(6).
+       FD  F2 RECORD CONTAINS 8 CHARACTERS.
+       01  R2 PIC 9(8).
        PROCEDURE DIVISION.
        MAIN-P.
            OPEN OUTPUT F1

@@ -5,7 +5,8 @@
       *> source-format: fixed
       *>---
       *> Control of stop-all-literal-85: the literal is not a figurative
-      *> constant beginning with ALL.
+      *> constant that begins with ALL. The literal form of STOP is an
+      *> obsolete element, so both programs mark it.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. STOPALL.
        DATA DIVISION.
@@ -14,7 +15,7 @@
        PROCEDURE DIVISION.
        MAIN-P.
            IF W = 2
-               STOP "X"
+<<             STOP "X"
            END-IF
            DISPLAY "DONE".
            STOP RUN.

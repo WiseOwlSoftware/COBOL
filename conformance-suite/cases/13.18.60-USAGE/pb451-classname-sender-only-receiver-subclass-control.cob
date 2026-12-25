@@ -2,12 +2,12 @@
       *> id: pb451-classname-sender-only-receiver-subclass-control
       *> rules: [GR-13.18.60.4-22, SR-14.9.39.3-13,
       *>    2014-SR-14.9.35.2-13, 2014-GR-13.18.60.3-21,
-      *>    2002-SR-14.8.35.2-13]
+      *>    2002-GR-13.16.58.3-14]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
-      *> Control of pb451-classname-sender-only-receiver-subclass: the
-      *> class named is the class of the receiver.
+      *> Control of pb451-classname-sender-only-receiver-subclass:
+      *> object-class-name-1 is the class that the receiver names.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB451N2.
        ENVIRONMENT DIVISION.

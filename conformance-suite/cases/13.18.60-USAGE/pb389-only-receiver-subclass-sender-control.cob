@@ -6,8 +6,8 @@
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
-      *> Control of pb389-only-receiver-subclass-sender: the receiver is
-      *> described without the ONLY phrase.
+      *> Control of pb389-only-receiver-subclass-sender: the sender
+      *> names the class that the receiver names.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB389N4.
        ENVIRONMENT DIVISION.
@@ -17,11 +17,11 @@
            CLASS PB389N4D.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 BO USAGE OBJECT REFERENCE PB389N4B.
-       01 D  USAGE OBJECT REFERENCE PB389N4D.
+       01 BO USAGE OBJECT REFERENCE PB389N4B ONLY.
+       01 D  USAGE OBJECT REFERENCE PB389N4B
+               ONLY.
        PROCEDURE DIVISION.
        MAIN.
-           INVOKE PB389N4D "NEW" RETURNING D.
            SET BO TO D.
            DISPLAY "DONE".
            STOP RUN.

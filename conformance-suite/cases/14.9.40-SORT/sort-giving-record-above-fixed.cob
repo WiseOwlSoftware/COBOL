@@ -7,8 +7,8 @@
       *> source-format: fixed
       *>---
       *> §2023:14.9.40.3 SR11. The marked SORT statement breaks it: the
-      *> sort file has a record larger than the fixed record of the
-      *> GIVING file.
+      *> RECORD clause of the GIVING file describes fixed-length records
+      *> of 6 characters, and the sort file describes a record of 8.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SRTG3.
        ENVIRONMENT DIVISION.
@@ -19,13 +19,13 @@
            SELECT F2 ASSIGN TO "SRTG3.OUT".
        DATA DIVISION.
        FILE SECTION.
-       SD  SW.
+       SD  SW RECORD CONTAINS 8 CHARACTERS.
        01  SR.
            05 SK PIC 9(2).
            05 SX PIC X(6).
-       FD  F1.
+       FD  F1 RECORD CONTAINS 6 CHARACTERS.
        01  R1 PIC 9(6).
-       FD  F2.
+       FD  F2 RECORD CONTAINS 6 CHARACTERS.
        01  R2 PIC 9(6).
        PROCEDURE DIVISION.
        MAIN-P.

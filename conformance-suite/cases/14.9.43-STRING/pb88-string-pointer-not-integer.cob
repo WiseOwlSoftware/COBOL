@@ -6,14 +6,15 @@
       *> control: pb88-string-pointer-not-integer-control
       *> source-format: fixed
       *>---
-      *> ISO 14.9.43.3 SR7: identifier-4 (the POINTER) "shall be described as an elementary numeric integer data
-      *> item ... The symbol 'P' shall not be used" - a PIC 9V9 pointer is not one. kb/Work PB88: COBOL1651.
+      *> §2023:14.9.43.3 SR7. The pointer of the marked STRING statement
+      *> is numeric and large enough for 1 plus the size of the
+      *> receiver, 11, and it is not an integer.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB88NSTRPTR.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 R PIC X(10).
-       01 P PIC 9V9 VALUE 1.
+       01 P PIC 99V9 VALUE 1.
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE SPACES TO R

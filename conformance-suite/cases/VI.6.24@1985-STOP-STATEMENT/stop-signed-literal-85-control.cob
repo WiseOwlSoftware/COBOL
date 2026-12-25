@@ -4,8 +4,9 @@
       *> accept: [85]
       *> source-format: fixed
       *>---
-      *> Control of stop-signed-literal-85: the numeric literal is
-      *> unsigned.
+      *> Control of stop-signed-literal-85: the numeric literal is an
+      *> unsigned integer. The literal form of STOP is an obsolete
+      *> element, so both programs mark it.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. STOPSGN.
        DATA DIVISION.
@@ -14,7 +15,7 @@
        PROCEDURE DIVISION.
        MAIN-P.
            IF W = 2
-               STOP 1
+<<             STOP 1
            END-IF
            DISPLAY "DONE".
            STOP RUN.
