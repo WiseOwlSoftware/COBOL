@@ -79,7 +79,7 @@ This is not `baselines/<compiler>/`: a baseline names only tests the edition's S
 tests' verdicts into the baseline, so the regression net starts from them. `check_tree` is the generator's refusal of a
 measurement's shape: a verdict outside the vocabulary, a failure with no bucket, a cause outside the three, an edition with
 no population. A record naming a test of no population (`stale_records`) and a test of a complete edition with no verdict
-(`unrecorded_verdicts`) are reported instead: the tree is RED but the suites are written, so `run.py` can measure them.
+(`unrecorded_verdicts`) are owed: `generate.py` counts them (`--owed` names them), and the tree stays GREEN.
 """
 from __future__ import annotations
 
@@ -133,9 +133,8 @@ FAILURE_KINDS = ("refused-legal: ", "output-differs: ", "accepted-must-reject: "
 #: record is complete. `record` writes it only when either changes, so a slice that records a test leaves it as it is.
 HEADER = "record.json"
 #: An edition named in `complete` is the edition's claim, written by `record` the first time the record covers the whole
-#: population: from then on a test of that population with no recorded verdict leaves the tree RED (`unrecorded_verdicts`,
-#: reported like a stale record, so the suites are still written for `run.py` to measure it), and no test lands
-#: unmeasured. `record` keeps it; it is never written by hand.
+#: population: from then on a test of that population with no recorded verdict is owed (`unrecorded_verdicts`): counted, and
+#: named by `generate.py --check --owed`, but no fault of the tree, so a test of ours never waits for the measurement. `record` keeps it; it is never written by hand.
 COMPLETE = "complete"
 #: The header's `{edition: count}`: the most OWED failures (`owed`) an edition's record may hold. An edition it does not name
 #: may hold none. The first `record` of an edition writes its count, and `owed --lower` lowers it; nothing raises it.
@@ -561,9 +560,8 @@ def check_tree(measured: Measured, populations: dict[str, set[str]],
 
 def unrecorded_verdicts(measured: Measured, populations: dict[str, set[str]]) -> list[tuple[str, str]]:
     """Every test of a population whose edition's record is complete and that has no recorded verdict, as `(the path of the
-    file it lacks, message)`: a test added after the record covered the population is measured before it lands, by `run.py
-    --compiler <c>` and `measurements.py record`. Like a stale record it leaves the tree RED and the suites written, because
-    `run.py` needs the new test's suite to measure it."""
+    file it lacks, message)`: a test added after the record covered the population is owed until `run.py --compiler <c>` and
+    `measurements.py record` settle it."""
     out: list[tuple[str, str]] = []
     for compiler, (raw, _) in measured.items():
         for edition, body in ((raw or {}).get("editions") or {}).items():
@@ -580,8 +578,7 @@ def misapplied(measured: Measured, profiles: dict[str, config.Profile], adapters
     """Every recorded verdict that disagrees with the test, the compiler's profile and its adapter on whether the test applies (`config.Profile.declines`), as `(the test's file, message)`: one of them changed
     after the run. `entries` is
     the tests of `cases/` judged at each edition (`generate.applicability`). A flagged test is NOT APPLICABLE too where its control
-    did not compile, which only the run knows. Like a stale record it leaves the tree RED and the suites written, because `run.py`
-    settles it."""
+    did not compile, which only the run knows. The result is owed: `run.py` settles it."""
     out: list[tuple[str, str]] = []
     for compiler, (raw, _) in measured.items():
         if compiler in FAILURES_ONLY or compiler not in profiles or compiler not in adapters:
@@ -603,8 +600,7 @@ def misapplied(measured: Measured, profiles: dict[str, config.Profile], adapters
 
 def over_ceiling(measured: Measured) -> list[tuple[str, str]]:
     """Every edition whose record holds more OWED failures (`owed`) than its header's count, as `(the header, message)`: a
-    failure that arrived with no cause or no link. Like a stale record it leaves the tree RED and the suites written, because
-    `run.py` and `record` are how the failure is read."""
+    failure that arrived with no cause or no link is owed one."""
     out: list[tuple[str, str]] = []
     for compiler, (raw, _) in measured.items():
         for version, edition, body in bodies(raw):
@@ -633,8 +629,7 @@ def below_ceiling(measured: Measured) -> list[str]:
 def unbaselined_verdicts(measured: Measured, recorded: config.Baselines, suites: dict[str, set[str]]) -> list[tuple[str, str]]:
     """Every test an edition's SUITE holds whose recorded verdict its compiler's baseline does not carry (no entry, or another
     verdict), as `(the baseline file it lacks, message)`: `record` writes every cleared test's verdict into the baseline, so
-    a test cleared after the last `record` (or a baseline file lost in a merge) leaves the regression net without it. Like a
-    stale record it leaves the tree RED and the suites written; `measurements.py record` brings the baseline up to date."""
+    a test cleared after the last `record` (or a baseline file lost in a merge) leaves the regression net without it. It is owed: `measurements.py record` brings the baseline up to date."""
     out: list[tuple[str, str]] = []
     for compiler, (raw, _) in measured.items():
         if compiler in FAILURES_ONLY:
