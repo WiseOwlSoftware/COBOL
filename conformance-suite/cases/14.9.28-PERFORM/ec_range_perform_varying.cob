@@ -30,6 +30,8 @@
        01 WS-NEG  PIC S9 VALUE -1.
        01 WS-POS  PIC S9 VALUE 1.
        01 WS-DVAR PIC S9.
+       01 WS-CNT PIC 9 VALUE 0.
+       01 WS-CNT-X PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        H SECTION.
@@ -86,4 +88,23 @@
                CONTINUE
            END-PERFORM.
            DISPLAY "P8-DONE".
+      *> The same rule in an OUT-OF-LINE statement: GR3 stands under FORMATS 1 AND 2. P9 raises nothing and performs
+      *> P-BODY for 1, 2 and 3; P10 (0), P11 (-1) and P12 (0 in the AFTER phrase) raise, and RESUME goes to the next
+      *> statement.
+           DISPLAY "P9-OUT-POS".
+           PERFORM P-BODY VARYING IX FROM WS-POS BY 1 UNTIL IX > 3.
+           DISPLAY "P9-DONE " WS-CNT-X.
+           DISPLAY "P10-OUT-ZERO".
+           PERFORM P-BODY VARYING IX FROM WS-ZERO BY 1 UNTIL IX > 3.
+           DISPLAY "P10-AFTER".
+           DISPLAY "P11-OUT-NEG".
+           PERFORM P-BODY VARYING IX FROM WS-NEG BY 1 UNTIL IX > 3.
+           DISPLAY "P11-AFTER".
+           DISPLAY "P12-OUT-AFTERLVL".
+           PERFORM P-BODY VARYING IX FROM WS-POS BY 1 UNTIL IX > 1
+                   AFTER JX FROM WS-ZERO BY 1 UNTIL JX > 1.
+           DISPLAY "P12-AFTER".
            STOP RUN.
+       P-BODY.
+           ADD 1 TO WS-CNT.
+           MOVE WS-CNT TO WS-CNT-X.
