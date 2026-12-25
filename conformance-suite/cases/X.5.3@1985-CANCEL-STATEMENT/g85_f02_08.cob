@@ -9,6 +9,8 @@
       *> (MAIN AAAA, MAIN BBBB), the next OPEN OUTPUT in G85F02FC finds
       *> the file closed (O 00, not 41), and its USE procedure never
       *> runs (no USE line). A lost record, 41 or USE fails a leg.
+      *> A second file, WF2, is open too: each open file is closed (O2
+      *> 00 again after the CANCEL).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G85F0208.
        ENVIRONMENT DIVISION.
@@ -49,12 +51,17 @@
        FILE-CONTROL.
            SELECT WF ASSIGN TO "G85F0208.DAT"
                FILE STATUS IS WS-FS.
+           SELECT WF2 ASSIGN TO "G85F02B8.DAT"
+               FILE STATUS IS WS-FS2.
        DATA DIVISION.
        FILE SECTION.
        FD  WF.
        01  WR PIC X(4).
+       FD  WF2.
+       01  WR2 PIC X(4).
        WORKING-STORAGE SECTION.
        01  WS-FS PIC XX.
+       01  WS-FS2 PIC XX.
        LINKAGE SECTION.
        01  MODE-OP PIC X.
        PROCEDURE DIVISION USING MODE-OP.
@@ -63,12 +70,18 @@
            USE AFTER STANDARD ERROR PROCEDURE ON WF.
        D-WF-1.
            DISPLAY "USE " WS-FS.
+       D-WF2 SECTION.
+           USE AFTER STANDARD ERROR PROCEDURE ON WF2.
+       D-WF2-1.
+           DISPLAY "USE2 " WS-FS2.
        END DECLARATIVES.
        S-MAIN SECTION.
        P-FC.
            IF MODE-OP = "O"
                OPEN OUTPUT WF
                DISPLAY "O " WS-FS
+               OPEN OUTPUT WF2
+               DISPLAY "O2 " WS-FS2
                MOVE "AAAA" TO WR
                WRITE WR.
            IF MODE-OP = "W"
@@ -77,6 +90,8 @@
                DISPLAY "W " WS-FS.
            IF MODE-OP = "C"
                CLOSE WF
-               DISPLAY "C " WS-FS.
+               DISPLAY "C " WS-FS
+               CLOSE WF2
+               DISPLAY "C2 " WS-FS2.
            EXIT PROGRAM.
        END PROGRAM G85F02FC.

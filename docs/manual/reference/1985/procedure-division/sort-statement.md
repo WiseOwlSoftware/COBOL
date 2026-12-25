@@ -322,7 +322,7 @@ WEST100D1
 ## Proven by
 
 <!-- generated:proven-by -->
-84 conformance-suite test(s) name a rule of this entry in their header:
+88 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.24-MERGE/pb994_sort_merge_keyed_using_giving`
 - `conformance-suite/cases/14.9.24-MERGE/pb995_sort_merge_record_size_ranges`
@@ -386,6 +386,8 @@ WEST100D1
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/g85_bf33_01`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/g85_f27_04`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb5274_sort_written_in_sort_merge_procedures`
+- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb5276-sort-giving-same-record-area-85`
+- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb5276-sort-giving-same-record-area-85-control`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb5628_release_in_called_contained_program_85`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb5731_sort_giving_format3_odo_smaller_than_smallest`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb5731_sort_sd_format3_odo_sized_at_maximum`
@@ -397,6 +399,8 @@ WEST100D1
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb6770_sort_key_past_smallest_record_under_record_contains`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb6827_sort_release_odo_record_key_past_minimum`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb7033_sort_sd_forms_85`
+- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/r85-sort-merge-keep-sizes-occurs-depending`
+- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/r85-sort-merge-range-by-call-and-exit`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/sort-key-outside-record-85`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/sort-key-outside-record-85-control`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/sort-key-under-occurs-85`

@@ -178,5 +178,6 @@ level 05, belongs to EMPLOYEE again ([§1985:VI.5.7.1 p1](../../../../standard/1
 - `conformance-suite/cases/XIII.3.12@1985-DATA-NAME-CLAUSE/1985-GR-XIII_3_12_1-p1`
 - `conformance-suite/cases/XIII.3.14@1985-LEVEL-NUMBER/g85_bf09_07`
 - `conformance-suite/cases/XIII.3.14@1985-LEVEL-NUMBER/g85_bf09_07-control`
+- `conformance-suite/cases/XIII.3.14@1985-LEVEL-NUMBER/r85-level-50-in-a-report-group`
 - `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/pb7034_report_group_entry_formats_85`
 <!-- /generated:proven-by -->

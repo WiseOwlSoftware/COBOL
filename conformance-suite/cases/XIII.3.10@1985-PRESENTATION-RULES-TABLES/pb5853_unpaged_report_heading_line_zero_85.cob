@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5853_unpaged_report_heading_line_zero_85
-      *> rules: [1985-GR-XIII.3.10.6-3]
+      *> rules: [1985-GR-XIII.3.10.6-3, 1985-GR-XIII.3.10.2-p5]
       *> accept: [85, 2002]
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
