@@ -567,15 +567,21 @@ terminal. The benefit is a runtime with no third-party dependency, no licence in
 | `NoTerminal` | a run unit a host embeds, unless the host assigns one | none | none: ACCEPT screen gives 9001 |
 
 Only a process entry installs a console terminal, by the rule `StandardStreams` states for the console's encoding: "A host's process console
-belongs to the host". `ProgramTable.RunModule` and the CLI set `RunUnit.Terminal` lazily; a host that embeds a run unit gets `NoTerminal`
-and may assign `ConsoleTerminal`, `StreamTerminal` over its own reader and writer, or its own `ITerminal` (a GUI window, a web socket).
+belongs to the host". `ProgramTable.RunModule` is that entry (the CLI's `--run` starts the compiled program as a process of its own, whose
+entry it is): `ProcessTerminal.Install` gives the run unit a terminal that chooses and constructs its device at the first call of a member,
+so a program with no screen statement constructs none and reads no setting. A host that embeds a run unit gets `NoTerminal` and may assign
+`StreamTerminal` over its own reader and writer, or its own `ITerminal` (a GUI window, a web socket); a terminal a host assigned is kept.
 
 Environment (the `WISEOWL_COBOL_*` convention, read through `EnvironmentSetting`):
 
 - `WISEOWL_COBOL_TERMINAL` = `auto` (the table above), `vt` (write control sequences to standard output whatever it is: for `tee`,
   `script`, a remote shell without a pty), `none` (no screen and no keyboard).
 - `WISEOWL_COBOL_TERMINAL_SIZE` = `<lines>x<columns>`: the size when no device reports one. Default 24x80.
-- `WISEOWL_COBOL_SCREEN_DUMP` = a file: after every screen statement the virtual screen is appended to it as text (section 6.2).
+- `WISEOWL_COBOL_SCREEN_DUMP` = a file: after every screen statement the virtual screen is appended to it as text (section 6.2): a heading
+  line `=== screen N: L lines, C columns, cursor LINE,COLUMN shown|hidden ===`, the L lines with trailing spaces removed, then a line
+  `LINE,FIRST-LAST: HIGHLIGHT ... foreground N background N` for each run of cells that has an attribute or a color (`ScreenDump`).
+
+A value of a setting that the runtime cannot read stops the run, as for every other setting.
 
 ### 5.3 Output: the writer
 
@@ -613,10 +619,13 @@ moves to column 1 of the next line; at the last line the screen scrolls) and pre
 On a `StreamTerminal` nothing is replaced. Device DISPLAY writes its line to the stream as today, so a test's result lines are exactly its
 `.out` lines, and device ACCEPT and screen ACCEPT read the one `Console.In`, in order.
 
-**The key stream.** When standard input is not a terminal, `KeyStreamDecoder` reads characters from `Console.In`: a line feed (with or
-without a carriage return before it) is Enter, a horizontal tab is Tab, the xterm and VT220 sequences are the named keys (`ESC O P` or
-`ESC [ 1 1 ~` is F1, `ESC [ A` is Up, `ESC [ Z` is Shift+Tab, `ESC [ 5 ~` is Page Up), an escape followed by anything else is Escape, any
-other character is itself, and the end of the stream is the end of the input. `printf 'ABCDE\n' | prog` therefore types ABCDE and presses
+**The key stream.** When standard input is not a terminal, `KeyStreamDecoder` reads characters from `Console.In`: a line feed, a carriage
+return, and a carriage return with its line feed are each one Enter, a horizontal tab is Tab, backspace and U+007F are Backspace, the xterm
+and VT220 sequences are the named keys (`ESC O P` or `ESC [ 1 1 ~` is F1, `ESC [ A` is Up, `ESC [ Z` is Shift+Tab, `ESC [ 5 ~` is Page Up;
+Shift with F1 to F12, a second parameter of 2, is F13 to F24), an escape followed by anything else is Escape and what follows stays in the
+stream, any other control character and any other sequence is a key the editor refuses, any other character is itself, and the end of the
+stream is the end of the input. The decoder reads one character at a time and keeps none, so a device ACCEPT after a screen ACCEPT reads
+the next line whole. `printf 'ABCDE\n' | prog` therefore types ABCDE and presses
 Enter, which is also what GnuCOBOL does with that input (kb/Work PB9084).
 
 ### 5.5 Size, resize, no terminal
@@ -639,8 +648,9 @@ editor moves the cursor by character positions and the writer converts a positio
 ### 5.7 Trimming and Native AOT
 
 The layer uses `System.Console`, two `LibraryImport` P/Invokes on Windows, a static table and no reflection, so it adds nothing to the
-runtime's one feature-switched reflection (`RuntimeFeatures.DynamicProbe`). A program that has no SCREEN SECTION references none of
-`Screens/` and a trimmer removes it. Not tested for this design: a Native AOT publish of a program that uses a screen (phase 3 does).
+runtime's one feature-switched reflection (`RuntimeFeatures.DynamicProbe`). The process entry names `ProcessTerminal`, so a trimmed program
+with no SCREEN SECTION keeps the device layer (the terminals, the writer, the key decoder) and none of the engine, the editor and the
+placement, which only generated code of a screen names. Not tested for this design: a Native AOT publish of a program that uses a screen (phase 3 does).
 
 ## 6. Testing
 

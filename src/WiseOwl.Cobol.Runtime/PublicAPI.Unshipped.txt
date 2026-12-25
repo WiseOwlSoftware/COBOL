@@ -1702,6 +1702,15 @@ WiseOwl.Cobol.Runtime.Screens.ScreenPositionKind.Absent = 0 -> WiseOwl.Cobol.Run
 WiseOwl.Cobol.Runtime.Screens.ScreenPositionKind.Absolute = 1 -> WiseOwl.Cobol.Runtime.Screens.ScreenPositionKind
 WiseOwl.Cobol.Runtime.Screens.ScreenPositionKind.Minus = 3 -> WiseOwl.Cobol.Runtime.Screens.ScreenPositionKind
 WiseOwl.Cobol.Runtime.Screens.ScreenPositionKind.Plus = 2 -> WiseOwl.Cobol.Runtime.Screens.ScreenPositionKind
+WiseOwl.Cobol.Runtime.Screens.StreamTerminal
+WiseOwl.Cobol.Runtime.Screens.StreamTerminal.Bell() -> void
+WiseOwl.Cobol.Runtime.Screens.StreamTerminal.EnterScreenMode(WiseOwl.Cobol.Runtime.Screens.VirtualScreen! screen) -> void
+WiseOwl.Cobol.Runtime.Screens.StreamTerminal.HasKeyboard.get -> bool
+WiseOwl.Cobol.Runtime.Screens.StreamTerminal.LeaveScreenMode() -> void
+WiseOwl.Cobol.Runtime.Screens.StreamTerminal.Present(WiseOwl.Cobol.Runtime.Screens.VirtualScreen! screen) -> void
+WiseOwl.Cobol.Runtime.Screens.StreamTerminal.ReadKey() -> WiseOwl.Cobol.Runtime.Screens.TerminalKey?
+WiseOwl.Cobol.Runtime.Screens.StreamTerminal.Size.get -> WiseOwl.Cobol.Runtime.Screens.TerminalSize
+WiseOwl.Cobol.Runtime.Screens.StreamTerminal.StreamTerminal(System.IO.TextReader? input, System.IO.TextWriter? output, WiseOwl.Cobol.Runtime.Screens.TerminalSize size) -> void
 WiseOwl.Cobol.Runtime.Screens.TerminalKey
 WiseOwl.Cobol.Runtime.Screens.TerminalKey.Character.get -> char
 WiseOwl.Cobol.Runtime.Screens.TerminalKey.Character.init -> void
