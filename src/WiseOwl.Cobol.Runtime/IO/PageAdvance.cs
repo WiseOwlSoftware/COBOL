@@ -7,8 +7,8 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// The page model and the print device of one report: LINE-COUNTER and PAGE-COUNTER (ISO §2023:8.4.3.15), the page
 /// regions the placement reads (§2023:13.18.39.4), where the current page stands (its first body group, its report
 /// heading and page footing, the NEXT GROUP save location and the WITH RESET request of §2023:13.18.37.4), the page
-/// feed of §2023:14.9.16.4 GR6b to GR6e, and the physical device: the line held back for an overprint
-/// (§2023:13.18.35.4 GR3) and the travel to each printed line (GR6, GR7). It writes the report file through
+/// feed of §2023:14.9.16.4 GR6b to GR6e, and the physical device: the lines held back while a later line of the
+/// page can still be printed on or above them (§2023:13.18.35.4 GR3, GR7) and the travel to each printed line (GR6, GR7). It writes the report file through
 /// <see cref="CobolFile.WriteAdvancing"/> (a print-control stream); <see cref="_physLine"/> tracks the physical
 /// position independently of LINE-COUNTER, because a NEXT GROUP clause moves LINE-COUNTER without printing
 /// (§2023:8.4.3.15.4 GR4, §2023:13.18.37.4). An owned collaborator of <see cref="CobolReport"/>; the group presentation
@@ -124,8 +124,7 @@ internal sealed class PageAdvance(string fileName, bool paged, int pageLimit, in
         LineCounter = 0;                               // GR1b
         PageCounter = 1;                               // GR1c
         FirstBodySinceInitiate = true;
-        _onThisPage = PageGroups.None;
-        _physLine = null;
+        EmptyPage();
         NextGroupSave = 0;                             // §2023:13.18.37.4 — no NEXT GROUP carries across an INITIATE
         ResetPageCounterAtAdvance = false;
     }
@@ -139,63 +138,107 @@ internal sealed class PageAdvance(string fileName, bool paged, int pageLimit, in
         // through the RD PAGE clause instead (§2023:13.16 / PAGE-COUNTER + LINE-COUNTER above), so there is nothing
         // for §2023:13.18.34.4 GR6 to evaluate here.
         ClaimDevice();
-        FlushPendingLine();                       // no line on the NEW page can overprint the old page's last one
+        FlushHeldLines();                         // the page is complete
         // ⛔ BEFORE, not AFTER: the feed carries no record, so the empty image is presented FIRST and
         // the feed ends its (empty) line. An AFTER write would leave the connector standing on an "open" line — a
         // record presented after the feed — and the device is then NOT at the start of the new page's empty line 1,
         // which is what a null `_physLine` tells Print (CobolFile.DeviceOnOpenLine) and what makes a zero
         // advance on it an overprint return (§2023:14.9.51.4 GR25c).
         CobolFile.WriteAdvancing(_fileName, "", -1, before: true, page: null);   // GR6b — form feed
-        _physLine = null;
+        EmptyPage();
         // GR6d — "If the page advance was preceded by the printing of a group whose description has a NEXT GROUP
         // clause with the NEXT PAGE and WITH RESET phrases, PAGE-COUNTER is set to 1; otherwise PAGE-COUNTER is
         // incremented by 1" (§2023:13.18.37.4 GR6 — "immediately after the page feed caused by the next page advance").
         PageCounter = ResetPageCounterAtAdvance ? 1 : PageCounter + 1;
         ResetPageCounterAtAdvance = false;
         LineCounter = 0;                                                     // GR6e
-        _onThisPage = PageGroups.None;                                       // the new page holds no report group
     }
 
-    /// <summary>The most recent report line, composed but NOT YET WRITTEN, and the physical page line it will
-    /// occupy. ISO §2023:13.18.35.4 GR3: "the non-space characters of a relative line specified with an integer-2 of
-    /// zero will overwrite the corresponding characters of the preceding line" — the print stream cannot rewrite a
-    /// line it has already emitted, so the engine holds each line back until the NEXT line proves it is not an
-    /// overprint (<see cref="Print"/>), and writes it at every point after which no line can overprint it: a
-    /// line elsewhere, a page feed, the end of a TERMINATE, and the close of the report file (whatever closes it —
-    /// the drain is registered on the connector, <see cref="CobolFile.HoldLine"/>). Null = none held.</summary>
-    private string? _pendingImage;
-    private int _pendingAdvance;
-    private long _pendingLine;
+    /// <summary>A page with nothing on it: no report group, no line, the device at its line 1.</summary>
+    private void EmptyPage()
+    {
+        _onThisPage = PageGroups.None;
+        _physLine = null;
+        _lines.Clear();
+        PrecedingLine = null;
+    }
+
+    /// <summary>The lines printed on the current page, by line number: the image of a line composed but NOT YET WRITTEN,
+    /// null for one the device has written. ISO §2023:13.18.35.4 GR6 and GR7 print each line "on the page at that vertical location",
+    /// so its number alone fixes its place: an absolute line may stand above the line before it (§2023:13.18.35.3 SR6 a)
+    /// allows line numbers "not in increasing numerical order" under different PRESENT WHEN clauses), and "the non-space
+    /// characters of a relative line specified with an integer-2 of zero will overwrite the corresponding characters of
+    /// the preceding line" (§2023:13.18.35.4 GR3). A print stream neither goes back nor rewrites, so a line is written only
+    /// when no later line of the page can be printed on or above it (<see cref="Settle"/>), at a page feed, at the end of a
+    /// TERMINATE and at the close of the report file (whatever closes it: the drain is registered on the connector,
+    /// <see cref="CobolFile.HoldLine"/>).</summary>
+    private readonly SortedDictionary<long, string?> _lines = [];
 
     /// <summary>The cached drain handed to the report file's connector (one allocation per engine), and whether
     /// the connector currently holds it.</summary>
     private Action? _drain;
     private bool _drainRegistered;
 
-    /// <summary>The physical page line the device stands on once any held-back line is written (0 = nothing on
-    /// this page yet, null) — where an overlap or an overprint is measured from.</summary>
-    internal long? DeviceLine => _pendingImage is null ? _physLine : _pendingLine;
+    /// <summary>The number of the line printed most recently on this page, null on an empty page: "the preceding line" of
+    /// a relative line with an integer-2 of zero (§2023:13.18.35.4 GR3).</summary>
+    internal long? PrecedingLine { get; private set; }
 
-    /// <summary>Place the composed line <paramref name="image"/> on page line <paramref name="target"/>
-    /// (<see cref="ReportGroupPresentation.PresentLine"/> decided the number and set LINE-COUNTER): a legal overprint
-    /// (<paramref name="overprint"/>, §2023:13.18.35.4 GR3) is merged into the held-back line; any other line writes out
-    /// the held-back one and is held back in its turn, with the travel from the device's line to its own.</summary>
-    internal void Print(long target, string image, bool overprint)
+    /// <summary>A line has been printed on line <paramref name="line"/> of this page. Two report lines overlap when they
+    /// have one line number (§2023:13.18.35.4 GR3), whatever their order.</summary>
+    internal bool IsPrinted(long line) => _lines.ContainsKey(line);
+
+    /// <summary>Print the composed line <paramref name="image"/> on page line <paramref name="line"/>
+    /// (<see cref="ReportGroupPresentation.PresentLine"/> decided the number and set LINE-COUNTER). On a line that is
+    /// already there its non-space characters overwrite: §2023:13.18.35.4 GR3 says so for a relative line with an integer-2
+    /// of zero, and leaves the result of an unchecked overlap undefined. When the device has gone past the place (another
+    /// report of the file has printed since, or the file was closed), the line goes on the next physical line.</summary>
+    internal void Print(long line, string image)
     {
-        if (overprint && _pendingImage is { } under)
-        {
-            _pendingImage = Overprint(under, image);   // GR3 — the non-space characters overwrite
-            return;
-        }
         ClaimDevice();
-        FlushPendingLine();
+        PrecedingLine = line;
+        if (_lines.TryGetValue(line, out var under) && under is not null)
+            _lines[line] = Overprint(under, image);
+        else if (_physLine is { } device && line <= device)
+        {
+            _lines[line] = null;
+            Write(line, image);
+        }
+        else
+            _lines[line] = image;
+    }
+
+    /// <summary>Write the lines above <paramref name="bound"/>: no later line of the page is printed there.</summary>
+    internal void Settle(long bound)
+    {
+        foreach (var (line, image) in _lines.TakeWhile(l => l.Key < bound).ToArray())
+        {
+            // A report not divided into pages is one page without an end, and all its later lines stand at or below the bound.
+            if (Paged) _lines[line] = null; else _lines.Remove(line);
+            if (image is not null) Write(line, image);
+        }
+    }
+
+    /// <summary>Write every line still held back.</summary>
+    internal void FlushHeldLines()
+    {
+        foreach (var (line, image) in _lines.Where(l => l.Value is not null).ToArray())
+        {
+            _lines[line] = null;
+            Write(line, image!);
+        }
+    }
+
+    /// <summary>Write <paramref name="image"/> to the device on page line <paramref name="line"/>, with the travel from the
+    /// line the device stands on.</summary>
+    private void Write(long line, string image)
+    {
         // ⛔ A PAGE'S LINE 1 IS WHERE THE PRINT STREAM ALREADY RESTS, NOT ONE ADVANCE BELOW IT.
         // §2023:13.18.35.4 GR6: "the report's LINE-COUNTER is set equal to that line number and the line is now
         // printed on the page at that vertical location" — line number n IS page line n, and GR7's "Any
         // unoccupied lines on the page result in a blank line" fixes the count of blanks above it. The stream
         // starts each page (INITIATE §2023:14.9.21.4 GR1b, and the §2023:14.9.16.4 GR6b form feed) positioned AT line 1
         // with nothing written there, so a record emitted with NO advance occupies line 1 and the travel to
-        // line `target` is target − 1 while the page is still empty — target − _physLine only once a line has
+        // line n is n − 1 while the page is still empty — n − _physLine only once a line has
         // been printed. A null `_physLine` IS that empty page, not a line zero to advance off; reading it as one
         // would put every report line of every report one line too low. Line 0 (a report not divided into pages)
         // rests on the same first physical line as line 1 — the empty-page rest position of the ADVANCING
@@ -204,44 +247,33 @@ internal sealed class PageAdvance(string fileName, bool paged, int pageLimit, in
         // ⛔ …BUT ONLY WHILE THE DEVICE IS NOT ON A LINE ALREADY. The connector owns "the open
         // line" (CobolFile.DeviceOnOpenLine); a report file that stays open after a TERMINATE stands on that run's
         // last line, and INITIATE's null _physLine names an empty PAGE MODEL, not an empty device. The new page's
-        // line 1 is then the line BELOW it, so the device stands at line 0 and the first line travels `target`
+        // line 1 is then the line BELOW it, so the device stands at line 0 and the first line travels n
         // lines — one of which ends the open line. Reading it as "at line 1" gave a zero advance, which
         // §2023:14.9.51.4 GR25c makes an overprint: the new run's first line landed ON the old run's last one.
-        long firstPhysical = Math.Min(target, 1);   // the line number the page's first physical line carries
+        long firstPhysical = Math.Min(line, 1);   // the line number the page's first physical line carries
         long from = _physLine ?? (CobolFile.DeviceOnOpenLine(_fileName) ? firstPhysical - 1 : firstPhysical);
-        int advance = (int)(target - from);
-        // An unchecked overlap (GR3 — "the results are undefined"), or an overprint whose preceding line was
-        // already written out by a close: the line goes on the next physical line, and is recorded THERE.
+        int advance = (int)(line - from);
+        // The device has gone past the line's place (Print): the next physical line, recorded as where the device stands.
         if (advance < 1 && _physLine is not null) advance = 1;
-        _pendingImage = image;
-        _pendingAdvance = advance;
-        _pendingLine = from + advance;
-    }
-
-    /// <summary>Take the report file's print device before writing to it: the connector holds at most ONE held-back
-    /// line (<see cref="CobolFile.HoldLine"/>), so claiming it first writes out a line some OTHER producer on the
-    /// same file still holds — its line precedes every line this report is about to write — and registers this
-    /// report's drain for the close. A close or a claim invokes (and forgets) the drain, so it is re-registered
-    /// after one, not per line.</summary>
-    internal void ClaimDevice()
-    {
-        if (_drainRegistered) return;
-        CobolFile.HoldLine(_fileName, _drain ??= () => { _drainRegistered = false; FlushPendingLine(); });
-        _drainRegistered = true;
-    }
-
-    /// <summary>Write the held-back line (see <see cref="_pendingImage"/>), if any.</summary>
-    internal void FlushPendingLine()
-    {
-        if (_pendingImage is not { } image) return;
-        _pendingImage = null;
-        CobolFile.WriteAdvancing(_fileName, image, _pendingAdvance, before: false, page: null);   // no LINAGE on a report FD (§2023:13.4.5.2 Format 3)
+        CobolFile.WriteAdvancing(_fileName, image, advance, before: false, page: null);   // no LINAGE on a report FD (§2023:13.4.5.2 Format 3)
         // _physLine is where the DEVICE stands, so it moves only when the write did. A refused write — a line
         // holding a character with no byte image in the file coded character set ('91', Annex A.1 item 159; owner
         // decision kb/Work R47), or a medium the host reports full ('34') — "does not take place" (§2023:14.9.51.4
         // GR15), advance included; leaving _physLine behind makes the NEXT line's travel cover the refused line's
         // slot, so every later line of the page still lands on its own LINE-COUNTER line.
-        if (CobolFile.Status(_fileName) is [ '0', _ ]) _physLine = _pendingLine;
+        if (CobolFile.Status(_fileName) is [ '0', _ ]) _physLine = from + advance;
+    }
+
+    /// <summary>Take the report file's print device before writing to it: the connector has at most ONE holder of
+    /// unwritten lines (<see cref="CobolFile.HoldLine"/>), so claiming it first writes out the lines some OTHER producer on
+    /// the same file still holds — they precede every line this report is about to write — and registers this
+    /// report's drain for the close. A close or a claim invokes (and forgets) the drain, so it is re-registered
+    /// after one, not per line.</summary>
+    internal void ClaimDevice()
+    {
+        if (_drainRegistered) return;
+        CobolFile.HoldLine(_fileName, _drain ??= () => { _drainRegistered = false; FlushHeldLines(); });
+        _drainRegistered = true;
     }
 
     /// <summary>ISO §2023:13.18.35.4 GR3 — "the non-space characters of a relative line specified with an integer-2 of

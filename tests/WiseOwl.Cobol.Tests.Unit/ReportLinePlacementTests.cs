@@ -74,6 +74,21 @@ public sealed class ReportLinePlacementTests
         long anchor, long expected) =>
         Assert.Equal(expected, ReportLinePlacement.SubsequentLine(kind, value, relativeBase, previous, anchor));
 
+    /// <summary>§2023:13.18.35.3 SR6 a) with §2023:13.18.35.4 GR7 a): the lowest line that a group can print above a line
+    /// described before it. A positive number is the integer of LINE integer-1, a negative one that of LINE PLUS integer-2;
+    /// 0 is expected for a group in which no line goes back.</summary>
+    [Theory]
+    [InlineData(0, 3, 5, -1)]            // increasing absolute lines, then a relative one
+    [InlineData(3, 5, 3, -1)]            // LINE 5, LINE 3: the second is above the first
+    [InlineData(2, 7, 4, 2)]             // the lowest of several
+    [InlineData(4, -1, 4)]               // the run decides the first line, so the absolute one may be above it
+    public void LowestReturn_IsTheLowestLineThatGoesBack(long expected, params int[] lines)
+    {
+        var group = lines.Select(n => new ReportGroupLine(n < 0 ? ReportLineKind.Relative : ReportLineKind.Absolute,
+            Math.Abs(n), () => "")).ToArray();
+        Assert.Equal(expected == 0 ? long.MaxValue : expected, ReportLinePlacement.LowestReturn(group));
+    }
+
     /// <summary>The anchor a line seeds: its own line, or a re-anchoring STEP line's less its displacement, so the next
     /// occurrence lands its displacement below the first.</summary>
     [Theory]
