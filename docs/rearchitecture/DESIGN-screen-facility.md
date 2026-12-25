@@ -197,11 +197,15 @@ screen items with TO or USING clauses", SR4). The steps, in the order the genera
 6. On a terminator or function key, transfer each participating input field to its TO or USING item: a numeric item by
    `COMPUTE receiving-field = FUNCTION NUMVAL (screen-item)`, a numeric-edited one by NUMVAL-C, any other by MOVE (GR22). The argument of
    NUMVAL and NUMVAL-C is the characters in the field (below). Fields with
-   inconsistent data stay behind: "but the fields with inconsistent data are not transferred" (GR21).
+   inconsistent data stay behind: "but the fields with inconsistent data are not transferred" (GR21). The COMPUTE is part of the ACCEPT,
+   so the checking of the ACCEPT's line decides its size error: where EC-SIZE-TRUNCATION is checked, a value that does not fit the
+   receiving item leaves that item unchanged and the condition exists (§2023:14.7.5); elsewhere the COMPUTE stores what a COMPUTE
+   without that checking stores.
 7. Set the CRT status and the cursor locator (GR23).
 8. Select the phrase (GR24, GR25): normal termination runs NOT ON EXCEPTION; an unsuccessful completion, a function key, or an EC-SCREEN
    condition that exists runs ON EXCEPTION, or without the phrase the PERFORM's WHEN phrase (2023 only), a USE declarative, or nothing.
-   EC-DATA-INCOMPATIBLE with no handler is the one fatal case (GR25 c 1).
+   EC-DATA-INCOMPATIBLE with no handler is the one fatal case of general rule 25 (GR25 c 1). The size error of step 6 is no case of
+   general rule 25: it is fatal by §2023:14.7.5, no phrase takes it, and when a procedure resumes after it neither phrase runs.
 
 **What NUMVAL is applied to.** The argument is the characters the field holds on the device, not a storage form of the screen item.
 Two texts decide it, alike in the three editions:
@@ -245,8 +249,10 @@ completion, the execution of the DISPLAY statement is considered unsuccessful" (
 
 ### 2.10 Exception conditions
 
-EC-SCREEN-FIELD-OVERLAP, EC-SCREEN-ITEM-TRUNCATED, EC-SCREEN-LINE-NUMBER and EC-SCREEN-STARTING-COLUMN are nonfatal; EC-SCREEN-IMP is the
-implementor's (§2023:14.6.13.1.6). Two facts fix the lowering:
+EC-SCREEN-FIELD-OVERLAP, EC-SCREEN-ITEM-TRUNCATED, EC-SCREEN-LINE-NUMBER and EC-SCREEN-STARTING-COLUMN are nonfatal; the fatality of
+EC-SCREEN-IMP is the implementor's (§2023:14.6.13.1.6), and it is nonfatal too (`ExceptionCatalog.ScreenImplementor`, DOC-A.1-100): the
+statements' own rules continue at the end of the statement when no phrase and no procedure takes an EC-SCREEN condition (§2023:14.9.1.4
+GR25 c 2, §2023:14.9.11.4 GR18 c), which a fatal condition would not. Two facts fix the lowering:
 
 - A condition exists only under checking: "it is raised only if checking for that exception condition is enabled"
   (§2023:14.6.13.1.1). With checking off, "execution continues as if the exception did not occur unless there are one or more specific rules
@@ -340,7 +346,7 @@ practice recalled, not measured for this design, unless a kb/Work note is named;
 | U4 | Cursor during DISPLAY screen | §2023:A.2 item 7 | Hidden while drawing; left after the last character drawn. | Section 5.4 needs a defined cursor for a following device DISPLAY. |
 | U5 | Cursor locator after an unsuccessful ACCEPT | §2023:A.2 item 8 | Stored as the cursor stood; for 8000 and 9xxx it is not stored. | |
 | U6 | Cursor locator beyond line or column 999 | §2023:A.2 item 9 | Not stored. | |
-| U7 | Which condition EXCEPTION-STATUS reports when several exist in one statement | not stated | EC-DATA-INCOMPATIBLE when it is one of them; else the first detected in declaration order of the items, placement conditions before overlap. | Deterministic and names the first item to repair. EC-DATA-INCOMPATIBLE comes first because its existence alone makes an ACCEPT with no exception phrase and no procedure end as a fatal condition (§2023:14.9.1.4 GR25 c 1), which a nonfatal EC-SCREEN condition in its place would hide. |
+| U7 | Which condition EXCEPTION-STATUS reports when several exist in one statement | not stated | EC-SIZE-TRUNCATION when it is one of them; else EC-DATA-INCOMPATIBLE when it is one of them; else the first detected in declaration order of the items, placement conditions before overlap. | Deterministic and names the first item to repair. The two fatal conditions come first so that a nonfatal EC-SCREEN condition does not stand in the place of one. EC-SIZE-TRUNCATION is the first of the two because no phrase of the ACCEPT takes it (§2023:14.7.5, §2023:14.6.13.1.3 item 1), while an ON EXCEPTION phrase takes the unsuccessful completion that inconsistent data makes: behind EC-DATA-INCOMPATIBLE the phrase would run and the size error would be lost. EC-DATA-INCOMPATIBLE comes before the EC-SCREEN conditions because its existence alone makes an ACCEPT with no exception phrase and no procedure end as a fatal condition (§2023:14.9.1.4 GR25 c 1). |
 | U8 | An input item truncated at the end of the line | not stated beyond §2023:13.18.14.4 GR19 | Only the visible positions can be keyed; the rest keeps its initial value and the whole field is transferred. A character of two positions that the end of the line cuts (row I11) shows a space in its one visible position and belongs to the rest: half a character is neither shown nor keyed. | The transfer rule has no partial form. |
 | U9 | A key at the last position of a field without AUTO | not stated | The character replaces the last position and the cursor stays. | No rule moves the cursor without AUTO. |
 | U10 | Size of the terminal changing during a statement | not stated | The placement of the statement stands; the screen is redrawn clipped to the new size. | Operands are "evaluated once at the start of execution". |
@@ -465,9 +471,16 @@ calls back. The screen lowering has the same shape, in `Lowering/Verbs/ScreenSec
   the program's data:
   `string __SCR_n_Load(int item, int occurrence1, int occurrence2)` stores the occurrence numbers in the item's occurrence temporaries,
   runs the item's bound load and returns the characters of the item's device form (row I4) whole, before the engine fits them to the
-  field; `bool __SCR_n_Store(int item, int occurrence1, int occurrence2, string text)` puts the field's characters in the store's
-  temporary and runs the bound store, answering false, with nothing transferred, when the argument rule of NUMVAL or NUMVAL-C refuses
-  them. Each is a `Switch` over the item number whose arms are the MOVE emitter's and the arithmetic emitter's own nodes;
+  field; `ScreenConditions __SCR_n_Store(int item, int occurrence1, int occurrence2, string text)` puts the field's characters in the
+  store's temporary and runs the bound store. It answers the one condition that kept the field from being transferred, or none:
+  EC-DATA-INCOMPATIBLE when the argument rule of NUMVAL or NUMVAL-C refuses the characters, and EC-SIZE-TRUNCATION when the COMPUTE
+  has a size error where the executing ACCEPT checks that condition. One method serves every ACCEPT of the record, so the method asks
+  at run time: the statement that enables EC-SIZE-TRUNCATION makes its engine call inside the checking scope every statement guard
+  opens (`EcEmitter.SizeCheckingScope`, which GENERATE and TERMINATE use for the implicit arithmetic of a report), and the arm of a
+  COMPUTE reads `ExceptionState.SizeTruncationChecking` and runs either the store's size-checked steps (`ScreenStore.Checked`, a
+  COMPUTE with ON SIZE ERROR that sets a latch, so the receiving item is unchanged by the arithmetic emitter's own rule) or the plain
+  ones. A compilation group that checks no exception condition has the plain steps alone. Each of the two methods is a `Switch` over
+  the item number whose arms are the MOVE emitter's and the arithmetic emitter's own nodes;
 - the third, `string __SCR_n_Unchanged(int item)`, which the engine asks right after `Load` of an input field: the characters
   `Store` receives when the operator does not change the field. They are the item's whole device form, which for a numeric-edited item
   is the numeric form of its value (`ScreenLoad.NumericForm`, row I4), so an unchanged `**9.99` field returns the value it shows;
@@ -479,12 +492,13 @@ calls back. The screen lowering has the same shape, in `Lowering/Verbs/ScreenSec
 - the fifth, `long __SCR_n_Operand(int index)`, for the identifier operands of LINE, COLUMN and the color clauses, read
   when the engine asks;
 - per statement: evaluate the AT operands; `__SCR_n.Display(item, line, column)` or `.Accept(item, line, column, cursor)`, where `item` is the entry the statement names;
-  store the CRT status and, when the outcome has a cursor position, the cursor locator through `PlaceTree`; then raise the first
-  condition of the returned `ScreenOutcome` that checking enables (`EcEmitter`: the condition is only set when the statement's ON
-  EXCEPTION phrase takes it, and otherwise it selects a WHEN phrase or a declarative, or is fatal as Table 13 says), and select the
-  phrase with the code every conditional statement uses: the exception phrase when the CRT status is not 0000 or an enabled condition
-  happened (§2023:14.9.1.4 GR24, GR25; §2023:14.9.11.4 GR17 to GR19). The statement's questions of an outcome are the members of the
-  runtime's `ScreenStatement`. `SET … ATTRIBUTE` is one call for each written ON or OFF list, `__SCR_n.SetAttribute(item, attributes, on)`.
+  store the CRT status and, when the outcome has a cursor position, the cursor locator through `PlaceTree`; then raise the one
+  condition of the returned `ScreenOutcome` that row U7 names among those checking enables (`EcEmitter`: the condition is only set
+  when the statement's ON EXCEPTION phrase takes it, and otherwise it selects a WHEN phrase or a declarative, or ends the run unit
+  when it is fatal, `EcInfo.IsFatal`), and select the phrase with the code every conditional statement uses: the exception phrase
+  when the CRT status is not 0000 or an enabled EC-SCREEN condition or EC-DATA-INCOMPATIBLE happened (§2023:14.9.1.4 GR24, GR25;
+  §2023:14.9.11.4 GR17 to GR19). EC-SIZE-TRUNCATION is raised whether or not the phrase is written, and after it no phrase is
+  selected. The statement's questions of an outcome are the members of the runtime's `ScreenStatement`. `SET … ATTRIBUTE` is one call for each written ON or OFF list, `__SCR_n.SetAttribute(item, attributes, on)`.
 
 Everything above is emit-tree nodes over `RuntimeRefs` members marked `[GeneratedCodeCallable]`, so the C# printer, the Cecil writer and
 the SRM writer receive it with no back-end code at all (DESIGN-emit-tree.md). The engine's callbacks are delegates over the five
@@ -590,7 +604,9 @@ run unit's first screen statement joins the session of its terminal (section 4.2
 U10); and `RunUnit.Terminate` leaves the session before it closes the files, after a normal or an abnormal ending. An `IOException` from
 `EnterScreenMode` is row I7's 9002: the statement draws on the screen and presents nothing, EC-SCREEN-IMP is among its conditions, and the
 next statement asks the terminal again. An `IOException` from `Present` or `Bell` is the device failing during the statement: the same
-row, and the terminal is taken out of screen mode until the next statement asks it to enter. Each identifier operand is read at most
+row, and the terminal is taken out of screen mode until the next statement asks it to enter. A terminal that enters screen mode shows
+nothing of the screen yet, so the session marks every cell of the screen changed before each `EnterScreenMode`: after a failure the
+screen is the one the session has, and the whole of it is shown again. Each identifier operand is read at most
 once in a statement.
 
 `Display(item, line, column)`:
@@ -621,8 +637,12 @@ once in a statement.
    row I1); until the editor answers with a termination. A null key is the end of the input: section 2.14 rows I3 and I7.
 5. For each participating input field in order, `Store(text)`: the field's characters when the operator changed the field (with the
    positions beyond the end of the line as they were, row U8), else the answer of `Unchanged` kept in step 2, so an untouched field
-   returns its value even when the field showed asterisks. A false answer makes the status 8001 with EC-DATA-INCOMPATIBLE (possible only when
-   the input ended, row I3). The fields are transferred after every termination of the editor, the end of the input included.
+   returns its value even when the field showed asterisks. `Store` answers a condition, which the statement has among its own: none
+   when the field is transferred; EC-DATA-INCOMPATIBLE when the argument rule refuses the characters, which makes the status 8001
+   (possible only when the input ended, row I3); EC-SIZE-TRUNCATION when the COMPUTE of §2023:14.9.1.4 GR22 a or b has a size error
+   where checking for it is on (§2023:14.7.5), which leaves the status and the cursor locator what the key made them. In both the
+   receiving item is unchanged and every other field is transferred. The fields are transferred after every termination of the
+   editor, the end of the input included.
 6. Present, then the dump. Return `ScreenOutcome(crtStatus, conditions, first, cursorLine, cursorColumn)`; the cursor numbers are 0 when
    the cursor locator is not to be stored (rows U5 and U6).
 

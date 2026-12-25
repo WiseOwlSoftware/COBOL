@@ -660,6 +660,91 @@ public sealed class ScreenProgramTests
         Assert.Equal("8001", plain.Last.Line(7));
     }
 
+    /// <summary>An ACCEPT whose input ends before a terminator key has CRT status 9001 and, under checking, EC-SCREEN-IMP (docs/conformance, DOC-A.1-41 and
+    /// DOC-A.1-100). The condition is nonfatal: with no ON EXCEPTION phrase and no exception processing procedure, "If the EC-DATA-INCOMPATIBLE exception condition
+    /// does not exist, control is transferred to the end of the ACCEPT statement and the NOT ON EXCEPTION phrase, if specified, is ignored" (§2023:14.9.1.4
+    /// GR25 c 2). The program goes on: EXCEPTION-STATUS names the condition, the CRT status item holds 9001, and neither phrase ran.</summary>
+    [Theory]
+    [MemberData(nameof(BackEnds))]
+    public async Task AnAcceptWhoseInputEnds_SetsEcScreenImp_AndGoesOnWhenNothingTakesIt(string backend)
+    {
+        ScriptedTerminal terminal = await Run(backend, "SIMP", ">>TURN EC-SCREEN-IMP CHECKING ON\n" + Head + """
+            01 A PIC X(2) VALUE "AB".
+            SCREEN SECTION.
+            01 S1.
+               05 LINE 1 COLUMN 1 PIC X(2) USING A.
+            01 R1.
+               05 LINE 5 COLUMN 1 PIC X(3) FROM WHICH.
+               05 LINE 6 COLUMN 1 PIC X(31) FROM EC-NAME.
+               05 LINE 7 COLUMN 1 PIC X(4) FROM CRT-ST.
+            PROCEDURE DIVISION.
+            P1.
+                ACCEPT S1
+                    NOT ON EXCEPTION MOVE "NOT" TO WHICH
+                END-ACCEPT.
+                MOVE FUNCTION EXCEPTION-STATUS TO EC-NAME.
+                DISPLAY R1.
+                GOBACK.
+            """);
+        Assert.Equal("???", terminal.Last.Line(5));
+        Assert.Equal("EC-SCREEN-IMP", terminal.Last.Line(6));
+        Assert.Equal("9001", terminal.Last.Line(7));
+    }
+
+    /// <summary>EC-SCREEN-IMP with an exception processing procedure and no ON EXCEPTION phrase: "control is transferred to that declarative. If control is returned
+    /// from the declarative, control is transferred to the end of the ACCEPT statement" (§2023:14.9.1.4 GR25 b 2). The condition is nonfatal, so control is
+    /// returned: the statement after the ACCEPT runs, and the NOT ON EXCEPTION phrase, which follows only a successful completion (GR24), does not. With the ON EXCEPTION phrase, the phrase takes the condition and the procedure does not
+    /// run (GR25 a).</summary>
+    [Theory]
+    [MemberData(nameof(BackEnds))]
+    public async Task EcScreenImp_RunsTheDeclarativeAndGoesOn_OrTakesOnException(string backend)
+    {
+        const string data = """
+            01 USED PIC X(3) VALUE "NO ".
+            01 AFTER-IT PIC X(3) VALUE "NO ".
+            01 A PIC X(2) VALUE "AB".
+            SCREEN SECTION.
+            01 S1.
+               05 LINE 1 COLUMN 1 PIC X(2) USING A.
+            01 R1.
+               05 LINE 5 COLUMN 1 PIC X(3) FROM WHICH.
+               05 LINE 6 COLUMN 1 PIC X(3) FROM USED.
+               05 LINE 7 COLUMN 1 PIC X(3) FROM AFTER-IT.
+               05 LINE 8 COLUMN 1 PIC X(4) FROM CRT-ST.
+            PROCEDURE DIVISION.
+            DECLARATIVES.
+            D1 SECTION.
+                USE AFTER EXCEPTION CONDITION EC-SCREEN-IMP.
+            D1P.
+                MOVE "YES" TO USED.
+            END DECLARATIVES.
+            M1 SECTION.
+            P1.
+
+            """;
+        const string end = """
+                MOVE "YES" TO AFTER-IT.
+                DISPLAY R1.
+                GOBACK.
+            """;
+        ScriptedTerminal procedure = await Run(backend, "SIMD", ">>TURN EC-SCREEN-IMP CHECKING ON\n" + Head + data + """
+                ACCEPT S1
+                    NOT ON EXCEPTION MOVE "NOT" TO WHICH
+                END-ACCEPT.
+
+            """ + end);
+        Assert.Equal(["???", "YES", "YES", "9001"], [procedure.Last.Line(5), procedure.Last.Line(6), procedure.Last.Line(7), procedure.Last.Line(8)]);
+
+        ScriptedTerminal phrase = await Run(backend, "SIMX", ">>TURN EC-SCREEN-IMP CHECKING ON\n" + Head + data + """
+                ACCEPT S1
+                    ON EXCEPTION MOVE "EXC" TO WHICH
+                    NOT ON EXCEPTION MOVE "NOT" TO WHICH
+                END-ACCEPT.
+
+            """ + end);
+        Assert.Equal(["EXC", "NO", "YES", "9001"], [phrase.Last.Line(5), phrase.Last.Line(6), phrase.Last.Line(7), phrase.Last.Line(8)]);
+    }
+
     /// <summary>The cursor locator as a group of two three-digit items: "The first three characters represent a three-digit number giving the line number" and
     /// "The second three characters represent a three-digit number giving the column number" (§2023:9.2.5). It places the cursor in the second field
     /// (§2023:14.9.1.4 GR18 b) and receives the position the cursor has when the enter key ends the statement (GR23).</summary>
@@ -854,6 +939,133 @@ public sealed class ScreenProgramTests
         Assert.NotNull(ended);
         Assert.True(ended.Abnormal, ended.Message);
         Assert.Contains("EC-DATA-INCOMPATIBLE", ended.Message, StringComparison.Ordinal);
+    }
+
+    /// <summary>A numeric field is transferred "as though the following statement were executed: COMPUTE receiving-field = FUNCTION NUMVAL (screen-item)"
+    /// (§2023:14.9.1.4 GR22 a; b with NUMVAL-C for a numeric-edited item), so a value that does not fit the receiving item is that statement's size error: "if the
+    /// result of the arithmetic statement is a value further from zero than permitted for the associated resultant data item, the EC-SIZE-TRUNCATION exception
+    /// condition is set to exist" "and processing proceeds as specified in 14.6.13.1.3, Fatal exception conditions" (§2023:14.7.5). Under checking, with no
+    /// procedure for the condition, the run unit ends abnormally by it. The ON EXCEPTION phrase of the ACCEPT does not take it: the phrase is for an unsuccessful
+    /// completion, a function key and the EC-SCREEN conditions (GR25). Without checking the condition is not raised (§2023:14.6.13.1.1), and the receiving item
+    /// holds what the same COMPUTE written in the program stores.</summary>
+    [Theory]
+    [MemberData(nameof(BackEnds))]
+    public async Task ASizeErrorOfAFieldsTransfer_IsFatalUnderChecking_AndIsTheComputesResultWithoutIt(string backend)
+    {
+        const string program = """
+            01 N PIC 9(3) VALUE 7.
+            01 E PIC 9(3) VALUE 8.
+            01 M PIC 9(3) VALUE 9.
+            SCREEN SECTION.
+            01 S1.
+               05 LINE 1 COLUMN 1 PIC 9(5) TO N.
+               05 LINE 2 COLUMN 1 PIC ZZZZ9 TO E.
+            01 R1.
+               05 LINE 5 COLUMN 1 PIC X(3) FROM WHICH.
+               05 LINE 6 COLUMN 1 PIC 9(3) FROM N.
+               05 LINE 6 COLUMN 5 PIC 9(3) FROM E.
+               05 LINE 6 COLUMN 9 PIC 9(3) FROM M.
+               05 LINE 7 COLUMN 1 PIC X(4) FROM CRT-ST.
+            PROCEDURE DIVISION.
+            P1.
+                ACCEPT S1
+                    ON EXCEPTION MOVE "EXC" TO WHICH
+                    NOT ON EXCEPTION MOVE "NOT" TO WHICH
+                END-ACCEPT.
+                COMPUTE M = FUNCTION NUMVAL("12345").
+                DISPLAY R1.
+                GOBACK.
+            """;
+        foreach ((string stem, string keys) in new[] { ("SSZN", "12345{Enter}"), ("SSZE", "{Tab}12345{Enter}") })
+        {
+            (ScriptedTerminal fatal, RunUnitEndedException? ended) =
+                await RunToItsEnd(backend, stem, ">>TURN EC-SIZE-TRUNCATION CHECKING ON\n" + Head + program, keys: keys);
+            Assert.NotNull(ended);
+            Assert.True(ended.Abnormal, ended.Message);
+            Assert.Contains("EC-SIZE-TRUNCATION", ended.Message, StringComparison.Ordinal);
+            Assert.DoesNotContain("EXC", Shown(fatal, 5, 1, 3));
+            Assert.DoesNotContain("NOT", Shown(fatal, 5, 1, 3));
+        }
+
+        ScriptedTerminal plain = await Run(backend, "SSZP", Head + program, keys: "12345{Tab}12345{Enter}");
+        Assert.Equal("NOT", plain.Last.Line(5));
+        Assert.Equal(plain.Last.Text(6, 9, 3), plain.Last.Text(6, 1, 3));
+        Assert.Equal(plain.Last.Text(6, 9, 3), plain.Last.Text(6, 5, 3));
+        Assert.Equal("0000", plain.Last.Line(7));
+    }
+
+    /// <summary>The size error of a field's transfer with an exception processing procedure: "If checking for the exception condition is enabled and there is an
+    /// applicable USE statement in the source unit that specifies the exception-name associated with the exception condition or an exception-name of a higher level
+    /// in the same hierarchy, the associated declarative is executed" (§2023:14.6.13.1.3 item 5). The procedure sees EC-SIZE-TRUNCATION and the CRT status of the
+    /// key that ended the statement, which is stored before any phrase or procedure runs (§2023:14.9.1.4 GR23), and resumes at the next statement. The receiving
+    /// item is unchanged, the field after it is transferred (design section 4.3 step 5), and neither phrase of the ACCEPT ran: the statement was interrupted, and
+    /// the phrases do not take the condition.</summary>
+    [Theory]
+    [MemberData(nameof(BackEnds))]
+    public async Task ASizeErrorOfAFieldsTransfer_RunsItsProcedure_LeavesTheItemUnchanged_AndRunsNoPhrase(string backend)
+    {
+        ScriptedTerminal terminal = await Run(backend, "SSZD", ">>TURN EC-ALL CHECKING ON\n" + Head + """
+            01 SEEN-ST PIC X(4) VALUE "----".
+            01 N PIC 9(3) VALUE 7.
+            01 T PIC X(2) VALUE "ab".
+            SCREEN SECTION.
+            01 S1.
+               05 LINE 1 COLUMN 1 PIC 9(5) TO N.
+               05 LINE 2 COLUMN 1 PIC X(2) USING T.
+            01 R1.
+               05 LINE 5 COLUMN 1 PIC X(3) FROM WHICH.
+               05 LINE 6 COLUMN 1 PIC 9(3) FROM N.
+               05 LINE 6 COLUMN 5 PIC X(2) FROM T.
+               05 LINE 7 COLUMN 1 PIC X(31) FROM EC-NAME.
+               05 LINE 8 COLUMN 1 PIC X(4) FROM SEEN-ST.
+            PROCEDURE DIVISION.
+            DECLARATIVES.
+            D1 SECTION.
+                USE AFTER EXCEPTION CONDITION EC-SIZE.
+            D1P.
+                MOVE FUNCTION EXCEPTION-STATUS TO EC-NAME.
+                MOVE CRT-ST TO SEEN-ST.
+                RESUME AT NEXT STATEMENT.
+            END DECLARATIVES.
+            M1 SECTION.
+            P1.
+                ACCEPT S1
+                    ON EXCEPTION MOVE "EXC" TO WHICH
+                    NOT ON EXCEPTION MOVE "NOT" TO WHICH
+                END-ACCEPT.
+                DISPLAY R1.
+                GOBACK.
+            """, keys: "12345{Tab}xy{Enter}");
+        Assert.Equal("???", terminal.Last.Line(5));
+        Assert.Equal("007 xy", terminal.Last.Line(6));
+        Assert.Equal("EC-SIZE-TRUNCATION", terminal.Last.Line(7));
+        Assert.Equal("0000", terminal.Last.Line(8));
+    }
+
+    /// <summary>A size error and inconsistent data in one ACCEPT whose input ends, both checked, with an ON EXCEPTION phrase. The phrase takes the unsuccessful
+    /// completion (§2023:14.9.1.4 GR25 a) and does not take the size error, which "proceeds as specified in 14.6.13.1.3, Fatal exception conditions"
+    /// (§2023:14.7.5): the statement raises the size error (design row U7), so the run unit ends abnormally by it and the phrase does not hide it.</summary>
+    [Theory]
+    [MemberData(nameof(BackEnds))]
+    public async Task ASizeErrorIsRaised_ThoughInconsistentDataRemainsInAnotherField(string backend)
+    {
+        (_, RunUnitEndedException? ended) = await RunToItsEnd(backend, "SSZ2", ">>TURN EC-SIZE-TRUNCATION EC-DATA-INCOMPATIBLE CHECKING ON\n" + Head + """
+            01 N PIC 9(3) VALUE 7.
+            01 K PIC 9(3) VALUE 8.
+            SCREEN SECTION.
+            01 S1.
+               05 LINE 1 COLUMN 1 PIC 9(5) TO N.
+               05 LINE 2 COLUMN 1 PIC 9(3) USING K.
+            PROCEDURE DIVISION.
+            P1.
+                ACCEPT S1
+                    ON EXCEPTION MOVE "EXC" TO WHICH
+                END-ACCEPT.
+                GOBACK.
+            """, keys: "12345{Tab}1-");
+        Assert.NotNull(ended);
+        Assert.True(ended.Abnormal, ended.Message);
+        Assert.Contains("EC-SIZE-TRUNCATION", ended.Message, StringComparison.Ordinal);
     }
 
     /// <summary>Each back end at each edition that has the screen section.</summary>
