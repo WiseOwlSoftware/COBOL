@@ -2,7 +2,7 @@
       *> id: pb7946_hyphen_between_character_strings
       *> rules: [1985-SR-IV.7.2.2-p1, 2002-SR-6.2.4-p2, SR-6.3.5-p1,
       *>    GR-6.5-6, 2002-GR-6.4-7, 2002-SR-6.2.4-p1,
-      *>    2014-SR-6.3.4-p1]
+      *>    2014-SR-6.3.4-p1, SR-6.2.3.2-6, 2014-SR-6.2.2.1-6]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---
