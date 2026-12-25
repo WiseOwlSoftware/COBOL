@@ -167,7 +167,7 @@ SHORT FORM
 ## Proven by
 
 <!-- generated:proven-by -->
-44 conformance-suite test(s) name a rule of this entry in their header:
+48 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/8.3.5-Separators/w73a_separator_context_conforming`
 - `conformance-suite/cases/8.7.5-Relational-operators/pb1034_printed_relational_operator_set`
@@ -199,6 +199,8 @@ SHORT FORM
 - `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/relation-character-left-out-85`
 - `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/subscript-operator-left-out-85`
 - `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/subscript-operator-left-out-85-control`
+- `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/two-options-of-one-pair-of-brackets-85`
+- `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/two-options-of-one-pair-of-brackets-85-control`
 - `conformance-suite/cases/IV.2@1985-NOTATION-USED-IN-FORMATS/optional-phrases-out-of-sequence-85`
 - `conformance-suite/cases/IV.2@1985-NOTATION-USED-IN-FORMATS/optional-phrases-out-of-sequence-85-control`
 - `conformance-suite/cases/IV.2@1985-NOTATION-USED-IN-FORMATS/pb5924-clause-sequence-legal-85`
@@ -212,5 +214,7 @@ SHORT FORM
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/pb7028_subscript_forms_85`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/r85-alphabet-duplicate-character-control`
 - `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/1985-GR-VI_6_13_4-2`
+- `conformance-suite/cases/VI.6.17@1985-INITIALIZE-STATEMENT/pb5180-initialize-replacing-two-categories-85`
+- `conformance-suite/cases/VI.6.17@1985-INITIALIZE-STATEMENT/pb5180-initialize-replacing-two-categories-85-control`
 - `conformance-suite/cases/XIII.3.2@1985-FILE-DESCRIPTION-ENTRY/pb7034_file_and_io_clause_forms_85`
 <!-- /generated:proven-by -->
