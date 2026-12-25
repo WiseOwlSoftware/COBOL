@@ -12,13 +12,15 @@
       *> §1985:VII.3.8.4 GR10 a. sizes each WRITE and RELEASE by the
       *> DEPENDING ON item (§1985:XI.3.2.4 GR2 makes the SD RECORD
       *> clause that of Sequential I-O). §1985:VII.3.8.4 GR3: RECORD
-      *> CONTAINS 6 CHARACTERS is fixed length. The Q, Z and Y filler
-      *> past each DEPENDING ON size is never written or released.
+      *> CONTAINS 6 CHARACTERS is fixed length. The Q, Z, Y and W
+      *> filler past each DEPENDING ON size is never written or released.
       *> The U leg moves ALL "X" to the SD record area before each
       *> RETURN, so a RETURN that does not deliver a space filled
       *> 6-character record shows X (or low-values) after it. The G
       *> leg fails if a short GIVING record is not space filled: the
-      *> fixed length readback then shifts the next record.
+      *> fixed length readback then shifts the next record. The short
+      *> record D8 follows the full one C65432: a transfer that lays
+      *> it over the record before shows D85432.
       *> PB6853: the program fixes its collating sequence, ISO-SEQ (STANDARD-1), so every nonnumeric
       *> comparison, sort key and range below reads a place the program names, not the native one's.
        IDENTIFICATION DIVISION.
@@ -106,4 +108,7 @@
            RELEASE SVR-REC.
            MOVE "C65432" TO SVR-REC.
            MOVE 6 TO W-SLEN.
+           RELEASE SVR-REC.
+           MOVE "D8WWWW" TO SVR-REC.
+           MOVE 2 TO W-SLEN.
            RELEASE SVR-REC.

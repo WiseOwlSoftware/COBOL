@@ -13,7 +13,10 @@
       *> The library text also holds a literal of 322 characters: its
       *> two delimiters and 160 pairs of quotation marks, each pair one
       *> character of the value. The two words are replaced by
-      *> literals. The program shows A, 160 quotation marks and B.
+      *> literals. The word Y is replaced by a literal of 322
+      *> characters of the same form, so pseudo-text-2 holds a long text
+      *> word too. The program shows A, 160 quotation marks, B and 160
+      *> quotation marks again.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. R85W32A.
        PROCEDURE DIVISION.
@@ -25,5 +28,12 @@
       -    9ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ABCDEFGHIJKLMNOPQRSTUVWX
       -    YZ0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ABCDEFGHIJKLM
       -    NOPQRSTUVWXYZ01234567==
-               BY =="B"==.
+               BY =="B"==
+             ==Y==
+              BY =="""""""""""""""""""""""""""""""""""""""""""""""""""""
+      -    """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+      -    """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+      -    """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+      -    """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+      -    """"""""""""""""""""""""""""""==.
            STOP RUN.
