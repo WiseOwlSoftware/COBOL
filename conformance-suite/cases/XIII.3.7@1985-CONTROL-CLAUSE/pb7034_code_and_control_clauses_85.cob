@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb7034_code_and_control_clauses_85
       *> rules: [1985-SR-XIII.3.6.3-2, 1985-SR-XIII.3.7.3-3,
-      *>    1985-GR-XIII.3.7.4-4, 1985-FMT-XIII.3.5.2]
+      *>    1985-GR-XIII.3.7.4-4, 1985-FMT-XIII.3.5.2,
+      *>    1985-SR-XIII.3.5.3-2]
       *> accept: [85]
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
@@ -28,6 +29,8 @@
       *> prints YY. Each record carries the CODE literal first: A1 for
       *> R1 and B2 for R2. The read-back shows four positions of each
       *> record.
+      *> R2 writes its PAGE and CONTROL clauses before CODE: the order
+      *> of the clauses is immaterial (clause XIII.3.5.3 SR2).
       *> Fails to translate if CODE on both reports, CONTROLS without
       *> ARE or a group control item is refused; or with other lines
       *> or no code.
@@ -64,7 +67,7 @@
            02  COLUMN 1 PIC XX VALUE "FG".
        01  CF-F TYPE CONTROL FOOTING FINAL LINE PLUS 1.
            02  COLUMN 1 PIC XX VALUE "FF".
-       RD  R2 CODE "B2".
+       RD  R2 PAGE LIMIT 20 LINES CONTROL FINAL CODE "B2".
        01  D2 TYPE DETAIL LINE PLUS 1.
            02  COLUMN 1 PIC XX VALUE "YY".
        PROCEDURE DIVISION.

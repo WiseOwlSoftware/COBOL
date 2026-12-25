@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: send_one_phrase_and_optional_words
-      *> rules: [FMT-14.9.38.2]
+      *> rules: [FMT-14.9.38.2, GR-14.9.38.4-3]
       *> accept: {from: 2023}
       *> requires: [A.3-4]
       *> source-format: fixed
@@ -11,7 +11,10 @@
       *> GR3 a), GR5 and GR7: T is NULL and names no requestor, and no
       *> message server of the name is running, so each SEND is
       *> unsuccessful: ON EXCEPTION is taken, and NOT ON EXCEPTION is
-      *> not. Fails if one of these forms is refused.
+      *> not. A SEND without ON EXCEPTION, to a tag or to a server, is
+      *> followed by the next statement and shows nothing (GR3 b).
+      *> Fails if one of these forms is refused, if the NOT phrase of an
+      *> unsuccessful SEND is executed, or if such a SEND ends the run.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SENDOPTW.
        DATA DIVISION.

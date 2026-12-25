@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: r02_cancel_of_a_program_that_contains_an_active_program
-      *> rules: [2002-GR-14.8.5.3-5]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.8.5.3-5, 2014-GR-14.9.5.3-5,
+      *>    GR-14.9.5.4-5]
+      *> accept: {from: 2002}
+      *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
       *>---
       *> §2002:14.8.5.3 GR5: "The program to be canceled shall not be
