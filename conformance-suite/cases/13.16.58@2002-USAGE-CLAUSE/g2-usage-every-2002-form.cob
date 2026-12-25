@@ -28,6 +28,8 @@
       *>    entries, as §2002:13.16.58.2 SR17 and SR18 require; ADDRESS OF
       *>    the strongly-typed W28 is restricted to T28 (§2002:8.4.2.11.3
       *>    GR2), so it may be SET into U28 (§2002:14.8.35.2 SR19);
+      *>    P28N and P30N are the same two usages without the optional
+      *>    word TO, and their items take the values of U28 and U30;
       *>  - a G2USGC object is created and reached through the interface
       *>    reference U21 (HELLO) and the class reference U22, whose method
       *>    MK holds ACTIVE-CLASS and FACTORY OF ACTIVE-CLASS references,
@@ -102,6 +104,10 @@
        01  U29 USAGE IS PROGRAM-POINTER.
        01  P30 TYPEDEF PROGRAM-POINTER TO G2USGPR.
        01  U30 TYPE P30.
+       01  P28N TYPEDEF USAGE POINTER T28.
+       01  U28N TYPE P28N.
+       01  P30N TYPEDEF PROGRAM-POINTER G2USGPR.
+       01  U30N TYPE P30N.
        01  TBL.
            05  TE PIC X OCCURS 5 INDEXED BY IX.
        PROCEDURE DIVISION.
@@ -148,6 +154,11 @@
            IF U28 = ADDRESS OF W28 AND U27 NOT = NULL
                DISPLAY "POINTER TO OK"
                ELSE DISPLAY "POINTER TO BAD".
+           SET U28N TO U28.
+           SET U30N TO U30.
+           IF U28N = ADDRESS OF W28 AND U30N = NULL
+               DISPLAY "WITHOUT TO OK"
+               ELSE DISPLAY "WITHOUT TO BAD".
            INVOKE G2USGC "NEW" RETURNING U22.
            SET U21 TO U22.
            SET U20 TO U22.
