@@ -1,0 +1,7 @@
+{"rule-digest": "22b6ee12ee7acbe5",
+ "parts": [
+  {"id": "same-page", "text": "the last line is FIRST DETAIL minus one", "observable": "yes", "restricts": "no"},
+  {"id": "own-page", "text": "with NEXT GROUP NEXT PAGE the last line is the page limit", "observable": "yes", "restricts": "no"},
+  {"id": "below", "text": "a line after the last one is not allowed", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb5981_report_heading_lower_limit_first_detail_85", "test-digest": "5e27163f58548d99", "shows": [], "how": "read", "reader": "opus"}]}

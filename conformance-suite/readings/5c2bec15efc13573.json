@@ -1,0 +1,4 @@
+{"rule-digest": "5c2bec15efc13573",
+ "parts": [
+  {"id": "with-lock", "text": "WITH LOCK sets a lock on the record that was written", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

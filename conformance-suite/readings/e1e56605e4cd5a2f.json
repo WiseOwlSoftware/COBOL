@@ -1,0 +1,13 @@
+{"rule-digest": "e1e56605e4cd5a2f",
+ "parts": [
+  {"id": "f1-operands", "text": "Format 1 with one or several identifiers or literals before FROM and one or several receivers", "observable": "yes", "restricts": "no"},
+  {"id": "f1-rounded", "text": "ROUNDED on a receiver of format 1", "observable": "yes", "restricts": "no"},
+  {"id": "f1-size", "text": "Format 1 with ON SIZE ERROR, NOT ON SIZE ERROR and END-SUBTRACT", "observable": "yes", "restricts": "no"},
+  {"id": "f2-giving", "text": "Format 2: SUBTRACT FROM identifier or literal GIVING receivers, with ROUNDED", "observable": "yes", "restricts": "no"},
+  {"id": "f3-corresponding", "text": "Format 3: SUBTRACT CORRESPONDING group FROM group", "observable": "yes", "restricts": "no"},
+  {"id": "f3-corr", "text": "Format 3 written with the abbreviation CORR", "observable": "yes", "restricts": "no"},
+  {"id": "f3-rounded", "text": "ROUNDED in format 3", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-14_8_40_1", "test-digest": "2637a74dd4218ac2", "shows": ["f1-operands", "f2-giving", "f3-corresponding"], "how": "read", "reader": "sonnet"},
+  {"test": "phrase_order_arithmetic", "test-digest": "8ee6647f6da91ecd", "shows": ["f1-size"], "how": "read", "reader": "sonnet"},
+  {"test": "subtract_rounded_with_several_receivers_and_corr", "test-digest": "00987c244c2316a1", "shows": ["f1-operands", "f1-rounded", "f3-corresponding", "f3-corr", "f3-rounded"], "how": "read", "reader": "sonnet"}]}

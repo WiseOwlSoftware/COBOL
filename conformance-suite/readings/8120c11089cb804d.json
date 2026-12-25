@@ -1,0 +1,10 @@
+{"rule-digest": "8120c11089cb804d",
+ "parts": [
+  {"id": "acc", "text": "an FD file-name is accepted and may be omitted", "observable": "yes", "restricts": "no"},
+  {"id": "ref", "text": "any other name is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "exception-file-n-of-a-data-item", "test-digest": "9630c10ccaba8487", "shows": ["ref"], "how": "read", "reader": "sonnet"},
+  {"test": "exception-file-n-of-a-sort-file", "test-digest": "53f985f8a36b98b5", "shows": ["ref"], "how": "read", "reader": "sonnet"},
+  {"test": "exception-file-of-a-data-item", "test-digest": "3b9877c937845089", "shows": ["ref"], "how": "read", "reader": "sonnet"},
+  {"test": "exception-file-of-a-sort-file", "test-digest": "c2bcb82a496e05f2", "shows": ["ref"], "how": "read", "reader": "sonnet"},
+  {"test": "exception_file_of_last_exception_and_of_named_file", "test-digest": "abac28e0cfc969b9", "shows": ["acc"], "how": "read", "reader": "sonnet", "places": 2}]}

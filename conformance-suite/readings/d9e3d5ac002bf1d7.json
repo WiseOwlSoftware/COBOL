@@ -1,0 +1,9 @@
+{"rule-digest": "d9e3d5ac002bf1d7",
+ "parts": [
+  {"id": "report-group", "text": "Identifier-1 must reference a report group", "observable": "yes", "restricts": "yes"},
+  {"id": "once", "text": "The same identifier-1 must not appear in more than one USE BEFORE REPORTING statement within the same procedure division", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "r02-use-before-reporting-group-twice", "test-digest": "5bced9f3c8baac67", "shows": ["once"], "how": "read", "reader": "opus"},
+  {"test": "r02-use-before-reporting-not-a-group", "test-digest": "c1df22b4f5371447", "shows": ["report-group"], "how": "read", "reader": "opus"},
+  {"test": "use-before-reporting-85-data-item", "test-digest": "2d3ae2facadfeb14", "shows": ["report-group"], "how": "read", "reader": "opus"},
+  {"test": "use-before-reporting-85-group-twice", "test-digest": "f6e32431b44366d2", "shows": ["once"], "how": "read", "reader": "opus"}]}

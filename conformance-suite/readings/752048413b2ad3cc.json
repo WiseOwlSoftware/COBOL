@@ -1,0 +1,5 @@
+{"rule-digest": "752048413b2ad3cc",
+ "parts": [
+  {"id": "both", "text": "I-O permits both input and output statements", "observable": "yes", "restricts": "no"},
+  {"id": "support", "text": "the file must support the operations", "observable": "no", "restricts": "no", "clause": "§1985:IX.4.4.4 GR13", "quote": "must reference a file that supports the input and output operations that are permitted for an indexed file"}],
+ "pairs": []}

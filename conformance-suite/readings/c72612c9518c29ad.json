@@ -1,0 +1,7 @@
+{"rule-digest": "c72612c9518c29ad",
+ "parts": [
+  {"id": "level", "text": "whose level-number is 1", "observable": "yes", "restricts": "yes"},
+  {"id": "data-name", "text": "for which the data-name format of the entry-name clause is specified", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb488-typedef-filler", "test-digest": "5f840d8a40ea6dce", "shows": ["data-name"], "how": "read", "reader": "opus"},
+  {"test": "pb488-typedef-subordinate", "test-digest": "238ff7818bbd8c80", "shows": ["level"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "a57b8789015873fd",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_6_3-8", "test-digest": "583abc08d0f19acc", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g2clo08_lock_status_open_mode", "test-digest": "5d0d64dbfb05b91b", "shows": ["rule"], "how": "read", "reader": "opus"}]}

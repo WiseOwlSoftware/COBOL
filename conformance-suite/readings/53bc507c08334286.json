@@ -1,0 +1,6 @@
+{"rule-digest": "53bc507c08334286",
+ "parts": [
+  {"id": "class", "text": "class and category boolean", "observable": "yes", "restricts": "no"},
+  {"id": "usage", "text": "implicit usage bit", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "boolean_and_national_functions", "test-digest": "59c9c5c9646aad63", "shows": ["class", "usage"], "how": "read", "reader": "sonnet"}]}

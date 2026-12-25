@@ -1,0 +1,8 @@
+{"rule-digest": "a460914afe01c5c6",
+ "parts": [
+  {"id": "fixed", "text": "compared with a fixed-capacity table", "observable": "yes", "restricts": "no"},
+  {"id": "dynamic", "text": "compared with another dynamic-capacity table", "observable": "yes", "restricts": "no"},
+  {"id": "odo", "text": "compared with an occurs-depending table", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "strong14_tables_compared_element_by_element", "test-digest": "b1e8f6c2593d10c3", "shows": ["dynamic", "odo"], "how": "read", "reader": "sonnet"},
+  {"test": "variable_length_group_relation", "test-digest": "c77e3cdca7f592ce", "shows": ["fixed"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,9 @@
+{"rule-digest": "b979de012cd573b4",
+ "parts": [
+  {"id": "low", "text": "the sum is greater than 1699", "observable": "yes", "restricts": "no"},
+  {"id": "high", "text": "the sum is less than 10000", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-AR-15_18_2-6", "test-digest": "40cb87ed1ab78685", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "2014-AR-15_20_2-6", "test-digest": "82aba7e177d753b7", "shows": ["low", "high"], "how": "read", "reader": "sonnet"},
+  {"test": "pb311_date_day_windowing_r6_bounds", "test-digest": "0d3261d3a937beb0", "shows": ["low", "high"], "how": "read", "reader": "sonnet"},
+  {"test": "pb65_date_windowing", "test-digest": "5bc58bc5bb97c59c", "shows": [], "how": "read", "reader": "sonnet"}]}

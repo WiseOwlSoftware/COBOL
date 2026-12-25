@@ -1,0 +1,8 @@
+{"rule-digest": "4f3cca2ddf9346d5",
+ "parts": [
+  {"id": "single-deleted", "text": "single locking: the lock on the deleted record is released", "observable": "yes", "restricts": "no"},
+  {"id": "single-other", "text": "single locking: a lock on another record is released at the beginning", "observable": "yes", "restricts": "no"},
+  {"id": "multiple", "text": "multiple locking: only the locks on the deleted record are released", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_10_4-7", "test-digest": "5e3aef40bcbbbcd3", "shows": ["single-other"], "how": "read", "reader": "opus"},
+  {"test": "pb242_delete_record_lock_release", "test-digest": "f50a234120fcace1", "shows": ["single-deleted", "single-other", "multiple"], "how": "read", "reader": "sonnet"}]}

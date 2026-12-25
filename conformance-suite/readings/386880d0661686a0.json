@@ -1,0 +1,8 @@
+{"rule-digest": "386880d0661686a0",
+ "parts": [
+  {"id": "zero", "text": "the value zero", "observable": "yes", "restricts": "no"},
+  {"id": "longer", "text": "a value greater than the length of the key", "observable": "yes", "restricts": "no"},
+  {"id": "noninteger", "text": "a negative value and one that is no integer", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_37_3-14", "test-digest": "58a6669ba60295a6", "shows": ["zero", "longer"], "how": "read", "reader": "opus"},
+  {"test": "start_length_noninteger_and_negative", "test-digest": "bb43e0c18672fe27", "shows": ["noninteger"], "how": "read", "reader": "sonnet"}]}

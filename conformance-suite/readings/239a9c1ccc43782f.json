@@ -1,0 +1,14 @@
+{"rule-digest": "239a9c1ccc43782f",
+ "parts": [
+  {"id": "rule", "text": "the function is of type national", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_14-p2", "test-digest": "01a941cd6a635161", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_24-p2-legal", "test-digest": "0465f4187ad02ad1", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_26-p2", "test-digest": "9ab9a4225eb117e0", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_26_2-2", "test-digest": "b5666fbaafff2bde", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_53-p2", "test-digest": "8b2837613e7a8425", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "boolean_and_national_functions", "test-digest": "59c9c5c9646aad63", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "exception_file_of_last_exception_and_of_named_file", "test-digest": "abac28e0cfc969b9", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "exception_location_and_statement_with_location", "test-digest": "6610006af0929d86", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "exception_location_names_as_written", "test-digest": "8fad6692fed2463b", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb8_refmod_function_result", "test-digest": "f30fc5e34b10da00", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

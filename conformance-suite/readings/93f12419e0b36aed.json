@@ -1,0 +1,17 @@
+{"rule-digest": "93f12419e0b36aed",
+ "parts": [
+  {"id": "binary", "text": "BINARY and the four BINARY- usages with SIGNED, UNSIGNED or neither", "observable": "yes", "restricts": "no"},
+  {"id": "simple", "text": "BIT, COMPUTATIONAL, COMP, DISPLAY, INDEX, NATIONAL and PACKED-DECIMAL", "observable": "yes", "restricts": "no"},
+  {"id": "float", "text": "FLOAT-SHORT, FLOAT-LONG, FLOAT-EXTENDED, FLOAT-BINARY-32 and FLOAT-BINARY-64", "observable": "yes", "restricts": "no"},
+  {"id": "endianness", "text": "HIGH-ORDER-LEFT and HIGH-ORDER-RIGHT", "observable": "yes", "restricts": "no"},
+  {"id": "object", "text": "OBJECT REFERENCE: alone, interface-name, class-name with FACTORY OF and ONLY, ACTIVE-CLASS with FACTORY OF", "observable": "yes", "restricts": "no"},
+  {"id": "pointer", "text": "POINTER [TO], FUNCTION-POINTER TO, PROGRAM-POINTER [TO]", "observable": "yes", "restricts": "no"},
+  {"id": "processor", "text": "FLOAT-BINARY-128, FLOAT-DECIMAL-16, FLOAT-DECIMAL-34 and encoding-phrase", "observable": "no", "restricts": "no", "clause": "§2014:A.3", "quote": "The usages FLOAT-DECIMAL-16 and FLOAT-DECIMAL-34 are dependent on the capabilities of the processor"}],
+ "pairs": [
+  {"test": "GR-13_18_60_4-13", "test-digest": "4937def6d258bffa", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-13_18_60_4-14", "test-digest": "557a947c53a4f672", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-13_18_60_4-15", "test-digest": "1855900443ed6029", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "float_usage", "test-digest": "576965dfba9bad50", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2-usage-every-2002-form", "test-digest": "59623c23504281cf", "shows": ["binary", "simple", "object"], "how": "read", "reader": "opus"},
+  {"test": "pb1112_active_class_universal", "test-digest": "99fc05617ea444cd", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "w59_numeric_category_usages", "test-digest": "50d7e5d23d0a26be", "shows": ["float"], "how": "read", "reader": "opus"}]}

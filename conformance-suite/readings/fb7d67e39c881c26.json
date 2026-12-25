@@ -1,0 +1,6 @@
+{"rule-digest": "fb7d67e39c881c26",
+ "parts": [
+  {"id": "rule", "text": "the action after the USE procedure for a fatal I-O status", "observable": "implementor", "restricts": "no", "clause": "§2014:A.1", "quote": "USE statement (action taken following execution of the USE procedure when I-O status value indicates a fatal exception condition)"}],
+ "pairs": [
+  {"test": "2002-DOC-B_1-181", "test-digest": "74dd67fb4b4ceb21", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb141_resume_io", "test-digest": "028e04bac94bf668", "shows": [], "how": "read", "reader": "opus"}]}

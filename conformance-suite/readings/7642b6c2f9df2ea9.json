@@ -1,0 +1,7 @@
+{"rule-digest": "7642b6c2f9df2ea9",
+ "parts": [
+  {"id": "utc", "text": "omitted argument-3 with a UTC format is 0", "observable": "yes", "restricts": "no"},
+  {"id": "offset", "text": "omitted argument-3 with an offset format is 0", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_formatted_time_offset_normalization", "test-digest": "c4b2607f706b367a", "shows": ["utc"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_datetime_formats", "test-digest": "2be637bdf770e4e2", "shows": ["utc", "offset"], "how": "read", "reader": "sonnet"}]}

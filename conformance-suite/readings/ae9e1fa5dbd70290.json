@@ -1,0 +1,5 @@
+{"rule-digest": "ae9e1fa5dbd70290",
+ "parts": [
+  {"id": "rule", "text": "instance objects are destroyed at termination", "observable": "no", "restricts": "no", "clause": "§2014:14.6.10", "quote": "All instance objects are destroyed."}],
+ "pairs": [
+  {"test": "2002-GR-14_5_10-4", "test-digest": "0b5255fb725f3f0b", "shows": [], "how": "read", "reader": "sonnet"}]}

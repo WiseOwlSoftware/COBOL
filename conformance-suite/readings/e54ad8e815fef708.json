@@ -1,0 +1,5 @@
+{"rule-digest": "e54ad8e815fef708",
+ "parts": [
+  {"id": "rule", "text": "the level-number gives the place in the hierarchy", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-XIII_3_12_1-p1", "test-digest": "4cd2ca1ec701f8d8", "shows": ["rule"], "how": "read", "reader": "opus"}]}

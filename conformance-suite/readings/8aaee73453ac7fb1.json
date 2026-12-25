@@ -1,0 +1,16 @@
+{"rule-digest": "8aaee73453ac7fb1",
+ "parts": [
+  {"id": "rule", "text": "argument-2 is an integer", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-AR-15_18_2-1", "test-digest": "98ed7d67b370e99d", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "2002-AR-15_20_2-2", "test-digest": "3418de6aafbbf8a5", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "2002-AR-15_81_2-1", "test-digest": "c57475509cea7b85", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "AR-15_100_3-2", "test-digest": "c5cd2182d65262d6", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "AR-15_25_3-2", "test-digest": "aa74ac94f2f0ac3a", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "argument_values_the_numeric_functions_exclude", "test-digest": "ca2f016fab92f0f1", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "date-to-yyyymmdd-argument-2-with-decimals", "test-digest": "950239585c363efd", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "day-to-yyyyddd-argument-2-with-decimals", "test-digest": "2f161c2078aea2ed", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "g2-date-to-yyyymmdd-arguments", "test-digest": "d88501cb07475710", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "g2-day-to-yyyyddd-default-window", "test-digest": "a0c6b67a48f6670d", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "l1_year_to_yyyy_defaults_and_sum_window", "test-digest": "6a0c5fc422805e4e", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "year-to-yyyy-argument-2-with-decimals", "test-digest": "6a9afda14f5a5297", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

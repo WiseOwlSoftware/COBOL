@@ -1,0 +1,5 @@
+{"rule-digest": "6998bca19533c242",
+ "parts": [
+  {"id": "rule", "text": "the file position indicator indicates that an optional input file is not present: READ gives at end, START an invalid key", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_open_optional_input_absent", "test-digest": "05427a6797b05df1", "shows": ["rule"], "how": "read", "reader": "opus"}]}

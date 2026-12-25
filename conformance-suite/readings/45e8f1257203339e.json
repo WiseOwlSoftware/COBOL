@@ -1,0 +1,16 @@
+{"rule-digest": "45e8f1257203339e",
+ "parts": [
+  {"id": "group", "text": "In control footing, page heading, page footing, and report footing report groups, SOURCE clauses and associated USE statements must not reference: Group data items containing a control data item", "observable": "yes", "restricts": "yes"},
+  {"id": "subordinate", "text": "In control footing, page heading, page footing, and report footing report groups, SOURCE clauses and associated USE statements must not reference: Data items subordinate to a control data item", "observable": "yes", "restricts": "yes"},
+  {"id": "redefinition", "text": "In control footing, page heading, page footing, and report footing report groups, SOURCE clauses and associated USE statements must not reference: A redefinition of any part of a control data item", "observable": "yes", "restricts": "yes"},
+  {"id": "renaming", "text": "In control footing, page heading, page footing, and report footing report groups, SOURCE clauses and associated USE statements must not reference: A renaming of any part of a control data item", "observable": "yes", "restricts": "yes"},
+  {"id": "control-name", "text": "In page heading and page footing report groups, SOURCE clauses and USE statements must not reference control data-names", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-SR-XIII_3_20_3-5", "test-digest": "47b47deb88333118", "shows": ["control-name"], "how": "read", "reader": "opus"},
+  {"test": "type-85-footing-source-group-holding-control", "test-digest": "473aaef43d674d06", "shows": ["group"], "how": "read", "reader": "opus"},
+  {"test": "type-85-footing-use-group-holding-control", "test-digest": "36a33fade8a73824", "shows": ["group"], "how": "read", "reader": "opus"},
+  {"test": "type-85-heading-source-redefines-control", "test-digest": "e0c17d47bdb1aeb4", "shows": ["redefinition"], "how": "read", "reader": "opus"},
+  {"test": "type-85-heading-use-control-name", "test-digest": "e0582fcf2930c411", "shows": ["control-name"], "how": "read", "reader": "opus"},
+  {"test": "type-85-page-footing-source-control-name", "test-digest": "8d44cedee767cece", "shows": ["control-name"], "how": "read", "reader": "opus"},
+  {"test": "type-85-page-footing-source-renames-control", "test-digest": "f89b32090b257603", "shows": ["renaming"], "how": "read", "reader": "opus"},
+  {"test": "type-85-report-footing-source-part-of-control", "test-digest": "b820f639f9fa153b", "shows": ["subordinate"], "how": "read", "reader": "opus"}]}

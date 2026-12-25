@@ -1,0 +1,8 @@
+{"rule-digest": "f0f55e018889b88d",
+ "parts": [
+  {"id": "name", "text": "EC-PROGRAM-RESOURCES is an exception-name of the table", "observable": "yes", "restricts": "no"},
+  {"id": "fatality", "text": "the condition is fatal", "observable": "yes", "restricts": "no"},
+  {"id": "meaning", "text": "which resources are not available", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.4.4", "quote": "The runtime resources that are checked in order to determine the availability of the called program for execution are defined by the implementor."}],
+ "pairs": [
+  {"test": "2002-GR-14_5_12_1_5-T14_67", "test-digest": "db0aee9f2405f543", "shows": ["name"], "how": "read", "reader": "sonnet"},
+  {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": ["name", "fatality"], "how": "read", "reader": "sonnet"}]}

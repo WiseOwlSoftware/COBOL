@@ -3,5 +3,5 @@
   {"id": "record", "text": "the record description entries for these files shall not include the GLOBAL clause", "observable": "yes", "restricts": "yes"},
   {"id": "file", "text": "or the file description entries for these files", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "global-fd-with-same-record-area", "test-digest": "9ff2ab0b3b5e2efa", "shows": ["file"], "how": "read", "reader": "opus"},
-  {"test": "global-record-with-same-record-area", "test-digest": "b3fcda48e03c9307", "shows": ["record"], "how": "read", "reader": "opus"}]}
+  {"test": "global-fd-with-same-record-area", "test-digest": "d99e673675c7925f", "shows": ["file"], "how": "read", "reader": "opus"},
+  {"test": "global-record-with-same-record-area", "test-digest": "7a09d3ef46303684", "shows": ["record"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "9324aecec469e369",
+ "parts": [
+  {"id": "first", "text": "for the first item of the line integer-2 is its leftmost column", "observable": "yes", "restricts": "no"},
+  {"id": "next", "text": "for another item it is added to the horizontal counter", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-13_18_14_4-7", "test-digest": "70e0df6ca3bf2ddd", "shows": ["first", "next"], "how": "read", "reader": "opus"},
+  {"test": "column_placement_every_operand", "test-digest": "2fdabca0dadf67a5", "shows": ["first", "next"], "how": "read", "reader": "opus"}]}

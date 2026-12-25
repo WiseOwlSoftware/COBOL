@@ -1,0 +1,4 @@
+{"rule-digest": "679dc45f4e00927b",
+ "parts": [
+  {"id": "mode", "text": "WRITE needs the output, I-O or extend mode", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

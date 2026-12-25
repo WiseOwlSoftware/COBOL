@@ -1,0 +1,10 @@
+{"rule-digest": "e3321afee31b1f50",
+ "parts": [
+  {"id": "larger", "text": "a record above the maximum makes WRITE unsuccessful, with status", "observable": "yes", "restricts": "no"},
+  {"id": "smaller", "text": "a record below the minimum does so too", "observable": "yes", "restricts": "no"},
+  {"id": "area", "text": "the record area is unaffected", "observable": "yes", "restricts": "no"},
+  {"id": "no-write", "text": "the WRITE does not take place", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "e85-idx-write-size-not-allowed", "test-digest": "713cb11bc3fb5484", "shows": ["larger", "smaller", "area", "no-write"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1190_varying_advancing_bounds-max-indexed-use-85", "test-digest": "43e5aaf1fc3a78d9", "shows": ["larger", "area"], "how": "read", "reader": "opus"},
+  {"test": "pb1190_varying_advancing_bounds-use-85", "test-digest": "6d3a58fe8414883b", "shows": ["smaller", "area"], "how": "read", "reader": "opus"}]}

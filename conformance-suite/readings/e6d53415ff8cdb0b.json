@@ -1,0 +1,17 @@
+{"rule-digest": "e6d53415ff8cdb0b",
+ "parts": [
+  {"id": "align", "text": "the receiving operand shall have the same ALIGN clause", "observable": "yes", "restricts": "yes"},
+  {"id": "blank-when-zero", "text": "the receiving operand shall have the same BLANK WHEN ZERO clause", "observable": "yes", "restricts": "yes"},
+  {"id": "dynamic-length", "text": "the receiving operand shall have the same DYNAMIC LENGTH clause", "observable": "yes", "restricts": "yes"},
+  {"id": "justified", "text": "the receiving operand shall have the same JUSTIFIED clause", "observable": "yes", "restricts": "yes"},
+  {"id": "sign", "text": "the receiving operand shall have the same SIGN clause", "observable": "yes", "restricts": "yes"},
+  {"id": "usage", "text": "the receiving operand shall have the same USAGE clause", "observable": "yes", "restricts": "yes"},
+  {"id": "picture", "text": "the receiving operand shall have the same PICTURE clause", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "SR-14_8_3_3-p2", "test-digest": "9b1d42024a42cf33", "shows": ["align"], "how": "read", "reader": "opus"},
+  {"test": "SR-14_8_3_3-p2-2", "test-digest": "7bcc8e08cd671dc8", "shows": ["blank-when-zero"], "how": "read", "reader": "opus"},
+  {"test": "SR-14_8_3_3-p2-3", "test-digest": "5747d412706f78f8", "shows": ["dynamic-length"], "how": "read", "reader": "opus"},
+  {"test": "SR-14_8_3_3-p2-4", "test-digest": "5dfbb381f1200bf7", "shows": ["justified"], "how": "read", "reader": "opus"},
+  {"test": "SR-14_8_3_3-p2-5", "test-digest": "3a234cfe4ac8465c", "shows": ["sign"], "how": "read", "reader": "opus"},
+  {"test": "SR-14_8_3_3-p2-6", "test-digest": "d09384c83be77e3d", "shows": ["usage"], "how": "read", "reader": "opus"},
+  {"test": "SR-14_8_3_3-p2-7", "test-digest": "40906edd455da692", "shows": ["picture"], "how": "read", "reader": "opus"}]}

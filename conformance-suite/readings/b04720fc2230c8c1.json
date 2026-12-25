@@ -1,0 +1,6 @@
+{"rule-digest": "b04720fc2230c8c1",
+ "parts": [
+  {"id": "forms", "text": "EXCEPTION or ERROR, with a file-name, OUTPUT or EXTEND", "observable": "yes", "restricts": "no"},
+  {"id": "several", "text": "several file-names", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-FMT-XIII_4_8_2", "test-digest": "05dea402d0fc758a", "shows": ["forms"], "how": "read", "reader": "opus"}]}

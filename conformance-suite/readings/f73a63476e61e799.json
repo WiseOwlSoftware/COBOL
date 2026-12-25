@@ -1,0 +1,10 @@
+{"rule-digest": "f73a63476e61e799",
+ "parts": [
+  {"id": "low", "text": "argument-2 not below zero", "observable": "yes", "restricts": "no"},
+  {"id": "high", "text": "argument-2 below 86,400 (86,401 with LEAP-SECOND ON)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "combined_datetime_range_of_arguments", "test-digest": "39cef9821c231b4e", "shows": ["low", "high"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1379_time_form_floor_float_carriers_off", "test-digest": "a3530eac3c278a61", "shows": ["low"], "how": "read", "reader": "sonnet"},
+  {"test": "pb6266_combined_datetime_unsigned_wide_comp5", "test-digest": "91f908aafd80dcf0", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb65_leap_second_on", "test-digest": "969f8c15ed23adc1", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb65_wide_values", "test-digest": "c067dcd4137866aa", "shows": [], "how": "read", "reader": "sonnet"}]}

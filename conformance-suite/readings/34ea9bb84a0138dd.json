@@ -1,0 +1,8 @@
+{"rule-digest": "34ea9bb84a0138dd",
+ "parts": [
+  {"id": "space", "text": "SPACE in the FROM phrase is the alphanumeric space", "observable": "yes", "restricts": "no"},
+  {"id": "one", "text": "it is one character, not as many as the record holds", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_47_3-4", "test-digest": "f13323917ed221f3", "shows": ["space"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-14_9_47_3-4", "test-digest": "e189627893fd1988", "shows": ["space", "one"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_write_from_space", "test-digest": "9a848af5d1f886f4", "shows": ["space"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "e6931d0228da6daa",
+ "parts": [
+  {"id": "form", "text": "YYYYMMDD", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-15_4-p3", "test-digest": "1f415a059128acca", "shows": ["form"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_date_of_integer_standard_form", "test-digest": "100d3d1bf8769ff2", "shows": ["form"], "how": "read", "reader": "sonnet"}]}

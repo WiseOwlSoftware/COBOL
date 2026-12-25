@@ -1,0 +1,10 @@
+{"rule-digest": "66df2ac208c73ed1",
+ "parts": [
+  {"id": "data-item", "text": "a data-item format VALUE clause is ignored except in the execution of INITIALIZE", "observable": "yes", "restricts": "no"},
+  {"id": "table", "text": "a table format VALUE clause is ignored except in the execution of INITIALIZE", "observable": "yes", "restricts": "no"},
+  {"id": "undefined", "text": "the initial value of a data item in the file section", "observable": "no", "restricts": "no", "clause": "§2023:13.4.4", "quote": "The initial value of a data item in the file section is undefined"},
+  {"id": "length", "text": "The initial length of a dynamic-length elementary item is zero", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_3_3-1", "test-digest": "241cbcb7dc52d4b9", "shows": ["data-item", "table"], "how": "read", "reader": "opus"},
+  {"test": "g2-value-file-table-initialize", "test-digest": "8a8c30b7a8c56795", "shows": ["table"], "how": "read", "reader": "opus"},
+  {"test": "pb1241_file_section_dynamic_length_value_ignored", "test-digest": "0ac2c8b2f26407ad", "shows": ["data-item", "length"], "how": "read", "reader": "opus"}]}

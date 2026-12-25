@@ -1,0 +1,5 @@
+{"rule-digest": "c085bf6a1adf1e8d",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2002:D.1", "quote": "denotes a mapping of an uppercase letter Uxxxx to a lowercase letter Uyyyy"}],
+ "pairs": [
+  {"test": "2002-GR-D_1-2", "test-digest": "29f85f322ea4d15f", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

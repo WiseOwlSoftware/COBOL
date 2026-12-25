@@ -1,0 +1,4 @@
+{"rule-digest": "3482235670db7651",
+ "parts": [
+  {"id": "form", "text": "VALIDATE is followed by one or more identifiers", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

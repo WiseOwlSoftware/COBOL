@@ -1,0 +1,4 @@
+{"rule-digest": "8730e455be9abe69",
+ "parts": [
+  {"id": "updated", "text": "the item receives the value whenever the status is updated", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

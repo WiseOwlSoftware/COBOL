@@ -1,0 +1,9 @@
+{"rule-digest": "91bc98ee56dad35e",
+ "parts": [
+  {"id": "initial", "text": "the working-storage items of a program that has the initial attribute are initial data", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-X_2_4_2-3", "test-digest": "ee45b973c4a9b93c", "shows": ["initial"], "how": "read", "reader": "opus"},
+  {"test": "g85_f02_02", "test-digest": "b879cdd9125573e9", "shows": ["initial"], "how": "read", "reader": "opus"},
+  {"test": "g85_f02_03", "test-digest": "bafffec3b55c54e3", "shows": ["initial"], "how": "read", "reader": "opus"},
+  {"test": "l1c21_initial_program_state", "test-digest": "ab133495350e0098", "shows": ["initial"], "how": "read", "reader": "opus"},
+  {"test": "pb154_cancel_cascade", "test-digest": "4e65d268557fca71", "shows": ["initial"], "how": "read", "reader": "opus"}]}

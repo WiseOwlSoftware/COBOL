@@ -1,0 +1,6 @@
+{"rule-digest": "fc09708481949255",
+ "parts": [
+  {"id": "fill", "text": "the storage holds the fill character of the INITIALIZE clause", "observable": "yes", "restricts": "no"},
+  {"id": "undefined", "text": "without the clause", "observable": "no", "restricts": "no", "clause": "§2023:14.9.3.4", "quote": "Otherwise, the content is undefined"}],
+ "pairs": [
+  {"test": "pb151_options_fill", "test-digest": "fd76bca18bbd2981", "shows": ["fill"], "how": "read", "reader": "opus"}]}

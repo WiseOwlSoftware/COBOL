@@ -1,0 +1,4 @@
+{"rule-digest": "322ab7f2af6b7d57",
+ "parts": [
+  {"id": "position", "text": "a WRITE does not move the file position indicator", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

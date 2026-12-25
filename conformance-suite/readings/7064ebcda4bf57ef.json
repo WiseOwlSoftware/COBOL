@@ -1,0 +1,15 @@
+{"rule-digest": "7064ebcda4bf57ef",
+ "parts": [
+  {"id": "described", "text": "as though the data description identified by type-name-1 had been coded in place of the TYPE clause", "observable": "yes", "restricts": "no"},
+  {"id": "alignment", "text": "excluding the alignment", "observable": "yes", "restricts": "no"},
+  {"id": "global", "text": "excluding the GLOBAL clause", "observable": "yes", "restricts": "no"},
+  {"id": "select-when", "text": "excluding the SELECT WHEN clause", "observable": "yes", "restricts": "no"},
+  {"id": "typedef", "text": "excluding the level-number, the name and the TYPEDEF clause", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb3682_typedef_picture_less_group_usage", "test-digest": "39cfa6a2454f5972", "shows": ["described", "typedef"], "how": "read", "reader": "opus"},
+  {"test": "pb6715-flag14-type-value-zero", "test-digest": "eef95e57322901b9", "shows": ["described", "typedef"], "how": "read", "reader": "opus"},
+  {"test": "pb7851_property_through_type_and_same_as", "test-digest": "db8cf586e7191921", "shows": ["described", "typedef"], "how": "read", "reader": "opus"},
+  {"test": "pb7890_global_type_copies_validated_contained", "test-digest": "c4952e0c186c82cc", "shows": ["described", "typedef"], "how": "read", "reader": "opus"},
+  {"test": "pb7890_type_copies_validation_clauses", "test-digest": "1dae583db77b8b97", "shows": ["described", "typedef"], "how": "read", "reader": "opus"},
+  {"test": "pb7890_type_validation_beside_own_clauses", "test-digest": "9043b4e5f6637518", "shows": ["described", "typedef"], "how": "read", "reader": "opus"},
+  {"test": "suite14_type_excludes_alignment", "test-digest": "a5eab27b0799059e", "shows": ["alignment", "typedef"], "how": "read", "reader": "opus"}]}

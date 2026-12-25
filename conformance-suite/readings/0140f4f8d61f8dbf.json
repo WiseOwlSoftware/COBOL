@@ -1,0 +1,7 @@
+{"rule-digest": "0140f4f8d61f8dbf",
+ "parts": [
+  {"id": "two-statements", "text": "interpreted and executed as though two successive INSPECT statements specifying the same identifier-1 had been written with one statement being a format 1 statement and the other statement being a format 2 statement", "observable": "yes", "restricts": "no"},
+  {"id": "identification", "text": "Item identification of any identifier in the format 2 statement is done only once before executing the format 1 statement", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_21_3-18", "test-digest": "399c5d35faf2cf06", "shows": ["two-statements"], "how": "read", "reader": "opus"},
+  {"test": "pb1123_inspect_item_identification_once", "test-digest": "9262963cdf40b96c", "shows": ["two-statements", "identification"], "how": "read", "reader": "opus"}]}

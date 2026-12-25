@@ -1,0 +1,7 @@
+{"rule-digest": "5d191165b2211581",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-15_19_1-legal", "test-digest": "0388ecf9cee837d6", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "g2-day-of-integer-julian-form", "test-digest": "ac2f8ae1eabbaed5", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_f34_04", "test-digest": "8230449acd5dd1c9", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

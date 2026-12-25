@@ -1,0 +1,8 @@
+{"rule-digest": "6e68b79008efbd65",
+ "parts": [
+  {"id": "duplicates", "text": "with DUPLICATES a nonunique alternate key value is written", "observable": "yes", "restricts": "no"},
+  {"id": "order", "text": "the records are retrieved in the order in which they were written", "observable": "yes", "restricts": "no"},
+  {"id": "status-22", "text": "without DUPLICATES the WRITE is unsuccessful: invalid key condition, status 22", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1c38_write_alt_key_dup_order", "test-digest": "6f38ee95d3237a01", "shows": ["duplicates", "order", "status-22"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7032_indexed_duplicate_keys_85", "test-digest": "d2a563a4c90a0638", "shows": ["duplicates"], "how": "read", "reader": "claude-opus-5-6"}]}

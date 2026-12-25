@@ -1,0 +1,7 @@
+{"rule-digest": "3c1d458337e7767b",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2-allocate-nonpositive-null", "test-digest": "2f35cec070df1ae4", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g2-allocate-nonpositive-null-ws", "test-digest": "43658dd0a1da9432", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb151_allocate", "test-digest": "84d1c820bdec4477", "shows": [], "how": "read", "reader": "opus"}]}

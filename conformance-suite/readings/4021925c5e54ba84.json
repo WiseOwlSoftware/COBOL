@@ -1,0 +1,8 @@
+{"rule-digest": "4021925c5e54ba84",
+ "parts": [
+  {"id": "receiving", "text": "unassociated based item or type declaration: the receiving-item OCCURS rules", "observable": "yes", "restricts": "no"},
+  {"id": "sending", "text": "otherwise the sending-item rules", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_39_3-4", "test-digest": "9a263c5ff05b3113", "shows": ["sending"], "how": "read", "reader": "sonnet"},
+  {"test": "length_of_a_based_entry_and_a_type_with_depending", "test-digest": "c9b3245da3d7d9a9", "shows": ["receiving", "sending"], "how": "read", "reader": "sonnet"},
+  {"test": "pb80_based_odo_group", "test-digest": "2144e9c9b21f3aa0", "shows": ["sending"], "how": "read", "reader": "sonnet"}]}

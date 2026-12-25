@@ -1,0 +1,4 @@
+{"rule-digest": "098417658f4b5e8c",
+ "parts": [
+  {"id": "increment", "text": "the pointer goes up by one for each character examined, and ends at its initial value plus that number", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

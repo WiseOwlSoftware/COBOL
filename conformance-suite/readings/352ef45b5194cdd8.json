@@ -1,0 +1,5 @@
+{"rule-digest": "352ef45b5194cdd8",
+ "parts": [
+  {"id": "format", "text": "BASED", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "based_pointer", "test-digest": "1ce4d211e081c57c", "shows": ["format"], "how": "read", "reader": "opus"}]}

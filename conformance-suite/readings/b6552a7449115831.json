@@ -1,0 +1,8 @@
+{"rule-digest": "b6552a7449115831",
+ "parts": [
+  {"id": "feature", "text": "the feature-name of the mnemonic-name", "observable": "implementor", "restricts": "no", "clause": "§2002:A.2.6.2 SR5", "quote": "the name is associated with a feature-name specified by the implementor"},
+  {"id": "defined", "text": "the mnemonic-name is one defined in SPECIAL-NAMES for a feature-name", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-A_2_6_2-5-legal", "test-digest": "0e7bdcc12e684a9f", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "send_advancing_a_name_of_no_feature", "test-digest": "1ed5fdbf7975687a", "shows": ["defined"], "how": "read", "reader": "sonnet"},
+  {"test": "send_advancing_a_name_of_no_feature_control", "test-digest": "3cc3d156e3a91775", "shows": [], "how": "read", "reader": "sonnet"}]}

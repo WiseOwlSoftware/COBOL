@@ -1,0 +1,7 @@
+{"rule-digest": "b3b90960d8dc3e3f",
+ "parts": [
+  {"id": "temp", "text": "the value is in a temporary elementary item", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the function's type gives the type of the value", "observable": "yes", "restricts": "no"},
+  {"id": "max", "text": "EC-ARGUMENT-FUNCTION beyond the maximum length", "observable": "implementor", "restricts": "no", "clause": "§2023:15.4", "quote": "the maximum length specified by the implementor for a returned value"}],
+ "pairs": [
+  {"test": "returned_value_is_a_temporary_item_of_the_function_type", "test-digest": "0840d63f58127c00", "shows": ["temp", "type"], "how": "read", "reader": "sonnet"}]}

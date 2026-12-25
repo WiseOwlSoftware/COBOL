@@ -1,0 +1,8 @@
+{"rule-digest": "052530b6b8da34ca",
+ "parts": [
+  {"id": "literal", "text": "ASSIGN TO literal-1", "observable": "yes", "restricts": "no"},
+  {"id": "name", "text": "ASSIGN TO implementor-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "series", "text": "several of them", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-FMT-XI_2_3_2", "test-digest": "5e6b52802b8f86c3", "shows": ["literal"], "how": "read", "reader": "opus"},
+  {"test": "1985-FMT-XI_3_2_2", "test-digest": "67e38129e6af0235", "shows": ["name"], "how": "read", "reader": "sonnet"}]}

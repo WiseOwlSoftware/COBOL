@@ -1,0 +1,5 @@
+{"rule-digest": "d98764813300d7ff",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2call04_default_entry_convention", "test-digest": "c5af916ef18bb635", "shows": ["rule"], "how": "read", "reader": "opus"}]}

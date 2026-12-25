@@ -1,0 +1,8 @@
+{"rule-digest": "ac0eca8dd5fde7aa",
+ "parts": [
+  {"id": "allowed", "text": "OMITTED may be the argument of an OPTIONAL formal", "observable": "yes", "restricts": "no"},
+  {"id": "forbidden", "text": "OMITTED shall not be written for a formal without OPTIONAL", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-GR-14_1_3-3", "test-digest": "26e8534d5f4d1905", "shows": ["allowed"], "how": "read", "reader": "sonnet"},
+  {"test": "pb133_omitted_args", "test-digest": "7893b34b4df5002b", "shows": ["allowed"], "how": "read", "reader": "sonnet"},
+  {"test": "s14-call-omitted-not-optional", "test-digest": "c0d9c0d26476f7e6", "shows": ["forbidden"], "how": "read", "reader": "sonnet"}]}

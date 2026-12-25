@@ -1,0 +1,5 @@
+{"rule-digest": "9762491d58029242",
+ "parts": [
+  {"id": "where", "text": "where the rerun information is recorded", "observable": "implementor", "restricts": "no", "clause": "§1985:VII.2.12.4 GR1", "quote": "the implementor specifies where, on the reel or file, the rerun information is to be recorded"}],
+ "pairs": [
+  {"test": "1985-GR-VII_2_12_4-1", "test-digest": "23d984c5aa7a8d17", "shows": [], "how": "read", "reader": "opus"}]}

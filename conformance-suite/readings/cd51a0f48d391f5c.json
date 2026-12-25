@@ -1,0 +1,12 @@
+{"rule-digest": "cd51a0f48d391f5c",
+ "parts": [
+  {"id": "data", "text": "FILLER in a data item", "observable": "yes", "restricts": "no"},
+  {"id": "report", "text": "FILLER in a report item", "observable": "yes", "restricts": "no"},
+  {"id": "screen", "text": "FILLER in a screen item", "observable": "yes", "restricts": "no"},
+  {"id": "explicit", "text": "a FILLER item shall not be referred to", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-13_15_2-1", "test-digest": "39d8f3a2022098e2", "shows": ["screen"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-SR-13_16_18_2-2", "test-digest": "1b843a964f2254ab", "shows": ["data"], "how": "read", "reader": "opus"},
+  {"test": "g2ent01_filler_ws_cd_record", "test-digest": "c077f151abd9f24d", "shows": ["data"], "how": "read", "reader": "opus"},
+  {"test": "g2ent01_filler_ws_cd_record-ws", "test-digest": "b233b4968ee18b13", "shows": ["data"], "how": "read", "reader": "opus"},
+  {"test": "suite23_filler_and_unnamed_report_items", "test-digest": "95ab6d85025abe64", "shows": ["data", "report"], "how": "read", "reader": "opus"}]}

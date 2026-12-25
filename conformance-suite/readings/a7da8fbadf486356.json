@@ -1,0 +1,7 @@
+{"rule-digest": "a7da8fbadf486356",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2002:3.1.1", "quote": "to indicate violations of the general formats and the explicit syntax rules of standard COBOL"}],
+ "pairs": [
+  {"test": "g2ext01_external_entries_own_status", "test-digest": "d2276a11b862a75f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb6741-external-relative-key-under-redefines-85", "test-digest": "88ac157406aacaf9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_external_file_same_entries", "test-digest": "dac521215a5d98b0", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,9 @@
+{"rule-digest": "418ec983843ac962",
+ "parts": [
+  {"id": "specified", "text": "If data-name-2 references a restricted data-pointer, data-name-1 shall be specified", "observable": "yes", "restricts": "yes"},
+  {"id": "typed", "text": "and shall reference a typed data item", "observable": "yes", "restricts": "yes"},
+  {"id": "same-type", "text": "and the data item referenced by data-name-2 shall be restricted to the type of data-name-1", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-14_9_3_2-4", "test-digest": "1761a8c32e31a2ac", "shows": ["specified"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_3_2-4-2", "test-digest": "1241b79d79d6e2d7", "shows": ["same-type"], "how": "read", "reader": "opus"},
+  {"test": "pb153-allocate-restricted-returning-untyped", "test-digest": "dfbca45fdbeecb02", "shows": ["typed"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "ec399ab2a0ba7975",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-SR-XV_3_2_3-8", "test-digest": "256a196e7d29e5d8", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "debugging-85-all-procedures-and-name-in-statement", "test-digest": "e5649dc3a7b8bd65", "shows": ["rule"], "how": "read", "reader": "opus"}]}

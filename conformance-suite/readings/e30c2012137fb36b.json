@@ -1,0 +1,7 @@
+{"rule-digest": "e30c2012137fb36b",
+ "parts": [
+  {"id": "name", "text": "EC-MCS-REQUESTOR-FAILED is an exception-name of the table", "observable": "yes", "restricts": "no"},
+  {"id": "fatality", "text": "the condition is nonfatal", "observable": "yes", "restricts": "no"},
+  {"id": "meaning", "text": "the condition exists in the situation the description states", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "table13-nonfatal", "test-digest": "5dde1127075aebc0", "shows": ["name", "fatality"], "how": "read", "reader": "sonnet"}]}

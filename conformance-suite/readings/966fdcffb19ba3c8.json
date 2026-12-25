@@ -1,0 +1,5 @@
+{"rule-digest": "966fdcffb19ba3c8",
+ "parts": [
+  {"id": "rule", "text": "a positive value gives its factorial", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_f36_01", "test-digest": "577bb133cbda0319", "shows": ["rule"], "how": "read", "reader": "opus"}]}

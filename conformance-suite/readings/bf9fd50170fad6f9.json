@@ -1,0 +1,6 @@
+{"rule-digest": "bf9fd50170fad6f9",
+ "parts": [
+  {"id": "byte", "text": "the record size includes the entire byte in which that data item ends", "observable": "yes", "restricts": "no"},
+  {"id": "undefined", "text": "the value of implicit filler bit positions necessary to complete the byte is undefined", "observable": "no", "restricts": "no", "clause": "§2023:13.18.43.4 GR4", "quote": "the value of implicit filler bit positions necessary to complete the byte is undefined"}],
+ "pairs": [
+  {"test": "pb1277_record_size_bit_byte_max", "test-digest": "1b2d65b7d3a69b91", "shows": ["byte"], "how": "read", "reader": "opus"}]}

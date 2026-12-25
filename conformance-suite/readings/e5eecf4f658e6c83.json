@@ -1,0 +1,6 @@
+{"rule-digest": "e5eecf4f658e6c83",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "abnormal_termination_rolls_back", "test-digest": "fce753e06109abd5", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "abnormal_termination_rolls_back_to_the_start", "test-digest": "1ba680377aa63bdc", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

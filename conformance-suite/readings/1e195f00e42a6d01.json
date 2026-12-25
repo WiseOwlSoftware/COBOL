@@ -1,0 +1,7 @@
+{"rule-digest": "1e195f00e42a6d01",
+ "parts": [
+  {"id": "marked", "text": "a pair marked in the table is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "unmarked", "text": "a pair not marked is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-13_16_38_5-p2-legal", "test-digest": "8ecfafcd7d4a4758", "shows": ["marked"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7860_picture_floating_across_implied_point", "test-digest": "236b4bf939c9efcb", "shows": ["marked"], "how": "read", "reader": "claude-opus-5-6"}]}

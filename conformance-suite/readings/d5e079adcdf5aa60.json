@@ -1,0 +1,9 @@
+{"rule-digest": "d5e079adcdf5aa60",
+ "parts": [
+  {"id": "zero", "text": "the boundary value zero is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "negative", "text": "a negative value is incorrect: EC-ARGUMENT-FUNCTION", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-AR-15_68_2-2", "test-digest": "422aea2081a4c099", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "g2sqr01-sqrt-class-and-domain", "test-digest": "9ced398dd50a812f", "shows": ["zero", "negative"], "how": "read", "reader": "sonnet"},
+  {"test": "sqrt_of_zero_raises_no_exception", "test-digest": "96370c0774cf4417", "shows": ["zero", "negative"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_fatal_ec_constant_operands", "test-digest": "17973a8b6046f19a", "shows": ["negative"], "how": "read", "reader": "sonnet"}]}

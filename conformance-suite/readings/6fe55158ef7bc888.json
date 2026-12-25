@@ -1,0 +1,4 @@
+{"rule-digest": "6fe55158ef7bc888",
+ "parts": [
+  {"id": "same", "text": "the CODE-SET clauses of the run unit give the same character set", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:I.1.5.2.5.2", "quote": "This warning mechanism is required to flag only extensions that are syntactically distinguishable"}],
+ "pairs": []}

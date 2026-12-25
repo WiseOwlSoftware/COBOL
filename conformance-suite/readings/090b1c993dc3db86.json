@@ -1,0 +1,5 @@
+{"rule-digest": "090b1c993dc3db86",
+ "parts": [
+  {"id": "rule", "text": "a pointer to the other rules, which give the restrictions", "observable": "no", "restricts": "no", "clause": "§2023:13.18.40.6", "quote": "additional syntax rules or general rules may apply further restrictions"}],
+ "pairs": [
+  {"test": "2002-SR-13_16_38_5-p1", "test-digest": "5a398b1fe433f9d9", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

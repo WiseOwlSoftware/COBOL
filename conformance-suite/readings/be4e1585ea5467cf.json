@@ -1,0 +1,8 @@
+{"rule-digest": "be4e1585ea5467cf",
+ "parts": [
+  {"id": "name", "text": "EC-LOCALE is a level-2 exception-name of the table", "observable": "yes", "restricts": "no"},
+  {"id": "covers", "text": "EC-LOCALE covers the level-3 exception conditions of its group", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_12_1_5-T14_37", "test-digest": "527f5697df153103", "shows": ["name"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_level_2_names_select_declaratives", "test-digest": "f555533f4b07eb5e", "shows": ["covers"], "how": "read", "reader": "sonnet"},
+  {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": ["name", "covers"], "how": "read", "reader": "sonnet"}]}

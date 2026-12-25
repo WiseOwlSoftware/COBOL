@@ -1,0 +1,4 @@
+{"rule-digest": "817dad207a34e29e",
+ "parts": [
+  {"id": "status", "text": "UNLOCK gives the I-O status of the file connector a value", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

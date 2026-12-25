@@ -1,0 +1,6 @@
+{"rule-digest": "49d5bb2049a7c030",
+ "parts": [
+  {"id": "replacing", "text": "If the REPLACING phrase is specified, literal-1 or the data item referenced by identifier-2 is the sending operand", "observable": "yes", "restricts": "no"},
+  {"id": "none", "text": "If the REPLACING phrase is not specified, the sending operand is determined according to the following general rules", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "initialize_sending_operand_2023", "test-digest": "da5830c1bdd797aa", "shows": ["replacing", "none"], "how": "read", "reader": "opus"}]}

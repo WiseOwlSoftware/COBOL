@@ -1,0 +1,7 @@
+{"rule-digest": "6421a3931bacd3db",
+ "parts": [
+  {"id": "elementary", "text": "the elementary entries of the selected record determine the items that are formatted", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "format_odo_table_count_outside_record_2002", "test-digest": "e5d36a7a0352d4f4", "shows": ["elementary"], "how": "read", "reader": "opus"},
+  {"test": "format_odo_table_roundtrip_2002", "test-digest": "86fb527e3bf351e6", "shows": ["elementary"], "how": "read", "reader": "opus"},
+  {"test": "format_roundtrip_character_numeric_2002", "test-digest": "1e4e6f4cd149c73d", "shows": ["elementary"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "acd751efb54aec40",
+ "parts": [
+  {"id": "off", "text": "checking is not enabled by default and a condition not enabled is not raised", "observable": "yes", "restricts": "no"},
+  {"id": "turn", "text": "TURN enables and disables checking of the condition and of subordinate conditions", "observable": "yes", "restricts": "no"},
+  {"id": "when", "text": "a WHEN phrase of PERFORM enables checking", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "checking_enabled_by_turn_or_when", "test-digest": "c0a87fe4d90e8118", "shows": ["off", "turn", "when"], "how": "read", "reader": "sonnet"}]}

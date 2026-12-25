@@ -1,0 +1,7 @@
+{"rule-digest": "f04a9c0248dcae30",
+ "parts": [
+  {"id": "flow", "text": "the condition's truth value decides the flow", "observable": "yes", "restricts": "no"},
+  {"id": "undelimited", "text": "a statement with a conditional phrase and no terminator is conditional (it runs to the period)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_4-p5", "test-digest": "19b6336251bbd66b", "shows": ["flow", "undelimited"], "how": "read", "reader": "sonnet"},
+  {"test": "GR-14_5_3_3-3", "test-digest": "d6c6de1d119d8944", "shows": ["flow", "undelimited"], "how": "read", "reader": "sonnet"}]}

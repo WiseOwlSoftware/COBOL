@@ -1,0 +1,18 @@
+{"rule-digest": "805c8821cce35c15",
+ "parts": [
+  {"id": "rule", "text": "argument-1 is an integer", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-AR-15_73_2-1", "test-digest": "d9d21909adb173bc", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "2002-AR-15_74_2-1", "test-digest": "749fead960e3003a", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "AR-15_15_3-2", "test-digest": "8b59b975ff5af3dd", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "AR-15_16_3-1", "test-digest": "e139e9bf20aea225", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "AR-15_90_3-1", "test-digest": "1a83f55654763b3e", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "AR-15_91_3-1", "test-digest": "4d2e64e61268e4ad", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "RV-15_15_4-1", "test-digest": "8f75643f43453bb8", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "char-argument-with-decimals", "test-digest": "8dfc7afda855304d", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "char-national-argument-with-decimals", "test-digest": "90862e7542a54dfc", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "g2-char-integer-argument", "test-digest": "bd1230d386691b50", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "g2-char-national-integer-argument", "test-digest": "21abf74cb3e82efb", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "ord_and_char_positions_by_program_alphabet", "test-digest": "df8744249e9bb412", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "test-date-yyyymmdd-argument-with-decimals", "test-digest": "99cb6d2631e6d6d1", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "test-day-yyyyddd-argument-with-decimals", "test-digest": "8fa6ba68b0ddca6b", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

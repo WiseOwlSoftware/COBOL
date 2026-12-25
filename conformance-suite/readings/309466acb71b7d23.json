@@ -1,0 +1,8 @@
+{"rule-digest": "309466acb71b7d23",
+ "parts": [
+  {"id": "low", "text": "00 rejected, 01 accepted", "observable": "yes", "restricts": "no"},
+  {"id": "high", "text": "12 accepted, 13 rejected", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "calendar_date_month_bounds", "test-digest": "5b79a81c5f64cc5f", "shows": ["low", "high"], "how": "read", "reader": "sonnet"},
+  {"test": "formatted_datetime", "test-digest": "e9776e94cfc2338b", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "l1_test_formatted_datetime_national_format", "test-digest": "92997e277d80bcf3", "shows": [], "how": "read", "reader": "sonnet"}]}

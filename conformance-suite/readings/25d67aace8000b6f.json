@@ -1,0 +1,13 @@
+{"rule-digest": "25d67aace8000b6f",
+ "parts": [
+  {"id": "value", "text": "0 if valid, otherwise the position of the character in error", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "a national argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "currency", "text": "argument-2 as a currency string", "observable": "yes", "restricts": "no"},
+  {"id": "locale", "text": "LOCALE with its locale", "observable": "yes", "restricts": "no"},
+  {"id": "anycase", "text": "the argument-3 keyword ANYCASE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-AR-15_2-6-2", "test-digest": "16930c20e6e30b86", "shows": ["value", "currency", "anycase"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_5-T22_71", "test-digest": "e11018f67ad9f653", "shows": ["value"], "how": "read", "reader": "sonnet"},
+  {"test": "anycase_finds_the_currency_code_of_a_locale", "test-digest": "56eed3288dc36386", "shows": ["locale", "anycase"], "how": "read", "reader": "sonnet"},
+  {"test": "table_integer_functions_from_2002", "test-digest": "f6429cd5f93ce6b7", "shows": ["value"], "how": "read", "reader": "sonnet"},
+  {"test": "table_national_numeric_strings", "test-digest": "b8949218de337f6c", "shows": ["value", "national", "currency", "anycase"], "how": "read", "reader": "sonnet"}]}

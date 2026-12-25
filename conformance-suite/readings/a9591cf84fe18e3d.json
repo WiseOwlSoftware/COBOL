@@ -1,0 +1,8 @@
+{"rule-digest": "a9591cf84fe18e3d",
+ "parts": [
+  {"id": "plain", "text": "without LOCALE", "observable": "yes", "restricts": "no"},
+  {"id": "locale", "text": "LOCALE locale-name-1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "suite14-upper-case-locale-without-name", "test-digest": "c2d4cbb9574d9390", "shows": ["locale"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14-upper-case-name-without-locale", "test-digest": "3e3bceac703f3692", "shows": ["locale"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_locale_phrase_formats", "test-digest": "1ed488cb298ae9ae", "shows": ["plain", "locale"], "how": "read", "reader": "sonnet"}]}

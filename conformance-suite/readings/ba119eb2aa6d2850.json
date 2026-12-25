@@ -1,0 +1,8 @@
+{"rule-digest": "ba119eb2aa6d2850",
+ "parts": [
+  {"id": "subordinate", "text": "a condition-name is subordinate to the data-name with which it is associated, so that this name qualifies it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-13_14_2-21", "test-digest": "d5b1017b02bdff69", "shows": ["subordinate"], "how": "read", "reader": "opus"},
+  {"test": "SR-13_16_3-23", "test-digest": "02df752c9aae2b5f", "shows": ["subordinate"], "how": "read", "reader": "opus"},
+  {"test": "g2-dde-cd-condition-name-qualified", "test-digest": "be463168e8f03267", "shows": ["subordinate"], "how": "read", "reader": "opus"},
+  {"test": "pb567_condition_name_qualification", "test-digest": "1a4985950573391f", "shows": ["subordinate"], "how": "read", "reader": "opus"}]}

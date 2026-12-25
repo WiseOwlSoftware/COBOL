@@ -1,0 +1,16 @@
+{"rule-digest": "2e260d9feebb380b",
+ "parts": [
+  {"id": "header-alone", "text": "A returning item shall be specified in the activating statement if a returning item is specified in the procedure division header of the activated element", "observable": "yes", "restricts": "yes"},
+  {"id": "statement-alone", "text": "A returning item shall be specified in the activating statement only if a returning item is specified in the procedure division header of the activated element", "observable": "yes", "restricts": "yes"},
+  {"id": "implicit-inline", "text": "A returning item is implicitly specified in the activating element when an inline method invocation is referenced", "observable": "yes", "restricts": "no"},
+  {"id": "implicit-function", "text": "A returning item is implicitly specified in the activating element when a function is referenced", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-14_7_2-p1", "test-digest": "c4b5366f41034c14", "shows": ["header-alone"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_7_2-p1-2", "test-digest": "93fe5e8b6adfc112", "shows": ["statement-alone"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-9_3_6-L3_1-4", "test-digest": "7332e12351c4f850", "shows": ["header-alone"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-9_3_6-L3_1-5", "test-digest": "a65edc5679be9014", "shows": ["statement-alone"], "how": "read", "reader": "opus"},
+  {"test": "pb428-inline-invocation-no-returning", "test-digest": "ccba4e474aa78cbe", "shows": ["statement-alone"], "how": "read", "reader": "opus"},
+  {"test": "pb7917-call-nested-returning-call-alone", "test-digest": "dba1d5fa796ecd1e", "shows": ["statement-alone"], "how": "read", "reader": "opus"},
+  {"test": "pb7917-call-nested-returning-header-alone", "test-digest": "bbe3c5431038146c", "shows": ["header-alone"], "how": "read", "reader": "opus"},
+  {"test": "strong14-returning-function-legal", "test-digest": "d5542738a17f2fdf", "shows": ["implicit-function"], "how": "read", "reader": "opus"},
+  {"test": "strong14-returning-invoke-legal", "test-digest": "12d358e13f908826", "shows": ["implicit-inline"], "how": "read", "reader": "opus"}]}

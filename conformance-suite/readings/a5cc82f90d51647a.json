@@ -1,0 +1,12 @@
+{"rule-digest": "a5cc82f90d51647a",
+ "parts": [
+  {"id": "accepted", "text": "SELF or an item with ACTIVE-CLASS as the sender", "observable": "yes", "restricts": "no"},
+  {"id": "other", "text": "another object reference as the sender is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "factory", "text": "the FACTORY phrases shall agree", "observable": "yes", "restricts": "yes"},
+  {"id": "self-kind", "text": "SELF of the other kind is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "SR-14_9_39_3-14", "test-digest": "8584e33fd9a76b9f", "shows": ["accepted"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14-set-active-class-to-class", "test-digest": "0327810f5f3b142f", "shows": ["other"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14-set-active-class-to-interface", "test-digest": "d491127ea9fd2ba2", "shows": ["other"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14-set-active-class-to-universal", "test-digest": "ff2e92288352b372", "shows": ["other"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14_set_active_class_control", "test-digest": "420a0848cad3a88b", "shows": ["accepted"], "how": "read", "reader": "claude-opus-5-6"}]}

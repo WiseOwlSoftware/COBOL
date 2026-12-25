@@ -1,0 +1,9 @@
+{"rule-digest": "8a2a6a85f76c2d09",
+ "parts": [
+  {"id": "several", "text": "'imperative-statement' is one or more imperative statements", "observable": "yes", "restricts": "no"},
+  {"id": "period", "text": "ended by a separator period", "observable": "yes", "restricts": "no"},
+  {"id": "phrase", "text": "or by a phrase of the format", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-14_4-p7", "test-digest": "f7864ae31edbb2d0", "shows": ["several", "period", "phrase"], "how": "read", "reader": "sonnet"},
+  {"test": "SR-12_4_3-1", "test-digest": "74b1c569ac975625", "shows": ["several", "phrase"], "how": "read", "reader": "sonnet"},
+  {"test": "pb3830_phrase_association", "test-digest": "46279b0a8b0814b0", "shows": ["period", "phrase"], "how": "read", "reader": "sonnet"}]}

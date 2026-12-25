@@ -1,0 +1,8 @@
+{"rule-digest": "91e7258e6062e11f",
+ "parts": [
+  {"id": "program", "text": "a program's procedure division contains statements to be executed", "observable": "yes", "restricts": "no"},
+  {"id": "function", "text": "a function's does", "observable": "yes", "restricts": "no"},
+  {"id": "method", "text": "a method's does", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1c22_positional_formals_oo_func", "test-digest": "cbed4c8281a3fc4f", "shows": ["function", "method"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1146_procedure_division_formats", "test-digest": "fd3946056b3d6fb9", "shows": ["program"], "how": "read", "reader": "sonnet"}]}

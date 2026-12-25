@@ -1,0 +1,4 @@
+{"rule-digest": "a9fe4648a47a3027",
+ "parts": [
+  {"id": "set", "text": "the status is set to a value of the invalid key condition", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

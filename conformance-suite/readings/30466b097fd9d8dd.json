@@ -1,0 +1,14 @@
+{"rule-digest": "30466b097fd9d8dd",
+ "parts": [
+  {"id": "operands", "text": "identifier-1 and literal-1, several of them", "observable": "yes", "restricts": "no"},
+  {"id": "upon", "text": "UPON mnemonic-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "no-advancing", "text": "WITH NO ADVANCING", "observable": "yes", "restricts": "no"},
+  {"id": "end-display", "text": "END-DISPLAY", "observable": "yes", "restricts": "no"},
+  {"id": "screen", "text": "format 2, a screen-name with the AT and EXCEPTION phrases", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_10_3-13", "test-digest": "7ceff6ad96e11573", "shows": ["screen"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-14_8_10_3-14", "test-digest": "1d78df0f56e110cd", "shows": ["screen"], "how": "read", "reader": "sonnet"},
+  {"test": "display_screen_at_integers", "test-digest": "52b27594bfafadd7", "shows": ["screen"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_display_format1_elements", "test-digest": "695544fe1be5f7bb", "shows": ["operands", "no-advancing", "end-display"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_accept_and_display_without_a_mnemonic", "test-digest": "5d9865238f90a4b8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_device_mnemonic_in_display", "test-digest": "f33385a27085f7f6", "shows": ["upon"], "how": "read", "reader": "sonnet"}]}

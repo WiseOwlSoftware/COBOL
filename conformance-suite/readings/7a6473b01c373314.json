@@ -1,0 +1,10 @@
+{"rule-digest": "7a6473b01c373314",
+ "parts": [
+  {"id": "ec", "text": "an inexact value under PROHIBITED sets EC-SIZE-TRUNCATION", "observable": "yes", "restricts": "no"},
+  {"id": "size", "text": "the size error condition exists", "observable": "yes", "restricts": "no"},
+  {"id": "unchanged", "text": "the resultant is unchanged", "observable": "yes", "restricts": "no"},
+  {"id": "exact", "text": "an exactly representable value is stored", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1196_float_resultant_rounded_mode", "test-digest": "3a59fa3a8a32e12a", "shows": ["ec", "size", "unchanged", "exact"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1606_float_sender_exact_value", "test-digest": "ded5c86b6a65c288", "shows": ["size", "unchanged", "exact"], "how": "read", "reader": "sonnet"},
+  {"test": "pb2638_float_edited_rounded_store", "test-digest": "9280cf14989808d2", "shows": ["ec", "size", "unchanged", "exact"], "how": "read", "reader": "sonnet"}]}

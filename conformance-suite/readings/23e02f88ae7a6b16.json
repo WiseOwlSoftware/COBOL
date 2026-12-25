@@ -1,0 +1,8 @@
+{"rule-digest": "23e02f88ae7a6b16",
+ "parts": [
+  {"id": "filler", "text": "the FILLER phrase: filler items are initialized", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "ALL TO VALUE: items with VALUE have their values", "observable": "yes", "restricts": "no"},
+  {"id": "default", "text": "the DEFAULT phrase: the other items have the default of their category", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1233_constant_record_initialize_content", "test-digest": "189ea5cd953f3a52", "shows": ["value", "default"], "how": "read", "reader": "opus"},
+  {"test": "pb8032_edited_items_without_value", "test-digest": "0dc4d5997d60c0a2", "shows": ["filler", "default"], "how": "read", "reader": "opus"}]}

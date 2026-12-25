@@ -1,0 +1,14 @@
+{"rule-digest": "948f1c6bbe99ba29",
+ "parts": [
+  {"id": "simple", "text": "format 1: identifiers and literals repeated, several receivers, both SIZE ERROR phrases, END-ADD", "observable": "yes", "restricts": "no"},
+  {"id": "simple-rounded", "text": "format 1: ROUNDED", "observable": "yes", "restricts": "no"},
+  {"id": "giving", "text": "format 2: with and without TO, literals and identifiers", "observable": "yes", "restricts": "no"},
+  {"id": "giving-more", "text": "format 2: several receivers, ROUNDED, both SIZE ERROR phrases, END-ADD", "observable": "yes", "restricts": "no"},
+  {"id": "corresponding", "text": "format 3: CORRESPONDING and CORR, ROUNDED, both SIZE ERROR phrases, END-ADD", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2-add-three-formats", "test-digest": "ef741ce65883eb8d", "shows": ["simple", "simple-rounded", "giving", "giving-more", "corresponding"], "how": "read", "reader": "sonnet"},
+  {"test": "optional_on_size_error", "test-digest": "f7b22ac903614c3b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb134_giving_sending_operands", "test-digest": "770bc83a7b3df33a", "shows": ["giving"], "how": "read", "reader": "opus"},
+  {"test": "pb45_function_in_sending_operands", "test-digest": "84ee5a1bf7c666dc", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5203_add_giving_two_addends", "test-digest": "30f45d24adeb67e4", "shows": ["giving"], "how": "read", "reader": "opus"},
+  {"test": "phrase_order_arithmetic", "test-digest": "8ee6647f6da91ecd", "shows": [], "how": "read", "reader": "opus"}]}

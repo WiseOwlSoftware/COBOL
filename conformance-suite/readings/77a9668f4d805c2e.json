@@ -1,0 +1,7 @@
+{"rule-digest": "77a9668f4d805c2e",
+ "parts": [
+  {"id": "type", "text": "the function has the type the row states", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the seconds past midnight of the system clock", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "RV-15_80_3-1", "test-digest": "6f91c4bc1211699a", "shows": ["type", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "RV-15_80_3-2", "test-digest": "a53a0b8a20f778ba", "shows": ["type", "value"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "b7c45a9bf89d8bcd",
+ "parts": [
+  {"id": "first", "text": "+ is accepted as the first symbol", "observable": "yes", "restricts": "no"},
+  {"id": "after", "text": "no symbol may precede it", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-13_16_38_5-T12_4-legal", "test-digest": "90a1bb84a45db950", "shows": ["first"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "table11_4_accepted_neighbour", "test-digest": "93de3ef2d53a2d9f", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

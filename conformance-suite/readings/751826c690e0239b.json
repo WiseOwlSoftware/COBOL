@@ -1,0 +1,12 @@
+{"rule-digest": "751826c690e0239b",
+ "parts": [
+  {"id": "keys", "text": "ON ASCENDING, DESCENDING KEY, several phrases, several data-names", "observable": "yes", "restricts": "no"},
+  {"id": "duplicates", "text": "WITH DUPLICATES IN ORDER", "observable": "yes", "restricts": "no"},
+  {"id": "sequence", "text": "COLLATING SEQUENCE IS alphabet-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "input-procedure", "text": "INPUT PROCEDURE IS, THROUGH, THRU", "observable": "yes", "restricts": "no"},
+  {"id": "output-procedure", "text": "OUTPUT PROCEDURE IS, THROUGH, THRU", "observable": "yes", "restricts": "no"},
+  {"id": "using", "text": "USING, several files", "observable": "yes", "restricts": "no"},
+  {"id": "giving", "text": "GIVING, several files", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-FMT-XI_4_4_2", "test-digest": "d81d86a50f03af4b", "shows": ["duplicates"], "how": "read", "reader": "opus"},
+  {"test": "pb7033_sort_sd_forms_85", "test-digest": "79d31706a9881ec9", "shows": ["keys", "duplicates", "sequence", "input-procedure", "output-procedure", "using", "giving"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,8 @@
+{"rule-digest": "2c45e555a075b4b0",
+ "parts": [
+  {"id": "detect", "text": "START does not detect a lock", "observable": "yes", "restricts": "no"},
+  {"id": "acquire", "text": "it does not acquire one", "observable": "yes", "restricts": "no"},
+  {"id": "release", "text": "it does not release one", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_37_3-3-2", "test-digest": "24268610869faedb", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1_start_no_record_locks", "test-digest": "ef3b1e30288650ed", "shows": ["detect", "acquire", "release"], "how": "read", "reader": "claude-opus-5-6"}]}

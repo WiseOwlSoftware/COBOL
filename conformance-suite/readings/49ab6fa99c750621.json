@@ -1,0 +1,11 @@
+{"rule-digest": "49ab6fa99c750621",
+ "parts": [
+  {"id": "no-update", "text": "no logical record updating takes place", "observable": "yes", "restricts": "no"},
+  {"id": "area", "text": "the content of the record area is unaffected", "observable": "yes", "restricts": "no"},
+  {"id": "status", "text": "the I-O status is updated as indicated in other general rules", "observable": "yes", "restricts": "no"},
+  {"id": "control", "text": "The transfer of control depends on other clauses and the value of I-O status", "observable": "no", "restricts": "no", "clause": "§2023:14.9.35.4", "quote": "The transfer of control depends on other clauses and the value of I-O status"}],
+ "pairs": [
+  {"test": "l1m8_rewrite_unsuccessful_no_update", "test-digest": "e547eb8bba6ac817", "shows": ["no-update", "area", "status"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1168_ls_rewrite_gr17", "test-digest": "853dc11a24e6fa3b", "shows": ["no-update", "status"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1168_rs_rewrite_size_gr16_2023", "test-digest": "e37f478d7a9fa8d0", "shows": ["no-update", "status"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7263_rewrite_file_runtime_length", "test-digest": "761819033ef82b50", "shows": ["no-update", "status"], "how": "read", "reader": "claude-opus-5-6"}]}

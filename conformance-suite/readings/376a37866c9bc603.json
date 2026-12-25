@@ -1,0 +1,15 @@
+{"rule-digest": "376a37866c9bc603",
+ "parts": [
+  {"id": "literal", "text": "the default is the value of literal-1", "observable": "yes", "restricts": "no"},
+  {"id": "identifier", "text": "the default is the value of the item of identifier-1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_16_3-2", "test-digest": "18d403fe58559f42", "shows": ["literal", "identifier"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-default-contained-local", "test-digest": "cc5fad96d9d7d4f5", "shows": ["identifier"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-default-contained-subscripted", "test-digest": "ffb0b6ca9b9a3663", "shows": ["identifier"], "how": "read", "reader": "opus"},
+  {"test": "pb7235-default-dynamic-capacity-occurrence", "test-digest": "58ecd86fd079669e", "shows": ["identifier"], "how": "read", "reader": "opus"},
+  {"test": "pb7235-default-held-per-occurrence", "test-digest": "6e985db62ffdf27a", "shows": ["identifier"], "how": "read", "reader": "opus"},
+  {"test": "pb7235-default-read-in-table-all", "test-digest": "60b047487d4c733b", "shows": ["literal"], "how": "read", "reader": "opus"},
+  {"test": "pb7235-default-variable-length-group", "test-digest": "fe1191c44a2d379d", "shows": ["identifier"], "how": "read", "reader": "opus"},
+  {"test": "pb7235-validate-contained-activations", "test-digest": "bfbad4b0fbc1d2f5", "shows": ["identifier"], "how": "read", "reader": "opus"},
+  {"test": "pb7235-validate-view-occurrence", "test-digest": "8a296015d2d917f9", "shows": ["identifier"], "how": "read", "reader": "opus"},
+  {"test": "pb7249-validate-default-is-counter", "test-digest": "e51da64d43801dda", "shows": ["identifier"], "how": "read", "reader": "opus"}]}

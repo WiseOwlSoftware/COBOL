@@ -1,0 +1,7 @@
+{"rule-digest": "4524cb1b6ea36236",
+ "parts": [
+  {"id": "delimiter", "text": "literal-2 or identifier-2 delimits the move", "observable": "yes", "restricts": "no"},
+  {"id": "size", "text": "SIZE: the complete item is moved", "observable": "yes", "restricts": "no"},
+  {"id": "dynamic", "text": "a dynamic-length identifier-1: its current length", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb664_string_operand_screen", "test-digest": "32c324513192bdd7", "shows": ["delimiter", "size"], "how": "read", "reader": "claude-opus-5-6"}]}

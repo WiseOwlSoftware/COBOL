@@ -1,0 +1,6 @@
+{"rule-digest": "929d949ce97b1a02",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "external_type_shares_storage_2023", "test-digest": "a3263d20d993f6d9", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "typedef_external", "test-digest": "e5b927d31e2e4172", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

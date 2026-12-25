@@ -1,0 +1,6 @@
+{"rule-digest": "6254fc8e331adebf",
+ "parts": [
+  {"id": "object", "text": "EXCEPTION-OBJECT is set to null", "observable": "yes", "restricts": "no"},
+  {"id": "status", "text": "the last exception status is set to indicate no exception", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_39_4-28", "test-digest": "f2724419a8f17265", "shows": ["status"], "how": "read", "reader": "claude-opus-5-6"}]}

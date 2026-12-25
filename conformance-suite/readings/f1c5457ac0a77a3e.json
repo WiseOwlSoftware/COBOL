@@ -1,0 +1,5 @@
+{"rule-digest": "f1c5457ac0a77a3e",
+ "parts": [
+  {"id": "rule", "text": "unexpected results may occur among overlapping receivers", "observable": "no", "restricts": "no", "clause": "§2023:14.6.10", "quote": "there may be unexpected results among those receiving operands."}],
+ "pairs": [
+  {"test": "GR-14_6_10-2", "test-digest": "d7e27c3bd16a4a7d", "shows": [], "how": "read", "reader": "sonnet"}]}

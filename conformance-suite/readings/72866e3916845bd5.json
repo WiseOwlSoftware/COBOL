@@ -1,0 +1,5 @@
+{"rule-digest": "72866e3916845bd5",
+ "parts": [
+  {"id": "describes", "text": "The date, time, and combined date and time formats described below are arguments to intrinsic functions that provide international date and time support in COBOL. NOTE 1 These date and time formats are representations of formats in ISO 8601-1.", "observable": "no", "restricts": "no", "clause": "§2023:15.3.1.1", "quote": "formats described below are arguments to intrinsic functions"}],
+ "pairs": [
+  {"test": "suite14_datetime_formats", "test-digest": "2be637bdf770e4e2", "shows": [], "how": "read", "reader": "sonnet"}]}

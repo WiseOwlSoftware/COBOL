@@ -1,0 +1,5 @@
+{"rule-digest": "f908be1b729ef01d",
+ "parts": [
+  {"id": "rule", "text": "letters, ideographs, syllabic characters, digits, modifiers and combining marks may form user-defined words", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-C-p1", "test-digest": "0b1b183f01a15611", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

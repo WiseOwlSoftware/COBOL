@@ -1,0 +1,10 @@
+{"rule-digest": "a0b1d4fc95f791d3",
+ "parts": [
+  {"id": "name", "text": "a) exception-name-1 is raised in the activating element, if checking is enabled there", "observable": "yes", "restricts": "no"},
+  {"id": "object", "text": "b) the object referenced by identifier-1 becomes the current exception object", "observable": "yes", "restricts": "no"},
+  {"id": "last", "text": "c) 1 LAST: the condition currently raised is set to exist", "observable": "yes", "restricts": "no"},
+  {"id": "not-specified", "text": "c) 1 an EC-USER condition not in the RAISING phrase of the header: EC-RAISING-NOT-SPECIFIED instead", "observable": "yes", "restricts": "no"},
+  {"id": "none-raised", "text": "c) 2 no condition is raised: RAISING LAST is ignored", "observable": "yes", "restricts": "no"},
+  {"id": "result", "text": "execution continues after the result is returned", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2exi04_exit_raising_each_format", "test-digest": "2cbe5f6c2edff2f1", "shows": ["name", "object", "last", "not-specified", "none-raised", "result"], "how": "read", "reader": "opus"}]}

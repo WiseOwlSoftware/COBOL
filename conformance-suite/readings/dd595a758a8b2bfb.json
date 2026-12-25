@@ -1,0 +1,10 @@
+{"rule-digest": "dd595a758a8b2bfb",
+ "parts": [
+  {"id": "args", "text": "two arguments are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "count", "text": "another number of arguments is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "FMT-15_79_2", "test-digest": "b466f7f8761a5da1", "shows": ["args"], "how": "read", "reader": "sonnet"},
+  {"test": "formatted_datetime", "test-digest": "e9776e94cfc2338b", "shows": ["args"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14-seconds-from-formatted-time-one-argument", "test-digest": "1ccb6f2f77985a30", "shows": ["count"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14-seconds-from-formatted-time-three-arguments", "test-digest": "df3e986200151e07", "shows": ["count"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_format_argument_counts", "test-digest": "3f18af12b1ae5e74", "shows": ["args"], "how": "read", "reader": "sonnet"}]}

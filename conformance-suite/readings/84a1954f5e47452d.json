@@ -1,0 +1,6 @@
+{"rule-digest": "84a1954f5e47452d",
+ "parts": [
+  {"id": "nine", "text": "only 9", "observable": "yes", "restricts": "no"},
+  {"id": "others", "text": "with P, S, V", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb535_picture_category_size_2023", "test-digest": "c35226dabcdec065", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

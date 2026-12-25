@@ -1,0 +1,8 @@
+{"rule-digest": "66b0b5dd6282e384",
+ "parts": [
+  {"id": "alphanumeric", "text": "an alphanumeric argument of one character", "observable": "yes", "restricts": "no"},
+  {"id": "alphabetic", "text": "an alphabetic argument of one character", "observable": "yes", "restricts": "no"},
+  {"id": "class", "text": "another class is not allowed", "observable": "yes", "restricts": "yes"},
+  {"id": "length", "text": "an argument of another length makes the result undefined", "observable": "no", "restricts": "no", "clause": "§1989:A.2.2", "quote": "then the result of such a reference is undefined"}],
+ "pairs": [
+  {"test": "w85_pb7024_char_ord", "test-digest": "36fd650854257093", "shows": ["alphanumeric"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,9 @@
+{"rule-digest": "e8ec83d1a095a784",
+ "parts": [
+  {"id": "one", "text": "IS alphabet-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "two", "text": "alphabet-name-1 alphabet-name-2", "observable": "yes", "restricts": "no"},
+  {"id": "alphanumeric", "text": "FOR ALPHANUMERIC", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "FOR NATIONAL", "observable": "yes", "restricts": "no"},
+  {"id": "both", "text": "both FOR phrases in either order", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-13_16_13_1", "test-digest": "ebcbd0cb08aa869b", "shows": ["one"], "how": "read", "reader": "opus"}]}

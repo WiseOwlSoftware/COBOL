@@ -1,0 +1,8 @@
+{"rule-digest": "dc40c74f1bc13e43",
+ "parts": [
+  {"id": "zero", "text": "a length of zero", "observable": "yes", "restricts": "no"},
+  {"id": "negative", "text": "a negative length", "observable": "yes", "restricts": "no"},
+  {"id": "noninteger", "text": "a length that is no integer", "observable": "yes", "restricts": "no"},
+  {"id": "too-long", "text": "a length greater than the key", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_41_4-14", "test-digest": "8be3c5875a60c845", "shows": ["zero", "too-long"], "how": "read", "reader": "claude-opus-5-6"}]}

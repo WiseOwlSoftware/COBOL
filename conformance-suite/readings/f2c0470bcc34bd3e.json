@@ -1,0 +1,8 @@
+{"rule-digest": "f2c0470bcc34bd3e",
+ "parts": [
+  {"id": "format-1", "text": "in standard-decimal arithmetic the format 1 product is that of the arithmetic expression", "observable": "yes", "restricts": "no"},
+  {"id": "format-2", "text": "in standard-decimal arithmetic the format 2 product is that of the arithmetic expression", "observable": "yes", "restricts": "no"},
+  {"id": "binary", "text": "the same in standard-binary arithmetic", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_26_4-3", "test-digest": "97e932d221be198c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1c19_multiply_standard_decimal", "test-digest": "a4a18fbebe298387", "shows": [], "how": "read", "reader": "opus"}]}

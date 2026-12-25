@@ -1,0 +1,9 @@
+{"rule-digest": "27fcee1ab6eb9195",
+ "parts": [
+  {"id": "phrases", "text": "the five formats, with several receivers, ROUNDED, ON SIZE ERROR, NOT ON SIZE ERROR and END-DIVIDE", "observable": "yes", "restricts": "no"},
+  {"id": "literals", "text": "a literal as first and as second operand", "observable": "yes", "restricts": "no"},
+  {"id": "identifiers", "text": "an identifier as divisor and as dividend in each format", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-14_8_11_1", "test-digest": "3f2943d7d36ead98", "shows": ["literals"], "how": "read", "reader": "opus"},
+  {"test": "divide_formats_with_identifiers", "test-digest": "db1886af6960cc2d", "shows": ["phrases", "identifiers"], "how": "read", "reader": "sonnet"},
+  {"test": "g2div02_rounded_each_format", "test-digest": "636c59e6d4d5a239", "shows": ["phrases", "literals", "identifiers"], "how": "read", "reader": "sonnet"}]}

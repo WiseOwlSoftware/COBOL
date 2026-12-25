@@ -1,0 +1,6 @@
+{"rule-digest": "b88c19231ed18395",
+ "parts": [
+  {"id": "value", "text": "the greatest value minus the least value", "observable": "yes", "restricts": "no"},
+  {"id": "comparison", "text": "the comparisons follow the rules for simple conditions", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf40_07", "test-digest": "7c50301d4fba0ee9", "shows": ["value", "comparison"], "how": "read", "reader": "opus"}]}

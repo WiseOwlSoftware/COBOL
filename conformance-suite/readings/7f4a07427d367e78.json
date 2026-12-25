@@ -1,0 +1,7 @@
+{"rule-digest": "7f4a07427d367e78",
+ "parts": [
+  {"id": "never-called", "text": "a program not called in the run unit: no action, control goes on", "observable": "yes", "restricts": "no"},
+  {"id": "canceled", "text": "a program called and at present canceled: no action, control goes on", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb154_cancel_cascade", "test-digest": "4e65d268557fca71", "shows": ["canceled"], "how": "read", "reader": "opus"},
+  {"test": "pb154_cancel_scope", "test-digest": "177168123e4d25f5", "shows": ["never-called"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,15 @@
+{"rule-digest": "d28007ca7887720e",
+ "parts": [
+  {"id": "refused", "text": "a zero-length literal argument is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "AR-15_59_3-3", "test-digest": "f804c8683b716b78", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "AR-15_71_3-2", "test-digest": "17a1503858638350", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "AR-15_72_3-2", "test-digest": "2bd84c21e5d845e3", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "RV-15_66_4-1", "test-digest": "921fd801fd1ea711", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "literals_with_characters_as_arguments", "test-digest": "6a9edc9daff9f38b", "shows": [], "how": "read", "reader": "sonnet", "places": 5},
+  {"test": "max-zero-length-literal", "test-digest": "f037b9cdee1b8074", "shows": ["refused"], "how": "read", "reader": "sonnet"},
+  {"test": "min-zero-length-literal", "test-digest": "605adf84b49d1b69", "shows": ["refused"], "how": "read", "reader": "sonnet"},
+  {"test": "national-of-zero-length-literal", "test-digest": "2d448cb20eeecd4d", "shows": ["refused"], "how": "read", "reader": "sonnet"},
+  {"test": "nonzero_length_literal_arguments_min_and_ord", "test-digest": "2884cac529f3370e", "shows": [], "how": "read", "reader": "sonnet", "places": 3},
+  {"test": "ord-max-zero-length-literal", "test-digest": "14b72c2228679e36", "shows": ["refused"], "how": "read", "reader": "sonnet"},
+  {"test": "ord-min-zero-length-literal", "test-digest": "d09d876741204934", "shows": ["refused"], "how": "read", "reader": "sonnet"}]}

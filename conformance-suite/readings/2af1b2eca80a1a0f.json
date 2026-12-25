@@ -1,0 +1,9 @@
+{"rule-digest": "2af1b2eca80a1a0f",
+ "parts": [
+  {"id": "name", "text": "the exception-name is an exception-name", "observable": "yes", "restricts": "no"},
+  {"id": "category", "text": "its category, as the Cat column gives it", "observable": "yes", "restricts": "no"},
+  {"id": "condition", "text": "the condition of the Description column is what raises it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "ec_flow_search_set_capacity", "test-digest": "eb2f231a7f25610e", "shows": ["condition"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_ec_flow_search_is_fatal", "test-digest": "25e4132ffc61a249", "shows": ["name", "category"], "how": "read", "reader": "sonnet"},
+  {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": ["name", "category"], "how": "read", "reader": "sonnet"}]}

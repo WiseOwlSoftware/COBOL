@@ -1,0 +1,4 @@
+{"rule-digest": "1689d4b9bcb51ef0",
+ "parts": [
+  {"id": "code-set", "text": "CODE-SET alphabet-name-1, with and without IS", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

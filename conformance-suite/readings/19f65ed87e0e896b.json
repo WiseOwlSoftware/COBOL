@@ -1,0 +1,8 @@
+{"rule-digest": "19f65ed87e0e896b",
+ "parts": [
+  {"id": "name", "text": "the exception-name is an exception-name", "observable": "yes", "restricts": "no"},
+  {"id": "category", "text": "its category, as the Cat column gives it", "observable": "yes", "restricts": "no"},
+  {"id": "condition", "text": "the condition of the Description column is what raises it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb5577-validate-relation-stage", "test-digest": "ee8dff9b96520507", "shows": ["condition"], "how": "read", "reader": "sonnet"},
+  {"test": "table13-nonfatal", "test-digest": "5dde1127075aebc0", "shows": ["name", "category"], "how": "read", "reader": "sonnet"}]}

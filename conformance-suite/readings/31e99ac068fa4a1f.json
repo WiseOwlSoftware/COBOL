@@ -1,5 +1,10 @@
 {"rule-digest": "31e99ac068fa4a1f",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "positive", "text": "a positive integer level is accepted and used", "observable": "yes", "restricts": "no"},
+  {"id": "integer", "text": "a non-integer argument-4 is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "value", "text": "zero or negative is an incorrect value: EC-ARGUMENT-FUNCTION", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-AR-15_69_2-5", "test-digest": "9903a347434975fe", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c4-7"}]}
+  {"test": "2002-AR-15_69_2-5", "test-digest": "9903a347434975fe", "shows": ["positive", "integer", "value"], "how": "read", "reader": "refute-tests-a1-c4-7"},
+  {"test": "AR-15_85_3-6", "test-digest": "9d03a0dea8e21df0", "shows": ["positive"], "how": "read", "reader": "sonnet"},
+  {"test": "standard-compare-level-with-decimals", "test-digest": "99b7993b6595269f", "shows": ["integer"], "how": "read", "reader": "sonnet"},
+  {"test": "standard_compare_level_of_zero", "test-digest": "c5e48e61b2168da5", "shows": ["positive", "value"], "how": "read", "reader": "sonnet"}]}

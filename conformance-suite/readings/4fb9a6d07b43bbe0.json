@@ -1,0 +1,11 @@
+{"rule-digest": "4fb9a6d07b43bbe0",
+ "parts": [
+  {"id": "ignored", "text": "The initial setting of the search index is ignored", "observable": "yes", "restricts": "no"},
+  {"id": "range", "text": "At no time is it set to a value outside the elements of the table", "observable": "yes", "restricts": "no"},
+  {"id": "no-match", "text": "no setting satisfies the WHEN phrase: unsuccessful, EC-RANGE-SEARCH-NO-MATCH", "observable": "yes", "restricts": "no"},
+  {"id": "success", "text": "all conditions satisfied: successful", "observable": "yes", "restricts": "no"},
+  {"id": "manner", "text": "Its setting is varied during the search operation in a manner specified by the implementor", "observable": "implementor", "restricts": "no", "clause": "§2014:14.9.35.3", "quote": "Its setting is varied during the search operation in a manner specified by the implementor"}],
+ "pairs": [
+  {"test": "ec_range_search", "test-digest": "bb1edde51bd06788", "shows": ["no-match"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1_search_all_index_and_others", "test-digest": "0f6643aa107da6f6", "shows": ["ignored", "success"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb447_search_all_index_stays_in_table", "test-digest": "3e0a752598626a59", "shows": ["range", "success"], "how": "read", "reader": "claude-opus-5-6"}]}

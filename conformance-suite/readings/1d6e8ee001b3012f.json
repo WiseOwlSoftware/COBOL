@@ -1,0 +1,16 @@
+{"rule-digest": "1d6e8ee001b3012f",
+ "parts": [
+  {"id": "order", "text": "each stage is done for all elements before the next stage", "observable": "yes", "restricts": "no"},
+  {"id": "omitted", "text": "a stage is left out when no clause applies or every element failed an earlier stage", "observable": "yes", "restricts": "no"},
+  {"id": "occurs", "text": "OCCURS affects each stage: every occurrence is processed", "observable": "yes", "restricts": "no"},
+  {"id": "present", "text": "REDEFINES and PRESENT WHEN affect each stage: an item that is not present is not processed", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb5577-validate-activates-checking-off", "test-digest": "6c88c49682a6d249", "shows": ["order", "omitted"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-content-order", "test-digest": "116f649f44549c96", "shows": ["order", "occurs"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-content-stage", "test-digest": "5b4830bd670f0c0b", "shows": ["occurs"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-format-stage", "test-digest": "2582ed780f3fa051", "shows": ["occurs"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-no-checked-element", "test-digest": "510601c2724b4a7b", "shows": ["omitted"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-present-when", "test-digest": "f768b1bde814e1f6", "shows": ["present"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-relation-after-content-function", "test-digest": "f3541f4ffaf89c77", "shows": ["order", "omitted", "occurs"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-relation-stage", "test-digest": "ee8dff9b96520507", "shows": ["omitted"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-status-stages", "test-digest": "b191c3fa3fd98763", "shows": ["occurs"], "how": "read", "reader": "sonnet"}]}

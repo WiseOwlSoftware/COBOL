@@ -1,0 +1,6 @@
+{"rule-digest": "8f365ab4bf03eb84",
+ "parts": [
+  {"id": "form", "text": "FUNCTION REVERSE (argument-1)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-15_78_2", "test-digest": "de4dcf8b4a5c0343", "shows": ["form"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_f39_03", "test-digest": "5f8af3d3395d20cc", "shows": ["form"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,11 @@
+{"rule-digest": "a28c2fc3d8de8fa8",
+ "parts": [
+  {"id": "identifiers", "text": "INITIALIZE { identifier-1 } …", "observable": "yes", "restricts": "no"},
+  {"id": "filler", "text": "[ WITH FILLER ]", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "[ { ALL ", "observable": "yes", "restricts": "yes"},
+  {"id": "replacing", "text": "[ THEN REPLACING { category-name DATA BY { identifier-2 ", "observable": "yes", "restricts": "yes"},
+  {"id": "default", "text": "[ THEN TO DEFAULT ]", "observable": "yes", "restricts": "no"},
+  {"id": "names", "text": "the category names other than MESSAGE-TAG", "observable": "yes", "restricts": "no"},
+  {"id": "message-tag", "text": "MESSAGE-TAG", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "initialize-message-tag", "test-digest": "6d54695209050a55", "shows": ["filler", "default", "message-tag"], "how": "read", "reader": "opus"}]}

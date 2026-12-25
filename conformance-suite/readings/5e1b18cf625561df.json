@@ -1,0 +1,12 @@
+{"rule-digest": "5e1b18cf625561df",
+ "parts": [
+  {"id": "contains", "text": "RECORD CONTAINS integer-1 CHARACTERS", "observable": "yes", "restricts": "no"},
+  {"id": "varying", "text": "RECORD IS VARYING IN SIZE FROM ... TO, DEPENDING ON", "observable": "yes", "restricts": "no"},
+  {"id": "range", "text": "RECORD CONTAINS integer-4 TO integer-5 CHARACTERS", "observable": "yes", "restricts": "no"},
+  {"id": "data-record", "text": "DATA RECORD IS, DATA RECORDS ARE", "observable": "yes", "restricts": "no"},
+  {"id": "data-series", "text": "several data-names", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-FMT-XI_3_2_2", "test-digest": "67e38129e6af0235", "shows": ["contains", "data-record"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-XI_3_2_1-p1", "test-digest": "949b0b114d12bce8", "shows": ["data-series"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7033_sd_record_forms_85", "test-digest": "6a1e523405da5696", "shows": ["contains", "range", "data-record"], "how": "read", "reader": "opus"},
+  {"test": "pb7033_sort_sd_forms_85", "test-digest": "79d31706a9881ec9", "shows": ["contains", "varying", "range", "data-record"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,10 @@
+{"rule-digest": "0b6f557443e17c20",
+ "parts": [
+  {"id": "sum", "text": "the sum of the elementary items, without redefinitions", "observable": "yes", "restricts": "no"},
+  {"id": "rename", "text": "without renamings", "observable": "yes", "restricts": "no"},
+  {"id": "sync", "text": "with the implicit FILLER of synchronization", "observable": "yes", "restricts": "no"},
+  {"id": "minimum", "text": "a) the minimum number of table elements gives the minimum", "observable": "yes", "restricts": "no"},
+  {"id": "maximum", "text": "b) the maximum number gives the maximum", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_41_3-8-legal", "test-digest": "0cd086bc468c15af", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "GR-13_18_43_4-8", "test-digest": "9f752cb65ae01480", "shows": ["sum"], "how": "read", "reader": "claude-opus-5-6"}]}

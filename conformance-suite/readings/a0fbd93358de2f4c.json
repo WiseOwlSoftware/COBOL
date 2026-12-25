@@ -1,0 +1,5 @@
+{"rule-digest": "a0fbd93358de2f4c",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "minimum_capacity_filled_with_spaces", "test-digest": "7ae6f3ec47e48343", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

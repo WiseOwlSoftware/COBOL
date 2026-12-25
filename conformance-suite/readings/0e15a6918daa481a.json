@@ -1,0 +1,6 @@
+{"rule-digest": "0e15a6918daa481a",
+ "parts": [
+  {"id": "rule", "text": "without a TEST phrase the condition is tested before", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_perform_test_before_default", "test-digest": "522e4bd6293cfea5", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "w85_l1_perform_test_before_default", "test-digest": "460cfab623fed936", "shows": ["rule"], "how": "read", "reader": "opus"}]}

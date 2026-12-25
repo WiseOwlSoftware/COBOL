@@ -1,0 +1,9 @@
+{"rule-digest": "84c2ec981fa2ad3f",
+ "parts": [
+  {"id": "numeric", "text": "an integer function is of the class and category numeric", "observable": "yes", "restricts": "no"},
+  {"id": "sign", "text": "it has an operational sign", "observable": "yes", "restricts": "no"},
+  {"id": "integer-operand", "text": "it can be referenced where an integer operand is required", "observable": "yes", "restricts": "no"},
+  {"id": "characteristics", "text": "other characteristics of the returned value", "observable": "implementor", "restricts": "no", "clause": "§1989:A.2.3", "quote": "Those characteristics of the returned value not otherwise specified for a given function are defined by the implementor"},
+  {"id": "only-arithmetic", "text": "it may be used only in an arithmetic expression", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g85_x43", "test-digest": "dc763c5069bade93", "shows": ["numeric", "sign", "integer-operand"], "how": "read", "reader": "opus"}]}

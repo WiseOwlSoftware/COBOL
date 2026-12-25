@@ -1,0 +1,6 @@
+{"rule-digest": "09de981fa451729c",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1279_redefines_within_occurs", "test-digest": "fb7c5c153ffccca3", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb7029-redefines-nested-condition-name-85", "test-digest": "a73bc4c36f6846a5", "shows": ["rule"], "how": "read", "reader": "opus"}]}

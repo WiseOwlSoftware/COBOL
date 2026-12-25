@@ -1,0 +1,8 @@
+{"rule-digest": "987d6f870d4bc795",
+ "parts": [
+  {"id": "decimal", "text": "the unit of the last decimal place (+1, .001)", "observable": "yes", "restricts": "no"},
+  {"id": "scaled", "text": "P scaling (+100)", "observable": "yes", "restricts": "no"},
+  {"id": "binary", "text": "a binary item gives +1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "intrinsics_smallest_algebraic", "test-digest": "0005adcc19e8146f", "shows": ["decimal", "scaled", "binary"], "how": "read", "reader": "sonnet"},
+  {"test": "smallest_algebraic", "test-digest": "d509f18a220c4b29", "shows": ["decimal", "scaled", "binary"], "how": "read", "reader": "sonnet"}]}

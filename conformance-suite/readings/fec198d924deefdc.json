@@ -1,0 +1,8 @@
+{"rule-digest": "fec198d924deefdc",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "exit-program-in-a-function-division", "test-digest": "7a69cf83fff8de4a", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "exit-program-in-a-method-division", "test-digest": "675fe1eb4e782eba", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "exit-program-in-method", "test-digest": "31f6ae813edc9ecb", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb403-exit-program-in-function", "test-digest": "eaadf3972be687f0", "shows": ["rule"], "how": "read", "reader": "opus"}]}

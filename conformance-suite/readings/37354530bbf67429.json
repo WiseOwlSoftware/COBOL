@@ -1,0 +1,9 @@
+{"rule-digest": "37354530bbf67429",
+ "parts": [
+  {"id": "signed", "text": "float-short, float-long and float-extended define signed numeric data items", "observable": "yes", "restricts": "no"},
+  {"id": "short-long", "text": "Any value that may be held in float-short shall also be expressible in float-long", "observable": "yes", "restricts": "no"},
+  {"id": "long-extended", "text": "Any value that may be held in float-long shall also be expressible in float-extended", "observable": "yes", "restricts": "no"},
+  {"id": "size", "text": "The size and permitted range of values is defined by the implementor", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.60.4 GR13", "quote": "The size and permitted range of values for these fields is defined by the implementor"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_58_3-12", "test-digest": "e5181746d05deaf4", "shows": ["short-long", "long-extended"], "how": "read", "reader": "opus"},
+  {"test": "GR-13_18_60_4-13", "test-digest": "4937def6d258bffa", "shows": ["signed"], "how": "read", "reader": "opus"}]}

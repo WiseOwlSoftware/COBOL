@@ -1,0 +1,6 @@
+{"rule-digest": "a2306abbf303c4f9",
+ "parts": [
+  {"id": "rule", "text": "FUNCTION LOWER-CASE ( argument-1 )", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1989-FMT-A_2_22_2", "test-digest": "5649fc8c6a322fa9", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-FMT-15_45_1-legal", "test-digest": "0a7095fd3e4fb42d", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

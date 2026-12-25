@@ -1,0 +1,5 @@
+{"rule-digest": "a76c7fb8d26d5332",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "no", "clause": "§2002:A.2.5.3 GR5", "quote": "The conditions under which data is not made available are defined by the implementor"}],
+ "pairs": [
+  {"test": "2002-GR-A_1_2_3-11", "test-digest": "f33ca130b7709160", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

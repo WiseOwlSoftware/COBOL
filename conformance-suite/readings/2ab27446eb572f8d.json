@@ -1,0 +1,5 @@
+{"rule-digest": "2ab27446eb572f8d",
+ "parts": [
+  {"id": "labels", "text": "what is compared and written is a value of the label records, which no statement shows", "observable": "no", "restricts": "no", "clause": "§1985:VII.3.9.4 GR1", "quote": "the appropriate label routine checks to see if the value of implementor-name-1 is equal to literal-1"}],
+ "pairs": [
+  {"test": "1985-GR-VII_3_9_4-1", "test-digest": "6b669568df5e2b56", "shows": [], "how": "read", "reader": "opus"}]}

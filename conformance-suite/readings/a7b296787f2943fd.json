@@ -1,0 +1,15 @@
+{"rule-digest": "a7b296787f2943fd",
+ "parts": [
+  {"id": "after-header", "text": "A USE statement, when present, shall immediately follow a section header", "observable": "yes", "restricts": "yes"},
+  {"id": "declaratives", "text": "in the declaratives portion of the procedure division", "observable": "yes", "restricts": "yes"},
+  {"id": "own-sentence", "text": "and shall appear in a sentence by itself", "observable": "yes", "restricts": "yes"},
+  {"id": "zero-paragraphs", "text": "The remainder of the section shall consist of zero ... procedural paragraphs", "observable": "yes", "restricts": "no"},
+  {"id": "paragraphs", "text": "one, or more procedural paragraphs that define the procedures to be used", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-14_8_45_2-1", "test-digest": "a534658cb1a6bce4", "shows": ["zero-paragraphs"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_45_2-1", "test-digest": "4f6736de33d57c5c", "shows": ["own-sentence"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_45_2-1-2", "test-digest": "fd69afdfa99ead6e", "shows": ["after-header"], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_49_3-1", "test-digest": "94d1d83cf8c62f8d", "shows": ["paragraphs"], "how": "read", "reader": "opus"},
+  {"test": "use-declaratives-reference-refusal-control", "test-digest": "44c20de6cd960158", "shows": ["paragraphs"], "how": "read", "reader": "opus"},
+  {"test": "use-outside-declaratives-refusal-control", "test-digest": "27ebaacace422552", "shows": ["paragraphs"], "how": "read", "reader": "opus"},
+  {"test": "use-statement-outside-declaratives", "test-digest": "35f63dbaaec29aae", "shows": ["declaratives"], "how": "read", "reader": "opus"}]}

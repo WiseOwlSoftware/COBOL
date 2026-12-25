@@ -1,0 +1,7 @@
+{"rule-digest": "b35411bcfd339124",
+ "parts": [
+  {"id": "reference", "text": "a reference to a report group refers to its lower levels", "observable": "yes", "restricts": "no"},
+  {"id": "one-or-more", "text": "a group with one or more lines", "observable": "yes", "restricts": "no"},
+  {"id": "zero", "text": "a group with items on no line", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-XIII_1_1-p1", "test-digest": "f7ad31e552c9b07c", "shows": ["reference", "one-or-more"], "how": "read", "reader": "opus"}]}

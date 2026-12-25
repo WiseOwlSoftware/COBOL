@@ -1,0 +1,10 @@
+{"rule-digest": "a3957840f41355e0",
+ "parts": [
+  {"id": "rule", "text": "a non-integer argument-1 or argument-2 is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g2-mod-integer-arguments", "test-digest": "7135c8d0660bf4b4", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "g85_f33_07", "test-digest": "c994f6bc31bb4fc8", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "mod-by-an-item-with-decimals", "test-digest": "c1703d039f328967", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "mod-of-a-literal-with-decimals", "test-digest": "9d5cf6b574c2d293", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5891-degree-over-cap", "test-digest": "18715d29bcc25ba8", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb5891_p_scaled_exponent_85", "test-digest": "35b36b0f20f0d49c", "shows": [], "how": "read", "reader": "sonnet"}]}

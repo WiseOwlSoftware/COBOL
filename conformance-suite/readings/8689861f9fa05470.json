@@ -1,0 +1,8 @@
+{"rule-digest": "8689861f9fa05470",
+ "parts": [
+  {"id": "radix", "text": "a radix of 2 is used to represent a numeric item", "observable": "yes", "restricts": "no"},
+  {"id": "range", "text": "sufficient storage for the maximum range of values implied by the picture character-string", "observable": "yes", "restricts": "no"},
+  {"id": "effect", "text": "alignment and representation are the implementor's", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.60.4 GR4", "quote": "Each implementor specifies the precise effect of the USAGE BINARY clause"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_58_3-4", "test-digest": "8daa0c9832ccc240", "shows": ["range"], "how": "read", "reader": "opus"},
+  {"test": "binary_packed_and_computational_values", "test-digest": "2d86e948c5afb872", "shows": ["range"], "how": "read", "reader": "opus"}]}

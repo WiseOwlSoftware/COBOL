@@ -1,0 +1,7 @@
+{"rule-digest": "0d193b4c52668adb",
+ "parts": [
+  {"id": "refers", "text": "The values that may be contained in the common time format portion of a basic or extended offset time format are described in 15.3.3.3, Permissible values for data associated with common time formats.", "observable": "no", "restricts": "no", "clause": "§2023:15.3.3.6.2", "quote": "are described in 15.3.3.3, Permissible values for data associated with common time formats"}],
+ "pairs": [
+  {"test": "GR-15_3_3_3-p1", "test-digest": "33ad430a6d6791da", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb23_week_date_beyond_integer_date_form", "test-digest": "62c9364852e013a9", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_datetime_formats", "test-digest": "2be637bdf770e4e2", "shows": [], "how": "read", "reader": "sonnet"}]}

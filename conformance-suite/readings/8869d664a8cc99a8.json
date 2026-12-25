@@ -1,0 +1,6 @@
+{"rule-digest": "8869d664a8cc99a8",
+ "parts": [
+  {"id": "accept", "text": "arguments of class numeric are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "class", "text": "another class is not allowed", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g85_f32_06", "test-digest": "92b3635baf309f88", "shows": ["accept"], "how": "read", "reader": "opus"}]}

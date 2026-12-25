@@ -1,0 +1,9 @@
+{"rule-digest": "c9c1b8530b6c48c7",
+ "parts": [
+  {"id": "num", "text": "a numeric argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "int", "text": "an integer argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the function has the type the row states", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the ratio of the annuity", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "AR-15_9_3-1", "test-digest": "dab14110c9879d8e", "shows": ["num", "int", "type", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "FMT-15_9_2", "test-digest": "38a8d4d0420fd1e9", "shows": ["num", "int", "type", "value"], "how": "read", "reader": "sonnet"}]}

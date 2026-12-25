@@ -1,0 +1,6 @@
+{"rule-digest": "595b8951cbc6e9cc",
+ "parts": [
+  {"id": "returned", "text": "a reference to the factory object is returned", "observable": "yes", "restricts": "no"},
+  {"id": "class", "text": "the factory object of the class of the object, not of the class in the description of the reference", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1548_standard_class_base", "test-digest": "c4b91f3430a1500c", "shows": ["returned", "class"], "how": "read", "reader": "claude-opus-5-6"}]}

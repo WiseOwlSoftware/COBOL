@@ -1,0 +1,9 @@
+{"rule-digest": "f897c4b66cebf1f2",
+ "parts": [
+  {"id": "fewer", "text": "The number of arguments shall be equal to the number of formal parameters (no fewer)", "observable": "yes", "restricts": "yes"},
+  {"id": "more", "text": "The number of arguments shall be equal to the number of formal parameters (no more)", "observable": "yes", "restricts": "yes"},
+  {"id": "optional", "text": "with the exception of trailing formal parameters that are specified with an OPTIONAL phrase and omitted from the list of arguments", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-14_7_1-p1-2", "test-digest": "63fc70b5a457cac9", "shows": ["fewer"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_7_1-p1-2-ok", "test-digest": "74c28c392e8e1b9e", "shows": ["optional"], "how": "read", "reader": "opus"},
+  {"test": "argument-count-more-than-formals", "test-digest": "5271fe890cc2570f", "shows": ["more"], "how": "read", "reader": "opus"}]}

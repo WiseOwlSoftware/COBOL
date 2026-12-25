@@ -1,0 +1,8 @@
+{"rule-digest": "2a471208c3b9c431",
+ "parts": [
+  {"id": "own", "text": "with SAME RECORD AREA the released record remains available", "observable": "yes", "restricts": "no"},
+  {"id": "others", "text": "it is available as a record of the other files of the clause", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_release_same_record_area", "test-digest": "4eb65d9917deab71", "shows": ["own", "others"], "how": "read", "reader": "opus"},
+  {"test": "suite14_same_record_area_after_output", "test-digest": "e8e46ca120bc399f", "shows": ["others"], "how": "read", "reader": "opus"},
+  {"test": "w85_l1_release_same_record_area", "test-digest": "d6f369eade4093a1", "shows": ["own", "others"], "how": "read", "reader": "opus"}]}

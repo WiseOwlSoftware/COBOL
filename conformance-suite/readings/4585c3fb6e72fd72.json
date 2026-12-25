@@ -1,0 +1,5 @@
+{"rule-digest": "4585c3fb6e72fd72",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb3492_keyed_file_replaced_or_removed", "test-digest": "09fac59ea3762a3b", "shows": [], "how": "read", "reader": "opus"}]}

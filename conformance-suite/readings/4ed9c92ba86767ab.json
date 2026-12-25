@@ -1,0 +1,10 @@
+{"rule-digest": "4ed9c92ba86767ab",
+ "parts": [
+  {"id": "random", "text": "random access: the record specified by the relative key is replaced", "observable": "yes", "restricts": "no"},
+  {"id": "dynamic", "text": "the same in dynamic access", "observable": "yes", "restricts": "no"},
+  {"id": "invalid-key", "text": "no such record: the invalid key condition, with a status that indicates it", "observable": "yes", "restricts": "no"},
+  {"id": "not-updated", "text": "then the updating operation does not take place", "observable": "yes", "restricts": "no"},
+  {"id": "record-area", "text": "and the content of the record area is unaffected", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf26_03-use-85", "test-digest": "f285e67b776faafc", "shows": ["random", "invalid-key", "not-updated", "record-area"], "how": "read", "reader": "opus"},
+  {"test": "pb7032_relative_invalid_key_and_use_85", "test-digest": "93dfc3564bf01ef6", "shows": ["dynamic"], "how": "read", "reader": "sonnet"}]}

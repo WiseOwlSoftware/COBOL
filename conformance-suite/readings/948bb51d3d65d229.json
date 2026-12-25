@@ -1,0 +1,8 @@
+{"rule-digest": "948bb51d3d65d229",
+ "parts": [
+  {"id": "not-printed", "text": "the corresponding sum counter is not printed", "observable": "yes", "restricts": "no"},
+  {"id": "not-reset", "text": "is not reset to zero for the current instance of the report group", "observable": "yes", "restricts": "no"},
+  {"id": "depending", "text": "absent as a result of an OCCURS clause with the DEPENDING phrase", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-13_18_54_4-10", "test-digest": "05b9f707e56588c5", "shows": ["not-reset"], "how": "read", "reader": "opus"},
+  {"test": "present_when_items_lines_and_groups", "test-digest": "373436fddf2654dd", "shows": ["not-printed", "not-reset"], "how": "read", "reader": "opus"}]}

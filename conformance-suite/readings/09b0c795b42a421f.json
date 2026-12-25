@@ -1,0 +1,9 @@
+{"rule-digest": "09b0c795b42a421f",
+ "parts": [
+  {"id": "integer", "text": "integer-3", "observable": "yes", "restricts": "no"},
+  {"id": "data-name", "text": "the content of data-name-3", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb2306_linage_page_rollback", "test-digest": "376cab72ecbff01b", "shows": ["integer"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb489_linage_qualified_operands", "test-digest": "e7dc952f08503bb1", "shows": ["data-name"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb523_linage_margins_on_the_medium_85", "test-digest": "f347ad3b86a71d06", "shows": ["integer"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7031_linage_data_names_next_page_85", "test-digest": "9a189e047fd40dcd", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

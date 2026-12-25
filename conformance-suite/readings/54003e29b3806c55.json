@@ -1,0 +1,6 @@
+{"rule-digest": "54003e29b3806c55",
+ "parts": [
+  {"id": "format", "text": "FUNCTION SIGN ( argument-1 ) is accepted", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-15_66_1", "test-digest": "ac8b31e08d9dbde3", "shows": ["format"], "how": "read", "reader": "sonnet"},
+  {"test": "pb9_reserved_intrinsic_names", "test-digest": "2774cd1cc1e92eba", "shows": ["format"], "how": "read", "reader": "sonnet"}]}

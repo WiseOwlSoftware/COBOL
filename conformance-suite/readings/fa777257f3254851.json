@@ -1,0 +1,8 @@
+{"rule-digest": "fa777257f3254851",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb188_table_value_image_width", "test-digest": "1ee8c20e8433b7e0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb208_table_value_image_seed", "test-digest": "a56f9e147b7bcf35", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb505_table_value_subordinate_odometer", "test-digest": "6c6a66ac8028a483", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7991_table_value_above_expected_capacity", "test-digest": "09995559f5b73580", "shows": ["rule"], "how": "read", "reader": "opus"}]}

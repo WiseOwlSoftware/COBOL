@@ -1,0 +1,10 @@
+{"rule-digest": "fd423e3f94f59eb4",
+ "parts": [
+  {"id": "begin", "text": "condition-2 is evaluated once, at the beginning", "observable": "yes", "restricts": "no"},
+  {"id": "true", "text": "a) true: the item is processed", "observable": "yes", "restricts": "no"},
+  {"id": "false", "text": "b) false: not processed at any stage", "observable": "yes", "restricts": "no"},
+  {"id": "subordinate", "text": "b) nor its subordinates", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_39_3-5", "test-digest": "d81c5a278a421578", "shows": ["true", "false"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5577-validate-present-when", "test-digest": "f768b1bde814e1f6", "shows": ["begin", "true", "false", "subordinate"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7235-validate-contained-conditions", "test-digest": "392df75e0c25846b", "shows": ["true", "false"], "how": "read", "reader": "claude-opus-5-6"}]}

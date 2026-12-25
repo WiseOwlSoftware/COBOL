@@ -1,0 +1,5 @@
+{"rule-digest": "14327adc79d67502",
+ "parts": [
+  {"id": "rule", "text": "the clauses available depend on the level of the module", "observable": "no", "restricts": "no", "clause": "§1985:XIII.3.2.3", "quote": "The availability of specific clauses in this file description entry is dependent on the level of Sequential I-O module"}],
+ "pairs": [
+  {"test": "1985-SR-XIII_3_2_3-6", "test-digest": "852fbf321e9955cb", "shows": [], "how": "read", "reader": "opus"}]}

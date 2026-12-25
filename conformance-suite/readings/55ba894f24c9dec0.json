@@ -1,0 +1,8 @@
+{"rule-digest": "55ba894f24c9dec0",
+ "parts": [
+  {"id": "alpha", "text": "an alphabetic argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "aonly", "text": "an alphanumeric argument is accepted and the result is alphanumeric", "observable": "yes", "restricts": "no"},
+  {"id": "nat", "text": "a national argument is accepted and the result is national", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "lowercase letters set to uppercase", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "lower_max_min_type_by_argument_class", "test-digest": "381aeaca4055d91c", "shows": ["alpha", "aonly", "nat", "value"], "how": "read", "reader": "sonnet"}]}

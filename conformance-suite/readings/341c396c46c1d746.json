@@ -1,0 +1,5 @@
+{"rule-digest": "341c396c46c1d746",
+ "parts": [
+  {"id": "cut", "text": "a result that does not fit is cut and EC-BOUND-FUNC-RET-VALUE set", "observable": "implementor", "restricts": "no", "clause": "§2023:15.65.4", "quote": "does not fit into the temporary returned item"}],
+ "pairs": [
+  {"test": "module_name_stack_that_does_not_fit", "test-digest": "ce0e00b7eaf820c6", "shows": [], "how": "read", "reader": "sonnet"}]}

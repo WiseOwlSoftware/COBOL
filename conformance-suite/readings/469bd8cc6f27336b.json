@@ -1,0 +1,5 @@
+{"rule-digest": "469bd8cc6f27336b",
+ "parts": [
+  {"id": "rule", "text": "the sum divided by the number of occurrences", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf40_02", "test-digest": "ec28b2be2dc3430c", "shows": ["rule"], "how": "read", "reader": "opus"}]}

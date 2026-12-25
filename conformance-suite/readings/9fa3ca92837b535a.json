@@ -1,0 +1,9 @@
+{"rule-digest": "9fa3ca92837b535a",
+ "parts": [
+  {"id": "delimiter-in", "text": "The DELIMITER IN phrase may be specified only if the DELIMITED BY phrase is specified", "observable": "yes", "restricts": "yes"},
+  {"id": "count-in", "text": "the COUNT IN phrase may be specified only if the DELIMITED BY phrase is specified", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-14_9_44_2-7", "test-digest": "26a16a662f945c3f", "shows": ["delimiter-in"], "how": "read", "reader": "opus"},
+  {"test": "unstring-count-in-without-delimited", "test-digest": "49f614d8c51fef8c", "shows": ["count-in"], "how": "read", "reader": "opus"},
+  {"test": "unstring-count-in-without-delimited-85", "test-digest": "4d1ff7ed789f2838", "shows": ["count-in"], "how": "read", "reader": "opus"},
+  {"test": "unstring-delimiter-in-without-delimited-85", "test-digest": "2a61fa5456e77f8e", "shows": ["delimiter-in"], "how": "read", "reader": "opus"}]}

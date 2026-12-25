@@ -1,0 +1,6 @@
+{"rule-digest": "fd8e0fddff01accb",
+ "parts": [
+  {"id": "condition", "text": "SELECT WHEN condition-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "other", "text": "SELECT WHEN OTHER", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-13_16_49_1", "test-digest": "4f62f3296bb3de21", "shows": ["condition", "other"], "how": "read", "reader": "opus"}]}

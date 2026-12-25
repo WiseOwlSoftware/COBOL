@@ -1,0 +1,16 @@
+{"rule-digest": "fbd6480a6e762d4a",
+ "parts": [
+  {"id": "sign-not-moved", "text": "for an alphanumeric receiver the operational sign is not moved nor counted", "observable": "yes", "restricts": "no"},
+  {"id": "no-deediting", "text": "a numeric-edited sender is not de-edited for an alphanumeric receiver", "observable": "yes", "restricts": "no"},
+  {"id": "p-positions", "text": "the P positions of a numeric sender are zeros and are counted in its size", "observable": "yes", "restricts": "no"},
+  {"id": "decimal-point", "text": "a numeric receiver is aligned by decimal point and zero filled", "observable": "yes", "restricts": "no"},
+  {"id": "de-editing", "text": "a numeric-edited sender is de-edited for a numeric or numeric-edited receiver", "observable": "yes", "restricts": "no"},
+  {"id": "sign", "text": "a signed receiver gets the sign, or a positive one; an unsigned receiver gets the absolute value", "observable": "yes", "restricts": "no"},
+  {"id": "integer-sender", "text": "an alphanumeric sender is moved as an unsigned numeric integer", "observable": "yes", "restricts": "no"},
+  {"id": "alphabetic", "text": "an alphabetic receiver is justified and space filled", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VI_6_19_4-4", "test-digest": "2f5bd641d823f77f", "shows": ["sign-not-moved", "sign", "integer-sender"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_6_19_4-4-all-literal", "test-digest": "e16e225eb9a23f51", "shows": ["decimal-point", "integer-sender"], "how": "read", "reader": "opus"},
+  {"test": "pb5677_figurative_digit_to_noninteger_85", "test-digest": "15acaf14bbee7013", "shows": ["decimal-point", "sign", "integer-sender"], "how": "read", "reader": "opus"},
+  {"test": "pb8560_literal_negative_zero", "test-digest": "f77da8f563258d44", "shows": ["sign"], "how": "read", "reader": "opus"},
+  {"test": "pb9161_numeric_edited_content_copied_85", "test-digest": "35a6e67486e827f5", "shows": ["no-deediting"], "how": "read", "reader": "opus"}]}

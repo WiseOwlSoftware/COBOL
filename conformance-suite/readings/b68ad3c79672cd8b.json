@@ -1,0 +1,15 @@
+{"rule-digest": "b68ad3c79672cd8b",
+ "parts": [
+  {"id": "copy", "text": "the formal does not share the argument's storage", "observable": "yes", "restricts": "no"},
+  {"id": "noproto", "text": "prototypeless program: a record of the argument's length (maximum for an ODO), the argument moved without conversion", "observable": "yes", "restricts": "no"},
+  {"id": "protodesc", "text": "prototype, NESTED, method, function: the record has the formal's description and receives the argument converted", "observable": "yes", "restricts": "no"},
+  {"id": "compute", "text": "a numeric formal is filled by COMPUTE without ROUNDED (size error raised, excess decimals truncated)", "observable": "yes", "restricts": "no"},
+  {"id": "setmove", "text": "object, pointer, index by SET; others by MOVE", "observable": "yes", "restricts": "no"},
+  {"id": "special", "text": "an ANY LENGTH formal takes the argument's length", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_1_3-11-3", "test-digest": "66cb54d1f652dc0a", "shows": ["copy"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-14_1_3-9", "test-digest": "a5178e63ed848560", "shows": ["copy"], "how": "read", "reader": "sonnet"},
+  {"test": "pb640_call_argument_landing_checked_2002", "test-digest": "1ac43cfa904c426e", "shows": ["compute"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7940_object_reference_content_and_value", "test-digest": "3fd5f4e8f81ce439", "shows": ["copy", "setmove"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7962_function_argument_zero", "test-digest": "3d1418d63569b8d0", "shows": ["protodesc", "setmove"], "how": "read", "reader": "sonnet"},
+  {"test": "strong14_content_argument_record", "test-digest": "645ff14d7890c38d", "shows": ["noproto", "special"], "how": "read", "reader": "sonnet"}]}

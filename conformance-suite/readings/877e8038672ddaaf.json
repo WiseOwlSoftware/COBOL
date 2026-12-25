@@ -1,0 +1,10 @@
+{"rule-digest": "877e8038672ddaaf",
+ "parts": [
+  {"id": "all", "text": "every occurrence is substituted, scanning left to right", "observable": "yes", "restricts": "no"},
+  {"id": "resume", "text": "the scan resumes past the matched substring", "observable": "yes", "restricts": "no"},
+  {"id": "first", "text": "FIRST substitutes only the first occurrence", "observable": "yes", "restricts": "no"},
+  {"id": "last", "text": "LAST substitutes only the last occurrence", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb81_substitute_table_all", "test-digest": "23ebe21b61ae31b7", "shows": ["all", "first"], "how": "read", "reader": "sonnet"},
+  {"test": "substitute", "test-digest": "7204eb9b6525c737", "shows": ["all", "first", "last"], "how": "read", "reader": "sonnet"},
+  {"test": "substitute_scans_each_character_once", "test-digest": "407a7923ae35cd46", "shows": ["all", "resume"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,10 @@
+{"rule-digest": "61f8f89bf48ff9fd",
+ "parts": [
+  {"id": "alnum", "text": "alphanumeric: the size of the selected argument", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "national: the size of the selected argument", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_47_3-3", "test-digest": "133302eb37577586", "shows": ["alnum"], "how": "read", "reader": "sonnet"},
+  {"test": "classes_of_arguments_of_max_and_ord_functions", "test-digest": "75fb24b175191f03", "shows": ["alnum", "national"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_f38_01", "test-digest": "3e7105c5da80718b", "shows": ["alnum"], "how": "read", "reader": "sonnet"},
+  {"test": "max_and_min_by_the_collating_sequence", "test-digest": "8bb03c76f40ba5f9", "shows": ["alnum", "national"], "how": "read", "reader": "sonnet", "places": 2},
+  {"test": "w85_pb7024_max_min_alpha", "test-digest": "cdc0d7801b065f61", "shows": ["alnum"], "how": "read", "reader": "sonnet"}]}

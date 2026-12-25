@@ -1,0 +1,7 @@
+{"rule-digest": "80542cf1c8361a4e",
+ "parts": [
+  {"id": "position", "text": "the clause with POSITION integer-1 and several file-names", "observable": "yes", "restricts": "no"},
+  {"id": "without", "text": "the clause without POSITION", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-FMT-VII_2_11_2", "test-digest": "220183ca9b186182", "shows": ["position"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VII_2_11_3-1", "test-digest": "b6d3449ce7311f72", "shows": ["without"], "how": "read", "reader": "sonnet"}]}

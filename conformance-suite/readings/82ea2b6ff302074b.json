@@ -1,0 +1,6 @@
+{"rule-digest": "82ea2b6ff302074b",
+ "parts": [
+  {"id": "return", "text": "after return, the locale in effect at the returning element's exit is current", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_6-9", "test-digest": "30d9045580d68da5", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "current_locale_after_return", "test-digest": "345562dce4eb2116", "shows": ["return"], "how": "read", "reader": "sonnet"}]}

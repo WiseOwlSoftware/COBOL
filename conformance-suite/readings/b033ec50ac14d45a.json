@@ -1,0 +1,7 @@
+{"rule-digest": "b033ec50ac14d45a",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2023:14.8.2.3.1", "quote": "The conformance rules for elementary items depend on whether the argument is passed by reference, by content, or by value"}],
+ "pairs": [
+  {"test": "2002-GR-14_7_1_2-p1", "test-digest": "07e403ae7aad14fd", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-14_8_2_3_2-1", "test-digest": "0c4a1c2c69ac6d21", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-14_8_2_3_3-1", "test-digest": "3508eb44b531e9d3", "shows": [], "how": "read", "reader": "opus"}]}

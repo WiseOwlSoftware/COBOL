@@ -1,0 +1,7 @@
+{"rule-digest": "51b9de7c900a0b97",
+ "parts": [
+  {"id": "ignored", "text": "NO REWIND that does not apply to the medium is ignored and the OPEN is successful", "observable": "yes", "restricts": "no"},
+  {"id": "status", "text": "the I-O status is then 07", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "open_no_rewind_positions_at_beginning", "test-digest": "fc475717eb01d6e5", "shows": ["ignored", "status"], "how": "read", "reader": "opus"},
+  {"test": "pb1515_io_status_07_open_close_only_2023", "test-digest": "da4745433eda66f4", "shows": ["ignored", "status"], "how": "read", "reader": "opus"}]}

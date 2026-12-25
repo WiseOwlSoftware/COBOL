@@ -1,0 +1,11 @@
+{"rule-digest": "86aaf85f062d86d1",
+ "parts": [
+  {"id": "goback", "text": "a function instance stays active until GOBACK", "observable": "yes", "restricts": "no"},
+  {"id": "stop", "text": "or STOP", "observable": "yes", "restricts": "no"},
+  {"id": "exit", "text": "or an explicit function EXIT", "observable": "yes", "restricts": "no"},
+  {"id": "implicit", "text": "or the implicit exit at its end", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_2_1_1-p2", "test-digest": "0f5c3fd4775f58ad", "shows": ["goback"], "how": "read", "reader": "sonnet"},
+  {"test": "function_active_until_goback_or_stop", "test-digest": "fe6b79913a6efd66", "shows": ["stop"], "how": "read", "reader": "sonnet"},
+  {"test": "g2_exit_function_ends_function", "test-digest": "e1dbfa00fa7a34f9", "shows": ["exit"], "how": "read", "reader": "sonnet"},
+  {"test": "strong14_function_ends_after_its_last_statement", "test-digest": "190bb47dbb2007cb", "shows": ["implicit"], "how": "read", "reader": "sonnet"}]}

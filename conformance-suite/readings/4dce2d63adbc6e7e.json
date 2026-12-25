@@ -1,0 +1,7 @@
+{"rule-digest": "4dce2d63adbc6e7e",
+ "parts": [
+  {"id": "value", "text": "contains a value that shall correspond to an occurrence number of a table element", "observable": "yes", "restricts": "no"},
+  {"id": "class", "text": "The class and category of an index data item are index", "observable": "no", "restricts": "no", "clause": "§2023:13.18.60.4 GR10", "quote": "The class and category of an index data item are index"},
+  {"id": "effect", "text": "alignment, representation and the actual value assigned are the implementor's", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.60.4 GR10", "quote": "Each implementor specifies the precise effect of the USAGE INDEX clause"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_58_3-9", "test-digest": "560de690e14ba353", "shows": ["value"], "how": "read", "reader": "opus"}]}

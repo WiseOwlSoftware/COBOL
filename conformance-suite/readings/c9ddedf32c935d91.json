@@ -1,0 +1,5 @@
+{"rule-digest": "c9ddedf32c935d91",
+ "parts": [
+  {"id": "rule", "text": "the forms of the NEXT GROUP clause", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb7034_line_and_next_group_forms_85", "test-digest": "41958fbcff1a001b", "shows": ["rule"], "how": "read", "reader": "opus"}]}

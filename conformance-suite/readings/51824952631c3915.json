@@ -1,0 +1,5 @@
+{"rule-digest": "51824952631c3915",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb257_variance_eae_native", "test-digest": "f3c852d606c09cda", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

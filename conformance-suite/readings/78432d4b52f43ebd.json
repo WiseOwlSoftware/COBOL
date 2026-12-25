@@ -1,0 +1,9 @@
+{"rule-digest": "78432d4b52f43ebd",
+ "parts": [
+  {"id": "name", "text": "the exception-name is an exception-name", "observable": "yes", "restricts": "no"},
+  {"id": "category", "text": "its category, as the Cat column gives it", "observable": "yes", "restricts": "no"},
+  {"id": "condition", "text": "the condition of the Description column is what raises it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "ec_external_format_conflict", "test-digest": "975fda74baa1ccab", "shows": ["name", "condition"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1236_external_value_literal_case_is_significant", "test-digest": "77aa5bbb02e8be25", "shows": ["name", "condition"], "how": "read", "reader": "sonnet"},
+  {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": ["name", "category"], "how": "read", "reader": "sonnet"}]}

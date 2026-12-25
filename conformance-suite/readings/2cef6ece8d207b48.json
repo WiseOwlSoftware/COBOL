@@ -1,0 +1,7 @@
+{"rule-digest": "2cef6ece8d207b48",
+ "parts": [
+  {"id": "first", "text": "the first character defined for a shared position is returned", "observable": "yes", "restricts": "no"},
+  {"id": "undef", "text": "where the order is undefined the implementor defines which, the same at every invocation", "observable": "implementor", "restricts": "no", "clause": "§2023:15.16.4", "quote": "the implementor shall define which of those multiple characters is returned"}],
+ "pairs": [
+  {"test": "2002-RV-15_14_3-1", "test-digest": "528090c9d24cf8cc", "shows": ["first"], "how": "read", "reader": "sonnet"},
+  {"test": "char_national_first_of_also_characters", "test-digest": "f4267d004e21b4e4", "shows": ["first"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,10 @@
+{"rule-digest": "c05971156a3b5cea",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-14_7_1_1-p2", "test-digest": "5127d8598cd8ddb0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb8584_typed_group_argument_of_a_program", "test-digest": "87cec9ba8c277577", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "repository-currency-string-differs", "test-digest": "c45d73d9c249cbda", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "repository-decimal-point-differs", "test-digest": "ab2639396a763b42", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "repository-type-of-another-name", "test-digest": "3618777b70c517d0", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "repository_type_of_a_parameter", "test-digest": "dba31b4a05ec95ee", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "6a09c1af214fd718",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb177-control-occurs-depending", "test-digest": "891696f3a64597e7", "shows": ["rule"], "how": "read", "reader": "opus"}]}

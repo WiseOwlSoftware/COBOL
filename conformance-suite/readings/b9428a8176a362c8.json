@@ -1,0 +1,9 @@
+{"rule-digest": "b9428a8176a362c8",
+ "parts": [
+  {"id": "integer", "text": "the length is integer-2", "observable": "yes", "restricts": "no"},
+  {"id": "expression", "text": "the length is the value of the expression", "observable": "yes", "restricts": "no"},
+  {"id": "maximum", "text": "past the maximum: the EC and the maximum length", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "ec_storage_not_avail", "test-digest": "d8cd6b94ffcb468a", "shows": ["expression", "maximum"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb463_dyn_implementor_maximum", "test-digest": "72f28e23f12206e6", "shows": ["integer"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "set_size", "test-digest": "45c9b1a21070086f", "shows": ["integer"], "how": "read", "reader": "claude-opus-5-6"}]}

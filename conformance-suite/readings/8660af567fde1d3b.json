@@ -1,0 +1,5 @@
+{"rule-digest": "8660af567fde1d3b",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "no", "clause": "§2014:A.1", "quote": "need not be documented in the implementor's user documentation"}],
+ "pairs": [
+  {"test": "pb759_parameterized_class", "test-digest": "6dfadb2c7392b158", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

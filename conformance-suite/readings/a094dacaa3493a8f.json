@@ -1,0 +1,7 @@
+{"rule-digest": "a094dacaa3493a8f",
+ "parts": [
+  {"id": "named", "text": "with locale-name-1 the locale of that name", "observable": "yes", "restricts": "no"},
+  {"id": "current", "text": "without it the current locale", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-13_18_40_5-11", "test-digest": "6185080a3da1c99f", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14_locale_picture_current", "test-digest": "61a105744ec435ac", "shows": ["current"], "how": "read", "reader": "claude-opus-5-6"}]}

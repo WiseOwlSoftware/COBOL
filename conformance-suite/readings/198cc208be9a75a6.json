@@ -1,0 +1,9 @@
+{"rule-digest": "198cc208be9a75a6",
+ "parts": [
+  {"id": "delimiters", "text": "DELIMITED BY with ALL and with OR and a further delimiter", "observable": "yes", "restricts": "no"},
+  {"id": "into", "text": "INTO with several receivers, each with optional DELIMITER IN and COUNT IN", "observable": "yes", "restricts": "no"},
+  {"id": "pointer-tallying", "text": "the WITH POINTER and TALLYING IN phrases", "observable": "yes", "restricts": "no"},
+  {"id": "overflow", "text": "ON OVERFLOW, NOT ON OVERFLOW and END-UNSTRING", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-14_9_48_2", "test-digest": "adbc053e37f110c1", "shows": ["pointer-tallying", "overflow"], "how": "read", "reader": "opus"},
+  {"test": "pb7030_unstring_forms_85", "test-digest": "8f7a6b86a4167739", "shows": ["delimiters", "into"], "how": "read", "reader": "sonnet"}]}

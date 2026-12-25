@@ -1,0 +1,12 @@
+{"rule-digest": "c8e9cec6ba9d6d37",
+ "parts": [
+  {"id": "open", "text": "OPEN OUTPUT, after the input procedure and the sequencing", "observable": "yes", "restricts": "no"},
+  {"id": "write", "text": "each record is written, its size kept", "observable": "yes", "restricts": "no"},
+  {"id": "relative-key", "text": "relative file: the numbers run from 1", "observable": "yes", "restricts": "no"},
+  {"id": "close", "text": "the file is closed", "observable": "yes", "restricts": "no"},
+  {"id": "use", "text": "an applicable USE procedure runs", "observable": "yes", "restricts": "no"},
+  {"id": "open-fails", "text": "a fatal condition ends the SORT; a nonfatal one leaves that file out", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_36_3-14", "test-digest": "3ac5b5b9fa103ac9", "shows": ["write", "relative-key", "close"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14_sort_giving_keeps_record_size", "test-digest": "0bdc6cf9bef2efc4", "shows": ["write", "close"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14_sort_giving_opened_after_input", "test-digest": "7e73597d750097c0", "shows": ["open"], "how": "read", "reader": "claude-opus-5-6"}]}

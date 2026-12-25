@@ -1,0 +1,5 @@
+{"rule-digest": "5bd60c91ab47482c",
+ "parts": [
+  {"id": "format", "text": "ANY LENGTH", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-13_18_2_2", "test-digest": "fa8d1a20f3f9211e", "shows": ["format"], "how": "read", "reader": "opus"}]}

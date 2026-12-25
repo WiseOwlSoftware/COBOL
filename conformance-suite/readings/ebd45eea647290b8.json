@@ -1,0 +1,10 @@
+{"rule-digest": "ebd45eea647290b8",
+ "parts": [
+  {"id": "nonfatal", "text": "after a condition that is not fatal, control goes to the point after the statement that raised it", "observable": "yes", "restricts": "no"},
+  {"id": "fatal", "text": "after a fatal condition, execution goes on as for fatal exception conditions", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_45_3-2", "test-digest": "a33ce034ccd60eee", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "fatal_condition_after_a_use_procedure_that_returns", "test-digest": "6c01d55d5139293a", "shows": ["fatal"], "how": "read", "reader": "sonnet"},
+  {"test": "nonfatal_use_procedure_ends_the_statement", "test-digest": "2710bdef24fbe446", "shows": ["nonfatal"], "how": "read", "reader": "opus"},
+  {"test": "pb367_use_procedure_is_the_section", "test-digest": "718025b8f9821f5e", "shows": ["nonfatal"], "how": "read", "reader": "opus"},
+  {"test": "pb8201_table_overflow_at_2023", "test-digest": "559e971323b1c557", "shows": ["nonfatal"], "how": "read", "reader": "opus"}]}

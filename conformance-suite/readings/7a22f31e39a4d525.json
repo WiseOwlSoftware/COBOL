@@ -1,0 +1,5 @@
+{"rule-digest": "7a22f31e39a4d525",
+ "parts": [
+  {"id": "rule", "text": "the general format is written: FUNCTION BOOLEAN-OF-INTEGER with its argument(s)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-15_13_2", "test-digest": "dbd170863b47e4b5", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

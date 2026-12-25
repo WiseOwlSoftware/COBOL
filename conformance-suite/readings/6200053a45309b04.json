@@ -1,0 +1,7 @@
+{"rule-digest": "6200053a45309b04",
+ "parts": [
+  {"id": "ends", "text": "the first and last character of every range of the row, in words", "observable": "yes", "restricts": "no"},
+  {"id": "inside", "text": "the characters inside the ranges", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2014-GR-B_3_1-T1_44", "test-digest": "f959fff7bb0cb074", "shows": ["ends"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "user_words_of_the_canadian_syllabics_row", "test-digest": "2c251509b2fc8b53", "shows": ["ends", "inside"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,9 @@
+{"rule-digest": "c65a96180547f0c1",
+ "parts": [
+  {"id": "name", "text": "EC-I-O is a level-2 exception-name of the table", "observable": "yes", "restricts": "no"},
+  {"id": "covers", "text": "EC-I-O covers the level-3 exception conditions of its group", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_12_1-p3-2", "test-digest": "d8e55954dd7d62f2", "shows": ["covers"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-14_5_12_1_5-T14_24", "test-digest": "9214c73ab8993cb5", "shows": ["name"], "how": "read", "reader": "sonnet"},
+  {"test": "table13-fatal-i-o", "test-digest": "0985f01d8bdea8b8", "shows": ["name", "covers"], "how": "read", "reader": "sonnet"},
+  {"test": "table13-nonfatal", "test-digest": "5dde1127075aebc0", "shows": ["name", "covers"], "how": "read", "reader": "sonnet"}]}

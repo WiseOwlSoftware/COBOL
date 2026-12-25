@@ -1,0 +1,7 @@
+{"rule-digest": "56aa69b84dac289b",
+ "parts": [
+  {"id": "boolean", "text": "a) a bit group, class and category boolean", "observable": "yes", "restricts": "no"},
+  {"id": "elementary", "text": "b) treated as PICTURE 1(m), m its bit length", "observable": "yes", "restricts": "no"},
+  {"id": "allocation", "text": "c) its items are allocated by the alignment rules of bit items", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2-gu-bit-group-ws-and-cd", "test-digest": "fdd72e70a93e64e3", "shows": ["boolean", "elementary", "allocation"], "how": "read", "reader": "claude-opus-5-6"}]}

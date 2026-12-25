@@ -1,0 +1,6 @@
+{"rule-digest": "af45d17fc2543cf6",
+ "parts": [
+  {"id": "content", "text": "the content of the argument with the maximum value", "observable": "yes", "restricts": "no"},
+  {"id": "types", "text": "the type is as the table says", "observable": "no", "restricts": "no", "clause": "§1989:A.2.23.1", "quote": "The type of this function depends upon the argument types as follows"}],
+ "pairs": [
+  {"test": "1989-GR-A_2_23_1-T1_4", "test-digest": "19001b670b03fcb5", "shows": ["content"], "how": "read", "reader": "opus"}]}

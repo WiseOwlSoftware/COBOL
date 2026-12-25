@@ -1,0 +1,7 @@
+{"rule-digest": "61d6ccacfc89a5e9",
+ "parts": [
+  {"id": "record-area", "text": "the record area is no longer available; a reference to it has no defined result", "observable": "no", "restricts": "no", "clause": "§1985:VIII.4.2.4", "quote": "the record area associated with file-name-1 is no longer available"},
+  {"id": "unsuccessful", "text": "after an unsuccessful CLOSE its availability is undefined", "observable": "no", "restricts": "no", "clause": "§1985:VIII.4.2.4", "quote": "leaves the availability of the record area undefined"}],
+ "pairs": [
+  {"test": "1985-GR-IX_4_2_4-5", "test-digest": "533e5d8357a8a912", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VIII_4_2_4-5", "test-digest": "995e7fd84977c339", "shows": [], "how": "read", "reader": "opus"}]}

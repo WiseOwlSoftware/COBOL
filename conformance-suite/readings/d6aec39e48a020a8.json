@@ -1,0 +1,10 @@
+{"rule-digest": "d6aec39e48a020a8",
+ "parts": [
+  {"id": "advancing", "text": "with ACCESS MODE DYNAMIC, ADVANCING implies NEXT", "observable": "yes", "restricts": "no"},
+  {"id": "at-end", "text": "AT END implies NEXT", "observable": "yes", "restricts": "no"},
+  {"id": "not-at-end", "text": "NOT AT END implies NEXT", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb340_advancing_on_lock_indexed", "test-digest": "0ea33e14e45aa95b", "shows": ["advancing"], "how": "read", "reader": "opus"},
+  {"test": "pb340_advancing_on_lock_relative", "test-digest": "01480e30866ce860", "shows": ["advancing"], "how": "read", "reader": "opus"},
+  {"test": "pb5102_dynamic_at_end_implies_next", "test-digest": "4209814c015976f0", "shows": ["at-end"], "how": "read", "reader": "opus"},
+  {"test": "pb5525_dynamic_not_at_end_implies_next", "test-digest": "18ff3cf3446cdb96", "shows": ["not-at-end"], "how": "read", "reader": "opus"}]}

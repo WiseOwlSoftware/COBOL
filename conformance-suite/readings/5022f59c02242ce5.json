@@ -1,0 +1,5 @@
+{"rule-digest": "5022f59c02242ce5",
+ "parts": [
+  {"id": "rule", "text": "returned value is in integer date form", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_integer_date_form_returned", "test-digest": "0fbb6012c0507178", "shows": ["rule"], "how": "read", "reader": "sonnet", "places": 2}]}

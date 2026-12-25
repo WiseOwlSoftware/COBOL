@@ -1,0 +1,9 @@
+{"rule-digest": "f3c960a539854da8",
+ "parts": [
+  {"id": "entry-name-position", "text": "the data-name-1 or FILLER clause, if specified, must immediately follow the level-number", "observable": "yes", "restricts": "yes"},
+  {"id": "redefines-position", "text": "The REDEFINES clause, if specified, must immediately follow the data-name-1 or FILLER clause", "observable": "yes", "restricts": "yes"},
+  {"id": "any-order", "text": "The remaining clauses may be written in any order", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "dde-entry-name-after-a-clause", "test-digest": "ca0e659eefb52db0", "shows": ["entry-name-position"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf09_01", "test-digest": "aa2a2810fddf95de", "shows": ["any-order"], "how": "read", "reader": "opus"},
+  {"test": "pb1280-redefines-after-picture", "test-digest": "70d4c5aaf0109b84", "shows": ["redefines-position"], "how": "read", "reader": "opus"}]}

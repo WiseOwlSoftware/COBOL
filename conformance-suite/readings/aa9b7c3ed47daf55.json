@@ -1,0 +1,7 @@
+{"rule-digest": "aa9b7c3ed47daf55",
+ "parts": [
+  {"id": "partial", "text": "a) spaces up to the first nonzero digit, the first other position, the point", "observable": "yes", "restricts": "no"},
+  {"id": "nonzero", "text": "b) every position Z, value not zero: as a)", "observable": "yes", "restricts": "no"},
+  {"id": "zero", "text": "b) every position Z, value zero: spaces", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-13_18_40_5-15", "test-digest": "ac835323f68ed3f3", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

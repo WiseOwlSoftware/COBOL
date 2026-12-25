@@ -1,0 +1,11 @@
+{"rule-digest": "05ea747f4f991b72",
+ "parts": [
+  {"id": "away", "text": "an inexact value is rounded to the representable value farther from zero, for either sign", "observable": "yes", "restricts": "no"},
+  {"id": "exact", "text": "an exactly representable value is unchanged", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1196_float_resultant_rounded_mode", "test-digest": "3a59fa3a8a32e12a", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb2638_float_edited_rounded_store", "test-digest": "9280cf14989808d2", "shows": ["away"], "how": "read", "reader": "sonnet"},
+  {"test": "pb3839_max_min_round_once", "test-digest": "3ac015add7f140ed", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb7711_standard_float_underflow", "test-digest": "8d07c38a4bebb84d", "shows": ["away"], "how": "read", "reader": "sonnet"},
+  {"test": "rounded_modes", "test-digest": "bbd1f2e1d284d8b2", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_rounded_exact_value_unchanged", "test-digest": "e5d2366697de8db4", "shows": ["exact"], "how": "read", "reader": "sonnet"}]}

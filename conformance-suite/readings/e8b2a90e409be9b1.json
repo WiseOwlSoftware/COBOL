@@ -1,0 +1,11 @@
+{"rule-digest": "e8b2a90e409be9b1",
+ "parts": [
+  {"id": "plain", "text": "argument-1 alone", "observable": "yes", "restricts": "no"},
+  {"id": "locale", "text": "optional LOCALE locale-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "refuse", "text": "no argument, LOCALE without a name, or a name without LOCALE is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "RV-15_57_4-5", "test-digest": "e78b403b42e7c814", "shows": ["plain"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14-lower-case-locale-without-name", "test-digest": "4f9d75b09ca4d5b4", "shows": ["refuse"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14-lower-case-name-without-locale", "test-digest": "8c4bf061c76cfb4f", "shows": ["refuse"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14-lower-case-no-argument", "test-digest": "de11047eccf62cfb", "shows": ["refuse"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_locale_phrase_formats", "test-digest": "1ed488cb298ae9ae", "shows": ["plain", "locale"], "how": "read", "reader": "sonnet"}]}

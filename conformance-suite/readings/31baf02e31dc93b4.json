@@ -1,0 +1,8 @@
+{"rule-digest": "31baf02e31dc93b4",
+ "parts": [
+  {"id": "variable", "text": "Format 2 is used to specify variable-length records", "observable": "yes", "restricts": "no"},
+  {"id": "min", "text": "Integer-2 specifies the minimum number of bytes to be contained in any record of the file", "observable": "yes", "restricts": "no"},
+  {"id": "max", "text": "Integer-3 specifies the maximum number of bytes in any record of the file", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_41_3-7", "test-digest": "62911b94aa626b32", "shows": ["variable"], "how": "read", "reader": "opus"},
+  {"test": "pb6070_line_sequential_varying_max_above_descriptions", "test-digest": "1f20eb1a645b7dee", "shows": ["variable", "max"], "how": "read", "reader": "opus"}]}

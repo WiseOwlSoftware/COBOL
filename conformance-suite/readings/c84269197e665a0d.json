@@ -1,0 +1,9 @@
+{"rule-digest": "c84269197e665a0d",
+ "parts": [
+  {"id": "active-inactive", "text": "an element is active or inactive", "observable": "yes", "restricts": "no"},
+  {"id": "initial-last", "text": "when activated its state is initial or last-used", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_2_1-p1", "test-digest": "77ccfd64a155878b", "shows": ["initial-last"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-14_5_4-p1", "test-digest": "4ba1b9a18497a43b", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "GR-13_5_4-1", "test-digest": "68d1b28fd62dbee8", "shows": ["initial-last"], "how": "read", "reader": "sonnet"},
+  {"test": "pb154_cancel_active", "test-digest": "81e3ac8637897f5f", "shows": ["active-inactive"], "how": "read", "reader": "sonnet"}]}

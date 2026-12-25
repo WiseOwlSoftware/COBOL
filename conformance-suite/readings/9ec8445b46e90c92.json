@@ -1,0 +1,8 @@
+{"rule-digest": "9ec8445b46e90c92",
+ "parts": [
+  {"id": "valid", "text": "what the SET statement in the activated element accepts conforms", "observable": "yes", "restricts": "no"},
+  {"id": "not-valid", "text": "what it does not accept does not conform", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "message-tag-call-returning", "test-digest": "d22e68d1defb5c24", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1164_call_returning_set_rule", "test-digest": "7297e566ab42404a", "shows": ["valid"], "how": "read", "reader": "sonnet"},
+  {"test": "returning-superclass-to-a-subclass-item", "test-digest": "fb5d33f94d4a0188", "shows": ["not-valid"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "f5e2aa6f3b5ee392",
+ "parts": [
+  {"id": "rule", "text": "a page advance for a body group processes the page footing and the page heading", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_f01_03", "test-digest": "9d79913dfd47d3f3", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g85_f29_07", "test-digest": "69278c8390dd2de4", "shows": ["rule"], "how": "read", "reader": "opus"}]}

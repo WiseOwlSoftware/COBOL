@@ -3,4 +3,5 @@
   {"id": "procedure", "text": "If more than one LINE-COUNTER exists in a program, LINE-COUNTER must be qualified by a report-name whenever it is referenced in the Procedure Division.", "observable": "yes", "restricts": "yes"},
   {"id": "report-section", "text": "In the Report Section, an unqualified reference to LINE-COUNTER is qualified implicitly by the name of the report in whose report description entry the reference is made. Whenever the LINE-COUNTER of a different report is referenced, LINE-COUNTER must be qualified explicitly by the report-name associated with the different report.", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "pb1456_other_report_counters_85", "test-digest": "e0599788ac95d02e", "shows": ["report-section"], "how": "read", "reader": "sonnet"},
   {"test": "r85-line-counter-of-two-reports-not-qualified", "test-digest": "70577204c258e1ec", "shows": ["procedure"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "e7379b82cc1e2637",
+ "parts": [
+  {"id": "restrict", "text": "a type declaration argument shall not describe a variable-length group", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "type_declaration_argument_fixed_length", "test-digest": "befac44dc7dc4c5e", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "variable-length-type-declaration-as-argument", "test-digest": "4cb8f266d9016695", "shows": ["restrict"], "how": "read", "reader": "sonnet"}]}

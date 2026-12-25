@@ -1,0 +1,12 @@
+{"rule-digest": "631355bd6a14f81d",
+ "parts": [
+  {"id": "final", "text": "CONTROL IS and CONTROLS ARE with FINAL", "observable": "yes", "restricts": "no"},
+  {"id": "final-data-name", "text": "FINAL with data-names", "observable": "yes", "restricts": "no"},
+  {"id": "page", "text": "the PAGE clause and its phrases", "observable": "yes", "restricts": "no"},
+  {"id": "none", "text": "an entry with no clause", "observable": "yes", "restricts": "no"},
+  {"id": "code", "text": "CODE literal", "observable": "yes", "restricts": "no"},
+  {"id": "data-names", "text": "data-names without FINAL", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb7034_report_clause_and_rd_forms_85", "test-digest": "713a2a49b84c2da3", "shows": ["final", "page", "none"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7034_report_group_clause_forms_85", "test-digest": "54aeb3be5070c3ec", "shows": ["final-data-name", "page"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7034_report_group_line_sum_forms_85", "test-digest": "d754b9c25ab9ef74", "shows": ["final", "page"], "how": "read", "reader": "sonnet"}]}

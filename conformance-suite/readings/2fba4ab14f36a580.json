@@ -1,0 +1,8 @@
+{"rule-digest": "2fba4ab14f36a580",
+ "parts": [
+  {"id": "seconds", "text": "CONTINUE AFTER arithmetic-expression-1 SECONDS", "observable": "yes", "restricts": "no"},
+  {"id": "message", "text": "CONTINUE AFTER MESSAGE RECEIVED", "observable": "yes", "restricts": "no"},
+  {"id": "exception", "text": "ON EXCEPTION and NOT ON EXCEPTION, in both orders", "observable": "yes", "restricts": "no"},
+  {"id": "end", "text": "END-RECEIVE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-14_9_31_2", "test-digest": "34fdccf25ba82c0a", "shows": ["seconds", "message", "exception", "end"], "how": "read", "reader": "opus"}]}

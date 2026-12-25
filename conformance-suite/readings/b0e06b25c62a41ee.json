@@ -1,0 +1,7 @@
+{"rule-digest": "b0e06b25c62a41ee",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_52_3-12", "test-digest": "90909d59d7e5c685", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1046_report_sum_counter_in_contained_program", "test-digest": "96d216c58c17478e", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb882_report_sum_counter_identity", "test-digest": "dfb287b76948f23d", "shows": ["rule"], "how": "read", "reader": "opus"}]}

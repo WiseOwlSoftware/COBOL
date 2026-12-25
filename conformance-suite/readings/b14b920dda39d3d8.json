@@ -1,0 +1,9 @@
+{"rule-digest": "b14b920dda39d3d8",
+ "parts": [
+  {"id": "ends", "text": "literal-1 and literal-2 are included", "observable": "yes", "restricts": "no"},
+  {"id": "between", "text": "all algebraic values between are included", "observable": "yes", "restricts": "no"},
+  {"id": "signed", "text": "the comparison is algebraic, so negative ranges work", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_6_7-1", "test-digest": "e1cbabb75a671434", "shows": ["ends", "between"], "how": "read", "reader": "sonnet"},
+  {"test": "g2_condition_name_values", "test-digest": "101f8f8731e89475", "shows": ["signed"], "how": "read", "reader": "sonnet"},
+  {"test": "through_ranges_2023", "test-digest": "663408569cfd5489", "shows": ["ends", "between", "signed"], "how": "read", "reader": "sonnet"}]}

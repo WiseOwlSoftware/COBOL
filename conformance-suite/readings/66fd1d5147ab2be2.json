@@ -1,0 +1,5 @@
+{"rule-digest": "66fd1d5147ab2be2",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "current_date_is_the_date_and_time_of_the_system", "test-digest": "0465f7a375c14f8a", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

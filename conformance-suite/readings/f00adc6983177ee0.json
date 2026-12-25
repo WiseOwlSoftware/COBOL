@@ -1,0 +1,8 @@
+{"rule-digest": "f00adc6983177ee0",
+ "parts": [
+  {"id": "alnum", "text": "alphanumeric argument: position in the alphanumeric program collating sequence", "observable": "yes", "restricts": "no"},
+  {"id": "alphabetic", "text": "alphabetic argument: the same", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf03_08", "test-digest": "44c5b4279109c840", "shows": ["alnum", "alphabetic"], "how": "read", "reader": "sonnet"},
+  {"test": "ord_and_char_positions_by_program_alphabet", "test-digest": "df8744249e9bb412", "shows": ["alnum", "alphabetic"], "how": "read", "reader": "sonnet"},
+  {"test": "w85_pb7024_program_collating_sequence", "test-digest": "f10307ba3ca5088d", "shows": ["alnum"], "how": "read", "reader": "sonnet"}]}

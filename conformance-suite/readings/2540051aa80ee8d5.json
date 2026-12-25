@@ -1,0 +1,7 @@
+{"rule-digest": "2540051aa80ee8d5",
+ "parts": [
+  {"id": "ends", "text": "the first and last character of every range of the row, in words", "observable": "yes", "restricts": "no"},
+  {"id": "inside", "text": "the characters inside the ranges", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2014-GR-B_3_1-T1_42", "test-digest": "aaf6072ca7544c04", "shows": ["ends"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "user_words_of_the_ethiopic_row", "test-digest": "20db19223f66b97a", "shows": ["ends", "inside"], "how": "read", "reader": "sonnet"}]}

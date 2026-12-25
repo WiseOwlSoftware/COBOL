@@ -1,0 +1,6 @@
+{"rule-digest": "c9a072771120d8bd",
+ "parts": [
+  {"id": "unchanged", "text": "with DEFAULT NONE and a default value the destination is unchanged", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_17_3-4", "test-digest": "f6c193944fbae968", "shows": ["unchanged"], "how": "read", "reader": "opus"},
+  {"test": "pb7606-default-all-spaces-edited-and-mixed-group", "test-digest": "775d55a27d1486bb", "shows": ["unchanged"], "how": "read", "reader": "opus"}]}

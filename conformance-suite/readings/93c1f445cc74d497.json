@@ -1,0 +1,13 @@
+{"rule-digest": "93c1f445cc74d497",
+ "parts": [
+  {"id": "category", "text": "argument-1 that is not a numeric or numeric-edited data item is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "function", "text": "an integer or numeric function as argument-1 is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "AR-15_43_3-1", "test-digest": "8618548bc267a146", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "highest-algebraic-of-a-literal", "test-digest": "a41e7534abf97f37", "shows": ["category"], "how": "read", "reader": "sonnet"},
+  {"test": "highest-algebraic-of-a-numeric-function", "test-digest": "3ce4c8afa3968432", "shows": ["function"], "how": "read", "reader": "sonnet"},
+  {"test": "highest-algebraic-of-an-alphanumeric-item", "test-digest": "32ec99e890f58b08", "shows": ["category"], "how": "read", "reader": "sonnet"},
+  {"test": "lowest-algebraic-of-a-literal", "test-digest": "8a82970ee10d35ed", "shows": ["category"], "how": "read", "reader": "sonnet"},
+  {"test": "lowest-algebraic-of-a-numeric-function", "test-digest": "7b4fbe5df59695f7", "shows": ["function"], "how": "read", "reader": "sonnet"},
+  {"test": "lowest-algebraic-of-an-alphanumeric-item", "test-digest": "2e24d848cb4489e3", "shows": ["category"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_lowest_algebraic_values", "test-digest": "979559aa94693902", "shows": [], "how": "read", "reader": "sonnet"}]}

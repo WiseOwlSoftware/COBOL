@@ -1,0 +1,13 @@
+{"rule-digest": "c721dfed74cc9489",
+ "parts": [
+  {"id": "five", "text": "ADD, COMPUTE, DIVIDE, MULTIPLY and SUBTRACT can raise it", "observable": "yes", "restricts": "no"},
+  {"id": "generate", "text": "GENERATE can raise it", "observable": "yes", "restricts": "no"},
+  {"id": "expr", "text": "evaluating an arithmetic expression outside an arithmetic statement can raise it", "observable": "yes", "restricts": "no"},
+  {"id": "phrase", "text": "the SIZE ERROR phrase enables checking", "observable": "yes", "restricts": "no"},
+  {"id": "turn", "text": "a TURN directive enables checking", "observable": "yes", "restricts": "no"},
+  {"id": "when", "text": "a PERFORM WHEN phrase enables checking", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VI_6_4_2-p2", "test-digest": "06632650e7e375d8", "shows": ["five"], "how": "read", "reader": "sonnet"},
+  {"test": "strong14_size_error_in_a_generate", "test-digest": "1e3e0d45db9e61a1", "shows": ["generate", "turn"], "how": "read", "reader": "sonnet"},
+  {"test": "strong14_size_error_of_an_expression", "test-digest": "724b9676ae1a8567", "shows": ["expr", "turn"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_size_error_phrases", "test-digest": "8f2b1d7b5193d2ec", "shows": ["phrase"], "how": "read", "reader": "sonnet"}]}

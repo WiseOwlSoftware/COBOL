@@ -1,0 +1,7 @@
+{"rule-digest": "f50bc652bba337af",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1c26_rewrite_relative_invalid_key-use-85", "test-digest": "c79814b4e95916c4", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "l1m8_rewrite_format_85", "test-digest": "9ae04883203ce25d", "shows": [], "how": "read", "reader": "opus", "places": 2},
+  {"test": "w85_pb7024_scope_terminators", "test-digest": "f5791c4211c29338", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

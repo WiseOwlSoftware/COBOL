@@ -1,0 +1,11 @@
+{"rule-digest": "b34074694a810ce1",
+ "parts": [
+  {"id": "function", "text": "If identifier-1 is a function-identifier, it must reference an alphanumeric function", "observable": "yes", "restricts": "yes"},
+  {"id": "same-storage", "text": "Record-name-1 and identifier-1 must not reference the same storage area", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "write-indexed-from-numeric-function-85", "test-digest": "86e775ee19ee0913", "shows": ["function"], "how": "read", "reader": "opus"},
+  {"test": "write-indexed-from-same-storage-85", "test-digest": "63b2382b7c130c43", "shows": ["same-storage"], "how": "read", "reader": "opus"},
+  {"test": "write-relative-from-numeric-function-85", "test-digest": "aafb23a6b6548363", "shows": ["function"], "how": "read", "reader": "opus"},
+  {"test": "write-relative-from-same-storage-85", "test-digest": "d413aa47d2bf4b24", "shows": ["same-storage"], "how": "read", "reader": "opus"},
+  {"test": "write-sequential-from-numeric-function-85", "test-digest": "8d7cf40b794a2188", "shows": ["function"], "how": "read", "reader": "opus"},
+  {"test": "write-sequential-from-same-storage-85", "test-digest": "2631d877bcb900de", "shows": ["same-storage"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,10 @@
+{"rule-digest": "0bf5cd38152be86b",
+ "parts": [
+  {"id": "operands", "text": "several sending operands under one DELIMITED phrase, several groups", "observable": "yes", "restricts": "no"},
+  {"id": "identifier-delimiter", "text": "DELIMITED BY identifier-2", "observable": "yes", "restricts": "no"},
+  {"id": "literal-delimiter", "text": "DELIMITED BY literal-2 and SIZE", "observable": "yes", "restricts": "no"},
+  {"id": "omitted", "text": "the last DELIMITED phrase omitted", "observable": "yes", "restricts": "no"},
+  {"id": "pointer", "text": "WITH POINTER", "observable": "yes", "restricts": "no"},
+  {"id": "overflow", "text": "ON OVERFLOW and NOT ON OVERFLOW, in either order, END-STRING", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "phrase_order_overflow", "test-digest": "c220f9eb475ea637", "shows": ["overflow"], "how": "read", "reader": "claude-opus-5-6"}]}

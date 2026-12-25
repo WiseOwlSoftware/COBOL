@@ -1,0 +1,9 @@
+{"rule-digest": "991d061cee160707",
+ "parts": [
+  {"id": "name", "text": "EC-I-O-IMP is an exception-name of the table", "observable": "yes", "restricts": "no"},
+  {"id": "fatality", "text": "the fatality is the implementor's", "observable": "implementor", "restricts": "no", "clause": "§2023:14.6.13.1.1", "quote": "the action to be taken, the fatality, and when any of these exceptions are raised"},
+  {"id": "meaning", "text": "when it is raised is the implementor's", "observable": "implementor", "restricts": "no", "clause": "§2023:14.6.13.1.1", "quote": "the action to be taken, the fatality, and when any of these exceptions are raised"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_12_1_5-T14_29", "test-digest": "33be9cb89e077b7f", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_ec_i_o_imp_is_an_exception_name", "test-digest": "6202b89e5b4675b1", "shows": ["name"], "how": "read", "reader": "sonnet"},
+  {"test": "table13-implementor-names", "test-digest": "9807f8b1dd4cdd52", "shows": ["name"], "how": "read", "reader": "sonnet"}]}

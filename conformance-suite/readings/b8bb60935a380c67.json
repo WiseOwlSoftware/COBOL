@@ -1,0 +1,11 @@
+{"rule-digest": "b8bb60935a380c67",
+ "parts": [
+  {"id": "accept", "text": "object reference accepted", "observable": "yes", "restricts": "no"},
+  {"id": "size", "text": "size used", "observable": "yes", "restricts": "no"},
+  {"id": "super", "text": "SUPER shall not be specified", "observable": "yes", "restricts": "yes"},
+  {"id": "restrict", "text": "shall be an object reference", "observable": "no", "restricts": "yes", "clause": "§2023:15.6", "quote": "Alph1 or Anum1 or Bool1 or Ind1 or Nat1 or Num1 or Obj1 or Ptr1 or Type1, Key2"}],
+ "pairs": [
+  {"test": "g2-arg-object", "test-digest": "e24b1e94ed56621a", "shows": ["accept", "size"], "how": "read", "reader": "opus"},
+  {"test": "object_reference_argument_of_length_functions", "test-digest": "8219cbc465697f7d", "shows": ["accept", "size"], "how": "read", "reader": "opus"},
+  {"test": "type-object-super", "test-digest": "bcadf2e2a632aadf", "shows": ["super"], "how": "read", "reader": "opus"},
+  {"test": "type_object_super_control", "test-digest": "c3a25597c916d56c", "shows": ["accept"], "how": "read", "reader": "opus"}]}

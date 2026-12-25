@@ -1,0 +1,9 @@
+{"rule-digest": "1495ebf7f2467e75",
+ "parts": [
+  {"id": "after-footing", "text": "after a page footing the first line is one after its final LINE-COUNTER", "observable": "yes", "restricts": "no"},
+  {"id": "no-footing", "text": "without a page footing the first line is FOOTING plus one", "observable": "yes", "restricts": "no"},
+  {"id": "own-page", "text": "with NEXT PAGE the first line is HEADING", "observable": "yes", "restricts": "no"},
+  {"id": "above", "text": "a line before the first one is not allowed", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-GR-XIII_3_10_10-1", "test-digest": "ff41957ea72b5a19", "shows": ["after-footing"], "how": "read", "reader": "opus"},
+  {"test": "pb5244_report_footing_after_page_footing_next_group", "test-digest": "95446f847617c87d", "shows": ["after-footing"], "how": "read", "reader": "opus"}]}

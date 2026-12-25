@@ -1,0 +1,8 @@
+{"rule-digest": "32a060effce2d2e1",
+ "parts": [
+  {"id": "insert", "text": "comma, B, 0 and / are inserted in their positions and counted", "observable": "yes", "restricts": "no"},
+  {"id": "last", "text": "a last comma: the PICTURE clause is the last clause, followed at once by the separator period", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-GR-VI_5_9_5-4", "test-digest": "59611231e35009f4", "shows": ["insert"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb8166_comma_mode_trailing_periods", "test-digest": "6011e9d66d92b731", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite85-comma-last-in-picture-and-a-later-clause", "test-digest": "1d6f2ce085b74e9e", "shows": ["last"], "how": "read", "reader": "sonnet"}]}

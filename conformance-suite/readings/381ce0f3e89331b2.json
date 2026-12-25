@@ -1,0 +1,7 @@
+{"rule-digest": "381ce0f3e89331b2",
+ "parts": [
+  {"id": "arg", "text": "argument-1", "observable": "yes", "restricts": "no"},
+  {"id": "locale", "text": "optional locale-name-1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-15_41_1", "test-digest": "835e720c2052645b", "shows": ["arg"], "how": "read", "reader": "sonnet"},
+  {"test": "locale_date_in_every_locale", "test-digest": "8e4c9c7525557212", "shows": ["arg", "locale"], "how": "read", "reader": "sonnet"}]}

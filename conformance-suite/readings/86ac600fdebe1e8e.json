@@ -1,0 +1,9 @@
+{"rule-digest": "86ac600fdebe1e8e",
+ "parts": [
+  {"id": "simple", "text": "format 1: identifiers and literals repeated, several receivers, both SIZE ERROR phrases, END-ADD", "observable": "yes", "restricts": "no"},
+  {"id": "simple-rounded", "text": "format 1: ROUNDED", "observable": "yes", "restricts": "no"},
+  {"id": "giving", "text": "format 2: with and without TO, literals and identifiers", "observable": "yes", "restricts": "no"},
+  {"id": "giving-more", "text": "format 2: several receivers, ROUNDED, both SIZE ERROR phrases, END-ADD", "observable": "yes", "restricts": "no"},
+  {"id": "corresponding", "text": "format 3: CORRESPONDING and CORR, ROUNDED, both SIZE ERROR phrases, END-ADD", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2-add-three-formats", "test-digest": "ef741ce65883eb8d", "shows": ["simple", "simple-rounded", "giving", "giving-more", "corresponding"], "how": "read", "reader": "opus"}]}

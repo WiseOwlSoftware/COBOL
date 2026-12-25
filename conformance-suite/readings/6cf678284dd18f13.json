@@ -1,0 +1,9 @@
+{"rule-digest": "6cf678284dd18f13",
+ "parts": [
+  {"id": "contains", "text": "a group with VALUE that contains a variable-occurrence item is initialized as with the maximum number", "observable": "yes", "restricts": "no"},
+  {"id": "itself", "text": "so is the variable-occurrence item itself", "observable": "yes", "restricts": "no"},
+  {"id": "subordinate", "text": "so is an item subordinate to it", "observable": "yes", "restricts": "no"},
+  {"id": "after", "text": "the VALUE of the DEPENDING ON item is placed after that", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_61_3-6", "test-digest": "af371adf7d551ce8", "shows": ["subordinate", "after"], "how": "read", "reader": "opus"},
+  {"test": "pb577_odo_value_initial_state", "test-digest": "82ab4402f56d62bb", "shows": ["contains", "itself"], "how": "read", "reader": "sonnet"}]}

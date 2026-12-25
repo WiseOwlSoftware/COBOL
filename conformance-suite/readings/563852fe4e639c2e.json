@@ -1,0 +1,5 @@
+{"rule-digest": "563852fe4e639c2e",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb233_call_exception_partition", "test-digest": "f51d3ee802e92de7", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

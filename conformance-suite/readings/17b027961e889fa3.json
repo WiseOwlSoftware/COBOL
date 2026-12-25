@@ -1,0 +1,14 @@
+{"rule-digest": "17b027961e889fa3",
+ "parts": [
+  {"id": "file", "text": "a format 1 USE with file-name-1 comes first (a)", "observable": "yes", "restricts": "no"},
+  {"id": "mode", "text": "then a format 1 USE without a file-name (b)", "observable": "yes", "restricts": "no"},
+  {"id": "file-ec", "text": "then a format 3 USE with file-name-2 (c, d)", "observable": "yes", "restricts": "no"},
+  {"id": "ec", "text": "then a format 3 USE without a file-name, down to EC-ALL (e, f, g)", "observable": "yes", "restricts": "no"},
+  {"id": "level", "text": "with a file-name and without, level 3 comes before level 2", "observable": "yes", "restricts": "no"},
+  {"id": "first", "text": "of several equal ones the first is executed, and no other", "observable": "yes", "restricts": "no"},
+  {"id": "global", "text": "then the USE statements with GLOBAL of a containing source element", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_45_3-3", "test-digest": "c449d28d2147d8ee", "shows": ["mode", "file-ec", "ec", "level", "first"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-14_8_45_3-3-2", "test-digest": "902e279ff4e615e0", "shows": ["file"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2014-GR-14_9_45_3-3", "test-digest": "05876de0438d6a17", "shows": ["file", "file-ec", "ec", "level"], "how": "read", "reader": "sonnet"},
+  {"test": "use_selected_in_containing_program", "test-digest": "498f0d691fa791a7", "shows": ["global"], "how": "read", "reader": "sonnet"}]}

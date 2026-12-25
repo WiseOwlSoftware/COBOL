@@ -1,0 +1,6 @@
+{"rule-digest": "716cfb6cefbf3fb4",
+ "parts": [
+  {"id": "rule", "text": "national group, item, literal or type: length in national positions", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-AR-15_39_2-1", "test-digest": "7edd1740674402f8", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_length_in_national_positions", "test-digest": "ae037437f2d65cf8", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,8 @@
+{"rule-digest": "2b880bcb55c36a4a",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1c31_scope_termination", "test-digest": "c8ec2193835195cf", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb350_return_at_end_required_85", "test-digest": "cc69da2466ce374a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb351_delimited_conditional_operand", "test-digest": "1a0bec64f8a2510b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7024_scope_terminators", "test-digest": "f5791c4211c29338", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

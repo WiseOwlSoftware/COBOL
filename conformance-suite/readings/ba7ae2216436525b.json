@@ -1,0 +1,6 @@
+{"rule-digest": "ba7ae2216436525b",
+ "parts": [
+  {"id": "bit", "text": "BIT", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "NATIONAL", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "suite23_group_usage_both_forms", "test-digest": "451498b421695f28", "shows": ["bit", "national"], "how": "read", "reader": "claude-opus-5-6"}]}

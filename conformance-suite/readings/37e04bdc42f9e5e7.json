@@ -1,0 +1,6 @@
+{"rule-digest": "37e04bdc42f9e5e7",
+ "parts": [
+  {"id": "restrict", "text": "mixed basic and extended combinations refused", "observable": "implementor", "restricts": "yes", "clause": "§2023:4.2.2", "quote": "it is left to the implementor's discretion to determine what is syntactically distinguishable"}],
+ "pairs": [
+  {"test": "basic_date_with_basic_time_control", "test-digest": "1ea1a498471982db", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_combined_format_pairs", "test-digest": "e5e59d09937c813c", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "ae84b61e904dd3f8",
+ "parts": [
+  {"id": "amount", "text": "the address moves up or down by the number of bytes", "observable": "yes", "restricts": "no"},
+  {"id": "identified", "text": "each identifier-9 in the order written", "observable": "yes", "restricts": "no"},
+  {"id": "range", "text": "an address outside: EC-RANGE-PTR and no change", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_39_4-20", "test-digest": "b7c48272c9f03563", "shows": ["amount"], "how": "read", "reader": "claude-opus-5-6"}]}

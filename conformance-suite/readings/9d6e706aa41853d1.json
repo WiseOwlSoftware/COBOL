@@ -1,0 +1,16 @@
+{"rule-digest": "9d6e706aa41853d1",
+ "parts": [
+  {"id": "chars", "text": "A, X, N, 9, 1: a character each, counted", "observable": "yes", "restricts": "no"},
+  {"id": "inserted", "text": "B, E, 0, /, comma, point, +, -, CR, DB: the character inserted, counted", "observable": "yes", "restricts": "no"},
+  {"id": "p", "text": "P: the assumed point, not counted, the algebraic value in the four operations", "observable": "yes", "restricts": "no"},
+  {"id": "s-v", "text": "S counted only with SEPARATE, V not counted", "observable": "yes", "restricts": "no"},
+  {"id": "suppress", "text": "Z and *: a digit or the replacement character, counted", "observable": "yes", "restricts": "no"},
+  {"id": "currency", "text": "the currency string, then one position for each further symbol", "observable": "yes", "restricts": "no"},
+  {"id": "es", "text": "character-1: the size of its literal, one more for each repetition of a floating one", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb3221_picture_p_beside_extended_float_2023", "test-digest": "71515c6d838c3d97", "shows": ["p"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb4703_deedit_for_floating_embedded_landing", "test-digest": "452200962c626283", "shows": ["currency"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb491_editing_variable_width", "test-digest": "509ce09e8d5026bc", "shows": ["es"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb60_currency_sign_set", "test-digest": "f78c72afebb24e77", "shows": ["currency"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb9111-validate-mixed-alphanumeric-positions", "test-digest": "9a1ac7a5ca248db8", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14_picture_symbols_size_and_value", "test-digest": "412ac335a75056e6", "shows": ["p", "s-v"], "how": "read", "reader": "claude-opus-5-6"}]}

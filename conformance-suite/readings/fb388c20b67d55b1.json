@@ -1,0 +1,16 @@
+{"rule-digest": "fb388c20b67d55b1",
+ "parts": [
+  {"id": "empty", "text": "a paragraph may hold no sentence", "observable": "yes", "restricts": "no"},
+  {"id": "headerless", "text": "sentences may stand unnamed after the division header", "observable": "yes", "restricts": "no"},
+  {"id": "headerless-sec", "text": "sentences may stand unnamed after a section header", "observable": "yes", "restricts": "no"},
+  {"id": "next", "text": "a paragraph ends before the next procedure-name", "observable": "yes", "restricts": "no"},
+  {"id": "enddecl", "text": "it ends at END DECLARATIVES", "observable": "yes", "restricts": "no"},
+  {"id": "endpd", "text": "the last paragraph ends at the end of the division (a PERFORM of it returns)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_3_1-p1", "test-digest": "672c6a7ded218cc0", "shows": ["next"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-14_3_2-p1", "test-digest": "2c17e19b3a4fbefb", "shows": ["empty", "headerless", "next"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-SR-14_2-p1", "test-digest": "0c9fe8a0614fb79b", "shows": ["enddecl"], "how": "read", "reader": "sonnet"},
+  {"test": "SR-13_18_40_3-34", "test-digest": "e49c4a62a5e84eb8", "shows": ["headerless"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_transfer_of_control_implicit", "test-digest": "ee633291738e7ad0", "shows": ["empty", "next"], "how": "read", "reader": "sonnet"},
+  {"test": "pb4305_sentences_before_first_paragraph_2002", "test-digest": "f4b7dea12d52340d", "shows": ["headerless-sec"], "how": "read", "reader": "sonnet"},
+  {"test": "strong14_section_and_paragraph_ends", "test-digest": "84a6db3c459a8fe0", "shows": ["headerless-sec", "enddecl", "endpd"], "how": "read", "reader": "sonnet"}]}

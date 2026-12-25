@@ -1,0 +1,7 @@
+{"rule-digest": "bf3ef88a1f17fa0b",
+ "parts": [
+  {"id": "identifier", "text": "identifier-1 is moved to the record by the rules of MOVE", "observable": "yes", "restricts": "no"},
+  {"id": "release", "text": "then the record is released", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-XI_4_2_4-3", "test-digest": "090e7b0e2b866559", "shows": ["identifier", "release"], "how": "read", "reader": "opus"},
+  {"test": "suite14_release_from_converts", "test-digest": "4fe154ba77d5da3f", "shows": ["identifier", "release"], "how": "read", "reader": "opus"}]}

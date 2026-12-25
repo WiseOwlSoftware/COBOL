@@ -1,0 +1,7 @@
+{"rule-digest": "a91b1b33e81fa9f2",
+ "parts": [
+  {"id": "entry", "text": "SD, a file-name and independent clauses, ended by a period", "observable": "yes", "restricts": "no"},
+  {"id": "data", "text": "the clauses specify the size and the names of the records", "observable": "yes", "restricts": "no"},
+  {"id": "labels", "text": "no label procedures; blocking and storage are peculiar to SORT and MERGE", "observable": "no", "restricts": "no", "clause": "§1985:XI.3.1.1", "quote": "There are no label procedures which the user can control"}],
+ "pairs": [
+  {"test": "pb7033_sort_sd_forms_85", "test-digest": "79d31706a9881ec9", "shows": ["entry", "data"], "how": "read", "reader": "opus"}]}

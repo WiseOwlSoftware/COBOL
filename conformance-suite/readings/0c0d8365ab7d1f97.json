@@ -1,0 +1,13 @@
+{"rule-digest": "0c0d8365ab7d1f97",
+ "parts": [
+  {"id": "ignored", "text": "the AT END or INVALID KEY phrase is not executed", "observable": "yes", "restricts": "no"},
+  {"id": "status", "text": "the I-O status is updated", "observable": "yes", "restricts": "no"},
+  {"id": "use", "text": "another exception condition executes the USE procedure", "observable": "yes", "restricts": "no"},
+  {"id": "no-use", "text": "without one, control goes on after the READ statement", "observable": "yes", "restricts": "no"},
+  {"id": "available", "text": "the record is in the record area and the implicit move is executed", "observable": "yes", "restricts": "no"},
+  {"id": "not-phrase", "text": "the NOT AT END or NOT INVALID KEY phrase is executed, then the end of the statement", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_29_3-12", "test-digest": "e07318ff21ba4ea5", "shows": ["ignored", "status", "use", "no-use", "not-phrase"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_29_3-12-2", "test-digest": "34758569cfa3ff7b", "shows": ["status", "available", "not-phrase"], "how": "read", "reader": "opus"},
+  {"test": "g2_read_record_available", "test-digest": "1ac50deb3e1a29a1", "shows": ["available", "not-phrase"], "how": "read", "reader": "opus"},
+  {"test": "pb338_read_conflict_position", "test-digest": "da01cae45a9d8128", "shows": ["status", "no-use"], "how": "read", "reader": "opus"}]}

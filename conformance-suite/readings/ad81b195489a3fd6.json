@@ -1,0 +1,5 @@
+{"rule-digest": "ad81b195489a3fd6",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2002:C.2.1", "quote": "The following list presents the characters identified in Annex A of TR 10176:2001"}],
+ "pairs": [
+  {"test": "2002-GR-C_2_1-p1", "test-digest": "dee0cd90a63faf57", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "c9b0a2ce579fa153",
+ "parts": [
+  {"id": "fails", "text": "the WRITE is unsuccessful and the record area is unaffected", "observable": "yes", "restricts": "no"},
+  {"id": "status", "text": "the status tells the cause and the invalid key rules apply", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

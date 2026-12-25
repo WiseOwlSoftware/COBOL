@@ -1,0 +1,6 @@
+{"rule-digest": "69c71736c916929c",
+ "parts": [
+  {"id": "group", "text": "may be specified for group items", "observable": "yes", "restricts": "no"},
+  {"id": "elementary", "text": "and elementary items", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb5189_sync_index_item_2002", "test-digest": "cd0b010a767132f1", "shows": ["elementary"], "how": "read", "reader": "opus"}]}

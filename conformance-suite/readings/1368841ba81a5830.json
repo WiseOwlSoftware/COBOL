@@ -1,0 +1,8 @@
+{"rule-digest": "1368841ba81a5830",
+ "parts": [
+  {"id": "count", "text": "the set of statements is performed the number of times given at the start", "observable": "yes", "restricts": "no"},
+  {"id": "none", "text": "a value of zero or less passes control to the end of the PERFORM", "observable": "yes", "restricts": "no"},
+  {"id": "change", "text": "a change of identifier-1 during the PERFORM does not alter the number", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb440_perform_empty_range_2023", "test-digest": "89d2804e195a3e87", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb440_perform_range_composition", "test-digest": "caaa5f1efe1f6aa1", "shows": [], "how": "read", "reader": "opus"}]}

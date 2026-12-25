@@ -1,0 +1,15 @@
+{"rule-digest": "7e31b160353c61c9",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1989-RV-A_2_36_1-T1_2", "test-digest": "4d849e70e7000e4b", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "1989-RV-A_2_42_4-3", "test-digest": "5f41e90adfa5f454", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_46-T1_4", "test-digest": "b1223d182a003950", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_47-T1_6", "test-digest": "e2547a8cb1f83859", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_51-T1_6", "test-digest": "0bd4ed62b4fd2287", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_63-T1_2", "test-digest": "379ad899b2ab378e", "shows": [], "how": "read", "reader": "sonnet", "places": 2},
+  {"test": "AR-15_76_3-1", "test-digest": "b7d7fe28713bd669", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_bf40_08", "test-digest": "c7174c10f8937c27", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "numeric_functions_return_fractions", "test-digest": "2c715aaf6fdb4ad8", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "numeric_type_functions_return_fractions", "test-digest": "56e280ffded88205", "shows": ["rule"], "how": "read", "reader": "sonnet", "places": 3},
+  {"test": "numeric_type_functions_return_fractions_2", "test-digest": "b1cdeeeaf16e724c", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

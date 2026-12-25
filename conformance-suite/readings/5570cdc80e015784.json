@@ -1,0 +1,13 @@
+{"rule-digest": "5570cdc80e015784",
+ "parts": [
+  {"id": "alphanumeric", "text": "without PICTURE an alphanumeric literal implies PICTURE X(length)", "observable": "yes", "restricts": "no"},
+  {"id": "boolean", "text": "a boolean literal implies PICTURE 1(length)", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "a national literal implies PICTURE N(length)", "observable": "yes", "restricts": "no"},
+  {"id": "zero-length", "text": "not for a zero-length literal", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "SR-13_15_3-14", "test-digest": "5d0111ba1c1e841e", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "g2-rg-implied-picture", "test-digest": "30916b6d34d09e34", "shows": ["alphanumeric", "boolean", "national"], "how": "read", "reader": "sonnet"},
+  {"test": "suite02_report_national_literal_implies_picture_n", "test-digest": "c688f6ad77e0f190", "shows": ["national"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14-report-zero-length-literal-without-picture", "test-digest": "122279f0a5de850f", "shows": ["zero-length"], "how": "read", "reader": "opus"},
+  {"test": "suite14_implied_picture_national_length", "test-digest": "10ca5b51ef5b529f", "shows": ["national"], "how": "read", "reader": "opus"},
+  {"test": "suite14_report_literal_without_picture", "test-digest": "dc5bac68d92eea28", "shows": [], "how": "read", "reader": "opus"}]}

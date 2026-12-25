@@ -1,0 +1,9 @@
+{"rule-digest": "b6eafc65b22b29f5",
+ "parts": [
+  {"id": "working-storage", "text": "working-storage section", "observable": "yes", "restricts": "yes"},
+  {"id": "local-storage", "text": "local-storage section", "observable": "yes", "restricts": "yes"},
+  {"id": "linkage", "text": "linkage section", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "level-50-in-local-storage", "test-digest": "e24fa96b813746a6", "shows": ["local-storage"], "how": "read", "reader": "opus"},
+  {"test": "level-50-in-working-storage", "test-digest": "8a849f9db0c6359b", "shows": ["working-storage"], "how": "read", "reader": "opus"},
+  {"test": "pb485-level-50-linkage", "test-digest": "687c650ebebbf690", "shows": ["linkage"], "how": "read", "reader": "opus"}]}

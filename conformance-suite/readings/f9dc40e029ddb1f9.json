@@ -1,0 +1,12 @@
+{"rule-digest": "f9dc40e029ddb1f9",
+ "parts": [
+  {"id": "value", "text": "integer date equivalent of the date in argument-2 per argument-1's format", "observable": "yes", "restricts": "no"},
+  {"id": "anum1", "text": "argument type: alphanumeric argument-1", "observable": "yes", "restricts": "no"},
+  {"id": "nat1", "text": "argument type: national argument-1", "observable": "yes", "restricts": "no"},
+  {"id": "anum2", "text": "argument type: alphanumeric argument-2", "observable": "yes", "restricts": "no"},
+  {"id": "nat2", "text": "argument type: national argument-2", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the function is an integer function", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_iofd_national_literal_arg1", "test-digest": "2c955c9a41e4adb5", "shows": ["value", "anum1", "nat1", "anum2", "nat2"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_iofd_two_argument_format", "test-digest": "0642166b874ab942", "shows": ["value", "anum1", "anum2"], "how": "read", "reader": "sonnet"},
+  {"test": "national_formats_and_integer_of_a_formatted_date", "test-digest": "ac400f0aabb2ebb2", "shows": ["value", "anum1", "nat1", "anum2", "nat2", "type"], "how": "read", "reader": "sonnet"}]}

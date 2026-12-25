@@ -1,0 +1,6 @@
+{"rule-digest": "d1733e9cfab60905",
+ "parts": [
+  {"id": "at-least-one", "text": "at least one record lock can be held", "observable": "yes", "restricts": "no"},
+  {"id": "maximum", "text": "the maximum number of locks is the implementor's", "observable": "implementor", "restricts": "no", "clause": "§2002:B.1", "quote": "This item is required and shall be at least one. This item shall be documented"}],
+ "pairs": [
+  {"test": "2002-GR-12_3_4_8_3-4", "test-digest": "18e2140fac36bc17", "shows": ["at-least-one"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "cb747ec32fa876a9",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb3511_sort_merge_procedure_ends_at_last_paragraph", "test-digest": "e27cd386a22940b6", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb440_sort_procedure_range", "test-digest": "13f5dabd63df1684", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "w85_pb3511_sort_merge_procedure_ends_at_last_paragraph", "test-digest": "2e21272e947d0088", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -1,0 +1,10 @@
+{"rule-digest": "257bd4cebfefd554",
+ "parts": [
+  {"id": "identifier-1", "text": "Identifier-1 shall reference an elementary data item of category numeric", "observable": "yes", "restricts": "yes"},
+  {"id": "identifier-2", "text": "identifier-2 shall reference an elementary data item of category numeric", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-14_9_11_2-1", "test-digest": "9a78893bbc92e591", "shows": ["identifier-1"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_11_2-1-2", "test-digest": "1a6c7297654345d4", "shows": ["identifier-1"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_11_2-1-3", "test-digest": "2fe435f599b0ba39", "shows": ["identifier-2"], "how": "read", "reader": "opus"},
+  {"test": "pb155-divide-into-alpha", "test-digest": "168ec5f48179de75", "shows": ["identifier-2"], "how": "read", "reader": "opus"},
+  {"test": "pb8105-divide-operand-identifier", "test-digest": "a9d6c685afa1a343", "shows": ["identifier-1"], "how": "read", "reader": "opus"}]}

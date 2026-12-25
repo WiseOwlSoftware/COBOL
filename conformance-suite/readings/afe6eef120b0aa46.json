@@ -2,4 +2,5 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "locale_compare_in_every_locale", "test-digest": "a81ae5d28101b06c", "shows": ["rule"], "how": "read", "reader": "sonnet"},
   {"test": "suite14_locale_compare_by_locale_name", "test-digest": "668ccfacdd279ec9", "shows": ["rule"], "how": "read", "reader": "calibration: fable, opus and sonnet agree"}]}

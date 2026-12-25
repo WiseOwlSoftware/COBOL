@@ -1,0 +1,5 @@
+{"rule-digest": "5fd2db2f3d7ae19e",
+ "parts": [
+  {"id": "rule", "text": "a numeric value that approximates the logarithm to the base 10", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1989-GR-A_2_21_1-p1", "test-digest": "cf98a5dc5fe9aaad", "shows": ["rule"], "how": "read", "reader": "opus"}]}

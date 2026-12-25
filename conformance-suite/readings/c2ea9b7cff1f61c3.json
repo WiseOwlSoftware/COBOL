@@ -1,0 +1,10 @@
+{"rule-digest": "c2ea9b7cff1f61c3",
+ "parts": [
+  {"id": "class", "text": "class and category numeric", "observable": "yes", "restricts": "no"},
+  {"id": "sign", "text": "has an operational sign", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-15_1-4", "test-digest": "1d64eb30421f0257", "shows": ["class", "sign"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-15_1-4-2", "test-digest": "79d8990f658b5b4c", "shows": ["class", "sign"], "how": "read", "reader": "sonnet"},
+  {"test": "numeric_type_functions_return_fractions", "test-digest": "56e280ffded88205", "shows": ["class", "sign"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5108_function_placement_85_legal", "test-digest": "2cb501924d2ec80f", "shows": ["class"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5108_numeric_function_as_identifier", "test-digest": "0de28fbf7db8ee10", "shows": ["class"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,19 @@
+{"rule-digest": "46cad1e45eb51100",
+ "parts": [
+  {"id": "after-header", "text": "A USE BEFORE REPORTING statement, when present, must immediately follow a section header", "observable": "yes", "restricts": "yes"},
+  {"id": "declaratives", "text": "in the declaratives portion of the Procedure Division", "observable": "yes", "restricts": "yes"},
+  {"id": "sentence", "text": "and must appear in a sentence by itself", "observable": "yes", "restricts": "yes"},
+  {"id": "paragraphs", "text": "The remainder of the section must consist of procedural paragraphs that define the procedures to be used", "observable": "yes", "restricts": "yes"},
+  {"id": "zero-paragraphs", "text": "zero procedural paragraphs may follow the USE sentence", "observable": "yes", "restricts": "no"},
+  {"id": "one-or-more", "text": "one, or more procedural paragraphs may follow it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb7034_use_before_reporting_and_suppress_85", "test-digest": "02c327040f861e51", "shows": ["one-or-more"], "how": "read", "reader": "opus"},
+  {"test": "use-before-reporting-85-after-a-paragraph-name", "test-digest": "dab20f59b7be932f", "shows": ["after-header"], "how": "read", "reader": "opus"},
+  {"test": "use-before-reporting-85-after-a-paragraph-name-ok", "test-digest": "1b3f63a409b5298b", "shows": ["one-or-more"], "how": "read", "reader": "opus"},
+  {"test": "use-before-reporting-85-not-a-sentence-by-itself", "test-digest": "2f795de8863a631d", "shows": ["sentence"], "how": "read", "reader": "opus"},
+  {"test": "use-before-reporting-85-not-a-sentence-by-itself-ok", "test-digest": "46dfc7785de23ee4", "shows": ["one-or-more"], "how": "read", "reader": "opus"},
+  {"test": "use-before-reporting-85-outside-declaratives", "test-digest": "8adc2721a384f81e", "shows": ["declaratives"], "how": "read", "reader": "opus"},
+  {"test": "use-before-reporting-85-outside-declaratives-ok", "test-digest": "838fff3406c14f7a", "shows": ["one-or-more"], "how": "read", "reader": "opus"},
+  {"test": "use-before-reporting-85-rest-not-paragraphs", "test-digest": "61600658e31cf315", "shows": ["paragraphs"], "how": "read", "reader": "opus"},
+  {"test": "use-before-reporting-85-rest-not-paragraphs-ok", "test-digest": "3785c68f1042b90c", "shows": ["one-or-more"], "how": "read", "reader": "opus"},
+  {"test": "use-reporting-placement-refusal-control-85", "test-digest": "449c28987d12efc8", "shows": ["zero-paragraphs", "one-or-more"], "how": "read", "reader": "opus"}]}

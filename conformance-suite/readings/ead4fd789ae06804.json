@@ -1,0 +1,6 @@
+{"rule-digest": "ead4fd789ae06804",
+ "parts": [
+  {"id": "rule", "text": "the function type is boolean", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_11-p2-legal", "test-digest": "a76a05c4c8c683e6", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb68_boolean_function_operand_contexts", "test-digest": "b3011066733f1a9c", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "8c4539a97b1cad93",
+ "parts": [
+  {"id": "prime", "text": "without KEY the prime key is the key of reference", "observable": "yes", "restricts": "no"},
+  {"id": "later", "text": "in dynamic access format 1 READs go on with the prime key", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

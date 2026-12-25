@@ -1,0 +1,7 @@
+{"rule-digest": "3e14d33141439655",
+ "parts": [
+  {"id": "use", "text": "an integer offset in minutes is applied", "observable": "yes", "restricts": "no"},
+  {"id": "bound", "text": "magnitude above 1439 rejected", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "AR-15_40_3-5", "test-digest": "e86e64e1cf972c34", "shows": ["use"], "how": "read", "reader": "sonnet"},
+  {"test": "offset_of_a_formatted_time_is_below_a_day", "test-digest": "4a1fdf89ae9780ac", "shows": ["use", "bound"], "how": "read", "reader": "sonnet"}]}

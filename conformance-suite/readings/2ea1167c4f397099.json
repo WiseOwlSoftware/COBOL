@@ -1,0 +1,9 @@
+{"rule-digest": "2ea1167c4f397099",
+ "parts": [
+  {"id": "binary", "text": "BINARY, BINARY-CHAR, -SHORT, -LONG, -DOUBLE with SIGNED, UNSIGNED or neither", "observable": "yes", "restricts": "no"},
+  {"id": "others", "text": "BIT, COMPUTATIONAL, COMP, DISPLAY, INDEX, NATIONAL, PACKED-DECIMAL", "observable": "yes", "restricts": "no"},
+  {"id": "float", "text": "FLOAT-SHORT, FLOAT-LONG, FLOAT-EXTENDED", "observable": "yes", "restricts": "no"},
+  {"id": "object", "text": "OBJECT REFERENCE with every alternative", "observable": "yes", "restricts": "no"},
+  {"id": "pointer", "text": "POINTER [TO type-name-1], PROGRAM-POINTER [TO program-prototype-name-1]", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2-usage-every-2002-form", "test-digest": "59623c23504281cf", "shows": ["binary", "others", "float", "object", "pointer"], "how": "read", "reader": "opus"}]}

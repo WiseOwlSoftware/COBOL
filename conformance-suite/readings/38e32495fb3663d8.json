@@ -1,0 +1,5 @@
+{"rule-digest": "38e32495fb3663d8",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "strong14-goback-status-noninteger-literal", "test-digest": "111dbbac8e087b2a", "shows": ["rule"], "how": "read", "reader": "opus"}]}

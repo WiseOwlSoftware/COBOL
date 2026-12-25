@@ -1,0 +1,12 @@
+{"rule-digest": "f69c2185457e2324",
+ "parts": [
+  {"id": "bits", "text": "the bit configuration is the binary value of argument-1, rightmost position low order", "observable": "yes", "restricts": "no"},
+  {"id": "adjust", "text": "it is zero-filled or truncated on the left to the length argument-2", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_11_3-1", "test-digest": "06a0a3b1f430a670", "shows": ["bits", "adjust"], "how": "read", "reader": "sonnet"},
+  {"test": "intrinsics_boolean_conv", "test-digest": "c70115a92fc4c70a", "shows": ["bits", "adjust"], "how": "read", "reader": "sonnet"},
+  {"test": "pb3562_content_group_formal_usage_values", "test-digest": "7852cd194dfe0071", "shows": ["bits"], "how": "read", "reader": "sonnet"},
+  {"test": "pb65_boolean_wide", "test-digest": "014ccc272bc13d52", "shows": ["bits", "adjust"], "how": "read", "reader": "sonnet"},
+  {"test": "pb68_boolean_function_operand_contexts", "test-digest": "b3011066733f1a9c", "shows": ["bits", "adjust"], "how": "read", "reader": "sonnet"},
+  {"test": "pb8140_integer_arguments_past_38_digits", "test-digest": "f17a0f66e7c1324b", "shows": ["bits", "adjust"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_function_result_length", "test-digest": "51ab3f954691a19f", "shows": ["bits", "adjust"], "how": "read", "reader": "sonnet"}]}

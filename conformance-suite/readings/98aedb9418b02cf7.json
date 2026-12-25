@@ -1,0 +1,6 @@
+{"rule-digest": "98aedb9418b02cf7",
+ "parts": [
+  {"id": "long", "text": "an argument and returned value within the implementor limit are converted", "observable": "yes", "restricts": "no"},
+  {"id": "over", "text": "a longer one is beyond the limit", "observable": "implementor", "restricts": "no", "clause": "§2023:15.12.3", "quote": "that defined by the implementor for a data item"}],
+ "pairs": [
+  {"test": "baseconvert_long_argument_and_value", "test-digest": "c2d1b9b4b42b9c4f", "shows": ["long"], "how": "read", "reader": "sonnet"}]}

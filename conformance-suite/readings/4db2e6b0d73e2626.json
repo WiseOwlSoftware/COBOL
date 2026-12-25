@@ -1,0 +1,10 @@
+{"rule-digest": "4db2e6b0d73e2626",
+ "parts": [
+  {"id": "by-reference", "text": "If an argument is specified without any BY phrase, BY REFERENCE is implied for that argument when a) that argument is valid for being passed by reference", "observable": "yes", "restricts": "no"},
+  {"id": "not-valid", "text": "an argument that is not valid for being passed by reference is not passed so", "observable": "yes", "restricts": "no"},
+  {"id": "by-value", "text": "b) the corresponding formal parameter is not specified with the BY VALUE phrase", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "SR-14_9_23_3-14", "test-digest": "4b3f090dc9c30cce", "shows": ["by-reference"], "how": "read", "reader": "opus"},
+  {"test": "pb1051_method_by_value", "test-digest": "ddde3007fcc1f158", "shows": ["by-reference", "by-value"], "how": "read", "reader": "opus"},
+  {"test": "pb5610_factory_ws_invoke_arg", "test-digest": "e0aea224f7adebb6", "shows": ["not-valid"], "how": "read", "reader": "opus"},
+  {"test": "pb5617-cd-implicit-field-by-reference-and-returning", "test-digest": "0c753038a0b05102", "shows": ["by-reference"], "how": "read", "reader": "opus"}]}

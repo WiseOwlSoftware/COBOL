@@ -1,0 +1,5 @@
+{"rule-digest": "ef6a068385540079",
+ "parts": [
+  {"id": "areas", "text": "the number of input-output areas, which no statement shows", "observable": "no", "restricts": "no", "clause": "§1985:VII.2.9.3 GR1", "quote": "The RESERVE clause allows the user to specify the number of input-output areas allocated"}],
+ "pairs": [
+  {"test": "suite14_reserve_areas", "test-digest": "93a6025dea7a8827", "shows": [], "how": "read", "reader": "opus"}]}

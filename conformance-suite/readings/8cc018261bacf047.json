@@ -1,0 +1,9 @@
+{"rule-digest": "8cc018261bacf047",
+ "parts": [
+  {"id": "name", "text": "31-character left-justified exception-name", "observable": "yes", "restricts": "no"},
+  {"id": "obj", "text": "EXCEPTION-OBJECT for an exception object", "observable": "yes", "restricts": "no"},
+  {"id": "up", "text": "letters returned in upper case", "observable": "yes", "restricts": "no"},
+  {"id": "none", "text": "spaces when no exception", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "exception_status_value", "test-digest": "feb916f59f2fbf52", "shows": ["name", "obj", "up", "none"], "how": "read", "reader": "sonnet"},
+  {"test": "oo_ec_raise_object", "test-digest": "375f36f800d8359c", "shows": ["obj"], "how": "read", "reader": "sonnet"}]}

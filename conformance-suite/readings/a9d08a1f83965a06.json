@@ -1,0 +1,5 @@
+{"rule-digest": "a9d08a1f83965a06",
+ "parts": [
+  {"id": "rule", "text": "the general format is written: FUNCTION ATAN with its argument(s)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf38_02", "test-digest": "9599d11f5ef9bc6c", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "b86afaff3d3494f0",
+ "parts": [
+  {"id": "record", "text": "the record description entries for these files shall not include the GLOBAL clause", "observable": "yes", "restricts": "yes"},
+  {"id": "file", "text": "or the file description entries for these files", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "global-fd-with-same-record-area", "test-digest": "d99e673675c7925f", "shows": ["file"], "how": "read", "reader": "opus"},
+  {"test": "global-record-with-same-record-area", "test-digest": "7a09d3ef46303684", "shows": ["record"], "how": "read", "reader": "opus"}]}

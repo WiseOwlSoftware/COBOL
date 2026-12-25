@@ -1,0 +1,6 @@
+{"rule-digest": "9f24ea438350c995",
+ "parts": [
+  {"id": "rule", "text": "A successful INITIATE statement places the report in the active state.", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2_initiate_active_state", "test-digest": "e6fed0df4ce184d9", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb326_ec_report_active_inactive", "test-digest": "41fb4221a7bab408", "shows": ["rule"], "how": "read", "reader": "opus"}]}

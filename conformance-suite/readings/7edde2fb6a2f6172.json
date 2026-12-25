@@ -1,0 +1,6 @@
+{"rule-digest": "7edde2fb6a2f6172",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "leave_the_element_from_a_when_phrase", "test-digest": "247b598f2ee9bee7", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "stop_run_with_error", "test-digest": "d83951814372330f", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

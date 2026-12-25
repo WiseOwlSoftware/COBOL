@@ -1,0 +1,10 @@
+{"rule-digest": "a2bde27c526337b0",
+ "parts": [
+  {"id": "no-transfer", "text": "no further data is moved", "observable": "yes", "restricts": "no"},
+  {"id": "below-one", "text": "a pointer below one", "observable": "yes", "restricts": "no"},
+  {"id": "condition", "text": "EC-OVERFLOW-STRING exists", "observable": "yes", "restricts": "no"},
+  {"id": "on-overflow", "text": "ON OVERFLOW: imperative-statement-1, then the end, or where a branch leads", "observable": "yes", "restricts": "no"},
+  {"id": "no-phrase", "text": "without ON OVERFLOW execution goes on", "observable": "yes", "restricts": "no"},
+  {"id": "not-ignored", "text": "NOT ON OVERFLOW is ignored", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb5119_odo_object_changed_by_statement", "test-digest": "04bc2c4eb9fc8120", "shows": ["no-transfer"], "how": "read", "reader": "claude-opus-5-6"}]}

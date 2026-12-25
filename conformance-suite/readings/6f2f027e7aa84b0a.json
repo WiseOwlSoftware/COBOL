@@ -1,0 +1,6 @@
+{"rule-digest": "6f2f027e7aa84b0a",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "formatted_datetime", "test-digest": "e9776e94cfc2338b", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_datetime_general_formats", "test-digest": "21ccf6488103d733", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

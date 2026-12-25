@@ -1,0 +1,13 @@
+{"rule-digest": "72ed1a9d6eac1478",
+ "parts": [
+  {"id": "external", "text": "for external items, during the execution of an INITIALIZE statement", "observable": "yes", "restricts": "no"},
+  {"id": "based", "text": "for based items and their subordinate items, during the execution of an ALLOCATE or an INITIALIZE statement", "observable": "yes", "restricts": "no"},
+  {"id": "initial-state", "text": "for all other items, when the object or runtime element is placed in initial state", "observable": "yes", "restricts": "no"},
+  {"id": "initialize", "text": "for all other items, during the execution of an INITIALIZE statement", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "data items with a VALUE clause are initialized to the specified value", "observable": "yes", "restricts": "no"},
+  {"id": "null-object", "text": "data items of class object are initialized to null", "observable": "yes", "restricts": "no"},
+  {"id": "null-pointer", "text": "data items of class pointer are initialized to null", "observable": "yes", "restricts": "no"},
+  {"id": "undefined", "text": "the values of other data items and indexes are undefined", "observable": "no", "restricts": "no", "clause": "§2014:13.18.63.3 GR4", "quote": "the values of other data items and indexes are undefined"}],
+ "pairs": [
+  {"test": "g2-value-ext-based-initialize", "test-digest": "4245410227e67077", "shows": ["external", "based"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_pointer_and_object_items_null", "test-digest": "abc54333692e4fe5", "shows": ["based", "initial-state", "null-object", "null-pointer"], "how": "read", "reader": "opus"}]}

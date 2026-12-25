@@ -1,0 +1,5 @@
+{"rule-digest": "ef19ed8c3cc72d4b",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb5076_keyed_statements_without_phrases_covered_by_use_io", "test-digest": "cb594d032d6b28fd", "shows": [], "how": "read", "reader": "opus"}]}

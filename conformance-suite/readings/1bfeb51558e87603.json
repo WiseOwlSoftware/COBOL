@@ -1,0 +1,8 @@
+{"rule-digest": "1bfeb51558e87603",
+ "parts": [
+  {"id": "storage", "text": "each object has its own storage", "observable": "yes", "restricts": "no"},
+  {"id": "initial", "text": "the instance data have their initial state", "observable": "yes", "restricts": "no"},
+  {"id": "reference", "text": "a reference to the new object is returned", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-16_1_1_1-1", "test-digest": "d1f99d20514cd506", "shows": ["storage", "initial", "reference"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7270_base_named_by_a_program", "test-digest": "c041e27b441698b7", "shows": ["reference"], "how": "read", "reader": "claude-opus-5-6"}]}

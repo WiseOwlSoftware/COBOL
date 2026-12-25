@@ -1,0 +1,8 @@
+{"rule-digest": "7fc4e6468ea0b2d3",
+ "parts": [
+  {"id": "fill", "text": "OPTIONS INITIALIZE sets the storage of the implied or associated sections to the fill character", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb152_options_initialize_local_storage", "test-digest": "41bd8fe5fc9febb0", "shows": ["fill"], "how": "read", "reader": "sonnet"},
+  {"test": "pb3563_options_initialize_redefined_numeric_leaf", "test-digest": "f6b9444937c0bdfa", "shows": ["fill"], "how": "read", "reader": "sonnet"},
+  {"test": "pb6261_options_initialize_redefined_figurative_value", "test-digest": "13dfb23154dc62c9", "shows": ["fill"], "how": "read", "reader": "sonnet"},
+  {"test": "pb8030_longer_redefinition_in_a_class", "test-digest": "e0f7e91f7820f06a", "shows": ["fill"], "how": "read", "reader": "sonnet"}]}

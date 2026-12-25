@@ -1,0 +1,7 @@
+{"rule-digest": "d3525ba3d133718d",
+ "parts": [
+  {"id": "at-least-one", "text": "There shall be one REPORT clause specifying report-name-1", "observable": "yes", "restricts": "yes"},
+  {"id": "only-one", "text": "only one REPORT clause specifying report-name-1", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb1285-report-in-no-clause", "test-digest": "293283e3dca2ab6e", "shows": ["at-least-one"], "how": "read", "reader": "opus"},
+  {"test": "pb1285-report-in-two-clauses", "test-digest": "0f7ddb0b27c24fab", "shows": ["only-one"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,8 @@
+{"rule-digest": "87e4584d6bef5e24",
+ "parts": [
+  {"id": "uniqueness", "text": "keys are compared for uniqueness by the collating sequence of the file", "observable": "yes", "restricts": "no"},
+  {"id": "ordering", "text": "records are ordered by it", "observable": "yes", "restricts": "no"},
+  {"id": "suppressing", "text": "the comparison with the SUPPRESS literal uses it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_47_3-31", "test-digest": "4b1c40c5b025ba9d", "shows": ["ordering"], "how": "read", "reader": "opus"},
+  {"test": "write_indexed_key_collating_uniqueness", "test-digest": "8877a62e5405f1b7", "shows": ["uniqueness", "suppressing"], "how": "read", "reader": "opus"}]}

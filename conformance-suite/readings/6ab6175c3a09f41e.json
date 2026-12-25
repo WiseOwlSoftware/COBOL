@@ -1,0 +1,7 @@
+{"rule-digest": "6ab6175c3a09f41e",
+ "parts": [
+  {"id": "add", "text": "data items in identifier-4 are added to and stored in corresponding items in identifier-5", "observable": "yes", "restricts": "no"},
+  {"id": "standard", "text": "When standard arithmetic is in effect, equivalent to (operand-1 + operand-2)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_2_3-3", "test-digest": "3a10087ada1ac1a1", "shows": ["add", "standard"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_2_3-3-2", "test-digest": "9af2a1ad3a33da02", "shows": ["add"], "how": "read", "reader": "opus"}]}

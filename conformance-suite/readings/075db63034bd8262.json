@@ -1,0 +1,8 @@
+{"rule-digest": "075db63034bd8262",
+ "parts": [
+  {"id": "abs", "text": "the absolute value of the result is compared, so a negative result overflows too", "observable": "yes", "restricts": "no"},
+  {"id": "after", "text": "the test follows radix point alignment and rounding", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_6_4-3", "test-digest": "e604ec0e7d1cf383", "shows": ["after"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7711_float_underflow_2002", "test-digest": "e6159a2ac29d7727", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_size_error_negative_result", "test-digest": "c691691e58421643", "shows": ["abs"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "ecca1a20d5dce468",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-SR-XV_3_2_3-11", "test-digest": "98d50a8c2d9d0d5f", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "debugging-85-debug-name-in-exception-procedure", "test-digest": "dd0facc8bf6af504", "shows": ["rule"], "how": "read", "reader": "opus"}]}

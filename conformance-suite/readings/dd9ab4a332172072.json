@@ -1,0 +1,7 @@
+{"rule-digest": "dd9ab4a332172072",
+ "parts": [
+  {"id": "use", "text": "It does not affect the use of the data item", "observable": "yes", "restricts": "no"},
+  {"id": "manner", "text": "The USAGE clause specifies the manner in which a data item is represented; it may affect the radix or type of character representation", "observable": "no", "restricts": "no", "clause": "§2023:13.18.60.4 GR2", "quote": "The USAGE clause may affect the radix or type of character representation of the item"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_58_3-2", "test-digest": "54b5d9be7bcaf2f2", "shows": ["use"], "how": "read", "reader": "opus"},
+  {"test": "GR-13_18_60_4-2", "test-digest": "603ed775d23287c7", "shows": ["use"], "how": "read", "reader": "opus"}]}

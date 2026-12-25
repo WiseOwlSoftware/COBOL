@@ -1,0 +1,12 @@
+{"rule-digest": "121183b440bba4a5",
+ "parts": [
+  {"id": "before", "text": "each condition is evaluated before the LINE clauses are processed", "observable": "yes", "restricts": "no"},
+  {"id": "true", "text": "a) true: present", "observable": "yes", "restricts": "no"},
+  {"id": "false", "text": "b) false: as if the entry were left out", "observable": "yes", "restricts": "no"},
+  {"id": "subordinate", "text": "b) with all its subordinates, whatever their own clauses", "observable": "yes", "restricts": "no"},
+  {"id": "level-01", "text": "b) a level-01 entry: the whole group", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_39_3-1", "test-digest": "fbf6eb02c8629fd8", "shows": ["true", "level-01"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb6349_ec_argument_function_report_operands", "test-digest": "73a9bdab2cf39c68", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "present_when_items_lines_and_groups", "test-digest": "373436fddf2654dd", "shows": ["true", "false", "subordinate", "level-01"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "rw_present_when", "test-digest": "c236be33ece0cdc8", "shows": ["true", "false"], "how": "read", "reader": "claude-opus-5-6"}]}

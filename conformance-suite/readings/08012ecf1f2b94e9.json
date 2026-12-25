@@ -1,0 +1,6 @@
+{"rule-digest": "08012ecf1f2b94e9",
+ "parts": [
+  {"id": "type", "text": "the function has the type the row states", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the value returned is the one the synopsis states", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_5-T22_55", "test-digest": "65e938e702b2ebac", "shows": ["type", "value"], "how": "read", "reader": "sonnet"}]}

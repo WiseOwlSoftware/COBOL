@@ -1,0 +1,6 @@
+{"rule-digest": "1c960b87bd0203e6",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-13_18_55_2", "test-digest": "5795aa53c8e46635", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "left_and_right_meet_at_the_boundary", "test-digest": "f3b2476e743c5c72", "shows": ["rule"], "how": "read", "reader": "opus"}]}

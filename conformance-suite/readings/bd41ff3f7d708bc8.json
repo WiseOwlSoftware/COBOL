@@ -1,0 +1,6 @@
+{"rule-digest": "bd41ff3f7d708bc8",
+ "parts": [
+  {"id": "rule", "text": "without argument-2 the currency symbol of the program is cs", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf41_05", "test-digest": "73caf621b2c17f99", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf41_06", "test-digest": "1cd28d991f0584b6", "shows": [], "how": "read", "reader": "opus"}]}

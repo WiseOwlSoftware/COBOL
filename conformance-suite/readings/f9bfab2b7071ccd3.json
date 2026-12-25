@@ -1,0 +1,6 @@
+{"rule-digest": "f9bfab2b7071ccd3",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "dde-any-length-with-global", "test-digest": "a69a93933a2599f0", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g2-any-length-value-refused", "test-digest": "178e06ec6494eaf4", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,10 @@
+{"rule-digest": "acab2444a0117ba5",
+ "parts": [
+  {"id": "value", "text": "the characters of argument-1 in reverse order", "observable": "yes", "restricts": "no"},
+  {"id": "alph", "text": "an alphabetic argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "anum", "text": "an alphanumeric argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "nat", "text": "a national argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the type depends on the argument: a national argument gives a national function", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "RV-15_78_4-1", "test-digest": "6f5b51b7d23347a1", "shows": ["value", "anum"], "how": "read", "reader": "sonnet"},
+  {"test": "character_functions_by_the_class_of_the_argument", "test-digest": "913a09993de475ad", "shows": ["value", "alph", "anum", "nat", "type"], "how": "read", "reader": "sonnet"}]}

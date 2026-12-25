@@ -1,0 +1,9 @@
+{"rule-digest": "d785a0ef4d94483d",
+ "parts": [
+  {"id": "subject", "text": "the subject of the REDEFINES clause is global", "observable": "yes", "restricts": "no"},
+  {"id": "only", "text": "the item it redefines is not", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-13_18_27_4-3", "test-digest": "6b425322114040c2", "shows": ["subject"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1c12_global_redefines_subject", "test-digest": "951e35d687ed816f", "shows": ["subject"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1g4_global_redefines_subject_group", "test-digest": "ba85a2a7dfaf31b9", "shows": ["subject"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite02_global_redefines_subject_only", "test-digest": "63d2d395ff4db1be", "shows": ["only"], "how": "read", "reader": "sonnet"}]}

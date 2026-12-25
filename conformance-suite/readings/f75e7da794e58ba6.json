@@ -1,0 +1,6 @@
+{"rule-digest": "f75e7da794e58ba6",
+ "parts": [
+  {"id": "value", "text": "the approximation of the arctangent", "observable": "yes", "restricts": "no"},
+  {"id": "range", "text": "greater than -pi/2 and less than +pi/2", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf38_02", "test-digest": "9599d11f5ef9bc6c", "shows": ["value", "range"], "how": "read", "reader": "opus"}]}

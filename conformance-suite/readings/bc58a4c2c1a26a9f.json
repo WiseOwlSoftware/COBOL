@@ -1,0 +1,6 @@
+{"rule-digest": "bc58a4c2c1a26a9f",
+ "parts": [
+  {"id": "cap", "text": "native arithmetic: at most 31 digits", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_numval_family_cap_discriminators", "test-digest": "2fe61680c5f4cf3b", "shows": ["cap"], "how": "read", "reader": "sonnet"},
+  {"test": "pb33_numval_family_digit_cap", "test-digest": "7258c67dce3647ec", "shows": ["cap"], "how": "read", "reader": "sonnet", "places": 2}]}

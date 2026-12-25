@@ -1,0 +1,7 @@
+{"rule-digest": "2760e4404fbf9d05",
+ "parts": [
+  {"id": "native", "text": "native arithmetic: at most 31 significand digits", "observable": "yes", "restricts": "no"},
+  {"id": "standard", "text": "standard arithmetic: at most 31 significand digits", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_numval_family_cap_discriminators", "test-digest": "2fe61680c5f4cf3b", "shows": ["native"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5718_numval_family_31_digits_standard", "test-digest": "b9b54f9cf41b3da4", "shows": ["standard"], "how": "read", "reader": "sonnet"}]}

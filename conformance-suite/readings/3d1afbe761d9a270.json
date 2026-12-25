@@ -1,0 +1,6 @@
+{"rule-digest": "3d1afbe761d9a270",
+ "parts": [
+  {"id": "open", "text": "data-name-2 at OPEN OUTPUT gives the footing area of the first page", "observable": "yes", "restricts": "no"},
+  {"id": "page", "text": "its value at ADVANCING PAGE gives that of the next page", "observable": "yes", "restricts": "no"},
+  {"id": "overflow", "text": "its value at a page overflow gives that of the next page", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

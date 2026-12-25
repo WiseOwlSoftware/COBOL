@@ -1,0 +1,9 @@
+{"rule-digest": "c5cfd4fa036561cb",
+ "parts": [
+  {"id": "report-group", "text": "An RD entry shall be followed by one or more report group description entries", "observable": "yes", "restricts": "yes"},
+  {"id": "state", "text": "A report is in the active state after the successful execution of an INITIATE statement and before the successful execution of a TERMINATE statement; at any other time, it is in the inactive state", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-13_7_3-p2-2", "test-digest": "6cbaaa770b15fe80", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2-generate-inactive-report", "test-digest": "ba60cfa1637a612a", "shows": ["state"], "how": "read", "reader": "opus"},
+  {"test": "pb1226-rd-without-report-group", "test-digest": "62a02dcbdc80f8a5", "shows": ["report-group"], "how": "read", "reader": "opus"},
+  {"test": "report_stays_active_until_terminate", "test-digest": "2b780a4b01ccccd9", "shows": ["state"], "how": "read", "reader": "opus"}]}

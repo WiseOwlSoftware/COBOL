@@ -1,0 +1,6 @@
+{"rule-digest": "a4790d9b460b016c",
+ "parts": [
+  {"id": "rule", "text": "FUNCTION INTEGER-PART ( argument-1 )", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2-integer-part-standard-arithmetic", "test-digest": "8523eeebac8bb08a", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "w85_l1_integer_floor_85", "test-digest": "6258b2a073ade514", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

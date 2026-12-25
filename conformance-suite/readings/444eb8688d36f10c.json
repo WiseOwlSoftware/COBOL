@@ -1,0 +1,13 @@
+{"rule-digest": "444eb8688d36f10c",
+ "parts": [
+  {"id": "direction", "text": "format 1: NEXT and PREVIOUS", "observable": "yes", "restricts": "no"},
+  {"id": "into", "text": "INTO", "observable": "yes", "restricts": "no"},
+  {"id": "contention", "text": "format 1: ADVANCING ON LOCK, IGNORING LOCK and the retry-phrase", "observable": "yes", "restricts": "no"},
+  {"id": "lock", "text": "format 1: WITH LOCK and WITH NO LOCK", "observable": "yes", "restricts": "no"},
+  {"id": "at-end", "text": "AT END and NOT AT END, in both orders", "observable": "yes", "restricts": "no"},
+  {"id": "random-contention", "text": "format 2: IGNORING LOCK and the retry-phrase", "observable": "yes", "restricts": "no"},
+  {"id": "random-lock", "text": "format 2: WITH LOCK and WITH NO LOCK", "observable": "yes", "restricts": "no"},
+  {"id": "invalid", "text": "KEY, INVALID KEY and NOT INVALID KEY, in both orders", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb5158_io_phrases_reversed", "test-digest": "f095b0ebec3ba042", "shows": ["at-end", "invalid"], "how": "read", "reader": "opus"},
+  {"test": "read_lock_phrases_run_every_format", "test-digest": "0e8bacfc52914768", "shows": ["direction", "contention", "random-lock"], "how": "read", "reader": "opus"}]}

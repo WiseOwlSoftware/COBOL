@@ -1,0 +1,6 @@
+{"rule-digest": "d6ee874d05301fcd",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2023:15.6", "quote": "The 'arguments' column defines argument type and the 'type' column defines the type of the function, as follows"}],
+ "pairs": [
+  {"test": "2002-GR-15_5-p2", "test-digest": "750a67c5c8a0178b", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "AR-15_8_3-1", "test-digest": "94b3a3279bf81ea9", "shows": [], "how": "read", "reader": "sonnet"}]}

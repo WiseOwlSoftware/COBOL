@@ -1,0 +1,9 @@
+{"rule-digest": "9e6ba139f01bc8bb",
+ "parts": [
+  {"id": "alphabetic", "text": "a data item of class alphabetic is an argument", "observable": "yes", "restricts": "no"},
+  {"id": "alphanumeric", "text": "a data item of class alphanumeric is an argument", "observable": "yes", "restricts": "no"},
+  {"id": "literal", "text": "a nonnumeric literal is an argument", "observable": "yes", "restricts": "no"},
+  {"id": "size", "text": "the size of the argument can be used in the value", "observable": "yes", "restricts": "no"},
+  {"id": "class", "text": "another class is not allowed", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g85_f33_01", "test-digest": "3dfe0dfdec472366", "shows": ["alphabetic", "alphanumeric", "literal", "size"], "how": "read", "reader": "sonnet"}]}

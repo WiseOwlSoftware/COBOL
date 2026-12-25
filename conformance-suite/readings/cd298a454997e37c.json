@@ -1,0 +1,7 @@
+{"rule-digest": "cd298a454997e37c",
+ "parts": [
+  {"id": "characteristics", "text": "the category and the size", "observable": "yes", "restricts": "no"},
+  {"id": "editing", "text": "the editing", "observable": "yes", "restricts": "no"},
+  {"id": "validation", "text": "the format validation profile", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-13_18_40_2", "test-digest": "438bdec48cbb3b4f", "shows": ["characteristics", "editing"], "how": "read", "reader": "claude-opus-5-6"}]}

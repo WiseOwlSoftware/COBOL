@@ -1,0 +1,23 @@
+{"rule-digest": "486e8e7fe82e3f4f",
+ "parts": [
+  {"id": "any", "text": "ANY is true", "observable": "yes", "restricts": "no"},
+  {"id": "partial", "text": "a partial-expression with the subject at its left", "observable": "yes", "restricts": "no"},
+  {"id": "truth", "text": "a condition against TRUE or FALSE", "observable": "yes", "restricts": "no"},
+  {"id": "range", "text": "a range, also with NOT", "observable": "yes", "restricts": "no"},
+  {"id": "relation", "text": "subject [NOT] = object", "observable": "yes", "restricts": "no"},
+  {"id": "sequence", "text": "the first satisfied WHEN is taken, later pairs and phrases are not evaluated", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_12_3-4", "test-digest": "3b831d06176e58c7", "shows": ["any", "partial", "truth", "range", "relation", "sequence"], "how": "read", "reader": "sonnet"},
+  {"test": "pb3974_evaluate_expression_subject_width", "test-digest": "5ee7bc5071301163", "shows": ["range", "relation", "sequence"], "how": "read", "reader": "opus"},
+  {"test": "pb3974_expression_subject_past_carrier_fraction", "test-digest": "ef36e21e16a64657", "shows": ["range", "relation"], "how": "read", "reader": "opus"},
+  {"test": "pb398_evaluate_partial_expression", "test-digest": "2424e21b547ebb84", "shows": ["partial"], "how": "read", "reader": "sonnet"},
+  {"test": "pb398_range_in_alphabet", "test-digest": "fd3d6824e5f9210f", "shows": ["range"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5183_unreached_object_not_evaluated", "test-digest": "06183639f1c8b0dc", "shows": ["sequence"], "how": "read", "reader": "opus"},
+  {"test": "pb6228_bare_condition_object_subscript_not_hoisted", "test-digest": "7a8e99d6ebc2aae1", "shows": ["truth", "sequence"], "how": "read", "reader": "opus"},
+  {"test": "pb6232_evaluate_later_subject_evaluated_first", "test-digest": "c79e40a5a804264e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7905_function_in_range_and_subject", "test-digest": "34a8b5b805c54d56", "shows": ["range", "relation"], "how": "read", "reader": "opus"},
+  {"test": "pb8001_evaluate_quotient_subject_whole", "test-digest": "e9747ad6c09e5fd3", "shows": ["partial", "relation"], "how": "read", "reader": "opus"},
+  {"test": "pb8143_evaluate_subject_every_digit_standard_decimal", "test-digest": "d4ea68ae1a751fc4", "shows": ["range", "relation"], "how": "read", "reader": "opus"},
+  {"test": "pb9160_evaluate_class_condition_content", "test-digest": "0dcfe93cd60410d9", "shows": ["partial"], "how": "read", "reader": "opus"},
+  {"test": "pb9163_evaluate_subject_changed_by_object", "test-digest": "13de004a43b5677f", "shows": ["partial"], "how": "read", "reader": "opus"},
+  {"test": "pb9164_evaluate_boolean_function_once", "test-digest": "457a2189b7e2e1ff", "shows": ["truth", "relation"], "how": "read", "reader": "opus"}]}

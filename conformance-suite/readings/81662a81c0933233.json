@@ -1,0 +1,11 @@
+{"rule-digest": "81662a81c0933233",
+ "parts": [
+  {"id": "start", "text": "the element identified by subscript-1 and the consecutive elements receive the successive literals", "observable": "yes", "restricts": "no"},
+  {"id": "carry", "text": "at the maximum number of occurrences the subscript is set to 1 and the next most inclusive one is incremented", "observable": "yes", "restricts": "no"},
+  {"id": "expected", "text": "for a dynamic-capacity table at the expected number of occurrences", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb188_table_value_image_width", "test-digest": "1ee8c20e8433b7e0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb208_table_value_image_seed", "test-digest": "a56f9e147b7bcf35", "shows": ["start"], "how": "read", "reader": "opus"},
+  {"test": "pb505_table_value_subordinate_odometer", "test-digest": "6c6a66ac8028a483", "shows": ["start", "carry"], "how": "read", "reader": "opus"},
+  {"test": "pb7991_table_value_above_expected_capacity", "test-digest": "09995559f5b73580", "shows": ["start", "expected"], "how": "read", "reader": "opus"},
+  {"test": "suite14_table_value_carry_at_expected_number", "test-digest": "f6f29f4ba5e54788", "shows": ["start", "expected"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,13 @@
+{"rule-digest": "7a4a79b9bd1fdbb8",
+ "parts": [
+  {"id": "symbols", "text": "A, 9, X, B, /, comma, point, 0, 1, S with SEPARATE, +, -, CR, DB, * and the currency string are checked", "observable": "yes", "restricts": "no"},
+  {"id": "floating", "text": "floating insertion and suppression strings, with embedded simple insertion", "observable": "yes", "restricts": "no"},
+  {"id": "z", "text": "Z and * : the replacement character only for a leading zero, right of the point only for zero", "observable": "yes", "restricts": "no"},
+  {"id": "e-n", "text": "E and N", "observable": "yes", "restricts": "no"},
+  {"id": "es", "text": "character-1: literal-1, literal-2, literal-3", "observable": "yes", "restricts": "no"},
+  {"id": "usage", "text": "a usage other than display and national, and S without SEPARATE", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.40.4", "quote": "The rules for compatibility are implementor-defined"}],
+ "pairs": [
+  {"test": "pb5577-validate-content-stage", "test-digest": "5b4830bd670f0c0b", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5577-validate-format-stage", "test-digest": "2582ed780f3fa051", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb9111-validate-mixed-alphanumeric-positions", "test-digest": "9a1ac7a5ca248db8", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14_validate_floating_insertion_formats", "test-digest": "fe3aac3c8ab6239e", "shows": ["floating"], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -1,0 +1,9 @@
+{"rule-digest": "068b4c0ed9bf306b",
+ "parts": [
+  {"id": "bare", "text": "STOP RUN alone", "observable": "yes", "restricts": "no"},
+  {"id": "error", "text": "WITH ERROR", "observable": "yes", "restricts": "no"},
+  {"id": "normal", "text": "WITH NORMAL", "observable": "yes", "restricts": "no"},
+  {"id": "status-identifier", "text": "STATUS identifier-1", "observable": "yes", "restricts": "no"},
+  {"id": "status-literal", "text": "STATUS literal-1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "suite02-stop-literal-removed-control", "test-digest": "11298b586185162e", "shows": ["bare"], "how": "read", "reader": "claude-opus-5-6"}]}

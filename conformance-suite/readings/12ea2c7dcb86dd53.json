@@ -1,0 +1,17 @@
+{"rule-digest": "12ea2c7dcb86dd53",
+ "parts": [
+  {"id": "identifiers", "text": "INITIALIZE { identifier-1 } …", "observable": "yes", "restricts": "no"},
+  {"id": "filler", "text": "[ WITH FILLER ]", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "[ { ALL ", "observable": "yes", "restricts": "yes"},
+  {"id": "replacing", "text": "[ THEN REPLACING { category-name DATA BY { identifier-2 ", "observable": "yes", "restricts": "yes"},
+  {"id": "default", "text": "[ THEN TO DEFAULT ]", "observable": "yes", "restricts": "no"},
+  {"id": "names", "text": "ALPHABETIC, ALPHANUMERIC, ALPHANUMERIC-EDITED, BOOLEAN, DATA-POINTER, NATIONAL, NATIONAL-EDITED, NUMERIC, NUMERIC-EDITED, OBJECT-REFERENCE, PROGRAM-POINTER", "observable": "yes", "restricts": "no"},
+  {"id": "function-pointer", "text": "FUNCTION-POINTER", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "SR-14_9_20_3-3", "test-digest": "72d41d1da4bd39d8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_20_3-6", "test-digest": "dc18c99183b92e8f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "initialize_phrases", "test-digest": "909037372488c0f8", "shows": ["filler", "default"], "how": "read", "reader": "opus"},
+  {"test": "initialize_program_pointer", "test-digest": "213392f2556fa392", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1c04_numeric_category_bwz", "test-digest": "2936d359b3a724e5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1427_null_operand_model", "test-digest": "6ea938f5194da4db", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb3817_initialize_replacing_restricted_program_pointer", "test-digest": "d435978667c713ec", "shows": [], "how": "read", "reader": "opus"}]}

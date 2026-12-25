@@ -1,0 +1,7 @@
+{"rule-digest": "51a004a915368314",
+ "parts": [
+  {"id": "key", "text": "the key of the KEY phrase becomes the key of reference", "observable": "yes", "restricts": "no"},
+  {"id": "leftmost", "text": "or the key that begins where the item of the KEY phrase begins", "observable": "yes", "restricts": "no"},
+  {"id": "subsequent", "text": "later sequential READ statements use it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "altkey_suppress_when", "test-digest": "f96ceb9d9f5fce29", "shows": ["key", "subsequent"], "how": "read", "reader": "claude-opus-5-6"}]}

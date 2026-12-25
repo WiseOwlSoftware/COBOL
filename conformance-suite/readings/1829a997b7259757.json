@@ -1,0 +1,8 @@
+{"rule-digest": "1829a997b7259757",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_12_1_3-3", "test-digest": "5619b2ae2cafff58", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "l1c08_nonfatal_enabled_no_handler", "test-digest": "2589473ed5415353", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb3237_delete_file_unhandled_warning_runs_not_on_exception", "test-digest": "dd1497597cabd2f1", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "propagate_on_nonfatal_raise", "test-digest": "280d8ae7f95a7d69", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

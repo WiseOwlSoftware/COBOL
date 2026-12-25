@@ -1,0 +1,7 @@
+{"rule-digest": "c71e158732c81006",
+ "parts": [
+  {"id": "opened", "text": "an OPEN shall have been executed before any other input-output statement", "observable": "yes", "restricts": "no"},
+  {"id": "permitted", "text": "the statements marked X in table 20 are permitted in the open mode", "observable": "yes", "restricts": "no"},
+  {"id": "refused", "text": "the statements not marked are unsuccessful", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_table20_indexed", "test-digest": "481283ef16e4c4b5", "shows": ["permitted", "refused"], "how": "read", "reader": "opus"}]}

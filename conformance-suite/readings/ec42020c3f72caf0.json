@@ -1,0 +1,10 @@
+{"rule-digest": "ec42020c3f72caf0",
+ "parts": [
+  {"id": "absolute", "text": "the line of the LINE clause", "observable": "yes", "restricts": "no"},
+  {"id": "after-footing", "text": "after a page footing: its final LINE-COUNTER plus the integer", "observable": "yes", "restricts": "no"},
+  {"id": "no-footing", "text": "otherwise: FOOTING plus the integer", "observable": "yes", "restricts": "no"},
+  {"id": "next-page", "text": "NEXT PAGE: alone on a page on the line of the clause", "observable": "yes", "restricts": "no"},
+  {"id": "unpaged", "text": "without PAGE: LINE-COUNTER plus the integer", "observable": "yes", "restricts": "no"},
+  {"id": "none", "text": "no LINE clause: not presented", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf35_06", "test-digest": "08281ddfc5c035d0", "shows": ["absolute", "after-footing", "no-footing", "next-page", "unpaged", "none"], "how": "read", "reader": "opus"}]}

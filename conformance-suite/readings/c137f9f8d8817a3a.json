@@ -1,0 +1,10 @@
+{"rule-digest": "c137f9f8d8817a3a",
+ "parts": [
+  {"id": "terms", "text": "explicit and implicit attribute", "observable": "no", "restricts": "no", "clause": "§2023:13.3", "quote": "Any attribute that has been explicitly specified is called an explicit attribute"},
+  {"id": "inherited", "text": "Some explicit attributes of a group item apply to its subordinate items", "observable": "yes", "restricts": "no"},
+  {"id": "default", "text": "an attribute neither specified nor inherited takes on the default specification, as if explicitly specified", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_2-p1", "test-digest": "751c53a622680347", "shows": ["default"], "how": "read", "reader": "opus"},
+  {"test": "GR-13_18_52_4-2", "test-digest": "05fbf7c54a00d561", "shows": ["inherited"], "how": "read", "reader": "opus"},
+  {"test": "GR-13_18_60_4-2", "test-digest": "603ed775d23287c7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "implicit_attributes_2023", "test-digest": "62fd134b9175db0a", "shows": ["default"], "how": "read", "reader": "opus"}]}

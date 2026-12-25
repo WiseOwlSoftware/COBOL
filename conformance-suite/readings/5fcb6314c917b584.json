@@ -1,0 +1,5 @@
+{"rule-digest": "5fcb6314c917b584",
+ "parts": [
+  {"id": "rule", "text": "notation of the tables, or a reference to other rules", "observable": "no", "restricts": "no", "clause": "§1985:XIII.3.10.10", "quote": "points to the appropriate presentation rules for all permissible combinations of LINE NUMBER and NEXT GROUP clause"}],
+ "pairs": [
+  {"test": "1985-GR-XIII_3_10_10-1", "test-digest": "ff41957ea72b5a19", "shows": [], "how": "read", "reader": "opus"}]}

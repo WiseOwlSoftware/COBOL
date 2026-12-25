@@ -1,0 +1,9 @@
+{"rule-digest": "91713f25c234adeb",
+ "parts": [
+  {"id": "declared", "text": "a structure name of the SPECIAL-NAMES paragraph is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "undeclared", "text": "another name is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "SR-13_18_19_3-2", "test-digest": "b68180c3c7401ce6", "shows": ["declared"], "how": "read", "reader": "opus"},
+  {"test": "pb829_dynamic_length_structure", "test-digest": "07fcd3b681aa8ab4", "shows": ["declared"], "how": "read", "reader": "opus"},
+  {"test": "suite14-dynamic-length-structure-undeclared", "test-digest": "5908d93d01c7b0a6", "shows": ["undeclared"], "how": "read", "reader": "opus"},
+  {"test": "suite14_dynamic_length_structure_declared", "test-digest": "39e1815fa9122505", "shows": ["declared"], "how": "read", "reader": "opus"}]}

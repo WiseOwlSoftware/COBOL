@@ -1,0 +1,8 @@
+{"rule-digest": "2a5b0db1f6491407",
+ "parts": [
+  {"id": "mismatch", "text": "attributes that do not match give status 39", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.10.4 GR19", "quote": "The implementor shall define which of the fixed-file attributes are validated"},
+  {"id": "override", "text": "with OVERRIDE the attributes are not checked", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "delete_file_fixed_attributes_2023", "test-digest": "5b06f628ed50578c", "shows": ["override"], "how": "read", "reader": "opus"},
+  {"test": "pb134_delete_file_format2", "test-digest": "8b9b490b45b30c35", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite23_status_39_of_delete_file", "test-digest": "1f498115b1e2e125", "shows": [], "how": "read", "reader": "opus"}]}

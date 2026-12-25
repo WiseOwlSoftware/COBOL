@@ -1,0 +1,7 @@
+{"rule-digest": "1c7db881ac0a9750",
+ "parts": [
+  {"id": "order", "text": "the content of each operand is transferred in the order listed", "observable": "yes", "restricts": "no"},
+  {"id": "zero", "text": "no data is transferred for a zero-length operand", "observable": "yes", "restricts": "no"},
+  {"id": "conversion", "text": "any conversion of data", "observable": "implementor", "restricts": "no", "clause": "§2002:14.8.10.3", "quote": "is defined by the implementor"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_10_3-1", "test-digest": "f7ae188205495b76", "shows": ["order", "zero"], "how": "read", "reader": "opus"}]}

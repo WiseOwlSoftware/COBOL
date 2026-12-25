@@ -1,0 +1,6 @@
+{"rule-digest": "83b90560ef6a8607",
+ "parts": [
+  {"id": "fails", "text": "the REWRITE is unsuccessful and the file is not updated", "observable": "yes", "restricts": "no"},
+  {"id": "area", "text": "the record area is unaffected", "observable": "yes", "restricts": "no"},
+  {"id": "status", "text": "the status tells the cause", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

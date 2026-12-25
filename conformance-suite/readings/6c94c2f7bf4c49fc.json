@@ -1,0 +1,5 @@
+{"rule-digest": "6c94c2f7bf4c49fc",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2sum04_sum_absent_addend_present_when_odo", "test-digest": "587bd8c973fa87d8", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

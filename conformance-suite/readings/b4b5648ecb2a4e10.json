@@ -1,0 +1,9 @@
+{"rule-digest": "b4b5648ecb2a4e10",
+ "parts": [
+  {"id": "position", "text": "at the same position in the record", "observable": "yes", "restricts": "yes"},
+  {"id": "usage", "text": "with the same usage", "observable": "yes", "restricts": "yes"},
+  {"id": "size", "text": "with the same size", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb7870-select-when-display-national", "test-digest": "6e105fe0ba30c08e", "shows": ["usage"], "how": "read", "reader": "opus"},
+  {"test": "select-when-conditional-variable-position", "test-digest": "e26e94593a4c4651", "shows": ["position"], "how": "read", "reader": "opus"},
+  {"test": "select-when-conditional-variable-size", "test-digest": "3c66fb6b0677605f", "shows": ["size"], "how": "read", "reader": "opus"}]}

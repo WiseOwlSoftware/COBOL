@@ -1,0 +1,8 @@
+{"rule-digest": "f6e745137dbf427b",
+ "parts": [
+  {"id": "length", "text": "a COBOL word is a character-string of not more than 63 characters", "observable": "yes", "restricts": "yes"},
+  {"id": "admitted", "text": "a word of 63 characters, and one of the basic letters, basic digits, extended letters, hyphen and underscore, is a COBOL word", "observable": "yes", "restricts": "no"},
+  {"id": "characters", "text": "each character is selected from the basic letters, basic digits, extended letters, hyphen and underscore", "observable": "yes", "restricts": "yes"},
+  {"id": "ends", "text": "the hyphen or underscore may not be the first or last character", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "user-word-character-outside-repertoire", "test-digest": "05e061b0e90e1f8f", "shows": ["characters"], "how": "read", "reader": "opus"}]}

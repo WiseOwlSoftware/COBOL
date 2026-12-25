@@ -1,0 +1,6 @@
+{"rule-digest": "93754f73bb2a3992",
+ "parts": [
+  {"id": "template", "text": "the based entry is a template associated with storage through an implicit data-address pointer", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-13_18_5_4-1", "test-digest": "d8d4060015d85047", "shows": ["template"], "how": "read", "reader": "opus"},
+  {"test": "based_pointer", "test-digest": "1ce4d211e081c57c", "shows": ["template"], "how": "read", "reader": "opus"}]}

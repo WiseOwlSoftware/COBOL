@@ -1,0 +1,15 @@
+{"rule-digest": "9d050e7ebc46ed0f",
+ "parts": [
+  {"id": "value", "text": "formatted date from argument-2 and time from argument-3 in argument-1's format", "observable": "yes", "restricts": "no"},
+  {"id": "offset", "text": "UTC offset supplied by argument-4 where the format requires it", "observable": "yes", "restricts": "no"},
+  {"id": "anum1", "text": "argument type: alphanumeric argument-1", "observable": "yes", "restricts": "no"},
+  {"id": "nat1", "text": "argument type: national argument-1", "observable": "yes", "restricts": "no"},
+  {"id": "int2", "text": "argument type: integer argument-2", "observable": "yes", "restricts": "no"},
+  {"id": "num3", "text": "argument type: numeric argument-3, a fraction included", "observable": "yes", "restricts": "no"},
+  {"id": "int4", "text": "argument type: integer argument-4", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the function's type depends on the argument type", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_fdt_argument1_literal_kinds", "test-digest": "1ffe05f268e5b473", "shows": ["value", "anum1", "nat1", "int2"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_fdt_returned_value_combination", "test-digest": "1481fe12a94ace90", "shows": ["value", "anum1", "int2", "num3"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_fdt_utc_adjust_vs_offset_direct", "test-digest": "1eb42a769e047776", "shows": ["value", "offset", "anum1", "int2", "num3", "int4"], "how": "read", "reader": "sonnet"},
+  {"test": "national_formats_and_integer_of_a_formatted_date", "test-digest": "ac400f0aabb2ebb2", "shows": ["value", "anum1", "nat1", "int2", "type"], "how": "read", "reader": "sonnet"}]}

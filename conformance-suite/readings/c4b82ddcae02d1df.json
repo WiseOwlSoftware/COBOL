@@ -1,0 +1,5 @@
+{"rule-digest": "c4b82ddcae02d1df",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "s14-call-value-to-reference-formal", "test-digest": "73cd748a7567d941", "shows": ["rule"], "how": "read", "reader": "opus"}]}

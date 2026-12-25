@@ -1,0 +1,7 @@
+{"rule-digest": "fafcdea356f767d8",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-15_17_1-legal", "test-digest": "a734475d4f3ab11d", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_f35_02", "test-digest": "b86c3fcdaed12091", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_date_of_integer_standard_form", "test-digest": "100d3d1bf8769ff2", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

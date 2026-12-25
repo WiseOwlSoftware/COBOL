@@ -1,0 +1,6 @@
+{"rule-digest": "249cbef35f0a560d",
+ "parts": [
+  {"id": "based", "text": "the access to a based data item", "observable": "no", "restricts": "no", "clause": "§2023:13.7.4", "quote": "The access to a based data item is described in 13.18.5"}],
+ "pairs": [
+  {"test": "GR-13_7_4-1", "test-digest": "6060f048ddd9ffae", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1c17_linkage_based_access", "test-digest": "0576d8e1f49dd2c4", "shows": [], "how": "read", "reader": "opus"}]}

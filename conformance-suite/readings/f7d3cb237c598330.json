@@ -1,0 +1,6 @@
+{"rule-digest": "f7d3cb237c598330",
+ "parts": [
+  {"id": "intro", "text": "introduces the common phrases clause", "observable": "no", "restricts": "no", "clause": "§2023:14.7.1", "quote": "This clause provides a description of the common phrases and features"}],
+ "pairs": [
+  {"test": "2002-GR-14_6-p1", "test-digest": "38f77f6c642325e7", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "SR-14_9_34_3-1", "test-digest": "b81fc8a349408a7c", "shows": [], "how": "read", "reader": "sonnet"}]}

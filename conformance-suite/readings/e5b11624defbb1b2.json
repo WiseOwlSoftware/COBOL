@@ -1,0 +1,7 @@
+{"rule-digest": "e5b11624defbb1b2",
+ "parts": [
+  {"id": "true", "text": "a) true: the indicator is set to invalid on relation", "observable": "yes", "restricts": "no"},
+  {"id": "false", "text": "b) false: no effect", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_29_3-3", "test-digest": "741fce0cac43287e", "shows": ["true", "false"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5577-validate-relation-stage", "test-digest": "ee8dff9b96520507", "shows": ["true", "false"], "how": "read", "reader": "claude-opus-5-6"}]}

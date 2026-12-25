@@ -1,0 +1,12 @@
+{"rule-digest": "dfe7feee0bffd084",
+ "parts": [
+  {"id": "all-files", "text": "all the merged records are written on each file referenced by file-name-4", "observable": "yes", "restricts": "no"},
+  {"id": "open", "text": "If the file is in an open mode, the EC-SORT-MERGE-FILE-OPEN exception condition is set to exist and the execution of the MERGE statement terminates", "observable": "yes", "restricts": "no"},
+  {"id": "exceptions", "text": "a) and b) what a USE procedure that completes normally makes of an exception condition of the implicit OPEN (the file connector is bypassed, or processed as if the exception did not exist) and of the implicit WRITE (the MERGE continues)", "observable": "yes", "restricts": "no"},
+  {"id": "record-size", "text": "b) the size of any record written to file-name-4 is the size of that record when it was read from file-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "relative-key", "text": "b) For a relative file, the relative key data item for the first record returned has the value 1, for the second 2; after execution it indicates the last record returned to the file", "observable": "yes", "restricts": "no"},
+  {"id": "termination", "text": "c) The termination is performed as if a CLOSE statement without optional phrases had been executed", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "sort-using-giving-record-with-managed-slots", "test-digest": "d55bb7a4d9fcf593", "shows": ["termination"], "how": "read", "reader": "opus"},
+  {"test": "suite14_merge_giving_keeps_record_size", "test-digest": "9d32c08f83a459c2", "shows": ["record-size", "termination"], "how": "read", "reader": "opus"},
+  {"test": "suite14_merge_giving_open_terminates", "test-digest": "f72c993496c69a85", "shows": ["open"], "how": "read", "reader": "opus"}]}

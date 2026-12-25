@@ -1,0 +1,5 @@
+{"rule-digest": "8ca90d15efd79b04",
+ "parts": [
+  {"id": "rule", "text": "the date of argument-1 in the locale's d_fmt", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "locale_date_in_every_locale", "test-digest": "8e4c9c7525557212", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

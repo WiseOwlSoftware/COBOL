@@ -1,0 +1,10 @@
+{"rule-digest": "07112a5e4cd15984",
+ "parts": [
+  {"id": "exit", "text": "an explicit method EXIT ends the instance", "observable": "yes", "restricts": "no"},
+  {"id": "implicit", "text": "the implicit exit at the end of the method ends it", "observable": "yes", "restricts": "no"},
+  {"id": "goback", "text": "GOBACK ends it", "observable": "yes", "restricts": "no"},
+  {"id": "stop", "text": "STOP ends it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_2_1_1-p3", "test-digest": "78e15f385820d5fc", "shows": ["exit", "implicit", "goback"], "how": "read", "reader": "sonnet"},
+  {"test": "method_active_until_goback_or_stop", "test-digest": "325f4d2480fba5c1", "shows": ["stop"], "how": "read", "reader": "sonnet"},
+  {"test": "pb8101_exit_method_global_declarative_range", "test-digest": "b661719639bb2860", "shows": ["stop"], "how": "read", "reader": "sonnet"}]}

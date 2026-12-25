@@ -1,0 +1,7 @@
+{"rule-digest": "d5ac276ae68a5d64",
+ "parts": [
+  {"id": "approx", "text": "native arithmetic returns an approximation of the expression's value", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_3_1-p5", "test-digest": "339f58e270414521", "shows": ["approx"], "how": "read", "reader": "sonnet"},
+  {"test": "pb13_float_quantize_headroom", "test-digest": "918b8568077930ee", "shows": ["approx"], "how": "read", "reader": "sonnet"},
+  {"test": "pb251_implementor_defined_argument", "test-digest": "2925cff14bc590b3", "shows": ["approx"], "how": "read", "reader": "sonnet"}]}

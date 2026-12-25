@@ -1,0 +1,6 @@
+{"rule-digest": "25e5c8052700c282",
+ "parts": [
+  {"id": "same", "text": "every file control entry of an external report file has the same clauses", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:XIII.2.3.4", "quote": "all file control entries in the run unit which reference this file connector must have"},
+  {"id": "consistency", "text": "the consistency rules of the names", "observable": "implementor", "restricts": "no", "clause": "§1985:XIII.2.3.4", "quote": "The implementor will specify the consistency rules for implementor-name-1 or literal-1"}],
+ "pairs": [
+  {"test": "1985-GR-XIII_2_3_4-1", "test-digest": "ffa1ceca98cb38d7", "shows": ["same"], "how": "read", "reader": "opus"}]}

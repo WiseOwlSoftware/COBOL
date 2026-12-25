@@ -1,0 +1,17 @@
+{"rule-digest": "204baf80b3dc9299",
+ "parts": [
+  {"id": "move", "text": "the current record is moved with the conversions of MOVE", "observable": "yes", "restricts": "no"},
+  {"id": "size", "text": "its size is what the RECORD clause gives", "observable": "yes", "restricts": "no"},
+  {"id": "group", "text": "with RECORD IS VARYING it is an alphanumeric group move", "observable": "yes", "restricts": "no"},
+  {"id": "unsuccessful", "text": "after an unsuccessful RETURN there is no move", "observable": "yes", "restricts": "no"},
+  {"id": "identify", "text": "identifier-1 is identified after the record is read", "observable": "yes", "restricts": "no"},
+  {"id": "both", "text": "the record is then in the record area and in identifier-1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb339_into_current_record_2023", "test-digest": "0f42e698756e4b23", "shows": ["size"], "how": "read", "reader": "opus"},
+  {"test": "pb348_from_into_move_rules_2023", "test-digest": "5bc55f8c6ea086d3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5077_from_into_outside_the_record_area", "test-digest": "586da96d0ae56da2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5386_return_into_subscript_after_return", "test-digest": "8ee56364ddf5cb0d", "shows": ["identify"], "how": "read", "reader": "opus"},
+  {"test": "pb722_return_into_flow_ec", "test-digest": "a2aaa452cd9dc048", "shows": ["size", "unsuccessful"], "how": "read", "reader": "opus"},
+  {"test": "pb722_return_into_unsuccessful", "test-digest": "b636eb4c61aa18cd", "shows": ["size", "unsuccessful", "both"], "how": "read", "reader": "opus"},
+  {"test": "sort-sd-record-with-managed-slots", "test-digest": "2f01f0c44a26b59a", "shows": ["both"], "how": "read", "reader": "opus"},
+  {"test": "suite14_return_into_varying_group_move", "test-digest": "64d2c8792f472df7", "shows": ["move", "size", "group"], "how": "read", "reader": "opus"}]}

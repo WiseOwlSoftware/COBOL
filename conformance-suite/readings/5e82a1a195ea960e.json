@@ -1,0 +1,6 @@
+{"rule-digest": "5e82a1a195ea960e",
+ "parts": [
+  {"id": "rule", "text": "For purposes of determining its length, identifier-1 is treated as a sending data item.", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2-inspect-length-and-scan", "test-digest": "c2dd7a3259622a23", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1p5_inspect_general_rules", "test-digest": "30b792981fb1d31c", "shows": ["rule"], "how": "read", "reader": "opus"}]}

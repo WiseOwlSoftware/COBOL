@@ -1,0 +1,10 @@
+{"rule-digest": "e504b4495f5110ab",
+ "parts": [
+  {"id": "before-group", "text": "the declarative runs just before the report group named in its USE statement is produced", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-XIII_3_20_4-11", "test-digest": "74545a820ad599f9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-XIII_3_20_4-9", "test-digest": "4dfd31d676136440", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_49_4-8", "test-digest": "2bd8f2897c516618", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2-suppress-in-use-before-reporting", "test-digest": "29db69260c4bf9d0", "shows": ["before-group"], "how": "read", "reader": "sonnet"},
+  {"test": "g2-type-groups-print-in-generate-terminate", "test-digest": "13b5b9a6f84b8045", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "rw_suppress", "test-digest": "c2f173185400c97f", "shows": ["before-group"], "how": "read", "reader": "sonnet"}]}

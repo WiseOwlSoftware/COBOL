@@ -1,0 +1,6 @@
+{"rule-digest": "76844e17d8d9d930",
+ "parts": [
+  {"id": "not-closed", "text": "the file is still open after TERMINATE", "observable": "yes", "restricts": "no"},
+  {"id": "terminate-first", "text": "a report is terminated before CLOSE", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:XIII.4.7.4", "quote": "Every report that is in an initiated condition must be terminated before a CLOSE statement is executed for the associated file"}],
+ "pairs": [
+  {"test": "1985-GR-XIII_4_7_4-6", "test-digest": "6b9e005ed37a0e7f", "shows": ["not-closed", "terminate-first"], "how": "read", "reader": "opus"}]}

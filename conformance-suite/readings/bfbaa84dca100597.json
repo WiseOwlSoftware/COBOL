@@ -1,0 +1,9 @@
+{"rule-digest": "bfbaa84dca100597",
+ "parts": [
+  {"id": "a", "text": "a) outside 16010000..99999999 gives 1", "observable": "yes", "restricts": "no"},
+  {"id": "b", "text": "b) a month outside 1..12 gives 2", "observable": "yes", "restricts": "no"},
+  {"id": "c", "text": "c) a day outside the month gives 3", "observable": "yes", "restricts": "no"},
+  {"id": "d", "text": "d) otherwise 0", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "intrinsics_test_validators", "test-digest": "d0f9303068bf2d5d", "shows": ["a", "b", "c", "d"], "how": "read", "reader": "sonnet"},
+  {"test": "pb254_total_integer_arguments", "test-digest": "2650cc31d909451a", "shows": ["a", "b"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "8fc13c67d07deb9f",
+ "parts": [
+  {"id": "spaces", "text": "unoccupied columns are filled with spaces", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "column_placement_every_operand", "test-digest": "2fdabca0dadf67a5", "shows": ["spaces"], "how": "read", "reader": "opus"}]}

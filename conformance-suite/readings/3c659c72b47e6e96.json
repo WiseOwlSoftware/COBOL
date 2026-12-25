@@ -1,0 +1,5 @@
+{"rule-digest": "3c659c72b47e6e96",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb370_start_relative_reverse", "test-digest": "244b37a472190006", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

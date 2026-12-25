@@ -1,0 +1,10 @@
+{"rule-digest": "b766bc912e518bde",
+ "parts": [
+  {"id": "fd", "text": "level 1 entries under an FD redefine one area", "observable": "yes", "restricts": "no"},
+  {"id": "sd", "text": "so do those under an SD", "observable": "yes", "restricts": "no"},
+  {"id": "cd", "text": "so do those under a CD", "observable": "yes", "restricts": "no"},
+  {"id": "rd", "text": "those under an RD do not", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_31_3-3", "test-digest": "6b1425949d77e613", "shows": ["fd"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf10_02", "test-digest": "2e9dbd3a8586b5ff", "shows": ["sd"], "how": "read", "reader": "sonnet"},
+  {"test": "l1c27_report_group_level1_extent", "test-digest": "96ffb042a06ad73a", "shows": ["rd"], "how": "read", "reader": "sonnet"}]}

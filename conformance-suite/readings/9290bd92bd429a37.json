@@ -1,0 +1,5 @@
+{"rule-digest": "9290bd92bd429a37",
+ "parts": [
+  {"id": "format", "text": "FUNCTION REVERSE ( argument-1 ) is accepted", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-15_78_2", "test-digest": "de4dcf8b4a5c0343", "shows": ["format"], "how": "read", "reader": "sonnet"}]}

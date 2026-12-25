@@ -1,0 +1,11 @@
+{"rule-digest": "b0b4ad328ad9e07b",
+ "parts": [
+  {"id": "s00", "text": "00 for plain success", "observable": "yes", "restricts": "no"},
+  {"id": "s02-read", "text": "02 when the next record has the same key of reference", "observable": "yes", "restricts": "no"},
+  {"id": "s02-write", "text": "02 for a WRITE that creates an allowed duplicate", "observable": "yes", "restricts": "no"},
+  {"id": "s02-rewrite", "text": "02 for a REWRITE that creates an allowed duplicate", "observable": "yes", "restricts": "no"},
+  {"id": "s04", "text": "04 when the record read does not conform to the fixed attributes", "observable": "yes", "restricts": "no"},
+  {"id": "s05", "text": "05 for OPEN of an absent optional file", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-IX_1_3_4-L2_1", "test-digest": "becfb9aa836afe2a", "shows": ["s00", "s02-read", "s02-write", "s05"], "how": "read", "reader": "opus"},
+  {"test": "e85-idx-rewrite-creates-duplicate", "test-digest": "f82a6e832a591fcb", "shows": ["s00", "s02-rewrite"], "how": "read", "reader": "sonnet"}]}

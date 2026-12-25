@@ -1,0 +1,5 @@
+{"rule-digest": "43f491f5dff61f21",
+ "parts": [
+  {"id": "rule", "text": "the same string with each lowercase letter in uppercase", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_f37_01", "test-digest": "ea260ff870637f9e", "shows": ["rule"], "how": "read", "reader": "opus"}]}

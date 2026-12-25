@@ -1,0 +1,5 @@
+{"rule-digest": "aa9535280471b17c",
+ "parts": [
+  {"id": "actual", "text": "without a default value the actual content is moved", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_17_3-2", "test-digest": "06e60cbd2568069e", "shows": ["actual"], "how": "read", "reader": "opus"}]}

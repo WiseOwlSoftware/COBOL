@@ -1,0 +1,8 @@
+{"rule-digest": "eb9414afd84d80ba",
+ "parts": [
+  {"id": "use", "text": "RAISE of an object executes the associated declarative", "observable": "yes", "restricts": "no"},
+  {"id": "next", "text": "on completion execution goes on with the next statement", "observable": "yes", "restricts": "no"},
+  {"id": "nouse", "text": "with no declarative execution continues as the RAISE statement says", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_6_13_1_5-2", "test-digest": "3450a151bec9c8be", "shows": ["use", "next"], "how": "read", "reader": "sonnet"},
+  {"test": "GR-14_9_29_4-2", "test-digest": "62e107a861cf670d", "shows": ["nouse"], "how": "read", "reader": "sonnet"}]}

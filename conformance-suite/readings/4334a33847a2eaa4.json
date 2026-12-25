@@ -1,0 +1,9 @@
+{"rule-digest": "4334a33847a2eaa4",
+ "parts": [
+  {"id": "send", "text": "invalid boolean content of a sending operand sets EC-DATA-INCOMPATIBLE", "observable": "yes", "restricts": "no"},
+  {"id": "classx", "text": "not for a class condition", "observable": "yes", "restricts": "no"},
+  {"id": "validx", "text": "not for a VALIDATE statement", "observable": "yes", "restricts": "no"},
+  {"id": "ident", "text": "invalid data met during item identification does set it, also there", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "strong14_incompatible_content_in_validate_and_class_condition", "test-digest": "de7cb28d698cde9e", "shows": ["validx", "ident"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_boolean_content_sent", "test-digest": "ff3549b7f63e1823", "shows": ["send", "classx"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "48e67b4c8619f6ba",
+ "parts": [
+  {"id": "lowercase", "text": "a lowercase letter in character-string-1 is equivalent to its uppercase letter", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-13_16_38_2-3", "test-digest": "3210548907780a48", "shows": ["lowercase"], "how": "read", "reader": "opus"},
+  {"test": "g2002u-pic-cd-case-length-currency", "test-digest": "032c3237ffd406a4", "shows": ["lowercase"], "how": "read", "reader": "opus"}]}

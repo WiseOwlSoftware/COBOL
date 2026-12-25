@@ -1,0 +1,6 @@
+{"rule-digest": "7f0c4abcc273e014",
+ "parts": [
+  {"id": "establish", "text": "a LINE clause establishes a print line", "observable": "yes", "restricts": "no"},
+  {"id": "without", "text": "a group without a LINE clause has no print line", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "w85_l1c12_generate_detail_and_summary", "test-digest": "4a45332e3fdc7f37", "shows": ["establish"], "how": "read", "reader": "opus"}]}

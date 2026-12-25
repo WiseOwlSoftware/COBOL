@@ -1,0 +1,9 @@
+{"rule-digest": "ad3524305368789d",
+ "parts": [
+  {"id": "switch", "text": "SET takes a mnemonic-name of a switch whose status may be altered", "observable": "yes", "restricts": "no"},
+  {"id": "refuse", "text": "a mnemonic-name of anything else is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "which", "text": "which switches SET may alter", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.39.3", "quote": "The implementor defines which external switches may be referenced by the SET statement"}],
+ "pairs": [
+  {"test": "SR-12_3_7_3-5", "test-digest": "65e8baf9475eb785", "shows": ["switch"], "how": "read", "reader": "sonnet"},
+  {"test": "set-of-the-mnemonic-name-of-a-device", "test-digest": "bb8f216c310b5414", "shows": ["refuse"], "how": "read", "reader": "sonnet"},
+  {"test": "set_of_the_mnemonic_name_of_a_switch_control", "test-digest": "d30b6d124472d551", "shows": ["switch"], "how": "read", "reader": "sonnet"}]}

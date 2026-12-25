@@ -1,0 +1,6 @@
+{"rule-digest": "3ad7ebead34dbb4b",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-14_8_25_2-4", "test-digest": "9d4302b9cdc42a00", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite02-composite-over-31-digits-flagged", "test-digest": "74c73c3887c68104", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

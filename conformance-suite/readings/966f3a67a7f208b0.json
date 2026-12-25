@@ -1,0 +1,10 @@
+{"rule-digest": "966f3a67a7f208b0",
+ "parts": [
+  {"id": "prototype-name", "text": "program-prototype-name-1 is used to determine the characteristics of the called program", "observable": "yes", "restricts": "no"},
+  {"id": "restricted-pointer", "text": "or the program prototype of identifier-1 if it is a restricted program-pointer", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "call-prototype-with-too-many-arguments", "test-digest": "666a5323bf87048d", "shows": ["prototype-name"], "how": "read", "reader": "sonnet"},
+  {"test": "call_prototype_with_its_arguments", "test-digest": "4b8dac5323c8e8ff", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "call_restricted_pointer_converts_to_its_prototype", "test-digest": "88bea39344dcc6e8", "shows": ["prototype-name", "restricted-pointer"], "how": "read", "reader": "sonnet"},
+  {"test": "g2002-call-restricted-pointer-as-other-prototype", "test-digest": "f05b0b59d08aa245", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb165_repository_prototype_description_check", "test-digest": "066f71ad35596304", "shows": ["prototype-name"], "how": "read", "reader": "sonnet"}]}

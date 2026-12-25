@@ -1,0 +1,6 @@
+{"rule-digest": "48ea08ecbc31b39d",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_3_3-1", "test-digest": "1276dfb49ebd400b", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb151_allocate", "test-digest": "84d1c820bdec4477", "shows": [], "how": "read", "reader": "opus"}]}

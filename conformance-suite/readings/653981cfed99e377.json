@@ -1,0 +1,4 @@
+{"rule-digest": "653981cfed99e377",
+ "parts": [
+  {"id": "mixed", "text": "files of different organization or access are accepted in the clauses", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

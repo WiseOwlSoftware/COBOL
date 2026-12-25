@@ -1,0 +1,7 @@
+{"rule-digest": "847e6720364d6bc8",
+ "parts": [
+  {"id": "no-processing", "text": "no end-of-file or unit processing for an absent optional file", "observable": "yes", "restricts": "no"},
+  {"id": "fpi", "text": "the file position indicator is unchanged", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_6_4-6", "test-digest": "c75ddeef6190bda2", "shows": ["no-processing"], "how": "read", "reader": "opus"},
+  {"test": "close_unit_absent_optional_file", "test-digest": "6fa492f2a3a4af01", "shows": ["no-processing", "fpi"], "how": "read", "reader": "sonnet"}]}

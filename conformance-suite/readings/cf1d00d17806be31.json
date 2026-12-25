@@ -1,0 +1,7 @@
+{"rule-digest": "cf1d00d17806be31",
+ "parts": [
+  {"id": "rule", "text": "an index argument gives an index function", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_47-T1_3", "test-digest": "c6de4c84a56e1a5b", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_51-T1_3-2", "test-digest": "aefee79d63e585d7", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7916_max_min_nested_index_function", "test-digest": "89ca0f53e62581d8", "shows": ["rule"], "how": "read", "reader": "sonnet", "places": 2}]}

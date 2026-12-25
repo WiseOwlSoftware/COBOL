@@ -1,0 +1,8 @@
+{"rule-digest": "68145ff0b6e7acf0",
+ "parts": [
+  {"id": "unref", "text": "incompatible data in content that is not referenced is not detected", "observable": "yes", "restricts": "no"},
+  {"id": "receiving", "text": "a receiving operand's content is not referenced", "observable": "yes", "restricts": "no"},
+  {"id": "partial", "text": "whether unreferenced content of a partly referenced operand is checked", "observable": "no", "restricts": "no", "clause": "§2014:14.6.12.2", "quote": "it is undefined whether any incompatible data in the unreferenced content is detected"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_12_2-p2", "test-digest": "0be0a6e753d7b198", "shows": ["receiving"], "how": "read", "reader": "sonnet"},
+  {"test": "GR-14_6_13_2-p2", "test-digest": "132b444a313c0ee4", "shows": ["unref"], "how": "read", "reader": "sonnet"}]}

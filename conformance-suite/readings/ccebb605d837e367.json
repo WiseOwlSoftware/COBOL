@@ -1,0 +1,5 @@
+{"rule-digest": "ccebb605d837e367",
+ "parts": [
+  {"id": "rule", "text": "what the paragraph is for", "observable": "no", "restricts": "no", "clause": "§1985:XIII.2.4.1", "quote": "The I-O-CONTROL paragraph specifies the memory area which is to be shared by different files"}],
+ "pairs": [
+  {"test": "1985-GR-XIII_2_4_1-p1", "test-digest": "74e52c74a1ed0379", "shows": [], "how": "read", "reader": "opus"}]}

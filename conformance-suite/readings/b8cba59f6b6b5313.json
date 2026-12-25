@@ -1,0 +1,9 @@
+{"rule-digest": "b8cba59f6b6b5313",
+ "parts": [
+  {"id": "counter", "text": "PAGE-COUNTER and LINE-COUNTER", "observable": "yes", "restricts": "no"},
+  {"id": "of", "text": "OF report-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "in", "text": "IN report-name-1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-13_16_33_2-9", "test-digest": "17721e103ff3f6f8", "shows": ["counter", "of"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1456_other_report_counters_85", "test-digest": "e0599788ac95d02e", "shows": ["counter", "of"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb484_report_line_placement", "test-digest": "d2cb2700fdc16ac1", "shows": ["in"], "how": "read", "reader": "claude-opus-5-6"}]}

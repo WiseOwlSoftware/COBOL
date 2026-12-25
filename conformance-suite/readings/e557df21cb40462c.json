@@ -1,0 +1,5 @@
+{"rule-digest": "e557df21cb40462c",
+ "parts": [
+  {"id": "exact", "text": "under standard-decimal the value is the numeric value of argument-1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "standard_decimal_values_of_e_exp10_and_numval_f", "test-digest": "8c86ea4e3cb49f4f", "shows": ["exact"], "how": "read", "reader": "sonnet"}]}

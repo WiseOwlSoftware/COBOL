@@ -1,0 +1,7 @@
+{"rule-digest": "6ed73aa374f0ada2",
+ "parts": [
+  {"id": "named", "text": "an entry with a name", "observable": "yes", "restricts": "no"},
+  {"id": "unnamed", "text": "an entry without entry-name-clause", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-13_16_42_1", "test-digest": "ba25a8ff71504304", "shows": ["unnamed"], "how": "read", "reader": "opus"},
+  {"test": "redefines_unnamed_and_filler_subject", "test-digest": "388bdcbe948b6c70", "shows": ["named", "unnamed"], "how": "read", "reader": "opus"}]}

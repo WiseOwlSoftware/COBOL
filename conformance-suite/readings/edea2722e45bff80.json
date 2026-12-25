@@ -1,0 +1,5 @@
+{"rule-digest": "edea2722e45bff80",
+ "parts": [
+  {"id": "rule", "text": "without PAGE there are no upper and lower limits", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb5924-line-counter-range-85", "test-digest": "9375848b041a142a", "shows": ["rule"], "how": "read", "reader": "opus"}]}

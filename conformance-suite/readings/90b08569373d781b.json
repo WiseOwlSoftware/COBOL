@@ -1,0 +1,5 @@
+{"rule-digest": "90b08569373d781b",
+ "parts": [
+  {"id": "consistent", "text": "the clauses of the run unit are consistent", "observable": "implementor", "restricts": "no", "clause": "§1985:VII.3.9.4 GR2", "quote": "The implementor will specify the consistency rules"}],
+ "pairs": [
+  {"test": "1985-GR-VII_3_9_4-2", "test-digest": "554f6a2e14424248", "shows": [], "how": "read", "reader": "opus"}]}

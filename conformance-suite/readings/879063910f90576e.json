@@ -1,0 +1,10 @@
+{"rule-digest": "879063910f90576e",
+ "parts": [
+  {"id": "accept", "text": "a type-name accepted", "observable": "yes", "restricts": "no"},
+  {"id": "size", "text": "size of the type declaration used", "observable": "yes", "restricts": "no"},
+  {"id": "restrict", "text": "a type-name shall be specified", "observable": "no", "restricts": "yes", "clause": "§2023:15.6", "quote": "Alph1 or Anum1 or Bool1 or Ind1 or Nat1 or Num1 or Obj1 or Ptr1 or Type1, Key2"}],
+ "pairs": [
+  {"test": "2002-AR-15_2-13", "test-digest": "6ee15992573396c8", "shows": ["accept", "size"], "how": "read", "reader": "opus"},
+  {"test": "pb6349_ec_argument_function_report_operands", "test-digest": "73a9bdab2cf39c68", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7235_table_all_ref_modified_held", "test-digest": "4f644765aeb01f39", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "type_declaration_argument_fixed_length", "test-digest": "befac44dc7dc4c5e", "shows": ["accept", "size"], "how": "read", "reader": "opus"}]}

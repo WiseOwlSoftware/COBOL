@@ -1,0 +1,4 @@
+{"rule-digest": "f8b6186a764c4a47",
+ "parts": [
+  {"id": "released", "text": "with single record locking a WRITE releases the lock of that file connector", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

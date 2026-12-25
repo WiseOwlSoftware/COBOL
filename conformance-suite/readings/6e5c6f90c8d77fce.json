@@ -1,0 +1,7 @@
+{"rule-digest": "6e5c6f90c8d77fce",
+ "parts": [
+  {"id": "data-name", "text": "a data-name gives the item its name", "observable": "yes", "restricts": "no"},
+  {"id": "screen-name", "text": "a screen-name gives the item its name", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_14_3-15", "test-digest": "737ff3b0019bfcf6", "shows": ["screen-name"], "how": "read", "reader": "sonnet"},
+  {"test": "SR-13_18_20_3-1", "test-digest": "4a13572310a17ec9", "shows": ["data-name"], "how": "read", "reader": "opus"}]}

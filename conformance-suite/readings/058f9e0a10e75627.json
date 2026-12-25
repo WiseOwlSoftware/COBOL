@@ -1,0 +1,6 @@
+{"rule-digest": "058f9e0a10e75627",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_20_3-1", "test-digest": "98d6eae76317510b", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "intrinsics_date_window", "test-digest": "d4395d03cd067cf4", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

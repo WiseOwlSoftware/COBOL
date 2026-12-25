@@ -1,0 +1,14 @@
+{"rule-digest": "8c809e92bed6e663",
+ "parts": [
+  {"id": "ascending", "text": "ON ASCENDING KEY", "observable": "yes", "restricts": "no"},
+  {"id": "descending", "text": "ON DESCENDING KEY, several KEY phrases, several data-names", "observable": "yes", "restricts": "no"},
+  {"id": "sequence", "text": "COLLATING SEQUENCE IS alphabet-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "using", "text": "USING file-name-2 file-name-3", "observable": "yes", "restricts": "no"},
+  {"id": "using-series", "text": "a third input file", "observable": "yes", "restricts": "no"},
+  {"id": "output-procedure", "text": "OUTPUT PROCEDURE IS, THROUGH and THRU", "observable": "yes", "restricts": "no"},
+  {"id": "giving", "text": "GIVING", "observable": "yes", "restricts": "no"},
+  {"id": "giving-series", "text": "several files", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb7033_merge_forms_85", "test-digest": "cbd5a66927f82170", "shows": ["descending", "sequence", "output-procedure", "giving-series"], "how": "read", "reader": "sonnet"},
+  {"test": "w85_1985-GR-XI_4_1_4-5a", "test-digest": "522ae39a1e36ad2c", "shows": ["ascending", "using", "giving"], "how": "read", "reader": "opus"},
+  {"test": "w85_l1c18_merge_key_order_ties", "test-digest": "9f9d5721bb4a399c", "shows": ["descending", "using-series"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "b87ead6c1e83aecb",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "dde-type-with-justified", "test-digest": "18a1df9fde894165", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "73b3ba06efade955",
+ "parts": [
+  {"id": "none", "text": "CLOSE of an absent optional file does no processing and succeeds", "observable": "yes", "restricts": "no"},
+  {"id": "position", "text": "the file position indicator is unchanged", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "e85-close-unit-absent-optional-file", "test-digest": "6cef134a5fd6d11e", "shows": ["position"], "how": "read", "reader": "sonnet"},
+  {"test": "pb140_close_status-use-85", "test-digest": "a2e75c8ecc772557", "shows": ["none"], "how": "read", "reader": "opus"}]}

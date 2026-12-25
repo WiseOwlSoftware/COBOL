@@ -1,0 +1,7 @@
+{"rule-digest": "81090d851d228b49",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "AR-15_100_3-5", "test-digest": "dea3d13187ae9070", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_year_to_yyyy_defaults_and_sum_window", "test-digest": "6a0c5fc422805e4e", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb119_windowing_float_args", "test-digest": "dd1087d74f003564", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

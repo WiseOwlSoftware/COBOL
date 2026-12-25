@@ -1,0 +1,15 @@
+{"rule-digest": "780ef1ff6188c516",
+ "parts": [
+  {"id": "alphabetic", "text": "a data item of class alphabetic", "observable": "yes", "restricts": "yes"},
+  {"id": "boolean", "text": "boolean", "observable": "yes", "restricts": "yes"},
+  {"id": "index", "text": "index", "observable": "yes", "restricts": "yes"},
+  {"id": "message-tag", "text": "message-tag", "observable": "yes", "restricts": "yes"},
+  {"id": "object", "text": "object", "observable": "yes", "restricts": "yes"},
+  {"id": "pointer", "text": "or pointer", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g2-accept-sr3-alphabetic", "test-digest": "1a6c2093a5e2a4e4", "shows": ["alphabetic"], "how": "read", "reader": "opus"},
+  {"test": "g2-accept-sr3-boolean", "test-digest": "af1531d1576af98d", "shows": ["boolean"], "how": "read", "reader": "opus"},
+  {"test": "g2-accept-sr3-index", "test-digest": "beb12a9589b390ab", "shows": ["index"], "how": "read", "reader": "opus"},
+  {"test": "g2-accept-sr3-object", "test-digest": "0316890702cef6ee", "shows": ["object"], "how": "read", "reader": "opus"},
+  {"test": "g2-accept-sr3-pointer", "test-digest": "06276ea68a3f4978", "shows": ["pointer"], "how": "read", "reader": "opus"},
+  {"test": "message-tag-refused-accept-temporal", "test-digest": "cbb23169e91675b0", "shows": ["message-tag"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "6a4a5f89c0676a97",
+ "parts": [
+  {"id": "words", "text": "SOURCE IS or SOURCES ARE, IS and ARE optional", "observable": "yes", "restricts": "no"},
+  {"id": "operands", "text": "identifier-1 or arithmetic-expression-1, repeated", "observable": "yes", "restricts": "no"},
+  {"id": "rounded", "text": "ROUNDED", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2src01_source_cd_compute_and_operands", "test-digest": "29ac802376c6c0b4", "shows": ["words", "operands", "rounded"], "how": "read", "reader": "opus"}]}

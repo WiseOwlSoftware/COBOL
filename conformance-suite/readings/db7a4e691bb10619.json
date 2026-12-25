@@ -1,0 +1,6 @@
+{"rule-digest": "db7a4e691bb10619",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "SR-14_9_4_3-9", "test-digest": "0d68f566c25ea796", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g2002-call-on-overflow-operands", "test-digest": "5c57149cf780bd63", "shows": ["rule"], "how": "read", "reader": "opus"}]}

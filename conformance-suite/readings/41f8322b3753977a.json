@@ -1,0 +1,10 @@
+{"rule-digest": "41f8322b3753977a",
+ "parts": [
+  {"id": "elem", "text": "a MOVE CORRESPONDING pair needs at least one elementary item", "observable": "yes", "restricts": "no"},
+  {"id": "valid", "text": "the pair's move must be valid, otherwise it is not moved", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_7_6-2", "test-digest": "bf7c076adab5ab3d", "shows": ["elem"], "how": "read", "reader": "sonnet"},
+  {"test": "l1c04_corr_arith_numeric_pairs", "test-digest": "b2769460c5766f81", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb391_corresponding_rule2_table16_85", "test-digest": "f199316e75d79add", "shows": ["valid"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7248-corresponding-odo-group-current-length", "test-digest": "ea67d011b3ba00d8", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_corresponding_elementary_to_group", "test-digest": "fa36bb8763d8dd3b", "shows": ["elem"], "how": "read", "reader": "sonnet"}]}

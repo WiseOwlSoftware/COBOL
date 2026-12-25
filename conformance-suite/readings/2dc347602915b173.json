@@ -1,0 +1,8 @@
+{"rule-digest": "2dc347602915b173",
+ "parts": [
+  {"id": "each", "text": "each character of the value is checked by the class condition of the operand", "observable": "yes", "restricts": "no"},
+  {"id": "invalid", "text": "if it is false the item is invalid on content", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-13_16_11_1", "test-digest": "95ba23ee7f0a9f45", "shows": ["each", "invalid"], "how": "read", "reader": "opus"},
+  {"test": "pb7605-class-numeric-edited-subject-2002", "test-digest": "649f6978af28838b", "shows": ["each", "invalid"], "how": "read", "reader": "opus"},
+  {"test": "suite14_validate_group_class", "test-digest": "e08fa30922033715", "shows": ["each", "invalid"], "how": "read", "reader": "opus"}]}

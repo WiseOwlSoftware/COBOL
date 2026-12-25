@@ -1,0 +1,14 @@
+{"rule-digest": "2de2d136d7a38702",
+ "parts": [
+  {"id": "class-name", "text": "invoked with a class-name: the sending object reference has that name and the ONLY phrase", "observable": "yes", "restricts": "no"},
+  {"id": "self", "text": "invoked with SELF or SUPER: the sending object reference is described with ACTIVE-CLASS", "observable": "yes", "restricts": "no"},
+  {"id": "interface", "text": "invoked with an object reference described with an interface-name: the sending object reference is universal", "observable": "yes", "restricts": "no"},
+  {"id": "other", "text": "invoked with any other object reference: the same description", "observable": "yes", "restricts": "no"},
+  {"id": "factory", "text": "the presence or absence of the FACTORY phrase is that of the returning item", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-14_7_2_2-2-legal", "test-digest": "7af7f88d8b5b8e06", "shows": ["class-name"], "how": "read", "reader": "opus"},
+  {"test": "pb1112_active_class_invocation", "test-digest": "370c47af3b46b7c5", "shows": ["self", "other"], "how": "read", "reader": "sonnet"},
+  {"test": "returning-factory-of-active-class-to-an-object", "test-digest": "ffb0028fdc641b4e", "shows": ["factory"], "how": "read", "reader": "sonnet"},
+  {"test": "returning_factory_of_active_class_to_a_factory_item", "test-digest": "2eb55118ca24b22e", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "suite14-active-class-through-interface-typed", "test-digest": "7f97540c3f4d74d1", "shows": ["interface"], "how": "read", "reader": "opus"},
+  {"test": "suite14_active_class_through_interface", "test-digest": "45b5c28b35ad7cc8", "shows": ["interface"], "how": "read", "reader": "opus"}]}

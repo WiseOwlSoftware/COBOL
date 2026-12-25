@@ -1,0 +1,8 @@
+{"rule-digest": "6cb9e247d684a69d",
+ "parts": [
+  {"id": "feature", "text": "a name used as mnemonic-name-1 must be associated with a feature-name", "observable": "yes", "restricts": "yes"},
+  {"id": "defined", "text": "a mnemonic-name of SPECIAL-NAMES that names a feature is accepted in ADVANCING", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-14_8_47_2-16", "test-digest": "1fbe5ac3850ad0f9", "shows": ["defined"], "how": "read", "reader": "opus"},
+  {"test": "suite14-device-mnemonic-in-write", "test-digest": "8e33bb2d17806d1d", "shows": ["feature"], "how": "read", "reader": "opus"},
+  {"test": "suite14_feature_mnemonic_in_write", "test-digest": "9a87a04f1e825acf", "shows": ["defined"], "how": "read", "reader": "opus"}]}

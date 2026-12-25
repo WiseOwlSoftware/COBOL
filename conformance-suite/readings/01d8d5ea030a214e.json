@@ -1,0 +1,7 @@
+{"rule-digest": "01d8d5ea030a214e",
+ "parts": [
+  {"id": "break", "text": "a control footing is processed at the end of its control group", "observable": "yes", "restricts": "no"},
+  {"id": "final", "text": "the FINAL footing is processed once, as the last body group", "observable": "yes", "restricts": "no"},
+  {"id": "terminate", "text": "TERMINATE processes all control footings", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_f01_02", "test-digest": "7bf3b3c7961f7560", "shows": ["break", "final", "terminate"], "how": "read", "reader": "opus"}]}

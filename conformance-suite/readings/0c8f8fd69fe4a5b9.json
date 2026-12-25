@@ -1,0 +1,5 @@
+{"rule-digest": "0c8f8fd69fe4a5b9",
+ "parts": [
+  {"id": "rule", "text": "the control headings from the break level down to the most minor are presented", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_f01_01", "test-digest": "5657b3d271271f5c", "shows": ["rule"], "how": "read", "reader": "opus"}]}

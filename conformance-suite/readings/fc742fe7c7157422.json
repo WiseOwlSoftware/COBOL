@@ -1,0 +1,7 @@
+{"rule-digest": "fc742fe7c7157422",
+ "parts": [
+  {"id": "minutes", "text": "argument-3 is the offset in minutes", "observable": "yes", "restricts": "no"},
+  {"id": "limit", "text": "a magnitude over 1439 is an incorrect argument", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "AR-15_41_3-4", "test-digest": "4e6e8a809fbbf0e8", "shows": ["minutes"], "how": "read", "reader": "sonnet"},
+  {"test": "offset_of_a_formatted_time_is_below_a_day", "test-digest": "4a1fdf89ae9780ac", "shows": ["minutes", "limit"], "how": "read", "reader": "sonnet"}]}

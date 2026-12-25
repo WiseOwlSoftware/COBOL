@@ -1,0 +1,6 @@
+{"rule-digest": "8c759e760a793e70",
+ "parts": [
+  {"id": "default", "text": "without MODE the rounding is that of the DEFAULT ROUNDED clause", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_7_4_3-1", "test-digest": "953657603edaff48", "shows": ["default"], "how": "read", "reader": "sonnet"},
+  {"test": "rounded_modes", "test-digest": "bbd1f2e1d284d8b2", "shows": ["default"], "how": "read", "reader": "sonnet"}]}

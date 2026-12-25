@@ -1,0 +1,7 @@
+{"rule-digest": "c9db1bbd7609b8ce",
+ "parts": [
+  {"id": "literal", "text": "the literal of the FALSE phrase goes to the conditional variable", "observable": "yes", "restricts": "no"},
+  {"id": "group-length", "text": "a group with occurs-depending items: the maximum length", "observable": "yes", "restricts": "no"},
+  {"id": "zero-length", "text": "a zero-length literal", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb560_condition_value_numeric_edited_2023", "test-digest": "9aa60fec3698bf43", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -1,0 +1,8 @@
+{"rule-digest": "9f334f80d26c9e2a",
+ "parts": [
+  {"id": "working", "text": "working-storage data initialized from VALUE", "observable": "yes", "restricts": "no"},
+  {"id": "local", "text": "local-storage data too", "observable": "yes", "restricts": "no"},
+  {"id": "communication", "text": "communication section data too", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_2_1_2_1-L2_1", "test-digest": "373e22a41b5847b1", "shows": ["working", "local"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-14_5_2_1_2_1-L2_1-2", "test-digest": "6499ff1276dfbe36", "shows": ["communication"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,8 @@
+{"rule-digest": "f15d834d9bdfb5dd",
+ "parts": [
+  {"id": "acc", "text": "alphabetic, alphanumeric and national accepted", "observable": "yes", "restricts": "no"},
+  {"id": "ref", "text": "other classes refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "argument_types_of_2023_functions_control", "test-digest": "0c5d8e267b6aed58", "shows": ["acc"], "how": "read", "reader": "sonnet"},
+  {"test": "find-string-in-a-numeric-item", "test-digest": "881498d16889ab09", "shows": ["ref"], "how": "read", "reader": "sonnet"},
+  {"test": "find_string_argument1_classes", "test-digest": "ca4c0e8cec0bb1e7", "shows": ["acc"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,9 @@
+{"rule-digest": "735a7cb8fc4b76a6",
+ "parts": [
+  {"id": "type", "text": "the function has the type the row states", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the location of the statement causing the exception", "observable": "implementor", "restricts": "no", "clause": "§2023:15.6", "quote": "Implementor-defined location of statement causing an exception"}],
+ "pairs": [
+  {"test": "2002-RV-15_5-T22_21-legal", "test-digest": "18345beeaf321bf7", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_5-T22_21-legal-2", "test-digest": "0e2be2bf85696898", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "exception_location_and_statement_with_location", "test-digest": "6610006af0929d86", "shows": ["type"], "how": "read", "reader": "sonnet"},
+  {"test": "table_exception_functions", "test-digest": "5faecb145b7ecb08", "shows": ["type"], "how": "read", "reader": "sonnet"}]}

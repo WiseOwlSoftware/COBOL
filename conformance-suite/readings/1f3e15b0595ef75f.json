@@ -1,0 +1,7 @@
+{"rule-digest": "1f3e15b0595ef75f",
+ "parts": [
+  {"id": "returning", "text": "a) the RETURNING item is set to the address of the storage", "observable": "yes", "restricts": "no"},
+  {"id": "name", "text": "b) the address of data-name-1 is set to it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-14_9_3_2", "test-digest": "5791d9b62fb4519e", "shows": ["returning", "name"], "how": "read", "reader": "sonnet"},
+  {"test": "pb151_allocate", "test-digest": "84d1c820bdec4477", "shows": ["returning"], "how": "read", "reader": "opus"}]}

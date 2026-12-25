@@ -1,0 +1,6 @@
+{"rule-digest": "056d3d74458003f7",
+ "parts": [
+  {"id": "sequential", "text": "with sequential access a WRITE needs the output or extend mode, else status 48", "observable": "yes", "restricts": "no"},
+  {"id": "other", "text": "with random or dynamic access a WRITE needs the output or I-O mode, else status 48", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_47_3-1", "test-digest": "bb2399b68e9f1e54", "shows": ["sequential"], "how": "read", "reader": "opus"}]}

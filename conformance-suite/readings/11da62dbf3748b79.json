@@ -1,0 +1,6 @@
+{"rule-digest": "11da62dbf3748b79",
+ "parts": [
+  {"id": "shared", "text": "the record descriptions share one storage area", "observable": "yes", "restricts": "no"},
+  {"id": "beyond", "text": "items beyond the current record are undefined", "observable": "no", "restricts": "no", "clause": "§1985:XI.4.3.4", "quote": "are undefined at the completion of the execution of the RETURN statement"}],
+ "pairs": [
+  {"test": "g85_f27_03", "test-digest": "49b5600d59809090", "shows": ["shared"], "how": "read", "reader": "opus"}]}

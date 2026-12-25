@@ -1,0 +1,8 @@
+{"rule-digest": "3fd4f3b287203d1c",
+ "parts": [
+  {"id": "two", "text": "the two-argument form", "observable": "yes", "restricts": "no"},
+  {"id": "ordering", "text": "the optional ordering-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "level", "text": "the optional argument-4", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_69_3-5-2", "test-digest": "688a699beb362eb5", "shows": ["two"], "how": "read", "reader": "sonnet"},
+  {"test": "pb101_standard_compare", "test-digest": "c98cfb2c270004a2", "shows": ["two", "ordering", "level"], "how": "read", "reader": "sonnet"}]}

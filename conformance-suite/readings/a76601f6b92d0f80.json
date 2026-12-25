@@ -1,0 +1,6 @@
+{"rule-digest": "a76601f6b92d0f80",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_38_3-4", "test-digest": "0581b2616165d063", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb535_picture_category_size_2023", "test-digest": "c35226dabcdec065", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

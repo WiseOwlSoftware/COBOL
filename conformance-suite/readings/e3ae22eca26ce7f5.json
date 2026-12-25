@@ -1,0 +1,6 @@
+{"rule-digest": "e3ae22eca26ce7f5",
+ "parts": [
+  {"id": "range", "text": "the range of the procedure takes in what CALL, GO TO, PERFORM and declaratives reach", "observable": "yes", "restricts": "no"},
+  {"id": "active", "text": "a sort statement in the range: EC-SORT-MERGE-ACTIVE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb3511_sort_merge_procedure_ends_at_last_paragraph", "test-digest": "e27cd386a22940b6", "shows": ["range"], "how": "read", "reader": "claude-opus-5-6"}]}

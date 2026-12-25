@@ -1,0 +1,6 @@
+{"rule-digest": "6013c9a5f5fb45fd",
+ "parts": [
+  {"id": "initialize", "text": "the VALUE clause of the file section, data-item and table format, is used in the execution of INITIALIZE", "observable": "yes", "restricts": "no"},
+  {"id": "undefined", "text": "the initial value of a data item in the file section", "observable": "no", "restricts": "no", "clause": "§2002:13.3.3", "quote": "The initial value of a data item in the file section is undefined"}],
+ "pairs": [
+  {"test": "2002-GR-13_3_3-1", "test-digest": "241cbcb7dc52d4b9", "shows": ["initialize"], "how": "read", "reader": "opus"}]}

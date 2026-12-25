@@ -1,0 +1,6 @@
+{"rule-digest": "a96a84f88dec19a6",
+ "parts": [
+  {"id": "contains", "text": "what a type declaration entry is", "observable": "no", "restricts": "no", "clause": "§2023:13.12", "quote": "A type declaration entry is a data description entry that contains a TYPEDEF clause"},
+  {"id": "hierarchy", "text": "A type declaration entry may have a hierarchical structure beginning with level-number 1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-13_18_58_4-1", "test-digest": "446fb4e171a9d1f0", "shows": ["hierarchy"], "how": "read", "reader": "opus"}]}

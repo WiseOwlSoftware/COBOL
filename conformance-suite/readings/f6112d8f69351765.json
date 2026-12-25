@@ -1,0 +1,6 @@
+{"rule-digest": "f6112d8f69351765",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "no", "clause": "§2023:4.2.2", "quote": "it is left to the implementor's discretion to determine what is syntactically distinguishable"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_22_3-12", "test-digest": "b82cd2109009c1b0", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14_format_external_connector", "test-digest": "007d567e8e7bb8e0", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

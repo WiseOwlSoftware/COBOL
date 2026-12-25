@@ -1,0 +1,7 @@
+{"rule-digest": "2f4a57da2e4bdb6d",
+ "parts": [
+  {"id": "uncond", "text": "unconditional action: definition", "observable": "no", "restricts": "no", "clause": "§2023:14.5.1", "quote": "An imperative statement specifies an unconditional action to be taken by the runtime element"},
+  {"id": "delimited", "text": "a conditional statement closed by its scope terminator counts as imperative", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-14_4_2_1-p1", "test-digest": "19172cff1cb26308", "shows": ["delimited"], "how": "read", "reader": "sonnet"},
+  {"test": "GR-14_5_3_2-2", "test-digest": "0af874e8d67a4480", "shows": [], "how": "read", "reader": "sonnet"}]}

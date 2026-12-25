@@ -1,0 +1,6 @@
+{"rule-digest": "c061ef40d673ef4c",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_5_3-12", "test-digest": "93e5f1cc0f8cc878", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb154_cancel_scope", "test-digest": "177168123e4d25f5", "shows": [], "how": "read", "reader": "opus"}]}

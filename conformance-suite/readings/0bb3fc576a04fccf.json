@@ -1,0 +1,4 @@
+{"rule-digest": "0bb3fc576a04fccf",
+ "parts": [
+  {"id": "atend", "text": "a READ that meets the at end condition is unsuccessful with that status", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

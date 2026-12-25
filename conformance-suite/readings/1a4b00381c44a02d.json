@@ -1,0 +1,8 @@
+{"rule-digest": "1a4b00381c44a02d",
+ "parts": [
+  {"id": "sequential", "text": "the records can be accessed in a sequential manner", "observable": "yes", "restricts": "no"},
+  {"id": "random", "text": "they can be accessed in a random manner", "observable": "yes", "restricts": "no"},
+  {"id": "number", "text": "each record is identified by an integer greater than zero, its ordinal position", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VIII_1_1-p1", "test-digest": "f5f4700d54388f9b", "shows": ["sequential", "number"], "how": "read", "reader": "opus"},
+  {"test": "pb7032_relative_access_modes_85", "test-digest": "ae5024236fdc4682", "shows": ["random"], "how": "read", "reader": "sonnet"}]}

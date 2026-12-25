@@ -1,0 +1,9 @@
+{"rule-digest": "1becf6cb48302e07",
+ "parts": [
+  {"id": "value", "text": "the returned value is the numeric value of argument-1", "observable": "yes", "restricts": "no"},
+  {"id": "spaces", "text": "leading and trailing spaces are ignored", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_46-T1_1", "test-digest": "11a04ffc6965f309", "shows": ["value", "spaces"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_46-T1_3", "test-digest": "8b5054b0f75f8d99", "shows": ["value", "spaces"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_54-p1", "test-digest": "bdd355031c3b3422", "shows": ["value", "spaces"], "how": "read", "reader": "sonnet"},
+  {"test": "numval_argument_formats", "test-digest": "bce629615605223f", "shows": ["value", "spaces"], "how": "read", "reader": "sonnet"}]}

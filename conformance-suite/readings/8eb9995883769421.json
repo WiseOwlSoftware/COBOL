@@ -1,0 +1,5 @@
+{"rule-digest": "8eb9995883769421",
+ "parts": [
+  {"id": "rule", "text": "the clauses of the I-O-CONTROL paragraph are in any order", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-SR-B_2_1-29", "test-digest": "c36d964db9812ee8", "shows": ["rule"], "how": "read", "reader": "opus"}]}

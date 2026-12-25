@@ -1,0 +1,6 @@
+{"rule-digest": "ddcfee5ea6775a1f",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1c25_rewrite_length_differs", "test-digest": "7bd0b1054a140be9", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb6070_rewrite_record_relative_past_description", "test-digest": "b58492aee5b74236", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

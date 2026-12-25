@@ -1,0 +1,5 @@
+{"rule-digest": "923bcf09747cc9c6",
+ "parts": [
+  {"id": "rule", "text": "locale-name-1 specified: LC_CTYPE of that locale", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-8_2_1-T1_2", "test-digest": "15cc79307f4dee38", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

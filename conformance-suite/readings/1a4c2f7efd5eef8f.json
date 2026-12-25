@@ -1,0 +1,5 @@
+{"rule-digest": "1a4c2f7efd5eef8f",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb5577-validate-status-stages", "test-digest": "b191c3fa3fd98763", "shows": ["rule"], "how": "read", "reader": "opus"}]}

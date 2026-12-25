@@ -1,0 +1,4 @@
+{"rule-digest": "a3167854dee1b820",
+ "parts": [
+  {"id": "own-record", "text": "WRITE FILE from a record of the file itself does what WRITE record-name does", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

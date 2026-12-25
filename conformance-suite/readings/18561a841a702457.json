@@ -1,0 +1,11 @@
+{"rule-digest": "18561a841a702457",
+ "parts": [
+  {"id": "more", "text": "a) the receiver is longer: the data is stored to the left and more data is requested", "observable": "yes", "restricts": "no"},
+  {"id": "less", "text": "b) the receiver is shorter: the leftmost characters are stored, the rest is ignored", "observable": "yes", "restricts": "no"},
+  {"id": "zero", "text": "a zero-length receiver: all the characters are ignored", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_1_3-4", "test-digest": "ad04866b01d386d4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-14_9_1_3-4-zero", "test-digest": "1f3ace3943f35f5b", "shows": ["zero"], "how": "read", "reader": "sonnet"},
+  {"test": "accept_leftmost_characters", "test-digest": "17386c18fa23fe11", "shows": ["less"], "how": "read", "reader": "sonnet"},
+  {"test": "accept_zero_length_group_2023", "test-digest": "0319a90c433976b2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g85_z06", "test-digest": "dbd03121550de873", "shows": ["more", "less"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "aa71d812cd05406d",
+ "parts": [
+  {"id": "accept", "text": "integers are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "integer-only", "text": "an argument that is not an integer is not allowed", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g85_f33_07", "test-digest": "c994f6bc31bb4fc8", "shows": ["accept"], "how": "read", "reader": "opus"}]}

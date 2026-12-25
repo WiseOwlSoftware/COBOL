@@ -1,0 +1,7 @@
+{"rule-digest": "c83d004ca4d4002d",
+ "parts": [
+  {"id": "stage", "text": "takes effect in the relation stage of VALIDATE", "observable": "yes", "restricts": "no"},
+  {"id": "ignored", "text": "ignored during any other statement", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_29_3-1", "test-digest": "7fea3d0184258ef8", "shows": ["ignored"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5577-validate-relation-stage", "test-digest": "ee8dff9b96520507", "shows": ["stage"], "how": "read", "reader": "claude-opus-5-6"}]}

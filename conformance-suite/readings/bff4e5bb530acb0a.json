@@ -1,0 +1,5 @@
+{"rule-digest": "bff4e5bb530acb0a",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2002:A.1.2.3 GR18", "quote": "It is the responsibility of the user to ensure"}],
+ "pairs": [
+  {"test": "2002-GR-A_1_2_3-18", "test-digest": "38f1a939923bbd6c", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

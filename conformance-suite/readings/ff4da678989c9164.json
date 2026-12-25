@@ -1,0 +1,6 @@
+{"rule-digest": "ff4da678989c9164",
+ "parts": [
+  {"id": "with", "text": "BLANK WHEN ZERO", "observable": "yes", "restricts": "no"},
+  {"id": "without", "text": "BLANK ZERO", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-13_18_8_2", "test-digest": "3b07bf8be23b6ecc", "shows": ["with", "without"], "how": "read", "reader": "opus"}]}

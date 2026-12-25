@@ -1,0 +1,4 @@
+{"rule-digest": "a3d5e160aa583006",
+ "parts": [
+  {"id": "removed", "text": "after CLOSE the file is not in an open mode and can be opened anew", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

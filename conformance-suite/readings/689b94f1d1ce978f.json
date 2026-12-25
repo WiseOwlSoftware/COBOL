@@ -1,0 +1,10 @@
+{"rule-digest": "689b94f1d1ce978f",
+ "parts": [
+  {"id": "information", "text": "the information that the file description entry furnishes", "observable": "no", "restricts": "no", "clause": "§2023:13.4.5.1", "quote": "The file description entry furnishes information concerning the physical structure, identification, and the internal or external attributes of a file connector"},
+  {"id": "scope", "text": "The file description entry also determines whether a file-name is a local name or a global name", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_3_4-p2", "test-digest": "3be5449dcd092446", "shows": ["scope"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-13_7_3-p1", "test-digest": "0f9bf2a169b49b4f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-13_14_4-1", "test-digest": "6c68c7b10bbf9f23", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-13_4_5_4-3", "test-digest": "0e051881da4da735", "shows": ["scope"], "how": "read", "reader": "opus"},
+  {"test": "GR-9_1_5-1", "test-digest": "2d6f5a7991b253cb", "shows": [], "how": "read", "reader": "opus"}]}

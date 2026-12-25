@@ -1,0 +1,13 @@
+{"rule-digest": "a4a4a2c4e0effb09",
+ "parts": [
+  {"id": "a", "text": "no valid next record: the READ is unsuccessful", "observable": "yes", "restricts": "no"},
+  {"id": "b", "text": "an absent optional file: at end", "observable": "yes", "restricts": "no"},
+  {"id": "c-open", "text": "after OPEN the first record with a key not less than the indicator", "observable": "yes", "restricts": "no"},
+  {"id": "c-start", "text": "after START the first record with a key not less than the indicator", "observable": "yes", "restricts": "no"},
+  {"id": "d", "text": "after READ the next record by key, and at end when there is none", "observable": "yes", "restricts": "no"},
+  {"id": "e", "text": "records with a duplicate key come one after the other", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf18_08", "test-digest": "6077fdb5dd9fc826", "shows": ["e"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_f22_07", "test-digest": "594102630ce46dd3", "shows": ["c-start", "d"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7032_indexed_sequential_statements_85", "test-digest": "e8be07b10ff103d9", "shows": ["b"], "how": "read", "reader": "sonnet"},
+  {"test": "pb810_read_46_takes_no_at_end-indexed-use-85", "test-digest": "87c68ee9a9722e92", "shows": ["a", "c-open", "d"], "how": "read", "reader": "opus"}]}

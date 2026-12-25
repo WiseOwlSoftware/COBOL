@@ -1,0 +1,8 @@
+{"rule-digest": "ae606d5551bb918e",
+ "parts": [
+  {"id": "type", "text": "type is the class and category of the resulting data item", "observable": "yes", "restricts": "no"},
+  {"id": "anywhere", "text": "usable anywhere a sending item of that class and category may be specified", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb7920-goback-status-function", "test-digest": "02150c158b77e61e", "shows": ["type", "anywhere"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7920-invoke-method-name-function", "test-digest": "ac5e26c347119742", "shows": ["type", "anywhere"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7920-stop-status-function", "test-digest": "ce6a15221acc331f", "shows": ["type", "anywhere"], "how": "read", "reader": "sonnet"}]}

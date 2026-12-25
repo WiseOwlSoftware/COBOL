@@ -1,0 +1,8 @@
+{"rule-digest": "fcd36db6f2eaf1c9",
+ "parts": [
+  {"id": "simple", "text": "a simple condition", "observable": "yes", "restricts": "no"},
+  {"id": "complex", "text": "a complex condition", "observable": "yes", "restricts": "no"},
+  {"id": "boolean", "text": "a boolean condition", "observable": "yes", "restricts": "no"},
+  {"id": "omitted", "text": "an omitted-argument condition", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_search_when_boolean_omitted", "test-digest": "fa88b0f30874908e", "shows": ["boolean", "omitted"], "how": "read", "reader": "claude-opus-5-6"}]}

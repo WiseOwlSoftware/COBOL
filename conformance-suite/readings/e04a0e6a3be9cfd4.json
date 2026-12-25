@@ -1,0 +1,4 @@
+{"rule-digest": "e04a0e6a3be9cfd4",
+ "parts": [
+  {"id": "status", "text": "the statement updates the I-O status of the file", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

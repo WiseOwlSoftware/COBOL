@@ -1,0 +1,11 @@
+{"rule-digest": "8d19cb66a027b023",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2014:14.9.2.3", "quote": "Additional rules and explanations relative to this statement are given in"}],
+ "pairs": [
+  {"test": "GR-14_9_2_4-5", "test-digest": "316ab733d754b869", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_44_4-5", "test-digest": "7b369791e186af07", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "ca4_giving_composite", "test-digest": "1540bd805dde1b78", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb395_subtract_incompatible_sender", "test-digest": "7b0157ba8f47a9a4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb8090_standard_float_subtract_keeps_every_digit", "test-digest": "4e00d7967f47807f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "phrase_order_arithmetic", "test-digest": "8ee6647f6da91ecd", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_corresponding_incompatible_after_all", "test-digest": "c7b915d7d4cb0022", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "00d3825b628fe2dc",
+ "parts": [
+  {"id": "convert", "text": "a value moved to a standard floating-point item is converted as ISO 60559 specifies", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "suite14_binary64_receiver_single_rounding", "test-digest": "1631375da711846b", "shows": ["convert"], "how": "read", "reader": "sonnet"}]}

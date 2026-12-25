@@ -2,4 +2,6 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "hexadecimal-literal-with-the-letter-g", "test-digest": "5e3daa8220608d45", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "hexadecimal_literal_of_digits_control", "test-digest": "ddedd7d3353f2315", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "w73a-hex-literal-non-hex-digit", "test-digest": "6825c987e5065120", "shows": ["rule"], "how": "read", "reader": "opus"}]}

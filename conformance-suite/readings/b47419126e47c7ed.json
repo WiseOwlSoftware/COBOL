@@ -1,0 +1,13 @@
+{"rule-digest": "b47419126e47c7ed",
+ "parts": [
+  {"id": "data", "text": "1 through 49: the hierarchy of a data description entry", "observable": "yes", "restricts": "no"},
+  {"id": "report", "text": "of a report group description entry", "observable": "yes", "restricts": "no"},
+  {"id": "screen", "text": "of a screen description entry", "observable": "yes", "restricts": "no"},
+  {"id": "special", "text": "66, 77 and 88 identify special entries", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_61-p1", "test-digest": "e6984a8cdf5ecfc7", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2002-SR-13_15_2-1", "test-digest": "39d8f3a2022098e2", "shows": ["screen"], "how": "read", "reader": "sonnet"},
+  {"test": "GR-13_15_4-1", "test-digest": "b49bda4cf93558ef", "shows": ["report"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1_renames_through_thru", "test-digest": "e24d88e3a33aff47", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1246_level_hierarchy_legal", "test-digest": "e7037f455d224753", "shows": ["data"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb485_entry_format_legal_forms", "test-digest": "6174fdfeedce9b0e", "shows": ["special"], "how": "read", "reader": "claude-opus-5-6"}]}

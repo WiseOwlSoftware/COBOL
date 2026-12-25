@@ -1,0 +1,5 @@
+{"rule-digest": "946225716e19b2e3",
+ "parts": [
+  {"id": "method", "text": "the method without the clause", "observable": "implementor", "restricts": "no", "clause": "§1985:VII.2.8.4 GR4", "quote": "the method used for determining the length of a variable length record is specified by the implementor"}],
+ "pairs": [
+  {"test": "w85_pb7142_rd_absent_lengths_read_back", "test-digest": "9d57aafa52b00be1", "shows": [], "how": "read", "reader": "opus"}]}

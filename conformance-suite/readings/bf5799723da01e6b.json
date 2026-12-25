@@ -1,0 +1,7 @@
+{"rule-digest": "bf5799723da01e6b",
+ "parts": [
+  {"id": "with-lock", "text": "If automatic locking has been specified for the write file, the WITH LOCK phrase shall not be specified", "observable": "yes", "restricts": "yes"},
+  {"id": "with-no-lock", "text": "nor the WITH NO LOCK phrase", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "l1c37-write-auto-with-lock", "test-digest": "241201d80af5468b", "shows": ["with-lock"], "how": "read", "reader": "opus"},
+  {"test": "w-automatic-with-no-lock", "test-digest": "4bc5b403fd3beab8", "shows": ["with-no-lock"], "how": "read", "reader": "opus"}]}

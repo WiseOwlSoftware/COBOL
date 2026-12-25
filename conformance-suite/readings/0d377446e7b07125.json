@@ -1,0 +1,11 @@
+{"rule-digest": "0d377446e7b07125",
+ "parts": [
+  {"id": "move", "text": "the current record is moved with the conversions of MOVE", "observable": "yes", "restricts": "no"},
+  {"id": "size", "text": "its size is what the RECORD clause gives", "observable": "yes", "restricts": "no"},
+  {"id": "group", "text": "with RECORD IS VARYING it is an alphanumeric group move", "observable": "yes", "restricts": "no"},
+  {"id": "unsuccessful", "text": "after an unsuccessful RETURN there is no move", "observable": "yes", "restricts": "no"},
+  {"id": "identify", "text": "identifier-1 is identified after the record is read", "observable": "yes", "restricts": "no"},
+  {"id": "both", "text": "the record is then in the record area and in identifier-1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VI_5_14_4-8", "test-digest": "22e3b3083e11ec32", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_return_into_varying_group_move", "test-digest": "64d2c8792f472df7", "shows": ["move", "size", "group"], "how": "read", "reader": "opus"}]}

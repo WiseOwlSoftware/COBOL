@@ -1,0 +1,7 @@
+{"rule-digest": "e30a37bc057cdf24",
+ "parts": [
+  {"id": "a", "text": "without a phrase OPEN positions the file at its beginning", "observable": "yes", "restricts": "no"},
+  {"id": "b", "text": "with NO REWIND the file, already at its beginning, is not repositioned", "observable": "yes", "restricts": "no"},
+  {"id": "c", "text": "with REVERSED the file is positioned at its end", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VII_4_3_4-11", "test-digest": "0ac57cf8e606ba04", "shows": ["a", "b"], "how": "read", "reader": "opus"}]}

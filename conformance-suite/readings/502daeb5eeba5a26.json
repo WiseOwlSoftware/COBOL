@@ -2,4 +2,4 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb5577-valid-and-invalid", "test-digest": "41939b942b7b19d2", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5577-valid-and-invalid", "test-digest": "d706dc8763f4babd", "shows": ["rule"], "how": "read", "reader": "opus"}]}

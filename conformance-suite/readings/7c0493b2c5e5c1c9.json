@@ -1,0 +1,7 @@
+{"rule-digest": "7c0493b2c5e5c1c9",
+ "parts": [
+  {"id": "legal", "text": "argument-1 read as seconds past midnight", "observable": "yes", "restricts": "no"},
+  {"id": "range", "text": "a value outside standard numeric time form is an incorrect argument", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "AR-15_54_3-1", "test-digest": "94942967830616b4", "shows": ["legal"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1379_time_form_floor_float_carriers_off", "test-digest": "a3530eac3c278a61", "shows": ["range"], "how": "read", "reader": "sonnet"}]}

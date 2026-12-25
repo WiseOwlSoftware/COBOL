@@ -1,0 +1,6 @@
+{"rule-digest": "a79190e0027bd3bb",
+ "parts": [
+  {"id": "not-in-line", "text": "column 1 of the print line is the position after the literal", "observable": "yes", "restricts": "no"},
+  {"id": "size", "text": "the literal is included in the logical record size", "observable": "implementor", "restricts": "no", "clause": "§1985:XIII.3.2.4", "quote": "The report writer logical record structure of the file associated with"}],
+ "pairs": [
+  {"test": "pb5788_85_code_record_is_code_alone", "test-digest": "62f09c53d5e644ce", "shows": ["not-in-line"], "how": "read", "reader": "opus"}]}

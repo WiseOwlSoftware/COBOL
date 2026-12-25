@@ -1,0 +1,9 @@
+{"rule-digest": "3576c9427e39522f",
+ "parts": [
+  {"id": "handler", "text": "a statement that raises exception processing transfers implicitly to the procedures", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_transfer_of_control_implicit", "test-digest": "ee633291738e7ad0", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb3511_implicit_goback_before_f3_handlers", "test-digest": "31c168230f0c511b", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb3511_implicit_goback_called_program", "test-digest": "174df70e3d03b3fd", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb3511_implicit_goback_go_to_out_of_perform", "test-digest": "ff8ece08b0084d41", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb367_use_procedure_is_the_section", "test-digest": "718025b8f9821f5e", "shows": ["handler"], "how": "read", "reader": "sonnet"}]}

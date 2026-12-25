@@ -1,0 +1,7 @@
+{"rule-digest": "710bc5de51fb4e27",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "e85-idx-position-kept-by-update", "test-digest": "5cf37c19d7f50a96", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7032_indexed_duplicate_keys_85", "test-digest": "d2a563a4c90a0638", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "w85_l1c25_rewrite_position_unaffected", "test-digest": "96bccb908f2b9aa4", "shows": ["rule"], "how": "read", "reader": "opus", "places": 2}]}

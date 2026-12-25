@@ -1,0 +1,7 @@
+{"rule-digest": "c3aa217c0947a932",
+ "parts": [
+  {"id": "status", "text": "PURGE updates the status key", "observable": "yes", "restricts": "no"},
+  {"id": "error-key", "text": "PURGE updates the error key", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-A_2_4_3-3", "test-digest": "1032cad0ad023186", "shows": ["status"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "communication_status_and_error_keys_output", "test-digest": "17e52703e6369709", "shows": ["status", "error-key"], "how": "read", "reader": "sonnet"}]}

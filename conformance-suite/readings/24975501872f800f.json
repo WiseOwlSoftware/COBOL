@@ -1,0 +1,10 @@
+{"rule-digest": "24975501872f800f",
+ "parts": [
+  {"id": "sort-merge", "text": "after a USE procedure invoked from a SORT or MERGE, the rules of that statement are followed", "observable": "yes", "restricts": "no"},
+  {"id": "nonfatal", "text": "with a status that is not fatal, control returns to the point after the statement that raised the exception", "observable": "yes", "restricts": "no"},
+  {"id": "fatal", "text": "with a fatal status the implementor determines the action", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.49.4", "quote": "the implementor determines what action is taken as described in 9.1.13, I-O status"}],
+ "pairs": [
+  {"test": "pb367_use_procedure_is_the_section", "test-digest": "718025b8f9821f5e", "shows": ["nonfatal"], "how": "read", "reader": "opus"},
+  {"test": "pb367b_sort_use_not_normal", "test-digest": "b5719d5f36ee5b65", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb870_start_first_last_relative_exceptions", "test-digest": "e8c1beacd8a3bdf7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "use_file_name_runs_for_the_giving_file_of_sort", "test-digest": "1f8a6a59363df6c4", "shows": ["sort-merge"], "how": "read", "reader": "sonnet"}]}

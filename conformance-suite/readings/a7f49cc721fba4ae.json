@@ -1,0 +1,8 @@
+{"rule-digest": "a7f49cc721fba4ae",
+ "parts": [
+  {"id": "detail", "text": "Data-name-1 shall name a detail report group", "observable": "yes", "restricts": "yes"},
+  {"id": "qualified", "text": "It may be qualified by a report-name", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "SR-14_9_16_3-1", "test-digest": "4e58bd24892b27c0", "shows": ["qualified"], "how": "read", "reader": "opus"},
+  {"test": "g2-generate-first-and-later", "test-digest": "d372a635e3b4d3aa", "shows": ["qualified"], "how": "read", "reader": "opus"},
+  {"test": "g2-generate-non-detail-group", "test-digest": "5afa42453a841928", "shows": ["detail"], "how": "read", "reader": "opus"}]}

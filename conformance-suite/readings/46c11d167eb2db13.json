@@ -1,0 +1,17 @@
+{"rule-digest": "46c11d167eb2db13",
+ "parts": [
+  {"id": "type-name", "text": "format 1: TYPE TO type-name-1, with and without TO", "observable": "yes", "restricts": "no"},
+  {"id": "long", "text": "format 2: the seven long spellings", "observable": "yes", "restricts": "no"},
+  {"id": "short", "text": "the seven abbreviations", "observable": "yes", "restricts": "no"},
+  {"id": "on-for", "text": "ON, FOR, or neither before the control name", "observable": "yes", "restricts": "no"},
+  {"id": "final", "text": "FINAL", "observable": "yes", "restricts": "no"},
+  {"id": "or-page", "text": "OR PAGE", "observable": "yes", "restricts": "no"},
+  {"id": "omitted", "text": "CONTROL HEADING or FOOTING without a control name", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-13_16_55_1-2", "test-digest": "2cec133f7c28248e", "shows": ["on-for"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-13_16_55_3-6", "test-digest": "bdcc226d6e47dd29", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-13_16_55_3-7", "test-digest": "6157e452d0207482", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2-type-page-groups-page-limit", "test-digest": "00f9c2e43a508afe", "shows": ["or-page"], "how": "read", "reader": "opus"},
+  {"test": "pb1299_report_group_census_legal", "test-digest": "4283442bd4cc5163", "shows": ["short", "final"], "how": "read", "reader": "opus"},
+  {"test": "pb483_control_final_first", "test-digest": "179f6e764a3992ae", "shows": ["final"], "how": "read", "reader": "opus"},
+  {"test": "report_type_every_spelling", "test-digest": "660fa34fc0bf9617", "shows": ["long", "short", "on-for", "final", "or-page", "omitted"], "how": "read", "reader": "opus"}]}

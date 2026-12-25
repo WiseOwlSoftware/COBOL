@@ -1,0 +1,8 @@
+{"rule-digest": "fb5a05e67ade8e34",
+ "parts": [
+  {"id": "intnum", "text": "an integer argument is accepted where the column lists Num", "observable": "yes", "restricts": "no"},
+  {"id": "follows", "text": "where both Int and Num are listed the argument type determines the function type", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-15_5-p4", "test-digest": "056f4e73b6e22abb", "shows": ["intnum", "follows"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_integer_floor_85", "test-digest": "70ac24e0aa7471e3", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "table_integer_functions_from_2002", "test-digest": "f6429cd5f93ce6b7", "shows": ["intnum", "follows"], "how": "read", "reader": "sonnet"}]}

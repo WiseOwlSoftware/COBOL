@@ -1,0 +1,12 @@
+{"rule-digest": "8f46203999633a50",
+ "parts": [
+  {"id": "elementary", "text": "Identifier-7 shall be described as an elementary ... data item", "observable": "yes", "restricts": "yes"},
+  {"id": "numeric-integer", "text": "numeric integer data item", "observable": "yes", "restricts": "yes"},
+  {"id": "size", "text": "of sufficient size to contain a value equal to 1 plus the size of the data item referenced by identifier-1", "observable": "yes", "restricts": "yes"},
+  {"id": "no-p", "text": "The symbol 'P' shall not be used in the picture character-string of identifier-7", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-14_9_44_2-6", "test-digest": "f3aa56709a7beca4", "shows": ["no-p"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_44_2-6-2", "test-digest": "eebf0f02eaec11ba", "shows": ["elementary"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_44_2-6-3", "test-digest": "de58331364b595f0", "shows": ["numeric-integer"], "how": "read", "reader": "opus"},
+  {"test": "pb5607-unstring-pointer-too-small", "test-digest": "5df0485d51507200", "shows": ["size"], "how": "read", "reader": "opus"},
+  {"test": "pb88-unstring-pointer-not-integer", "test-digest": "f57a9c586d63386e", "shows": ["numeric-integer"], "how": "read", "reader": "opus"}]}

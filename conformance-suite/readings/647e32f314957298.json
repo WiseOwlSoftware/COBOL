@@ -1,0 +1,13 @@
+{"rule-digest": "647e32f314957298",
+ "parts": [
+  {"id": "subscript", "text": "subscripting of identifier-3 consists of only fixed-point numeric literals or arithmetic expressions in which all operands are numeric literals", "observable": "yes", "restricts": "yes"},
+  {"id": "position", "text": "the leftmost position in a reference modification of identifier-3 consists of only fixed-point numeric literals or arithmetic expressions in which all operands are numeric literals", "observable": "yes", "restricts": "yes"},
+  {"id": "positive-integer", "text": "arithmetic expressions whose result is a positive integer", "observable": "yes", "restricts": "yes"},
+  {"id": "exponent", "text": "in which the exponentiation operator is not specified", "observable": "yes", "restricts": "yes"},
+  {"id": "aligned", "text": "it is aligned on a byte boundary", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "s14-bit-ret-exponent", "test-digest": "1cfd52147caa21a5", "shows": ["exponent"], "how": "read", "reader": "opus"},
+  {"test": "s14-bit-ret-fraction", "test-digest": "29d787a230cc4dda", "shows": ["positive-integer"], "how": "read", "reader": "opus"},
+  {"test": "s14-bit-ret-position", "test-digest": "d34eb6046163a104", "shows": ["position"], "how": "read", "reader": "opus"},
+  {"test": "s14-bit-ret-subscript", "test-digest": "09fcf9d051e1431c", "shows": ["subscript"], "how": "read", "reader": "opus"},
+  {"test": "s14-bit-ret-unaligned", "test-digest": "dcea484c3aaf5863", "shows": ["aligned"], "how": "read", "reader": "opus"}]}

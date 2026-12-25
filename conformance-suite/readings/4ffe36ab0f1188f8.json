@@ -1,0 +1,8 @@
+{"rule-digest": "4ffe36ab0f1188f8",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_4_4-7", "test-digest": "7263d3ae6932b01c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "call-prototype-with-too-many-arguments", "test-digest": "666a5323bf87048d", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "call_prototype_with_its_arguments", "test-digest": "4b8dac5323c8e8ff", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb237_program_prototype", "test-digest": "c0eed1360630ce32", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

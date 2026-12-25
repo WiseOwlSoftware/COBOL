@@ -1,0 +1,5 @@
+{"rule-digest": "cc888dca1470b898",
+ "parts": [
+  {"id": "rule", "text": "defines procedural statement and refers to the table", "observable": "no", "restricts": "no", "clause": "§2002:14.4", "quote": "A procedural statement is a unit of the COBOL language that specifies an action to be taken."}],
+ "pairs": [
+  {"test": "2002-GR-14_4-p1", "test-digest": "779d0c8a90605718", "shows": [], "how": "read", "reader": "sonnet"}]}

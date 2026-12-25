@@ -1,0 +1,5 @@
+{"rule-digest": "5c35d3264d4a1860",
+ "parts": [
+  {"id": "rule", "text": "the positioning is done before the print line", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "w85_pb1247_line_placement_unpaged_85", "test-digest": "5a1dc9da0fb5a21e", "shows": ["rule"], "how": "read", "reader": "opus"}]}

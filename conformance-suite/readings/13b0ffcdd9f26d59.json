@@ -1,0 +1,7 @@
+{"rule-digest": "13b0ffcdd9f26d59",
+ "parts": [
+  {"id": "rule", "text": "implicit filler positions of argument-1 are counted", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_12_3-3", "test-digest": "c589aac86cfa18e5", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "g2-byte-length-argument-kinds", "test-digest": "05b3e22be73135ab", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "lengths_of_boolean_items_and_implicit_filler", "test-digest": "4afb157355d0798a", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "f625eaae83507d01",
+ "parts": [
+  {"id": "based", "text": "a) a BASED clause", "observable": "yes", "restricts": "yes"},
+  {"id": "typedef", "text": "b) a TYPEDEF clause", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb521-property-with-based", "test-digest": "67f9b2997e3101aa", "shows": ["based"], "how": "read", "reader": "opus"},
+  {"test": "pb521-property-with-typedef", "test-digest": "568f69b3d442af7b", "shows": ["typedef"], "how": "read", "reader": "opus"}]}

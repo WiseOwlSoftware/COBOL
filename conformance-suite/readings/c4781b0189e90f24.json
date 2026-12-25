@@ -1,0 +1,6 @@
+{"rule-digest": "c4781b0189e90f24",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2014-SR-13_18_54_2-9", "test-digest": "fc6332999ea00693", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb924_report_sum_paren_addend", "test-digest": "e2feaff0f63aa8bc", "shows": [], "how": "read", "reader": "opus"}]}

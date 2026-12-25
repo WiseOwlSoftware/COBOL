@@ -1,0 +1,5 @@
+{"rule-digest": "074add24ebaac644",
+ "parts": [
+  {"id": "rule", "text": "FUNCTION MAX ( { argument-1 } ... )", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "max_min_leftmost_tie", "test-digest": "fd0468bdcdcf1017", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

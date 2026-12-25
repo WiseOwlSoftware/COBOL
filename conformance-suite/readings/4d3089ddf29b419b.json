@@ -1,0 +1,7 @@
+{"rule-digest": "4d3089ddf29b419b",
+ "parts": [
+  {"id": "rule", "text": "NESTED outside a nested program is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "AR-15_65_3-1", "test-digest": "49c440cc2c534373", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "argument_types_of_2023_functions_control", "test-digest": "0c5d8e267b6aed58", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "module-name-nested-in-an-outermost-program", "test-digest": "2c67e308bec919d2", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

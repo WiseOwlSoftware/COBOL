@@ -1,0 +1,8 @@
+{"rule-digest": "ba48627ffb43e3f7",
+ "parts": [
+  {"id": "from", "text": "a value of arithmetic-expression-1 (FROM) that is not an integer sets EC-REPORT-VARYING to exist", "observable": "yes", "restricts": "no"},
+  {"id": "by", "text": "so does one of arithmetic-expression-2 (BY)", "observable": "yes", "restricts": "no"},
+  {"id": "undefined", "text": "the print line", "observable": "no", "restricts": "no", "clause": "§2002:13.16.62.3", "quote": "the content of the print line is undefined"}],
+ "pairs": [
+  {"test": "pb1305_report_varying_expression", "test-digest": "d6a1f7030637ff16", "shows": ["from"], "how": "read", "reader": "opus"},
+  {"test": "pb8481_sum_varying_counter_conditions", "test-digest": "ec598d569a995c91", "shows": ["from", "by"], "how": "read", "reader": "sonnet"}]}

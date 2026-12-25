@@ -1,0 +1,5 @@
+{"rule-digest": "65b1496fcdb37df2",
+ "parts": [
+  {"id": "rule", "text": "a reference to another module", "observable": "no", "restricts": "no", "clause": "§1985:XIII.3.2.4", "quote": "all clauses within the file description entry for a report file shown on page XIII-7 are presented within the Sequential I-O module"}],
+ "pairs": [
+  {"test": "1985-GR-XIII_3_2_4-3", "test-digest": "cb87a56d87ca19bf", "shows": [], "how": "read", "reader": "opus"}]}

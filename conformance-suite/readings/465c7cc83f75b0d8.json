@@ -1,0 +1,22 @@
+{"rule-digest": "465c7cc83f75b0d8",
+ "parts": [
+  {"id": "absolute", "text": "a) absolute: integer-1, or saved and FOOTING; no effect on a TERMINATE", "observable": "yes", "restricts": "no"},
+  {"id": "then-absolute", "text": "a1) then an absolute LINE: the saved value and a new page fit test", "observable": "yes", "restricts": "no"},
+  {"id": "then-next-page", "text": "a2) then LINE integer NEXT PAGE: a page advance, the saved value, a new page fit test", "observable": "yes", "restricts": "no"},
+  {"id": "then-relative", "text": "a3) then relative LINEs: after the saved value, or on the page after a page without body groups", "observable": "yes", "restricts": "no"},
+  {"id": "relative", "text": "b) relative: the sum below FOOTING, else FOOTING", "observable": "yes", "restricts": "no"},
+  {"id": "next-page", "text": "c) NEXT PAGE: FOOTING", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-XIII_3_10_8-4", "test-digest": "16eb45abcd0d16af", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "1985-GR-XIII_3_10_8-6", "test-digest": "a9e102c0e44de0d1", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "1985-GR-XIII_3_16_4-4", "test-digest": "b1bd14d6a3a7825c", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g85_bf36_02", "test-digest": "b6fd2f58b9ad9689", "shows": ["relative", "next-page"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g85_bf36_03", "test-digest": "16d40cfbfa9157e0", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1m8_counters_dummy_suppressed", "test-digest": "7d6ef52f834326e5", "shows": ["relative"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5245_terminate_saved_next_group", "test-digest": "fce185b2e064f347", "shows": ["absolute"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5823_saved_next_group_fit_test", "test-digest": "1ce564d713b94cef", "shows": ["absolute"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5853_unpaged_first_line_zero_85", "test-digest": "e74002221a12aae3", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb9110_or_page_heading_next_group", "test-digest": "2f7608eb8e4e3fa2", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb9110_saved_next_group_after_repeated_heading", "test-digest": "f7708e9fdd9865f1", "shows": ["absolute", "then-absolute", "then-relative"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb9112_saved_next_group_line_counter", "test-digest": "3fd4e1f0653fc615", "shows": ["absolute", "then-absolute", "then-relative"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite02_next_group_saved_then_line_next_page", "test-digest": "7378cdc51b615ac7", "shows": ["then-next-page"], "how": "read", "reader": "sonnet"}]}

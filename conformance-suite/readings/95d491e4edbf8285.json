@@ -1,0 +1,13 @@
+{"rule-digest": "95d491e4edbf8285",
+ "parts": [
+  {"id": "alnum", "text": "D1 and D2 may be alphanumeric groups", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "D1 and D2 may be national groups, processed as groups", "observable": "yes", "restricts": "no"},
+  {"id": "bit", "text": "D1 and D2 may be bit groups, processed as groups", "observable": "yes", "restricts": "no"},
+  {"id": "strong", "text": "D1 and D2 may be strongly-typed groups", "observable": "yes", "restricts": "no"},
+  {"id": "variable", "text": "D1 and D2 may be variable-length groups", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_6_5-p1", "test-digest": "a0d7ef0d8baff28a", "shows": ["national"], "how": "read", "reader": "sonnet"},
+  {"test": "GR-14_9_2_4-3", "test-digest": "963ceaa768499a4c", "shows": ["alnum"], "how": "read", "reader": "sonnet"},
+  {"test": "pb8042_corresponding_dynamic_table", "test-digest": "d9ca5783ee6f3221", "shows": ["alnum"], "how": "read", "reader": "sonnet"},
+  {"test": "strong14_corresponding_of_a_variable_length_group", "test-digest": "2583d1db8a25d67f", "shows": ["variable"], "how": "read", "reader": "sonnet"},
+  {"test": "suite02_corresponding_of_each_kind_of_group", "test-digest": "66c3483dfda423a2", "shows": ["national", "bit", "strong"], "how": "read", "reader": "sonnet"}]}

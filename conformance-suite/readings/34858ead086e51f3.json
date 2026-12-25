@@ -1,0 +1,4 @@
+{"rule-digest": "34858ead086e51f3",
+ "parts": [
+  {"id": "synonym", "text": "a USE written with ERROR and one written with EXCEPTION do the same", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

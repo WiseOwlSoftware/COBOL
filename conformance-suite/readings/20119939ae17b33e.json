@@ -1,0 +1,7 @@
+{"rule-digest": "20119939ae17b33e",
+ "parts": [
+  {"id": "literal", "text": "PADDING CHARACTER IS literal-1", "observable": "yes", "restricts": "no"},
+  {"id": "data-name", "text": "PADDING CHARACTER IS data-name-1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-FMT-VII_2_7_2", "test-digest": "9c2fb34c1ea38017", "shows": ["literal"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VII_2_7_4-3", "test-digest": "0c3944d3ed63495f", "shows": ["data-name"], "how": "read", "reader": "sonnet"}]}

@@ -6,4 +6,7 @@
  "pairs": [
   {"test": "2014-SR-13_18_17_2-1", "test-digest": "2fa774942b817152", "shows": ["index"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_18_17_2-1-2", "test-digest": "f617febe6da2c6c3", "shows": ["object"], "how": "read", "reader": "opus"},
-  {"test": "2014-SR-13_18_17_2-1-3", "test-digest": "420527c138abebcd", "shows": ["pointer"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-SR-13_18_17_2-1-3", "test-digest": "420527c138abebcd", "shows": ["pointer"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_31_2-1", "test-digest": "ed7cf81e89a9a778", "shows": ["index"], "how": "read", "reader": "opus"},
+  {"test": "invalid-on-an-object-reference", "test-digest": "5a1b81ce82554001", "shows": ["object"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-invalid-pointer-subject", "test-digest": "03c145ebdb743e0a", "shows": ["pointer"], "how": "read", "reader": "opus"}]}

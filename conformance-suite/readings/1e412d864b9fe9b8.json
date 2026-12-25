@@ -1,0 +1,14 @@
+{"rule-digest": "1e412d864b9fe9b8",
+ "parts": [
+  {"id": "literal", "text": "alphanumeric, national and boolean literals", "observable": "yes", "restricts": "no"},
+  {"id": "item", "text": "data item of any class or category", "observable": "yes", "restricts": "no"},
+  {"id": "based", "text": "based entry", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "type-name", "observable": "yes", "restricts": "no"},
+  {"id": "refuse", "text": "other forms (a numeric literal) are refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-AR-15_39_2-1", "test-digest": "7edd1740674402f8", "shows": ["literal", "item", "based", "type"], "how": "read", "reader": "sonnet"},
+  {"test": "length-of-a-numeric-literal", "test-digest": "988b0194849eeda3", "shows": ["refuse"], "how": "read", "reader": "sonnet"},
+  {"test": "lengths_of_bits_and_of_a_type", "test-digest": "b11d59d483a9c000", "shows": ["item", "type"], "how": "read", "reader": "sonnet"},
+  {"test": "pb4764_length_of_variable_length_group_extreme", "test-digest": "e35ff50e429eb6a9", "shows": ["item"], "how": "read", "reader": "sonnet"},
+  {"test": "pb80_based_odo_group", "test-digest": "2144e9c9b21f3aa0", "shows": ["item", "based"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_address_identifier_as_operand", "test-digest": "ad81dd42436f7985", "shows": ["item"], "how": "read", "reader": "sonnet"}]}

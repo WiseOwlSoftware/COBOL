@@ -1,0 +1,6 @@
+{"rule-digest": "819164a12d3c730b",
+ "parts": [
+  {"id": "activated", "text": "a declarative procedure is activated when its condition occurs", "observable": "yes", "restricts": "no"},
+  {"id": "restrictions", "text": "the restrictions on PERFORM and stricter ones apply, as other rules say", "observable": "no", "restricts": "no", "clause": "§1985:II.6.5.1", "quote": "Stricter restrictions, than those for the PERFORM statement, apply to declarative procedures"}],
+ "pairs": [
+  {"test": "1985-GR-II_6_5_1-4-use-85", "test-digest": "1acdfdb0a00a08d6", "shows": ["activated"], "how": "read", "reader": "opus"}]}

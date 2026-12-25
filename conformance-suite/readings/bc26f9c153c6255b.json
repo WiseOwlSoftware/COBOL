@@ -1,0 +1,10 @@
+{"rule-digest": "bc26f9c153c6255b",
+ "parts": [
+  {"id": "name", "text": "items correspond by the same data-name", "observable": "yes", "restricts": "no"},
+  {"id": "qualifiers", "text": "and the same qualifiers up to D1 and D2", "observable": "yes", "restricts": "no"},
+  {"id": "filler", "text": "FILLER and unnamed items do not correspond", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf09_02", "test-digest": "c5a71804f600e7d7", "shows": ["name", "filler"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_bf15_03", "test-digest": "c65e4dccbe320c8e", "shows": ["name", "qualifiers"], "how": "read", "reader": "sonnet"},
+  {"test": "pb229_corresponding_filler_group_rule4", "test-digest": "5da5b2fc9abf1579", "shows": ["name", "filler"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_corresponding_qualifiers_and_no_name", "test-digest": "24e2c47dff025b31", "shows": ["name", "qualifiers", "filler"], "how": "read", "reader": "sonnet"}]}

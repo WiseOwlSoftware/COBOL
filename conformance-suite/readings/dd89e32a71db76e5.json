@@ -1,0 +1,6 @@
+{"rule-digest": "dd89e32a71db76e5",
+ "parts": [
+  {"id": "report-file", "text": "every file description entry of an external file connector describes it as a report file", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:XIII.3.3.4", "quote": "every file description entry in the run unit which is associated with that file connector must describe it as a report file"}],
+ "pairs": [
+  {"test": "g85_bf22_06", "test-digest": "27b6d36434a911a0", "shows": ["report-file"], "how": "read", "reader": "opus"},
+  {"test": "pb5638-external-report-file-both", "test-digest": "bd3b3839413e5aa6", "shows": ["report-file"], "how": "read", "reader": "opus"}]}

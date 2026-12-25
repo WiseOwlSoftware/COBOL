@@ -1,0 +1,6 @@
+{"rule-digest": "343ff9f7a85e1367",
+ "parts": [
+  {"id": "sine", "text": "a numeric approximation of the sine of an angle in radians", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_67-p1", "test-digest": "813ccdb08552449b", "shows": ["sine"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_sin_format_value", "test-digest": "006dbc55e1532a78", "shows": ["sine"], "how": "read", "reader": "sonnet"}]}

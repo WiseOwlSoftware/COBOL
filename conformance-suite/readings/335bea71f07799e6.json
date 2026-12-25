@@ -1,0 +1,8 @@
+{"rule-digest": "335bea71f07799e6",
+ "parts": [
+  {"id": "value", "text": "alphanumeric characters representing the value", "observable": "yes", "restricts": "no"},
+  {"id": "invalid", "text": "an invalid character is replaced and EC-DATA-CONVERSION set", "observable": "implementor", "restricts": "no", "clause": "§2023:8.1.2", "quote": "but can be any coded character set"}],
+ "pairs": [
+  {"test": "RV-15_19_4-1", "test-digest": "b2d8ac5d33638a05", "shows": ["value"], "how": "read", "reader": "opus"},
+  {"test": "convert_one_set_of_valid_characters", "test-digest": "fe13f7f3f10265c8", "shows": ["value"], "how": "read", "reader": "opus"},
+  {"test": "pb7987_convert_hex_byte_ff", "test-digest": "5a2cba5ca9f5dc6d", "shows": ["value"], "how": "read", "reader": "opus"}]}

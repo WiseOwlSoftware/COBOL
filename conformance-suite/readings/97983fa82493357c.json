@@ -1,0 +1,14 @@
+{"rule-digest": "97983fa82493357c",
+ "parts": [
+  {"id": "rh", "text": "RH is an abbreviation for REPORT HEADING", "observable": "yes", "restricts": "no"},
+  {"id": "ph", "text": "PH is an abbreviation for PAGE HEADING", "observable": "yes", "restricts": "no"},
+  {"id": "ch", "text": "CH is an abbreviation for CONTROL HEADING", "observable": "yes", "restricts": "no"},
+  {"id": "de", "text": "DE is an abbreviation for DETAIL", "observable": "yes", "restricts": "no"},
+  {"id": "cf", "text": "CF is an abbreviation for CONTROL FOOTING", "observable": "yes", "restricts": "no"},
+  {"id": "pf", "text": "PF is an abbreviation for PAGE FOOTING", "observable": "yes", "restricts": "no"},
+  {"id": "rf", "text": "RF is an abbreviation for REPORT FOOTING", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-13_16_55_2-9", "test-digest": "d5d8324457decc4c", "shows": ["rh", "de", "rf"], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_57_3-9", "test-digest": "0588deb18f64eb5e", "shows": ["rh", "de", "rf"], "how": "read", "reader": "opus"},
+  {"test": "l1c34_report_type_abbreviations", "test-digest": "b118a2b04d39cd47", "shows": ["rh", "ph", "ch", "de", "cf", "pf", "rf"], "how": "read", "reader": "opus"},
+  {"test": "pb7034_report_group_types_85", "test-digest": "a771daf5be42b094", "shows": ["rh", "ph", "ch", "de", "cf", "pf", "rf"], "how": "read", "reader": "opus"}]}

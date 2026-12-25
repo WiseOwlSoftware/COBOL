@@ -1,0 +1,11 @@
+{"rule-digest": "6c29badc1d8da526",
+ "parts": [
+  {"id": "sort-1", "text": "File-name-1 shall not be a sort file", "observable": "yes", "restricts": "yes"},
+  {"id": "merge-1", "text": "File-name-1 shall not be a merge file", "observable": "yes", "restricts": "yes"},
+  {"id": "sort-2", "text": "file-name-2 shall not be a sort file", "observable": "yes", "restricts": "yes"},
+  {"id": "merge-2", "text": "file-name-2 shall not be a merge file", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "l1-use-format1-names-sort-file", "test-digest": "44b6d716c724b210", "shows": ["sort-1"], "how": "read", "reader": "opus"},
+  {"test": "l1-use-format3-names-sort-file", "test-digest": "aad1d51f713c2e2d", "shows": ["sort-2"], "how": "read", "reader": "opus"},
+  {"test": "use-exception-condition-names-merge-file", "test-digest": "165c90dc84a0fbf5", "shows": ["merge-2"], "how": "read", "reader": "opus"},
+  {"test": "use-names-merge-file", "test-digest": "b8c9313d8109de0b", "shows": ["merge-1"], "how": "read", "reader": "opus"}]}

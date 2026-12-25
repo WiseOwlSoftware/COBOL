@@ -1,0 +1,20 @@
+{"rule-digest": "5b372ba570db9615",
+ "parts": [
+  {"id": "national-conversion", "text": "alphanumeric characters are converted to national before alignment", "observable": "yes", "restricts": "no"},
+  {"id": "national-group", "text": "no editing or de-editing takes place for a national group item", "observable": "yes", "restricts": "no"},
+  {"id": "alphanumeric-receiver", "text": "an alphanumeric or national receiver is space filled; the operational sign is not moved, P positions are zeros, a boolean value is moved", "observable": "yes", "restricts": "no"},
+  {"id": "numeric-receiver", "text": "a numeric or numeric-edited receiver is aligned by decimal point, with de-editing", "observable": "yes", "restricts": "no"},
+  {"id": "sign", "text": "a signed receiver gets the sign, or a positive one; an unsigned receiver gets the absolute value", "observable": "yes", "restricts": "no"},
+  {"id": "integer-sender", "text": "an alphanumeric or national sender is an unsigned integer of at most 31 digits, a figurative constant of the digits of the receiver", "observable": "yes", "restricts": "no"},
+  {"id": "alphabetic", "text": "an alphabetic receiver is space filled", "observable": "yes", "restricts": "no"},
+  {"id": "boolean", "text": "a boolean receiver is aligned and zero filled", "observable": "yes", "restricts": "no"},
+  {"id": "incompatible", "text": "content that is not numeric, or not boolean, sets EC-DATA-INCOMPATIBLE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_24_3-4", "test-digest": "361c47df0b8ada5e", "shows": ["alphanumeric-receiver", "sign", "integer-sender"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_24_3-4-legs", "test-digest": "87e9c5424b5790e6", "shows": ["alphanumeric-receiver", "numeric-receiver", "alphabetic", "boolean"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_24_3-4-lengths", "test-digest": "19709e2988fa46ee", "shows": ["national-conversion", "integer-sender", "boolean"], "how": "read", "reader": "opus"},
+  {"test": "pb5351_all_literal_integer_sender_2002", "test-digest": "368af077a6e11a85", "shows": ["integer-sender"], "how": "read", "reader": "opus"},
+  {"test": "pb5677_figurative_digit_to_noninteger_2002", "test-digest": "13fdd2f58cc65ce2", "shows": ["sign", "integer-sender"], "how": "read", "reader": "opus"},
+  {"test": "pb7691_boolean_receiver_checks_content_2002", "test-digest": "ce7bf165b02a5b2b", "shows": ["incompatible"], "how": "read", "reader": "opus"},
+  {"test": "pb8560_literal_negative_zero", "test-digest": "f77da8f563258d44", "shows": ["sign"], "how": "read", "reader": "opus"},
+  {"test": "suite14_move_national_group_no_editing", "test-digest": "91cfb6119512a2b3", "shows": ["national-group"], "how": "read", "reader": "opus"}]}

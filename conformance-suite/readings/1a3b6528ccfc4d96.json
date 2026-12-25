@@ -1,0 +1,4 @@
+{"rule-digest": "1a3b6528ccfc4d96",
+ "parts": [
+  {"id": "ascending", "text": "sequential access is ascending within the key of reference", "observable": "yes", "restricts": "no"}],
+ "pairs": []}
