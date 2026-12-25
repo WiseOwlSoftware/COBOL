@@ -110,6 +110,7 @@ internal sealed class SetBinder(BinderContext ctx, StatementBinder host)
         // parse error pointing at ATTRIBUTE rather than a named refusal naming the facility.
         if (set.setScreenAttributeStatement() is { } sat)
         {
+            if (ScreenFacility.Constructing(ctx.Edition)) return host.Screen.BindSetAttribute(sat);
             ScreenFacility.ReportSetAttribute(ctx.Edition, WrittenSource.Of(sat.dataReference()));
             return BoundRejected.Reported(ctx.Edition);
         }

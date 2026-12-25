@@ -86,9 +86,12 @@ internal static class EcNameResolution
     /// <param name="Annex">Where the edition in force lists the facility and defines its statements, chosen by
     /// <see cref="EditionInfo.Cite"/>: each edition's own text, never 2023's numbers read at an older edition (kb/Work PB7652).</param>
     /// <param name="License">The edition's ground for raising nothing for such a name, in its own words.</param>
+    /// <param name="Constructing">Whether this compilation builds the module instead of refusing it: its names then resolve like any
+    /// standard name. Null for a module with no construction switch.</param>
     private readonly record struct DeclinedEcFamily(string Prefix, DiagnosticDescriptor Descriptor,
                                                    string Facility, Func<EditionInfo, string> Annex,
-                                                   Func<EditionInfo, string> License, string Documentation);
+                                                   Func<EditionInfo, string> License, string Documentation,
+                                                   Func<EditionContext, bool>? Constructing = null);
 
     /// <summary>⛔ THE DECLINED-MODULE EXCEPTION-NAME TABLE. The prefixes name DISJOINT families — a row matches only
     /// its prefix followed by a hyphen or the end of the name (<see cref="DeclinedModuleOf"/>) — so no row can
@@ -132,7 +135,7 @@ internal static class EcNameResolution
                 "§2023:14.6.13.1.1 licenses raising nothing for such a name",
                 y2002: "§2002:3.1.5 lets a processor-dependent element whose support is not claimed go unimplemented",
                 y2014: "§2014:14.6.12.1 licenses raising nothing for such a name"),
-            "WiseOwl COBOL's conformance statement, section 4 item 4"),
+            "WiseOwl COBOL's conformance statement, section 4 item 4", ScreenFacility.Constructing),
     ];
 
     /// <summary>The declined module owning <paramref name="name"/>, or null. Prefix-matched so a family's
@@ -170,7 +173,7 @@ internal static class EcNameResolution
         // DIRECTLY (RaisingPhrase.Partition) is exactly the arm a per-site check would miss
         // This is the shape the EC-LOCALE family has while A.4.9 is declined:
         // claiming that module and giving its names real raise sites removes its row.
-        if (DeclinedModuleOf(info.Name) is { } declined)
+        if (DeclinedModuleOf(info.Name) is { } declined && declined.Constructing?.Invoke(edition) != true)
         {
             // The row's descriptor decides under this compile's options, by the ONE rule EditionContext.Declined
             // reports with (EditionContext.Refuses), never by a local severity test and never by the annex that

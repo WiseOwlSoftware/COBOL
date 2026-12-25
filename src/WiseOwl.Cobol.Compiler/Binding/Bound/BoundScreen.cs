@@ -12,8 +12,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 // entries; the record's transfers are the record's (ScreenItemModel.Load and Store), bound once and never copied into a statement.
 
 /// <summary>The items the SPECIAL-NAMES paragraph names for screen handling (ISO §2023:12.3.7), resolved once for a source element
-/// and held by its configuration (<c>ConfigurationSlice.Screen</c>, <c>ConfigurationFacts.Screen</c>). Every ACCEPT screen
-/// statement of the element stores through them; no statement holds a copy.</summary>
+/// and held by its configuration (<c>ConfigurationSlice.Screen</c>). Every ACCEPT screen statement of the element stores through
+/// them and refers to this one instance.</summary>
 /// <param name="CrtStatus">Data-name-2 of the CRT STATUS clause, a four-character alphanumeric item (§2023:12.3.7.3 SR30) that
 /// receives the CRT status (§2023:9.2.3) "prior to the execution of any imperative statement associated with any ON EXCEPTION or NOT
 /// ON EXCEPTION clauses"; null when the clause is not written.</param>
