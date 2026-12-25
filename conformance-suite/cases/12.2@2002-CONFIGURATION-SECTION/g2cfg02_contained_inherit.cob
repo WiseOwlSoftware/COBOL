@@ -3,7 +3,6 @@
       *> rules: [2002-GR-12.2.3-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:12.2.3 GR1 - "The entries explicitly or implicitly
       *> specified in the configuration section of a source unit that
@@ -36,14 +35,12 @@
       *> NATIVE, refuses UPPER-CASE, or drops a DEBUG line; an
       *> inheritance that stops at the direct containee fails only the
       *> J1 lines.
-      *> The obsolete-element warnings COBOL0903 (debugging lines,
-      *> DEBUGGING MODE) do not fail the case.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2CFG02.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SOURCE-COMPUTER. G2-COMPUTER WITH DEBUGGING MODE.
-       OBJECT-COMPUTER. G2-COMPUTER
+       SOURCE-COMPUTER. SUITE-COMPUTER WITH DEBUGGING MODE.
+       OBJECT-COMPUTER. SUITE-COMPUTER
            PROGRAM COLLATING SEQUENCE IS REV.
        SPECIAL-NAMES.
            ALPHABET REV IS "B" "A"
