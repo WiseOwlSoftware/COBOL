@@ -11,6 +11,9 @@
       *> the lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> The clause applies to an explicit ROUNDED phrase. The last
+      *> COMPUTE has none, so 3.5 is truncated to 3; a clause applied
+      *> to every store gives 4.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DEFRND.
        OPTIONS.
@@ -33,4 +36,7 @@
            DISPLAY Y-E
            MOVE Z TO Z-E
            DISPLAY Z-E
+           COMPUTE X = 3.5
+           MOVE X TO X-E
+           DISPLAY X-E
            STOP RUN.
