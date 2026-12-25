@@ -1,8 +1,11 @@
 *>--- conformance-case
 *> id: pb570-group-no-sign-signed-picture
-*> rules: [SR-13.18.40.3-31]
+*> rules: [SR-13.18.40.3-31, GR-13.18.60.4-11]
+*> flag: {kind: syntax, at: {from: 2023}, why: "§2023:13.18.40.3 SR31: the
+*>    symbol S shall not be specified when the NO SIGN phrase is"}
+*> control: pb570_group_no_sign
+*> requires: [A.3-23]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 13.18.40.3 SR31 - "The symbol 'S' shall not be specified in character-string-1 when the NO SIGN
       *> phrase of the USAGE Clause is specified for the subject of the entry", restated by 13.18.60.4 GR11
@@ -19,7 +22,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  GS USAGE PACKED-DECIMAL WITH NO SIGN.
-           05  W1  PIC S9(4).
+           05  W1  PIC S9(4). *> <<
        PROCEDURE DIVISION.
        MAIN.
            DISPLAY W1

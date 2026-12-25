@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5240_source_function_identifier
-      *> rules: [FMT-13.18.53.2, GR-13.18.53.4-1]
+      *> rules: [FMT-13.18.53.2, GR-13.18.53.4-1, FMT-13.18.46.2]
       *> accept: [85, 2014, 2023]
       *> requires: [A.1-159, A.4.11, intrinsic-function-module]
       *> source-format: fixed

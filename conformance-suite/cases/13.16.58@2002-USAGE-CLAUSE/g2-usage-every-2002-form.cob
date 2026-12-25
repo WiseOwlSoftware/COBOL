@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: g2-usage-every-2002-form
       *> rules: [2002-FMT-13.16.58.1, 2014-SR-8.10-T1.63,
-      *>    2014-DOC-A.3-10, 2014-FMT-13.18.60.1]
-      *> accept: [2002, 2014]
+      *>    2014-DOC-A.3-10, 2014-FMT-13.18.60.1, FMT-13.18.60.2]
+      *> accept: {from: 2002}
       *> requires: [A.3-15, A.3-16, A.3-22, A.3-23]
       *> source-format: fixed
       *>---

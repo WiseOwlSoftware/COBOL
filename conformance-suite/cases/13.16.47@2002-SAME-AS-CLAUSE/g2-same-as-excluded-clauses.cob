@@ -1,11 +1,10 @@
       *>--- conformance-case
       *> id: g2-same-as-excluded-clauses
       *> rules: [2002-GR-13.16.47.3-1, 2014-GR-13.18.49.3-1,
-      *>    2014-FMT-13.16.1, 2014-SR-13.18.49.2-7]
-      *> accept: [2002, 2014]
+      *>    2014-FMT-13.16.1, 2014-SR-13.18.49.2-7, GR-13.18.49.4-1]
+      *> accept: {from: 2002}
       *> requires: [A.4.8]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.47.3 GR1 - "The effect of the SAME AS clause is as
       *> though the data description identified by data-name-1 had been
@@ -51,7 +50,7 @@
        01  REC-S SAME AS REC-A.
        01  REC-T PIC X(5).
        WORKING-STORAGE SECTION.
-       01  N PIC 99.
+       01  N PIC Z9.
        01  BASEA PIC X(4) VALUE "BASE".
        01  RD1 REDEFINES BASEA PIC X(4).
        01  EXT1 PIC X(4) EXTERNAL.

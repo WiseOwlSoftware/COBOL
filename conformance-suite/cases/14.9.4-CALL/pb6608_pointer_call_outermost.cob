@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb6608_pointer_call_outermost
       *> rules: [GR-13.18.60.4-24, GR-14.9.4.4-3, GR-8.4.3.13.4-2,
-      *>    SR-8.4.6.3-1, SR-8.4.6.3-3, 2014-GR-13.18.60.3-23]
+      *>    SR-8.4.6.3-1, SR-8.4.6.3-3, 2014-GR-13.18.60.3-23,
+      *>    2002-GR-13.16.58.3-16]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

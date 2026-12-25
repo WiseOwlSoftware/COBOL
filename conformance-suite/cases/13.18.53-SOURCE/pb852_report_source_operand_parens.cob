@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb852_report_source_operand_parens
-*> rules: [SR-13.18.53.3-7, GR-13.18.53.4-2, 2002-SR-13.16.51.2-7]
+*> rules: [SR-13.18.53.3-7, GR-13.18.53.4-2, 2002-SR-13.16.51.2-7,
+*>    FMT-13.18.53.2]
 *> accept: {from: 2002}
 *> requires: [A.1-159, A.4.11]
 *> source-format: free

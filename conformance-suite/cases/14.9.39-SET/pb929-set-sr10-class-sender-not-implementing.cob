@@ -1,9 +1,11 @@
 *>--- conformance-case
 *> id: pb929-set-sr10-class-sender-not-implementing
 *> rules: [SR-14.9.39.3-10, GR-9.3.8.2.1-p1, 2014-SR-14.9.35.2-10,
-*>    2014-GR-13.18.60.3-21]
+*>    2014-GR-13.18.60.3-21, GR-13.18.60.4-22]
+*> flag: {kind: syntax, at: {from: 2002}, why: "§2023:14.9.39.3 SR10 b) 2.:
+*>    the objects of the class of the sender shall implement the interface"}
+*> control: pb929_set_sr10_interface_receiver_senders
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.39.3 syntax rule 10 b) 2.: for an interface-name receiver, a sender described with an
       *> object-class-name and WITHOUT a FACTORY phrase is permitted only if "the objects of the specified class shall
@@ -24,7 +26,7 @@
        PROCEDURE DIVISION.
        MAIN.
            INVOKE P9B2C "NEW" RETURNING OX.
-           SET RI TO OX.
+           SET RI TO OX. *> <<
            STOP RUN.
        END PROGRAM P9B2.
 

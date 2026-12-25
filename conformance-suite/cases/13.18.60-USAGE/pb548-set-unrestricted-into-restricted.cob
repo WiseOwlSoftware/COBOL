@@ -1,9 +1,11 @@
 *>--- conformance-case
 *> id: pb548-set-unrestricted-into-restricted
 *> rules: [GR-13.18.60.4-23, SR-14.9.39.3-19, 2014-SR-14.9.35.2-19,
-*>    2014-GR-13.18.60.3-22]
+*>    2014-GR-13.18.60.3-22, 2002-GR-13.16.58.3-15]
+*> flag: {kind: syntax, at: {from: 2002}, why: "§2023:14.9.39.3 SR19: the
+*>    sender shall be NULL or a data-pointer restricted to the same type"}
+*> control: pb153_restricted_pointer
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB548 - THE THIRD ARM of SET Format 7. `SET P TO R`, a plain pointer-item sender, reaches
       *> the binder through setToValueStatement (SetPointerBinder.BindSetPointer), not setAddressStatement
@@ -33,7 +35,7 @@
        PROCEDURE DIVISION.
        MAIN-P.
            SET R TO ADDRESS OF C
-           SET P TO R
+           SET P TO R *> <<
            SET ADDRESS OF L TO P
            DISPLAY "L=[" F1 OF L "]"
            STOP RUN.

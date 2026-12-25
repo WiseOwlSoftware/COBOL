@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb929_set_sr10_interface_receiver_senders
 *> rules: [SR-14.9.39.3-10, 2014-SR-14.9.35.2-10]
-*> accept: [2002, 2014]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> ISO §2023:14.9.39.3 syntax rule 10 — the closed list of senders (identifier-4) a SET format 5 admits into a

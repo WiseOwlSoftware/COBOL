@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb206-national-group-value-oversize
-*> rules: [SR-13.18.63.3-5, 2014-SR-13.18.63.2-5]
+*> rules: [SR-13.18.63.3-5, 2014-SR-13.18.63.2-5, 2002-SR-13.16.61.2-5]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: 2002-SR-13_16_61_2-5-legal
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 13.18.63.3 SR5, sentence 3: "National literals in the VALUE clause of a national group item shall
       *> not exceed the size of the group item."  GD carries GROUP-USAGE NATIONAL, so 8.5.2.1 gives it "class
@@ -15,7 +16,7 @@
        PROGRAM-ID. PB206N4.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 GD GROUP-USAGE NATIONAL VALUE N"ABCDEF".
+       01 GD GROUP-USAGE NATIONAL VALUE N"ABCDEF". *> <<
           05 P1 PIC N(2).
           05 P2 PIC N(2).
        PROCEDURE DIVISION.

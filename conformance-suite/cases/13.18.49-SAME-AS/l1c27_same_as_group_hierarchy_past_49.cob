@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: l1c27_same_as_group_hierarchy_past_49
-      *> rules: [GR-13.18.49.4-2, 2014-GR-13.18.49.3-2]
+      *> rules: [GR-13.18.49.4-2, 2014-GR-13.18.49.3-2,
+      *>    2002-GR-13.16.47.3-2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
