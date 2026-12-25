@@ -187,9 +187,13 @@ COPIED: SHARED AREA
 ## Proven by
 
 <!-- generated:proven-by -->
-53 conformance-suite test(s) name a rule of this entry in their header:
+57 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.4.6.4-SAME/l1c28_same_area_mixed_org`
+- `conformance-suite/cases/12.4.6.4-SAME/same-area-global-file-of-the-container`
+- `conformance-suite/cases/12.4.6.4-SAME/same-area-global-file-of-the-container-control`
+- `conformance-suite/cases/12.4.6.4-SAME/same-file-name-1-not-in-file-control`
+- `conformance-suite/cases/12.4.6.4-SAME/same-file-name-1-not-in-file-control-control`
 - `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/g85_bf07_09`
 - `conformance-suite/cases/VII.2.13@1985-SAME-CLAUSE/1985-FMT-VII_2_13_2`
 - `conformance-suite/cases/VII.2.13@1985-SAME-CLAUSE/1985-SR-VII_2_13_3-3`
