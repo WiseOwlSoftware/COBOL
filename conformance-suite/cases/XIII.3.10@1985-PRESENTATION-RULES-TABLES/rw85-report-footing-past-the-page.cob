@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: rw85-report-footing-past-the-page
-      *> rules: [1985-GR-XIII.3.10.10-2]
+      *> rules: [1985-GR-XIII.3.10.10-2, 1985-SR-XIII.3.8.3-8]
       *> flag: {kind: syntax, at: [85],
       *>    why: "the integers of the PAGE clause, the LINE NUMBER
       *>    clauses and the NEXT GROUP clauses are in the source"}

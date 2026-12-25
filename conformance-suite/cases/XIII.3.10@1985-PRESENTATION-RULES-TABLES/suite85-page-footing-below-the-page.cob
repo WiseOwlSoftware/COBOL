@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: suite85-page-footing-below-the-page
-      *> rules: [1985-GR-XIII.3.10.9-2]
+      *> rules: [1985-GR-XIII.3.10.9-2, 1985-SR-XIII.3.8.3-8]
       *> flag: {kind: syntax, at: [85], why: "the line number of
       *>    the page footing and the PAGE LIMIT phrase show it"}
       *> control: suite85_page_footing_on_the_last_line

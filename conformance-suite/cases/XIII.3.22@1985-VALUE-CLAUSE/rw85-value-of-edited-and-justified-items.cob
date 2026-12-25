@@ -5,6 +5,8 @@
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *>---
+      *> The item of column 15 is alphabetic, with a nonnumeric literal,
+      *> which b. allows; it is aligned at the left of its three columns.
       *> §1985:XIII.3.22.4 GR1 b.: the literal of an edited item is
       *> aligned "as if the data item had been described as
       *> alphanumeric", and "Editing characters in the PICTURE clause
@@ -43,6 +45,8 @@
            02  COLUMN 8 PIC X VALUE "/".
            02  COLUMN 9 PIC X(5) JUSTIFIED VALUE "AB".
            02  COLUMN 14 PIC X VALUE "/".
+           02  COLUMN 15 PIC A(3) VALUE "AB".
+           02  COLUMN 18 PIC X VALUE "/".
        PROCEDURE DIVISION.
        P-1.
            OPEN OUTPUT PRT.
@@ -54,7 +58,7 @@
            STOP RUN.
        TAKE-LINE.
            IF WS-LINE NOT = SPACES
-               DISPLAY "[" WS-LINE (1:14) "]"
+               DISPLAY "[" WS-LINE (1:18) "]"
            END-IF.
        READ-BACK.
            OPEN INPUT CHK.

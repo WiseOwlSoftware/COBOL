@@ -1,18 +1,20 @@
       *>--- conformance-case
-      *> id: pb5276-sort-giving-same-record-area-85
-      *> rules: [SR-14.9.40.3-10]
+      *> id: pb5276-sort-giving-same-record-area-85-control
+      *> rules: [1985-SR-XI.4.4.3-9]
+      *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> kb/Work PB5276. §1985:XI.4.4.3 SR9: "File-names associated with
-      *>   the GIVING phrase may not be specified in the same SAME
-      *>   clause", and SAME RECORD AREA is a SAME clause of the 1985
-      *>   format (§1985:VII.2.13.2). OUT1 and OUT2 are the GIVING files
-      *>   of the SORT and are named in one SAME RECORD AREA clause.
-      *>   Expected: COBOL1757 at 85. Fails if only SAME AREA is asked.
+      *> The control of pb5276-sort-giving-same-record-area-85: the same
+      *> program without the SAME RECORD AREA clause. Both GIVING files
+      *> are written; the second is read back.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB5276R.
+       PROGRAM-ID. PB5276RC.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT IN1 ASSIGN TO "P5276I1".
@@ -20,8 +22,6 @@
            SELECT OUT1 ASSIGN TO "P5276O1".
            SELECT OUT2 ASSIGN TO "P5276O2".
            SELECT SW ASSIGN TO "P5276SW".
-       I-O-CONTROL.
-           SAME RECORD AREA FOR OUT1 OUT2.
        DATA DIVISION.
        FILE SECTION.
        FD  IN1.

@@ -27,6 +27,9 @@
       *>     above the saved 5, page footing of page 2 at 5; page 3: C on 4.
       *>   R4, then E, one relative line, which fits after 5: E on 6 of page
       *>     2; the page footings are at 8 and 6.
+      *>   R5, then C5, LINE 6: page footing at 8; 6 is above the saved
+      *>     5 (GR3a), so C5 is on 6 of page 2, after one page advance;
+      *>     the page footings are at 8 and 6.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB9112L5.
        ENVIRONMENT DIVISION.
@@ -35,7 +38,7 @@
            SELECT PRT ASSIGN TO "PB9112L5.TXT".
        DATA DIVISION.
        FILE SECTION.
-       FD  PRT REPORTS ARE R1 R2 R3 R4.
+       FD  PRT REPORTS ARE R1 R2 R3 R4 R5.
        WORKING-STORAGE SECTION.
        01  PCN PIC 9.
        01  PC REDEFINES PCN PIC X.
@@ -82,6 +85,14 @@
            02  COLUMN 1 PIC X VALUE "E".
        01  F4 TYPE PF LINE 10.
            02  COLUMN 1 PIC X VALUE "F".
+       RD  R5 PAGE LIMIT 12 LINES HEADING 1 FIRST DETAIL 2
+               LAST DETAIL 6 FOOTING 8.
+       01  A5 TYPE DE LINE PLUS 1 NEXT GROUP 5.
+           02  COLUMN 1 PIC X VALUE "A".
+       01  C5 TYPE DE LINE 6.
+           02  COLUMN 1 PIC X VALUE "C".
+       01  F5 TYPE PF LINE 10.
+           02  COLUMN 1 PIC X VALUE "F".
        PROCEDURE DIVISION.
        DECLARATIVES.
        U1 SECTION.
@@ -108,14 +119,21 @@
            MOVE PAGE-COUNTER OF R4 TO PCN.
            MOVE LINE-COUNTER OF R4 TO LCN.
            DISPLAY "R4 PAGE " PC " FOOTING AT " LC.
+       U5 SECTION.
+           USE BEFORE REPORTING F5.
+       U5-P.
+           MOVE PAGE-COUNTER OF R5 TO PCN.
+           MOVE LINE-COUNTER OF R5 TO LCN.
+           DISPLAY "R5 PAGE " PC " FOOTING AT " LC.
        END DECLARATIVES.
        MAIN SECTION.
        P0.
            OPEN OUTPUT PRT.
-           INITIATE R1 R2 R3 R4.
+           INITIATE R1 R2 R3 R4 R5.
            GENERATE A1. GENERATE A1. GENERATE B1. TERMINATE R1.
            GENERATE A2. GENERATE A2. GENERATE B2. TERMINATE R2.
            GENERATE A3. GENERATE A3. GENERATE C3. TERMINATE R3.
            GENERATE A4. GENERATE A4. GENERATE E4. TERMINATE R4.
+           GENERATE A5. GENERATE A5. GENERATE C5. TERMINATE R5.
            CLOSE PRT.
            STOP RUN.
