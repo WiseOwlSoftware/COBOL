@@ -8,6 +8,7 @@
       *>---
       *> The control of g2-value-sr22-f5-report: the same program without
       *> the violation, accepted.
+      *> The marked line: the same entry stands in working storage, where the rule allows it.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. C2575A29D4.
        ENVIRONMENT DIVISION.
@@ -19,6 +20,7 @@
        FD  PRT REPORT IS R1.
        WORKING-STORAGE SECTION.
        01  W PIC 9 VALUE 3.
+<<         88 W-OK VALUES 1 THRU 5 ARE VALID.
        REPORT SECTION.
        RD  R1 PAGE LIMIT 20 LINES.
        01  DT TYPE DETAIL.

@@ -978,12 +978,14 @@ internal sealed class BinderDriver
                     && WiseOwl.Cobol.Runtime.ExternalizedNames.Same(d.ExternalizedName, proto.ExternalizedName))
                 .OrderBy(static d => d.IsPrototype).First();
             if (ReferenceEquals(definition, proto)) continue;
-            string? difference = PrototypeSignatures.FirstDifference(binders.SignatureOf(proto), binders.SignatureOf(definition))
+            var mismatch = PrototypeSignatures.FirstMismatch(binders.SignatureOf(proto), binders.SignatureOf(definition));
+            string? difference = mismatch?.What
                 ?? UnitSignatureFacts.FirstDifference(RepositoryCodec.SignatureFactsOf(proto, binders.Of(proto).Data),
                     RepositoryCodec.SignatureFactsOf(definition, binders.Of(definition).Data), raising);
             if (difference is null) continue;
             string kind = proto.IsFunction ? "function" : "program";
-            using var _ = edition.At(sources.NameOf(proto));
+            // Descriptions that differ are reported at the prototype's entry; any other difference at the prototype's name.
+            using var _ = mismatch?.Described is { } entry ? edition.At(entry.ReferenceSite) : edition.At(sources.NameOf(proto));
             edition.Error(DiagnosticCatalog.PrototypeDefinitionSignatureMismatch,
                 $"{kind} prototype '{proto.Name}' and the {kind} {(definition.IsPrototype ? "prototype" : "definition")} '{definition.Name}' share the "
                 + $"externalized name \"{proto.ExternalizedName}\" but not a signature: they differ first in {difference}; "

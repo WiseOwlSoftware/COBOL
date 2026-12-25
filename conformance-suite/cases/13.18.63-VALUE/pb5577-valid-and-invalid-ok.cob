@@ -8,6 +8,7 @@
       *>---
       *> The control of pb5577-valid-and-invalid: the same program without
       *> the violation, accepted.
+      *> The marked line: the INVALID entry stands under a second conditional variable, where the rule allows it.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. C2E497A739.
        DATA DIVISION.
@@ -15,6 +16,8 @@
        01 QTY-REC.
           05 QTY      PIC 99.
              88 VALUES 1 THRU 50 VALID.
+          05 Q2       PIC 99.
+<<           88 VALUE 13 INVALID.
        PROCEDURE DIVISION.
            DISPLAY "DONE"
            STOP RUN.

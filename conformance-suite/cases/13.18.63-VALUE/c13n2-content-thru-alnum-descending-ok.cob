@@ -18,7 +18,7 @@
        WORKING-STORAGE SECTION.
        01 QTY-REC.
           05 QTY PIC X.
-             88 VALUES "A" THRU "Z" IN A7 VALID.
+<<           88 VALUES "A" THRU "Z" IN A7 VALID.
        PROCEDURE DIVISION.
        MAIN-P.
            DISPLAY "DONE"
