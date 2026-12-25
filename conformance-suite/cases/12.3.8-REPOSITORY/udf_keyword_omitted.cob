@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: udf_keyword_omitted
-*> rules: [GR-12.3.8.4-13, 2014-GR-12.3.7.3-13, 2014-FMT-12.3.7.1]
-*> accept: [2002, 2014]
+*> rules: [GR-12.3.8.4-13, 2014-GR-12.3.7.3-13, 2014-FMT-12.3.7.1,
+*>    SR-8.4.3.2.3-2, 2014-SR-8.4.2.2.2-2, 2002-SR-8.4.2.2.2-2]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> ISO §2023:8.4.3.2.3 SR2 / §2023:12.3.8.4 GR13-GR14 — FUNCTION ALL INTRINSIC in the REPOSITORY lets the word

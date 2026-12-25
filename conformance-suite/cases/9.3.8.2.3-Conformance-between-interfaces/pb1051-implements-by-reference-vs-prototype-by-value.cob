@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1051-implements-by-reference-vs-prototype-by-value
 *> rules: [GR-9.3.8.2.3-1, SR-11.8.3-2, 2014-SR-11.8.2-2,
-*>    2014-GR-9.3.8.1.2-1, 2002-SR-11.7.2-2]
+*>    2014-GR-9.3.8.1.2-1, 2002-SR-11.7.2-2, 2002-GR-9.3.7.1.2-1]
 *> flag: {kind: syntax, at: {from: 2002},
 *>    why: "the violation stands in the source text of the paragraph"}
 *> control: pb1051-implements-by-reference-vs-prototype-by-value-control

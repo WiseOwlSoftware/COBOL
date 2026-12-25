@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb8257_one_storage_area_function_pointer
-      *> rules: [GR-14.2.3-8, 2014-GR-14.2.3-8]
+      *> rules: [GR-14.2.3-8, 2014-GR-14.2.3-8, SR-8.4.3.2.3-2,
+      *>    2014-SR-8.4.2.2.2-2]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---
