@@ -166,7 +166,7 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-28 conformance-suite test(s) name a rule of this entry in their header:
+29 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.46-REPORT/report-file-without-a-report-description`
 - `conformance-suite/cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/cd-initial-using-refusal-control`
@@ -178,6 +178,7 @@ No diagnostic's descriptor cites a rule of this entry.
 - `conformance-suite/cases/IV.6.3.2.2@1985-Data-Division-Structure/pb5071-fd-varying-without-record-85`
 - `conformance-suite/cases/IV.6.3.2.2@1985-Data-Division-Structure/pb5924-group-before-rd-85`
 - `conformance-suite/cases/IV.6.3.2.2@1985-Data-Division-Structure/pb5924-rd-without-group-85`
+- `conformance-suite/cases/IV.6.3.2.2@1985-Data-Division-Structure/pb5924-rd-without-group-85-control`
 - `conformance-suite/cases/IV.6.3.2.2@1985-Data-Division-Structure/pb7198_empty_communication_and_report_sections_85`
 - `conformance-suite/cases/IV.6.3.2@1985-Physical-and-Logical-Aspects-of-Data/1985-GR-IV_6_3_2_1-p3`
 - `conformance-suite/cases/IV.6.3.2@1985-Physical-and-Logical-Aspects-of-Data/1985-GR-IV_6_3_2_1-p4`

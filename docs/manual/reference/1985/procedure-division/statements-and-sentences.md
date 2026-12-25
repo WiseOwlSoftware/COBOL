@@ -252,7 +252,7 @@ Y = 8
 ## Proven by
 
 <!-- generated:proven-by -->
-117 conformance-suite test(s) name a rule of this entry in their header:
+121 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.2-Procedure-division-structure/declaratives-header-missing`
 - `conformance-suite/cases/14.2-Procedure-division-structure/declaratives-header-missing-ok`
@@ -358,6 +358,8 @@ Y = 8
 - `conformance-suite/cases/IV.6.4.2.1@1985-Conditional-Statements-and-Sentences/g85_x40`
 - `conformance-suite/cases/IV.6.4.2.1@1985-Conditional-Statements-and-Sentences/g85_x41`
 - `conformance-suite/cases/IV.6.4.2.1@1985-Conditional-Statements-and-Sentences/receive-with-data-in-an-in-line-perform-85`
+- `conformance-suite/cases/IV.6.4.2.1@1985-Conditional-Statements-and-Sentences/search-all-without-end-search-is-conditional-85`
+- `conformance-suite/cases/IV.6.4.2.1@1985-Conditional-Statements-and-Sentences/search-all-without-end-search-is-conditional-85-control`
 - `conformance-suite/cases/IV.6.4.2.2@1985-Compiler-Directing-Statements-and-Compiler-Directing/1985-GR-IV_6_4_2_2_1-p1`
 - `conformance-suite/cases/IV.6.4.2.2@1985-Compiler-Directing-Statements-and-Compiler-Directing/1985-SR-IV_6_4_2_2_2-p1`
 - `conformance-suite/cases/IV.6.4.2.2@1985-Compiler-Directing-Statements-and-Compiler-Directing/1985-SR-IV_6_4_2_2_2-p1-control`
@@ -369,6 +371,8 @@ Y = 8
 - `conformance-suite/cases/IV.6.4.2@1985-Statements-and-Sentences/1985-SR-IV_6_4_2_4-p1`
 - `conformance-suite/cases/IV.6.4.3@1985-Scope-of-Statements/pb7028_nested_scope_terminators_85`
 - `conformance-suite/cases/IV.6.4@1985-PROCEDURE-DIVISION/1985-GR-IV_6_4_3-p5`
+- `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb6018-missing-period-before-paragraph-85`
+- `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb6018-missing-period-before-paragraph-85-control`
 - `conformance-suite/cases/VI.6@1985-PROCEDURE-DIVISION-IN-THE-NUCLEUS-MODULE/1985-SR-VI_6_1-p1`
 - `conformance-suite/cases/VI.6@1985-PROCEDURE-DIVISION-IN-THE-NUCLEUS-MODULE/1985-SR-VI_6_1-p2`
 <!-- /generated:proven-by -->

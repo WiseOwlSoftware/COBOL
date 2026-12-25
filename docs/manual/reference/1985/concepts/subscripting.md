@@ -204,7 +204,7 @@ FLAG 2 OFF
 ## Proven by
 
 <!-- generated:proven-by -->
-44 conformance-suite test(s) name a rule of this entry in their header:
+46 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.44-REDEFINES/pb1279_redefines_within_occurs`
 - `conformance-suite/cases/8.4.1.2@2002-Subscripts/2002-SR-8_4_1_2_2-2`
@@ -233,6 +233,8 @@ FLAG 2 OFF
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/pb5564_qualified_subscript_data_name_85`
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/pb5627-linage-occurs-85`
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/pb7028_subscript_forms_85`
+- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/second-subscript-that-is-alphanumeric-85`
+- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/second-subscript-that-is-alphanumeric-85-control`
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/subscript-all-of-a-condition-name-85`
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/subscript-all-of-a-condition-name-85-control`
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/subscript-all-outside-a-function-argument`

@@ -122,7 +122,7 @@ so it moves to the alphanumeric item as characters, aligned at the left and padd
 ## Proven by
 
 <!-- generated:proven-by -->
-19 conformance-suite test(s) name a rule of this entry in their header:
+21 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.2-ADD/pb8105-add-operand-literal`
 - `conformance-suite/cases/8.3.1.2.2@2002-Numeric-literals/2002-SR-8_3_1_2_2_1-3`
@@ -140,6 +140,8 @@ so it moves to the alphanumeric item as characters, aligned at the left and padd
 - `conformance-suite/cases/IV.4.2.2.2@1985-Literals/literal-of-two-sign-characters`
 - `conformance-suite/cases/IV.4.2.2.2@1985-Literals/literal-of-two-sign-characters-control`
 - `conformance-suite/cases/IV.4.2.2.2@1985-Literals/numeric-literal-size-is-its-digits-85`
+- `conformance-suite/cases/IV.4.2.2.2@1985-Literals/numeric-literal-with-an-exponent-85`
+- `conformance-suite/cases/IV.4.2.2.2@1985-Literals/numeric-literal-with-an-exponent-85-control`
 - `conformance-suite/cases/IV.4.2.2.2@1985-Literals/pb5924-numeric-literal-18-digits-85`
 - `conformance-suite/cases/IV.4.2.2.2@1985-Literals/pb7028_literal_types_85`
 - `conformance-suite/cases/IV.4.2.2@1985-Character-Strings/1985-GR-IV_4_2_2_2-p1`
