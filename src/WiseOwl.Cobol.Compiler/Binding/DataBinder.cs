@@ -894,41 +894,22 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 // 88 and so do not exist yet (DataBinder.ConditionName.cs). ⛔ `lastDescribed` is
                 // deliberately LEFT ALONE by this arm: SR24 exclusion a) ("Another level 88 entry") is what makes
                 // a run of consecutive 88s all associate with the one entry they follow.
-                // ⛔ NO CONDITION-NAME, NO ASSOCIATION RULE. SR24 speaks throughout of "each condition-name" and
-                // "the condition-name entries", so an entry that names none has nothing to associate and this
-                // screen must not invent a subject for a message. That is the SAME precondition BindCondition
-                // has always had, now stated once instead of twice. (A nameless `88 VALUE "AB".` is Format 3
-                // without its required condition-name — §2023:13.16.2 prints `88 condition-name-1 value-clause .`,
-                // brackets only in Format 4 — and the compiler accepts it today. That is a §2023:13.16.2 FORMAT
-                // defect, reported separately; it is not this rule's to fix and must not be mis-reported as one.)
-                if (entry.dataName()?.GetText() is not { } condName)
-                {
-                    // A §2023:13.16.2 format 4 entry that writes no condition-name is still a content-validation entry of the item it
-                    // follows (§2023:13.16.4 GR4), bound for the VALIDATE statement's stage three; it names no condition to associate.
-                    if (ContentValidationEntry.PhraseOf(entry) is null) continue;
-                    if (lastDescribed is { } validated)
-                    {
-                        RefuseLevel88AfterType(validated, $"the content-validation entry of '{validated.DisplayName}'");
-                        BindCondition(entry, validated, registerGlobal: false);
-                    }
-                    else
-                    {
-                        using var at = Edition.At(entry);
-                        Edition.Error(DiagnosticCatalog.ConditionNameNoConditionalVariable, "a content-validation entry: this level-88 entry does "
-                            + "not immediately follow a data description entry describing a data item, so it has no data item to validate "
-                            + $"({Edition.Edition.CiteRuleFrom2002("§2002:13.14.2 SR22", "§2023:13.16.3 SR24", y2014: "§2014:13.16.2 SR24")})");
-                    }
-                    continue;
-                }
+                // SR24 opens "Format 3 or 4 is used for each condition-name", and §2023:13.16.2 format 4 (validation) prints its
+                // condition-name in brackets, so an entry of either format, with or without a name, is recorded: what it may follow
+                // does not depend on the name. An 88 of neither format (no name and no VALID or INVALID phrase) is LevelNumberPass's to
+                // report and names no format this rule speaks of.
+                string? condName = entry.dataName()?.GetText();
+                if (condName is null && ContentValidationEntry.PhraseOf(entry) is null) continue;
                 RecordConditionAssociation(condName, lastDescribed);
                 if (lastDescribed is { } condVar)
                 {
-                    RefuseLevel88AfterType(condVar, $"condition-name '{condName}'");
+                    RefuseLevel88AfterType(condVar, condName is null ? $"the content-validation entry of '{condVar.DisplayName}'" : $"condition-name '{condName}'");
                     // A TYPEDEF template's condition-names are NOT globally referenceable (§2023:13.18.58.4 GR1) — bind
                     // them onto the item (so CloneItem can carry them into each TYPE reference) but keep them off
                     // the global by-name index; a non-template 88 registers globally as usual (D17 inc 3). Bound
                     // even when SR24 excludes the variable: the entry has been reported, and binding it keeps the
-                    // condition-name resolvable so the procedure division adds no cascade of "unknown name".
+                    // condition-name resolvable so the procedure division adds no cascade of "unknown name". An entry that
+                    // writes no name is bound for the VALIDATE statement's stage three alone (§2023:13.16.4 GR4).
                     BindCondition(entry, condVar, registerGlobal: !rootIsTemplate);
                 }
                 continue;

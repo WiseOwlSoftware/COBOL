@@ -834,14 +834,11 @@ public enum DialectBehavior
     /// and, when they conform, starts the next logical page (VCR row 7.145). The consumers are <c>SequentialConnector.AdmitWrite</c> and
     /// <c>SequentialConnector.Position</c>.</summary>
     LinageViolationLatchesUntilClose = 89,
-    /// <summary>§2014:14.9.7.3 GR3 and §2023:14.9.8.4 GR3 — the value of a boolean COMPUTE "is then stored in each data item
-    /// referenced by identifier-2", and a sole positionless value (figurative ZERO, or B-NOT of it) is repeated over every
-    /// position of the receiver (kb/Work PB6374). §2002:14.8.7.3 GR3 instead moves it: "The resulting value is moved to the data
-    /// item referenced by identifier-2 according to the rules of the MOVE statement", and §2002:8.3.1.2.5.3 GR2c gives a ZERO
-    /// that no item is associated with one position, so at <c>--std 2002</c> <c>COMPUTE B = B-NOT ZERO</c> moves the one-position
-    /// B"1", zero-filled: 10000000 in a PIC 1(8) receiver, and the same inside a reference-modified one (VCR row 7.146). The
-    /// consumer is <c>ArithmeticEmitter.EmitComputeBoolean</c>.</summary>
-    BooleanComputeReplicatesPositionlessValue = 90,
+    /// <summary>§2023:15.3 AR14: an argument that "results in an incorrect value for that argument or for the returned value according to the
+    /// rules specified in the function definition" sets EC-ARGUMENT-FUNCTION. §2014:15.3 AR13 and §2002:15.2 AR13 say "for that argument" alone, so
+    /// SIN of an infinity, which breaks no argument rule, sets no condition there (VCR row 7.162). The consumer is
+    /// <c>ExceptionEngine.ReturnedValueError</c>, asked by <c>CobolIntrinsics.NoReturnedValue</c>.</summary>
+    IncorrectReturnedValueIsArgumentError = 90,
     /// <summary>§2014:15.62.2 AR2 — NUMVAL: "Leading and trailing spaces in argument-1 are ignored. Embedded spaces in argument-1
     /// are ignored only if they appear before the first digit" (§2023:15.67.3 AR2 the same). §2002:15.54.2 AR1 and §1985:A.2.29.3
     /// AR1 have no such rule: the figure alone admits spaces, and its `. digit` alternative puts the digit straight after the
@@ -919,11 +916,6 @@ public enum DialectBehavior
     /// (§2014:14.9.17.2 SR4c), and the disagreement raises EC-OO-EXCEPTION at run time (§2014:14.6.12.1.4 item 1).</summary>
     ActiveClassGobackRaisingAgreesOnFactory = 105,
 
-    /// <summary>§2023:15.3 AR14: an argument that "results in an incorrect value for that argument or for the returned value according to the
-    /// rules specified in the function definition" sets EC-ARGUMENT-FUNCTION. §2014:15.3 AR13 and §2002:15.2 AR13 say "for that argument" alone, so
-    /// SIN of an infinity, which breaks no argument rule, sets no condition there (VCR row 7.162). The consumer is
-    /// <c>ExceptionEngine.ReturnedValueError</c>, asked by <c>CobolIntrinsics.NoReturnedValue</c>.</summary>
-    IncorrectReturnedValueIsArgumentError = 106,
 }
 
 /// <summary>
@@ -1356,11 +1348,11 @@ public static class DialectBehaviors
             "after a WRITE finds LINAGE values that violate the value rules, every later WRITE answers '90' until the CLOSE only from "
             + "COBOL-2002; COBOL-85 has no such continuation, so a WRITE ADVANCING PAGE re-reads the values and, when they conform, "
             + "starts the next logical page"),
-        new(DialectBehavior.BooleanComputeReplicatesPositionlessValue, "boolean-compute-replicates-positionless-value", 2014,
-            "7.146", "§2014:14.9.7.3 GR3", "§2002:14.8.7.3 GR3",
-            "a boolean COMPUTE whose expression is a sole positionless value, figurative ZERO or B-NOT of it, fills every position "
-            + "of the receiver only from COBOL-2014, which stores the value; COBOL-2002 moves it by the MOVE rules, so the one-position "
-            + "value is zero-filled"),
+        new(DialectBehavior.IncorrectReturnedValueIsArgumentError, "incorrect-returned-value-is-argument-error", 2023,
+            "7.162", "§2023:15.3 AR14", "§2014:15.3 AR13",
+            "a function whose returned-value rule gives no value for its argument (SIN or INTEGER of an infinity) sets "
+            + "EC-ARGUMENT-FUNCTION only from COBOL-2023; before, only an argument that breaks an argument rule does, and the "
+            + "function returns the infinity or the NaN its operations give"),
         new(DialectBehavior.NumvalSpacesBeforeFirstDigitIgnored, "numval-spaces-before-first-digit-ignored", 2014,
             "7.147", "§2014:15.62.2 AR2", "§2002:15.54.2 AR1",
             "an embedded space before the first digit of a NUMVAL argument (after a lone decimal point, the one place the figure "
@@ -1422,11 +1414,6 @@ public static class DialectBehaviors
             "a GOBACK RAISING identifier-1 described with ACTIVE-CLASS must agree with the header's RAISING phrase on the FACTORY "
             + "phrase only from COBOL-2023; before, the disagreement is accepted and the statement raises EC-OO-EXCEPTION instead "
             + "of the object"),
-        new(DialectBehavior.IncorrectReturnedValueIsArgumentError, "incorrect-returned-value-is-argument-error", 2023,
-            "7.162", "§2023:15.3 AR14", "§2014:15.3 AR13",
-            "a function whose returned-value rule gives no value for its argument (SIN or INTEGER of an infinity) sets "
-            + "EC-ARGUMENT-FUNCTION only from COBOL-2023; before, only an argument that breaks an argument rule does, and the "
-            + "function returns the infinity or the NaN its operations give"),
     ];
 
     static DialectBehaviors()

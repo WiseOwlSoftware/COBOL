@@ -263,7 +263,7 @@ a receiver it takes only `XXYY` of the six characters sent.
 ## Proven by
 
 <!-- generated:proven-by -->
-105 conformance-suite test(s) name a rule of this entry in their header:
+106 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-depending-external-outer`
 - `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-depending-external-outer-control`
@@ -315,6 +315,7 @@ a receiver it takes only `XXYY` of the six characters sent.
 - `conformance-suite/cases/13.18.38-OCCURS/occurs-depending-table-level-01`
 - `conformance-suite/cases/13.18.38-OCCURS/occurs-depending-table-over-a-depending-table`
 - `conformance-suite/cases/13.18.38-OCCURS/occurs-depending-table-rules-kept`
+- `conformance-suite/cases/13.18.38-OCCURS/pb1018_occurs_key_qualified`
 - `conformance-suite/cases/13.18.38-OCCURS/pb1261_depending_attributes_and_area`
 - `conformance-suite/cases/13.18.38-OCCURS/pb1263_occurs_key_items_admitted`
 - `conformance-suite/cases/13.18.38-OCCURS/suite14_odo_ends_the_record`
