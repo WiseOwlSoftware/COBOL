@@ -182,8 +182,20 @@ exponentiation, so - 2 ** 2 is (- 2) ** 2, 4. R is an unsigned numeric item, whi
 ## Proven by
 
 <!-- generated:proven-by -->
-21 conformance-suite test(s) name a rule of this entry in their header:
+33 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/8.8.1.2-Native-standard-binary-and-standard-decimal/pb158-stacked-unary-identifier`
+- `conformance-suite/cases/8.8.1@2014-Arithmetic-expressions/2014-SR-8_8_1_1-4`
+- `conformance-suite/cases/8.8.1@2014-Arithmetic-expressions/2014-SR-8_8_1_1-4-10`
+- `conformance-suite/cases/8.8.1@2014-Arithmetic-expressions/2014-SR-8_8_1_1-4-2`
+- `conformance-suite/cases/8.8.1@2014-Arithmetic-expressions/2014-SR-8_8_1_1-4-3`
+- `conformance-suite/cases/8.8.1@2014-Arithmetic-expressions/2014-SR-8_8_1_1-4-4`
+- `conformance-suite/cases/8.8.1@2014-Arithmetic-expressions/2014-SR-8_8_1_1-4-5`
+- `conformance-suite/cases/8.8.1@2014-Arithmetic-expressions/2014-SR-8_8_1_1-4-6`
+- `conformance-suite/cases/8.8.1@2014-Arithmetic-expressions/2014-SR-8_8_1_1-4-7`
+- `conformance-suite/cases/8.8.1@2014-Arithmetic-expressions/2014-SR-8_8_1_1-4-8`
+- `conformance-suite/cases/8.8.1@2014-Arithmetic-expressions/2014-SR-8_8_1_1-4-9`
+- `conformance-suite/cases/8.8.1@2014-Arithmetic-expressions/arithmetic_symbol_pairs_control`
 - `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/1985-GR-VI_6_2_2-T1_1`
 - `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/1985-GR-VI_6_2_3-5`
 - `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/1985-GR-VI_6_2_3-6`

@@ -231,8 +231,10 @@ into PIC X(5) are placed from the left, with space fill and with truncation on t
 ## Proven by
 
 <!-- generated:proven-by -->
-26 conformance-suite test(s) name a rule of this entry in their header:
+28 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/13.14@2002-DATA-DESCRIPTION-ENTRY/2002-SR-13_14_2-1`
+- `conformance-suite/cases/8.5.1.3-Levels/level_number_49_of_an_elementary_item`
 - `conformance-suite/cases/8.5.1.3.2-Level-numbers/pb485_level_number_legal_forms`
 - `conformance-suite/cases/IV.4.3.1@1985-Logical-Record-Concept/1985-GR-IV_4_3_1_2-p5`
 - `conformance-suite/cases/IV.4.3.1@1985-Logical-Record-Concept/1985-GR-IV_4_3_1_2-p6`
