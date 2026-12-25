@@ -120,6 +120,10 @@ internal sealed record ConfigurationFacts(
     /// <summary>The PROGRAM COLLATING SEQUENCE for alphanumeric comparisons (ISO §2023:12.3.6.4 GR9) when it needs a carrier, or null
     /// (<c>ConfigurationSlice.Collating</c>).</summary>
     public AlphabetDef? Collating => CollatingSequence?.NonIdentity;
+
+    /// <summary>The CRT status item and the cursor locator the SPECIAL-NAMES paragraph names (ISO §2023:12.3.7.3 SR29, SR30), which
+    /// every ACCEPT screen statement of the element stores through (<c>ConfigurationSlice.Screen</c>).</summary>
+    public Bound.ScreenSpecialNames Screen { get; init; } = Bound.ScreenSpecialNames.None;
 }
 
 /// <summary>The LINKAGE / EXTERNAL facts of one source element a backend reads, the read-only views
