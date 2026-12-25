@@ -277,7 +277,7 @@ conditional variable holds one of the values, or a value within one of the range
 ## Proven by
 
 <!-- generated:proven-by -->
-129 conformance-suite test(s) name a rule of this entry in their header:
+131 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.16.61@2002-VALUE-CLAUSE/g2-value-sr10-sub-ws`
 - `conformance-suite/cases/13.16.61@2002-VALUE-CLAUSE/g2-value-sr10-sub-ws-ok`
@@ -318,6 +318,8 @@ conditional variable holds one of the values, or a value within one of the range
 - `conformance-suite/cases/13.18.63-VALUE/pb94-value-alphanumeric-on-numeric`
 - `conformance-suite/cases/13.18.63-VALUE/pb94-value-alphanumeric-on-numeric-ok`
 - `conformance-suite/cases/13.18.63-VALUE/value-later-literals-comply-ok`
+- `conformance-suite/cases/13.18.63-VALUE/value-loses-its-leading-digit`
+- `conformance-suite/cases/13.18.63-VALUE/value-loses-its-leading-digit-control`
 - `conformance-suite/cases/13.18.63-VALUE/value-second-literal-nonnumeric`
 - `conformance-suite/cases/13.18.63-VALUE/value-second-literal-numeric`
 - `conformance-suite/cases/13.18.63-VALUE/value-second-literal-out-of-range`
