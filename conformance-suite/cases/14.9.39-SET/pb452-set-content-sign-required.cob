@@ -1,9 +1,12 @@
-*>--- conformance-case
-*> id: pb452-set-content-sign-required
-*> rules: [GR-14.9.39.4-32, 2014-SR-14.9.35.2-31]
-*> source-format: free
-*> portable: unverified
-*>---
+      *>--- conformance-case
+      *> id: pb452-set-content-sign-required
+      *> rules: [GR-14.9.39.4-32, 2014-SR-14.9.35.2-31]
+      *> flag: {kind: syntax, at: {from: 2014}, why: "the violation is
+      *>    in the words the source writes"}
+      *> control: pb452-set-content-sign-required-control
+      *> requires: [A.3-16]
+      *> source-format: fixed
+      *>---
       *> ISO 1989:2023 14.9.39.3 SR31 a): "If FARTHEST-FROM-ZERO is specified, and identifier-14 describes a
       *> signed numeric item for which the absolute value of the positive value farthest from zero is different
       *> from the absolute value of the negative value farthest from zero, the SIGN phrase shall be specified."
@@ -17,8 +20,9 @@
        PROGRAM-ID. PB452SIGNREQUIRED.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 WS-BINARY PIC S9(4) COMP-5.
+       01 WS-BINARY USAGE BINARY-SHORT SIGNED.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           SET CONTENT OF WS-BINARY TO FARTHEST-FROM-ZERO
+<<         SET CONTENT OF WS-BINARY TO FARTHEST-FROM-ZERO
+           DISPLAY "DONE"
            STOP RUN.

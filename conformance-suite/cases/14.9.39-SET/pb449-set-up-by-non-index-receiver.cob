@@ -1,9 +1,11 @@
-*>--- conformance-case
-*> id: pb449-set-up-by-non-index-receiver
-*> rules: [2014-SR-14.9.35.2-29, 2014-SR-14.9.35.2-23]
-*> source-format: free
-*> portable: unverified
-*>---
+      *>--- conformance-case
+      *> id: pb449-set-up-by-non-index-receiver
+      *> rules: [SR-14.9.39.3-23, 2014-SR-14.9.35.2-23,
+      *>    2002-SR-14.8.35.2-22]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb449-set-up-by-non-index-receiver-control
+      *> source-format: fixed
+      *>---
       *> ISO 14.9.39.2 Format 2 prints SET { index-name-3 } ... { UP BY | DOWN BY } arithmetic-expression-2, and
       *> 14.9.39.4 GR4 is written "For each occurrence of index-name-3": Format 2 has NO identifier alternative
       *> and NO syntax rule of its own. The only other formats written with UP/DOWN BY are Format 10, whose
@@ -21,6 +23,6 @@
        01 WS-N PIC 9(4) VALUE 1.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           SET WS-N UP BY 4
-           DISPLAY WS-N
+<<         SET WS-N UP BY 4
+           DISPLAY "DONE"
            STOP RUN.

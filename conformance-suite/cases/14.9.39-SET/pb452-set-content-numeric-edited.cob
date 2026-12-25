@@ -1,10 +1,12 @@
-*>--- conformance-case
-*> id: pb452-set-content-numeric-edited
-*> rules: [SR-14.9.39.3-31, GR-14.9.39.4-32, GR-14.9.39.4-36,
-*>    2014-SR-14.9.35.2-31]
-*> source-format: free
-*> portable: unverified
-*>---
+      *>--- conformance-case
+      *> id: pb452-set-content-numeric-edited
+      *> rules: [SR-14.9.39.3-31, GR-14.9.39.4-32, GR-14.9.39.4-36,
+      *>    2014-SR-14.9.35.2-31]
+      *> flag: {kind: syntax, at: {from: 2014}, why: "the violation is
+      *>    in the words the source writes"}
+      *> control: pb452-set-content-numeric-edited-control
+      *> source-format: fixed
+      *>---
       *> ISO 1989:2023 14.9.39.3 SR31: "If FARTHEST-FROM-ZERO or NEAREST-TO-ZERO is specified, identifier-14
       *> shall reference a numeric data item." 8.5.2.12 lists what a NUMERIC data item is and 8.5.2.13 gives a
       *> numeric-EDITED item its own separate category, so an edited receiver is not admitted - and this is
@@ -19,5 +21,6 @@
        01 WS-EDITED PIC ZZ,ZZ9.99.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           SET CONTENT OF WS-EDITED TO FARTHEST-FROM-ZERO
+<<         SET CONTENT OF WS-EDITED TO FARTHEST-FROM-ZERO
+           DISPLAY "DONE"
            STOP RUN.
