@@ -63,6 +63,10 @@ internal sealed class UnitEmitters
     public MessagingEmitter Messaging { get; }
     public ReportWriterEmitter ReportWriter { get; }
     public ReportSectionEmitter ReportSection { get; }
+    /// <summary>The SCREEN SECTION's engines and their callbacks.</summary>
+    public ScreenSectionEmitter ScreenSection { get; }
+    /// <summary>ACCEPT and DISPLAY of a screen, and SET of a screen item's attributes.</summary>
+    public ScreenStatementEmitter ScreenStatements { get; }
     public ControlFlowEmitter ControlFlow { get; }
     public CallEmitter Call { get; }
     public StatementEmitter Statements { get; }
@@ -130,11 +134,13 @@ internal sealed class UnitEmitters
         Call = new CallEmitter(Ctx, Places, Num, ecState, Ec, Move, Records, dispatchState, Ptr, Brackets, Statements, Debug);
         Transactions = new TransactionEmitter(Ctx, Places, SeqIo, Call);   // APPLY COMMIT, COMMIT, ROLLBACK; an item's area is the activation boundary's
         ReportSection = new ReportSectionEmitter(Ctx, Num, Places, Converter, Cond, ecState, Call);   // the REPORT SECTION's engines, over the activation boundary's image pair
+        ScreenSection = new ScreenSectionEmitter(Ctx, Num, Cond, NumericStore);   // the SCREEN SECTION's engines and the methods they call back
+        ScreenStatements = new ScreenStatementEmitter(Ctx, Num, NumericStore, Ec, ecState, Statements);
         ClauseSubscripts = new ClauseSubscriptMembers(Ctx, Statements, clauseSubscriptMembers);   // a clause operand's evaluated subscript, a member of the class
         if (Ctx.Tree is { } tree) tree.Places.EvaluatedPosition = ClauseSubscripts.Call;
         ClassRefs = new ProgramClassRefs(dispatchState);
         DebugRunner = new DebugRunnerEmitter(Ctx, ClassRefs);
-        Dispatch = new DispatchEmitter(Ctx, dispatchState, ClassRefs, DebugRunner, ecState, ReportSection, SeqIo, KeyedIo, Ec, Statements, Transactions, Communication);
+        Dispatch = new DispatchEmitter(Ctx, dispatchState, ClassRefs, DebugRunner, ecState, ReportSection, ScreenSection, SeqIo, KeyedIo, Ec, Statements, Transactions, Communication);
     }
 
     /// <summary>The cells of the unit's class that are properties, each to whether it is static: its own (<see cref="OoEmitter.CellProperties"/>) and the by-value bridges over a
