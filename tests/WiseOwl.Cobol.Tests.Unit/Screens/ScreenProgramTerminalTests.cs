@@ -167,6 +167,8 @@ public sealed class ScreenProgramTerminalTests : IClassFixture<RunUnitProcessBou
     {
         using PseudoTerminal terminal = Start("SCRDRAW", Draw);
         Assert.True(terminal.WaitForProgramEnd() == 0, terminal.Shown());
+        // A console host hides the cursor while it renders and shows it again after the last line.
+        Assert.True(terminal.WaitFor(s => s.CursorVisible), terminal.Shown());
         PseudoTerminalTests.AssertShows(terminal, s =>
         {
             PseudoTerminalTests.AssertRun(s, 1, 1, "PLAIN", ScreenAttributes.None);
@@ -183,7 +185,6 @@ public sealed class ScreenProgramTerminalTests : IClassFixture<RunUnitProcessBou
             PseudoTerminalTests.AssertRun(s, 8, 5, "    NEXT AT THE CURSOR", ScreenAttributes.None);
             Assert.Equal("ON THE NEXT LINE", s.Line(9));
             Assert.Equal("PROGRAM ENDED 0", s.Line(10));
-            Assert.True(s.CursorVisible);
             Assert.False(s.AskedCursorPosition);
         });
     }
