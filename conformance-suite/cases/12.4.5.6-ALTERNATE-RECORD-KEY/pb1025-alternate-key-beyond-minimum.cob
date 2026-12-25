@@ -4,7 +4,7 @@
       *>    2002-SR-12.3.4.5.2-5]
       *> flag: {kind: syntax, at: {from: 2002}, conflict: "the
       *>    file control entry names the key, the file description entry
-      *>    has the minimum record size, and the entry of FK stands
+      *>    has the minimum record size, and the entry of FK ends
       *>    behind that minimum"}
       *> control: pb1025-alternate-key-beyond-minimum-control
       *> source-format: fixed
@@ -13,8 +13,9 @@
       *> contains variable-length records, each data-name-1 and
       *> data-name-2 shall be contained within the first x bytes of the
       *> record, where x equals the minimum record size specified for
-      *> the file." The minimum here is 10 and the ALTERNATE KEY occupies
-      *> bytes 11-12, so the entry is rejected. The rule was unenforced:
+      *> the file." The minimum here is 11 and the ALTERNATE KEY occupies
+      *> bytes 11-12: it begins inside the minimum and its last byte is
+      *> outside, so the entry is rejected. The rule was unenforced:
       *> the key was sliced from past the end of a 10-byte record.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1025NEG3.
@@ -29,7 +30,7 @@
        DATA DIVISION.
        FILE SECTION.
        FD F
-<<         RECORD IS VARYING IN SIZE FROM 10 TO 50 CHARACTERS.
+<<         RECORD IS VARYING IN SIZE FROM 11 TO 50 CHARACTERS.
        01 FR.
           05 FH PIC X(10).
 <<        05 FK PIC X(2).

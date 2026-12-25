@@ -5,13 +5,12 @@
       *> control: pb1025-alternate-key-beyond-minimum-85-control
       *> source-format: fixed
       *>---
-      *> kb/Work PB1025 - ISO 12.4.5.6.3 SR5: "If the indexed file
-      *> contains variable-length records, each data-name-1 and
-      *> data-name-2 shall be contained within the first x bytes of the
-      *> record, where x equals the minimum record size specified for
-      *> the file." The minimum here is 10. The first ALTERNATE KEY, FA,
+      *> kb/Work PB1025 - §1985:IX.2.5.3 SR5: "each alternate record key
+      *> must be contained within the first x character positions of
+      *> the record", x the minimum record size. The minimum here is 11. The first ALTERNATE KEY, FA,
       *> occupies bytes 7-10 and keeps the rule; the second, FK,
-      *> occupies bytes 11-12, so the entry is rejected. The rule was unenforced:
+      *> begins inside it in byte 11 and ends outside it in byte 12, so
+      *> the entry is rejected. The rule was unenforced:
       *> the key was sliced from past the end of a 10-byte record.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1025NEG3.
@@ -27,7 +26,7 @@
        DATA DIVISION.
        FILE SECTION.
        FD F
-           RECORD IS VARYING IN SIZE FROM 10 TO 50 CHARACTERS.
+           RECORD IS VARYING IN SIZE FROM 11 TO 50 CHARACTERS.
        01 FR.
           05 FH PIC X(6).
           05 FA PIC X(4).
