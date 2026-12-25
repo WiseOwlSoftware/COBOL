@@ -278,7 +278,7 @@ SECOND
 ## Proven by
 
 <!-- generated:proven-by -->
-92 conformance-suite test(s) name a rule of this entry in their header:
+97 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.27-GLOBAL/pb5073-global-data-name-duplicated`
 - `conformance-suite/cases/13.18.27-GLOBAL/pb5073-global-data-name-duplicated-control`
@@ -295,6 +295,9 @@ SECOND
 - `conformance-suite/cases/8.4.2.2-Qualification/pb466-paragraph-name-duplicated-in-section-control`
 - `conformance-suite/cases/8.4.2.2-Qualification/pb567_condition_name_qualification`
 - `conformance-suite/cases/8.4.2.2-Qualification/qualified_unique_match`
+- `conformance-suite/cases/IV.4.2.2.1.3.3@1985-Special-Purpose-Words/1985-GR-IV_4_2_2_1_3_3_1-3`
+- `conformance-suite/cases/IV.4.3.8.1@1985-Uniqueness-of-Reference/external-record-name-in-an-outer-program-85`
+- `conformance-suite/cases/IV.4.3.8.1@1985-Uniqueness-of-Reference/external-record-name-in-an-outer-program-85-control`
 - `conformance-suite/cases/IV.4.3.8.1@1985-Uniqueness-of-Reference/r85-line-counter-of-two-reports-not-qualified`
 - `conformance-suite/cases/IV.4.3.8.1@1985-Uniqueness-of-Reference/r85-line-counter-of-two-reports-not-qualified-control`
 - `conformance-suite/cases/IV.4.3.8.1@1985-Uniqueness-of-Reference/r85-page-counter-of-two-reports-not-qualified`
@@ -367,7 +370,9 @@ SECOND
 - `conformance-suite/cases/IV.4.3@1985-CONCEPT-OF-COMPUTER-INDEPENDENT-DATA-DESCRIPTION/pb5924-uniq-ref-ambiguous-85-control`
 - `conformance-suite/cases/IV.4.3@1985-CONCEPT-OF-COMPUTER-INDEPENDENT-DATA-DESCRIPTION/pb5924-uniq-ref-qualified-85`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/1985-SR-X_1_3_8_2-p5`
+- `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/1985-SR-X_1_3_8-3`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-FMT-XII_2_2-named-libraries`
+- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/g85_f29_03`
 - `conformance-suite/cases/XIII.3.5@1985-REPORT-DESCRIPTION-ENTRY/rw85-line-counter-of-no-report`
 - `conformance-suite/cases/XIII.3.5@1985-REPORT-DESCRIPTION-ENTRY/rw85-page-counter-of-no-report`
 - `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/g85_bf09_04`
