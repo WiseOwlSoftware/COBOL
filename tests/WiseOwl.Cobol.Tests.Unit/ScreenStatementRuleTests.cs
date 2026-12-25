@@ -404,6 +404,20 @@ public sealed class ScreenStatementRuleTests
         }
     }
 
+    /// <summary>ANSI X3.23-1985 has no screen format of ACCEPT, DISPLAY or SET: the switch changes nothing there.</summary>
+    [Theory]
+    [InlineData("ACCEPT S-MAIN AT LINE 1")]
+    [InlineData("DISPLAY S-MAIN")]
+    [InlineData("SET S-NAME ATTRIBUTE BELL ON")]
+    public void At1985_TheStatementIsRefused_WithTheSwitchOnAsWithItOff(string statement)
+    {
+        var on = Bind(Program(statement), 85);
+        var off = Bind(Program(statement), 85, constructing: false);
+        Assert.NotEmpty(off.Diagnostics);
+        Assert.True(off.Diagnostics.SequenceEqual(on.Diagnostics), "on:\n" + string.Join("\n", on.Diagnostics.Select(d => d[..Math.Min(d.Length, 200)]))
+            + "\noff:\n" + string.Join("\n", off.Diagnostics.Select(d => d[..Math.Min(d.Length, 200)])));
+    }
+
     // ── helpers ──────────────────────────────────────────────────────────────────────────────────────────────
 
     private static void AssertOne(string source, int edition, string code, string cited)
