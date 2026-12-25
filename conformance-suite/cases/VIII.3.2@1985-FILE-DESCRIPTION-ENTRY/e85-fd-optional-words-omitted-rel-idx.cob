@@ -60,14 +60,14 @@
            BLOCK 24
            RECORD 6
            LABEL RECORD STANDARD
-           VALUE OF FILE-ID "S7DFDLA.DAT"
+           VALUE OF SUITE-LABEL-ITEM "S7DFDLA.DAT"
            DATA RECORD LA-R.
        01  LA-R PIC X(6).
        FD  LB
            BLOCK 2 TO 4 RECORDS
            RECORD VARYING 3 TO 8 DEPENDING N
            LABEL RECORDS STANDARD
-           VALUE OF VOL-ID WVOL
+           VALUE OF SUITE-LABEL-ITEM-2 WVOL
            DATA RECORDS LB-R LB-S.
        01  LB-R PIC X(8).
        01  LB-S PIC X(8).
@@ -87,7 +87,7 @@
            BLOCK 24
            RECORD 6
            LABEL RECORD STANDARD
-           VALUE OF FILE-ID "S7DFDXA.DAT"
+           VALUE OF SUITE-LABEL-ITEM "S7DFDXA.DAT"
            DATA RECORD XA-R.
        01  XA-R.
            05 XA-K PIC X(2).
@@ -96,7 +96,7 @@
            BLOCK 2 TO 4 RECORDS
            RECORD VARYING 3 TO 8 DEPENDING N
            LABEL RECORDS STANDARD
-           VALUE OF VOL-ID WVOL
+           VALUE OF SUITE-LABEL-ITEM-2 WVOL
            DATA RECORDS XB-R XB-S.
        01  XB-R.
            05 XB-K PIC X(2).
