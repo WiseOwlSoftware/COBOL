@@ -872,7 +872,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL9790](cobol9790/) | error | A screen description entry is in a table of more than two dimensions. |
 | [COBOL9791](cobol9791/) | error | The operand of the FROM, TO or USING clause of a screen item in a table is not an element of a table of the same shape… |
 | [COBOL9792](cobol9792/) | error | A screen description entry with the OCCURS clause writes a LINE or COLUMN clause without PLUS or MINUS, and its other… |
-| [COBOL9795](cobol9795/) | warning | Two items of a screen record whose LINE and COLUMN operands are all integers occupy the same character position, so… |
+| [COBOL9795](cobol9795/) | warning | An ACCEPT or DISPLAY screen statement names an entry that holds two items at the same character position, in a screen… |
 | [COBOL9796](cobol9796/) | warning | A numeric screen item has values its field cannot show. |
 | [COBOL9811](cobol9811/) | error | An ACCEPT screen statement names a group whose screen items have FROM or VALUE clauses and none has a TO or USING… |
 | [COBOL9812](cobol9812/) | error | The LINE or COLUMN phrase of an ACCEPT screen statement names an identifier that is not an unsigned integer data item. |

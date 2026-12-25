@@ -134,6 +134,43 @@ public sealed class ScreenSectionBinderTests
         Assert.Contains(rule, only, StringComparison.Ordinal);
     }
 
+    /// <summary>The same rule refuses level 66, 77 and 88 in the screen section, and it is the one report: the entry has no
+    /// place in the record, and the entry written before it stays the elementary item or the group it was written as.</summary>
+    [Theory]
+    [InlineData("01 S1.\n  05 F1 LINE 1 COLUMN 1 PIC X(2) USING WS-P.\n  88 SC-A VALUE \"AB\".")]
+    [InlineData("01 S1.\n  05 F1 LINE 1 COLUMN 1 PIC X(5) FROM WS-A.\n77 F2 PIC X(5) FROM WS-A.")]
+    [InlineData("01 S1.\n  05 G1 LINE 1.\n    88 F2 VALUE \"AB\".\n    10 F3 COLUMN 1 PIC X(5) FROM WS-A.")]
+    [InlineData("77 F0 PIC X(5) FROM WS-A.\n01 S1.\n  05 F1 LINE 1 COLUMN 1 PIC X(5) FROM WS-A.")]
+    [InlineData("77 F0 PIC X(5) FROM WS-A.")]
+    public void AnEntryAtALevelNumberOfAnotherSectionIsRefusedOnce(string screen)
+    {
+        foreach (var (edition, rule) in new[] { (2002, "§2002:13.16.31.2 SR6"), (2014, "§2014:13.18.33.2 SR6"), (2023, "§2023:13.18.33.3 SR6") })
+        {
+            var result = Check(edition, Data, screen);
+            Assert.True(result.Errors.Count == 1 && result.Errors[0].Contains("COBOL1746", StringComparison.Ordinal)
+                && result.Errors[0].Contains(rule, StringComparison.Ordinal), $"{edition}:\n" + string.Join("\n", result.Errors));
+        }
+    }
+
+    /// <summary>§2023:13.9.3 SR1: "Within a class definition, the screen section may be specified only in a factory definition or an
+    /// instance definition, but not in a method definition." The section is the one report (COBOL1519); the statements of the
+    /// method that name its entries are that report's consequence.</summary>
+    [Theory]
+    [InlineData(2002)]
+    [InlineData(2014)]
+    [InlineData(2023)]
+    public void AScreenSectionInAMethodIsRefusedOnce(int edition)
+    {
+        string source = string.Join("\n",
+            "IDENTIFICATION DIVISION.", "CLASS-ID. SCRC.", "IDENTIFICATION DIVISION.", "OBJECT.", "PROCEDURE DIVISION.",
+            "IDENTIFICATION DIVISION.", "METHOD-ID. SHOW.", "DATA DIVISION.", "SCREEN SECTION.", "01 MS.",
+            "  05 MF LINE 1 COLUMN 1 VALUE \"IN METHOD\".", "PROCEDURE DIVISION.", "    DISPLAY MS", "    DISPLAY MF AT LINE 2",
+            "    SET MF ATTRIBUTE BELL ON", "    GOBACK.", "END METHOD SHOW.", "END OBJECT.", "END CLASS SCRC.") + "\n";
+        var result = CheckSource(edition, source);
+        Assert.True(result.Errors.Count == 1 && result.Errors[0].Contains("COBOL1519", StringComparison.Ordinal),
+            string.Join("\n", result.Errors));
+    }
+
     /// <summary>§2023:13.18.52.3 SR1: "The SIGN clause may be specified only for: a numeric data or screen description entry whose
     /// picture character-string contains the symbol 'S'" (2002: §2002:13.16.50.2 SR1; 2014: §2014:13.18.52.2 SR1). The rule is the
     /// data description entry's, with its diagnostic.</summary>

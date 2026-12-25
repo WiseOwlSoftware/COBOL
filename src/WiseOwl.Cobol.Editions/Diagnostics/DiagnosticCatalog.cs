@@ -4686,11 +4686,13 @@ public static class DiagnosticCatalog
         + "description entry also includes a LINE clause with a PLUS or MINUS phrase.\" SR15 says the same of the LINE clause.",
         "ISO §2023:13.18.38.3 SR14 / §2023:13.18.38.3 SR15");
 
-    /// <summary>COBOL9795 (warning): two items of a screen record overlap at every execution.</summary>
+    /// <summary>COBOL9795 (warning): an ACCEPT or DISPLAY screen statement references two items that overlap at every execution.</summary>
     public static readonly DiagnosticDescriptor ScreenItemsOverlap = ScreenRule("COBOL9795", "screen-items-overlap",
-        "Two items of a screen record whose LINE and COLUMN operands are all integers occupy the same character position, so every "
-        + "DISPLAY or ACCEPT of both sets the EC-SCREEN-FIELD-OVERLAP exception condition to exist (ISO §2023:14.9.11.4 GR13, "
-        + "§2023:14.9.1.4 GR22). The program is legal: the later item is shown over the earlier.",
+        "An ACCEPT or DISPLAY screen statement names an entry that holds two items at the same character position, in a screen "
+        + "record whose LINE and COLUMN operands are all integers, so the statement sets the EC-SCREEN-FIELD-OVERLAP exception "
+        + "condition to exist each time it is executed (ISO §2023:14.9.11.4 GR13, §2023:14.9.1.4 GR22). The program is legal: the "
+        + "later item is shown over the earlier. Two items at one position that are shown by statements of their own draw no "
+        + "warning.",
         "ISO §2023:14.9.11.4 GR13 / §2023:14.9.1.4 GR22", DiagnosticSeverity.Warning);
 
     /// <summary>COBOL9796 (warning): a numeric screen item whose field cannot show all its values.</summary>
