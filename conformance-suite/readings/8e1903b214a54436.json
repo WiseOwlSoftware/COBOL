@@ -1,0 +1,5 @@
+{"rule-digest": "8e1903b214a54436",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb388-set-object-ref-self-outside-method", "test-digest": "9de7cc51a6e68818", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "c9c416d5a361f98d",
+ "parts": [
+  {"id": "numeric", "text": "it shall specify a numeric data item", "observable": "yes", "restricts": "yes"},
+  {"id": "not-report-section", "text": "not defined in the report section", "observable": "no", "restricts": "yes", "clause": "§2023:13.18.54.3 SR4", "quote": "Data-name-1 shall be the name of a numeric data item in the report section"}],
+ "pairs": [
+  {"test": "pb482-sum-addend-not-numeric", "test-digest": "b1cd263d419da668", "shows": ["numeric"], "how": "read", "reader": "opus"}]}

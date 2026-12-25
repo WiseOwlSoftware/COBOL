@@ -2,7 +2,8 @@
       *> id: 1985-SR-X_1_3_8_2-p3
       *> rules: [1985-SR-X.1.3.8.2-p3]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: [85]}
+      *> control: 1985-SR-X_1_3_8_2-p3-control
       *>---
       *> §1985:X.1.3.8.2 p3 (Scope of Names). A refusal: the rule
       *> forbids line 6 of the program below, and WiseOwl refuses it at
@@ -15,8 +16,7 @@
        DATA DIVISION.
        PROCEDURE DIVISION.
        P-1.
-           OPEN OUTPUT F1.
-           CLOSE F1.
+<<         OPEN OUTPUT F1.
            CALL "XIN".
            STOP RUN.
        IDENTIFICATION DIVISION.

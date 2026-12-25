@@ -1,0 +1,8 @@
+{"rule-digest": "bea25e5da7dffc48",
+ "parts": [
+  {"id": "form", "text": "the clause and its phrases", "observable": "yes", "restricts": "no"},
+  {"id": "integer-1", "text": "integer-1, neither signed nor zero", "observable": "yes", "restricts": "yes"},
+  {"id": "integer-2", "text": "integer-2, not signed", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13r-line-paged-integer-1-signed-flagged", "test-digest": "c0d96e6c5f477fa8", "shows": ["integer-1"], "how": "read", "reader": "opus"},
+  {"test": "c13r-line-paged-integer-2-signed-flagged", "test-digest": "aced4ad0333b2137", "shows": ["integer-2"], "how": "read", "reader": "opus"}]}

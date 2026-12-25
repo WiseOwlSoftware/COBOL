@@ -1,0 +1,7 @@
+{"rule-digest": "1b4cf656eea98a1e",
+ "parts": [
+  {"id": "format-3", "text": "A format 3", "observable": "yes", "restricts": "yes"},
+  {"id": "format-5", "text": "or 5 VALUE clause", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb551-condition-name-under-constant-record", "test-digest": "8102297dd7319341", "shows": ["format-3"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-content-entry-under-constant-record", "test-digest": "5fd1ed748ad6ac7d", "shows": ["format-5"], "how": "read", "reader": "opus"}]}

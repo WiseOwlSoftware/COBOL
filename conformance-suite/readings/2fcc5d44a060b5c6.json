@@ -1,0 +1,12 @@
+{"rule-digest": "2fcc5d44a060b5c6",
+ "parts": [
+  {"id": "level-01", "text": "Has a level-number of 01", "observable": "yes", "restricts": "yes"},
+  {"id": "level-77", "text": "Has a level-number of 77", "observable": "yes", "restricts": "yes"},
+  {"id": "level-66-88", "text": "Has a level-number of 66 or 88", "observable": "yes", "restricts": "yes"},
+  {"id": "over-depending", "text": "Has an occurs-depending table subordinate to it.", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13d-occurs-level-01", "test-digest": "2a43ba915871a09e", "shows": ["level-01"], "how": "read", "reader": "opus"},
+  {"test": "c13d-occurs-level-66", "test-digest": "9dc332a6b6615b44", "shows": ["level-66-88"], "how": "read", "reader": "opus"},
+  {"test": "c13d-occurs-level-77", "test-digest": "05424aab00e85da1", "shows": ["level-77"], "how": "read", "reader": "opus"},
+  {"test": "c13d-occurs-level-88", "test-digest": "f41c87807da8229e", "shows": ["level-66-88"], "how": "read", "reader": "opus"},
+  {"test": "c13d-occurs-over-depending-table", "test-digest": "713396a66a9f16cf", "shows": ["over-depending"], "how": "read", "reader": "opus"}]}

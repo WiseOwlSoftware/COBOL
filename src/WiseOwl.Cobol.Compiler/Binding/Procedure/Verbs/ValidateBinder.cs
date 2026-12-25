@@ -446,6 +446,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         if (odo is not null)
         {
             using var at = ctx.Edition.At(clauses.Status[0]);
+            using var atPhrase = ctx.Edition.At(odo.OccursSpec!.DependingAt);
             ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
                 $"{name} has a VALIDATE-STATUS clause and {(ReferenceEquals(odo, item) ? "its entry contains" : $"is subordinate to '{odo.DisplayName}', whose entry contains")} "
                 + "an OCCURS clause with the DEPENDING phrase; the entry containing the VALIDATE-STATUS clause shall not contain or be subordinate to an OCCURS "
@@ -482,17 +483,22 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             }
             if (status.refDataReference1 is { } identifier && !Decides(item, identifier)) clean = false;   // each entry of the type is asked
             else if (StatusSender(status) is not { } sender) clean = false;   // reported by the resolver
-            else if (sender is BoundStringLiteral { Value.Length: 0 } && ConstructRegistry.IsAvailable(ctx.Edition.Edition, Constructs.ZeroLengthLiteral2014))
-            {
-                ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
-                    $"the VALIDATE-STATUS clause of {name} specifies a zero-length literal-1; literal-1 shall not be a zero-length literal "
-                    + $"({EditionInfo.Designated(ctx.Edition.Edition.CiteFrom2014("§2014:13.18.62.2 SR2", "§2023:13.18.62.3 SR2"))})");
-                clean = false;
-            }
             else
             {
-                host.Move.ScreenImplicitMove(sender, [subject], ImplicitMovePhrase.ValidateStatus);
-                senders.Add(new ClauseSender(sender, []));
+                // A rule of literal-1 or identifier-1 is reported at it, not at the clause.
+                using var atSender = ctx.Edition.At(status.sendingOperand());
+                if (sender is BoundStringLiteral { Value.Length: 0 } && ConstructRegistry.IsAvailable(ctx.Edition.Edition, Constructs.ZeroLengthLiteral2014))
+                {
+                    ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
+                        $"the VALIDATE-STATUS clause of {name} specifies a zero-length literal-1; literal-1 shall not be a zero-length literal "
+                        + $"({EditionInfo.Designated(ctx.Edition.Edition.CiteFrom2014("§2014:13.18.62.2 SR2", "§2023:13.18.62.3 SR2"))})");
+                    clean = false;
+                }
+                else
+                {
+                    host.Move.ScreenImplicitMove(sender, [subject], ImplicitMovePhrase.ValidateStatus);
+                    senders.Add(new ClauseSender(sender, []));
+                }
             }
             var targets = new List<ValidateStatusFor>();
             foreach (var dref in status.dataReference())

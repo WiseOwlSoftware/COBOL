@@ -1,9 +1,11 @@
 *>--- conformance-case
 *> id: pb1049-unqualified-counter-two-reports
-*> rules: [SR-8.4.2.2.3-9, SR-8.4.2.2.3-10, 2014-SR-8.4.1.1.2-10,
-*>    2014-SR-8.4.2.15.2-2]
+*> rules: [SR-8.4.2.2.3-10, 2014-SR-8.4.1.1.2-10,
+*>    2014-SR-8.4.2.15.2-2, 2002-SR-8.4.1.1.2-8]
+*> requires: [A.4.11]
 *> source-format: free
-*> portable: unverified
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb1049-unqualified-counter-two-reports-control
 *>---
       *> kb/Work PB1049 - ISO 8.4.2.2.3 SR10: "PAGE-COUNTER shall be qualified each time it is referenced in the procedure
       *> division if more than one report description entry is specified in the source element." Two RDs, and the
@@ -33,7 +35,7 @@
        PROCEDURE DIVISION.
            OPEN OUTPUT P1 P2.
            INITIATE R1 R2.
-           MOVE PAGE-COUNTER TO WS-N.
+           MOVE PAGE-COUNTER TO WS-N.  *> <<
            TERMINATE R1 R2.
            CLOSE P1 P2.
            STOP RUN.

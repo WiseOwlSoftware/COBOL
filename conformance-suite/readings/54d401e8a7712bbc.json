@@ -1,0 +1,7 @@
+{"rule-digest": "54d401e8a7712bbc",
+ "parts": [
+  {"id": "formal-parameters", "text": "The description of the formal parameters", "observable": "yes", "restricts": "yes"},
+  {"id": "returning-item", "text": "the returning item", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13n2-prototype-returning-differs", "test-digest": "eadcd70ac77d9f75", "shows": ["returning-item"], "how": "read", "reader": "opus"},
+  {"test": "pb7803-prototype-synchronized-differs", "test-digest": "3afc5f0a0fa60416", "shows": ["formal-parameters"], "how": "read", "reader": "opus"}]}

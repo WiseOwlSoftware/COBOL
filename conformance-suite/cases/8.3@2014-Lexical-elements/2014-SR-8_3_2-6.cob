@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: 2014-SR-8_3_2-6
-      *> rules: [2014-SR-8.3.2-6]
+      *> rules: [2014-SR-8.3.2-6, 2002-SR-8.3.2-6, SR-8.3.5-6,
+      *>    1985-SR-IV.4.2.1-6]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: 2014-SR-8_3_2-6-control
       *>---
       *> §2014:8.3.2 SR6 (Lexical elements). A refusal: the rule forbids
       *> line 7 of the program below, and WiseOwl refuses it at 2014
@@ -15,6 +17,7 @@
        WORKING-STORAGE SECTION.
        01 AAA PIC X(3) VALUE "AAA".
        PROCEDURE DIVISION.
-           REPLACE ==XX1== BY== AAA ==.
+       MAIN-PARA.
+<<         REPLACE ==XX1== BY== AAA ==.
            DISPLAY XX1.
            STOP RUN.

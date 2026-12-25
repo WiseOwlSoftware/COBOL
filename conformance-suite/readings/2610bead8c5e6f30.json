@@ -1,0 +1,6 @@
+{"rule-digest": "2610bead8c5e6f30",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "l1c23-program-address-zero-length-literal", "test-digest": "0e5aa21ec9bb6aca", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb8066-program-address-numeric-literal", "test-digest": "337d063b24c85c45", "shows": ["rule"], "how": "read", "reader": "opus"}]}

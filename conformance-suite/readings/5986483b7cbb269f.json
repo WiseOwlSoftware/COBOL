@@ -1,0 +1,8 @@
+{"rule-digest": "5986483b7cbb269f",
+ "parts": [
+  {"id": "class", "text": "Identifier-3 and identifier-4 shall reference data items of class pointer or object", "observable": "yes", "restricts": "yes"},
+  {"id": "category", "text": "both shall be of the same category", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-8_8_4_1_1_2-2", "test-digest": "dcb475570dc3324b", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "object-reference-compared-with-a-data-pointer", "test-digest": "fd663b5c49682d21", "shows": ["category"], "how": "read", "reader": "opus"},
+  {"test": "pb399-pointer-relation-category-mix", "test-digest": "91795e0355cf990c", "shows": ["category"], "how": "read", "reader": "opus"}]}

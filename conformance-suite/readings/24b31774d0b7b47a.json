@@ -1,0 +1,8 @@
+{"rule-digest": "24b31774d0b7b47a",
+ "parts": [
+  {"id": "allowed", "text": "may be specified in a function definition or a program definition, a factory definition or an instance definition", "observable": "yes", "restricts": "no"},
+  {"id": "method", "text": "but not in a method definition", "observable": "yes", "restricts": "yes"},
+  {"id": "interface", "text": "shall not be specified within an interface definition", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13r-file-section-in-method-flagged", "test-digest": "aebdaa00895e8654", "shows": ["method"], "how": "read", "reader": "opus"},
+  {"test": "c13r-file-section-in-method-prototype-flagged", "test-digest": "20f214a731edbd20", "shows": ["interface"], "how": "read", "reader": "opus"}]}

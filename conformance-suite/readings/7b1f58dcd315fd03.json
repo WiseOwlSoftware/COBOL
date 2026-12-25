@@ -1,0 +1,7 @@
+{"rule-digest": "7b1f58dcd315fd03",
+ "parts": [
+  {"id": "numeric-item", "text": "a signed numeric data item", "observable": "yes", "restricts": "yes"},
+  {"id": "numeric-edited-item", "text": "a numeric-edited data item with a representation of a sign", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13n2-value-signed-unsigned-edited", "test-digest": "e5ab35ad08705014", "shows": ["numeric-edited-item"], "how": "read", "reader": "opus"},
+  {"test": "pb3567-value-plus-literal-unsigned-subject", "test-digest": "75b43f26dff0f53a", "shows": ["numeric-item"], "how": "read", "reader": "opus"}]}

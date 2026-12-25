@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: g2-same-as-cycle-subject
-      *> rules: [2002-SR-13.16.47.2-3, 2014-SR-13.18.49.2-3]
+      *> rules: [SR-13.18.49.3-3, 2014-SR-13.18.49.2-3,
+      *>    2002-SR-13.16.47.2-3]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: same_as_without_a_cycle
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.47.2 SR3 - "The description of data-name-1, including
       *> its subordinate data items, shall not contain a SAME AS clause that
@@ -18,7 +20,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  A1 SAME AS B1.
-       01  B1 SAME AS A1.
+<<     01  B1 SAME AS A1.
        PROCEDURE DIVISION.
            DISPLAY "RAN"
            STOP RUN.

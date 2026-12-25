@@ -1,0 +1,12 @@
+{"rule-digest": "4949680c0a28d162",
+ "parts": [
+  {"id": "implied", "text": "USAGE NATIONAL is implied for the subject of the entry", "observable": "yes", "restricts": "no"},
+  {"id": "no-usage", "text": "A USAGE clause shall not be specified for the subject of the entry", "observable": "yes", "restricts": "yes"},
+  {"id": "elementary", "text": "All elementary items subordinate to the subject of the entry shall be explicitly or implicitly described as usage national.", "observable": "yes", "restricts": "yes"},
+  {"id": "sign", "text": "Any signed numeric data items shall be described with the SIGN IS SEPARATE clause.", "observable": "yes", "restricts": "yes"},
+  {"id": "groups", "text": "All subordinate group items shall be explicitly or implicitly described as GROUP-USAGE NATIONAL.", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g2-gu-ws-national-signed-not-separate", "test-digest": "270fb8b9bdf892db", "shows": ["sign"], "how": "read", "reader": "opus"},
+  {"test": "group-usage-national-over-a-bit-subgroup", "test-digest": "8cba60179ba0e204", "shows": ["groups"], "how": "read", "reader": "opus"},
+  {"test": "group-usage-national-over-alphanumeric", "test-digest": "ae880d48f8800f42", "shows": ["elementary"], "how": "read", "reader": "opus"},
+  {"test": "group-usage-national-with-a-usage-clause", "test-digest": "1bad9772b1bf722b", "shows": ["no-usage"], "how": "read", "reader": "opus"}]}

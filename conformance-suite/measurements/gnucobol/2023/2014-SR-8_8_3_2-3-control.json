@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: only alphanumeric, utf-#, national or boolean literals may be concatenated", "cause": "gnucobol-nonconformance", "citation": "§2023:8.8.3.2 SR3", "defects": ["PB8504"]}

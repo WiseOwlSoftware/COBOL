@@ -1,0 +1,5 @@
+{"rule-digest": "d1e7b3e910e20cda",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13d-occurs-depending-inside-range", "test-digest": "80f3c115b162b9b6", "shows": ["rule"], "how": "read", "reader": "opus"}]}

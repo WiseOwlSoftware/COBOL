@@ -1,0 +1,5 @@
+{"rule-digest": "ba33f08f620a2541",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13d-external-name-twice", "test-digest": "368ed3307a5f283f", "shows": ["rule"], "how": "read", "reader": "opus"}]}

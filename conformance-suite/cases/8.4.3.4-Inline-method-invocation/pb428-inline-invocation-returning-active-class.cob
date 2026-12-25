@@ -2,7 +2,8 @@
 *> id: pb428-inline-invocation-returning-active-class
 *> rules: [SR-8.4.3.4.3-4, SR-14.9.25.3-3, 2014-SR-8.4.2.4.2-4]
 *> source-format: free
-*> portable: unverified
+*> flag: {kind: syntax, at: {from: 2014}}
+*> control: pb428-inline-invocation-returning-active-class-control
 *>---
       *> ISO §2023:8.4.3.4.3 SR4: "The data item referenced in the RETURNING phrase
       *> of the invoked method's procedure division header shall not be
@@ -29,7 +30,7 @@
        PROCEDURE DIVISION.
        MAIN.
            INVOKE PB428N4C "NEW" RETURNING OBJ.
-           MOVE OBJ :: "CLONEME" TO W.
+           SET W TO OBJ :: "CLONEME".  *> <<
            STOP RUN.
        END PROGRAM PB428N4.
 

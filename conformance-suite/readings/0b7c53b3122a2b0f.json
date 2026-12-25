@@ -1,0 +1,7 @@
+{"rule-digest": "0b7c53b3122a2b0f",
+ "parts": [
+  {"id": "external", "text": "data-name-1, if specified, must reference a data item possessing the external attribute", "observable": "yes", "restricts": "yes"},
+  {"id": "same-division", "text": "which is described in the same Data Division", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13d-occurs-depending-external-outer", "test-digest": "5c3dc18db8f8b228", "shows": ["same-division"], "how": "read", "reader": "opus"},
+  {"test": "c13d-occurs-depending-not-external", "test-digest": "aa83c7aaa7023c49", "shows": ["external"], "how": "read", "reader": "opus"}]}

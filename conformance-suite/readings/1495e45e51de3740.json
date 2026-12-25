@@ -1,0 +1,14 @@
+{"rule-digest": "1495e45e51de3740",
+ "parts": [
+  {"id": "results", "text": "the results of fixed insertion editing", "observable": "yes", "restricts": "no"},
+  {"id": "one-currency", "text": "Only one currency symbol", "observable": "yes", "restricts": "yes"},
+  {"id": "one-sign", "text": "only one of the editing sign control symbols", "observable": "yes", "restricts": "yes"},
+  {"id": "cr-db-rightmost", "text": "'CR' or 'DB' must represent the rightmost character positions", "observable": "yes", "restricts": "yes"},
+  {"id": "sign-place", "text": "'+' or '-' must be either the leftmost or rightmost character position", "observable": "yes", "restricts": "yes"},
+  {"id": "currency-leftmost", "text": "The currency symbol must be the leftmost character position, except for a '+' or a '-' before it", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13r-picture-cr-not-rightmost-flagged", "test-digest": "e01d9f37b5a766c6", "shows": ["cr-db-rightmost"], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-currency-in-middle-flagged", "test-digest": "6bceb3c5ce230d37", "shows": ["currency-leftmost"], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-sign-in-middle-flagged", "test-digest": "059c0e36cefac87b", "shows": ["sign-place"], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-two-currency-symbols-flagged", "test-digest": "2439839999422b2a", "shows": ["one-currency"], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-two-sign-symbols-flagged", "test-digest": "c5e045d2a5d9ba98", "shows": ["one-sign"], "how": "read", "reader": "opus"}]}

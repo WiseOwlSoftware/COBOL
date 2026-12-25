@@ -1,0 +1,6 @@
+{"rule-digest": "8c4ef9ce0b496a5a",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13r-blank-when-zero-binary-usage-flagged", "test-digest": "7ca6761d4de84971", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "c13r-blank-when-zero-packed-usage-flagged", "test-digest": "0b9ede1801e96d40", "shows": ["rule"], "how": "read", "reader": "opus"}]}
