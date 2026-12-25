@@ -141,7 +141,7 @@ public sealed class RecordPlan
 /// §2002:13.16.22 and §2002:13.16.49, the editions that REQUIRE them): the translation of a record between its INTERNAL image — the
 /// record area — and its EXTERNAL image, the bytes on the medium, item by item over the SELECTED record description entry.
 /// One instance per file connector.
-/// <para><b>Selection.</b> A file with several record description entries has one <see cref="RecordPlan"/> for each and a
+/// <para><b>Selection.</b> A file has one <see cref="RecordPlan"/> for each record description entry and, with SELECT WHEN clauses, a
 /// selector (<see cref="Select"/>, compiled from the SELECT WHEN clauses) that evaluates their conditions in the order the
 /// entries are written until one is true (SELECT WHEN GR3); none true is I-O status 45, a record identification failure
 /// (GR4, §2023:9.1.13.7 GR5). A file with one entry uses it (§2023:13.18.24.4 GR2a).</para>
@@ -177,14 +177,18 @@ public sealed class RecordFormat
 
     /// <summary>The SELECT WHEN selector: the index of the record description entry whose condition is true of an internal image
     /// whose bytes up to the end of the conditional variable are valid, or −1 when none is (compiled from the SELECT WHEN clauses
-    /// and registered by the program that declares the file; null for a file with one entry).</summary>
+    /// and registered by the program that declares the file; null for a file without them).</summary>
     public Func<string, int>? Select { get; set; }
+
+    /// <summary>Whether the SELECT WHEN conditions select the record description entry of a record (§2023:13.18.51.4 GR3). They do so for a file with
+    /// one entry too: a record its condition is not true of has no description, a record identification failure (GR4).</summary>
+    private bool Selects => _selectorOffset >= 0;
 
     /// <summary>The record format of a file whose record description entries are <paramref name="plans"/>.</summary>
     /// <param name="kinds">The FORMAT clause's kinds, <see cref="RecordFormatKinds.None"/> without the clause.</param>
     /// <param name="plans">One plan per record description entry, in the order they are written.</param>
     /// <param name="selectorOffset">The byte offset of the conditional variable of the SELECT WHEN conditions (SELECT WHEN SR4:
-    /// the same in every entry), or −1 for a file with one entry.</param>
+    /// the same in every entry), or −1 for a file without them, which has one entry.</param>
     /// <param name="codeSetToNative">The CODE-SET correspondence (<see cref="CodeSetConversion"/>), or null.</param>
     [GeneratedCodeCallable]
     public RecordFormat(RecordFormatKinds kinds, RecordPlan[] plans, int selectorOffset, char[]? codeSetToNative = null)
@@ -320,7 +324,7 @@ public sealed class RecordFormat
     /// that writes it, with I-O status 45.</summary>
     public bool SelectedIsNational(string internalImage)
     {
-        int index = _plans.Length == 1 ? 0 : ByStatement ? throw StatementEntryRequired() : Select!(internalImage);
+        int index = ByStatement ? throw StatementEntryRequired() : Selects ? Select!(internalImage) : 0;
         return index >= 0 && index < _plans.Length && _plans[index].National;
     }
 
@@ -374,7 +378,7 @@ public sealed class RecordFormat
     {
         if (ByStatement) return OperandPlan(operandEntry);
         if (namedEntry != BySelectWhen) return _plans[namedEntry];
-        if (_plans.Length == 1) return _plans[0];
+        if (!Selects) return _plans[0];
         int index = Select!(internalImage);
         return index >= 0 && index < _plans.Length ? _plans[index] : null;
     }
@@ -511,7 +515,7 @@ public sealed class RecordFormat
         {
             RecordPlan plan;
             if (ByStatement) plan = OperandPlan(operandEntry);
-            else if (_plans.Length > 1)
+            else if (Selects)
             {
                 int index = Select!(SelectorImage(external));
                 if (index < 0 || index >= _plans.Length) return Failure.NoRecordSelected;
