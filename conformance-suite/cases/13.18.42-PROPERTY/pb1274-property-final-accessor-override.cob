@@ -2,6 +2,10 @@
       *> id: pb1274-property-final-accessor-override
       *> rules: [GR-13.18.42.4-3, 2002-GR-13.16.40.3-3,
       *>    2014-GR-13.18.42.3-3]
+      *> flag: {kind: syntax, at: {from: 2002}, why: "11.7.3 SR3:
+      *>    the method that an OVERRIDE method overrides shall not be
+      *>    FINAL"}
+      *> control: property_accessor_overridden_without_final
       *> source-format: fixed
       *>---
       *> §2023:13.18.42.4 GR3: with the FINAL phrase, the methods that
@@ -38,7 +42,7 @@
        IDENTIFICATION DIVISION.
        OBJECT.
        PROCEDURE DIVISION.
-       METHOD-ID. GET PROPERTY N OVERRIDE.
+<<     METHOD-ID. GET PROPERTY N OVERRIDE.
        DATA DIVISION.
        LINKAGE SECTION.
        01 LK PIC 9.

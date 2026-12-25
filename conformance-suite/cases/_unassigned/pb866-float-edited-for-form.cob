@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb866-float-edited-for-form
 *> rules: [SR-13.18.40.3-12]
+*> flag: {kind: syntax, at: {from: 2023}}
+*> control: pb528_picture_editing_transparency_2023
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB866 - the FOR form IS barred on a floating-point edited item: 13.18.40.3 SR12's
       *> FOR-phrase rules - "Extended editing sign control symbols shall not be specified for a
@@ -13,7 +14,7 @@
        PROGRAM-ID. PB866FLOATEDITEDFORFORM.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 FF PIC T9.9(3)E+99 EDITING T FOR NEGATIVE IS "-".
+       01 FF PIC T9.9(3)E+99 EDITING T FOR NEGATIVE IS "-". *> <<
        PROCEDURE DIVISION.
            DISPLAY "X".
            STOP RUN.

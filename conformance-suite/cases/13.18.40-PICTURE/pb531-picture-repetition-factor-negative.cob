@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb531-picture-repetition-factor-negative
-*> rules: [SR-13.18.40.3-6, 2014-SR-13.18.40.2-6]
+*> rules: [SR-13.18.40.3-6, 2014-SR-13.18.40.2-6, 2002-SR-13.16.38.2-7]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb5118-repeat-after-any-symbol
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 13.18.40.3 SR6 - "An unsigned nonzero integer that is enclosed in parentheses indicates
       *> the number of consecutive occurrences of the symbol that immediately precedes the left
@@ -16,7 +17,7 @@
        PROGRAM-ID. PB531PICTUREREPETITIONFACTOR.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 W-1 PIC X(-3).
+       01 W-1 PIC X(-3). *> <<
        PROCEDURE DIVISION.
            DISPLAY "X".
            STOP RUN.

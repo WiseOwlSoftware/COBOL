@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: locale_picture_symbols_and_their_order
       *> rules: [2014-SR-13.18.40.2-30, 2014-SR-13.18.40.2-31,
-      *>    2014-SR-13.18.40.5-p9]
-      *> accept: [2014]
+      *>    2014-SR-13.18.40.5-p9, GR-13.18.40.5-15,
+      *>    2014-GR-13.18.40.4-15]
+      *> accept: {from: 2014}
       *> requires: [A.4.9]
       *> source-format: fixed
       *>---

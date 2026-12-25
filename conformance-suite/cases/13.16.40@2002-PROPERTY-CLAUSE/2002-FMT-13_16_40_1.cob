@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-FMT-13_16_40_1
-      *> rules: [2002-FMT-13.16.40.1]
-      *> accept: [2002, 2014]
+      *> rules: [2002-FMT-13.16.40.1, FMT-13.18.42.2,
+      *>    2014-FMT-13.18.42.1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:13.16.40.1 (PROPERTY clause). An output test: the program

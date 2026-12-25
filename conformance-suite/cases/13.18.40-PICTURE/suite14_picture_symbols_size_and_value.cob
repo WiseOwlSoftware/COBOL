@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: suite14_picture_symbols_size_and_value
       *> rules: [GR-13.18.40.4-14, 2014-GR-13.18.40.3-13,
-      *>    2002-GR-13.16.38.3-13]
+      *>    2002-GR-13.16.38.3-13, GR-13.18.40.4-11]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
