@@ -329,7 +329,7 @@ SWITCH IS OFF
 ## Proven by
 
 <!-- generated:proven-by -->
-124 conformance-suite test(s) name a rule of this entry in their header:
+127 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.3.7-SPECIAL-NAMES/l1c30_alphabet_count_at_native_bound`
 - `conformance-suite/cases/12.3.7-SPECIAL-NAMES/l1c30_thru_through_equivalent`
@@ -391,6 +391,7 @@ SWITCH IS OFF
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/low_value_in_the_class_clause_1985`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/pb5171-currency-sign-twice-85`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/pb5171-special-names-out-of-order-85`
+- `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/pb5171-special-names-out-of-order-85-control`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/pb5173_currency_sign_e_at_85`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/pb5173_currency_sign_lowercase_refused_at_85`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/pb5173_currency_sign_n_at_85`
@@ -425,6 +426,7 @@ SWITCH IS OFF
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/r85-alphabet-through-symbolic-character`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/r85-alphabet-through-symbolic-character-control`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/r85-alphabet-two-characters-after-through`
+- `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/r85-alphabet-two-characters-before-also`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/r85-class-literal-not-integer`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/r85-class-literal-not-integer-control`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/r85-class-literal-signed`
@@ -453,6 +455,7 @@ SWITCH IS OFF
 - `conformance-suite/cases/VI.6.10@1985-DISPLAY-STATEMENT/w85_ca3_figurative_display_pcs`
 - `conformance-suite/cases/VII.3.4@1985-CODE-SET-CLAUSE/1985-SR-VII_3_4_3-2`
 - `conformance-suite/cases/VII.3.4@1985-CODE-SET-CLAUSE/suite85_code_set_converts_both_ways`
+- `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/separate-program-names-class-85`
 - `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/w85_pb7024_global_local_names`
 - `conformance-suite/wiseowl/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/pb9740_locale_as_a_symbolic_character_85`
 <!-- /generated:proven-by -->

@@ -56,6 +56,10 @@
       *>   [ABC]    character; "ABC" does NOT (case is significant in
       *>            literal content) -> a case-folding compare prints
       *>            [xyz] twice.
+      *>   [ 1.5]   1.5 and -5 are ONE literal text-word each (III.2
+      *>   [-5.0]   L4.2 of 1985, 7.2.2.5 2)), so ==5== matches in
+      *>            neither. A literal split at its point or behind its
+      *>            sign prints [ 1.2] and [-2.0].
       *>   [ZZZ]    COPY ... REPLACING ==VALUE "AAA".== ...: the period
       *>            inside pseudo-text is an operand text-word, not the
       *>            statement's end; the library's VALUE "AAA". is
@@ -70,6 +74,9 @@
        01 N-ED  PIC Z,ZZ9.
        01 P-ED  PIC ZZ.ZZ.
        01 LIT1  PIC X(3) VALUE "P""Q".
+       01 D1    PIC 9V9 VALUE 1.5.
+       01 D2    PIC S9 VALUE -5.
+       01 D-ED  PIC -9.9.
        COPY pb1350cb REPLACING ==VALUE "AAA".== BY ==VALUE "ZZZ".==.
        PROCEDURE DIVISION.
        MAIN-PARA.
@@ -81,5 +88,9 @@
            DISPLAY "[" LIT1 "]"
            DISPLAY "[" "abc" "]"
            DISPLAY "[" "ABC" "]"
+           MOVE D1 TO D-ED
+           DISPLAY "[" D-ED "]"
+           MOVE D2 TO D-ED
+           DISPLAY "[" D-ED "]"
            DISPLAY "[" CB-V "]"
            STOP RUN.

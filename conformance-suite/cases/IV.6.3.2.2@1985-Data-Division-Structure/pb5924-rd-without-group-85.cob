@@ -1,11 +1,18 @@
       *>--- conformance-case
       *> id: pb5924-rd-without-group-85
       *> rules: [1985-FMT-IV.6.3.2.2.1]
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: [85]}
+      *> control: pb5924-rd-without-group-85-control
       *>---
-      *> kb/Work PB5924. §1985:XIII.3.4 (cite.py: OK): "must begin with a report description entry (RD entry) and be followed by one or more report group description entries"
-      *> An RD followed by no report group description entry is refused.
+      *> §1985:IV.6.3.2.2.1 prints the REPORT SECTION as
+      *> {report-group-description-entry} ... after each
+      *> report-description-entry, in braces, and §1985:XIII.3.4: the
+      *> section "must begin with a report description entry (RD entry)
+      *> and be followed by one or more report group description
+      *> entries". None follows the marked entry.
+      *> Fails if a report without a report group is accepted.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. NOGRP.
        ENVIRONMENT DIVISION.
@@ -16,11 +23,8 @@
        FILE SECTION.
        FD  PRT REPORT IS R-1.
        REPORT SECTION.
-       RD  R-1.
+<<     RD  R-1.
        PROCEDURE DIVISION.
        MAIN-P.
-           OPEN OUTPUT PRT.
-           INITIATE R-1.
-           TERMINATE R-1.
-           CLOSE PRT.
+           DISPLAY "REPORT".
            STOP RUN.

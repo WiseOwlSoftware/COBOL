@@ -33,6 +33,9 @@
       *> 2.0 (D). The symbolic-character fills the receiver with its
       *> character: E shows BBBB; with ALL it is the same, BBBB (F);
       *> ALL "AB" repeated and cut to four characters is ABAB (G).
+      *> In a DISPLAY statement the symbolic-character is associated
+      *> with no data item, so it is one character
+      *> (§1985:IV.4.2.2.2.3 GRL2.2): [B] (H).
       *> How it can fail: a compiler that rejects a numeric literal
       *> beginning with the decimal point, ZEROES or ZEROS where a
       *> numeric literal is required, or fills with only one symbolic
@@ -71,4 +74,5 @@
            DISPLAY "F " FOUR.
            MOVE ALL "AB" TO FOUR.
            DISPLAY "G " FOUR.
+           DISPLAY "H [" SC-B "]".
            STOP RUN.

@@ -6,7 +6,8 @@
       *>---
       *> kb/Work PB5924. §1985:IV.7.3.2 (cite.py: OK):
       *> "The section header must start in area A"
-      *> Section headers beginning in column 10 (area A) compile and run.
+      *> Section headers beginning in column 10, and one in column 11,
+      *> the last position of area A, compile and run.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SECL.
        DATA DIVISION.
@@ -16,4 +17,8 @@
          S1 SECTION.
        P1.
            DISPLAY X.
+           PERFORM S2.
            STOP RUN.
+          S2 SECTION.
+       P2.
+           DISPLAY "COL11".
