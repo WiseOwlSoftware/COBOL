@@ -2,7 +2,8 @@
       *> id: l1-invoke-returning-constant-record
       *> rules: [SR-14.9.23.3-22, 2014-SR-14.9.22.2-22]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2014}}
+      *> control: l1-invoke-returning-constant-record-control
       *>---
       *> ISO §2023:14.9.23.3 SR22 — "Identifier-4 is a receiving operand."
       *> (cite.py --check 14.9.23.3 OK, Syntax rule 22.)
@@ -25,7 +26,7 @@
       *> ARM: the RESOLVED path (class-name-1 naming a factory method).
       *> The universal arm is l1-invoke-returning-constant-record-
       *> universal.
-      *> Expected: COBOL1548 (docs/DIAGNOSTICS.md,
+      *> WiseOwl COBOL: COBOL1548 (docs/DIAGNOSTICS.md,
       *> constant-as-receiver).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1IV22RA.
@@ -39,7 +40,7 @@
           05 KA PIC X(4) VALUE "AAAA".
        PROCEDURE DIVISION.
        MAIN.
-           INVOKE L1IV22RK "FETCHR" RETURNING KA
+<<         INVOKE L1IV22RK "FETCHR" RETURNING KA
            DISPLAY KA
            STOP RUN.
        END PROGRAM L1IV22RA.

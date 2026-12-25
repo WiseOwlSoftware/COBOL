@@ -1,15 +1,17 @@
       *>--- conformance-case
       *> id: 2014-AR-15_74_2-3
-      *> rules: [2014-AR-15.74.2-3]
+      *> rules: [2014-AR-15.74.2-3, AR-15.79.3-3]
+      *> flag: {kind: syntax, at: {from: 2014},
+      *>    why: "The argument rule states the number, class, category or
+      *>    type of an argument, and SR8 of the function-identifier sends
+      *>    to it"}
+      *> control: 2014-AR-15_74_2-3-legal
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:15.74.2 AR3 (SECONDS-FROM-FORMATTED-TIME function). A
-      *> refusal: the rule forbids line 12 of the program below, and
-      *> WiseOwl refuses it at 2014 with COBOL1627 there; a compiler
-      *> that accepts it fails. Placed from written and run by
-      *> inventory-2014 r25 by scripts/spec/place_witnesses.py (kb/Work
-      *> PB4995).
+      *> §2014:15.74.2 AR3, §2023:15.79.3 AR3: "Argument-2 shall have the
+      *> same type as argument-1." The format is national and T is
+      *> alphanumeric. Fails in a compiler that refuses a national
+      *> argument-2 only.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SFN.
        DATA DIVISION.
@@ -22,5 +24,5 @@
        PROCEDURE DIVISION.
            COMPUTE R =
                FUNCTION SECONDS-FROM-FORMATTED-TIME(
-               N"hhmmss" T)
+<<             N"hhmmss" T)
            STOP RUN.

@@ -15,7 +15,8 @@
 *> The point may stand first or last in the significand: .75 and 5.
 *> An exponent of four digits is not the format of 2002, but 2014 has it,
 *> so it is not written; an exponent with a decimal point is of no edition
-*> and sets EC-ARGUMENT-FUNCTION to exist.
+*> and sets EC-ARGUMENT-FUNCTION to exist. So does an exponent without its
+*> sign, which the braces of the format ask for.
 *> Fails if e is refused or read as another letter, if the national text is
 *> not read, or if the sign of the exponent is ignored.
 >>TURN EC-ARGUMENT-FUNCTION CHECKING ON
@@ -51,6 +52,9 @@ MAIN-P.
     COMPUTE E ROUNDED = FUNCTION NUMVAL-F("5.")
     DISPLAY E
     DISPLAY "EXPONENT 2.0"
+    COMPUTE E ROUNDED = FUNCTION NUMVAL-F(A)
+    DISPLAY "EXPONENT WITHOUT A SIGN"
+    MOVE "1.5E2" TO A
     COMPUTE E ROUNDED = FUNCTION NUMVAL-F(A)
     DISPLAY "END"
     STOP RUN.
