@@ -311,7 +311,7 @@ SAME 012 012
 ## Proven by
 
 <!-- generated:proven-by -->
-108 conformance-suite test(s) name a rule of this entry in their header:
+110 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.14@2002-DATA-DESCRIPTION-ENTRY/2002-SR-13_14_2-1`
 - `conformance-suite/cases/13.14@2002-DATA-DESCRIPTION-ENTRY/g2-dde-fd-external-filler-record`

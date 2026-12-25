@@ -221,7 +221,7 @@ AT END: 10
 ## Proven by
 
 <!-- generated:proven-by -->
-68 conformance-suite test(s) name a rule of this entry in their header:
+70 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.4.5-File-control/pb4236_assign_clause_forms`
 - `conformance-suite/cases/12.4.5-File-control/pb829_assign_device_class`
