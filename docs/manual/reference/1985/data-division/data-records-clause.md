@@ -131,7 +131,7 @@ ITEM BOLT   QTY 025
 ## Proven by
 
 <!-- generated:proven-by -->
-9 conformance-suite test(s) name a rule of this entry in their header:
+10 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/VII.2@1985-ENVIRONMENT-DIVISION-IN-THE-SEQUENTIAL-I/1985-GR-VII_2_12-p1`
 - `conformance-suite/cases/VII.2@1985-ENVIRONMENT-DIVISION-IN-THE-SEQUENTIAL-I/1985-GR-VII_2_12-p1-use-85`
@@ -141,5 +141,6 @@ ITEM BOLT   QTY 025
 - `conformance-suite/cases/VII.3.5@1985-DATA-RECORDS-CLAUSE/1985-GR-VII_3_5_4-1`
 - `conformance-suite/cases/VII.3.5@1985-DATA-RECORDS-CLAUSE/1985-GR-VII_3_5_4-2`
 - `conformance-suite/cases/VII.3.5@1985-DATA-RECORDS-CLAUSE/1985-SR-VII_3_5_3-1`
+- `conformance-suite/cases/VII.3.5@1985-DATA-RECORDS-CLAUSE/1985-SR-VII_3_5_3-1-control`
 - `conformance-suite/cases/VII.3.5@1985-DATA-RECORDS-CLAUSE/suite02-data-records-flagged`
 <!-- /generated:proven-by -->
