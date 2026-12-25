@@ -403,6 +403,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
             ReportUnidentified(dref, written);
             return null;
         }
+        if (refs.Site is not null) data.State.ResolvedOperands.RecordItem(dref, item);   // as ReferenceResolver.Identify records it
         ScreenLinkageReference(dref, item);
         return item;
     }
