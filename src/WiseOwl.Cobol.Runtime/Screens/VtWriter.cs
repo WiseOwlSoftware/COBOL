@@ -19,11 +19,12 @@ namespace WiseOwl.Cobol.Runtime.Screens;
 /// 0 to 7 is the device's default (SGR 39, 49; row I5 of the design's section 2.14). Without color (row I6) no color is
 /// written and the other attributes stay.</para>
 /// <para><b>Characters wider or narrower than a cell (section 5.6, row I11).</b> A position of the virtual screen is one
-/// character; a device shows a character of East Asian width W or F in two cells and a combining character in none. The
-/// writer knows cells, not fields, so it lays out each run of positions that share a rendition by itself: the run begins at its
-/// own column and takes exactly its count of cells. Inside the run a wide character moves what follows it one cell to the right
-/// until a space of the run is left out, a combining character moves it one cell to the left until a space is added, and what
-/// does not fit at the end of the run is cut. A line that holds such a character is drawn whole when any of it changes.</para>
+/// character; a device shows a character of East Asian width W or F in two cells and a combining character in none
+/// (<see cref="ScreenCellWidth"/>). The writer lays out each run of the screen by itself (<see cref="VirtualScreen.BeginsRun"/>:
+/// what one statement put for one field, or one clearing): the run begins at its own column and takes exactly its count of
+/// cells. Inside the run a wide character moves what follows it one cell to the right until a space of the run is left out, a
+/// combining character moves it one cell to the left until a space is added, and what does not fit at the end of the run is
+/// cut. A line that holds such a character is drawn whole when any of it, or where its runs begin, changes.</para>
 /// <para><b>Control characters</b> of the data are drawn as spaces: a data item never sends the device a control function.</para>
 /// </remarks>
 internal sealed class VtWriter
@@ -40,6 +41,8 @@ internal sealed class VtWriter
 
     private TerminalSize _size;
     private ScreenCell[] _shown = [];
+    /// <summary>For each position of a line that was laid out by its runs, whether a run begins there.</summary>
+    private bool[] _shownBegins = [];
     /// <summary>For each line, whether what the device shows of it holds a character that is not one cell wide.</summary>
     private bool[] _uneven = [];
     private int[] _cellOf = [];
@@ -80,21 +83,27 @@ internal sealed class VtWriter
         if (whole) Erase(screen.Size);
         int columns = _size.Columns;
         ScreenCell[] row = new ScreenCell[columns];
+        bool[] begins = new bool[columns];
         for (int line = 1; line <= _size.Lines; line++)
         {
-            if (!whole && !screen.TryGetChanged(line, out _, out _)) continue;
+            // Where the runs begin is no part of the screen's record of changes, so a line laid out by its runs is read again.
+            if (!whole && !_uneven[line - 1] && !screen.TryGetChanged(line, out _, out _)) continue;
             bool uneven = false;
             for (int c = 0; c < columns; c++)
             {
                 ScreenCell cell = Drawable(screen[line, c + 1]);
                 row[c] = cell;
-                uneven |= cell.Character >= '\u0300' && (char.IsSurrogate(cell.Character) || DeviceWidth.Of(cell.Character) != 1);
+                begins[c] = screen.BeginsRun(line, c + 1);
+                uneven |= cell.Character >= '\u0300' && (char.IsSurrogate(cell.Character) || ScreenCellWidth.Of((int)cell.Character) != 1);
             }
             Span<ScreenCell> shown = _shown.AsSpan((line - 1) * columns, columns);
-            if (shown.SequenceEqual(row)) continue;
-            if (uneven || _uneven[line - 1]) DrawLine(line, row);
+            Span<bool> shownBegins = _shownBegins.AsSpan((line - 1) * columns, columns);
+            bool byRuns = uneven || _uneven[line - 1];
+            if (shown.SequenceEqual(row) && (!byRuns || shownBegins.SequenceEqual(begins))) continue;
+            if (byRuns) DrawLine(line, row, begins);
             else DrawChanges(line, row, shown);
             row.CopyTo(shown);
+            begins.CopyTo(shownBegins);
             _uneven[line - 1] = uneven;
             _drawn = true;
         }
@@ -160,6 +169,7 @@ internal sealed class VtWriter
         _size = size;
         _shown = new ScreenCell[size.Lines * size.Columns];
         _shown.AsSpan().Fill(Empty);
+        _shownBegins = new bool[_shown.Length];
         _uneven = new bool[size.Lines];
         _cellOf = new int[size.Columns + 1];
         _pen = Plain;
@@ -213,20 +223,28 @@ internal sealed class VtWriter
         }
     }
 
-    /// <summary>A whole line: each run of positions of one rendition, at its own column and in exactly its cells.</summary>
-    private void DrawLine(int line, ReadOnlySpan<ScreenCell> row)
+    /// <summary>A whole line: each run, at its own column and in exactly its cells.</summary>
+    private void DrawLine(int line, ReadOnlySpan<ScreenCell> row, ReadOnlySpan<bool> begins)
     {
         int first = 0;
         while (first < row.Length)
         {
-            Rendition rendition = RenditionOf(row[first]);
-            int end = first + 1;
-            while (end < row.Length && RenditionOf(row[end]) == rendition) end++;
+            int end = RunEnd(row, begins, first);
             MoveTo(line, first + 1);
-            Select(rendition);
+            Select(RenditionOf(row[first]));
             LayOut(row, first, end, _text, null);
             first = end;
         }
+    }
+
+    /// <summary>The position after the run that begins at <paramref name="first"/>: where the next run begins, or where the
+    /// rendition changes (what a device draws in one rendition is the most a run can be).</summary>
+    private static int RunEnd(ReadOnlySpan<ScreenCell> row, ReadOnlySpan<bool> begins, int first)
+    {
+        Rendition rendition = RenditionOf(row[first]);
+        int end = first + 1;
+        while (end < row.Length && !begins[end] && RenditionOf(row[end]) == rendition) end++;
+        return end;
     }
 
     /// <summary>The device column of a position of the screen: the position's own column, unless a character of its run that
@@ -235,25 +253,26 @@ internal sealed class VtWriter
     {
         if (line < 1 || line > _size.Lines || column < 1 || column > _size.Columns || !_uneven[line - 1]) return column;
         ReadOnlySpan<ScreenCell> row = _shown.AsSpan((line - 1) * _size.Columns, _size.Columns);
+        ReadOnlySpan<bool> begins = _shownBegins.AsSpan((line - 1) * _size.Columns, _size.Columns);
         Rendition rendition = RenditionOf(row[column - 1]);
-        int first = column - 1, end = column;
-        while (first > 0 && RenditionOf(row[first - 1]) == rendition) first--;
-        while (end < row.Length && RenditionOf(row[end]) == rendition) end++;
-        LayOut(row, first, end, null, _cellOf);
+        int first = column - 1;
+        while (first > 0 && !begins[first] && RenditionOf(row[first - 1]) == rendition) first--;
+        LayOut(row, first, RunEnd(row, begins, first), null, _cellOf);
         return _cellOf[column - 1] + 1;
     }
 
-    /// <summary>Lay out the positions <paramref name="first"/> up to <paramref name="end"/> of a row, which share a rendition, in
+    /// <summary>Lay out the positions <paramref name="first"/> up to <paramref name="end"/> of a row, one run, in
     /// the cells of the same numbers: the rule of the class remarks. The characters go to <paramref name="text"/>, and the cell
     /// of each position to <paramref name="cellOf"/>, when given.</summary>
     private static void LayOut(ReadOnlySpan<ScreenCell> row, int first, int end, StringBuilder? text, int[]? cellOf)
     {
         int cell = first;
+        bool cut = false;   // a character did not fit: nothing after it is drawn
         for (int position = first; position < end; position++)
         {
             char c = row[position].Character;
             if (cellOf is not null) cellOf[position] = Math.Min(cell, end - 1);
-            if (cell >= end) continue;   // cut
+            if (cut) continue;
             if (c == ' ')
             {
                 if (cell > position) continue;   // a space left out: the wide character before it has its second cell
@@ -264,9 +283,9 @@ internal sealed class VtWriter
             }
             int width;
             bool pair = char.IsHighSurrogate(c) && position + 1 < end && char.IsLowSurrogate(row[position + 1].Character);
-            if (pair) width = DeviceWidth.OfPair(c, row[position + 1].Character);
+            if (pair) width = ScreenCellWidth.Of(char.ConvertToUtf32(c, row[position + 1].Character));
             else if (char.IsSurrogate(c)) { c = '\uFFFD'; width = 1; }
-            else width = DeviceWidth.Of(c);
+            else width = ScreenCellWidth.Of((int)c);
 
             if (width == 0)
             {
@@ -276,6 +295,7 @@ internal sealed class VtWriter
             if (cell + width > end)
             {
                 for (; cell < end; cell++) text?.Append(' ');   // half a wide character does not fit
+                cut = true;
                 continue;
             }
             text?.Append(c);

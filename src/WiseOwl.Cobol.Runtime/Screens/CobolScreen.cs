@@ -147,7 +147,7 @@ public sealed class CobolScreen
             ScreenFieldSpec entry = _layout[shown.Field.Item];
             int visible = shown.Field.VisibleLength;
             fields[i] = new EditorField(shown.Field.Line, shown.Field.Column, entry.Category, entry.Behavior,
-                shown.Fitted[..visible], shown.Fitted[visible..]);
+                shown.Fitted[..visible], shown.Fitted[visible..], entry.FullDigits, shown.Unchanged);
         }
         var editor = new FieldEditor(fields, (number, text) => _consistent(inputs[number].Field.Item, text), _decimalPointIsComma,
             _currencySigns);
@@ -177,15 +177,14 @@ public sealed class CobolScreen
 
         // §2023:14.9.1.4 GR22: each input field is transferred to its TO or USING item, in declaration order (row I1). A field the
         // operator changed gives its characters; any other gives the whole device form of its value, for a numeric-edited item
-        // the numeric form of that value, so it returns the value even when its positions could not show it. GR21: "the fields
-        // with inconsistent data are not transferred".
+        // the numeric form of that value, so it returns the value even when its positions could not show it
+        // (EditorField.Transfer). GR21: "the fields with inconsistent data are not transferred".
         string crtStatus = editor.CrtStatus!;
         bool terminatorPressed = crtStatus[0] is '0' or '1' or '2';
         for (int i = 0; i < fields.Length; i++)
         {
             PlacedField field = inputs[i].Field;
-            string text = fields[i].Changed ? fields[i].Text : inputs[i].Unchanged;
-            if (_store(field.Item, field.Occurrence1, field.Occurrence2, text)) continue;
+            if (_store(field.Item, field.Occurrence1, field.Occurrence2, fields[i].Transfer)) continue;
             crtStatus = InconsistentData;
         }
         if (crtStatus == InconsistentData) statement.Log.Add(ScreenConditions.DataIncompatible);
