@@ -83,8 +83,14 @@ public sealed class ScriptedTerminal : ITerminal
     /// <summary>The terminal is in screen mode.</summary>
     public bool InScreenMode { get; private set; }
 
+    /// <summary>How many times screen mode was entered.</summary>
+    public int Entered { get; private set; }
+
     /// <summary>How many times screen mode was left.</summary>
     public int Left { get; private set; }
+
+    // The screen of the session: the one EnterScreenMode was given.
+    private VirtualScreen? _screen;
 
     /// <summary>The keys not yet read.</summary>
     public int KeysLeft => _keys.Count;
@@ -95,11 +101,24 @@ public sealed class ScriptedTerminal : ITerminal
         foreach (TerminalKey key in Keys(keys)) _keys.Enqueue(key);
     }
 
-    /// <inheritdoc/>
-    public void EnterScreenMode(VirtualScreen screen) => InScreenMode = true;
+    /// <summary>Enter screen mode. The runtime enters once for a session (docs/rearchitecture/DESIGN-screen-facility.md section
+    /// 4.2): a second call without a leaving between them fails the test.</summary>
+    public void EnterScreenMode(VirtualScreen screen)
+    {
+        if (InScreenMode) throw new InvalidOperationException("EnterScreenMode was called on a terminal that is in screen mode");
+        InScreenMode = true;
+        Entered++;
+        _screen = screen;
+    }
 
-    /// <inheritdoc/>
-    public void Present(VirtualScreen screen) => Presented.Add(new PresentedScreen(screen));
+    /// <summary>Copy the screen. The runtime presents only in screen mode and always the session's screen: anything else fails
+    /// the test.</summary>
+    public void Present(VirtualScreen screen)
+    {
+        if (!InScreenMode) throw new InvalidOperationException("Present was called on a terminal that is not in screen mode");
+        if (!ReferenceEquals(screen, _screen)) throw new InvalidOperationException("Present was given another screen than EnterScreenMode");
+        Presented.Add(new PresentedScreen(screen));
+    }
 
     /// <inheritdoc/>
     public TerminalKey? ReadKey() => _keys.TryDequeue(out TerminalKey key) ? key : null;
@@ -112,6 +131,7 @@ public sealed class ScriptedTerminal : ITerminal
     {
         if (InScreenMode) Left++;
         InScreenMode = false;
+        _screen = null;
     }
 
     /// <summary>The keys a script names: <c>{Enter}</c>, <c>{Tab}</c>, <c>{F3}</c> and the other members of
