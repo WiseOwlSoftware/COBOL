@@ -1,1 +1,1 @@
-{"refuse-at": ["85"], "expect": "COBOL1560: the SCREEN SECTION"}
+{"refuse-at": ["85"], "expect": "COBOL0900: the SCREEN SECTION requires COBOL-2002"}
