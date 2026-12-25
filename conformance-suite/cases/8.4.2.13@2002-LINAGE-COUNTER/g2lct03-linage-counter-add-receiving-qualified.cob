@@ -1,8 +1,11 @@
       *>--- conformance-case
       *> id: g2lct03-linage-counter-add-receiving-qualified
-      *> rules: [2002-SR-8.4.2.13.2-2, 2014-SR-8.4.2.14.2-2]
+      *> rules: [2002-SR-8.4.2.13.2-2, 2014-SR-8.4.2.14.2-2,
+      *>    SR-8.4.3.14.3-2]
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: g2lct03-linage-counter-add-receiving-qualified-control
       *>---
       *> §2002:8.4.2.13.2 SR2 - "The LINAGE-COUNTER identifier shall not
       *> be referenced as a receiving operand." Here it is
@@ -25,6 +28,6 @@
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT LPF.
-           ADD 1 TO LINAGE-COUNTER OF LPF.
+<<         ADD 1 TO LINAGE-COUNTER OF LPF.
            CLOSE LPF.
            STOP RUN.

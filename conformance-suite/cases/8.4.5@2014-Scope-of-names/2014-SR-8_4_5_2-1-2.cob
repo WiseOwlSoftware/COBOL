@@ -1,15 +1,19 @@
       *>--- conformance-case
       *> id: 2014-SR-8_4_5_2-1-2
-      *> rules: [2014-SR-8.4.5.2-1]
-      *> accept: [2014]
+      *> rules: [2002-SR-8.4.5.2-1, 2014-SR-8.4.5.2-1, SR-8.4.6.3-1]
+      *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:8.4.5.2 SR1 (Scope of names). An output test: the program
-      *> must translate and run at 2014 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from
-      *> written and run by inventory-2014 r7 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:8.4.6.3 SR1 (§2002:8.4.5.2 SR1, §2014:8.4.5.2 SR1): the
+      *> name of a program without the common attribute that is directly
+      *> contained within another program "may be referenced only by
+      *> statements included in that containing program". S11Q is
+      *> directly contained in S11P, which S11O contains: the CALL in
+      *> S11P reaches it, and the CALL in S11O, two levels up, does
+      *> not. S11P is contained in S11O, so the CALL "S11P" in S11Q
+      *> does not reach it. No other program has these names, so the
+      *> ON EXCEPTION phrase is executed. Fails if a program finds the
+      *> programs at every level below it.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S11O.
 
