@@ -1,0 +1,261 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using Antlr4.Runtime;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
+using WiseOwl.Cobol.Compiler.Binding.Procedure;
+using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
+using WiseOwl.Cobol.Editions.Diagnostics;
+using WiseOwl.Cobol.Editions.Intrinsics;
+using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Screens;
+
+namespace WiseOwl.Cobol.Compiler.Binding.ScreenSection;
+
+using Core = CobolParserCore;
+
+/// <summary>
+/// The procedure phase of the SCREEN SECTION (docs/rearchitecture/DESIGN-screen-facility.md section 3.1): the operands that are data
+/// references, and each elementary item's two transfers. A screen item is a description and not storage, so each item gets a
+/// conceptual item, a compiler temporary of its own description, and the transfers are the statements the standard names: the MOVE
+/// into the item (§2023:14.9.11.4 GR13, §2023:14.9.1.4 GR13) and, out of it, COMPUTE of NUMVAL or NUMVAL-C over the field's characters
+/// or the MOVE (§2023:14.9.1.4 GR22). Every MOVE is bound by <see cref="MoveBinder.BindMoveOf"/>, so editing, justification,
+/// de-editing, national conversion and the legality table arrive with no rule written here. An item in a table is bound once,
+/// against one occurrence-number temporary per dimension, which subscripts the operand (§2023:13.18.38.4 GR5).
+/// </summary>
+internal sealed class ScreenTransferBinder(BinderContext ctx, StatementBinder host)
+{
+    private EditionContext Edition => ctx.Edition;
+
+    private string Rule(string y2002, string y2014, string y2023) => Edition.Edition.CiteRuleFrom2002(y2002, y2023, y2014);
+
+    /// <summary>Bind the operands and transfers of every screen record this element declares.</summary>
+    public void BindScreenRecords()
+    {
+        var scope = ctx.Data.State.Screens;
+        foreach (var entry in scope.Entries)
+        {
+            using var at = Edition.At(entry.Syntax);
+            string where = $"screen description entry '{entry.Model.Name ?? "FILLER"}'";
+            foreach (var (reference, clause) in entry.Operands)
+                entry.Model.Record.Operands.Add(PositionOrColorOperand(reference, clause, where));
+            if (entry.Picture is not null) BindTransfers(entry, where);
+        }
+    }
+
+    /// <summary>The identifier of a LINE or COLUMN clause (§2023:13.18.35.3 SR12, §2023:13.18.14.3 SR12: an elementary unsigned
+    /// integer data item) or of a color clause (§2023:13.18.23.3 SR1, §2023:13.18.4.3 SR1: an unsigned integer data item).</summary>
+    private BoundOperand PositionOrColorOperand(Core.DataReferenceContext reference, ParserRuleContext clause, string where)
+    {
+        using var at = Edition.At(reference);
+        var (operand, steps) = host.Window.Capture(() => host.Expr.FieldOperand(reference));
+        bool position = clause is Core.ScreenLineClauseContext or Core.ScreenColumnClauseContext;
+        var item = (operand as BoundFieldOperand)?.Place.DescribedItem;
+        bool integer = item?.Pic is { Category: PicCategory.Numeric, Scale: 0, Signed: false, IsRecovery: false } && steps is not { Count: > 0 };
+        if (operand is BoundFieldOperand && !integer || operand is not (BoundFieldOperand or BoundOperandError))
+        {
+            string name = clause switch
+            {
+                Core.ScreenLineClauseContext => "LINE", Core.ScreenColumnClauseContext => "COLUMN",
+                Core.ScreenForegroundColorClauseContext => "FOREGROUND-COLOR", _ => "BACKGROUND-COLOR",
+            };
+            string rule = clause switch
+            {
+                Core.ScreenLineClauseContext => Rule("§2002:13.16.33.2 SR12", "§2014:13.18.35.2 SR12", "§2023:13.18.35.3 SR12"),
+                Core.ScreenColumnClauseContext => Rule("§2002:13.16.14.2 SR12", "§2014:13.18.14.2 SR12", "§2023:13.18.14.3 SR12"),
+                Core.ScreenForegroundColorClauseContext => Rule("§2002:13.16.21.2 SR1", "§2014:13.18.23.2 SR1", "§2023:13.18.23.3 SR1"),
+                _ => Rule("§2002:13.16.4.2 SR1", "§2014:13.18.4.2 SR1", "§2023:13.18.4.3 SR1"),
+            };
+            Edition.Error(position ? DiagnosticCatalog.ScreenPositionOperand : DiagnosticCatalog.ScreenColorOperand,
+                $"{where}: the identifier '{WrittenSource.Of(reference)}' of the {name} clause shall be described as "
+                + $"{(position ? "an elementary unsigned integer data item" : "an unsigned integer data item")} ({rule})");
+        }
+        return operand!;
+    }
+
+    /// <summary>Make the item's conceptual item and bind its transfers.</summary>
+    private void BindTransfers(ScreenEntry entry, string where)
+    {
+        var picture = entry.Picture!;
+        string tag = $"R{entry.Model.Record.Ordinal}I{entry.Model.Index}";
+        if (Temporary(picture, "__SCR-", "__scr", tag, entry.Justified, entry.BlankWhenZero) is not { } conceptual) return;
+
+        // One occurrence-number temporary per dimension, outermost first.
+        List<DataItem> occurrenceItems = [];
+        List<Place> occurrences = [];
+        for (int d = 0; d < entry.Dimensions.Count; d++)
+        {
+            var model = new DataItem { Level = 1, CobolName = "__SCR-OCC", ClrName = "__scrOcc", Pic = PicInfo.BinaryItem(Usage.BinaryDouble, signed: true) };
+            var temp = ctx.Data.Temps.Create(model, "__SCR-OCC-", "__scrOcc", $"{tag}D{d + 1}");
+            if (ctx.Refs.Places.ResolveItem(temp) is not { } place) return;
+            occurrenceItems.Add(temp);
+            occurrences.Add(place);
+        }
+        entry.Model.Occurrences = occurrences;
+
+        var numeric = entry.Model.Spec.Category is ScreenFieldCategory.Numeric or ScreenFieldCategory.NumericEdited;
+        Place? device = numeric ? DeviceItem(picture, tag) : null;
+
+        // Into the item: FROM, USING or VALUE (§2023:13.18.25.4 GR1, §2023:13.18.61.4 GR1, §2023:13.18.63.4 GR10).
+        var mark = host.Window.Mark;
+        BoundOperand? source =
+            entry.From is { } from ? from.dataReference() is { } fromReference ? Identifier(entry, fromReference, occurrenceItems, where, "FROM")
+                : from.literal() is { } literal ? FromLiteral(literal, where) : null
+            : entry.Using is { } usingClause ? Identifier(entry, usingClause.dataReference(), occurrenceItems, where, "USING")
+            : entry.Value is { } value ? value.nonNumericLiteral() is { } quoted ? host.Expr.NonNumericLiteralOperand(quoted) : host.Expr.NumericLiteralOperand(value.GetText())
+            : null;
+        if (source is not null and not BoundOperandError)
+        {
+            if (MoveTable16.Validity(source, conceptual, Edition.Edition) is { } refusal)
+                Edition.Error(DiagnosticCatalog.ScreenSourceCategory, $"{where}: the operand of the {(entry.Using is not null ? "USING" : entry.From is not null ? "FROM" : "VALUE")} "
+                    + $"clause cannot be moved to the screen item: {refusal.Reason} ("
+                    + (entry.Using is not null ? Rule("§2002:13.16.59.2 SR2", "§2014:13.18.61.2 SR2", "§2023:13.18.61.3 SR2")
+                                               : Rule("§2002:13.16.23.2 SR2", "§2014:13.18.25.2 SR2", "§2023:13.18.25.3 SR2")) + ")");
+            else
+            {
+                List<BoundStatement> steps = [.. host.Window.TakeOperandSteps(mark) ?? []];
+                steps.Add(host.Move.BindMoveOf(source, [conceptual], IntoScreenItem));
+                // The device form of a numeric item (row I4) is the MOVE of the conceptual item to its device item; a
+                // numeric-edited item appears as its own edited characters, and its device item holds the numeric form that
+                // stands for a field the operator did not change.
+                if (device is not null) steps.Add(host.Move.BindMoveOf(new BoundFieldOperand(conceptual), [device], IntoScreenItem));
+                entry.Model.Load = new ScreenLoad(steps, entry.Model.Spec.Category is ScreenFieldCategory.Numeric && device is not null ? device : conceptual)
+                {
+                    NumericForm = entry.Model.Spec.Category is ScreenFieldCategory.NumericEdited ? device : null,
+                };
+            }
+        }
+
+        // Out of the item: TO or USING (§2023:13.18.56.4 GR1).
+        var destination = entry.To?.dataReference() ?? entry.Using?.dataReference();
+        if (destination is null) return;
+        mark = host.Window.Mark;
+        if (Identifier(entry, destination, occurrenceItems, where, entry.Using is not null ? "USING" : "TO") is not BoundFieldOperand { Place: var receiver }) return;
+        if (MoveTable16.Validity(new BoundFieldOperand(conceptual), receiver, Edition.Edition) is { } storeRefusal)
+        {
+            Edition.Error(DiagnosticCatalog.ScreenDestinationCategory, $"{where}: the screen item cannot be moved to the operand of the "
+                + $"{(entry.Using is not null ? "USING" : "TO")} clause: {storeRefusal.Reason} ("
+                + (entry.Using is not null ? Rule("§2002:13.16.59.2 SR1", "§2014:13.18.61.2 SR1", "§2023:13.18.61.3 SR1")
+                                           : Rule("§2002:13.16.54.2 SR1", "§2014:13.18.56.2 SR1", "§2023:13.18.56.3 SR1")) + ")");
+            return;
+        }
+        List<BoundStatement> store = [.. host.Window.TakeOperandSteps(mark) ?? []];
+        if (!numeric)
+        {
+            // MOVE screen-item TO receiving-field: the field's characters are the conceptual item's own.
+            store.Add(host.Move.BindMoveOf(new BoundFieldOperand(conceptual), [receiver], OutOfScreenItem));
+            entry.Model.Store = new ScreenStore(conceptual, store);
+            return;
+        }
+        // COMPUTE receiving-field = FUNCTION NUMVAL (text), or NUMVAL-C for a numeric-edited item, over the field's characters.
+        var textPicture = new PicInfo(PicCategory.Alphanumeric, Usage.Display, Length: picture.Length, Digits: 0, Scale: 0, Signed: false);
+        if (Temporary(textPicture, "__SCR-TEXT-", "__scrText", tag, justified: false, blankWhenZero: false) is not { } text) return;
+        var function = entry.Model.Spec.Category is ScreenFieldCategory.Numeric ? IntrinsicFunction.Numval : IntrinsicFunction.NumvalC;
+        var call = new BoundIntrinsicCall(IntrinsicCatalog.Of(function), [new BoundFieldOperand(text)], PicCategory.Numeric) { Arithmetic = ctx.Options.Arithmetic };
+        store.Add(new BoundCompute(call, [new Receiver(receiver, CobolRounding.Truncation, Rounded: false)], SizeError: null));
+        entry.Model.Store = new ScreenStore(text, store);
+    }
+
+    /// <summary>The MOVE into a screen item.</summary>
+    private static readonly ImplicitMovePhrase IntoScreenItem = new("DISPLAY screen", "ISO §2023:14.9.11.4 GR13")
+    {
+        Cite2002 = "ISO §2002:14.8.10.3 GR12", Cite2014 = "ISO §2014:14.9.10.3 GR12", ValidityAskedByStatement = true,
+    };
+
+    /// <summary>The MOVE out of a screen item.</summary>
+    private static readonly ImplicitMovePhrase OutOfScreenItem = new("ACCEPT screen", "ISO §2023:14.9.1.4 GR22")
+    {
+        Cite2002 = "ISO §2002:14.8.1.3 GR22", Cite2014 = "ISO §2014:14.9.1.3 GR22", ValidityAskedByStatement = true,
+    };
+
+    /// <summary>A compiler temporary of a description.</summary>
+    private Place? Temporary(PicInfo picture, string cobolPrefix, string clrPrefix, string tag, bool justified, bool blankWhenZero)
+    {
+        var model = new DataItem { Level = 1, CobolName = cobolPrefix + "MODEL", ClrName = clrPrefix + "Model", Pic = picture, Justified = justified, BlankWhenZero = blankWhenZero };
+        return ctx.Refs.Places.ResolveItem(ctx.Data.Temps.Create(model, cobolPrefix, clrPrefix, tag));
+    }
+
+    /// <summary>The device item of a numeric or numeric-edited item (docs/rearchitecture/DESIGN-screen-facility.md row I4): the
+    /// numeric-edited item <c>-9(i).9(d)</c> with the program's decimal separator, no sign position for an unsigned item and no
+    /// point without decimal places. Null when the PICTURE has no digit position.</summary>
+    private Place? DeviceItem(PicInfo picture, string tag)
+    {
+        int integers = Math.Max(picture.Digits - picture.Scale, 0), decimals = Math.Max(picture.Scale, 0);
+        if (integers + decimals == 0) return null;
+        bool comma = ctx.Data.State.Configuration.DecimalPointIsComma;
+        string text = (picture.PictureIsSignedNumeric || picture.Category is PicCategory.NumericEdited ? "-" : "")
+            + (integers > 0 ? $"9({integers})" : "") + (decimals > 0 ? $"{(comma ? ',' : '.')}9({decimals})" : "");
+        var device = PictureAnalyzer.Analyze(text, picture.Usage == Usage.National ? Usage.National : Usage.Display, Edition, "the device item of a screen item",
+            currencies: ctx.Data.State.Configuration.CurrencySigns, decimalPointIsComma: comma);
+        return device.IsRecovery ? null : Temporary(device, "__SCR-DEV-", "__scrDev", tag, justified: false, blankWhenZero: false);
+    }
+
+    /// <summary>A literal of the FROM clause; §2023:13.18.25.3 SR5 (from 2014) refuses a zero-length one.</summary>
+    private BoundOperand? FromLiteral(Core.LiteralContext literal, string where)
+    {
+        var operand = host.Expr.LiteralOperand(literal);
+        if (Edition.Edition.ScreenOperandRulesOf2014 && IntrinsicBinder.KnownWidth(operand) == 0)
+        {
+            using var at = Edition.At(literal);
+            Edition.Error(DiagnosticCatalog.ScreenFromZeroLength, $"{where}: the FROM clause writes a zero-length literal ("
+                + Edition.Edition.CiteRuleFrom2014("§2014:13.18.25.2 SR5", "§2023:13.18.25.3 SR5") + ")");
+            return null;
+        }
+        return operand;
+    }
+
+    /// <summary>The identifier of FROM, TO or USING. For an item in a table it is written without subscripts and is an element of
+    /// a table of the same dimensions (§2023:13.18.38.3 SR13, §2023:13.18.25.3 SR3), and it is bound subscripted by the
+    /// occurrence-number temporaries.</summary>
+    private BoundOperand? Identifier(ScreenEntry entry, Core.DataReferenceContext reference, List<DataItem> occurrenceItems, string where, string clause)
+    {
+        using var at = Edition.At(reference);
+        if (entry.Dimensions.Count == 0)
+        {
+            var plain = host.Expr.FieldOperand(reference);
+            if (plain is BoundFieldOperand { Place.DescribedItem: { } item }) ScreenOperandItem(item, reference, where, clause);
+            return plain;
+        }
+        string tableRule = Rule("§2002:13.16.36.2 SR12", "§2014:13.18.38.2 SR13", "§2023:13.18.38.3 SR13");
+        if (WrittenQualifiedName.Of(reference) is not { } written || ctx.Refs.Names.DataItemNamed(written) is not { } named
+            || reference.GetText().Contains('('))
+        {
+            Edition.Error(DiagnosticCatalog.ScreenOccursOperandTable, $"{where}: the screen item is in a table, so the identifier "
+                + $"'{WrittenSource.Of(reference)}' of the {clause} clause shall be a table element written without subscripts ({tableRule})");
+            return null;
+        }
+        List<int?> dimensions = [];
+        bool depending = false;
+        for (var p = named; p is not null; p = p.Parent)
+            if (p.IsTable) { dimensions.Insert(0, p.Occurs); depending |= p.OccursSpec?.Depending is not null || p.Occurs is null; }
+        if (depending || dimensions.Count != entry.Dimensions.Count || !dimensions.Select(d => d ?? 0).SequenceEqual(entry.Dimensions))
+        {
+            Edition.Error(DiagnosticCatalog.ScreenOccursOperandTable, $"{where}: the screen item is in a table of "
+                + $"{string.Join(" by ", entry.Dimensions)} occurrences, and '{WrittenSource.Of(reference)}' of the {clause} clause is "
+                + (depending ? "in a table of a variable number of occurrences" : dimensions.Count == 0 ? "in no table" : $"in a table of {string.Join(" by ", dimensions)} occurrences")
+                + $"; the two shall have the same number of dimensions and of occurrences in each ({tableRule})");
+            return null;
+        }
+        ScreenOperandItem(named, reference, where, clause);
+        List<Position> subscripts = [];
+        foreach (var occurrence in occurrenceItems)
+        {
+            if (PlaceBuilder.BuildAccessPath(occurrence, []) is not { } path) return null;
+            subscripts.Add(new PositionItemRead(path, occurrence, PositionReadForm.Subscript));
+        }
+        return ctx.Refs.ResolveByName(written, subscripts) is { } place ? new BoundFieldOperand(place) : null;
+    }
+
+    /// <summary>§2023:13.18.25.3 SR4, §2023:13.18.56.3 SR2, §2023:13.18.61.3 SR3 (from 2014): no variable-length group.</summary>
+    private void ScreenOperandItem(DataItem item, Core.DataReferenceContext reference, string where, string clause)
+    {
+        if (!Edition.Edition.ScreenOperandRulesOf2014 || !item.IsGroup || !DataItem.HasVariableLengthSubordinate(item)) return;
+        Edition.Error(DiagnosticCatalog.ScreenOperandItem, $"{where}: the identifier '{WrittenSource.Of(reference)}' of the {clause} "
+            + "clause is a variable-length group ("
+            + (clause == "FROM" ? Edition.Edition.CiteRuleFrom2014("§2014:13.18.25.2 SR4", "§2023:13.18.25.3 SR4")
+               : clause == "TO" ? Edition.Edition.CiteRuleFrom2014("§2014:13.18.56.2 SR2", "§2023:13.18.56.3 SR2")
+               : Edition.Edition.CiteRuleFrom2014("§2014:13.18.61.2 SR3", "§2023:13.18.61.3 SR3")) + ")");
+    }
+}
