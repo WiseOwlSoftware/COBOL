@@ -342,10 +342,22 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
     internal int? NamedRecordEntry(FileModel file, Place record, bool filePhrase)
     {
         if (filePhrase || !file.SelectsRecordEntry) return null;
-        if (!DialectBehaviors.IsActive(DialectBehavior.SelectWhenOnlyForFilePhraseStatements, ctx.Data.DialectLevel)) return null;
+        if (!SelectWhenIgnoredByRecordName) return null;
         int index = file.WrittenRecords.ToList().IndexOf(record.Item.Root);
         return index < 0 ? null : index;
     }
+
+    /// <summary>The entry the as-if WRITE of a SORT or MERGE GIVING transfer names, which is "a WRITE statement without any optional phrases" (§2023:14.9.40.4
+    /// GR15 b, §2023:14.9.24.4 GR12 b) and so one SELECT WHEN has no effect on where <see cref="NamedRecordEntry"/> says so of a record-name WRITE: the only
+    /// entry, or <see cref="RecordFormat.SelectedElseFirst"/> of several, since the transfer names no record. Null when the clauses select it or the file has none.</summary>
+    internal int? TransferRecordEntry(FileModel file)
+    {
+        if (!file.SelectsRecordEntry || !SelectWhenIgnoredByRecordName) return null;
+        return file.WrittenRecords.Count() == 1 ? 0 : RecordFormat.SelectedElseFirst;
+    }
+
+    /// <summary>Whether the SELECT WHEN clauses have no effect on a WRITE or REWRITE without the FILE phrase (§2023:13.18.51.4 GR2; not at <c>--std 2002</c>).</summary>
+    private bool SelectWhenIgnoredByRecordName => DialectBehaviors.IsActive(DialectBehavior.SelectWhenOnlyForFilePhraseStatements, ctx.Data.DialectLevel);
 
     /// <summary>The statements a READ, WRITE or REWRITE of a file with a FORMAT clause and no record description entry makes just before it executes, naming the entry
     /// of its INTO or FROM operand (ISO/IEC 1989:2002 §2002:13.16.22.3 GR2 c1, c2), and a WRITE or REWRITE of one with a CODE-SET clause alone, naming the FROM

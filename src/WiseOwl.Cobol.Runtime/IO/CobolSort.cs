@@ -150,6 +150,7 @@ public static class CobolSort
                 + "output procedure of an executing SORT/MERGE statement (ISO §2023:14.9.40.4 GR10 / GR13, §2023:14.9.24.4 GR8)");
         var f = Get(name);
         f.Begin(new SortWork(Stores.Memory, keys, collation?.Snapshot(), national?.Snapshot(), SortKeyCheck.ForStatement(keys)));
+        f.OpenTransferFile = null;
         f.LastReturnedImage = "";
         f.LastReturnedLength = 0;
         f.LastReturnedExtents = null;
@@ -438,6 +439,7 @@ public static class CobolSort
         _ = duplicatesInOrder;   // stability is unconditional — GR3 satisfied, GR4 (undefined) safely refined
         var f = Get(name);
         f.Phase = ProcedurePhase.None;   // the sequence phase ends the input procedure (§2023:14.9.40.4 GR9 a/b)
+        f.OpenTransferFile = null;       // and every USING file is closed: one the output procedure opens is the program's
         f.Work.Sequence(name);
     }
 
@@ -532,7 +534,24 @@ public static class CobolSort
 
     /// <summary>End the SORT/MERGE statement: drop the store, closing (and so deleting) every temporary run file it
     /// holds (the sort file has no persistent storage — ISO §9 sort-merge file model: only RELEASE/RETURN/SORT/MERGE
-    /// ever reference it; docs/CONFORMANCE.md §3 D-SWK (b)).</summary>
+    /// ever reference it; docs/CONFORMANCE.md §3 D-SWK (b)). A USING or GIVING file the SORT opened and a terminated transfer left open is closed
+    /// first (<see cref="TransferOpened"/>), whichever way the statement ends.</summary>
     [GeneratedCodeCallable]
-    public static void Close(string name) => Stores.Remove(name);
+    public static void Close(string name)
+    {
+        try { if (Get(name).OpenTransferFile is { } file) CobolFile.CloseLeftOpen(file); }
+        finally { Stores.Remove(name); }
+    }
+
+    /// <summary>The SORT's as-if OPEN of a USING or GIVING file has executed: when it was successful the statement owes the file its end.
+    /// ISO §2023:14.9.40.4 GR9 a), c): "When this phase terminates, the file referenced by file-name-2 [file-name-3] is not in an open mode" - also
+    /// when a fatal exception condition terminates the statement before the as-if CLOSE. The I-O status stays the one that terminated the statement
+    /// (<see cref="FileRegistry.CloseLeftOpen"/>). A file the program itself had open is not the statement's to close: its as-if OPEN is unsuccessful.
+    /// One file is kept: each transfer closes its file before the next one opens. The sequence phase forgets it (<see cref="Sort"/>), so a USING file
+    /// that the output procedure opens stays the program's.</summary>
+    [GeneratedCodeCallable]
+    public static void TransferOpened(string name, string file)
+    {
+        Get(name).OpenTransferFile = CobolFile.Status(file) is ['0', ..] ? file : null;
+    }
 }

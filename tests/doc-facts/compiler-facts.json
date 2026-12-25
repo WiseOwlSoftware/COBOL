@@ -1818,6 +1818,19 @@
       ]
     },
     {
+      "name": "TransferOpened",
+      "parameters": [
+        {
+          "name": "name",
+          "optional": false
+        },
+        {
+          "name": "file",
+          "optional": false
+        }
+      ]
+    },
+    {
       "name": "UseProcedureExited",
       "parameters": [
         {
