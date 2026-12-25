@@ -135,11 +135,14 @@ public sealed partial class DataBinder
                 OperandSubscriptRule("", "", "\"Data-name-1 and data-name-2 shall not be subscripted\" (ISO §2014:13.18.38.2 SR2)", "\"Data-name-1 and data-name-2 shall not be subscripted\" (ISO §2023:13.18.38.3 SR2)"));
             dependingWritten = RunTimeSubscripted(depRef, SubscriptedClauseOperand.OccursDependingOn);
         }
+        DiagnosticCursor dependingAt;
+        using (Edition.At(occ.DEPENDING()?.Symbol)) dependingAt = Edition.Cursor;
         var spec = new OccursSpec
         {
             Min = min,
             Max = max,
             DependingOperand = dependingOperand,
+            DependingAt = dependingAt,
             DependingOccurrence = dependingWritten is null ? ClauseOccurrence.Of(dependingSubscripts) : ClauseOccurrence.None,
             DependingWritten = dependingWritten,
         };

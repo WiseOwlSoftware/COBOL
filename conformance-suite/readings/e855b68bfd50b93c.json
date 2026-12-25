@@ -1,0 +1,9 @@
+{"rule-digest": "e855b68bfd50b93c",
+ "parts": [
+  {"id": "equal", "text": "The value of literal-4 shall not be equal to the value of any occurrence of literal-2", "observable": "yes", "restricts": "yes"},
+  {"id": "range-other-class", "text": "when literal-2 is of a class other than alphanumeric or national, the value of literal-4 shall not be equal to any value in the range of any occurrence of literal-2 through literal-3, inclusive", "observable": "yes", "restricts": "yes"},
+  {"id": "range-alphanumeric-national", "text": "when literal-2 is of class alphanumeric or national, and the runtime collating sequence is known, the value of literal-4 shall not be equal to the value of any literal-2 or any value in the range of any occurrence of literal-2 through literal-3, inclusive", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13n2-value-false-in-numeric-range", "test-digest": "86aa2f1cc40e47c9", "shows": ["range-other-class"], "how": "read", "reader": "opus"},
+  {"test": "pb555-false-equals-value", "test-digest": "6f85323a8c34aa17", "shows": ["equal"], "how": "read", "reader": "opus"},
+  {"test": "pb555-false-in-collated-range", "test-digest": "515b1be35df89891", "shows": ["range-alphanumeric-national"], "how": "read", "reader": "opus"}]}

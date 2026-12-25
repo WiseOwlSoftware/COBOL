@@ -1,0 +1,8 @@
+{"rule-digest": "d77b6f3793c5c4a7",
+ "parts": [
+  {"id": "format-3", "text": "Formats 3", "observable": "yes", "restricts": "yes"},
+  {"id": "format-5", "text": "5", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13n2-value-thru-at-non-88", "test-digest": "18e3a56456e2b63c", "shows": ["format-3"], "how": "read", "reader": "opus"},
+  {"test": "pb556-value-when-set-false-at-non-88", "test-digest": "632903d3999040bb", "shows": ["format-3"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-value-is-invalid-at-non-88", "test-digest": "f745e5a1bf8fdc42", "shows": ["format-5"], "how": "read", "reader": "opus"}]}

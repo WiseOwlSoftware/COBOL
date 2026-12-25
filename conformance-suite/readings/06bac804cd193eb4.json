@@ -1,0 +1,7 @@
+{"rule-digest": "06bac804cd193eb4",
+ "parts": [
+  {"id": "qualified", "text": "Data-name-1 shall not be qualified", "observable": "yes", "restricts": "yes"},
+  {"id": "subscripted", "text": "Data-name-1 shall not be subscripted", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13d-entry-name-qualified", "test-digest": "ab923e85d50e8183", "shows": ["qualified"], "how": "read", "reader": "opus"},
+  {"test": "c13d-entry-name-subscripted", "test-digest": "f5d25d46a5d56fcf", "shows": ["subscripted"], "how": "read", "reader": "opus"}]}

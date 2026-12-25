@@ -1,0 +1,7 @@
+{"rule-digest": "b9b8e40f0c244f2f",
+ "parts": [
+  {"id": "page-heading", "text": "Page heading", "observable": "yes", "restricts": "yes"},
+  {"id": "page-footing", "text": "page footing", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13r-type-report-page-footing-without-page-flagged", "test-digest": "c71e9a63cd997b05", "shows": ["page-footing"], "how": "read", "reader": "opus"},
+  {"test": "c13r-type-report-page-heading-without-page-flagged", "test-digest": "2e2388b7aa473fba", "shows": ["page-heading"], "how": "read", "reader": "opus"}]}

@@ -1,9 +1,10 @@
-*>--- conformance-case
-*> id: pb485-level-77-unnamed
-*> rules: [SR-13.16.3-2, 2014-SR-13.16.2-2]
-*> source-format: free
-*> portable: unverified
-*>---
+      *>--- conformance-case
+      *> id: pb485-level-77-unnamed
+      *> rules: [2002-SR-13.14.2-2, 2014-SR-13.16.2-2, SR-13.16.3-2]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb485-level-77-unnamed-ok
+      *> source-format: fixed
+      *>---
       *> ISO 13.16.3 SR2 again, through SR4: "If no entry-name clause is
       *> specified, it is as though the filler format of the entry-name
       *> clause were specified." An OMITTED entry-name is therefore the
@@ -16,7 +17,8 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  V PIC X(3) VALUE "ABC".
-       77  PIC X(3).
+<<     77  PIC X(3).
        PROCEDURE DIVISION.
+       MAIN-PARA.
            DISPLAY V
            STOP RUN.

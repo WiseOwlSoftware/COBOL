@@ -1,0 +1,5 @@
+{"rule-digest": "d9aefd043771f6d7",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13n2-function-formal-receiving", "test-digest": "576ce85e7a12ebb6", "shows": ["rule"], "how": "read", "reader": "opus"}]}

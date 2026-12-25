@@ -1,9 +1,9 @@
       *>--- conformance-case
       *> id: 2002-GR-13_4_3-1
-      *> rules: [2002-GR-13.4.3-1, 2014-GR-13.5.3-1, 2014-SR-13.5.2-1]
-      *> accept: [2002, 2014]
+      *> rules: [2002-GR-13.4.3-1, 2014-GR-13.5.3-1, 2014-SR-13.5.2-1,
+      *>    SR-13.5.3-1, 2002-SR-13.4.2-1]
+      *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.4.3 GR1 (Working-storage section). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
@@ -74,14 +74,29 @@
        WORKING-STORAGE SECTION.
        01 OBJ USAGE OBJECT REFERENCE CTR.
        01 V PIC 9.
+       01 W PIC X.
        PROCEDURE DIVISION.
-           MOVE FUNCTION FNCOUNT TO V DISPLAY "FN " V
-           MOVE FUNCTION FNCOUNT TO V DISPLAY "FN " V
-           MOVE FUNCTION FNCOUNT TO V DISPLAY "FN " V
-           INVOKE CTR "FBUMP" RETURNING V DISPLAY "FACTORY " V
-           INVOKE CTR "FBUMP" RETURNING V DISPLAY "FACTORY " V
+           MOVE FUNCTION FNCOUNT TO V
+           MOVE V TO W
+           DISPLAY "FN " W
+           MOVE FUNCTION FNCOUNT TO V
+           MOVE V TO W
+           DISPLAY "FN " W
+           MOVE FUNCTION FNCOUNT TO V
+           MOVE V TO W
+           DISPLAY "FN " W
+           INVOKE CTR "FBUMP" RETURNING V
+           MOVE V TO W
+           DISPLAY "FACTORY " W
+           INVOKE CTR "FBUMP" RETURNING V
+           MOVE V TO W
+           DISPLAY "FACTORY " W
            INVOKE CTR "NEW" RETURNING OBJ
-           INVOKE OBJ "OBUMP" RETURNING V DISPLAY "OBJECT " V
-           INVOKE OBJ "OBUMP" RETURNING V DISPLAY "OBJECT " V
+           INVOKE OBJ "OBUMP" RETURNING V
+           MOVE V TO W
+           DISPLAY "OBJECT " W
+           INVOKE OBJ "OBUMP" RETURNING V
+           MOVE V TO W
+           DISPLAY "OBJECT " W
            STOP RUN.
        END PROGRAM MAINP.

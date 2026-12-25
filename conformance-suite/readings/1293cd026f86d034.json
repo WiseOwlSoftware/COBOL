@@ -1,0 +1,6 @@
+{"rule-digest": "1293cd026f86d034",
+ "parts": [
+  {"id": "no-occurs", "text": "The description of data-name-1 shall not contain an OCCURS clause.", "observable": "yes", "restricts": "yes"},
+  {"id": "subordinate", "text": "items subordinate to data-name-1 may contain OCCURS clauses", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb7724-same-as-target-with-occurs", "test-digest": "8b3c63fee9f15622", "shows": ["no-occurs"], "how": "read", "reader": "opus"}]}

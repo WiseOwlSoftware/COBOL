@@ -1,0 +1,8 @@
+{"rule-digest": "494e8de6ab3ebdcb",
+ "parts": [
+  {"id": "any-section", "text": "may be defined in any section of the Data Division", "observable": "yes", "restricts": "no"},
+  {"id": "report-item", "text": "a PAGE-COUNTER, a LINE-COUNTER or a sum counter", "observable": "yes", "restricts": "yes"},
+  {"id": "same-report", "text": "part of the report within which the SOURCE clause appears", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13r-source-report-item-flagged", "test-digest": "44cb9ada063b1f82", "shows": ["report-item"], "how": "read", "reader": "opus"},
+  {"test": "c13r-source-sum-counter-of-other-report-flagged", "test-digest": "ce531dc29cb2cd45", "shows": ["same-report"], "how": "read", "reader": "opus"}]}

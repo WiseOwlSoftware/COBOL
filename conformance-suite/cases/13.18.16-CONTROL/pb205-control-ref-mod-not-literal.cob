@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: pb205-control-ref-mod-not-literal
-*> rules: [SR-13.18.16.3-4, 2014-SR-13.18.16.2-4]
+*> rules: [2002-SR-13.16.15.2-4, 2014-SR-13.18.16.2-4, SR-13.18.16.3-4]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb205-control-ref-mod-not-literal-ok
+*> requires: [A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 13.18.16.3 SR4: "Data-name-1 may be reference-modified. If it is,
       *> leftmost-position and length shall be integer literals." A data-name
@@ -28,7 +30,7 @@
        01 WS-N   PIC 9 VALUE 1.
        01 WS-SRC PIC 99 VALUE 7.
        REPORT SECTION.
-       RD R-1 CONTROL IS CX(WS-N:3).
+       RD R-1 CONTROL IS CX(WS-N:3).  *> <<
        01 DET-A TYPE DE LINE PLUS 1.
           02 COLUMN 1 PIC 99 SOURCE IS WS-SRC.
        PROCEDURE DIVISION.
