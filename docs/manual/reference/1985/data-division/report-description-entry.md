@@ -272,7 +272,7 @@ PAGE  2
 ## Proven by
 
 <!-- generated:proven-by -->
-39 conformance-suite test(s) name a rule of this entry in their header:
+42 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.14-Report-description/pb1285-report-in-no-clause`
 - `conformance-suite/cases/13.14-Report-description/pb1285-report-in-no-clause-ok`
@@ -292,6 +292,7 @@ PAGE  2
 - `conformance-suite/cases/X.4.4@1985-REPORT-DESCRIPTION-ENTRY-IN-THE-INTER/1985-SR-X_4_4_3-1`
 - `conformance-suite/cases/X.4.4@1985-REPORT-DESCRIPTION-ENTRY-IN-THE-INTER/pb7033_global_report_scope_85`
 - `conformance-suite/cases/X.4.4@1985-REPORT-DESCRIPTION-ENTRY-IN-THE-INTER/pb7033_rd_forms_85`
+- `conformance-suite/cases/X.4.4@1985-REPORT-DESCRIPTION-ENTRY-IN-THE-INTER/report-name-not-global-in-the-middle-program-85`
 - `conformance-suite/cases/XIII.1.2@1985-LANGUAGE-CONCEPTS/rw85-line-counter-as-an-addend`
 - `conformance-suite/cases/XIII.1.2@1985-LANGUAGE-CONCEPTS/rw85-line-counter-changed`
 - `conformance-suite/cases/XIII.1.2@1985-LANGUAGE-CONCEPTS/rw85-special-registers-ok`
@@ -305,6 +306,8 @@ PAGE  2
 - `conformance-suite/cases/XIII.3.5@1985-REPORT-DESCRIPTION-ENTRY/g85_bf35_07`
 - `conformance-suite/cases/XIII.3.5@1985-REPORT-DESCRIPTION-ENTRY/g85_bf36_06`
 - `conformance-suite/cases/XIII.3.5@1985-REPORT-DESCRIPTION-ENTRY/g85_f28_04`
+- `conformance-suite/cases/XIII.3.5@1985-REPORT-DESCRIPTION-ENTRY/page-counter-in-a-sum-clause-85`
+- `conformance-suite/cases/XIII.3.5@1985-REPORT-DESCRIPTION-ENTRY/page_counter_in_a_source_clause_85`
 - `conformance-suite/cases/XIII.3.5@1985-REPORT-DESCRIPTION-ENTRY/rw85-counters-of-two-reports-ok`
 - `conformance-suite/cases/XIII.3.5@1985-REPORT-DESCRIPTION-ENTRY/rw85-line-counter-of-no-report`
 - `conformance-suite/cases/XIII.3.5@1985-REPORT-DESCRIPTION-ENTRY/rw85-page-counter-of-no-report`

@@ -329,12 +329,14 @@ SWITCH IS OFF
 ## Proven by
 
 <!-- generated:proven-by -->
-45 conformance-suite test(s) name a rule of this entry in their header:
+64 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.3.7-SPECIAL-NAMES/l1c30_alphabet_count_at_native_bound`
 - `conformance-suite/cases/12.3.7-SPECIAL-NAMES/l1c30_thru_through_equivalent`
 - `conformance-suite/cases/12.3.7-SPECIAL-NAMES/pb1557_full_alphabet_ordinals_85`
 - `conformance-suite/cases/12.3.7-SPECIAL-NAMES/pb770_alphabet_repertoire_85`
+- `conformance-suite/cases/12.3.7-SPECIAL-NAMES/pb791-currency-figurative-literal-7-bare`
+- `conformance-suite/cases/12.3.7-SPECIAL-NAMES/pb791-currency-figurative-literal-7-bare-control`
 - `conformance-suite/cases/12.3.7-SPECIAL-NAMES/pb793_code_name_alphabets_85`
 - `conformance-suite/cases/12.3.7-SPECIAL-NAMES/rc09_decimal_comma_literals_and_deediting`
 - `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/1985-GR-VI_4_3_1-p1`
@@ -343,8 +345,22 @@ SWITCH IS OFF
 - `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/w85_pb7024_program_collating_sequence`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/1985-FMT-VI_4_5_2`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/1985-GR-VI_4_5_4-10`
+- `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/1985-GR-VI_4_5_4-10-control-85`
+- `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/1985-GR-VI_4_5_4-10-move-85`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/1985-GR-VI_4_5_4-11`
+- `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/1985-GR-VI_4_5_4-11-control-85`
+- `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/1985-GR-VI_4_5_4-11-digit-85`
+- `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/1985-GR-VI_4_5_4-11-lowercase-85`
+- `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/1985-GR-VI_4_5_4-11-no-clause-85`
+- `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/1985-GR-VI_4_5_4-11-no-clause-control-85`
+- `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/1985-GR-VI_4_5_4-11-numeric-85`
+- `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/1985-GR-VI_4_5_4-11-special-85`
+- `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/1985-GR-VI_4_5_4-11-two-characters-85`
+- `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/1985-GR-VI_4_5_4-11-uppercase-85`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/1985-GR-VI_4_5_4-4`
+- `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/1985-GR-VI_4_5_4-4-standard-85`
+- `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/1985-GR-VI_4_5_4-4-successive-85`
+- `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/1985-GR-VI_4_5_4-7-low-value-85`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/1985-SR-VI_4_5_3-11`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/1985-SR-VI_4_5_3-2`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/1985-SR-VI_4_5_3-7`
@@ -356,6 +372,8 @@ SWITCH IS OFF
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/g85_f06_04`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/g85_f07_01`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/g85_f07_02`
+- `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/high_value_of_shared_position_1985`
+- `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/low_value_in_the_class_clause_1985`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/pb5171-currency-sign-twice-85`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/pb5171-special-names-out-of-order-85`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/pb5173_currency_sign_e_at_85`
@@ -376,4 +394,5 @@ SWITCH IS OFF
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/r85-alphabet-through-literal-of-two-characters`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/r85-switch-mnemonic-name-outside-set`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/r85-symbolic-character-without-integer`
+- `conformance-suite/cases/VI.6.10@1985-DISPLAY-STATEMENT/w85_ca3_figurative_display_pcs`
 <!-- /generated:proven-by -->

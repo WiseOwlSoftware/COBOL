@@ -450,7 +450,7 @@ status is 23 ([§1985:IX.4.5.4 GR17](../../../../standard/1985/section-ix/#ix-4-
 ## Proven by
 
 <!-- generated:proven-by -->
-104 conformance-suite test(s) name a rule of this entry in their header:
+122 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.30-READ/pb344_use_mode_invalid_key_85`
 - `conformance-suite/cases/14.9.30-READ/pb810_read_46_takes_no_at_end`
@@ -490,6 +490,14 @@ status is 23 ([§1985:IX.4.5.4 GR17](../../../../standard/1985/section-ix/#ix-4-
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/pb5979-read-key-qualified-operand-printed-as-written-85`
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/pb7032_indexed_duplicate_keys_85`
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/pb810_read_46_takes_no_at_end-indexed-use-85`
+- `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/read-indexed-without-invalid-key-or-use`
+- `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/read-indexed-without-invalid-key-or-use-control`
+- `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/read-into-own-record-indexed`
+- `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/read-into-own-record-indexed-control`
+- `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/read-invalid-key-on-sequential-indexed`
+- `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/read-invalid-key-on-sequential-indexed-control`
+- `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/read-key-not-a-record-key`
+- `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/read-key-not-a-record-key-control`
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/g85_f22_07`
 - `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/pb5882_io_status_1985_values`
 - `conformance-suite/cases/VII.2@1985-ENVIRONMENT-DIVISION-IN-THE-SEQUENTIAL-I/1985-GR-VII_2_12-p1`
@@ -523,6 +531,10 @@ status is 23 ([§1985:IX.4.5.4 GR17](../../../../standard/1985/section-ix/#ix-4-
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/pb7031_read_into_use_at_end_and_rewrite_from_85`
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/pb7031_statement_optional_words_omitted_85`
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/pb810_read_46_takes_no_at_end-use-85`
+- `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/read-at-end-missing-without-use`
+- `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/read-at-end-missing-without-use-control`
+- `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/read-into-own-record-area`
+- `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/read-into-own-record-area-control`
 - `conformance-suite/cases/VII.4.6@1985-USE-STATEMENT/1985-GR-VII_4_6_4-6`
 - `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/pb7032_relative_invalid_key_and_use_85`
 - `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/pb7032_relative_sequential_statements_85`
@@ -552,6 +564,12 @@ status is 23 ([§1985:IX.4.5.4 GR17](../../../../standard/1985/section-ix/#ix-4-
 - `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/g85_f24_02`
 - `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/pb336_optional_absent_read_46_85-use-85`
 - `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/pb5525-relative-not-at-end-85`
+- `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/read-into-own-record-relative`
+- `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/read-into-own-record-relative-control`
+- `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/read-invalid-key-on-sequential-relative`
+- `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/read-invalid-key-on-sequential-relative-control`
+- `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/read-random-without-invalid-key-or-use`
+- `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/read-random-without-invalid-key-or-use-control`
 - `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/w85_pb370_read_relative_invalid_key`
 - `conformance-suite/wiseowl/cases/IX.4.5@1985-READ-STATEMENT/pb5591_indexed_output_use_excuses_phrases_85`
 - `conformance-suite/wiseowl/cases/VII.4.4@1985-READ-STATEMENT/pb5591_seq_read_mode_use_excuses_at_end_85`
