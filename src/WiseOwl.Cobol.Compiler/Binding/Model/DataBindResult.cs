@@ -120,6 +120,10 @@ internal sealed record ConfigurationFacts(
     /// <summary>The PROGRAM COLLATING SEQUENCE for alphanumeric comparisons (ISO §2023:12.3.6.4 GR9) when it needs a carrier, or null
     /// (<c>ConfigurationSlice.Collating</c>).</summary>
     public AlphabetDef? Collating => CollatingSequence?.NonIdentity;
+
+    /// <summary>The characters of every currency string the element's CURRENCY SIGN clauses define (ISO §2023:12.3.7.4 GR13), the
+    /// implied one included: what an operator may key as currency in a numeric-edited screen field (§2023:14.9.1.4 GR20).</summary>
+    public string CurrencyStrings { get; init; } = "";
 }
 
 /// <summary>The LINKAGE / EXTERNAL facts of one source element a backend reads, the read-only views
