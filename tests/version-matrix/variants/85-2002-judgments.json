@@ -18690,6 +18690,32 @@
     "reached": false,
     "why": "The word ALL before each literal is the key word of INSPECT in the TALLYING and in the REPLACING phrase, not a figurative constant, and the inspected item V is alphanumeric."
    }
+  },
+  "g2set05-set-receiver-alphanumeric-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "The one index-name, IX, is declared in a single INDEXED BY and referenced unqualified, so no index-name is written twice or qualified."
+   }
+  },
+  "perform-inline-index-varying-negative-from-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "The one index-name, IX, is declared in a single INDEXED BY and referenced unqualified, so no index-name is written twice or qualified."
+   }
+  },
+  "search-second-when-next-sentence-end-search-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "The one index-name, I, is declared in a single INDEXED BY and referenced unqualified, so no index-name is written twice or qualified."
+   },
+   "R:1985-GR-VI.6.22.4-10": {
+    "reached": false,
+    "why": "The one serial SEARCH is preceded by SET I TO 1 on a table of 5 occurrences, so the starting index is neither below 1 nor past the last occurrence."
+   },
+   "VCR-7.56": {
+    "reached": false,
+    "why": "SET I TO 1 precedes the one serial SEARCH, so its starting index is the first occurrence, not below it."
+   }
   }
  }
 }

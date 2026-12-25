@@ -143,7 +143,7 @@ level 05, belongs to EMPLOYEE again ([§1985:VI.5.7.1 p1](../../../../standard/1
 ## Proven by
 
 <!-- generated:proven-by -->
-46 conformance-suite test(s) name a rule of this entry in their header:
+47 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.14@2002-DATA-DESCRIPTION-ENTRY/2002-SR-13_14_2-1`
 - `conformance-suite/cases/13.15-Report-group-description/pb485-level-66-report-group`
@@ -184,6 +184,7 @@ level 05, belongs to EMPLOYEE again ([§1985:VI.5.7.1 p1](../../../../standard/1
 - `conformance-suite/cases/VI.5.7@1985-LEVEL-NUMBER/r85-level-number-78-in-working-storage`
 - `conformance-suite/cases/VI.5.7@1985-LEVEL-NUMBER/r85-level-number-78-in-working-storage-control`
 - `conformance-suite/cases/VI.5@1985-DATA-DIVISION-IN-THE-NUCLEUS-MODULE/1985-GR-VI_5_2-p1`
+- `conformance-suite/cases/X.4.1@1985-LINKAGE-SECTION/1985-SR-X_4_1_1-p3`
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/pb5853_unpaged_first_line_zero_85`
 - `conformance-suite/cases/XIII.3.12@1985-DATA-NAME-CLAUSE/1985-GR-XIII_3_12_1-p1`
 - `conformance-suite/cases/XIII.3.14@1985-LEVEL-NUMBER/g85_bf09_07`

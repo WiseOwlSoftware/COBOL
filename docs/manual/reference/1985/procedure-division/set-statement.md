@@ -222,8 +222,10 @@ TRACE OFF
 ## Proven by
 
 <!-- generated:proven-by -->
-61 conformance-suite test(s) name a rule of this entry in their header:
+67 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/14.8.35@2002-SET-STATEMENT/g2set05-set-receiver-alphanumeric`
+- `conformance-suite/cases/14.8.35@2002-SET-STATEMENT/g2set05-set-receiver-alphanumeric-control`
 - `conformance-suite/cases/14.9.39-SET/pb155-set-to-edited`
 - `conformance-suite/cases/14.9.39-SET/pb155-set-to-edited-control`
 - `conformance-suite/cases/14.9.39-SET/pb212-set-receiver-noninteger`
@@ -232,8 +234,10 @@ TRACE OFF
 - `conformance-suite/cases/14.9.39-SET/pb390-set-switch-status-condition-name-control`
 - `conformance-suite/cases/14.9.39-SET/pb6119-set-index-no-sending-operand`
 - `conformance-suite/cases/14.9.39-SET/pb8120_set_condition_name_order`
+- `conformance-suite/cases/VI.5.5@1985-DATA-NAME-OR-FILLER-CLAUSE/1985-GR-VI_5_5_4-2`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/1985-FMT-VI_5_8_2`
 - `conformance-suite/cases/VI.6.22@1985-SEARCH-STATEMENT/1985-GR-VI_6_22_4-10`
+- `conformance-suite/cases/VI.6.22@1985-SEARCH-STATEMENT/g85_bf15_07`
 - `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/1985-FMT-VI_6_23_2`
 - `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/1985-GR-VI_6_23_4-2`
 - `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/1985-GR-VI_6_23_4-3`
@@ -282,6 +286,8 @@ TRACE OFF
 - `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/set-true-later-switch-condition-85-control`
 - `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/set-up-by-alphanumeric-85`
 - `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/set-up-by-alphanumeric-85-control`
+- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/set-up-by-index-data-item-85`
+- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/set-up-by-index-data-item-85-control`
 - `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/set-up-by-non-integer-85`
 - `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/set-up-by-non-integer-85-control`
 - `conformance-suite/wiseowl/cases/VI.6.3.1.4@1985-Switch-status-condition/w85_pb7151_pin_switch_status`

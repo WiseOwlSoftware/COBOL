@@ -382,7 +382,7 @@ WRITE, OPEN INPUT     48
 ## Proven by
 
 <!-- generated:proven-by -->
-147 conformance-suite test(s) name a rule of this entry in their header:
+149 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.9@2002-DELETE-STATEMENT/2002-GR-14_8_9_3-2`
 - `conformance-suite/cases/14.9.30-READ/pb810_read_46_takes_no_at_end`
@@ -483,6 +483,7 @@ WRITE, OPEN INPUT     48
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/1985-GR-VII_4_4_4-12-use-85`
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/pb336_optional_absent_read_46-use-85`
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/pb810_read_46_takes_no_at_end-use-85`
+- `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/e85-seq-rewrite-after-at-end`
 - `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/e85-seq-rewrite-size-not-allowed`
 - `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/g85_bf26_01-use-85`
 - `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/g85_f20_03-io-use-85`
@@ -518,6 +519,7 @@ WRITE, OPEN INPUT     48
 - `conformance-suite/cases/VIII.4.3@1985-DELETE-STATEMENT/delete-after-a-rewrite-or-a-start-85`
 - `conformance-suite/cases/VIII.4.3@1985-DELETE-STATEMENT/g85_bf30_03-use-85`
 - `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/e85-rel-statement-not-permitted-in-mode`
+- `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/pb7032_relative_sequential_statements_85`
 - `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/e85-rel-rewrite-after-rewrite`
 - `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/e85-rel-rewrite-size-not-allowed`
 - `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/g85_bf26_03-use-85`

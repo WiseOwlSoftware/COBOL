@@ -154,7 +154,7 @@ CHOICE 3: NO TRANSFER
 ## Proven by
 
 <!-- generated:proven-by -->
-33 conformance-suite test(s) name a rule of this entry in their header:
+35 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.14-EXIT/pb397_sequence_placement_legal`
 - `conformance-suite/cases/14.9.16@2014-GO-TO-statement/2014-SR-14_9_16_2-1`
@@ -178,6 +178,7 @@ CHOICE 3: NO TRANSFER
 - `conformance-suite/cases/VI.6.15@1985-GO-TO-STATEMENT/1985-SR-VI_6_15_3-3`
 - `conformance-suite/cases/VI.6.15@1985-GO-TO-STATEMENT/1985-SR-VI_6_15_3-3-control`
 - `conformance-suite/cases/VI.6.15@1985-GO-TO-STATEMENT/go-to-without-name-before-a-sentence`
+- `conformance-suite/cases/VI.6.15@1985-GO-TO-STATEMENT/go-to-without-name-in-a-shared-sentence`
 - `conformance-suite/cases/VI.6.15@1985-GO-TO-STATEMENT/obsolete-85-go-to-without-name`
 - `conformance-suite/cases/VI.6.15@1985-GO-TO-STATEMENT/obsolete-85-go-to-without-name-control`
 - `conformance-suite/cases/VI.6.15@1985-GO-TO-STATEMENT/pb7030_go_to_forms_and_alter_85`
@@ -188,5 +189,6 @@ CHOICE 3: NO TRANSFER
 - `conformance-suite/cases/VI.6.7@1985-ALTER-STATEMENT/1985-SR-VI_6_7_3-1`
 - `conformance-suite/cases/VI.6.7@1985-ALTER-STATEMENT/1985-SR-VI_6_7_3-1-control`
 - `conformance-suite/cases/VI.6.7@1985-ALTER-STATEMENT/r85-alter-go-to-depending`
+- `conformance-suite/cases/VI.6.7@1985-ALTER-STATEMENT/r85-alter-paragraph-of-two-sentences`
 - `conformance-suite/wiseowl/cases/VI.6.15@1985-GO-TO-STATEMENT/pb8100_go_to_depending_not_numeric_85`
 <!-- /generated:proven-by -->
