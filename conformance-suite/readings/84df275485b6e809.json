@@ -5,4 +5,5 @@
   {"id": "declarative-applies", "text": "an applicable USE AFTER EXCEPTION OBJECT declarative is executed", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-14_9_29_4-2", "test-digest": "62e107a861cf670d", "shows": ["object", "continue"], "how": "read", "reader": "opus"},
-  {"test": "SR-14_9_29_3-3", "test-digest": "af54b25ded7ca59a", "shows": ["object", "declarative-applies"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-14_9_29_3-3", "test-digest": "af54b25ded7ca59a", "shows": ["object", "declarative-applies"], "how": "read", "reader": "opus"},
+  {"test": "gl2m2_exception_object_identity", "test-digest": "0c0e019a0e0744bc", "shows": ["object", "declarative-applies"], "how": "read", "reader": "opus"}]}

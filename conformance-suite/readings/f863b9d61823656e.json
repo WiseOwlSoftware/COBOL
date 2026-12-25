@@ -23,5 +23,7 @@
   {"test": "g2st01-indexed-key-operand-length", "test-digest": "927eae40e25e5da5", "shows": ["length-phrase", "data-name-length", "equal", "alphanumeric", "national"], "how": "read", "reader": "opus"},
   {"test": "pb1099_record_key_source", "test-digest": "12b2b2f127f2b2ec", "shows": ["length-phrase", "record-key-name-length", "equal", "greater"], "how": "read", "reader": "opus"},
   {"test": "pb3334_start_indexed_tree_operators", "test-digest": "9173cdc2d8afa267", "shows": ["data-name-length", "equal", "greater", "not-less", "greater-or-equal", "less", "less-or-equal", "alphanumeric", "invalid"], "how": "read", "reader": "opus"},
+  {"test": "pb355_start_length_past_operand", "test-digest": "119e9bf9009ec7c7", "shows": ["length-phrase", "data-name-length", "equal", "greater", "greater-or-equal", "alphanumeric", "record-area"], "how": "read", "reader": "opus"},
   {"test": "pb356_start_first_last_suppressed", "test-digest": "0a14f26ec000ad53", "shows": ["data-name-length", "equal", "alphanumeric", "suppressed", "invalid"], "how": "read", "reader": "opus"},
-  {"test": "pb370_start_indexed_reverse", "test-digest": "e30d0286a2bb45b9", "shows": ["length-phrase", "data-name-length", "equal", "greater", "less", "not-greater", "alphanumeric", "invalid"], "how": "read", "reader": "opus"}]}
+  {"test": "pb370_start_indexed_reverse", "test-digest": "d86fb69cb3dc5941", "shows": ["length-phrase", "data-name-length", "equal", "greater", "less", "not-greater", "alphanumeric", "invalid"], "how": "read", "reader": "opus"},
+  {"test": "pb7695_national_literal_key_sequence", "test-digest": "4c062b89a744a407", "shows": ["length-phrase", "greater", "not-less", "less", "collating", "national", "invalid", "national-order"], "how": "read", "reader": "opus"}]}

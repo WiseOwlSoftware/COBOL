@@ -13,8 +13,8 @@
       *> final print line of the report heading report group is
       *> presented", and "less than the line number specified by the
       *> value of integer-3 of the FIRST DETAIL phrase". The heading
-      *> ends on line 2, and the integer is 2. Fails if the marked line
-      *> is accepted in silence.
+      *> is on lines 2 and 3, and the integer is 3. Fails if the integer
+      *> is compared with the first line of the heading.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SE85RA01.
        ENVIRONMENT DIVISION.
@@ -31,9 +31,11 @@
        RD  R1 PAGE LIMIT 20 LINES HEADING 1 FIRST DETAIL 8
            LAST DETAIL 12 FOOTING 14.
        01  TYPE RH
-           LINE 2
-<<         NEXT GROUP 2.
-           02  COLUMN 1 PIC XX VALUE "RH".
+<<         NEXT GROUP 3.
+           02  LINE 2.
+               03  COLUMN 1 PIC XX VALUE "RH".
+           02  LINE PLUS 1.
+               03  COLUMN 1 PIC XX VALUE "R2".
        01  DE-1 TYPE DE LINE PLUS 1.
            02  COLUMN 1 PIC XX VALUE "DE".
        PROCEDURE DIVISION.

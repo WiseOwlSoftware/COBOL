@@ -33,6 +33,8 @@
   {"test": "sort-key-of-variable-length-group", "test-digest": "a36db6f83be0d2d4", "shows": ["variable-group"], "how": "read", "reader": "opus"},
   {"test": "sort-key-under-an-occurs-clause", "test-digest": "d177a089fbff51ec", "shows": ["under-occurs"], "how": "read", "reader": "opus"},
   {"test": "sort-key-with-an-occurs-clause", "test-digest": "f6fee636adf9265e", "shows": ["occurs"], "how": "read", "reader": "opus"},
+  {"test": "sort-second-key-across-the-minimum", "test-digest": "bc6374bb021c2e30", "shows": ["minimum-end", "minimum-each-key"], "how": "read", "reader": "opus"},
+  {"test": "sort-second-key-across-the-minimum-control", "test-digest": "f8ba6dfc5a9ff709", "shows": [], "how": "read", "reader": "opus"},
   {"test": "sort_key_beside_a_dynamic_length_item", "test-digest": "f012f127e8fa939b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "sort_key_beside_a_pointer", "test-digest": "655ee1dcd1560d38", "shows": [], "how": "read", "reader": "opus"},
   {"test": "sort_key_beside_a_variable_length_group", "test-digest": "60d5aa60eb1c6cc6", "shows": [], "how": "read", "reader": "opus"},

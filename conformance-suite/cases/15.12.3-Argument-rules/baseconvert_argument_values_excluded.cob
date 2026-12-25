@@ -11,8 +11,9 @@
 *> range appropriate to the base indicated by argument-2".
 *> The bases 2 and 16, the ends of the range, are taken: 101 in base 2 is
 *> 5, and F in base 16 is 1111 in base 2. The bases 1, 17, 0 and -2 and two
-*> equal bases are excluded, the digit 9 in base 8, and the letter G in
-*> base 16. Each stands in a data item, so its value is known when the
+*> equal bases are excluded, the digit 8 in base 8, the letter G in base 16,
+*> and the letter B in base 11, whose last digit is A: 1A in base 11 is 21,
+*> 10101 in base 2. Each stands in a data item, so its value is known when the
 *> program runs: "If the evaluation of an argument results in an incorrect
 *> value for that argument" and nothing else was raised, "the EC-ARGUMENT-
 *> FUNCTION exception condition is set to exist" (§2023:15.3), and the
@@ -26,7 +27,9 @@ WORKING-STORAGE SECTION.
 01 BASE-A PIC S99.
 01 BASE-B PIC S99.
 01 N3 PIC 9(3) VALUE 101.
-01 N2 PIC 99 VALUE 19.
+01 N2 PIC 99 VALUE 18.
+01 L2 PIC XX VALUE "1B".
+01 A2 PIC XX VALUE "1A".
 01 F PIC X VALUE "F".
 01 G PIC X VALUE "G".
 01 R PIC X(8).
@@ -63,11 +66,16 @@ MAIN-P.
     DISPLAY "EQUAL BASES"
     MOVE 2 TO BASE-B
     MOVE FUNCTION BASECONVERT(N3 BASE-A BASE-B) TO R
-    DISPLAY "9 IN BASE 8"
+    DISPLAY "8 IN BASE 8"
     MOVE 8 TO BASE-A
     MOVE FUNCTION BASECONVERT(N2 BASE-A BASE-B) TO R
     DISPLAY "G IN BASE 16"
     MOVE 16 TO BASE-A
     MOVE FUNCTION BASECONVERT(G BASE-A BASE-B) TO R
+    MOVE 11 TO BASE-A
+    MOVE FUNCTION BASECONVERT(A2 BASE-A BASE-B) TO R
+    DISPLAY "1A IN BASE 11: " R
+    DISPLAY "B IN BASE 11"
+    MOVE FUNCTION BASECONVERT(L2 BASE-A BASE-B) TO R
     DISPLAY "END"
     STOP RUN.

@@ -9,6 +9,7 @@
   {"id": "previously", "text": "a definition that follows does not count", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-12_2_7_2-10", "test-digest": "347daad04c5971fc", "shows": ["definition"], "how": "read", "reader": "opus"},
+  {"test": "as_phrase_of_each_specifier", "test-digest": "643036b17044c01a", "shows": ["definition", "literal-over-name"], "how": "read", "reader": "opus"},
   {"test": "g2002-repository-function-names-nothing", "test-digest": "11267205afce109a", "shows": ["name"], "how": "read", "reader": "opus"},
   {"test": "g2002-repository-function-names-nothing-control", "test-digest": "120044e05bfaca5f", "shows": ["definition"], "how": "read", "reader": "opus"},
   {"test": "pb7833-function-literal-names-nothing", "test-digest": "a064a48299bc7c09", "shows": ["literal"], "how": "read", "reader": "opus"},

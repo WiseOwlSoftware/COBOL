@@ -4,6 +4,8 @@
   {"id": "name-written-period-required", "text": "computer-name-1 written without the period after it", "observable": "yes", "restricts": "yes"},
   {"id": "clause-written-period-required", "text": "a clause written, without computer-name-1, and no period after it", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-12_2_5_2-4", "test-digest": "75fbd2510402474a", "shows": ["omit"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-12_2_5_2-4", "test-digest": "db785577d0ce75cd", "shows": ["omit"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-12_3_5_2-4", "test-digest": "2da67bfb61ede615", "shows": ["name-written-period-required"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-12_3_5_2-4-2", "test-digest": "edc149adde8d6728", "shows": ["clause-written-period-required"], "how": "read", "reader": "opus"},
   {"test": "pb5170_lone_second_period_2002", "test-digest": "85cf97f452351d55", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb78_object_computer_optional_name", "test-digest": "1c6684b07812b028", "shows": [], "how": "read", "reader": "opus"}]}

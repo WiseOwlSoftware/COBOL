@@ -3,4 +3,5 @@
   {"id": "cobol-words", "text": "the names that a COBOL-WORDS directive changes", "observable": "yes", "restricts": "no"},
   {"id": "every-name", "text": "each intrinsic-function-name without a directive", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb1083_repository_all_cobol_words", "test-digest": "ba9fcc805adc03f8", "shows": ["cobol-words"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1083_repository_all_cobol_words", "test-digest": "ba9fcc805adc03f8", "shows": ["cobol-words"], "how": "read", "reader": "opus"},
+  {"test": "suite23_all_intrinsic_scope", "test-digest": "554b1d62100e27e6", "shows": ["every-name"], "how": "read", "reader": "opus"}]}

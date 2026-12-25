@@ -26,6 +26,7 @@
   {"id": "distribution-converts-as-move", "text": "moved to the receiving data items according to the rules for the MOVE statement (distribution converts as move)", "observable": "yes", "restricts": "no"},
   {"id": "or-of-the-first-invalid-clause", "text": "joined by the logical connector OR (or of the first invalid clause)", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-13_16_17_3-6", "test-digest": "c308d1dbd3c0b12d", "shows": ["distribution", "distribution-converts-as-move"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-13_18_11_3-4-2", "test-digest": "16b1ff3f20965ad2", "shows": ["class", "group-content", "status"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-14_9_46_3-6", "test-digest": "55ab9802217197c6", "shows": ["fatal", "nonfatal"], "how": "read", "reader": "opus"},
   {"test": "pb5577-destination-contained-function", "test-digest": "3e23c38652c03609", "shows": ["distribution"], "how": "read", "reader": "opus"},

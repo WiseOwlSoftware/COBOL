@@ -21,4 +21,5 @@
   {"test": "pb1173-sort-table-key-inner-occurs", "test-digest": "c15669ecc5d9cb47", "shows": ["occurs"], "how": "read", "reader": "opus"},
   {"test": "pb1173-sort-table-key-inner-occurs-control", "test-digest": "62623225ea4f5354", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1173-sort-table-key-outside-table", "test-digest": "fb9686309a74b63d", "shows": ["in-table"], "how": "read", "reader": "opus"},
-  {"test": "pb1173-sort-table-key-outside-table-control", "test-digest": "4f705485ca64fb48", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb1173-sort-table-key-outside-table-control", "test-digest": "4f705485ca64fb48", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "sort_table_key_in_an_inner_table", "test-digest": "174a17f425bfbf99", "shows": ["outer-occurs"], "how": "read", "reader": "opus"}]}

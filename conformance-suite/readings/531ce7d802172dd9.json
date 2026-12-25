@@ -4,4 +4,5 @@
   {"id": "converted", "text": "The alphanumeric operand is treated as though it were converted and moved to a temporary item of class national: the same characters are equal, others are not", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-8_8_4_1_1_5-p1", "test-digest": "eb9575eda61bd530", "shows": ["national-rules"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_8_4_1_1-7", "test-digest": "53b58e533564a4f8", "shows": ["converted"], "how": "read", "reader": "opus"},
   {"test": "GR-8_8_4_2_1-7", "test-digest": "1153e34ae0770800", "shows": ["converted"], "how": "read", "reader": "opus"}]}

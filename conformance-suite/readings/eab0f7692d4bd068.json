@@ -10,6 +10,7 @@
   {"id": "qualify", "text": "b) unqualified with more than one LINAGE file is refused", "observable": "yes", "restricts": "yes"},
   {"id": "advancing-identifier", "text": "c2) ADVANCING identifier adds the value of the item", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-14_8_47_3-21", "test-digest": "0a5e1bf646ec5079", "shows": ["page", "advancing", "plain", "advancing-identifier"], "how": "read", "reader": "opus"},
   {"test": "g2-qual-linage-counter-two-fds", "test-digest": "08d4a11be1a277f7", "shows": ["separate", "advancing", "plain"], "how": "read", "reader": "opus"},
   {"test": "g2-qual-linage-counter-two-fds-unqualified", "test-digest": "581583860162945d", "shows": ["qualify"], "how": "read", "reader": "opus"},
   {"test": "pb1023_write_advancing_count", "test-digest": "6887e970e06212d1", "shows": ["advancing", "advancing-identifier"], "how": "read", "reader": "opus"},

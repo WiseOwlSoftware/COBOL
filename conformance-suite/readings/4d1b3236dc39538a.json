@@ -6,7 +6,8 @@
   {"id": "expression-digits", "text": "the number of digits of an arithmetic expression is not significant", "observable": "yes", "restricts": "no"},
   {"id": "zero", "text": "zero is a unique value regardless of the sign", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-8_8_4_1_1_3-p1", "test-digest": "c61a9b05982a3060", "shows": ["usage", "literal-digits", "zero"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-8_8_4_1_1_3-p1", "test-digest": "508fea888bf47aec", "shows": ["algebraic", "usage", "literal-digits", "zero"], "how": "read", "reader": "opus"},
   {"test": "GR-8_8_4_2_1-1", "test-digest": "91ee16169260a17b", "shows": ["algebraic", "usage", "zero"], "how": "read", "reader": "opus"},
   {"test": "g2_relation_formats", "test-digest": "0440704efba5e975", "shows": ["expression-digits"], "how": "read", "reader": "opus"},
-  {"test": "l1_perform_until_condition_forms", "test-digest": "8a1f77eb7f252e54", "shows": ["expression-digits"], "how": "read", "reader": "opus"}]}
+  {"test": "l1_perform_until_condition_forms", "test-digest": "8a1f77eb7f252e54", "shows": ["expression-digits"], "how": "read", "reader": "opus"},
+  {"test": "strong_group_element_order", "test-digest": "f7d2da9f8398faf9", "shows": ["algebraic"], "how": "read", "reader": "opus"}]}

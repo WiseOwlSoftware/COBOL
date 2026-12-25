@@ -4,4 +4,5 @@
   {"id": "if", "text": "SOURCE FORMAT directives in the false path of an IF directive shall be processed", "observable": "yes", "restricts": "no"},
   {"id": "evaluate", "text": "SOURCE FORMAT directives in the false path of an EVALUATE directive shall be processed", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-7_1-1-2", "test-digest": "3f181d528fc78cc8", "shows": ["if"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-7_1-1-2", "test-digest": "3f181d528fc78cc8", "shows": ["if"], "how": "read", "reader": "opus"},
+  {"test": "source_format_in_an_unselected_when", "test-digest": "9d78764536be4590", "shows": ["evaluate"], "how": "read", "reader": "opus"}]}

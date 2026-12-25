@@ -3,4 +3,5 @@
   {"id": "value", "text": "the mean of the minimum and the maximum argument", "observable": "yes", "restricts": "no"},
   {"id": "type", "text": "the type is numeric", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1989-GR-A_2_26_1-p1", "test-digest": "799597bd57fe9dee", "shows": ["type"], "how": "read", "reader": "opus"}]}
+  {"test": "1989-GR-A_2_26_1-p1", "test-digest": "799597bd57fe9dee", "shows": ["type"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7024_fn_table", "test-digest": "8d1dd551ddfefff9", "shows": ["value"], "how": "read", "reader": "opus"}]}

@@ -12,6 +12,12 @@
 *> and SUITE-OTHER-LC-CTYPE promise, so the values of the two programs
 *> differ. A compiler that maps a to z always alike gives the same value
 *> twice. The letter b is common to both.
+*> UPCLASS3 has no CHARACTER CLASSIFICATION clause, so no locale is in
+*> effect for it: the classification is the one "associated with the
+*> computer's coded character set" (§2002:12.2.5.3 GR6). It sets LC_CTYPE of
+*> the current locale to the one locale and then to the other, and the value
+*> stays the same. A compiler that follows the current locale without the
+*> clause gives two values.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. UPCLASS.
 DATA DIVISION.
@@ -28,6 +34,9 @@ MAIN-P.
     IF CAPITALS-1 (2:1) = N"B" AND CAPITALS-2 (2:1) = N"B"
         DISPLAY "B IN BOTH"
     ELSE DISPLAY "NOT B" END-IF
+    CALL "UPCLASS3" USING LETTERS CAPITALS-1 CAPITALS-2
+    IF CAPITALS-1 = CAPITALS-2 DISPLAY "THE SAME WITHOUT THE CLAUSE"
+    ELSE DISPLAY "BY A LOCALE WITHOUT THE CLAUSE" END-IF
     STOP RUN.
 END PROGRAM UPCLASS.
 IDENTIFICATION DIVISION.
@@ -64,3 +73,23 @@ MAIN-P.
     MOVE FUNCTION UPPER-CASE(LETTERS) TO CAPITALS
     GOBACK.
 END PROGRAM UPCLASS2.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. UPCLASS3.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+SPECIAL-NAMES.
+    LOCALE L1 IS SUITE-LOCALE
+    LOCALE L2 IS SUITE-OTHER-LC-CTYPE.
+DATA DIVISION.
+LINKAGE SECTION.
+01 LETTERS PIC N(26).
+01 CAPITALS-1 PIC N(26).
+01 CAPITALS-2 PIC N(26).
+PROCEDURE DIVISION USING LETTERS CAPITALS-1 CAPITALS-2.
+MAIN-P.
+    SET LOCALE LC_CTYPE TO L1
+    MOVE FUNCTION UPPER-CASE(LETTERS) TO CAPITALS-1
+    SET LOCALE LC_CTYPE TO L2
+    MOVE FUNCTION UPPER-CASE(LETTERS) TO CAPITALS-2
+    GOBACK.
+END PROGRAM UPCLASS3.

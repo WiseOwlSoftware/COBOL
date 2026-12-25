@@ -9,4 +9,5 @@
  "pairs": [
   {"test": "g2-same-as-excluded-clauses", "test-digest": "b722c9ee45e8224f", "shows": ["external", "redefines", "select-when"], "how": "read", "reader": "opus"},
   {"test": "pb3682_same_as_after_length_constant", "test-digest": "27d5cb601b76f700", "shows": ["effect"], "how": "read", "reader": "opus"},
+  {"test": "pb3682_same_as_picture_less_group_usage", "test-digest": "2db03b2e1881a841", "shows": ["effect"], "how": "read", "reader": "opus"},
   {"test": "pb7851_property_through_type_and_same_as", "test-digest": "db8cf586e7191921", "shows": ["effect"], "how": "read", "reader": "opus"}]}

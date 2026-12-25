@@ -5,4 +5,4 @@
   {"id": "manner", "text": "the manner in which the system default locale is defined", "observable": "implementor", "restricts": "no", "clause": "§2023:8.2.1", "quote": "The implementor shall specify the manner in which the system default locale is defined"}],
  "pairs": [
   {"test": "2002-GR-8_2-p7", "test-digest": "2df086c6ae5a9319", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "locale_defaults_and_switches", "test-digest": "0751f8cf3676c5b9", "shows": ["set"], "how": "read", "reader": "opus"}]}
+  {"test": "locale_defaults_and_switches", "test-digest": "30a5a28bd452938b", "shows": ["set", "categories"], "how": "read", "reader": "opus"}]}

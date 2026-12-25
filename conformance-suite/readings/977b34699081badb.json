@@ -17,8 +17,10 @@
  "pairs": [
   {"test": "1985-FMT-VI_6_13_2", "test-digest": "01679e0165dd3693", "shows": ["arithmetic", "conditional", "true", "false", "any"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_6_13_4-1", "test-digest": "251458c83a424e19", "shows": ["conditional", "true", "not-range-outside"], "how": "read", "reader": "opus"},
+  {"test": "l1_evaluate_thru_through_equivalent", "test-digest": "91c1d17af39d8a28", "shows": ["range", "identifier-subject", "not-range-inside"], "how": "read", "reader": "opus"},
   {"test": "pb5183_every_object_evaluated_85", "test-digest": "476c1bf0adf81130", "shows": ["every"], "how": "read", "reader": "opus"},
   {"test": "pb5481_literal_subject_literal_object_85", "test-digest": "b6ae4a130ce5a84a", "shows": ["literal", "not-value"], "how": "read", "reader": "opus"},
   {"test": "pb9161_numeric_edited_content_copied_85", "test-digest": "35a6e67486e827f5", "shows": ["literal", "identifier-subject"], "how": "read", "reader": "opus"},
   {"test": "r85-evaluate-consecutive-when-phrases", "test-digest": "040c30a90be161fe", "shows": ["literal", "range", "identifier-subject"], "how": "read", "reader": "opus"},
+  {"test": "r85-evaluate-literal-subject-and-expression-range", "test-digest": "c79bc25c38e17f3f", "shows": ["identifier-object"], "how": "read", "reader": "opus"},
   {"test": "r85-evaluate-zero-and-any", "test-digest": "142a8b6891ff30fb", "shows": ["zero", "any"], "how": "read", "reader": "opus"}]}

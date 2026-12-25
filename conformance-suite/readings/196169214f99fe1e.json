@@ -6,4 +6,5 @@
  "pairs": [
   {"test": "2002-GR-8_8_1_3_1_3-1", "test-digest": "21c7060fe6b3895a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7741_returned_value_is_a_native_operand", "test-digest": "479556291bf3a89d", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb7751_36_digit_literal_standard", "test-digest": "673766bf69c1152d", "shows": ["rounding"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7751_36_digit_literal_standard", "test-digest": "673766bf69c1152d", "shows": ["rounding"], "how": "read", "reader": "opus"},
+  {"test": "standard_native_operand_as_native", "test-digest": "f9bf715ec3447a07", "shows": ["native"], "how": "read", "reader": "opus"}]}

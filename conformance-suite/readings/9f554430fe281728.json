@@ -6,5 +6,7 @@
   {"id": "unsuccessful", "text": "the last statement was a READ that was not successful: status 43", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VIII_1_3_4-L2_5", "test-digest": "ad31fe334ec8646a", "shows": ["read-first"], "how": "read", "reader": "opus"},
+  {"test": "e85-rel-rewrite-after-at-end", "test-digest": "8dd21a1497aaadab", "shows": ["unsuccessful"], "how": "read", "reader": "opus"},
+  {"test": "e85-rel-rewrite-after-rewrite", "test-digest": "522cc0202d6be649", "shows": ["between"], "how": "read", "reader": "opus"},
   {"test": "g85_f24_03", "test-digest": "7e70fce49a368222", "shows": ["replaces"], "how": "read", "reader": "opus"},
   {"test": "g85_f25_04-use-85", "test-digest": "59e991cae8e55d96", "shows": ["read-first", "replaces", "between"], "how": "read", "reader": "opus"}]}

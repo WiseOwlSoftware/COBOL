@@ -10,6 +10,7 @@
   {"id": "subordinate-to-index", "text": "items subordinate to an item with USAGE IS INDEX are ignored too", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_6_4_3-4", "test-digest": "d0dffc67536c05c7", "shows": ["clauses-d1", "clauses-d2", "subordinates"], "how": "read", "reader": "opus"},
+  {"test": "corresponding-ignores-index-items-85", "test-digest": "c5a7bcdba688c633", "shows": ["usage-index", "subordinate-to-index"], "how": "read", "reader": "opus"},
   {"test": "g85_bf04_05", "test-digest": "7f31b96cb37b5815", "shows": ["clauses-d1", "renames", "subordinates"], "how": "read", "reader": "opus"},
   {"test": "r85-corresponding-into-a-reference-modified-group", "test-digest": "d8f64f74a5f69308", "shows": ["refmod-d2"], "how": "read", "reader": "opus"},
   {"test": "r85-corresponding-operands-control", "test-digest": "88236b5f5e70816d", "shows": [], "how": "read", "reader": "opus"},

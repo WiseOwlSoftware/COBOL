@@ -7,6 +7,7 @@
   {"id": "format-3", "text": "the rule in format 3", "observable": "yes", "restricts": "yes"},
   {"id": "format-4", "text": "the rule in format 4", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-GR-8_4_5_1_1-p1", "test-digest": "0b3471eb45190bee", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-SR-13_16_61_2-4-legal", "test-digest": "2968cdf496a55d87", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13n2-content-group-numeric-literal", "test-digest": "95c22fec70623e32", "shows": ["literal"], "how": "read", "reader": "opus"},
   {"test": "c13n2-content-group-numeric-literal-ok", "test-digest": "a7866a3decfa2cb2", "shows": [], "how": "read", "reader": "opus"},
@@ -19,4 +20,6 @@
   {"test": "suite14-alphabetic-value-numeric", "test-digest": "d1118e2ad9ba17f7", "shows": ["literal"], "how": "read", "reader": "opus"},
   {"test": "suite14-alphanumeric-value-boolean", "test-digest": "23309334d78326b0", "shows": ["literal"], "how": "read", "reader": "opus"},
   {"test": "suite14-alphanumeric-value-national", "test-digest": "7613c0bace3563e7", "shows": ["literal"], "how": "read", "reader": "opus"},
-  {"test": "suite14_value_of_character_items", "test-digest": "96705677876587b1", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_value_of_character_items", "test-digest": "96705677876587b1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "table-value-of-a-group-numeric-literal", "test-digest": "fbf83bba9ab7d385", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "table-value-of-a-group-numeric-literal-ok", "test-digest": "cc889188e11c791d", "shows": [], "how": "read", "reader": "opus"}]}

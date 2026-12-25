@@ -1,12 +1,14 @@
       *>--- conformance-case
       *> id: g85_f17_09
-      *> rules: [1985-GR-XIII.3.2.4-1]
-      *> accept: [85, 2002]
+      *> rules: [1985-GR-XIII.3.2.4-1, 2014-GR-13.4.4.3-1,
+      *>    GR-13.4.5.4-1, 2002-GR-13.3.4.3-1]
+      *> accept: {from: 85}
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §1985:XIII.3.2.4 GR1 - a report file's FD associates file-name-1
-      *> with a file connector. Two report files, each with its own FD,
+      *> with a file connector (§2023:13.4.5.4 GR1 the same, for ALL
+      *> FORMATS). Two report files, each with its own FD,
       *> REPORT clause and FILE STATUS item: OPEN OUTPUT of RPT-FA sets
       *> ST-A to 00 and leaves ST-B as XX (a shared connector would update
       *> both, §1985:VII.2.5.4 GR2); each report is produced and each file

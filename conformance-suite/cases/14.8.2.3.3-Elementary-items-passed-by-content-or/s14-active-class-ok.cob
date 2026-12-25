@@ -6,7 +6,9 @@
       *> source-format: fixed
       *>---
       *> The control of the s14-active-class tests: the same program
-      *> with the marked statement made legal.
+      *> with the marked statement made legal. MF has a formal parameter
+      *> that is a FACTORY OF ACTIVE-CLASS reference, and its argument is
+      *> one too (§2023:14.8.2.3.3 condition 1).
        IDENTIFICATION DIVISION.
        CLASS-ID. S14AIC-C INHERITS FROM BASE.
        ENVIRONMENT DIVISION.
@@ -26,6 +28,15 @@
            GOBACK.
        END METHOD M.
        IDENTIFICATION DIVISION.
+       METHOD-ID. MF.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 P USAGE OBJECT REFERENCE FACTORY OF ACTIVE-CLASS.
+       PROCEDURE DIVISION USING P.
+           DISPLAY "FACTORY FORMAL"
+           GOBACK.
+       END METHOD MF.
+       IDENTIFICATION DIVISION.
        METHOD-ID. N.
        DATA DIVISION.
        LOCAL-STORAGE SECTION.
@@ -37,6 +48,7 @@
            SET Q TO SELF
            SET AF TO NULL
            INVOKE SELF "M" USING BY CONTENT A
+           INVOKE SELF "MF" USING BY CONTENT AF
            GOBACK.
        END METHOD N.
        END OBJECT.

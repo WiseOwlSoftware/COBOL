@@ -11,7 +11,7 @@
   {"id": "unit-io", "text": "f) CLOSE UNIT of a non-unit file open I-O: the file remains open, the position is unchanged, status 07", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_26_3-24", "test-digest": "b1bfb05ebec49aef", "shows": ["lock"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-14_8_6_3-3", "test-digest": "9abc7db8e5d2ff12", "shows": ["no-rewind"], "how": "read", "reader": "opus"},
-  {"test": "g2clo05_sequential_phrases_non_unit", "test-digest": "23390dde54635be8", "shows": ["no-rewind", "no-rewind-07", "unit-open", "unit-07", "unit-removal"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_6_3-3", "test-digest": "8960ad7798c36993", "shows": ["no-rewind"], "how": "read", "reader": "opus"},
+  {"test": "g2clo05_sequential_phrases_non_unit", "test-digest": "6be2a94bf2185f59", "shows": ["plain", "no-rewind", "no-rewind-07", "unit-open", "unit-07", "unit-removal", "unit-io"], "how": "read", "reader": "opus"},
   {"test": "g2clo08_lock_status_open_mode", "test-digest": "5d0d64dbfb05b91b", "shows": ["plain"], "how": "read", "reader": "opus"},
   {"test": "pb5210_close_lock_locks_file_connector", "test-digest": "91757ae9a86a33b7", "shows": ["lock"], "how": "read", "reader": "opus"}]}

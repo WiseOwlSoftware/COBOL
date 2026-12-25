@@ -8,7 +8,8 @@
   {"id": "zero", "text": "the value 0 makes no transfer", "observable": "yes", "restricts": "no"},
   {"id": "negative", "text": "a negative value makes no transfer", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_9_17_4-2", "test-digest": "ef2db975ee5315f1", "shows": ["transfer", "first", "next", "zero"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_17_4-2", "test-digest": "a167b641369f6a4d", "shows": ["transfer", "first", "next", "zero"], "how": "read", "reader": "opus"},
   {"test": "pb1033_integer_operand_full_value", "test-digest": "aa9d8c8a7cc77a4b", "shows": ["transfer"], "how": "read", "reader": "opus"},
   {"test": "pb395_goto_depending_incompatible", "test-digest": "6faae7287d422158", "shows": ["transfer", "ec", "zero"], "how": "read", "reader": "opus"},
-  {"test": "pb8100_go_to_depending_not_numeric", "test-digest": "6aad807691728c63", "shows": ["transfer", "not-numeric"], "how": "read", "reader": "opus"}]}
+  {"test": "pb8100_go_to_depending_not_numeric", "test-digest": "6aad807691728c63", "shows": ["transfer", "not-numeric"], "how": "read", "reader": "opus"},
+  {"test": "r85-go-to-depending-on-a-negative-value", "test-digest": "7194fc41a3d3a583", "shows": ["transfer", "negative"], "how": "read", "reader": "opus"}]}

@@ -286,7 +286,7 @@ leaves CODE-X and the FILLER alone
 ## Proven by
 
 <!-- generated:proven-by -->
-54 conformance-suite test(s) name a rule of this entry in their header:
+55 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.8-BLANK-WHEN-ZERO/pb510_figurative_keyword_spellings`
 - `conformance-suite/cases/14.8.24@2002-MOVE-STATEMENT/move-corr-elementary-operand`
@@ -336,6 +336,7 @@ leaves CODE-X and the FILLER alone
 - `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-numeric-literal-to-alphabetic-control`
 - `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-numeric-to-alphabetic`
 - `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-numeric-to-alphabetic-control`
+- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-odo-lengths`
 - `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-of-an-index-data-item`
 - `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-to-figurative-literal`
 - `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-to-nonnumeric-literal`

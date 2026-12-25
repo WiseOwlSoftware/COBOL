@@ -6,6 +6,7 @@
   {"id": "further", "text": "b.2 applied to further containing programs", "observable": "yes", "restricts": "no"},
   {"id": "outer-nearest", "text": "b.2 the object in the program containing program A, not the one of a further container that declares the name too", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2014-GR-8_4_5_1-3", "test-digest": "668b8b6b69ce4b62", "shows": ["outer", "further", "outer-nearest"], "how": "read", "reader": "opus"},
   {"test": "e85-global-names-of-the-outermost-program", "test-digest": "fe7d650061f241e5", "shows": ["own", "further"], "how": "read", "reader": "opus"},
   {"test": "global-record-under-a-redeclared-file-name", "test-digest": "ca11d31fd494f83e", "shows": ["own"], "how": "read", "reader": "opus"},
   {"test": "names-not-global-in-the-middle-program-85", "test-digest": "4a436fa7030176bb", "shows": ["own", "outer"], "how": "read", "reader": "opus"},

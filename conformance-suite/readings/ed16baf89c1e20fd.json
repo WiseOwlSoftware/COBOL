@@ -5,4 +5,5 @@
   {"id": "undefine", "text": "literal-3 is case-insensitive", "observable": "yes", "restricts": "no"},
   {"id": "reserve", "text": "literal-6 is case-insensitive", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "cobol-words-reserve-in-lower-case", "test-digest": "30367ed542431b73", "shows": ["reserve"], "how": "read", "reader": "opus"},
   {"test": "l1c03_cobol_words_case_insensitive", "test-digest": "941132f1c5b90067", "shows": ["equate", "substitute", "undefine"], "how": "read", "reader": "opus"}]}

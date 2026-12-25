@@ -9,4 +9,6 @@
   {"test": "2014-SR-12_3_6_2-28-control", "test-digest": "e1610c6272d4d0ef", "shows": ["alphanumeric-accepted"], "how": "read", "reader": "opus"},
   {"test": "SR-12_3_7_3-28", "test-digest": "14d5c2a342a7c850", "shows": ["alphanumeric-accepted"], "how": "read", "reader": "opus"},
   {"test": "currency-symbol-alphanumeric-under-national-group", "test-digest": "8b602714bd2453f8", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
-  {"test": "pb1089_currency_literal7_class_pairings", "test-digest": "8cfacf979fe961bd", "shows": ["alphanumeric-accepted", "national-accepted"], "how": "read", "reader": "opus"}]}
+  {"test": "currency-symbol-alphanumeric-under-national-group-control", "test-digest": "3b1f2c07f756215b", "shows": ["alphanumeric-accepted"], "how": "read", "reader": "opus"},
+  {"test": "pb1089_currency_literal7_class_pairings", "test-digest": "8cfacf979fe961bd", "shows": ["alphanumeric-accepted", "national-accepted"], "how": "read", "reader": "opus"},
+  {"test": "suite14_currency_strings_and_symbols", "test-digest": "e58662ba815f9e7e", "shows": ["alphanumeric-accepted", "national-accepted"], "how": "read", "reader": "opus"}]}

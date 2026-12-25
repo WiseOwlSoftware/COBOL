@@ -60,6 +60,7 @@
   {"test": "GR-11_7_4-7", "test-digest": "2c0009790f58126e", "shows": ["method-get", "method-set"], "how": "read", "reader": "opus"},
   {"test": "SR-11_3_3-9", "test-digest": "4891dc97f7834067", "shows": ["class-no-inherits", "class-using", "class-using-several"], "how": "read", "reader": "opus"},
   {"test": "expands_two_parameters_in_order", "test-digest": "74e2f78142c67d44", "shows": ["class-using", "class-using-several", "interface-using", "interface-using-several"], "how": "read", "reader": "opus"},
+  {"test": "g2ios01_io_section_permitted_placements", "test-digest": "68463aa6a789c798", "shows": ["environment", "environment-element", "environment-each"], "how": "read", "reader": "opus"},
   {"test": "l1c10_function_id_prototype_as_and_is", "test-digest": "49d7f1a2c8d65826", "shows": ["function-prototype", "function-prototype-as", "function-as"], "how": "read", "reader": "opus"},
   {"test": "l1p5_interface_inherits_multiple", "test-digest": "84105036efb5bad0", "shows": ["interface-inherits", "interface-inherits-several"], "how": "read", "reader": "opus"},
   {"test": "oo_override_final", "test-digest": "e9c0c9051a2d03aa", "shows": ["class-final", "method-override", "method-final"], "how": "read", "reader": "opus"},

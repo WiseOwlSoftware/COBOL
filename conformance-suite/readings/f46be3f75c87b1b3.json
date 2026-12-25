@@ -7,5 +7,6 @@
  "pairs": [
   {"test": "2002-SR-8_3_1_1_1-2", "test-digest": "46f0d2faaa384e6f", "shows": ["two-digits"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_3_1_1_1_13-p1", "test-digest": "2e7b14631ee53474", "shows": ["one-digit", "two-digits", "hierarchy", "special"], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_33_3-3", "test-digest": "92856b9ac574dccc", "shows": ["one-digit", "two-digits", "hierarchy"], "how": "read", "reader": "opus"},
   {"test": "pb1246_level_hierarchy_legal_2023", "test-digest": "d26b14f14518240f", "shows": ["two-digits", "hierarchy", "special"], "how": "read", "reader": "opus"},
   {"test": "pb485_entry_format_legal_forms", "test-digest": "6174fdfeedce9b0e", "shows": ["two-digits", "special"], "how": "read", "reader": "opus"}]}

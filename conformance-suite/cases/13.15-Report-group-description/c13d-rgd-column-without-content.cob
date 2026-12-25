@@ -8,7 +8,9 @@
       *> source-format: fixed
       *>---
       *> §2023:13.15.3 SR10: an elementary entry with a COLUMN clause
-      *> shall also contain a SOURCE, VALUE or SUM clause.
+      *> shall also contain a SOURCE, VALUE or SUM clause. The first
+      *> entry of the line has one and the second has none. Fails if one
+      *> such entry in the group is enough.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. C13D461.
        ENVIRONMENT DIVISION.
@@ -22,7 +24,8 @@
        RD  R1 PAGE LIMIT 30 LINES.
        01  DET TYPE DE.
            02  LINE PLUS 1.
-<<             03  COLUMN 1 PIC X.
+               03  COLUMN 1 PIC X VALUE "A".
+<<             03  COLUMN 3 PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
            DISPLAY "OK"

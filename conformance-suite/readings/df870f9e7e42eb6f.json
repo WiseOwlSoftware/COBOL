@@ -5,5 +5,6 @@
   {"id": "other-file", "text": "the sharing phrase is permitted for a file that is not subject to an APPLY COMMIT clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-14_9_27_3-7", "test-digest": "d117a0c23fab9b1b", "shows": ["no-phrase"], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_27_3-8", "test-digest": "25dfcdf815c4f1f5", "shows": ["other-file"], "how": "read", "reader": "opus"},
   {"test": "apply-commit-open-sharing", "test-digest": "30dc75e2dd971f93", "shows": ["refused"], "how": "read", "reader": "opus"},
   {"test": "apply-commit-open-sharing-control", "test-digest": "98973a4f4124befa", "shows": ["no-phrase"], "how": "read", "reader": "opus"}]}

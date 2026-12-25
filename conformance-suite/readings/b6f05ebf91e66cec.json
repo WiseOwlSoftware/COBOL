@@ -4,4 +4,4 @@
   {"id": "sections-omitted", "text": "each section left out, and both", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-12_1_1", "test-digest": "49d1dc10f8b1dc09", "shows": ["sections"], "how": "read", "reader": "opus"},
-  {"test": "l1c08_environment_division_shapes", "test-digest": "9714b77c6f2b5830", "shows": ["sections", "sections-omitted"], "how": "read", "reader": "opus"}]}
+  {"test": "l1c08_environment_division_shapes", "test-digest": "8ca5df25fb1fce9d", "shows": ["sections", "sections-omitted"], "how": "read", "reader": "opus"}]}

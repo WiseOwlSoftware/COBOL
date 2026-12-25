@@ -6,4 +6,4 @@
   {"id": "occurs", "text": "OCCURS with DEPENDING may suppress it", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g2-value-report-suppress", "test-digest": "571183fb12772a89", "shows": ["printed", "group-indicate", "present-when"], "how": "read", "reader": "opus"},
-  {"test": "report_occurs_intervals", "test-digest": "a53dd7e1e6975494", "shows": ["printed", "occurs"], "how": "read", "reader": "sonnet"}]}
+  {"test": "report_occurs_intervals", "test-digest": "193fe1b97649e1ab", "shows": ["printed", "occurs"], "how": "read", "reader": "opus"}]}

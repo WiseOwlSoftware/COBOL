@@ -3,4 +3,5 @@
   {"id": "type", "text": "a national character string", "observable": "yes", "restricts": "no"},
   {"id": "last", "text": "the location is that of the statement associated with the last exception status", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-RV-15_26-p1-legal", "test-digest": "4d45294513ce1dc7", "shows": ["type"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-RV-15_26-p1-legal", "test-digest": "4d45294513ce1dc7", "shows": ["type"], "how": "read", "reader": "opus"},
+  {"test": "exception_location_names_as_written", "test-digest": "8fad6692fed2463b", "shows": ["type", "last"], "how": "read", "reader": "opus"}]}

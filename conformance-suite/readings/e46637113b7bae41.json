@@ -3,5 +3,5 @@
   {"id": "less", "text": "LESS THAN and < hold for less values and for no others", "observable": "yes", "restricts": "no"},
   {"id": "not-less", "text": "NOT LESS THAN and NOT < hold for the values that are not less and for no others", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_6_3_1_1_1-p1", "test-digest": "d371df2143697cf5", "shows": ["less", "not-less"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_6_3_1_1_1-p1", "test-digest": "d37d2bc5bc8c4249", "shows": ["less", "not-less"], "how": "read", "reader": "opus"},
   {"test": "pb1034_printed_relational_operator_set", "test-digest": "7cdd4e12e6c2c016", "shows": [], "how": "read", "reader": "opus"}]}

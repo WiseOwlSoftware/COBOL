@@ -5,4 +5,5 @@
  "pairs": [
   {"test": "pb4743-receive-length-not-integer", "test-digest": "2dbd4eef070e72d1", "shows": ["integer"], "how": "read", "reader": "opus"},
   {"test": "pb4743-receive-length-not-integer-control", "test-digest": "7ab882dd6f0be852", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "receive-length-not-numeric", "test-digest": "97a7abfcb88e3a2b", "shows": ["numeric-class"], "how": "read", "reader": "opus"},
   {"test": "receive_length_item_2023", "test-digest": "4a1ea6506ee2ab60", "shows": [], "how": "read", "reader": "opus"}]}

@@ -10,6 +10,7 @@
   {"id": "use-before-format", "text": "the USE procedure runs before the detail is formatted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-XIII_3_20_4-11", "test-digest": "74545a820ad599f9", "shows": ["subtotal"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf09_08", "test-digest": "1a521cfa0e1c1f01", "shows": ["use", "present", "use-before-format"], "how": "read", "reader": "opus"},
   {"test": "g85_bf36_02", "test-digest": "b6fd2f58b9ad9689", "shows": ["nonprintable", "present"], "how": "read", "reader": "opus"},
   {"test": "g85_f29_04", "test-digest": "f5dec3a37dafe88c", "shows": ["subtotal", "use", "suppress", "report-name", "present"], "how": "read", "reader": "opus"},
   {"test": "pb5789_generate_report_name_no_detail_85", "test-digest": "2861e0879792d93d", "shows": ["no-detail"], "how": "read", "reader": "opus"},

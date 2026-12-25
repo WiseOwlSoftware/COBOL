@@ -18,6 +18,7 @@
   {"id": "not-native", "text": "the limit does not apply when arithmetic is not native", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-14_7_7-2", "test-digest": "26a8fbe9908e0ad6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb228_add_standard_decimal", "test-digest": "9ccec662f999baf5", "shows": ["not-native"], "how": "read", "reader": "opus"},
   {"test": "s14-composite-add", "test-digest": "a05d5d187f3766b8", "shows": ["add"], "how": "read", "reader": "opus"},
   {"test": "s14-composite-add-ok", "test-digest": "9f7f25c190d75e9b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "s14-composite-beside-binary", "test-digest": "697a468e5db9a999", "shows": ["beside"], "how": "read", "reader": "opus"},

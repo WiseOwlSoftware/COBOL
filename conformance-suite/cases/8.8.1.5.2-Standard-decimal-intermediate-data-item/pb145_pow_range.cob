@@ -22,7 +22,9 @@
       *> base outside binary64 does not collapse (1.0E-400**0.5 = 1.0E-200,
       *> shown rounded; 2.0E+400**0.5 ~ 1.4142E+200); and the two out-of-range
       *> directions carry their OWN names - 0.5**600000 is TOO SMALL
-      *> (EC-SIZE-UNDERFLOW, was OVERFLOW), 2**600000 too large.
+      *> (EC-SIZE-UNDERFLOW, was OVERFLOW), 2**600000 too large. TINY is
+      *> ROUNDED: how a power with a non-integer exponent is developed is
+      *> the implementor's (§2023:8.8.1.5.4 GR2 e)).
        OPTIONS.
            ARITHMETIC IS STANDARD-DECIMAL.
        DATA DIVISION.

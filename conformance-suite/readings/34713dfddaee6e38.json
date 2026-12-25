@@ -11,4 +11,6 @@
  "pairs": [
   {"test": "1985-FMT-VI_4_5_2", "test-digest": "188bc3308e3ffc8c", "shows": ["names"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_1_1-p1", "test-digest": "ed0584739bfe3aa4", "shows": ["verbs", "debug-on"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_4_3_4-5", "test-digest": "998c560fa3b00520", "shows": ["debug-off"], "how": "read", "reader": "opus"},
+  {"test": "table-elements-of-three-and-seven-dimensions-85", "test-digest": "c3ef149a6357eed1", "shows": ["tables"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7151_accept_formats", "test-digest": "adb2aa46fa1aeed3", "shows": ["accept"], "how": "read", "reader": "opus"}]}

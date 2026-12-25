@@ -7,4 +7,5 @@
   {"id": "fraction-argument", "text": "an argument that is no integer keeps its fraction", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "AR-15_98_3-1", "test-digest": "02ea864b5f45b408", "shows": ["num", "many", "value", "fraction-argument"], "how": "read", "reader": "opus"},
+  {"test": "numeric_type_functions_return_fractions_2", "test-digest": "b1cdeeeaf16e724c", "shows": ["num", "many", "type", "value"], "how": "read", "reader": "opus"},
   {"test": "pb257_variance_eae_native", "test-digest": "f3c852d606c09cda", "shows": ["num", "many", "type", "value"], "how": "read", "reader": "opus"}]}

@@ -7,4 +7,5 @@
   {"id": "char", "text": "X with character-1", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb490_editing_simple_insertion", "test-digest": "482430c7f79ea9cd", "shows": ["slant", "char"], "how": "read", "reader": "opus"},
+  {"test": "pb8032_edited_items_without_value", "test-digest": "0dc4d5997d60c0a2", "shows": ["zero", "slant"], "how": "read", "reader": "opus"},
   {"test": "picture_symbols_of_the_edited_categories", "test-digest": "f5e026367da8a6cc", "shows": ["b", "a", "char"], "how": "read", "reader": "opus"}]}

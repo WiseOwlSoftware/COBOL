@@ -8,4 +8,5 @@
  "pairs": [
   {"test": "fn85-integer-arguments-ok", "test-digest": "7471b767c43452b6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "fn85-random-argument-with-a-fraction", "test-digest": "7f428f01cea832de", "shows": ["integer-only"], "how": "read", "reader": "opus"},
-  {"test": "g85_bf38_03", "test-digest": "2ab96059ff8659d4", "shows": ["accept", "seed"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf38_03", "test-digest": "2ab96059ff8659d4", "shows": ["accept", "seed"], "how": "read", "reader": "opus"},
+  {"test": "g85_f39_01", "test-digest": "1655e128f404ef26", "shows": ["accept", "seed-value"], "how": "read", "reader": "opus"}]}

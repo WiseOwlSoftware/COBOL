@@ -19,6 +19,7 @@
   {"test": "character_arguments_of_the_numval_functions", "test-digest": "afbd5efd4451c003", "shows": ["alnum-item", "no-sign"], "how": "read", "reader": "opus"},
   {"test": "numval-numeric-argument", "test-digest": "76d2e5db674d3219", "shows": ["class"], "how": "read", "reader": "opus"},
   {"test": "numval_national_and_mixed_case_signs", "test-digest": "9d8ae3387d9bbd1f", "shows": ["alnum-literal", "alnum-item", "national-literal", "national-item", "alnum-mixed", "national-lower", "national-mixed"], "how": "read", "reader": "opus"},
+  {"test": "numval_separators_and_currency_string", "test-digest": "dd957b792114cad9", "shows": ["alnum-item", "national-item", "no-sign", "neither-format"], "how": "read", "reader": "opus"},
   {"test": "numval_signs_and_letters", "test-digest": "44d9000e4135d33d", "shows": ["alnum-literal", "alnum-item", "national-literal", "national-item", "lead-format", "trail-format", "alnum-lower", "alnum-mixed", "national-upper", "national-mixed"], "how": "read", "reader": "opus"},
   {"test": "pb256_test_numval_leg_c_and_national", "test-digest": "68047b8db358c19b", "shows": ["national-literal", "national-item", "no-sign", "national-lower"], "how": "read", "reader": "opus"},
   {"test": "pb60_numval_one_scan", "test-digest": "5d893a875e95830c", "shows": ["alnum-literal", "alnum-upper"], "how": "read", "reader": "opus"}]}

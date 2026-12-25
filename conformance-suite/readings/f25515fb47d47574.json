@@ -6,6 +6,7 @@
   {"id": "through-second", "text": "the literal after THROUGH must be one character in length", "observable": "yes", "restricts": "yes"},
   {"id": "longer-literal", "text": "a longer nonnumeric literal without THROUGH is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-FMT-VI_4_5_2", "test-digest": "188bc3308e3ffc8c", "shows": ["longer-literal"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-VI_4_5_3-11", "test-digest": "81a6defd887d6c37", "shows": ["one-character"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-VI_4_5_3-11-control", "test-digest": "d24a5eba6e2c65b1", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7029-symbolic-characters-class-currency-85", "test-digest": "853d7fa02d2dae8e", "shows": [], "how": "read", "reader": "opus"},
@@ -14,4 +15,5 @@
   {"test": "r85-class-literal-signed", "test-digest": "5b4cea166118f985", "shows": ["integer"], "how": "read", "reader": "opus"},
   {"test": "r85-class-literal-signed-control", "test-digest": "e63fab71546e6a6c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-class-ordinal-zero", "test-digest": "0cebeb46af8f6a48", "shows": ["range"], "how": "read", "reader": "opus"},
-  {"test": "r85-class-ordinal-zero-control", "test-digest": "3871674738f38798", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "r85-class-ordinal-zero-control", "test-digest": "3871674738f38798", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-class-through-literal-of-two-characters", "test-digest": "16017fbe3afae510", "shows": ["through-second"], "how": "read", "reader": "opus"}]}

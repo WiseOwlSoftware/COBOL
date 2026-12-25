@@ -7,6 +7,8 @@
   {"id": "later-key-free", "text": "a later key may be DESCENDING and lie elsewhere", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_8_36_2-9", "test-digest": "e9bc00fa8457f92d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_36_2-9-2", "test-digest": "27d43ade38489947", "shows": ["location", "first-key"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_36_2-9-2-control", "test-digest": "de935e247cb79f7e", "shows": ["later-key-free"], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_40_3-9", "test-digest": "6403e41bf0f46eaa", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb994-sort-giving-indexed-descending-first-key", "test-digest": "4a6390247f4791d2", "shows": ["ascending"], "how": "read", "reader": "opus"},
   {"test": "pb994-sort-giving-indexed-descending-first-key-control", "test-digest": "f18fa2148e228c2d", "shows": [], "how": "read", "reader": "opus"},

@@ -4,7 +4,7 @@
   {"id": "direct", "text": "and to a program directly contained in it", "observable": "yes", "restricts": "no"},
   {"id": "indirect", "text": "and to one contained indirectly", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "r85_collating_sequence_applies_to_contained_programs", "test-digest": "9e782d7d1584d7e6", "shows": ["direct", "indirect"], "how": "read", "reader": "opus"},
+  {"test": "r85_collating_sequence_applies_to_contained_programs", "test-digest": "b8ea308151ec9909", "shows": ["direct", "indirect"], "how": "read", "reader": "opus"},
   {"test": "r85_collating_sequence_of_a_contained_sort", "test-digest": "f1fe1357fec29f39", "shows": ["direct"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_program_collating_sequence", "test-digest": "f10307ba3ca5088d", "shows": ["own", "direct"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_segment_limit_collating", "test-digest": "6d728133e35bf932", "shows": ["own", "direct"], "how": "read", "reader": "opus"}]}

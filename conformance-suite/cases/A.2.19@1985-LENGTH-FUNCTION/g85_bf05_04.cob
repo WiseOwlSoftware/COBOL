@@ -15,6 +15,8 @@
       * L5 numeric edited ZZ9.99: 6. L6 a table element PIC X(4): 4.
       * L7 a group without a variable occurrence item, 3 + 4 + 6 = 13.
       * L8 the fixed table group, 3 x 4 = 12.
+      * L9 alphanumeric edited XXBXX/X, 5 characters, 1 space and 1
+      *    slant: 7.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G85BF0504.
        DATA DIVISION.
@@ -23,6 +25,7 @@
        01  S6              PIC S9(4)V99.
        01  SS              PIC S9(4)V99 SIGN LEADING SEPARATE.
        01  ED              PIC ZZ9.99.
+       01  AE              PIC XXBXX/X.
        01  T-TBL.
            02  T           PIC X(4) OCCURS 3 TIMES.
        01  G.
@@ -57,4 +60,7 @@
            COMPUTE N3 = FUNCTION LENGTH (T-TBL).
            MOVE N3 TO N3-E
            DISPLAY "L8=" N3-E.
+           COMPUTE N3 = FUNCTION LENGTH (AE).
+           MOVE N3 TO N3-E
+           DISPLAY "L9=" N3-E.
            STOP RUN.

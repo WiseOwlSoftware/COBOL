@@ -32,8 +32,8 @@
       *>    longer group is beyond the last character of the shorter group, the dynamic capacity table is
       *>    treated as if it corresponds to a space-filled fixed-length table". 14.9.25.4 GR9b step 2 then
       *>    sends RV-T to 14.6.9.4: "the current capacity of the dynamic table is unaffected, and each
-      *>    element of the dynamic table is space-filled" - so the capacity stays 2 and both elements are
-      *>    spaces. It is NOT recreated at capacity zero, which is what 14.6.9.2 would do for a sender that
+      *>    element of the dynamic table is space-filled" - so the capacity stays 3, one more than the
+      *>    minimum, and the three elements are spaces. It is NOT recreated at capacity zero, which is what 14.6.9.2 would do for a sender that
       *>    really carried an empty table; the two cases are the same zero-length component and are told
       *>    apart by whether one was carried at all.
        IDENTIFICATION DIVISION.
@@ -73,7 +73,9 @@
            DISPLAY "R=[" EH "]" EA "[" ET (1) "][" ET (3) "]".
            MOVE "111" TO RV-T (1).
            MOVE "222" TO RV-T (2).
+           MOVE "333" TO RV-T (3).
            MOVE SFIX TO RVAR.
            MOVE RV-C TO EA.
-           DISPLAY "X=[" RV-A "]" EA "[" RV-T (1) "][" RV-T (2) "]".
+           DISPLAY "X=[" RV-A "]" EA "[" RV-T (1) "][" RV-T (2) "]["
+               RV-T (3) "]".
            STOP RUN.

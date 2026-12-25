@@ -10,4 +10,5 @@
   {"test": "argument_types_of_2023_functions_control", "test-digest": "0c5d8e267b6aed58", "shows": ["display"], "how": "read", "reader": "opus"},
   {"test": "concat-of-an-item-with-decimals", "test-digest": "3cd3bc8c19156fc7", "shows": ["int-2"], "how": "read", "reader": "opus"},
   {"test": "concat-of-an-item-with-decimals-first", "test-digest": "49d2a08e1d34c023", "shows": ["int-1"], "how": "read", "reader": "opus"},
+  {"test": "concat_result_by_argument_class_and_usage", "test-digest": "21f71e6944e516d0", "shows": ["display", "national-accepted"], "how": "read", "reader": "opus"},
   {"test": "pb5892_concat_p_scaled_integer", "test-digest": "3901d5220fb377a9", "shows": ["display"], "how": "read", "reader": "opus"}]}

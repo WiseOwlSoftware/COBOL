@@ -1,12 +1,18 @@
 {"rule-digest": "f4375a28b0f6ecfc",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
-  {"id": "report", "text": "ALL FORMATS: the file-name of the entry of a report file (format 3)", "observable": "yes", "restricts": "yes"}],
+  {"id": "report", "text": "ALL FORMATS: the file-name of the entry of a report file (format 3)", "observable": "yes", "restricts": "yes", "open-at": ["2002-SR-13.3.5.2-1", "2014-SR-13.4.5.2-1", "SR-13.4.6.3-1"], "clause": "§2002:13.3.5", "quote": "furnishes information concerning the physical structure pertaining to a sort or merge file", "reason": "These rows are the rule of the SD entry, which describes a sort or merge file only; the entry of a report file is an FD, whose rows keep the part."}],
  "pairs": [
   {"test": "2014-SR-13_4_4_2-1", "test-digest": "926d7c2761f0bbbe", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_4_4_2-1-ok", "test-digest": "e0f333c18629a3f5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-13_4_5_3-1", "test-digest": "c1e85e94f9bc97cb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-13_4_6_3-1", "test-digest": "00ab237cb21391e3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "fd-report-file-without-select", "test-digest": "0b65cdb1f6a94552", "shows": ["report"], "how": "read", "reader": "opus"},
+  {"test": "fd-report-file-without-select-control", "test-digest": "04d77d46a9012d68", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb773_legal_file_control_entries_85", "test-digest": "8739cbb7688a5216", "shows": [], "how": "read", "reader": "opus", "places": 2},
+  {"test": "r85-indexed-file-in-two-entries-control", "test-digest": "ffabd34a9d607498", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-relative-file-in-two-entries-control", "test-digest": "b527a3e5ff59651a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-relative-file-without-description-control", "test-digest": "202fdb308db6b78d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-sort-file-in-two-entries-control", "test-digest": "cca4f0ba1c000949", "shows": [], "how": "read", "reader": "opus"},
   {"test": "sd-without-a-file-control-entry", "test-digest": "b65c71a95af5991a", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "sd-without-a-file-control-entry-ok", "test-digest": "92dbe7ede2b2b987", "shows": [], "how": "read", "reader": "opus"}]}

@@ -19,6 +19,7 @@
  "pairs": [
   {"test": "2002-FMT-14_8_35_1", "test-digest": "50885ba745276758", "shows": ["index", "index-by"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_35_3-23", "test-digest": "cd406711ba195aa8", "shows": ["locale"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_35_3-8", "test-digest": "a4547a2f2cf527c0", "shows": ["object-series"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_35_2-13-legal", "test-digest": "d78f43fd57add851", "shows": ["object"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_35_2-15", "test-digest": "7fc8b9290d8a654a", "shows": ["attribute"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_35_2-19", "test-digest": "4a5499cb22891533", "shows": ["pointer", "without-of"], "how": "read", "reader": "opus"},
@@ -26,9 +27,13 @@
   {"test": "2002-SR-14_8_35_2-24", "test-digest": "b600a844f9d4a60a", "shows": ["locale"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_35_2-25", "test-digest": "9779c8c18c014d02", "shows": ["locale"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_35_2-5", "test-digest": "18b81e3ba4d7dff2", "shows": ["switch"], "how": "read", "reader": "opus"},
+  {"test": "current_locale_after_return", "test-digest": "345562dce4eb2116", "shows": ["locale-series"], "how": "read", "reader": "opus"},
   {"test": "g2-set-false-cd-condition-name-ws", "test-digest": "d9bfea4dd91fd9ad", "shows": ["condition"], "how": "read", "reader": "opus"},
   {"test": "g2-set-last-exception-off", "test-digest": "1c45abfd729a0c34", "shows": ["object", "last"], "how": "read", "reader": "opus"},
   {"test": "g2set03-set-receiver-index-or-integer", "test-digest": "158b22d5f3e22b1b", "shows": ["index"], "how": "read", "reader": "opus"},
+  {"test": "pb450_set_format7_receiving_list", "test-digest": "2cea0bc2c8176c23", "shows": ["address-series"], "how": "read", "reader": "opus"},
   {"test": "pb8120_set_program_pointer_order", "test-digest": "1534995dbd8d79e6", "shows": ["pointer"], "how": "read", "reader": "opus"},
   {"test": "set_attribute_each_other_word", "test-digest": "1812fb6ebb31785e", "shows": ["attribute"], "how": "read", "reader": "opus"},
-  {"test": "set_locale_each_category", "test-digest": "ec7e4e398719cb4d", "shows": ["locale"], "how": "read", "reader": "opus"}]}
+  {"test": "set_index_up_by_one_value_for_all", "test-digest": "df48419e904a4519", "shows": ["index-by", "index-by-series"], "how": "read", "reader": "opus"},
+  {"test": "set_locale_each_category", "test-digest": "ec7e4e398719cb4d", "shows": ["locale"], "how": "read", "reader": "opus"},
+  {"test": "set_switches_and_conditions_in_repeated_groups", "test-digest": "4d57b80f9a3f43df", "shows": ["switch", "switch-condition-series"], "how": "read", "reader": "opus"}]}

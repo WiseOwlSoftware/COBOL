@@ -27,6 +27,7 @@
   {"test": "repository-type-of-a-returning-item-of-another-name", "test-digest": "4f069ec504d77760", "shows": ["type-returning"], "how": "read", "reader": "opus"},
   {"test": "repository-type-of-another-name", "test-digest": "3618777b70c517d0", "shows": ["type-parameter"], "how": "read", "reader": "opus"},
   {"test": "repository_exceptions_of_a_method", "test-digest": "de052fba1bc9c8b9", "shows": ["exceptions"], "how": "read", "reader": "opus"},
+  {"test": "repository_externalized_names", "test-digest": "4a4e0d965c17beed", "shows": ["externalized-name", "method-name"], "how": "read", "reader": "opus"},
   {"test": "repository_of_a_function_an_interface_and_a_class", "test-digest": "c2fe7d4bbb13c269", "shows": ["unit-function", "unit-class", "unit-interface", "object"], "how": "read", "reader": "opus"},
   {"test": "repository_parameter_of_no_named_locale", "test-digest": "e3cbff5b813fcf91", "shows": [], "how": "read", "reader": "opus"},
   {"test": "repository_parameter_of_the_same_external_locale", "test-digest": "8a4f3ec235ad5e7d", "shows": ["locale"], "how": "read", "reader": "opus"},

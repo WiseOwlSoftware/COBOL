@@ -6,6 +6,9 @@
       *> flag: {kind: syntax, at: [85]}
       *> control: merge-multiple-file-reel-control
       *>---
+      *> §1985:XI.4.1.3 SR6: "No two files specified in any one MERGE
+      *> statement may reside on the same multiple file reel."
+      *> The two USING files are on one reel.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MRGREEL.
        ENVIRONMENT DIVISION.
@@ -15,6 +18,7 @@
            SELECT F1 ASSIGN TO "MRGREEL1.dat".
            SELECT F2 ASSIGN TO "MRGREEL2.dat".
            SELECT FG ASSIGN TO "MRGREELg.dat".
+           SELECT FX ASSIGN TO "MRGREELx.dat".
        I-O-CONTROL.
            MULTIPLE FILE TAPE CONTAINS F1 F2.
        DATA DIVISION.
@@ -29,11 +33,15 @@
        01 R2 PIC X(6).
        FD  FG.
        01 RG PIC X(6).
+       FD  FX.
+       01 RX PIC X(6).
        PROCEDURE DIVISION.
        MAIN SECTION.
        M1.
-           OPEN OUTPUT F1 F2.
-           CLOSE F1 F2.
+           OPEN OUTPUT F1.
+           CLOSE F1.
+           OPEN OUTPUT F2.
+           CLOSE F2.
 <<         MERGE SW ASCENDING KEY SK USING F1 F2 GIVING FG.
            DISPLAY "DONE".
            STOP RUN.

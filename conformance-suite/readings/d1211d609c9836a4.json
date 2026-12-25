@@ -4,4 +4,5 @@
   {"id": "minutes", "text": "the last two characters carry the offset-minutes: an offset that is not in whole hours", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "l1_fdt_offset_omitted_is_zero", "test-digest": "36cbc0b23034d291", "shows": ["six"], "how": "read", "reader": "opus"},
+  {"test": "l1_fdt_utc_adjust_vs_offset_direct", "test-digest": "1eb42a769e047776", "shows": ["six", "minutes"], "how": "read", "reader": "opus"},
   {"test": "suite14_datetime_formats", "test-digest": "2be637bdf770e4e2", "shows": ["six"], "how": "read", "reader": "opus"}]}

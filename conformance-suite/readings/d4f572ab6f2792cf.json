@@ -8,6 +8,7 @@
  "pairs": [
   {"test": "2002-GR-8_3_1_1_1-L5_2", "test-digest": "0260248619e7cfca", "shows": ["implied"], "how": "read", "reader": "opus"},
   {"test": "GR-8_3_2_2-L5_2", "test-digest": "720b4885492cc8bd", "shows": ["implied"], "how": "read", "reader": "opus"},
+  {"test": "call_convention_cobol_program_address", "test-digest": "b081ac51df5437f2", "shows": ["specified", "address"], "how": "read", "reader": "opus"},
   {"test": "g2cc01_default_cobol_on_overflow", "test-digest": "6c0ec7d62c0d5ab1", "shows": ["implied", "cancel", "address"], "how": "read", "reader": "opus"},
   {"test": "l1c02_call_convention_default", "test-digest": "9dd658f408b79211", "shows": ["implied", "cancel"], "how": "read", "reader": "opus"},
   {"test": "pb1383_call_convention_cobol", "test-digest": "a7c42fd4190f88f3", "shows": ["specified"], "how": "read", "reader": "opus"},

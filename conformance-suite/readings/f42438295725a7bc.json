@@ -4,5 +4,7 @@
   {"id": "nonnumeric", "text": "a figurative constant other than ZERO stands where DISPLAY, STRING or UNSTRING shows a literal", "observable": "yes", "restricts": "no"},
   {"id": "high-low", "text": "HIGH-VALUE and LOW-VALUE stand where a format shows a literal", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-SR-IV_4_2_2_2_3-p1", "test-digest": "a7994004e3dad77d", "shows": ["high-low"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf02_01", "test-digest": "33cd06b7ee0e326c", "shows": ["rule", "nonnumeric"], "how": "read", "reader": "opus"},
   {"test": "pb1415_all_zero_numeric_85", "test-digest": "e82dc6d1408000fa", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb3846_all_zero_in_expression_85", "test-digest": "93747b01bb866c75", "shows": ["rule"], "how": "read", "reader": "opus"}]}

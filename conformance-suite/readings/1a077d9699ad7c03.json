@@ -7,4 +7,5 @@
   {"id": "fraction", "text": "its fractional digits are those of the PICTURE clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g85_bf09_09", "test-digest": "9aae915ea31ebd07", "shows": ["independent"], "how": "read", "reader": "opus"},
+  {"test": "pb7713_standard_report_transfers_2002", "test-digest": "29b9344734854c60", "shows": ["fraction"], "how": "read", "reader": "opus"},
   {"test": "suite02_sum_counter_digits_and_size_error", "test-digest": "775be183441a1a8c", "shows": ["independent", "digits", "signed", "size-error"], "how": "read", "reader": "opus"}]}

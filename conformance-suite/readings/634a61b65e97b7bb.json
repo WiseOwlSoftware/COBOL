@@ -3,6 +3,7 @@
   {"id": "own-record", "text": "an item of a record of the file itself is refused", "observable": "yes", "restricts": "yes"},
   {"id": "other-record", "text": "an item of the record of another file is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "pb3212-external-fd-item-relative-key", "test-digest": "8a5a7413ed6c3e40", "shows": ["other-record"], "how": "read", "reader": "opus"},
   {"test": "pb699-relative-key-in-record-entry-only", "test-digest": "89a29556ac2877ef", "shows": ["own-record"], "how": "read", "reader": "opus"},
   {"test": "pb699-relative-key-in-record-entry-only-control", "test-digest": "7f14f50044df402a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7032_relative_access_modes_85", "test-digest": "ae5024236fdc4682", "shows": [], "how": "read", "reader": "opus"}]}

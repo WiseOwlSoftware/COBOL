@@ -13,5 +13,6 @@
   {"test": "GR-13_18_22_4-5", "test-digest": "b885821c3fccd1ae", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-11_7_3-8", "test-digest": "e02084b523834eab", "shows": ["method"], "how": "read", "reader": "opus"},
   {"test": "class_and_interface_by_externalized_name", "test-digest": "019ab47ae6237163", "shows": ["class-interface"], "how": "read", "reader": "opus"},
+  {"test": "pb4893-interface-externalized-method-name", "test-digest": "b38e78aea7712689", "shows": ["method"], "how": "read", "reader": "opus"},
   {"test": "pb511_external_as_name", "test-digest": "aedd362cae0a688b", "shows": ["external"], "how": "read", "reader": "opus"},
   {"test": "pb974_repository_as_phrase", "test-digest": "5ef6bb32f97a84a6", "shows": ["class-interface", "function-property"], "how": "read", "reader": "opus"}]}

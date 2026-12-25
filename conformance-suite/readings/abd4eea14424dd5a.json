@@ -7,11 +7,16 @@
   {"id": "close", "text": "the file is closed", "observable": "yes", "restricts": "no"},
   {"id": "use", "text": "an applicable USE procedure runs", "observable": "yes", "restricts": "no"},
   {"id": "open-fails", "text": "a fatal condition ends the SORT; a nonfatal one leaves that file out", "observable": "yes", "restricts": "no"},
-  {"id": "no-other", "text": "a) the implicit OPEN has SHARING WITH NO OTHER whatever the SHARING clause of the file says", "observable": "yes", "restricts": "no"},
-  {"id": "occurs-depending", "text": "b) the size written does not follow the DEPENDING ON item of an OCCURS clause of file-name-3", "observable": "yes", "restricts": "no"}],
+  {"id": "occurs-depending", "text": "b) the size written does not follow the DEPENDING ON item of an OCCURS clause of file-name-3", "observable": "yes", "restricts": "no"},
+  {"id": "no-other", "text": "a) the implicit OPEN has SHARING WITH NO OTHER whatever the SHARING clause of the file says", "observable": "no", "restricts": "no", "clause": "§2002:14.8.36.3 GR14", "quote": "the execution of such a USE procedure shall not cause the execution of any statement manipulating the file referenced by, or accessing the record area associated with, file-name-3", "reason": "an OPEN OUTPUT of a file that another connector has open is unsuccessful in every sharing mode, and with GIVING no other statement of the run unit may open the file while the SORT writes it"},
+  {"id": "fatal", "text": "a fatal condition of the implicit OPEN terminates the SORT", "observable": "yes", "restricts": "no"},
+  {"id": "no-use", "text": "a nonfatal condition of the implicit OPEN and no applicable USE procedure: the SORT continues", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_36_3-14", "test-digest": "3ac5b5b9fa103ac9", "shows": ["write", "relative-key", "close"], "how": "read", "reader": "opus"},
-  {"test": "sort_giving_file_not_opened", "test-digest": "2c0e26ada91afd90", "shows": ["use", "open-fails"], "how": "read", "reader": "opus"},
-  {"test": "sort_giving_locked_file_terminates", "test-digest": "325e9e19d2192ee8", "shows": ["use", "open-fails"], "how": "read", "reader": "opus"},
+  {"test": "r85-sort-merge-keep-sizes-occurs-depending", "test-digest": "a1db930ee996eebc", "shows": ["write", "close", "occurs-depending"], "how": "read", "reader": "opus"},
+  {"test": "sort_giving_file_not_opened", "test-digest": "1a4630b45020864e", "shows": ["use", "open-fails"], "how": "read", "reader": "opus"},
+  {"test": "sort_giving_locked_file_terminates", "test-digest": "325e9e19d2192ee8", "shows": ["use", "open-fails", "fatal"], "how": "read", "reader": "opus"},
+  {"test": "sort_giving_not_opened_without_use", "test-digest": "c4c02b6bf756a366", "shows": ["no-use"], "how": "read", "reader": "opus"},
+  {"test": "sort_giving_open_fatal_without_use", "test-digest": "1e408852debc225d", "shows": ["fatal"], "how": "read", "reader": "opus"},
   {"test": "suite14_sort_giving_keeps_record_size", "test-digest": "eea7ad9f538871db", "shows": ["several-files", "write", "close"], "how": "read", "reader": "opus"},
-  {"test": "suite14_sort_giving_opened_after_input", "test-digest": "7e73597d750097c0", "shows": ["open"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_sort_giving_opened_after_input", "test-digest": "43303517931263ff", "shows": ["open", "close"], "how": "read", "reader": "opus"}]}

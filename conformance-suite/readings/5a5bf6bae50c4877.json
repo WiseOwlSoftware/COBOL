@@ -5,6 +5,6 @@
   {"id": "keyed", "text": "both for an indexed or relative file", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_47_3-6", "test-digest": "3484024088687b5d", "shows": ["identifier"], "how": "read", "reader": "opus"},
-  {"test": "g2_write_same_record_area", "test-digest": "2058ba5855db917b", "shows": ["identifier", "same-record-area"], "how": "read", "reader": "opus"},
+  {"test": "g2_write_same_record_area", "test-digest": "96c4247a07b18b5b", "shows": ["identifier", "same-record-area", "keyed"], "how": "read", "reader": "opus"},
   {"test": "l1c37_write_same_record_area", "test-digest": "fc8b766baf6f9f7c", "shows": ["identifier", "same-record-area"], "how": "read", "reader": "opus"},
   {"test": "w85_l1c37_write_same_record_area", "test-digest": "e309806b84b6373b", "shows": ["identifier", "same-record-area"], "how": "read", "reader": "opus"}]}

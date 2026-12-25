@@ -10,4 +10,5 @@
   {"test": "checking_enabled_by_turn_or_when", "test-digest": "c0a87fe4d90e8118", "shows": ["level", "nouse"], "how": "read", "reader": "opus"},
   {"test": "f3_when_nonfatal_abandons_the_statement", "test-digest": "23ae3d95eac5e986", "shows": ["when", "not", "after"], "how": "read", "reader": "opus"},
   {"test": "pb1120_handled_warning_by_when_phrase_skips_not_invalid_key", "test-digest": "9f6216cc5cfcdca9", "shows": ["when", "not", "after"], "how": "read", "reader": "opus"},
-  {"test": "pb3237_delete_file_handled_warning_by_when_phrase_skips_not_on_exception", "test-digest": "52b3d83bb298592c", "shows": ["when", "after"], "how": "read", "reader": "opus"}]}
+  {"test": "pb3237_delete_file_handled_warning_by_when_phrase_skips_not_on_exception", "test-digest": "52b3d83bb298592c", "shows": ["when", "after"], "how": "read", "reader": "opus"},
+  {"test": "pb344_use_f3_perform_preempt", "test-digest": "34af174d2af530cc", "shows": ["when", "nouse", "other-name"], "how": "read", "reader": "opus"}]}

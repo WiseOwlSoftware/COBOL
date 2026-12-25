@@ -3,5 +3,9 @@
   {"id": "data-name-1", "text": "data-name-1", "observable": "yes", "restricts": "yes"},
   {"id": "data-name-2", "text": "data-name-2", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb1025-indexed-key-beyond-minimum", "test-digest": "29488b35877d48f1", "shows": ["data-name-1"], "how": "read", "reader": "opus"},
-  {"test": "pb1025-indexed-key-source-beyond-minimum", "test-digest": "969dd8b3d0287f3b", "shows": ["data-name-2"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1025-indexed-key-beyond-minimum", "test-digest": "2bfb7f1f85ebfabf", "shows": ["data-name-1"], "how": "read", "reader": "opus"},
+  {"test": "pb1025-indexed-key-beyond-minimum-control", "test-digest": "c5c899274dcc4711", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1025-indexed-key-source-beyond-minimum", "test-digest": "75abf7de2dd41204", "shows": ["data-name-2"], "how": "read", "reader": "opus"},
+  {"test": "pb1025-indexed-key-source-beyond-minimum-control", "test-digest": "c9212985bf76db4a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5731_indexed_key_format3_odo_minimum_at_maximum", "test-digest": "d36b8ef416420af9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb6682_prime_key_within_record_contains_minimum", "test-digest": "12a330dae4dfa655", "shows": [], "how": "read", "reader": "opus"}]}

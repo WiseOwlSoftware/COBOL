@@ -15,5 +15,6 @@
   {"test": "pb5577-validate-format-stage", "test-digest": "60929269deaa6c15", "shows": ["subscripted", "each-occurrence", "depending", "operand-that-contains-occurs"], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-odo-count-held", "test-digest": "a46cee20e1b9a373", "shows": ["each-occurrence", "varying", "depending"], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-present-when", "test-digest": "f768b1bde814e1f6", "shows": ["each-occurrence"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-status-stages", "test-digest": "b191c3fa3fd98763", "shows": ["subscripted", "each-occurrence", "depending", "independent-at-error-indication"], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-varying", "test-digest": "9d1b4ebcb0ebbcda", "shows": ["each-occurrence", "varying", "relation-stage-and-several-counters"], "how": "read", "reader": "opus"},
   {"test": "pb7235-validate-view-occurrence", "test-digest": "8a296015d2d917f9", "shows": ["subscripted", "varying", "independent-at-error-indication"], "how": "read", "reader": "opus"}]}

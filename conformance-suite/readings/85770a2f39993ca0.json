@@ -11,6 +11,7 @@
  "pairs": [
   {"test": "1985-SR-X_1_3_8_1-p1", "test-digest": "54ae5ab222c18720", "shows": ["other-reference"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-X_1_3_8_1-p1-control", "test-digest": "e6e860123af52aa4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "e85-common-program-calls-its-own-name", "test-digest": "09acad1a77491259", "shows": ["not-unique-one"], "how": "read", "reader": "opus"},
   {"test": "pb5924-same-name-nested-programs-85", "test-digest": "9deec2b2edb7675a", "shows": ["call-cancel-end", "not-unique"], "how": "read", "reader": "opus"},
   {"test": "pb5924-same-name-separate-programs-85", "test-digest": "3dc4c5b0c578ffe4", "shows": ["both-separate"], "how": "read", "reader": "opus"},
   {"test": "pb5924-same-name-separate-programs-85-control", "test-digest": "7bc9ab5e8dcd62b3", "shows": [], "how": "read", "reader": "opus"},

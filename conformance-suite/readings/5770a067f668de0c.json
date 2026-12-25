@@ -7,7 +7,7 @@
   {"id": "category", "text": "an identifier-4 of another category is refused", "observable": "yes", "restricts": "yes"},
   {"id": "no-p", "text": "the symbol P in the PICTURE of identifier-4 is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb7030_unstring_forms_85", "test-digest": "8f7a6b86a4167739", "shows": ["alphabetic", "alphanumeric", "numeric"], "how": "read", "reader": "opus"},
+  {"test": "pb7030_unstring_forms_85", "test-digest": "42cb3f9c52eaffdc", "shows": ["alphabetic", "alphanumeric", "numeric"], "how": "read", "reader": "opus"},
   {"test": "unstring-operands-refusal-control-85", "test-digest": "bbfcfa26eee483f1", "shows": [], "how": "read", "reader": "opus"},
   {"test": "unstring-receiver-computational-85", "test-digest": "7aeaf4c0de05d0e0", "shows": ["usage"], "how": "read", "reader": "opus"},
   {"test": "unstring-receiver-edited-85", "test-digest": "535fd08d7a86794c", "shows": ["category"], "how": "read", "reader": "opus"},

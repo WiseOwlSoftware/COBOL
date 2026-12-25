@@ -5,4 +5,5 @@
   {"id": "status", "text": "an unknown queue: the status key code 20 is stored", "observable": "yes", "restricts": "no"},
   {"id": "unknown", "text": "an unknown queue: control goes on as if data had been made available", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-A_2_5_3-4", "test-digest": "9505c53dea203984", "shows": ["unknown"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-A_2_5_3-4", "test-digest": "922fcbb3f0559325", "shows": ["unknown"], "how": "read", "reader": "opus"},
+  {"test": "communication_status_input", "test-digest": "edf6d588e5b2a333", "shows": ["status"], "how": "read", "reader": "opus"}]}

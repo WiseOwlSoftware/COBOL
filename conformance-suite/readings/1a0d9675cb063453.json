@@ -11,8 +11,10 @@
   {"test": "multiply-alphanumeric-multiplier-control", "test-digest": "6cae7cfa40f669e6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "multiply-by-a-numeric-edited-item", "test-digest": "30dd142d1a8a0b78", "shows": ["edited-operand"], "how": "read", "reader": "opus"},
   {"test": "multiply-by-a-numeric-edited-item-control", "test-digest": "aeab513fb04b3081", "shows": ["edited-giving"], "how": "read", "reader": "opus"},
+  {"test": "multiply-by-a-second-item-numeric-edited", "test-digest": "27e36c2f47811d7d", "shows": ["edited-operand", "a-second-identifier-2-of-format-1-that-is-not-nu"], "how": "read", "reader": "opus"},
   {"test": "multiply-by-alphanumeric-item-giving", "test-digest": "e643908564833d2a", "shows": ["operand"], "how": "read", "reader": "opus"},
   {"test": "multiply-by-alphanumeric-item-giving-control", "test-digest": "f2fde5b628d2a849", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "multiply-giving-a-second-item-alphanumeric", "test-digest": "7bf4becdfc84e48d", "shows": ["giving", "a-second-identifier-after-giving-that-is-neither"], "how": "read", "reader": "opus"},
   {"test": "multiply-giving-alphanumeric", "test-digest": "144bf371fa4116da", "shows": ["giving"], "how": "read", "reader": "opus"},
   {"test": "multiply-giving-alphanumeric-control", "test-digest": "ece866195cd8cfec", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7030_multiply_operands_and_forms_85", "test-digest": "72286416751fa9c9", "shows": ["edited-giving"], "how": "read", "reader": "opus"}]}

@@ -9,4 +9,5 @@
  "pairs": [
   {"test": "2002-GR-14_5_3-p6", "test-digest": "491d293302b55e03", "shows": ["iterate"], "how": "read", "reader": "opus"},
   {"test": "pb3511_sort_merge_procedure_ends_at_last_paragraph", "test-digest": "e27cd386a22940b6", "shows": ["perform", "sortmerge"], "how": "read", "reader": "opus"},
-  {"test": "pb367_use_procedure_is_the_section", "test-digest": "718025b8f9821f5e", "shows": ["use"], "how": "read", "reader": "opus"}]}
+  {"test": "pb367_use_procedure_is_the_section", "test-digest": "718025b8f9821f5e", "shows": ["use"], "how": "read", "reader": "opus"},
+  {"test": "pb7030_perform_through_test_forms_85", "test-digest": "463177958052d941", "shows": ["perform", "iterate", "iterate-first"], "how": "read", "reader": "opus"}]}

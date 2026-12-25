@@ -1,7 +1,9 @@
 *>--- conformance-case
 *> id: suite23_named_intrinsic_scope
-*> rules: [SR-12.3.8.3-12, GR-12.3.8.4-13]
-*> accept: {from: 2023}
+*> rules: [SR-12.3.8.3-12, GR-12.3.8.4-13, 2002-SR-12.2.7.2-12,
+*>    2014-SR-12.3.7.2-12, 2002-GR-12.2.7.3-13,
+*>    2014-GR-12.3.7.3-13]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
 *> §2023:12.3.8.3 SR12: "Intrinsic-function-name-1 shall not be specified as a user-defined word within the scope of this REPOSITORY

@@ -6,4 +6,4 @@
   {"id": "scope", "text": "the current locale has no effect on a unit that uses no feature that references a locale", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-8_2-p5", "test-digest": "df5b2493af13f551", "shows": [], "how": "mutation", "reader": "opus"},
-  {"test": "locale_defaults_and_switches", "test-digest": "0751f8cf3676c5b9", "shows": ["start", "set-any", "set-user-default", "scope"], "how": "read", "reader": "opus"}]}
+  {"test": "locale_defaults_and_switches", "test-digest": "30a5a28bd452938b", "shows": ["start", "set-any", "set-user-default", "scope"], "how": "read", "reader": "opus"}]}

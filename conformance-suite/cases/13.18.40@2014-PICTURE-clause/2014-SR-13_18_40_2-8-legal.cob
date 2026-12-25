@@ -1,15 +1,18 @@
       *>--- conformance-case
       *> id: 2014-SR-13_18_40_2-8-legal
-      *> rules: [2014-SR-13.18.40.2-8]
-      *> accept: [2014]
+      *> rules: [2014-SR-13.18.40.2-8, SR-13.18.40.3-12,
+      *>    2002-SR-13.16.38.2-9]
+      *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:13.18.40.2 SR8 (PICTURE clause). An output test: the
-      *> program must translate and run at 2014 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by inventory-2014 r12 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:13.18.40.2 SR8 (§2023:13.18.40.3 SR12, §2002:13.16.38.2
+      *> SR9): character-string-1 shall contain "at least one of the
+      *> symbols from the set 'A', 'N', 'X', 'Z', '1', '9', '*'", or two
+      *> occurrences of a sign symbol or the currency symbol.
+      *> 1, *, Z, A and X each stand alone in a string, and -- is two
+      *> occurrences of a sign. 0 under * is an asterisk: the only digit
+      *> position is suppressed.
+      *> Fails if the set lacks one of these members.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RF3505.
        DATA DIVISION.
@@ -19,12 +22,17 @@
        01  C PIC *.
        01  D PIC Z.
        01  E PIC A.
+       01  F PIC X.
        PROCEDURE DIVISION.
-       MAIN-PARA.
+       MAIN-P.
            MOVE B"1" TO A.
            MOVE -5 TO B.
            MOVE 0 TO C.
            MOVE 7 TO D.
            MOVE "Q" TO E.
-           DISPLAY "[" A "][" B "][" C "][" D "][" E "]".
+           MOVE "?" TO F.
+           IF A = B"1"
+               DISPLAY "ONE"
+           END-IF.
+           DISPLAY "[" B "][" C "][" D "][" E "][" F "]".
            STOP RUN.

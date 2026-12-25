@@ -4,4 +4,7 @@
   {"id": "using-giving", "text": "a USING file and a GIVING file on one reel", "observable": "yes", "restricts": "yes"},
   {"id": "one-file-ok", "text": "a reel with one file of the statement and a file outside it is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "merge-multiple-file-reel", "test-digest": "c8bb8f0e59e1db69", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "merge-multiple-file-reel", "test-digest": "37cf3363a9d249f6", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "merge-multiple-file-reel-control", "test-digest": "1f84f67fe4bcd053", "shows": ["one-file-ok"], "how": "read", "reader": "opus"},
+  {"test": "merge-using-and-giving-file-on-one-reel", "test-digest": "8c7c0148602704a7", "shows": ["using-giving"], "how": "read", "reader": "opus"},
+  {"test": "pb7033_merge_forms_85", "test-digest": "cbd5a66927f82170", "shows": [], "how": "read", "reader": "opus"}]}

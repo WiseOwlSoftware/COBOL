@@ -22,6 +22,8 @@
   {"id": "integer-national", "text": "a numeric literal-5 that is not an integer, national class", "observable": "yes", "restricts": "yes"},
   {"id": "ordinal-accepted", "text": "an ordinal without IN, accepted, for both classes", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "class-national-noninteger-ordinal", "test-digest": "e944781c336ac1f6", "shows": ["integer-national"], "how": "read", "reader": "opus"},
+  {"test": "class-noninteger-ordinal", "test-digest": "ea5241fa1a2dbd7f", "shows": ["integer-alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "pb7726-class-in-alphabet-of-other-class", "test-digest": "955b0efdd3cb4384", "shows": ["alphanumeric-in"], "how": "read", "reader": "opus"},
   {"test": "pb7726_conforming_twins", "test-digest": "2826b21dfc6d4bbd", "shows": ["implied"], "how": "read", "reader": "opus"},
   {"test": "pb976-class-national-alnum-literal", "test-digest": "e19021f63ebf2a02", "shows": ["national-literal"], "how": "read", "reader": "opus"},
@@ -43,4 +45,5 @@
   {"test": "suite14-class-two-characters-through", "test-digest": "95cbbf1e76dc07c3", "shows": ["alphanumeric-length"], "how": "read", "reader": "opus"},
   {"test": "suite14-class-zero-ordinal", "test-digest": "04e84e7ec7983ad6", "shows": ["alphanumeric-zero"], "how": "read", "reader": "opus"},
   {"test": "suite14_class_clause_for_phrase", "test-digest": "8f1ae7e36c7f50b6", "shows": ["implied"], "how": "read", "reader": "opus"},
-  {"test": "suite14_special_names_literals", "test-digest": "3c8480aaaccd2c46", "shows": ["implied"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_special_names_literals", "test-digest": "3c8480aaaccd2c46", "shows": ["implied"], "how": "read", "reader": "opus"},
+  {"test": "symbolic_character_of_a_native_position", "test-digest": "5b8232b161a40a77", "shows": ["ordinal-accepted"], "how": "read", "reader": "opus"}]}

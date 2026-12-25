@@ -11,4 +11,5 @@
   {"test": "AR-15_61_3-1", "test-digest": "2df075de8ab8b06c", "shows": ["num", "many", "type", "value"], "how": "read", "reader": "opus"},
   {"test": "g85_bf05_06", "test-digest": "cfcf4901fe39e0d8", "shows": ["num", "num-fraction", "many", "type", "value"], "how": "read", "reader": "opus"},
   {"test": "g85_bf40_03", "test-digest": "11da31bcdee4506b", "shows": ["num", "num-fraction", "many", "type", "value"], "how": "read", "reader": "opus"},
-  {"test": "g85_f37_03", "test-digest": "9cc23b1145dd8046", "shows": ["num", "num-fraction", "many", "type", "value"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_f37_03", "test-digest": "9cc23b1145dd8046", "shows": ["num", "num-fraction", "many", "type", "value"], "how": "read", "reader": "opus"},
+  {"test": "pb2_float_argument_exact_family", "test-digest": "1cc7c34261c1a4d4", "shows": ["num-fraction", "many", "type"], "how": "read", "reader": "opus"}]}

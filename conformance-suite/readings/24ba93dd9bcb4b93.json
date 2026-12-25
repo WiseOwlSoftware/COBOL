@@ -1,5 +1,6 @@
 {"rule-digest": "24ba93dd9bcb4b93",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "value", "text": "under standard arithmetic the value is that of 2 + 0.718281828459045235360287471352...", "observable": "yes", "restricts": "no"},
+  {"id": "last-digit", "text": "the last digit of the constant, 6, is in the value", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-RV-15_24_2-2", "test-digest": "b7a2e7aa6b5c4ad3", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2014-RV-15_24_2-2", "test-digest": "b7a2e7aa6b5c4ad3", "shows": ["value"], "how": "read", "reader": "opus"}]}

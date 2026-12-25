@@ -4,4 +4,4 @@
   {"id": "added", "text": "the counter is incremented, not set", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "l1c35_unstring_tallying_accessed", "test-digest": "e087297df01f01c6", "shows": ["added"], "how": "read", "reader": "opus"},
-  {"test": "pb7030_unstring_forms_85", "test-digest": "8f7a6b86a4167739", "shows": ["each"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7030_unstring_forms_85", "test-digest": "42cb3f9c52eaffdc", "shows": ["each"], "how": "read", "reader": "opus"}]}

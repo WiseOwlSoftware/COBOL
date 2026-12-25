@@ -1,6 +1,10 @@
       *>--- conformance-case
       *> id: pb7008_page_heading_below_report_heading_85
       *> rules: [1985-GR-XIII.3.10.7-1]
+      *> flag: {kind: syntax, at: [85], why: "the LINE NUMBER and NEXT
+      *>    GROUP clauses that disagree are in the source"}
+      *> control: pb7008_page_heading_after_report_heading_85
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB7008. As pb7008_page_heading_after_report_heading_85
@@ -9,7 +13,8 @@
       *>   OK): its first line is "one greater than the final
       *>   LINE-COUNTER setting established by the report heading",
       *>   4, and §1985:XIII.3.15.3 SR1 forbids a line outside the
-      *>   vertical subdivision: refused COBOL2199 at 85.
+      *>   vertical subdivision. Fails if the last printed line of the
+      *>   report heading, 2, is taken for that setting.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7008HN.
        ENVIRONMENT DIVISION.
@@ -27,7 +32,7 @@
            LAST DETAIL 9 FOOTING 9.
        01 RHG TYPE RH LINE 2 NEXT GROUP PLUS 1.
           02 COLUMN 1 PIC X(3) VALUE "RHA".
-       01 PHG TYPE PH LINE 3.
+<<     01 PHG TYPE PH LINE 3.
           02 COLUMN 1 PIC X(3) VALUE "PHA".
        01 D1 TYPE DE LINE PLUS 1.
           02 COLUMN 9 PIC X(2) VALUE "DE".

@@ -8,4 +8,7 @@
  "pairs": [
   {"test": "1985-SR-VI_6_26_3-3", "test-digest": "5a296e4a79c92bca", "shows": ["format-1"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-VI_6_26_3-3-control", "test-digest": "4439206281cac3a3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "subtract-composite-of-each-format-85-control", "test-digest": "b0c07cf0360aee25", "shows": ["giving-excluded", "pairs-separately"], "how": "read", "reader": "opus"},
+  {"test": "subtract-composite-of-format-2-85", "test-digest": "82f85a9c747d4c25", "shows": ["format-2"], "how": "read", "reader": "opus"},
+  {"test": "subtract-composite-of-format-3-85", "test-digest": "3afec39571c4a2e7", "shows": ["pair"], "how": "read", "reader": "opus"},
   {"test": "w85_1985-SR-VI_6_26_3-2-3", "test-digest": "3f0941cd448cb059", "shows": [], "how": "read", "reader": "opus"}]}

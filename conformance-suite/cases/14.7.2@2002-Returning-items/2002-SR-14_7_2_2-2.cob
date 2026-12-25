@@ -1,17 +1,21 @@
       *>--- conformance-case
       *> id: 2002-SR-14_7_2_2-2
       *> rules: [2002-SR-14.7.2.2-2, 2014-SR-14.8.2.2-2,
-      *>    2014-GR-9.3.6-L3.6]
+      *>    2014-GR-9.3.6-L3.6, GR-14.8.3.3-2]
+      *> flag: {kind: syntax, at: {from: 2002},
+      *>    why: "the 2023 text states the rule among its general
+      *>    rules of conformance"}
+      *> control: 2002-SR-14_7_2_2-2-ok
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2002:14.7.2.2 SR2 (Returning items). A refusal: the rule
-      *> forbids line 30 of the program below, and WiseOwl refuses it at
-      *> 2002 with COBOL0828 there; a compiler that accepts it fails.
-      *> Placed from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:14.7.2.2 rule 2 (§2014:14.8.2.2, §2023:14.8.3.3): a method
+      *> with an ACTIVE-CLASS returning item, "invoked with a class-name",
+      *> has a sending operand described with that class-name and ONLY, and
+      *> with the FACTORY phrase only if the returning item has it. MAKE
+      *> returns an object, and R-F is described with FACTORY. Fails if the
+      *> marked line is accepted in silence.
        IDENTIFICATION DIVISION.
-       CLASS-ID. C INHERITS FROM BASE.
+       CLASS-ID. A26CNC INHERITS FROM BASE.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
@@ -27,18 +31,18 @@
            INVOKE SELF "NEW" RETURNING LS-R.
        END METHOD MAKE.
        END FACTORY.
-       END CLASS C.
+       END CLASS A26CNC.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. MAIN.
+       PROGRAM-ID. A26CNM.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
-           CLASS C.
+           CLASS A26CNC.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 R-F USAGE OBJECT REFERENCE FACTORY OF C.
-       01 R-O USAGE OBJECT REFERENCE C.
+       01 R-F USAGE OBJECT REFERENCE FACTORY OF A26CNC.
+       01 R-O USAGE OBJECT REFERENCE A26CNC.
        PROCEDURE DIVISION.
-           INVOKE C "MAKE" RETURNING R-F.
-           STOP RUN.
-       END PROGRAM MAIN.
+<<         INVOKE A26CNC "MAKE" RETURNING R-F.
+           GOBACK.
+       END PROGRAM A26CNM.
