@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: exit_program_raising_last
-*> rules: [FMT-14.9.14.2]
+*> rules: [FMT-14.9.14.2, GR-14.6.13.1.2-1]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

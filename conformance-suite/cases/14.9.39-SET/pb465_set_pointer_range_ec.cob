@@ -2,7 +2,8 @@
 *> id: pb465_set_pointer_range_ec
 *> rules: [GR-14.9.39.4-19, GR-14.9.39.4-20, DOC-A.1-216,
 *>    2014-DOC-A.1-198, 2014-GR-14.9.35.3-19, 2014-GR-14.9.35.3-20,
-*>    2002-GR-14.8.35.3-17, GR-14.6.13.1.6-T13.135]
+*>    2002-GR-14.8.35.3-17, GR-14.6.13.1.6-T13.135, 2002-GR-14.5.12.1.5-T14.77,
+*>    2014-GR-14.6.12.1.5-T14.88, GR-14.6.13.1.6-T13.113]
 *> accept: {from: 2002}
 *> requires: [A.3-22, A.3-46, A.4.12]
 *> source-format: free
@@ -35,6 +36,8 @@
       *>             implementor range, so GR20 sets EC-RANGE-PTR instead. Same 31-character field.
       *> C=[C]       GR20's other consequent: "the value of the data item referenced by identifier-9 is
       *>             unchanged" - still position 3.
+      *> RANGE=...   DOWN BY 10 ** 30 goes out of the range on the other side: EC-RANGE-PTR again, and
+      *> C2=[C]      the value is unchanged once more.
       *> D=[A]       DOWN BY 2 decrements by 2 (GR20), back to position 1.
        >>TURN EC-SIZE-ADDRESS CHECKING ON
        >>TURN EC-RANGE-PTR CHECKING ON
@@ -74,6 +77,9 @@
            SET P UP BY HUGE-AMT.
            SET ADDRESS OF W TO P.
            DISPLAY "C=[" W "]".
+           SET P DOWN BY HUGE-AMT.
+           SET ADDRESS OF W TO P.
+           DISPLAY "C2=[" W "]".
            SET P DOWN BY 2.
            SET ADDRESS OF W TO P.
            DISPLAY "D=[" W "]".
