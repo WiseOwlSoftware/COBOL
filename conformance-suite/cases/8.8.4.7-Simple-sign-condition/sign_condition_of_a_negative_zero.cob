@@ -4,6 +4,7 @@
       *> accept: {from: 2014}
       *> requires: [A.3-17, A.3-18]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §2023:8.8.4.7.4 GR2 (§2014:8.8.4.1.6.3 GR2): the ZERO phrase
       *> is true for a zero "regardless of whether the sign of the

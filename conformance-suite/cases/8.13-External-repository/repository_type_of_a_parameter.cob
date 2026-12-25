@@ -2,7 +2,7 @@
       *> id: repository_type_of_a_parameter
       *> rules: [GR-8.13-p1, 2002-GR-8.13-p1, 2014-GR-8.13-p1,
       *>    SR-14.8.2.2-p2, 2014-SR-14.8.1.1-p2,
-      *>    2002-SR-14.7.1.1-p2]
+      *>    2002-SR-14.7.1.1-p2, 2002-GR-8.13-p2]
       *> accept: {from: 2002}
       *> files: [C8BRTY.cbl]
       *> compilations: ["C8BRTY.cbl update", "{self}"]

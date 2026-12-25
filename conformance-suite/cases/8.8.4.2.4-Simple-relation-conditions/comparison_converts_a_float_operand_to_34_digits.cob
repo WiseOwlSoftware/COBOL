@@ -2,7 +2,7 @@
       *> id: comparison_converts_a_float_operand_to_34_digits
       *> rules: [GR-8.8.4.2.4-p4, 2014-GR-8.8.4.1.1.3-p5]
       *> accept: {from: 2014}
-      *> requires: [A.3-3, A.3-10, A.3-14, A.3-17]
+      *> requires: [A.3-1, A.3-3, A.3-10, A.3-14, A.3-17]
       *> source-format: fixed
       *>---
       *> §2023:8.8.4.2.4 (§2014:8.8.4.1.1.3): in standard-decimal

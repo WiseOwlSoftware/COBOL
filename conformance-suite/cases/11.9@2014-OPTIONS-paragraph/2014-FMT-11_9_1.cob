@@ -4,7 +4,6 @@
       *> accept: [2014]
       *> requires: [A.3-3, A.3-9, A.3-10, A.3-12, A.3-13]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:11.9.1 (OPTIONS paragraph). An output test: the program
       *> must translate and run at 2014 and DISPLAY exactly the lines
@@ -16,7 +15,7 @@
        OPTIONS.
            ARITHMETIC IS STANDARD-DECIMAL
            DEFAULT ROUNDED MODE IS NEAREST-EVEN
-           ENTRY-CONVENTION IS COBOL
+           ENTRY-CONVENTION IS SUITE-ENTRY-CONVENTION
            FLOAT-BINARY DEFAULT IS HIGH-ORDER-RIGHT
            FLOAT-DECIMAL DEFAULT IS BINARY-ENCODING HIGH-ORDER-RIGHT
            INTERMEDIATE ROUNDING IS NEAREST-EVEN.

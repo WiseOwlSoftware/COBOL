@@ -31,5 +31,5 @@
            MOVE "ABC" TO T-1 OF STRONG
            DISPLAY T-1 OF STRONG
            COMPUTE INTRINSIC = MAX (3 7 5)
-           DISPLAY INTRINSIC
+           IF INTRINSIC = 7 DISPLAY "7" END-IF
            STOP RUN.

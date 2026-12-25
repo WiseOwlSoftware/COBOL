@@ -12,6 +12,8 @@
       *> §2002:8.8.4.2.3 and §2014:8.8.4.2.3 Table 6), the row of the
       *> right parenthesis: "May element be first?" No. A right
       *> parenthesis is the first element of the marked condition.
+      *> A first right parenthesis has no left one, so the marked line
+      *> breaks the rule of balanced parentheses too.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. C8PRPF.
        DATA DIVISION.
