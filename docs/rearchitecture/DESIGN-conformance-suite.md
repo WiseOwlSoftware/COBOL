@@ -259,6 +259,10 @@ a claim of each name means:
 | `A.1-159` | the file is the print lines as text, each line's characters from column 1 and a line end at each line advance, and a program reads it as a sequential file | `requires.py` finds it in the program: the physical file of a file description entry with a REPORT clause is opened INPUT or I-O, or named in the USING phrase of SORT or MERGE, under a file description entry without one, or is the test's `output-file`. `generate.py` refuses a test that omits it |
 | `A.1-159-page` | a page ends at a form feed | the author, where the expected result depends on it (the test counts pages, or numbers lines within a page, by the form feed). No syntax shows this: most programs that name the form feed skip it or end a line at it, and give the same result without one. A run of WiseOwl COBOL with line ends written in place of the form feed shows which tests depend on it |
 
+**The usage FLOAT-BINARY-128** (`A.3-17-quad`). One item makes FLOAT-BINARY-32, FLOAT-BINARY-64 and FLOAT-BINARY-128 depend "on the
+capabilities of the processor" (§2023:A.3 item 17, §2014:A.3 item 11), and a compiler can provide the first two alone, as WiseOwl COBOL does.
+So the third has a name of its own, which `requires.py` finds by the word; `A.3-17` is the claim of the other two.
+
 **A printed file read back** (`A.3-37-line`, `A.3-37-page`). The WRITE statement with the ADVANCING phrase and the LINAGE clause position
 lines "on a representation of a printed page", and "If the physical file does not support vertical positioning, the ADVANCING and
 END-OF-PAGE phrases are ignored" (§2023:14.9.51.4 GR25, §2014:14.9.47.3 GR22, §2002:14.8.47.3 GR21); the phrases are "dependent upon a device
