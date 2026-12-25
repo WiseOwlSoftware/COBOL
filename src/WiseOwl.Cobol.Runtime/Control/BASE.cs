@@ -64,6 +64,7 @@ public class BASE : CobolObject, IBaseInterface
     protected virtual __FACTORY_BASE __FactoryOfClass => __FACTORY_BASE.__Instance;
 
     /// <summary>§2023:9.3.6 match rule 3 d) 5.: the FACTORY type of a plain BASE object's class.</summary>
+    [GeneratedCodeCallable]
     protected internal override Type? __FactoryClassType => typeof(__FACTORY_BASE);
 
     /// <summary>FactoryObject (§2023:16.2.2.2 GR1): "When invoked on an instance object, the FactoryObject method
@@ -118,6 +119,7 @@ public class __FACTORY_BASE : CobolObject, IBaseFactoryInterface
     public static __FACTORY_BASE __Instance => RunUnit.Current.FactoryObject<__FACTORY_BASE>();
 
     /// <summary>§2023:9.3.6 match rule 3 d) 4.: the INSTANCE type of the class this factory belongs to — BASE itself.</summary>
+    [GeneratedCodeCallable]
     protected internal override Type? __InstanceClassType => typeof(BASE);
 
     /// <summary>Allocate and initialize one instance of this factory's class — §2023:16.2.1.2 GR1's "allocates storage
