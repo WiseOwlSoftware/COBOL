@@ -69,6 +69,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// placement rules differ per unit kind). Set by <c>BinderDriver.BindUnitData</c> from the unit's Parent.</summary>
     public bool UnitIsContained { get; init; }
 
+    /// <summary>The unit is a program definition that contains program definitions (ISO §2023:12.3.7.3 SR4).</summary>
+    public bool UnitContainsPrograms { get; init; }
+
     /// <summary>True when this binder binds a FUNCTION-ID unit (ISO §2023:13.18.2.3 SR2/SR4). Set by
     /// <c>BinderDriver.BindUnitData</c> from <c>BoundUnit.IsFunction</c>.</summary>
     public bool UnitIsFunction { get; init; }
@@ -2213,7 +2216,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     private void BindFalsePhraseOperand(Core.ValueClauseContext value, DataItem parent, Condition88 cond)
     {
         if (value.valueClauseFalsePhrase()?.valueClauseOperand() is not { } falseOp) return;
-        string where = $"condition-name '{cond.DisplayName}' (WHEN SET TO FALSE)";
+        string where = $"condition-name '{cond.DisplayName}'{Condition88.FalsePhraseSubject}";
         // NULL = not a literal position at all, already reported at the ONE report.
         if (RawValueOperandText(falseOp, where) is not { } raw) return;
         if (parent.OperandPic is { } fp)

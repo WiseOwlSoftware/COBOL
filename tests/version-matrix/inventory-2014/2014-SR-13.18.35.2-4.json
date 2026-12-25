@@ -3,6 +3,6 @@
  "rule-digest": "b0ca031ba53d",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryScreens.cs#ScreenReportLineNesting",
- "test-ref": "conformance:wiseowl/cases/13.18.35@2014-LINE-clause/2014-SR-13_18_35_2-4-line-under-line-grandchild-control; conformance:wiseowl/cases/13.18.35@2014-LINE-clause/2014-SR-13_18_35_2-4-line-under-line-grandchild; conformance:cases/13.15-Report-group-description/pb565-report-line-in-line; conformance:cases/13.18.35-LINE/SR-13_18_35_3-3",
+ "test-ref": "conformance:cases/13.18.35-LINE/2014-SR-13_18_35_2-4-line-under-line-grandchild-control; conformance:cases/13.18.35-LINE/2014-SR-13_18_35_2-4-line-under-line-grandchild; conformance:cases/13.15-Report-group-description/pb565-report-line-in-line; conformance:cases/13.18.35-LINE/SR-13_18_35_3-3",
  "notes": "§2014:13.18.35.2 SR4. An entry with LINE shall not have a subordinate entry with LINE: refused when the second LINE is directly below (pb565-report-line-in-line) and two levels below (placed grandchild case, message pinned); LINE entries under a group without LINE run (the control, and SR-13_18_35_3-3)."
 }

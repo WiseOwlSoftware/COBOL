@@ -1,0 +1,93 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+
+namespace WiseOwl.Cobol.Runtime.Screens;
+
+/// <summary>What the generated code of a screen statement asks about a <see cref="ScreenOutcome"/> and about the cursor locator
+/// (docs/rearchitecture/DESIGN-screen-facility.md section 3.4). The engine does not know which conditions checking enables; the
+/// statement passes that set, which the compiler decided.</summary>
+[GeneratedCodeCallable]
+public static class ScreenStatement
+{
+    /// <summary>The order in which one condition is chosen when the statement's first detected one is not enabled: the placement
+    /// conditions, then overlap (row U7), then the implementor's and the data condition.</summary>
+    private static readonly ScreenConditions[] Order =
+    [
+        ScreenConditions.LineNumber, ScreenConditions.StartingColumn, ScreenConditions.ItemTruncated, ScreenConditions.FieldOverlap,
+        ScreenConditions.Implementor, ScreenConditions.DataIncompatible,
+    ];
+
+    /// <summary>The condition the statement raises: the one detected first when checking enables it, else the first of
+    /// <see cref="Order"/> that happened and is enabled; 0 when no enabled condition happened. A condition exists only under
+    /// checking (§2023:14.6.13.1.1).</summary>
+    [GeneratedCodeCallable]
+    public static int Raised(ScreenOutcome outcome, ScreenConditions enabled)
+    {
+        ArgumentNullException.ThrowIfNull(outcome);
+        var exist = outcome.Conditions & enabled;
+        if (exist == ScreenConditions.None) return 0;
+        if ((outcome.First & exist) != ScreenConditions.None) return (int)(outcome.First & exist);
+        foreach (var condition in Order)
+            if ((exist & condition) != ScreenConditions.None) return (int)condition;
+        return 0;
+    }
+
+    /// <summary>Whether the statement takes its ON EXCEPTION phrase: an ACCEPT whose completion is unsuccessful or that a function
+    /// key terminated, which is every CRT status but 0000 (§2023:9.2.3), or a statement in which an enabled condition exists
+    /// (§2023:14.9.1.4 GR25, §2023:14.9.11.4 GR18 and GR19).</summary>
+    [GeneratedCodeCallable]
+    public static bool IsException(ScreenOutcome outcome, ScreenConditions enabled)
+    {
+        ArgumentNullException.ThrowIfNull(outcome);
+        return !string.Equals(outcome.CrtStatus, "0000", StringComparison.Ordinal) || (outcome.Conditions & enabled) != ScreenConditions.None;
+    }
+
+    /// <summary>The characters of a field as the content of an alphanumeric or national item of <paramref name="size"/> positions:
+    /// aligned at the left, filled with spaces, the excess dropped.</summary>
+    [GeneratedCodeCallable]
+    public static string Characters(string text, int size)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        return text.Length == size ? text : text.Length > size ? text[..size] : text.PadRight(size);
+    }
+
+    /// <summary>The occurrence number the program's subscripts take for the one the engine passes: an item in a table of one occurrence
+    /// has number 0 in the layout and is occurrence 1 of its table.</summary>
+    [GeneratedCodeCallable]
+    public static long Occurrence(int number) => number < 1 ? 1 : number;
+
+    /// <summary>Whether the cursor locator is stored (§2023:14.9.1.4 GR23; rows U5 and U6).</summary>
+    [GeneratedCodeCallable]
+    public static bool StoresCursor(ScreenOutcome outcome)
+    {
+        ArgumentNullException.ThrowIfNull(outcome);
+        return outcome.CursorLine > 0;
+    }
+
+    /// <summary>The cursor locator of the outcome as a number: the line, then the column in three digits (§2023:9.2.5).</summary>
+    [GeneratedCodeCallable]
+    public static long CursorLocator(ScreenOutcome outcome)
+    {
+        ArgumentNullException.ThrowIfNull(outcome);
+        return outcome.CursorLine * 1000L + outcome.CursorColumn;
+    }
+
+    /// <summary>The cursor locator of the outcome as the six characters of a group of two three-digit items.</summary>
+    [GeneratedCodeCallable]
+    public static string CursorLocatorText(ScreenOutcome outcome) =>
+        CursorLocator(outcome).ToString("D6", System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>The number six characters of a cursor locator stand for; 0, which is no position, when one of them is not a digit.</summary>
+    [GeneratedCodeCallable]
+    public static long CursorLocatorOf(string locator)
+    {
+        ArgumentNullException.ThrowIfNull(locator);
+        long value = 0;
+        foreach (char c in locator)
+        {
+            if (c is < '0' or > '9') return 0;
+            value = value * 10 + (c - '0');
+        }
+        return value;
+    }
+}

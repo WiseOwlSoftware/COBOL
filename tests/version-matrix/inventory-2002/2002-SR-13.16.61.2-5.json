@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-13.16.61.2-5",
  "rule-digest": "3b1166fdc3d7",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ValueLiteralScreen.cs#ValidateValueCategory",
- "test-ref": "conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-SR-13_16_61_2-5; conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-SR-13_16_61_2-5-legal",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ValueLiteralScreen.cs#ValidateValueCategory; src/WiseOwl.Cobol.Compiler/Binding/ValueLiteralScreen.cs#ScreenNumericEditedLiteralClass",
+ "test-ref": "conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-SR-13_16_61_2-5; conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-SR-13_16_61_2-5-legal; conformance:cases/13.18.63-VALUE/value-alphanumeric-literal-national-edited-report-item; conformance:cases/13.18.63-VALUE/value-national-literal-too-long-for-edited-report-item; conformance:cases/13.18.63-VALUE/value-national-edited-report-item-ok",
  "notes": "§2002:13.16.61.2 SR5: 'If the item is of class national, literals in the VALUE clause shall be national literals.' 2002-SR-13_16_61_2-5 (PIC N(3) VALUE \"ABC\") is refused at --std 2002 with COBOL0898; its sidecar has refuse-at [2002]. 2002-SR-13_16_61_2-5-legal passes at 2002 (ELEM OK / LEN OK / GROUP OK). Message only: the COBOL0898 text cites §2023:13.18.63.3 SR5 even at --std 2002, while COBOL1740 and COBOL2961 cite the 2002 rule. The behaviour is correct."
 }

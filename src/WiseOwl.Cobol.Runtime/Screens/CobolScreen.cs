@@ -9,30 +9,351 @@ namespace WiseOwl.Cobol.Runtime.Screens;
 /// code that touches COBOL data. An item number is the entry's index in the layout; occurrence numbers count from 1, and are 0 for a
 /// dimension the item does not have.
 /// </summary>
+/// <remarks>
+/// The terminal and the screen are the current run unit's (<see cref="RunUnit.Terminal"/>), found at each statement as the other
+/// runtime verbs find the run unit's clock. The engine does not know whether checking is on: it answers every condition whose event
+/// happened, and the generated code raises those that checking enables (section 2.10).
+/// </remarks>
 [GeneratedCodeCallable]
 public sealed class CobolScreen
 {
+    private const string NormalTermination = "0000";
+    private const string NoInputItem = "8000";          // §2023:9.2.3 item 3 a
+    private const string InconsistentData = "8001";     // §2023:9.2.3 item 3 b
+    private const string NoKeyboard = "9001";           // row I7
+    private const string NoScreenMode = "9002";         // row I7
+
+    private readonly ScreenFieldSpec[] _layout;
+    private readonly Func<int, int, int, string> _load;
+    private readonly Func<int, int, int, string, bool> _store;
+    private readonly Func<int, string, bool> _consistent;
+    private readonly Func<int, long> _operand;
+    private readonly Func<int, string> _unchanged;
+    private readonly bool _decimalPointIsComma;
+    private readonly string _currencySigns;
+
+    // What SET ATTRIBUTE changed, one setting for each entry; empty until the first SET (§2023:14.9.39.4 GR11). A new engine has
+    // the attributes "as specified in the screen description entry" (§2023:14.6.2.3.2).
+    private ScreenAttributeSetting[] _settings = [];
+
     /// <summary>The engine of a layout. <paramref name="load"/> (item, occurrence 1, occurrence 2) runs the item's MOVE from its source,
     /// or for an item without a source the fill of its category (§2023:14.9.1.4 GR13), and returns the whole device form (row I4);
     /// <paramref name="store"/> transfers the field's characters to the receiving item and answers false when the argument rule of
     /// NUMVAL or NUMVAL-C refuses them; <paramref name="consistent"/> is that rule alone, for the editor; <paramref name="operand"/>
-    /// reads an identifier operand of LINE, COLUMN or a color clause.</summary>
+    /// reads an identifier operand of LINE, COLUMN or a color clause; <paramref name="unchanged"/> (item) is asked in ACCEPT right
+    /// after <paramref name="load"/> of the same input field and answers what <paramref name="store"/> receives when the operator
+    /// does not change the field: for a numeric-edited item the numeric form of its de-edited value (row I4), for every other
+    /// item the device form <paramref name="load"/> returned.</summary>
     [GeneratedCodeCallable]
     public CobolScreen(ScreenFieldSpec[] layout, Func<int, int, int, string> load, Func<int, int, int, string, bool> store,
-        Func<int, string, bool> consistent, Func<int, long> operand, bool decimalPointIsComma, string currencySigns) =>
-        throw new NotImplementedException();
+        Func<int, string, bool> consistent, Func<int, long> operand, Func<int, string> unchanged, bool decimalPointIsComma,
+        string currencySigns)
+    {
+        ArgumentNullException.ThrowIfNull(layout);
+        ArgumentNullException.ThrowIfNull(load);
+        ArgumentNullException.ThrowIfNull(store);
+        ArgumentNullException.ThrowIfNull(consistent);
+        ArgumentNullException.ThrowIfNull(operand);
+        ArgumentNullException.ThrowIfNull(unchanged);
+        ArgumentNullException.ThrowIfNull(currencySigns);
+        _layout = layout;
+        _load = load;
+        _store = store;
+        _consistent = consistent;
+        _operand = operand;
+        _unchanged = unchanged;
+        _decimalPointIsComma = decimalPointIsComma;
+        _currencySigns = currencySigns;
+    }
 
     /// <summary>DISPLAY of the entry <paramref name="item"/> and its subordinates (§2023:14.9.11 format 2). The line and column are
     /// those of the AT phrase, 1 when it does not write them.</summary>
     [GeneratedCodeCallable]
-    public ScreenOutcome Display(int item, long line, long column) => throw new NotImplementedException();
+    public ScreenOutcome Display(int item, long line, long column)
+    {
+        Statement statement = Begin(item, line, column);
+        VirtualScreen screen = statement.Screen;
+
+        // §2023:13.18.6.3 GR1: "The audio tone sounds once at the start of the execution of the DISPLAY screen statement regardless
+        // of how many entries specify the clause".
+        foreach (PlacedField field in statement.Range)
+        {
+            if (!field.Participates || (Attributes(field.Item) & ScreenAttributes.Bell) == 0) continue;
+            statement.Terminal.Bell();
+            break;
+        }
+
+        // §2023:14.9.11.4 GR13: the items are shown "in the order that the screen items are specified within screen-name-1". For
+        // each: BLANK, then ERASE, then the data of an output item. An item that is only an input item is not shown.
+        var cleared = new bool[_layout.Length];
+        foreach (PlacedField field in statement.Range)
+        {
+            if (!field.Participates) continue;
+            Clear(statement, field, cleared);
+            ScreenFieldSpec entry = _layout[field.Item];
+            if ((entry.Behavior & ScreenBehavior.Output) == 0 || entry.Size == 0) continue;
+            Shown shown = Show(statement, field);
+            Draw(screen, shown, shown.Fitted);
+            // Row U4: the cursor is left after the last character drawn.
+            statement.PlaceCursor(field.Line, field.Column + field.VisibleLength);
+        }
+
+        statement.TestOverlap(_layout, item, ScreenBehavior.Output);
+        return statement.End(NormalTermination, cursor: false);
+    }
 
     /// <summary>ACCEPT (§2023:14.9.1 format 3). <paramref name="cursorLocator"/> is the value of the CURSOR item, line * 1000 +
     /// column, or 0 when the program has none.</summary>
     [GeneratedCodeCallable]
-    public ScreenOutcome Accept(int item, long line, long column, long cursorLocator) => throw new NotImplementedException();
+    public ScreenOutcome Accept(int item, long line, long column, long cursorLocator)
+    {
+        Statement statement = Begin(item, line, column);
+        VirtualScreen screen = statement.Screen;
+        if (!statement.InScreenMode) return statement.End(NoScreenMode, cursor: false);
+
+        // §2023:9.2.3 item 3 a: "no input screen item was located at a valid screen position".
+        bool hasInput = false;
+        foreach (PlacedField field in statement.Range)
+            hasInput |= field.Participates && _layout[field.Item].Size > 0 && (_layout[field.Item].Behavior & ScreenBehavior.Input) != 0;
+        if (!hasInput) return statement.End(NoInputItem, cursor: false);
+
+        // The fields of the statement that have character positions, and for each the number of its input field or -1.
+        var inputs = new List<Shown>();
+        var shownFields = new List<(Shown Shown, int Input)>();
+        foreach (PlacedField field in statement.Range)
+        {
+            if (!field.Participates || _layout[field.Item].Size == 0) continue;
+            Shown shown = Show(statement, field);
+            bool input = (_layout[field.Item].Behavior & ScreenBehavior.Input) != 0;
+            if (input) shown = shown with { Unchanged = _unchanged(field.Item) };
+            shownFields.Add((shown, input ? inputs.Count : -1));
+            if (input) inputs.Add(shown);
+        }
+
+        // §2023:14.9.1.4 GR13 and GR19: every item shows its initial value with its attributes. BLANK and ERASE do nothing here
+        // (§2023:13.18.7.3 GR5, §2023:13.18.21.4 GR2), and a SECURE field leaves its screen location as it is (§2023:13.18.50.3 GR3).
+        foreach ((Shown shown, _) in shownFields)
+        {
+            if (!shown.Secure) Draw(screen, shown, shown.Fitted);
+        }
+        statement.TestOverlap(_layout, item, ScreenBehavior.Input);
+
+        if (!statement.Terminal.HasKeyboard) return statement.End(NoKeyboard, cursor: false);
+
+        var fields = new EditorField[inputs.Count];
+        for (int i = 0; i < fields.Length; i++)
+        {
+            Shown shown = inputs[i];
+            ScreenFieldSpec entry = _layout[shown.Field.Item];
+            int visible = shown.Field.VisibleLength;
+            fields[i] = new EditorField(shown.Field.Line, shown.Field.Column, entry.Category, entry.Behavior,
+                shown.Fitted[..visible], shown.Fitted[visible..]);
+        }
+        var editor = new FieldEditor(fields, (number, text) => _consistent(inputs[number].Field.Item, text), _decimalPointIsComma,
+            _currencySigns);
+        // §2023:14.9.1.4 GR18 b: the cursor locator, line then column, three digits each (§2023:9.2.5).
+        if (cursorLocator > 0) editor.PlaceCursor((int)(cursorLocator / 1000), (int)(cursorLocator % 1000));
+
+        // §2023:9.2.4: while the keyboard is enabled "the cursor shall be visible and shall indicate the position on the screen at
+        // which keyboard input will be displayed".
+        screen.CursorVisible = true;
+        while (editor.CrtStatus is null)
+        {
+            statement.PlaceCursor(editor.CursorLine, editor.CursorColumn);
+            statement.Terminal.Present(screen);
+            if (statement.Terminal.ReadKey() is not { } key)
+            {
+                editor.EndOfInput();
+                break;
+            }
+            if (editor.Apply(key) == EditorAnswer.Refused) statement.Terminal.Bell();
+            // The later field shows over the earlier where two overlap (row I1), so every field is drawn again in order.
+            foreach ((Shown shown, int input) in shownFields)
+            {
+                if (!shown.Secure) Draw(screen, shown, input < 0 ? shown.Fitted : fields[input].Content);
+            }
+        }
+        statement.PlaceCursor(editor.CursorLine, editor.CursorColumn);
+
+        // §2023:14.9.1.4 GR22: each input field is transferred to its TO or USING item, in declaration order (row I1). A field the
+        // operator changed gives its characters; any other gives the whole device form of its value, for a numeric-edited item
+        // the numeric form of that value, so it returns the value even when its positions could not show it. GR21: "the fields
+        // with inconsistent data are not transferred".
+        string crtStatus = editor.CrtStatus!;
+        bool terminatorPressed = crtStatus[0] is '0' or '1' or '2';
+        for (int i = 0; i < fields.Length; i++)
+        {
+            PlacedField field = inputs[i].Field;
+            string text = fields[i].Changed ? fields[i].Text : inputs[i].Unchanged;
+            if (_store(field.Item, field.Occurrence1, field.Occurrence2, text)) continue;
+            crtStatus = InconsistentData;
+        }
+        if (crtStatus == InconsistentData) statement.Log.Add(ScreenConditions.DataIncompatible);
+
+        // Rows U5 and U6: the cursor locator is stored as the cursor stood, except after 8000 and 9xxx.
+        return statement.End(crtStatus, cursor: terminatorPressed || crtStatus == InconsistentData);
+    }
 
     /// <summary>SET screen-name ATTRIBUTE (§2023:14.9.39.4 GR11).</summary>
     [GeneratedCodeCallable]
-    public void SetAttribute(int item, ScreenAttributes attributes, bool on) => throw new NotImplementedException();
+    public void SetAttribute(int item, ScreenAttributes attributes, bool on)
+    {
+        if (_settings.Length == 0) _settings = new ScreenAttributeSetting[_layout.Length];
+        _settings[item].Set(attributes, on);
+    }
+
+    private ScreenAttributes Attributes(int item) => ScreenAppearance.Attributes(_layout, item, _settings);
+
+    /// <summary>The start of a screen statement: the run unit's screen and terminal, the operands read at most once, and the whole
+    /// record placed (§2023:14.9.1.4 GR15: "evaluated once at the start of execution of the statement").</summary>
+    private Statement Begin(int item, long line, long column)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(item);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(item, _layout.Length);
+        bool inScreenMode = RunUnit.Current.Screen.Begin(out VirtualScreen screen, out ITerminal terminal);
+        var values = new Dictionary<int, long>();
+        long Operand(int index)
+        {
+            if (!values.TryGetValue(index, out long value)) values.Add(index, value = _operand(index));
+            return value;
+        }
+        var log = new ScreenConditionLog();
+        PlacedField[] fields = ScreenPlacement.Place(_layout, line, column, Operand, screen.Size, ref log);
+        int end = ScreenPlacement.EndOf(_layout, item);
+        int from = 0;
+        while (from < fields.Length && fields[from].Item < item) from++;
+        int to = from;
+        while (to < fields.Length && fields[to].Item < end) to++;
+        var statement = new Statement(screen, terminal, inScreenMode, fields, from, to, Operand) { Log = log };
+        // Row I7: the terminal could not be put in screen mode.
+        if (!inScreenMode) statement.Log.Add(ScreenConditions.Implementor);
+        return statement;
+    }
+
+    /// <summary>BLANK, then ERASE, before the data of a field (§2023:13.18.7.3 GR1 and GR2, §2023:13.18.21.4 GR1). A clause that a
+    /// group writes acts once in the statement, at the first participating field of the group; a clause of the item acts for each
+    /// of its fields.</summary>
+    private void Clear(Statement statement, PlacedField field, bool[] cleared)
+    {
+        ClearGroups(statement, field, _layout[field.Item].Parent, cleared);
+        ClearAt(statement, field, field.Item);
+    }
+
+    private void ClearGroups(Statement statement, PlacedField field, int group, bool[] cleared)
+    {
+        if (group < 0 || cleared[group]) return;
+        cleared[group] = true;
+        ClearGroups(statement, field, _layout[group].Parent, cleared);   // the outer group first
+        ClearAt(statement, field, group);
+    }
+
+    private void ClearAt(Statement statement, PlacedField field, int entry)
+    {
+        ScreenBehavior behavior = _layout[entry].Behavior;
+        VirtualScreen screen = statement.Screen;
+        // §2023:13.18.7.3 GR3 and GR4: BLANK SCREEN with a color clause in the hierarchy sets the screen's default colors.
+        if ((behavior & ScreenBehavior.BlankScreen) != 0)
+        {
+            screen.BlankScreen(ScreenAppearance.Foreground(_layout, entry, statement.Operand),
+                ScreenAppearance.Background(_layout, entry, statement.Operand));
+        }
+        if ((behavior & ScreenBehavior.BlankLine) != 0) screen.ClearToEndOfLine(field.Line, 1);
+        if ((behavior & ScreenBehavior.EraseScreen) != 0) screen.ClearToEndOfScreen(field.Line, field.Column);
+        if ((behavior & ScreenBehavior.EraseLine) != 0) screen.ClearToEndOfLine(field.Line, field.Column);
+    }
+
+    /// <summary>The device form of a field (row I4), whole and fitted to its character positions, and how the field looks.</summary>
+    private Shown Show(Statement statement, PlacedField field)
+    {
+        ScreenFieldSpec entry = _layout[field.Item];
+        string form = _load(field.Item, field.Occurrence1, field.Occurrence2);
+        return new Shown(field, Fit(form, entry.Category, entry.Size, _decimalPointIsComma ? ',' : '.'), form,
+            Attributes(field.Item) & ~ScreenAttributes.Bell,
+            ScreenAppearance.Foreground(_layout, field.Item, statement.Operand),
+            ScreenAppearance.Background(_layout, field.Item, statement.Operand),
+            (entry.Behavior & (ScreenBehavior.Secure | ScreenBehavior.Input)) == (ScreenBehavior.Secure | ScreenBehavior.Input));
+    }
+
+    private static void Draw(VirtualScreen screen, Shown shown, ReadOnlySpan<char> characters)
+    {
+        PlacedField field = shown.Field;
+        screen.Put(field.Line, field.Column, characters[..Math.Min(characters.Length, field.VisibleLength)], shown.Attributes,
+            shown.Foreground, shown.Background);
+    }
+
+    /// <summary>
+    /// Fit a device form to the character positions of its field (row I4). A numeric item's form is an argument of NUMVAL: its
+    /// digits, the decimal separator when it has decimal places, a leading minus sign when it is negative. It stands at the right
+    /// of the field; when it is longer than the field, leading zeros of its integer part are dropped as far as it needs to fit,
+    /// and a form that still does not fit shows an asterisk in every position, which NUMVAL refuses. Every other item's form is
+    /// its own characters, one for each position.
+    /// </summary>
+    internal static string Fit(string form, ScreenFieldCategory category, int size, char decimalSeparator)
+    {
+        if (category != ScreenFieldCategory.Numeric)
+            return form.Length == size ? form : form.Length < size ? form.PadRight(size) : form[..size];
+        ReadOnlySpan<char> number = form.AsSpan().Trim(' ');
+        if (number.Length > size)
+        {
+            int sign = number.Length > 0 && number[0] is '-' or '+' ? 1 : 0;
+            int integerEnd = number.IndexOf(decimalSeparator);
+            // Without decimal places the last digit stays: a number has at least one digit.
+            int last = integerEnd < 0 ? number.Length - 1 : integerEnd;
+            int drop = 0;
+            while (number.Length - drop > size && sign + drop < last && number[sign + drop] == '0') drop++;
+            if (number.Length - drop > size) return new string('*', size);
+            return string.Concat(number[..sign], number[(sign + drop)..]);
+        }
+        return number.ToString().PadLeft(size);
+    }
+
+    /// <summary>One field of a statement as it is shown: its place, the characters of its positions, what is transferred when the
+    /// operator does not change it, its attributes and colors, and whether keyed data stays unseen (§2023:13.18.50.3 GR3).</summary>
+    private readonly record struct Shown(PlacedField Field, string Fitted, string Unchanged, ScreenAttributes Attributes,
+        int Foreground, int Background, bool Secure);
+
+    /// <summary>One execution of a screen statement.</summary>
+    private sealed class Statement(VirtualScreen screen, ITerminal terminal, bool inScreenMode, PlacedField[] fields, int from, int to,
+        Func<int, long> operand)
+    {
+        public ScreenConditionLog Log;
+
+        public VirtualScreen Screen => screen;
+
+        public ITerminal Terminal => terminal;
+
+        public bool InScreenMode => inScreenMode;
+
+        public Func<int, long> Operand => operand;
+
+        /// <summary>The fields of the entry the statement names and of its subordinates, in declaration order.</summary>
+        public ReadOnlySpan<PlacedField> Range => fields.AsSpan(from, to - from);
+
+        /// <summary>Put the cursor at a position of the statement's placement. The placement stands when the terminal's size
+        /// changes during the statement (row U10), so the position is brought into the screen as it is now.</summary>
+        public void PlaceCursor(int line, int column)
+        {
+            screen.CursorLine = Math.Clamp(line, 1, screen.Size.Lines);
+            screen.CursorColumn = Math.Clamp(column, 1, screen.Size.Columns);
+        }
+
+        /// <summary>§2023:14.9.11.4 GR13 and §2023:14.9.1.4 GR22: two overlapping items of the statement's kind set
+        /// EC-SCREEN-FIELD-OVERLAP to exist. It is detected after the placement conditions (row U7).</summary>
+        public void TestOverlap(ScreenFieldSpec[] layout, int item, ScreenBehavior kind)
+        {
+            if (ScreenPlacement.FindOverlap(layout, fields, item, kind).Later >= 0) Log.Add(ScreenConditions.FieldOverlap);
+        }
+
+        /// <summary>Show the screen, hand it to the dump of the virtual screen (section 5.2), and answer the outcome. A CRT status
+        /// 9xxx sets EC-SCREEN-IMP to exist (row I7). The cursor locator is answered only when <paramref name="cursor"/> and
+        /// neither number is above 999 (row U6).</summary>
+        public ScreenOutcome End(string crtStatus, bool cursor)
+        {
+            if (crtStatus[0] == '9') Log.Add(ScreenConditions.Implementor);
+            if (inScreenMode) terminal.Present(screen);
+            ScreenDump.AfterStatement(screen);
+            cursor = cursor && screen.CursorLine <= 999 && screen.CursorColumn <= 999;
+            return new ScreenOutcome(crtStatus, Log.All, Log.First, cursor ? screen.CursorLine : 0, cursor ? screen.CursorColumn : 0);
+        }
+    }
 }

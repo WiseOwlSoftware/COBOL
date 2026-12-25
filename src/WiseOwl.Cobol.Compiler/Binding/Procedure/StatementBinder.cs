@@ -102,6 +102,11 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
     internal TerminationStatusBinder TerminationStatus => _terminationStatusBinder ??= new TerminationStatusBinder(Ctx, this);
     private SetBinder? _setBinder;
     internal SetBinder Set => _setBinder ??= new SetBinder(Ctx, this);
+
+    private ScreenStatementBinder? _screenBinder;
+
+    /// <summary>The binder of ACCEPT format 3, DISPLAY format 2 and SET format 6.</summary>
+    internal ScreenStatementBinder Screen => _screenBinder ??= new ScreenStatementBinder(Ctx, this);
     private SearchBinder? _searchBinder;
     private SearchBinder Search => _searchBinder ??= new SearchBinder(Ctx, this);
     private SetAlterBinder? _setAlterBinder;

@@ -4527,6 +4527,87 @@ public static class DiagnosticCatalog
             + "EC-SCREEN name with no raise site reads as implemented to every consumer that can see it. "
             + "See the conformance statement, section 5.");
 
+    // The diagnostics of the screen statements and of the SPECIAL-NAMES clauses CURSOR and CRT STATUS
+    // (docs/rearchitecture/DESIGN-screen-facility.md sections 2.7 to 2.9): one per syntax rule, COBOL9811 to COBOL9818.
+
+    /// <summary>COBOL9811: ACCEPT of a screen group that holds output items and no input item (§2023:14.9.1.3 SR4).</summary>
+    public static readonly DiagnosticDescriptor AcceptScreenGroupWithoutInputItem = new(
+        "COBOL9811", "accept-screen-group-without-input-item", DiagnosticSeverity.Error,
+        "An ACCEPT screen statement names a group whose screen items have FROM or VALUE clauses and none has a TO or USING clause, so the "
+        + "statement has no field to accept into. ISO §2023:14.9.1.3 SR4: \"Screen-name-1 may reference a group item containing screen items "
+        + "with FROM or VALUE clauses only if the group also contains screen items with TO or USING clauses.\" Name a group that holds an "
+        + "input item, or show the group with a DISPLAY statement.",
+        "ISO §2023:14.9.1.3 SR4",
+        No1985Rule: No1985Screen);
+
+    /// <summary>COBOL9812: the LINE or COLUMN operand of an ACCEPT screen statement (§2023:14.9.1.3 SR5; §2023:5.5 SR1).</summary>
+    public static readonly DiagnosticDescriptor AcceptScreenPositionOperand = new(
+        "COBOL9812", "accept-screen-position-operand", DiagnosticSeverity.Error,
+        "The LINE or COLUMN phrase of an ACCEPT screen statement names an operand that is not an unsigned integer. ISO §2023:14.9.1.3 SR5: "
+        + "\"Identifier-3 and identifier-4 shall be unsigned integer data items.\" An integer written in the phrase is unsigned and not "
+        + "zero (ISO §2023:5.5 SR1).",
+        "ISO §2023:14.9.1.3 SR5; §2023:5.5 SR1",
+        No1985Rule: No1985Screen);
+
+    /// <summary>COBOL9813: the LINE or COLUMN operand of a DISPLAY screen statement (§2023:14.9.11.3 SR3; §2023:5.5 SR1).</summary>
+    public static readonly DiagnosticDescriptor DisplayScreenPositionOperand = new(
+        "COBOL9813", "display-screen-position-operand", DiagnosticSeverity.Error,
+        "The LINE or COLUMN phrase of a DISPLAY screen statement names an operand that is not an unsigned integer. ISO §2023:14.9.11.3 SR3: "
+        + "\"Identifier-2 and identifier-3 shall be unsigned integer data items.\" An integer written in the phrase is unsigned and not "
+        + "zero (ISO §2023:5.5 SR1).",
+        "ISO §2023:14.9.11.3 SR3; §2023:5.5 SR1",
+        No1985Rule: No1985Screen);
+
+    /// <summary>COBOL9814: an attribute written twice in one SET ATTRIBUTE statement (§2023:14.9.39.3 SR15).</summary>
+    public static readonly DiagnosticDescriptor SetScreenAttributeRepeated = new(
+        "COBOL9814", "set-screen-attribute-repeated", DiagnosticSeverity.Error,
+        "A SET statement of the attribute format writes one attribute more than once. ISO §2023:14.9.39.3 SR15: \"Any particular "
+        + "screen-attribute shall not be specified more than once in a SET statement.\" Write each of BELL, BLINK, HIGHLIGHT, LOWLIGHT, "
+        + "REVERSE-VIDEO and UNDERLINE at most once.",
+        "ISO §2023:14.9.39.3 SR15",
+        No1985Rule: No1985Screen);
+
+    /// <summary>COBOL9815: the operand of a screen statement is not a screen-name (§2023:14.9.1.2 Format 3, §2023:14.9.11.2 Format 2,
+    /// §2023:14.9.39.2 Format 6).</summary>
+    public static readonly DiagnosticDescriptor ScreenNameOperand = new(
+        "COBOL9815", "screen-name-operand", DiagnosticSeverity.Error,
+        "The operand of an ACCEPT screen statement, a DISPLAY screen statement or a SET ATTRIBUTE statement is not the name of one entry of "
+        + "the SCREEN SECTION. Each of these formats prints screen-name-1 as its operand (ISO §2023:14.9.1.2 Format 3, §2023:14.9.11.2 "
+        + "Format 2, §2023:14.9.39.2 Format 6), and a positioning phrase (AT, LINE, COLUMN) is written in the screen formats alone. A "
+        + "screen-name takes no subscript and no reference modifier, and qualification makes it unique (ISO §2023:8.4.2.2).",
+        "ISO §2023:14.9.1.2; §2023:14.9.11.2; §2023:14.9.39.2; §2023:8.4.2.2",
+        No1985Rule: No1985Screen);
+
+    /// <summary>COBOL9816: the description of the item the CURSOR clause names (§2023:12.3.7.3 SR29).</summary>
+    public static readonly DiagnosticDescriptor CursorClauseItem = new(
+        "COBOL9816", "cursor-clause-item", DiagnosticSeverity.Error,
+        "The data item that the SPECIAL-NAMES CURSOR clause names cannot hold the cursor locator. ISO §2023:12.3.7.3 SR29: \"Data-name-1 "
+        + "shall be described in the working-storage or local-storage section as either an elementary unsigned integer of 6 digits "
+        + "described implicitly or explicitly as usage display, or an alphanumeric group item consisting of two elementary unsigned "
+        + "integers of 3 digits described implicitly or explicitly as usage display.\" The first three digits are the line and the last "
+        + "three the column (ISO §2023:9.2.5).",
+        "ISO §2023:12.3.7.3 SR29",
+        No1985Rule: No1985Screen);
+
+    /// <summary>COBOL9817: the description of the item the CRT STATUS clause names (§2023:12.3.7.3 SR30).</summary>
+    public static readonly DiagnosticDescriptor CrtStatusClauseItem = new(
+        "COBOL9817", "crt-status-clause-item", DiagnosticSeverity.Error,
+        "The data item that the SPECIAL-NAMES CRT STATUS clause names cannot hold the CRT status. ISO §2023:12.3.7.3 SR30: \"Data-name-2 "
+        + "shall be described in the working-storage or local-storage section as an alphanumeric data item 4 characters in length.\" The "
+        + "CRT status is four characters (ISO §2023:9.2.3).",
+        "ISO §2023:12.3.7.3 SR30",
+        No1985Rule: No1985Screen);
+
+    /// <summary>COBOL9818: the CURSOR or CRT STATUS item of a program that contains programs is not GLOBAL (§2023:12.3.7.3 SR4).</summary>
+    public static readonly DiagnosticDescriptor ScreenSpecialNameNotGlobal = new(
+        "COBOL9818", "screen-special-name-not-global", DiagnosticSeverity.Error,
+        "The data item that the SPECIAL-NAMES CURSOR or CRT STATUS clause names is not described with the GLOBAL clause, and the program "
+        + "contains a program. ISO §2023:12.3.7.3 SR4: \"In a program definition, data-name-1 and data-name-2 shall be described with the "
+        + "GLOBAL clause if the program definition contains one or more program definitions.\" The clauses apply to the contained program "
+        + "too (ISO §2023:12.3.4 GR1), whose ACCEPT screen statements store into the same items.",
+        "ISO §2023:12.3.7.3 SR4",
+        No1985Rule: No1985Screen);
+
     // ── THE THREE BAND CODES THAT HAD NO DESCRIPTOR AT ALL ────────────────────────────
     //    COBOL0869 / 0881 / 1529 were emitted from 38 BARE STRING LITERALS across five binders and from
     //    nowhere else — no catalogue row, so no `docs/DIAGNOSTICS.md` row, no drift test, and nothing for
@@ -11600,13 +11681,18 @@ public static class DiagnosticCatalog
         "ISO §2023:13.18.52.4 GR4; §2023:8.13",
         No1985Rule: No1985Repository);
 
-    /// <summary>Every descriptor declared above (reflected, so a new field is picked up automatically by the
-    /// <c>docs/DIAGNOSTICS.md</c> generator and the drift test — no hand-maintained list to forget).</summary>
-    public static IReadOnlyList<DiagnosticDescriptor> All { get; } = typeof(DiagnosticCatalog)
+    /// <summary>Every descriptor the class declares, in every file of it (reflected, so a new field is picked up automatically by the
+    /// <c>docs/DIAGNOSTICS.md</c> generator and the drift test — no hand-maintained list to forget). The list is made at its first
+    /// use, never by a static initializer: the class is partial, and the order in which the field initializers of its files run is
+    /// the order the compiler is given the files in (C# §15.5.6.2), so an initializer here would read the descriptor fields of another file
+    /// before they are assigned.</summary>
+    public static IReadOnlyList<DiagnosticDescriptor> All => AllDescriptors.Value;
+
+    private static readonly Lazy<IReadOnlyList<DiagnosticDescriptor>> AllDescriptors = new(static () => typeof(DiagnosticCatalog)
         .GetFields(BindingFlags.Public | BindingFlags.Static)
         .Where(f => f.FieldType == typeof(DiagnosticDescriptor))
         .Select(f => (DiagnosticDescriptor)f.GetValue(null)!)
         .OrderBy(d => d.Code, StringComparer.Ordinal)
         .ThenBy(d => d.Id, StringComparer.Ordinal)
-        .ToList();
+        .ToList());
 }
