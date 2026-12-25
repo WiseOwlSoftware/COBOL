@@ -37,4 +37,6 @@
   {"test": "pb5243_table1_permitted_rows", "test-digest": "bf031a8ca35cfe51", "shows": ["permitted"], "how": "read", "reader": "opus"},
   {"test": "pb5790-report-sign-separate-blank-when-zero-85", "test-digest": "b06915d226d20daa", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-source-and-value-in-one-entry", "test-digest": "b6719027471ccd0b", "shows": ["source-value"], "how": "read", "reader": "opus"},
+  {"test": "r85-sum-and-source-in-one-entry", "test-digest": "a9ab7728538ff41d", "shows": ["sum-with-another"], "how": "read", "reader": "opus"},
+  {"test": "r85-sum-and-value-in-one-entry", "test-digest": "16b4f271e14a2150", "shows": ["sum-with-another"], "how": "read", "reader": "opus"},
   {"test": "r85-value-entry-without-picture", "test-digest": "a6ec6595ab9481ff", "shows": ["picture-value"], "how": "read", "reader": "opus"}]}

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: suite02_clauses_in_any_order
-      *> rules: [2002-SR-13.14.2-4]
+      *> rules: [2002-SR-13.14.2-4, 2002-FMT-13.14.1]
       *> accept: [2002]
       *> source-format: fixed
       *>---

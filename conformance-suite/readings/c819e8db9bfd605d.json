@@ -12,5 +12,7 @@
   {"test": "g85_bf26_09-use2-85", "test-digest": "d5c45bb16f9ad975", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g85_bf26_09-use3-85", "test-digest": "9181575f17eef1d6", "shows": ["file", "except-output"], "how": "read", "reader": "opus"},
   {"test": "r85-use-extend-of-a-report-file-open-extend", "test-digest": "5ac2cfcf289278dc", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-use-extend-of-a-report-file-open-in-extend-mode", "test-digest": "080b9fca12e6b773", "shows": ["extend-open"], "how": "read", "reader": "opus"},
   {"test": "r85-use-file-name-not-extend-for-a-report-file", "test-digest": "e4bffc34758c9606", "shows": ["file", "except-extend"], "how": "read", "reader": "opus"},
+  {"test": "r85-use-output-of-a-report-file-open-in-output-mode", "test-digest": "a50c00cb4337f27f", "shows": ["output-open"], "how": "read", "reader": "opus"},
   {"test": "r85-use-output-while-a-report-file-is-opened", "test-digest": "2a16fb7462891cff", "shows": ["output-opening"], "how": "read", "reader": "opus"}]}

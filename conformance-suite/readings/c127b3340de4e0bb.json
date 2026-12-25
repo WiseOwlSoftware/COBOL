@@ -10,7 +10,10 @@
   {"id": "working-77", "text": "WORKING-STORAGE with a 77-level entry and a type declaration", "observable": "yes", "restricts": "no"},
   {"id": "linkage-entries", "text": "LINKAGE SECTION with 77-level, constant, record and type entries", "observable": "yes", "restricts": "no"},
   {"id": "screen-constant", "text": "SCREEN SECTION with a constant entry", "observable": "yes", "restricts": "no"},
-  {"id": "empty-headers", "text": "LOCAL-STORAGE SECTION and REPORT SECTION without an entry", "observable": "yes", "restricts": "no"}],
+  {"id": "empty-file-working-linkage", "text": "FILE, WORKING-STORAGE and LINKAGE SECTION, each without an entry", "observable": "yes", "restricts": "no"},
+  {"id": "empty-local", "text": "LOCAL-STORAGE SECTION without an entry", "observable": "yes", "restricts": "no"},
+  {"id": "empty-report", "text": "REPORT SECTION without an entry", "observable": "yes", "restricts": "no"},
+  {"id": "empty-screen", "text": "SCREEN SECTION without an entry", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-IV_4_2_2_2_3-L2_3", "test-digest": "6fa4cc11ca2f10f1", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-GR-13_16_45_2-1", "test-digest": "6e09bd5d1f7ce243", "shows": ["screen"], "how": "read", "reader": "opus"},
@@ -29,6 +32,8 @@
   {"test": "pb485-level-77-file-section", "test-digest": "26fa3267ce7ed87a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb485-level-77-file-section-ok", "test-digest": "ff8ce22a46b29b80", "shows": ["file"], "how": "read", "reader": "opus"},
   {"test": "pb5253_sum_counter_of_another_report", "test-digest": "2d30ddcf403dcb24", "shows": ["working", "report"], "how": "read", "reader": "opus"},
-  {"test": "sections_without_entries", "test-digest": "4968b829b5bd1058", "shows": ["linkage"], "how": "read", "reader": "opus"},
+  {"test": "sections_without_entries", "test-digest": "4968b829b5bd1058", "shows": ["linkage", "empty-file-working-linkage"], "how": "read", "reader": "opus"},
   {"test": "suite02-data-records-control", "test-digest": "ade1839d0f2e3c63", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite02_local_storage_section_without_entries", "test-digest": "9bde11826ff1160e", "shows": ["empty-local"], "how": "read", "reader": "opus"},
+  {"test": "suite02_report_section_without_entries", "test-digest": "8ab2dd4f0e90d586", "shows": ["empty-report"], "how": "read", "reader": "opus"},
   {"test": "suite14_data_division_header_alone", "test-digest": "882ff9bc64f678ef", "shows": ["no-section"], "how": "read", "reader": "opus"}]}

@@ -2,15 +2,8 @@
       *> id: r85-no-qualifying-exception-declarative-none-executed
       *> rules: [1985-GR-X.5.5.4-1]
       *> accept: [85]
-      *> portable: unverified
       *> source-format: fixed
       *>---
-      *> NOT PORTABLE: what the run unit does after I-O status 35 with no
-      *> applicable USE procedure is the implementor's to define
-      *> (§1985:VII.1.3.5); it may end the run unit abnormally before the
-      *> STOP RUN statement. Only a critical status leads to this case:
-      *> AT END and INVALID KEY phrases may be left out only where a USE
-      *> procedure applies.
       *> §1985:X.5.5.4 GR1 b: the next declarative to be examined is one
       *> "in which the GLOBAL phrase is specified and which is within the
       *> program directly containing the program which was last
@@ -20,9 +13,10 @@
       *> statement of the contained program is unsuccessful. That program
       *> has no declarative, and the USE procedure for F1 in the program
       *> that contains it has no GLOBAL phrase: none qualifies. The
-      *> statement after the OPEN is STOP RUN, so whatever the
-      *> implementor does after the critical condition, no other line can
-      *> come.
+      *> statement after the OPEN is STOP RUN. What the run unit does
+      *> after a critical status is the implementor's to define
+      *> (§1985:VII.1.3.5); whether it ends there or goes on to the STOP
+      *> RUN, no other line can come.
       *> Fails if the USE procedure without GLOBAL is executed for the
       *> statement of the contained program.
        IDENTIFICATION DIVISION.

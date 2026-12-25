@@ -1,7 +1,11 @@
 {"rule-digest": "303ce83beaec0b06",
  "parts": [
   {"id": "currency", "text": "The currency symbol only to the left of the decimal point position", "observable": "yes", "restricts": "yes"},
-  {"id": "plus", "text": "the symbol '+' only to the left", "observable": "yes", "restricts": "yes"}],
+  {"id": "plus", "text": "the symbol '+' only to the left", "observable": "yes", "restricts": "yes"},
+  {"id": "left", "text": "the currency symbol and '+' are accepted left of the decimal point position", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "c13r-picture-locale-currency-right-flagged", "test-digest": "420487bc46a2ebb1", "shows": ["currency"], "how": "read", "reader": "opus"},
-  {"test": "c13r-picture-locale-plus-right-flagged", "test-digest": "725f10d81512c5ba", "shows": ["plus"], "how": "read", "reader": "opus"}]}
+  {"test": "c13r-picture-locale-currency-right-flagged", "test-digest": "535397715c7ad99a", "shows": ["currency"], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-locale-legal", "test-digest": "1630f5eedf55a2f9", "shows": ["left"], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-locale-plus-right-flagged", "test-digest": "b400ba05471915f6", "shows": ["plus"], "how": "read", "reader": "opus"},
+  {"test": "g2002-pic-cd-record-legal-forms", "test-digest": "7e320baf1ec17cbc", "shows": ["left"], "how": "read", "reader": "opus"},
+  {"test": "suite14_locale_picture_current", "test-digest": "61a105744ec435ac", "shows": ["left"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,13 @@
+{"rule-digest": "7573b2d691783510",
+ "parts": [
+  {"id": "integer", "text": "a number that is not an integer", "observable": "yes", "restricts": "yes"},
+  {"id": "below", "text": "0, just below the range", "observable": "yes", "restricts": "yes"},
+  {"id": "above", "text": "50, just above the range", "observable": "yes", "restricts": "yes"},
+  {"id": "lowest", "text": "1 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "highest", "text": "49 is accepted", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-SR-XVI_2_3_3-1", "test-digest": "87a118cfe0d3e6da", "shows": ["above"], "how": "read", "reader": "opus"},
+  {"test": "suite85-segment-limit-not-an-integer", "test-digest": "91bd9e82f26b1105", "shows": ["integer"], "how": "read", "reader": "opus"},
+  {"test": "suite85-segment-limit-zero", "test-digest": "d807185461a4899d", "shows": ["below"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7035_segment_limit_1", "test-digest": "a96239d34cec4284", "shows": ["lowest"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7035_segment_limit_49", "test-digest": "c30b35408a780901", "shows": ["highest"], "how": "read", "reader": "opus"}]}

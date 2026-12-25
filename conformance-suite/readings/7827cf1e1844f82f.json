@@ -9,4 +9,5 @@
   {"test": "level-77-in-a-report-group", "test-digest": "91887a1862a32236", "shows": ["special"], "how": "read", "reader": "opus"},
   {"test": "level-77-in-a-report-group-ok", "test-digest": "4fed420d5457cfc2", "shows": ["lowest"], "how": "read", "reader": "opus"},
   {"test": "pb7034_report_group_entry_formats_85", "test-digest": "518233be379c73e1", "shows": ["lowest", "highest"], "how": "read", "reader": "opus"},
-  {"test": "r85-level-50-in-a-report-group", "test-digest": "91985eeb0f7cb226", "shows": ["above"], "how": "read", "reader": "opus"}]}
+  {"test": "r85-level-50-in-a-report-group", "test-digest": "91985eeb0f7cb226", "shows": ["above"], "how": "read", "reader": "opus"},
+  {"test": "report-group-level-00", "test-digest": "4145c5db56bbfacd", "shows": ["below"], "how": "read", "reader": "opus"}]}

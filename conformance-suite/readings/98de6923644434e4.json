@@ -3,4 +3,4 @@
   {"id": "fpi", "text": "no valid next record is established", "observable": "yes", "restricts": "no"},
   {"id": "reference", "text": "the key of reference is undefined", "observable": "no", "restricts": "no", "clause": "§1985:IX.4.7.4 GR8", "quote": "for indexed files, the key of reference is undefined"}],
  "pairs": [
-  {"test": "pb7032_indexed_invalid_key_and_use_85", "test-digest": "5ea3910b1c2b36b9", "shows": ["fpi"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb7032_indexed_invalid_key_and_use_85", "test-digest": "3235a8be9e422f0e", "shows": ["fpi"], "how": "read", "reader": "opus"}]}

@@ -342,7 +342,7 @@ The second is taken only where the statement does not check the range of its nat
 DOC-A.1-179); where it does, the `Int128` body raises the size error condition. Both callers pass it from `LaneContext`. It moves the
 choice inside the exact family alone, so a reader with no statement (the type 6 classifier) leaves it false.
 
-An infinity is not a carrier: it is a value of the exact form and of the SDIDI under native arithmetic (`CobolExact`, `CobolDec`), and
+An infinity is not a carrier: it is a value of the exact form and of the SDIDI (`CobolExact`, `CobolDec`), and
 the law does not read it.
 
 `FunctionCarrierLawTests` checks these properties over every numeric function of the catalog, every combination of 15 argument

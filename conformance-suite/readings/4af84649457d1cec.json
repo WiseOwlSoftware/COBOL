@@ -7,4 +7,5 @@
   {"id": "additional", "text": "the process is repeated for each additional ALL subscript: three ALL subscripts", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1989-AR-A_2_2-p4", "test-digest": "ae8d697bfe1168f6", "shows": ["each", "order", "odo", "additional"], "how": "read", "reader": "opus"},
-  {"test": "pb7934_present_value_run_time_count", "test-digest": "2396e86b1d5f7c5e", "shows": ["each", "order", "odo"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7934_present_value_run_time_count", "test-digest": "2396e86b1d5f7c5e", "shows": ["each", "order", "odo"], "how": "read", "reader": "opus"},
+  {"test": "table-all-as-the-repeated-argument", "test-digest": "f15c22ecf20f68d1", "shows": ["each", "odo"], "how": "read", "reader": "opus"}]}

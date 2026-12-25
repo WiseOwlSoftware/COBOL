@@ -4,10 +4,10 @@
   {"id": "e", "text": "after WITH LOCK the file cannot be opened again in the run unit", "observable": "yes", "restricts": "no"},
   {"id": "h", "text": "NO REWIND is ignored for a file that is not on a reel or unit", "observable": "yes", "restricts": "no"},
   {"id": "f-open", "text": "CLOSE REEL or UNIT succeeds on such a file and leaves it open", "observable": "yes", "restricts": "no"},
-  {"id": "f-position", "text": "the file position indicator is unchanged", "observable": "yes", "restricts": "no"},
+  {"id": "f-position", "text": "the file position indicator is unchanged", "observable": "implementor", "restricts": "no", "clause": "§1985:VII.4.2.4 GR2a", "quote": "A file whose input or output medium is such that the concepts of rewind and reels/units have no meaning", "reason": "which files are on such a medium is the implementor's: no program names one portably"},
   {"id": "abdg", "text": "the actions on reels and units", "observable": "no", "restricts": "no", "clause": "§1985:VII.4.2.4 GR3", "quote": "The current reel/unit is left in its current position"}],
  "pairs": [
   {"test": "1985-GR-VII_4_2_4-3-use-85", "test-digest": "5391385ae417ecab", "shows": ["c", "e", "h", "f-open"], "how": "read", "reader": "opus"},
   {"test": "pb141_close_forms-use-85", "test-digest": "27a4575fc908d4da", "shows": ["c", "h", "f-open"], "how": "read", "reader": "opus"},
   {"test": "pb5210_close_lock_exception_paths-use-85", "test-digest": "ac10845283065ad6", "shows": ["c", "e"], "how": "read", "reader": "opus"},
-  {"test": "suite85_optional_phrases_on_mass_storage", "test-digest": "4ee8dde863bb6797", "shows": ["f-position"], "how": "read", "reader": "opus"}]}
+  {"test": "suite85_optional_phrases_on_mass_storage", "test-digest": "4ee8dde863bb6797", "shows": [], "how": "read", "reader": "opus"}]}

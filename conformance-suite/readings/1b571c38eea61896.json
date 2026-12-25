@@ -2,4 +2,4 @@
  "parts": [
   {"id": "rule", "text": "an object is internal if its storage is associated only with the program which describes it", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-X_1_3_2-p1", "test-digest": "d06281fb4f713b76", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-X_1_3_2-p1", "test-digest": "fb8183e1c0dd8a40", "shows": ["rule"], "how": "read", "reader": "opus"}]}

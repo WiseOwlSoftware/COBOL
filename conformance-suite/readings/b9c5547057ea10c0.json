@@ -3,4 +3,4 @@
   {"id": "data", "text": "an external data item is one object of the run unit, whatever the separate descriptions", "observable": "yes", "restricts": "no"},
   {"id": "file", "text": "an external file connector is one object of the run unit", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-X_1_3_2-p1", "test-digest": "d06281fb4f713b76", "shows": ["data", "file"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-X_1_3_2-p1", "test-digest": "fb8183e1c0dd8a40", "shows": ["data", "file"], "how": "read", "reader": "opus"}]}

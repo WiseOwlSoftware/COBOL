@@ -8,10 +8,12 @@
  "pairs": [
   {"test": "2002-GR-13_16_14_3-1", "test-digest": "c9bfdc096fc0c809", "shows": ["left-assumed"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-13_16_14_2-9-legal", "test-digest": "076f07df305ca8b8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_14_2-9-3", "test-digest": "3e165607595e6644", "shows": ["absolute-right", "all"], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_14_3-9", "test-digest": "c670c5f06560a562", "shows": ["left-assumed"], "how": "read", "reader": "opus"},
   {"test": "column-center-with-a-relative-operand", "test-digest": "3f93bcc81388dbf7", "shows": ["absolute-center"], "how": "read", "reader": "opus"},
   {"test": "column-center-with-a-relative-operand-control", "test-digest": "088f169224067564", "shows": [], "how": "read", "reader": "opus"},
   {"test": "column-left-with-a-relative-operand", "test-digest": "d24ea673c7c75fda", "shows": ["absolute-left"], "how": "read", "reader": "opus"},
   {"test": "column-left-with-a-relative-operand-control", "test-digest": "edab3c9b9e667eb1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "column-right-with-one-relative-operand-control", "test-digest": "d35027974a4070e3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1220-column-alignment-relative", "test-digest": "0095a1cfe5c55112", "shows": ["absolute-right"], "how": "read", "reader": "opus"},
   {"test": "pb1220-column-alignment-relative-ok", "test-digest": "301e65313d0edaad", "shows": [], "how": "read", "reader": "opus"}]}

@@ -6,6 +6,10 @@
       *> requires: [A.4.14]
       *> source-format: fixed
       *>---
+      *> Each symbol of a list is checked: of the valid contents one
+      *> position alone is changed, the comma of 9,999.99 to a point
+      *> (COMMA) and its point to a comma (POINT), and the item of that
+      *> position alone has an error on format.
       *> §2002:13.16.38.3 GR14 (PICTURE clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
@@ -88,4 +92,12 @@
            MOVE "AB11A2X12AXB1-21.234,56123XX005#12*12" TO REC-X
            VALIDATE REC
            DISPLAY "BAD  " ST
+           MOVE ALL "?" TO ST
+           MOVE "ABC123+12A B1/21.234.56123CR**5$12+12" TO REC-X
+           VALIDATE REC
+           DISPLAY "COMMA" ST
+           MOVE ALL "?" TO ST
+           MOVE "ABC123+12A B1/21,234,56123CR**5$12+12" TO REC-X
+           VALIDATE REC
+           DISPLAY "POINT" ST
            STOP RUN.

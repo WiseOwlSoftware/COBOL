@@ -1299,10 +1299,13 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
 
     /// <summary>An operand "not already contained in a standard intermediate data item" is "converted into" one
     /// (§2002:8.8.1.3.1 GR1): a fixed-point operand of more than 32 digits, or of a bound the compiler cannot prove, is cut to its 32
-    /// digits. An operand already a decimal intermediate (an operation's result), a float (native arithmetic's, §2014:8.8.1.3) and
-    /// one of at most 32 digits pass as they are.</summary>
+    /// digits, and so is the value of a floating-point item, whose infinity is "too large … to be contained in a standard intermediate data item"
+    /// (§2014:8.8.1.3.1 GR2, EC-SIZE-OVERFLOW): that item holds no infinity. (Only a standard floating-point usage comes here: an operation
+    /// over a float-short, float-long or float-extended item is native, §2014:8.8.1.3.) An operand already a decimal intermediate (an
+    /// operation's result), a function's approximation (<see cref="FunctionValue"/> makes it the item) and an operand of at most 32 digits
+    /// pass as they are.</summary>
     private EmitExpr SidiOperand(NumX x, EmitExpr dec) =>
-        StandardIntermediate && !x.Dec && !x.Real && !(x.Digits >= 1 && x.Digits <= CobolDec.SidiDigits)
+        StandardIntermediate && !x.Dec && !(x.Real && x.Approximate) && !(x.Digits >= 1 && x.Digits <= CobolDec.SidiDigits)
             ? K.DecToSidi(dec, IntermediateModeNode) : dec;
 
     /// <summary>Does lifting <paramref name="x"/> into the SDIDI ROUND it (§2023:8.8.1.5.2 GR1)? The ONE answer to that
@@ -1331,9 +1334,9 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     private EmitExpr DecOperandExact(NumX x) => DeU(x) switch
     {
         { Dec: true } d => d.Node,
-        { Real: true, Approximate: true } r => K.DecFromApproximation(r.Node, native: !StandardDecimal),
+        { Real: true, Approximate: true } r => K.DecFromApproximation(r.Node, native: !StandardDecimalOperands),
         // a float ITEM: its exact value, rounded once; under STANDARD-DECIMAL a signaling NaN is the invalid operation (§2023:8.8.1.5.1)
-        { Real: true } r => K.DecFromBinary64(StandardDecimalOperands ? K.FloatSignalInvalid(r.Node) : r.Node, IntermediateModeNode),
+        { Real: true } r => K.DecFromBinary64(StandardDecimalOperands ? K.FloatSignalInvalid(r.Node) : r.Node, IntermediateModeNode, native: !StandardDecimalOperands),
         { Wide: true } w => K.WideToDec(w.Node, w.Scale),   // the lowering: round-to-odd, 34 digits
         { Exact: true } e => K.ExactImage(e.Node),          // the same lowering of a run-time-scaled one
         var v => K.DecFrom(v.Node, v.Scale),

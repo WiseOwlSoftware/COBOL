@@ -11,6 +11,6 @@
   {"test": "one-external-name-for-a-class-and-a-property", "test-digest": "18f341caea6322bc", "shows": ["one-kind"], "how": "read", "reader": "opus"},
   {"test": "one-external-name-for-a-program-and-an-item", "test-digest": "639030230f17bfc1", "shows": ["one-kind"], "how": "read", "reader": "opus"},
   {"test": "pb1404_external_same_kind_is_one_instance", "test-digest": "9752dbd073b470e6", "shows": ["same-instance"], "how": "read", "reader": "opus"},
-  {"test": "pb8150_externalized_names_of_one_kind", "test-digest": "19d074465a444ae8", "shows": ["exception"], "how": "read", "reader": "opus"},
+  {"test": "pb8150_externalized_names_of_one_kind", "test-digest": "7dc09534916717fb", "shows": ["exception"], "how": "read", "reader": "opus"},
   {"test": "two_external_names_for_a_class_and_a_property", "test-digest": "34f006e64fa41c3a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "two_external_names_for_a_program_and_an_item", "test-digest": "49e0ec4c3b84112a", "shows": [], "how": "read", "reader": "opus"}]}

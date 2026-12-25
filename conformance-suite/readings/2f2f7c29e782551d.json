@@ -7,7 +7,7 @@
   {"id": "second", "text": "another currency symbol may not", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-13_16_38_5-T12_2", "test-digest": "f81481516f87f1ac", "shows": ["plus"], "how": "read", "reader": "opus"},
-  {"test": "c13r-picture-locale-currency-right-flagged", "test-digest": "420487bc46a2ebb1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-locale-currency-right-flagged", "test-digest": "535397715c7ad99a", "shows": ["point"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-locale-two-currency-flagged", "test-digest": "f85b25a9cf2843b5", "shows": ["second"], "how": "read", "reader": "opus"},
   {"test": "table11_2_accepted_neighbour", "test-digest": "d50683c01b7c90e6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "table11_cs_9_refused", "test-digest": "c0d9e269244b48dc", "shows": ["nine"], "how": "read", "reader": "opus"},

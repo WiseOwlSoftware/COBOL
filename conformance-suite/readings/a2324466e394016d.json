@@ -10,4 +10,7 @@
   {"test": "pb7934_all_subscript_run_time_count", "test-digest": "1dce17e57f7277f5", "shows": ["each", "order", "odo"], "how": "read", "reader": "opus"},
   {"test": "pb7934_present_value_dynamic_table", "test-digest": "be87bc3543b07cc3", "shows": ["each", "order"], "how": "read", "reader": "opus"},
   {"test": "pb7934_present_value_run_time_count", "test-digest": "2396e86b1d5f7c5e", "shows": ["each", "order", "odo"], "how": "read", "reader": "opus"},
-  {"test": "pb7935_all_subscript_argument_1", "test-digest": "265cabf6ecb04879", "shows": ["each", "order", "odo"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7935_all_subscript_argument_1", "test-digest": "265cabf6ecb04879", "shows": ["each", "order", "odo"], "how": "read", "reader": "opus"},
+  {"test": "table-all-as-the-repeated-argument", "test-digest": "f15c22ecf20f68d1", "shows": ["each", "odo"], "how": "read", "reader": "opus"},
+  {"test": "table-all-in-the-middle-of-the-arguments", "test-digest": "9ade8a3bc942ec5a", "shows": ["each", "order", "odo"], "how": "read", "reader": "opus"},
+  {"test": "table-all-of-a-dynamic-table-as-the-repeated-argument", "test-digest": "b163e32b85414cf4", "shows": ["each"], "how": "read", "reader": "opus"}]}

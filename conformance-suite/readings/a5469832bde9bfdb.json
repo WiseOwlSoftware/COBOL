@@ -5,6 +5,6 @@
   {"id": "imperative", "text": "the INVALID KEY phrase is executed, then control goes to the end, NOT INVALID KEY ignored", "observable": "yes", "restricts": "no"},
   {"id": "branch", "text": "an explicit transfer of control in the phrase is taken", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-9_1_13-2", "test-digest": "5d20c630dc93d27a", "shows": ["file-use", "imperative"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-9_1_13-2-2", "test-digest": "0fee618a0cb2ef6c", "shows": ["ec-use"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-9_1_13-2", "test-digest": "0d28b57b8c30d71c", "shows": ["file-use", "imperative"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-9_1_13-2-2", "test-digest": "17f778526d26079c", "shows": ["ec-use"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-9_1_13-2", "test-digest": "4297a5fd0e1f4c3e", "shows": ["branch"], "how": "read", "reader": "opus"}]}

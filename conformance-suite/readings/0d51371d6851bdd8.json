@@ -20,8 +20,8 @@
   {"test": "1985-GR-VIII_1_3_4-L2_5", "test-digest": "ad31fe334ec8646a", "shows": ["s41", "s42", "s43", "s44-smaller", "s46-end", "s47", "s48", "s49"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_9_3-2", "test-digest": "b4ef17dd4fe5d3c1", "shows": ["s43-delete"], "how": "read", "reader": "opus"},
   {"test": "e85-rel-read-next-after-invalid-key", "test-digest": "a325c15cece4e34b", "shows": ["s46-read"], "how": "read", "reader": "opus"},
-  {"test": "e85-rel-rewrite-size-not-allowed", "test-digest": "d3b21164c5348f60", "shows": ["s44-rewrite"], "how": "read", "reader": "opus"},
+  {"test": "e85-rel-rewrite-size-not-allowed", "test-digest": "03eb823b974832ee", "shows": ["s44-rewrite"], "how": "read", "reader": "opus"},
   {"test": "g85_bf26_03-use-85", "test-digest": "f285e67b776faafc", "shows": ["s49-rewrite"], "how": "read", "reader": "opus"},
   {"test": "g85_bf26_04-use-85", "test-digest": "f605baae8697e9e0", "shows": ["s47-start"], "how": "read", "reader": "opus"},
-  {"test": "pb6888-rel-write-size-large-85", "test-digest": "016cdbee00aec104", "shows": ["s44-larger"], "how": "read", "reader": "opus"},
+  {"test": "pb6888-rel-write-size-large-85", "test-digest": "08575178f397329a", "shows": ["s44-larger"], "how": "read", "reader": "opus"},
   {"test": "pb7032_relative_invalid_key_and_use_85", "test-digest": "93dfc3564bf01ef6", "shows": ["s46-start"], "how": "read", "reader": "opus"}]}

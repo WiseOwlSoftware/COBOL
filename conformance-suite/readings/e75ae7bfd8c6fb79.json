@@ -17,6 +17,7 @@
   {"test": "1985-GR-IX_3_2_4-6", "test-digest": "1f7eb142ccae5049", "shows": ["value-of"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VIII_1_3_1-p3", "test-digest": "d598e4bf813a4107", "shows": ["record-range"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VIII_3_2_4-6", "test-digest": "d1397da5972ea427", "shows": ["value-of"], "how": "read", "reader": "opus"},
+  {"test": "e85-fd-optional-words-omitted-rel-idx", "test-digest": "70c5d0047f3414f6", "shows": ["record-contains", "record-varying", "record-range", "label-standard", "value-of", "data-record", "words", "forms"], "how": "read", "reader": "opus", "places": 2},
   {"test": "e85-label-records-omitted-rel-idx", "test-digest": "14e815d0cc7de64b", "shows": ["label-omitted"], "how": "read", "reader": "opus", "places": 2},
   {"test": "fd-external-global-value-of-series-relative-85", "test-digest": "4edb45df4006dd08", "shows": ["record-varying", "label-standard", "value-of", "data-record"], "how": "read", "reader": "opus"},
   {"test": "g85_f17_05", "test-digest": "a146c955f67c0f1c", "shows": ["block-range", "record-varying"], "how": "read", "reader": "opus"},

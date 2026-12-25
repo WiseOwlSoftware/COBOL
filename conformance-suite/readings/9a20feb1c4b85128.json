@@ -2,4 +2,4 @@
  "parts": [
   {"id": "indicates", "text": "after READ or RETURN data-name-1 holds the size of the record read", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_f18_03-use-85", "test-digest": "7df849a9bc79c4cc", "shows": ["indicates"], "how": "read", "reader": "sonnet"}]}
+  {"test": "g85_f18_03-use-85", "test-digest": "39773a212dc3a241", "shows": ["indicates"], "how": "read", "reader": "opus"}]}

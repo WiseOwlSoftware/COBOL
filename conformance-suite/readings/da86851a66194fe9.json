@@ -4,4 +4,4 @@
   {"id": "others", "text": "DELETE, REWRITE, START, WRITE", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-IV_6_4_2_1_1_1-2", "test-digest": "23603feeb532c91c", "shows": ["read"], "how": "read", "reader": "opus"},
-  {"test": "g85_x39", "test-digest": "74df64accaa27bb5", "shows": ["read", "others"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_x39", "test-digest": "68f3e106779e9ca2", "shows": ["read", "others"], "how": "read", "reader": "opus"}]}
