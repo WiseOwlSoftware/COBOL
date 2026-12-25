@@ -471,7 +471,7 @@ NOT BINDS FIRST: FALSE
 ## Proven by
 
 <!-- generated:proven-by -->
-76 conformance-suite test(s) name a rule of this entry in their header:
+80 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/8.4.3.3-Reference-modification/pb297_figurative_refmod_relation`
 - `conformance-suite/cases/8.7.5-Relational-operators/pb1034_printed_relational_operator_set`
@@ -500,7 +500,9 @@ NOT BINDS FIRST: FALSE
 - `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/1985-GR-VI_6_3_1_2-p1`
 - `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/1985-GR-VI_6_3_1_2-p6`
 - `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/1985-GR-VI_6_3_1_2-p7`
+- `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/1985-GR-VI_6_3_1_2-p7-control`
 - `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/1985-GR-VI_6_3_1_2-p8`
+- `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/1985-GR-VI_6_3_1_2-p8-control`
 - `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/1985-GR-VI_6_3_1_3-p1`
 - `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/1985-GR-VI_6_3_1_5-p1`
 - `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/1985-SR-VI_6_3_1_2-p9`
@@ -514,6 +516,7 @@ NOT BINDS FIRST: FALSE
 - `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/pb5924-switch-status-85`
 - `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/pb7030_class_tests_alnum_85`
 - `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/pb7030_condition_name_and_switch_85`
+- `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/r85-switch-status-is-a-simple-condition`
 - `conformance-suite/cases/VI.6.3.2@1985-Complex-Conditions/1985-SR-VI_6_3_2_3-T1_1`
 - `conformance-suite/cases/VI.6.3.2@1985-Complex-Conditions/1985-SR-VI_6_3_2_3-T1_2`
 - `conformance-suite/cases/VI.6.3.2@1985-Complex-Conditions/1985-SR-VI_6_3_2_3-T1_3`
@@ -540,6 +543,7 @@ NOT BINDS FIRST: FALSE
 - `conformance-suite/cases/VI.6.3@1985-CONDITIONAL-EXPRESSIONS/pb5924-logop-spaced-runs-85`
 - `conformance-suite/cases/VI.6.3@1985-CONDITIONAL-EXPRESSIONS/pb7030_abbreviated_relations_85`
 - `conformance-suite/cases/VI.6.3@1985-CONDITIONAL-EXPRESSIONS/r85-abbreviated-relation-after-a-class-condition`
+- `conformance-suite/cases/VI.6.3@1985-CONDITIONAL-EXPRESSIONS/r85-abbreviated-relation-after-a-new-subject`
 - `conformance-suite/cases/VI.6.3@1985-CONDITIONAL-EXPRESSIONS/r85_nonnumeric_comparison_by_character_positions`
 - `conformance-suite/cases/VI.6@1985-PROCEDURE-DIVISION-IN-THE-NUCLEUS-MODULE/1985-GR-VI_6_3-p1`
 - `conformance-suite/wiseowl/cases/8.4.3.3-Reference-modification/pb297_figurative_pair_relation`

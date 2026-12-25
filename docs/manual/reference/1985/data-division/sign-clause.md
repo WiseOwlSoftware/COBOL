@@ -233,7 +233,7 @@ last digit, and `LEADING-S` carries it on the first.
 ## Proven by
 
 <!-- generated:proven-by -->
-24 conformance-suite test(s) name a rule of this entry in their header:
+25 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.52-SIGN/pb536_code_set_group_sign`
 - `conformance-suite/cases/13.18.52-SIGN/pb803_sign_default_representation_85`
@@ -258,5 +258,6 @@ last digit, and `LEADING-S` carries it on the first.
 - `conformance-suite/cases/XIII.3.17@1985-SIGN-CLAUSE/pb5790-report-sign-separate-blank-when-zero-85`
 - `conformance-suite/cases/XIII.3.17@1985-SIGN-CLAUSE/pb5993-report-sign-usage-cites-1985-85`
 - `conformance-suite/cases/XIII.3.17@1985-SIGN-CLAUSE/pb6842_report_default_operational_sign_85`
+- `conformance-suite/cases/XIII.3.17@1985-SIGN-CLAUSE/r85-report-signed-counter-in-computation`
 - `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/pb7034_report_group_entry_formats_85`
 <!-- /generated:proven-by -->
