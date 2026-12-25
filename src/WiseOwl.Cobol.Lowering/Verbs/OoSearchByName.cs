@@ -33,7 +33,7 @@ internal sealed partial class OoEmitter
             : inv.Form is InvokeForm.Factory ? b.Call(FactoryInstanceGetter(FactoryClassOf(inv.ClassClrName)), null) : b.Load(b.ThisAt(tree.Self));
         return [b.Commented(b.If(b.Call(RuntimeRefs.CobolObject.ResolvesApart, null, b.Convert(Receiver(), NullableObject, ConversionKind.Reference), b.Constant(Str, key)),
                 b.Block(EmitInvokeByName(b, tree, inv, named, key, b.Convert(Receiver(), RuntimeRefs.Types.CobolObject, ConversionKind.Reference, isImplicit: false))),
-                b.Block(EmitInstanceInvoke(inv))),
+                b.Block(EmitInvoke(inv with { ByName = null }))),
             "§2023:9.3.6 — the class of the object resolves the method")];
     }
 
