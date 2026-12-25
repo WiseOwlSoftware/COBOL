@@ -25,7 +25,6 @@
 # Outputs (globals):
 #   GUARD_COMPILER      the name that goes in every verdict line (`cobol`)
 #   GUARD_CLI_PROJECT   the .csproj the guard builds
-#   GUARD_CLI_BIN       the built output directory
 #   GUARD_CLI_DLL       the managed entry point the guard invokes as `dotnet "$GUARD_CLI_DLL" ...`
 #   GUARD_RUNTIME_DLL   the COBOL runtime the compiled programs bind to (copied next to a program before it runs)
 # guard_target_framework  prints the target framework (`net11.0`), read from the repository-root Directory.Build.props:
@@ -42,8 +41,8 @@ guard_select_compiler() {
     tfm="$(guard_target_framework)" || return 1
     GUARD_COMPILER="cobol"
     GUARD_CLI_PROJECT="src/WiseOwl.Cobol.Cli/WiseOwl.Cobol.Cli.csproj"
-    GUARD_CLI_BIN="src/WiseOwl.Cobol.Cli/bin/Debug/$tfm"
-    GUARD_CLI_DLL="$GUARD_CLI_BIN/cobol.dll"
+    # The compiler the last successful build released (DESIGN-test-build-ci.md section 3.21); a caller that builds selects again after it.
+    GUARD_CLI_DLL="$(cat release/Debug/latest 2>/dev/null || echo release/Debug/none)/cobol.dll"
     GUARD_RUNTIME_DLL="src/WiseOwl.Cobol.Runtime/bin/Debug/$tfm/WiseOwl.Cobol.Runtime.dll"
 }
 
@@ -102,7 +101,7 @@ guard_compiler_self_test() {
     d="$(mktemp -d -t guardcli.XXXXXX)"
     trap 'rm -rf "$d"' RETURN
 
-    local GREEN="$root/src/WiseOwl.Cobol.Cli/bin/Debug/$(guard_target_framework)/cobol.dll"
+    local GREEN="$root/$(cat "$root/release/Debug/latest" 2>/dev/null || echo release/Debug/none)/cobol.dll"
 
     # want NAME EXPECTED-RC ACTUAL-RC OUTPUT [REQUIRED-SUBSTRING]
     # ⛔ The substring argument is the point: a refusal for some OTHER reason (a missing file, a typo in the
@@ -122,8 +121,8 @@ guard_compiler_self_test() {
     echo "=== guard-compiler --self-test (the compiler-identity watchdog) ==="
 
     # (S) THE SELECTION ITSELF — a watchdog that checks the binary is no use if the SELECTION points elsewhere.
-    out=$( ( guard_select_compiler; echo "$GUARD_COMPILER $GUARD_CLI_DLL $GUARD_RUNTIME_DLL" ) )
-    want "the selection is cobol" 0 0 "$out" "cobol src/WiseOwl.Cobol.Cli/bin/Debug/$(guard_target_framework)/cobol.dll src/WiseOwl.Cobol.Runtime/"
+    out=$( ( cd "$root"; guard_select_compiler; echo "$GUARD_COMPILER $GUARD_CLI_DLL $GUARD_RUNTIME_DLL" ) )
+    want "the selection is cobol" 0 0 "$out" "cobol ${GREEN#"$root"/} src/WiseOwl.Cobol.Runtime/"
 
     # (0) THE CONTROL. Without it the watchdog could refuse EVERYTHING and every case below would "pass".
     if [ -f "$GREEN" ]; then
