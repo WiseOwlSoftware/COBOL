@@ -6,4 +6,5 @@
   {"id": "direct", "text": "the VALIDATE statement references the subject of the entry itself", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_14_3-4", "test-digest": "d189e9713dc56bf3", "shows": ["condition-name"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-13_16_61_2-20", "test-digest": "2f27c389422eae4e", "shows": ["direct"], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-content-stage", "test-digest": "5b4830bd670f0c0b", "shows": ["condition-name", "valid", "invalid"], "how": "read", "reader": "opus"}]}

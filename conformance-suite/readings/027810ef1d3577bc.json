@@ -2,10 +2,12 @@
  "parts": [
   {"id": "returning", "text": "the returning item of a function is refused", "observable": "yes", "restricts": "yes"},
   {"id": "not-referenced", "text": "an item the header does not reference is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "by-value", "text": "a formal parameter with BY VALUE is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "by-value", "text": "a formal parameter with BY VALUE is refused", "observable": "no", "restricts": "yes", "clause": "§2023:14.2.2", "quote": "Each data-name-1 specified in a BY VALUE phrase shall be defined as a data item of class numeric, message-tag, object, or pointer."},
   {"id": "by-reference", "text": "a formal parameter with BY REFERENCE is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-13_16_2_2-3", "test-digest": "5b972d39625cf6ef", "shows": ["by-reference"], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_2_3-4", "test-digest": "af5a1f308bd6a854", "shows": ["by-reference"], "how": "read", "reader": "opus"},
+  {"test": "any-length-function-item-not-in-the-header", "test-digest": "10bb1f1d4993093c", "shows": ["not-referenced"], "how": "read", "reader": "opus"},
+  {"test": "any-length-function-item-not-in-the-header-control", "test-digest": "50f19825e04cb7ad", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13n2-any-length-function-returning", "test-digest": "9ae16da40bc64fa5", "shows": ["returning"], "how": "read", "reader": "opus"},
   {"test": "c13n2-any-length-function-returning-ok", "test-digest": "0e697c7a8c6be388", "shows": [], "how": "read", "reader": "opus"}]}

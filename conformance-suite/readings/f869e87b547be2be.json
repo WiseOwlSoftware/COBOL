@@ -3,4 +3,5 @@
   {"id": "place", "text": "REPLACE in the place where a comment-entry may appear is part of the comment-entry", "observable": "yes", "restricts": "no"},
   {"id": "inside", "text": "so is REPLACE within a comment-entry", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-SR-XII_3_3-8", "test-digest": "e3d985cecdae9022", "shows": ["place"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-SR-XII_3_3-8", "test-digest": "e3d985cecdae9022", "shows": ["place"], "how": "read", "reader": "opus"},
+  {"test": "r85-copy-and-replace-inside-comment-entries", "test-digest": "477bbed6ba5f43cd", "shows": ["inside"], "how": "read", "reader": "opus"}]}

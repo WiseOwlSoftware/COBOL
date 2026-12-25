@@ -19,4 +19,5 @@
   {"test": "merge-key-outside-sort-record-control", "test-digest": "8e6c6ee7f68fbda3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "merge-key-subordinate-to-occurs", "test-digest": "784272379ef6d676", "shows": ["e-subordinate"], "how": "read", "reader": "opus"},
   {"test": "merge-key-subordinate-to-occurs-control", "test-digest": "ce4bdd509c6b6503", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb1173_sort_key_second_record", "test-digest": "d0c2230af2a23471", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb1173_sort_key_second_record", "test-digest": "d0c2230af2a23471", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-merge-key-qualified-in-the-second-record", "test-digest": "f8558c57cadedbdd", "shows": ["b", "d-one", "d-positions"], "how": "read", "reader": "opus"}]}

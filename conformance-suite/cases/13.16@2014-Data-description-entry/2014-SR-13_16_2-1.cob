@@ -1,20 +1,22 @@
       *>--- conformance-case
       *> id: 2014-SR-13_16_2-1
-      *> rules: [2014-SR-13.16.2-1, 2014-FMT-13.18.33.1]
+      *> rules: [2014-SR-13.16.2-1, 2014-FMT-13.18.33.1,
+      *>    2002-SR-13.16.31.2-5, 2014-SR-13.18.33.2-5, SR-13.18.33.3-5]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2014-SR-13_16_2-1-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:13.16.2 SR1 (Data description entry). A refusal: the rule
-      *> forbids line 5 of the program below, and WiseOwl refuses it at
-      *> 2014 with COBOL1746 there; a compiler that accepts it fails.
-      *> Placed from written and run by inventory-2014 r10 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:13.18.33.2 SR5: "Data description entries in the
+      *> working-storage section, local-storage section, and linkage
+      *> section shall have level-numbers 66, 77, 88, or 1 through 49."
+      *> (§2002:13.16.31.2 SR5 and §2023:13.18.33.3 SR5 say the same.)
+      *> The entry has level 00.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. S1L0.
+       PROGRAM-ID. WSLV00.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       00  A PIC X.
+<<     00  A PIC X.
        PROCEDURE DIVISION.
-       MAIN.
-           DISPLAY "OK".
+       MAIN-P.
+           DISPLAY "OK"
            STOP RUN.

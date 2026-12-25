@@ -6,4 +6,5 @@
   {"id": "sort-merge", "text": "the same for SAME SORT-MERGE AREA", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g85_bf07_09", "test-digest": "3141c08cd468eb19", "shows": ["organization", "access"], "how": "read", "reader": "opus"},
-  {"test": "l1c28_same_area_mixed_org", "test-digest": "aa4f8d34bb830aed", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "l1c28_same_area_mixed_org", "test-digest": "aa4f8d34bb830aed", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-same-sort-areas-of-unlike-files", "test-digest": "b05f3589b48af637", "shows": ["sort", "sort-merge"], "how": "read", "reader": "opus"}]}

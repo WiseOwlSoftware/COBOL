@@ -60,7 +60,8 @@
            BLOCK 24
            RECORD 6
            LABEL RECORD STANDARD
-           VALUE OF SUITE-LABEL-ITEM "S7DFDLA.DAT"
+           VALUE OF SUITE-LABEL-ITEM
+               "S7DFDLA.DAT"
            DATA RECORD LA-R.
        01  LA-R PIC X(6).
        FD  LB
@@ -87,7 +88,8 @@
            BLOCK 24
            RECORD 6
            LABEL RECORD STANDARD
-           VALUE OF SUITE-LABEL-ITEM "S7DFDXA.DAT"
+           VALUE OF SUITE-LABEL-ITEM
+               "S7DFDXA.DAT"
            DATA RECORD XA-R.
        01  XA-R.
            05 XA-K PIC X(2).

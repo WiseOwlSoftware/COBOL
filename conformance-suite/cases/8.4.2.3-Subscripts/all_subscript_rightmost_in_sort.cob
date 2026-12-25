@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: all_subscript_rightmost_in_sort
       *> rules: [SR-8.4.2.3.3-6, 2014-SR-8.4.1.2.2-6,
-      *>    2002-SR-8.4.1.2.2-5]
+      *>    2002-SR-8.4.1.2.2-5, SR-8.4.2.3.3-5]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

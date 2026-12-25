@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: leap_second_in_a_false_path_does_not_act
-      *> rules: [GR-7.1-T2.10, 2014-GR-7.1-T1.12]
+      *> rules: [GR-7.1-T2.10, 2014-GR-7.1-T1.12, 2014-GR-7.3.15.3-7,
+      *>    GR-7.3.17.4-7]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---

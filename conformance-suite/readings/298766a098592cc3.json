@@ -1,11 +1,12 @@
 {"rule-digest": "298766a098592cc3",
  "parts": [
   {"id": "procedure", "text": "LINE-COUNTER shall be qualified each time it is referenced in the procedure division if more than one report description entry is specified in the source element.", "observable": "yes", "restricts": "yes"},
-  {"id": "report-section", "text": "In the report section, an unqualified reference to LINE-COUNTER is qualified implicitly by the name of the report in whose report description entry the reference is made.", "observable": "yes", "restricts": "no"}],
+  {"id": "report-section", "text": "In the report section, an unqualified reference to LINE-COUNTER is qualified implicitly by the name of the report in whose report description entry the reference is made.", "observable": "yes", "restricts": "no"},
+  {"id": "other", "text": "to reference the LINE-COUNTER of a different report in the report section, LINE-COUNTER is explicitly qualified by that report-name", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-SR-8_4_1_1_2-9", "test-digest": "8bb7fdc20161fa99", "shows": ["procedure"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-8_4_1_1_2-9-control", "test-digest": "149bb153299d36a7", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-8_4_2_2_3-9", "test-digest": "06534fb81bde2b7e", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb1456_other_report_counters_85", "test-digest": "e0599788ac95d02e", "shows": ["report-section"], "how": "read", "reader": "opus"},
+  {"test": "pb1456_other_report_counters_85", "test-digest": "e0599788ac95d02e", "shows": ["report-section", "other"], "how": "read", "reader": "opus"},
   {"test": "pb5800_line_counter_contained_report_85", "test-digest": "aa3cf299c2a720ef", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5800_line_counter_own_report_over_global_85", "test-digest": "a5e79e780f9f1d92", "shows": [], "how": "read", "reader": "opus"}]}

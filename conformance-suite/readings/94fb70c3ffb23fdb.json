@@ -1,5 +1,13 @@
 {"rule-digest": "94fb70c3ffb23fdb",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "input", "text": "NO REWIND with the INPUT phrase", "observable": "yes", "restricts": "no"},
+  {"id": "output", "text": "NO REWIND with the OUTPUT phrase", "observable": "yes", "restricts": "no"},
+  {"id": "extend", "text": "NO REWIND with the EXTEND phrase is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "i-o", "text": "NO REWIND with the I-O phrase is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "open-no-rewind-with-extend", "test-digest": "fae051ce17e35d99", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-14_9_27_3-6", "test-digest": "f1fb5d8e1a690cd2", "shows": ["input", "output"], "how": "read", "reader": "opus"},
+  {"test": "g2002_open_norewind_input_output", "test-digest": "12bba945d59d0c06", "shows": ["input", "output"], "how": "read", "reader": "opus"},
+  {"test": "open-no-rewind-with-extend", "test-digest": "fae051ce17e35d99", "shows": ["extend"], "how": "read", "reader": "opus"},
+  {"test": "open-no-rewind-with-extend-control", "test-digest": "6cfe4c11406a79a6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "open-no-rewind-with-i-o", "test-digest": "f669caf2f6801470", "shows": ["i-o"], "how": "read", "reader": "opus"},
+  {"test": "open-no-rewind-with-i-o-control", "test-digest": "7c937311caa746d3", "shows": [], "how": "read", "reader": "opus"}]}

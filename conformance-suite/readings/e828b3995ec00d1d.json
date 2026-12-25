@@ -19,5 +19,6 @@
   {"test": "renames-name-as-qualifier-ok", "test-digest": "cef0b96d7f433fed", "shows": [], "how": "read", "reader": "opus"},
   {"test": "renames-qualified-by-level-05-group", "test-digest": "5c0c3719c06d681a", "shows": ["qualified-only"], "how": "read", "reader": "opus"},
   {"test": "renames-qualified-by-level-05-group-ok", "test-digest": "caeb74d6b64f475e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "renames_qualified_by_file_sort_file_and_record", "test-digest": "68f185bb1f043373", "shows": ["by-record", "by-fd", "by-sd"], "how": "read", "reader": "opus"},
   {"test": "suite14-renames-subscripted", "test-digest": "8c79cd82f72b0a5a", "shows": ["not-subscripted"], "how": "read", "reader": "opus"},
   {"test": "suite14_renames_unsubscripted", "test-digest": "e98468105af82d1e", "shows": ["by-record"], "how": "read", "reader": "opus"}]}

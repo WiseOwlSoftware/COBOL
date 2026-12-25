@@ -7,9 +7,10 @@
       *> source-format: fixed
       *>---
       *> §1985:XIII.3.8.3 SR9: "All report groups must be described
-      *> such that they can be presented on one page." The page has
-      *> three lines, and the second line of the report group is three
-      *> lines below its first: the group takes four.
+      *> such that they can be presented on one page." The first report
+      *> group has one line. The page has three lines, and the second
+      *> line of the second group is three lines below its first: that
+      *> group takes four.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. R85RLF.
        ENVIRONMENT DIVISION.
@@ -24,6 +25,8 @@
        01  W-K PIC X VALUE "K".
        REPORT SECTION.
        RD  RPT PAGE LIMIT IS 3 LINES.
+       01  DE1 TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1 PIC X VALUE "Q".
        01  DET TYPE DETAIL.
            05  LINE PLUS 1 COLUMN 1 PIC XX VALUE "L1".
 <<         05  LINE PLUS 3 COLUMN 1 PIC XX VALUE "L2".

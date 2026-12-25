@@ -8,6 +8,8 @@
   {"test": "2002-SR-14_7_2_2-L3_5", "test-digest": "8a38bc0e63e30712", "shows": ["returning"], "how": "read", "reader": "opus"},
   {"test": "GR-14_8_3_3-L3_5", "test-digest": "f1d52db3f1928f2b", "shows": ["argument", "returning"], "how": "read", "reader": "opus"},
   {"test": "any-length-occurs-depending-argument", "test-digest": "34823400edd989c6", "shows": ["zero", "argument"], "how": "read", "reader": "opus"},
+  {"test": "any-length-returning-item-of-length-zero", "test-digest": "4d552d9ad4ae8f43", "shows": ["zero-returning", "returning"], "how": "read", "reader": "opus"},
+  {"test": "any-length-with-the-symbols-n-and-1", "test-digest": "ed572b5e6b40c6da", "shows": ["argument"], "how": "read", "reader": "opus"},
   {"test": "any_length_contained", "test-digest": "eab9a068c8327f07", "shows": ["argument"], "how": "read", "reader": "opus"},
   {"test": "g2-any-length-zero-length-by-content", "test-digest": "5c7d0d085181187f", "shows": ["zero", "argument"], "how": "read", "reader": "opus"},
   {"test": "oo-any-length-occurs-depending", "test-digest": "296b3440b7c8ef47", "shows": ["zero", "argument"], "how": "read", "reader": "opus"},

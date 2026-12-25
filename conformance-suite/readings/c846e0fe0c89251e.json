@@ -6,5 +6,6 @@
   {"id": "unique", "text": "the prime key is unique", "observable": "yes", "restricts": "no"},
   {"id": "unchanged", "text": "the prime key is not changed by an update", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "e85-idx-position-kept-by-update", "test-digest": "5cf37c19d7f50a96", "shows": ["insert", "change", "delete"], "how": "read", "reader": "opus"},
   {"test": "g85_bf30_04-use-85", "test-digest": "bdd702bb80254616", "shows": ["delete"], "how": "read", "reader": "opus"},
   {"test": "pb5924-idx-prime-key-unique-unchanged-85", "test-digest": "977df889fde93036", "shows": ["unique", "unchanged"], "how": "read", "reader": "opus"}]}

@@ -7,6 +7,10 @@
   {"id": "accepted", "text": "the level-numbers the rule permits are accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-13_16_31_2-2-legal", "test-digest": "e0c948a6a355db53", "shows": ["accepted"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_33_2-2-2", "test-digest": "c4a937cae8ea2082", "shows": ["sd", "level-50"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_33_2-2-2-control", "test-digest": "34d92d3cf6184173", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "level-00-under-an-fd", "test-digest": "33d93511e6c37915", "shows": ["fd", "level-50"], "how": "read", "reader": "opus"},
+  {"test": "level-00-under-an-fd-control", "test-digest": "fa2af081790d5fcb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "level-77-after-a-cd-record", "test-digest": "be335ad7acb7d744", "shows": ["cd"], "how": "read", "reader": "opus"},
   {"test": "level-77-after-a-cd-record-ok", "test-digest": "97449606c46afe60", "shows": [], "how": "read", "reader": "opus"},
   {"test": "level-77-after-a-sort-record", "test-digest": "12ca3f3545f234ae", "shows": ["sd"], "how": "read", "reader": "opus"},

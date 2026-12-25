@@ -1,13 +1,18 @@
 {"rule-digest": "3b2d50fb5396987f",
  "parts": [
-  {"id": "rule", "text": "argument-1 is a literal or data item of class alphanumeric or national", "observable": "yes", "restricts": "yes"}],
+  {"id": "alphanumeric-literal", "text": "an alphanumeric literal", "observable": "yes", "restricts": "no"},
+  {"id": "national-literal", "text": "a national literal", "observable": "yes", "restricts": "no"},
+  {"id": "alphanumeric-item", "text": "a data item of class alphanumeric", "observable": "yes", "restricts": "no"},
+  {"id": "national-item", "text": "a data item of class national", "observable": "yes", "restricts": "no"},
+  {"id": "other", "text": "an argument of another class, a numeric item, is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "AR-15_95_3-1", "test-digest": "265a3ff5c7e2489a", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "argument_classes_of_character_functions", "test-digest": "ba759b48de141853", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "g2-testnumval-argument-classes", "test-digest": "98fa2f571e70b96e", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "g2-testnumvalf-argument-classes", "test-digest": "d8d04e47eedf2f67", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "l1_test_numval_f_class_screen", "test-digest": "e33dc334262eb81a", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "pb5615-alphabetic-operands-2002", "test-digest": "9350ba4e521209a2", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "pb6073-testnumvalf-alphabetic-2002", "test-digest": "b19b0c4a0c942c20", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "test-numval-f-numeric-argument", "test-digest": "1a2c9f1f03c05753", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "test-numval-numeric-argument", "test-digest": "6b295573d1c4766e", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "AR-15_95_3-1", "test-digest": "265a3ff5c7e2489a", "shows": ["alphanumeric-literal", "alphanumeric-item"], "how": "read", "reader": "opus"},
+  {"test": "argument_classes_of_character_functions", "test-digest": "ba759b48de141853", "shows": ["alphanumeric-literal", "national-literal", "alphanumeric-item", "national-item"], "how": "read", "reader": "opus"},
+  {"test": "character_arguments_of_the_numval_functions", "test-digest": "afbd5efd4451c003", "shows": ["alphanumeric-item"], "how": "read", "reader": "opus", "places": 2},
+  {"test": "g2-testnumval-argument-classes", "test-digest": "98fa2f571e70b96e", "shows": ["alphanumeric-literal", "national-literal", "alphanumeric-item", "national-item"], "how": "read", "reader": "opus"},
+  {"test": "g2-testnumvalf-argument-classes", "test-digest": "d8d04e47eedf2f67", "shows": ["alphanumeric-literal", "national-literal", "alphanumeric-item", "national-item"], "how": "read", "reader": "opus"},
+  {"test": "l1_test_numval_f_class_screen", "test-digest": "e33dc334262eb81a", "shows": ["alphanumeric-literal", "alphanumeric-item", "national-item"], "how": "read", "reader": "opus"},
+  {"test": "pb5615-alphabetic-operands-2002", "test-digest": "9350ba4e521209a2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb6073-testnumvalf-alphabetic-2002", "test-digest": "b19b0c4a0c942c20", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "test-numval-f-numeric-argument", "test-digest": "1a2c9f1f03c05753", "shows": ["other"], "how": "read", "reader": "opus"},
+  {"test": "test-numval-numeric-argument", "test-digest": "6b295573d1c4766e", "shows": ["other"], "how": "read", "reader": "opus"}]}

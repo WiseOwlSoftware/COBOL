@@ -16,6 +16,8 @@
   {"test": "pb110-symbolic-locale-alphabet-control", "test-digest": "fbb8a4ed3fae3be6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb110-symbolic-sr16", "test-digest": "a041f7c9d194eaef", "shows": ["count"], "how": "read", "reader": "opus"},
   {"test": "pb110-symbolic-sr16-control", "test-digest": "451987b180ccb00a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite02-symbolic-beyond-national-alphabet", "test-digest": "9e0dad05673901d1", "shows": ["exists-in-national"], "how": "read", "reader": "opus"},
+  {"test": "suite02-symbolic-beyond-native", "test-digest": "20711e46857ca526", "shows": ["exists-native-alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "suite14-symbolic-beyond-iso-646", "test-digest": "92ccde66f23acedd", "shows": ["exists-in-alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "suite14-symbolic-in-national-alphabet", "test-digest": "276947610b6be264", "shows": ["implied", "class"], "how": "read", "reader": "opus"},
   {"test": "suite14-symbolic-national-beyond-native", "test-digest": "3b9cdf3d7ed10097", "shows": ["exists-native-national"], "how": "read", "reader": "opus"},

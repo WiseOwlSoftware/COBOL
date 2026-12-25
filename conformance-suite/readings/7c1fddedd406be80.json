@@ -1,6 +1,9 @@
 {"rule-digest": "7c1fddedd406be80",
  "parts": [
   {"id": "usage", "text": "the endianness-phrase is accepted in the USAGE clause", "observable": "yes", "restricts": "no"},
-  {"id": "float-binary", "text": "the same phrases are accepted in the FLOAT-BINARY clause", "observable": "yes", "restricts": "no"}],
+  {"id": "float-binary-left", "text": "HIGH-ORDER-LEFT is accepted in the FLOAT-BINARY clause", "observable": "yes", "restricts": "no"},
+  {"id": "float-binary-right", "text": "HIGH-ORDER-RIGHT is accepted in the FLOAT-BINARY clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "float_binary_default_high_order_left", "test-digest": "c1d8eca970bd2499", "shows": ["float-binary-left"], "how": "read", "reader": "opus"},
+  {"test": "float_binary_default_high_order_right", "test-digest": "5a262d26897b347b", "shows": ["float-binary-right"], "how": "read", "reader": "opus"},
   {"test": "pb7881_group_move_byte_order", "test-digest": "2883b15656e7575d", "shows": ["usage"], "how": "read", "reader": "opus"}]}

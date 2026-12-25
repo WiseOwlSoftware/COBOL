@@ -29,6 +29,7 @@
   {"test": "pb5202-report-code-set-sign-separate", "test-digest": "15b307bca869bfdf", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5638-external-report-file-both", "test-digest": "bd3b3839413e5aa6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5973-hidden-global-names-qualify-counters-85", "test-digest": "7c91b446dbdf3870", "shows": ["external-global", "block-record", "report"], "how": "read", "reader": "opus"},
+  {"test": "pb695_code_set_for_omitted", "test-digest": "c2b7256e00e3fef9", "shows": ["code-set-short", "code-set-no-is"], "how": "read", "reader": "opus"},
   {"test": "pb7199_report_fd_varying_85", "test-digest": "97417a6dc0b3f300", "shows": ["report"], "how": "read", "reader": "opus"},
   {"test": "pb7608-report-synonym-spellings", "test-digest": "253c706a8a1b31bb", "shows": ["report"], "how": "read", "reader": "opus"},
   {"test": "pb7730_external_record_two_data_names", "test-digest": "ae21e47b7edaf1bc", "shows": ["external-global"], "how": "read", "reader": "opus"},

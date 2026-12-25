@@ -8,4 +8,4 @@
  "pairs": [
   {"test": "2002-GR-13_16_38_3-17", "test-digest": "984edebc145fe875", "shows": ["stop-digit", "stop-position"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-13_16_38_4-15", "test-digest": "b1b76ffe18679abe", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "locale_picture_symbols_and_their_order", "test-digest": "ef11e202b824deee", "shows": ["stop-digit", "stop-position", "nonzero", "zero"], "how": "read", "reader": "opus"}]}
+  {"test": "locale_picture_symbols_and_their_order", "test-digest": "b1206ca43653b325", "shows": ["stop-digit", "stop-position", "stop-point", "nonzero", "zero"], "how": "read", "reader": "opus"}]}

@@ -6,4 +6,5 @@
   {"id": "implicit", "text": "the same on an implicit CANCEL", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "cancel-executes-no-use-procedure-of-a-file-85", "test-digest": "344d6c4ae2fe308d", "shows": ["use"], "how": "read", "reader": "opus"},
-  {"test": "g85_f02_08", "test-digest": "097b6fa5c4de228b", "shows": ["close"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_f02_08", "test-digest": "9f14aeae7ea18357", "shows": ["close", "use", "each"], "how": "read", "reader": "opus"},
+  {"test": "g85_f02_09", "test-digest": "3ded7a6d78858c63", "shows": ["close", "implicit"], "how": "read", "reader": "opus"}]}

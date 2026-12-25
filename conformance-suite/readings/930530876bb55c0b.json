@@ -20,5 +20,6 @@
   {"test": "pb5079-reset-higher-control", "test-digest": "0dfe5def6ee3dd28", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5079-reset-lower-control", "test-digest": "3d37a90afc3c9cda", "shows": ["lower"], "how": "read", "reader": "opus"},
   {"test": "pb5079-reset-own-control", "test-digest": "28e1aaf047a37bb7", "shows": ["lower"], "how": "read", "reader": "opus"},
-  {"test": "pb5423_reset_on_qualified_control", "test-digest": "98a4757148f1d65b", "shows": ["qualified"], "how": "read", "reader": "opus"},
-  {"test": "pb9183_reset_on_final_in_the_final_footing", "test-digest": "38fc247d58b95a26", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb5423_reset_on_qualified_control", "test-digest": "98a4757148f1d65b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb9183_reset_on_final_in_the_final_footing", "test-digest": "38fc247d58b95a26", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "sum-reset-refmod-length-not-literal", "test-digest": "1a8b0b07a2a5f774", "shows": ["literal-length"], "how": "read", "reader": "opus"}]}

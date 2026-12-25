@@ -24,6 +24,10 @@
       *> consists of zero text-words"; DEL-W6 names no data item.
       *> 7, c) 5: "Each occurrence of a compiler directive line is
       *> treated as a single space" (unmatched: 56).
+      *> 8, c) 4: the same for a national literal, N"P""Q" and N'P"Q'
+      *> (unmatched: PQ is not equal to P"Q).
+      *> 9, c) 4 a): the same for the delimiters of a boolean literal,
+      *> B"10" and B'10' (unmatched: BT is not equal to 10).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RPLMATCH.
        DATA DIVISION.
@@ -41,6 +45,8 @@
        01 W6 PIC X VALUE "w".
        01 K5 PIC X VALUE "5".
        01 K6 PIC X VALUE "6".
+       01 PQ PIC X(2) VALUE "pq".
+       01 BT PIC 1(2) VALUE B"01".
        PROCEDURE DIVISION.
        MAIN-P.
            REPLACE
@@ -50,7 +56,9 @@
                LEADING ==LX== BY ==LA==
                TRAILING ==TX== BY ==TB==
                LEADING ==DEL-== BY ====
-               ==K5 K6== BY =="five-six"==.
+               ==K5 K6== BY =="five-six"==
+               ==N'P"Q'== BY =="pq"==
+               ==B'10'== BY ==B"01"==.
            DISPLAY "1 " X1, Y1.
            DISPLAY "2 " "A"   &   "B".
            DISPLAY "3 " "Q""R".
@@ -60,4 +68,8 @@
            DISPLAY "7 " K5
        >>DEFINE ZV AS 1
                K6.
+           IF PQ = N"P""Q" DISPLAY "8 pq"
+           ELSE DISPLAY "8 not matched".
+           IF BT = B"10" DISPLAY "9 boolean"
+           ELSE DISPLAY "9 not matched".
            STOP RUN.

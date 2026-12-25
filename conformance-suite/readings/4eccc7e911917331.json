@@ -11,7 +11,8 @@
   {"id": "usage-sum-no-column", "text": "A blank indicates that the clause is not permitted: USAGE with SUM and no COLUMN", "observable": "yes", "restricts": "yes"},
   {"id": "permitted", "text": "A 'P' indicates that the presence of the clause is permitted, but not required.", "observable": "yes", "restricts": "no"},
   {"id": "picture-value", "text": "PIC is mandatory with VALUE", "observable": "yes", "restricts": "yes"},
-  {"id": "one-content", "text": "SOURCE, SUM and VALUE exclude one another", "observable": "yes", "restricts": "yes"}],
+  {"id": "source-value", "text": "SOURCE and VALUE exclude one another", "observable": "yes", "restricts": "yes"},
+  {"id": "sum-with-another", "text": "SUM excludes SOURCE and VALUE", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "c13d-rgd-blank-zero-sum-no-column", "test-digest": "14526aa0cf985d61", "shows": ["blank-zero-sum-no-column"], "how": "read", "reader": "opus"},
   {"test": "c13d-rgd-blank-zero-sum-no-column-control", "test-digest": "aa97b4385042b053", "shows": [], "how": "read", "reader": "opus"},
@@ -34,4 +35,6 @@
   {"test": "c13d-rgd-value-without-column", "test-digest": "f1e0615c6f9f6ba8", "shows": ["value-column"], "how": "read", "reader": "opus"},
   {"test": "c13d-rgd-value-without-column-control", "test-digest": "87c12d09058488fd", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5243_table1_permitted_rows", "test-digest": "bf031a8ca35cfe51", "shows": ["permitted"], "how": "read", "reader": "opus"},
-  {"test": "pb5790-report-sign-separate-blank-when-zero-85", "test-digest": "b06915d226d20daa", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb5790-report-sign-separate-blank-when-zero-85", "test-digest": "b06915d226d20daa", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-source-and-value-in-one-entry", "test-digest": "b6719027471ccd0b", "shows": ["source-value"], "how": "read", "reader": "opus"},
+  {"test": "r85-value-entry-without-picture", "test-digest": "a6ec6595ab9481ff", "shows": ["picture-value"], "how": "read", "reader": "opus"}]}

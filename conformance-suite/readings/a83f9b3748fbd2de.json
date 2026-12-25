@@ -6,4 +6,5 @@
  "pairs": [
   {"test": "c13r-line-clause-paged-legal", "test-digest": "fcfd4169519daa4e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13r-line-paged-next-page-not-first-flagged", "test-digest": "ed989b27f8da3d06", "shows": ["first"], "how": "read", "reader": "opus"},
-  {"test": "g85_f30_04", "test-digest": "77b55a785da7f10f", "shows": ["first-ok"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_f30_04", "test-digest": "77b55a785da7f10f", "shows": ["first-ok"], "how": "read", "reader": "opus"},
+  {"test": "r85-next-page-twice-in-a-report-group", "test-digest": "a77662a6bc3afc3a", "shows": ["once"], "how": "read", "reader": "opus"}]}

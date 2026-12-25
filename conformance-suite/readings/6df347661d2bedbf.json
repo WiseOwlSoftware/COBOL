@@ -1,6 +1,9 @@
 {"rule-digest": "6df347661d2bedbf",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "propagated", "text": "a condition that nothing handles is propagated to the activating element", "observable": "yes", "restricts": "no"},
+  {"id": "phrase", "text": "not one that an exception phrase of the statement handles", "observable": "yes", "restricts": "no"},
+  {"id": "procedures", "text": "not one that an exception processing procedure handles", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-7_3_21_4-2", "test-digest": "a060f08bc093e776", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "propagate_on_nonfatal_raise", "test-digest": "280d8ae7f95a7d69", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-7_3_21_4-2", "test-digest": "a060f08bc093e776", "shows": ["propagated"], "how": "read", "reader": "opus"},
+  {"test": "g2_propagate_handled_not_propagated", "test-digest": "14d14bdf91c0affa", "shows": ["propagated", "phrase", "procedures"], "how": "read", "reader": "opus"},
+  {"test": "propagate_on_nonfatal_raise", "test-digest": "280d8ae7f95a7d69", "shows": ["propagated"], "how": "read", "reader": "opus"}]}

@@ -5,4 +5,5 @@
   {"id": "words", "text": "the optional words CHARACTER and IS left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-VII_2_7_2", "test-digest": "9c2fb34c1ea38017", "shows": ["literal"], "how": "read", "reader": "opus"},
-  {"test": "1985-GR-VII_2_7_4-3", "test-digest": "0c3944d3ed63495f", "shows": ["data-name"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VII_2_7_4-3", "test-digest": "0c3944d3ed63495f", "shows": ["data-name"], "how": "read", "reader": "opus"},
+  {"test": "pb7034_io_control_and_select_forms_85", "test-digest": "ec9be50751edc172", "shows": ["literal", "data-name", "words"], "how": "read", "reader": "opus"}]}

@@ -13,8 +13,8 @@
       *> lines are introduced which contain the remainder of the
       *> literal."
       *> Literal-2 for XX has 120 characters and XX stands late on its
-      *> line. The library literal of 40 characters follows YY, and the
-      *> literal for YY is so long that the line cannot hold both. The
+      *> line. The library literal of 100 characters follows YY, no line
+      *> holds it, and the longer literal for YY moves its place. The
       *> program shows each literal whole.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. R85LONGA.

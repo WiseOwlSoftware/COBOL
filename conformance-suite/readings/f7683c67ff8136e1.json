@@ -7,6 +7,8 @@
  "pairs": [
   {"test": "fd-indexed-without-a-record", "test-digest": "40d08e0427db86be", "shows": ["indexed-record"], "how": "read", "reader": "opus"},
   {"test": "fd-indexed-without-a-record-ok", "test-digest": "896d8bae1d5be137", "shows": ["accepted"], "how": "read", "reader": "opus"},
+  {"test": "fd-linage-indexed", "test-digest": "d1febf25a6c3a03e", "shows": ["format-2-indexed"], "how": "read", "reader": "opus"},
+  {"test": "fd-linage-indexed-ok", "test-digest": "e3714e4ccb9ce9b0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "fd_two_formats_each_its_own_file", "test-digest": "f9692ba4c50d4b98", "shows": ["accepted"], "how": "read", "reader": "opus"},
   {"test": "g85_f17_05", "test-digest": "a146c955f67c0f1c", "shows": ["accepted"], "how": "read", "reader": "opus"},
   {"test": "g85_f17_08", "test-digest": "cd8698384b05e286", "shows": ["accepted"], "how": "read", "reader": "opus"},

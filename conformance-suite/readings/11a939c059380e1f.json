@@ -8,4 +8,4 @@
   {"id": "clock", "text": "integer-2 CLOCK-UNITS", "observable": "yes", "restricts": "no"},
   {"id": "condition", "text": "condition-name-1", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb7031_rerun_every_forms_85", "test-digest": "d0a3dafe242b871d", "shows": ["on-file", "on-name", "reel", "records"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7031_rerun_every_forms_85", "test-digest": "e5c6d41065e7d15a", "shows": ["on-file", "on-name", "omitted", "reel", "records", "clock", "condition"], "how": "read", "reader": "opus"}]}

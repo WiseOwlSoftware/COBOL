@@ -2,4 +2,4 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb577_odo_value_initial_state", "test-digest": "82ab4402f56d62bb", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb577_odo_value_initial_state", "test-digest": "ae42115551d2e4d1", "shows": ["rule"], "how": "read", "reader": "opus"}]}

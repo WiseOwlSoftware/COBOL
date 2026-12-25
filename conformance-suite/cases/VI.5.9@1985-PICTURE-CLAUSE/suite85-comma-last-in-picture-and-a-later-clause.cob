@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: suite85-comma-last-in-picture-and-a-later-clause
-      *> rules: [1985-GR-VI.5.9.5-4]
-      *> flag: {kind: syntax, at: [85], why: "a clause after the
+      *> rules: [1985-GR-VI.5.9.5-4, 2002-SR-13.16.38.2-8]
+      *> flag: {kind: syntax, at: [85, 2002], why: "a clause after the
       *>    PICTURE clause is visible in the source text"}
       *> control: 1985-GR-VI_5_9_5-4
       *> source-format: fixed

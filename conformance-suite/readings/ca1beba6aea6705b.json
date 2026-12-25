@@ -2,4 +2,5 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "c13d-code-literal-numeric", "test-digest": "7d8c3dbf2ad95847", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-code-literal-numeric", "test-digest": "7d8c3dbf2ad95847", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1129_rd_code_literal", "test-digest": "80016dd0ebab28de", "shows": [], "how": "read", "reader": "opus"}]}

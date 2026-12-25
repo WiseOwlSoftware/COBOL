@@ -12,4 +12,5 @@
   {"test": "c13r-record-depending-group-flagged", "test-digest": "e193493f40022e47", "shows": ["elementary"], "how": "read", "reader": "opus"},
   {"test": "c13r-record-depending-noninteger-flagged", "test-digest": "f27410252554f57c", "shows": ["integer"], "how": "read", "reader": "opus"},
   {"test": "c13r-record-depending-signed-flagged", "test-digest": "468cc35e7311871e", "shows": ["unsigned"], "how": "read", "reader": "opus"},
+  {"test": "e85-record-varying-depending-on-linkage-item", "test-digest": "bba1cf0a8778e91e", "shows": ["linkage"], "how": "read", "reader": "opus"},
   {"test": "pb5801_record_depending_level66_85", "test-digest": "178072cf4be3fcb4", "shows": [], "how": "read", "reader": "opus"}]}

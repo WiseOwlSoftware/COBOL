@@ -3,4 +3,5 @@
   {"id": "phrases", "text": "REWRITE with FROM and END-REWRITE", "observable": "yes", "restricts": "no"},
   {"id": "phrases-out", "text": "REWRITE without FROM and without END-REWRITE", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-FMT-VII_4_5_2", "test-digest": "0b2ac8c798dc7c6b", "shows": ["phrases"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-FMT-VII_4_5_2", "test-digest": "0b2ac8c798dc7c6b", "shows": ["phrases"], "how": "read", "reader": "opus"},
+  {"test": "g85_f22_02", "test-digest": "9f26ee68e3977192", "shows": ["phrases-out"], "how": "read", "reader": "opus"}]}

@@ -6,5 +6,6 @@
   {"id": "from-alone", "text": "format 2 with FROM and without TO", "observable": "yes", "restricts": "no"},
   {"id": "from-word", "text": "format 2 with the word FROM omitted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "GR-13_18_43_4-10", "test-digest": "d4b69ab8ff1a1717", "shows": ["from-alone"], "how": "read", "reader": "opus"},
   {"test": "g2002-record-formats-accepted", "test-digest": "9b807fb09ac456d7", "shows": ["characters", "varying"], "how": "read", "reader": "opus"},
   {"test": "pb721_record_bytes_synonym", "test-digest": "1e8123a226de7f35", "shows": ["bytes"], "how": "read", "reader": "opus"}]}

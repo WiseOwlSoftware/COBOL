@@ -5,5 +5,5 @@
   {"id": "current", "text": "without it the current locale", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "locale_picture_is_not_the_programs_separators", "test-digest": "68b6dcb8d36fba8e", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "locale_picture_separators_are_the_locales", "test-digest": "99a86693d899599e", "shows": ["named-edit"], "how": "read", "reader": "opus"},
+  {"test": "locale_picture_separators_are_the_locales", "test-digest": "6454f9110754b031", "shows": ["named-edit", "named-deedit"], "how": "read", "reader": "opus"},
   {"test": "suite14_locale_picture_current", "test-digest": "61a105744ec435ac", "shows": ["current"], "how": "read", "reader": "opus"}]}

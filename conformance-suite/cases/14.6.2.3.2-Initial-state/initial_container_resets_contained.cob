@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: initial_container_resets_contained
-      *> rules: [GR-14.6.2.3.2-1, GR-14.6.2.3.2-2]
-      *> accept: {from: 2023}
+      *> rules: [GR-14.6.2.3.2-1, GR-14.6.2.3.2-2,
+      *>    2002-GR-14.5.2.1.2.1-2, 2014-GR-14.6.2.1.2.1-2]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2023:14.6.2.3.2: "Static data is placed in the initial state:

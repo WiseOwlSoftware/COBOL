@@ -5,4 +5,5 @@
   {"id": "words", "text": "LOCK without the optional word WITH", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-IX_4_2_2", "test-digest": "9639275aab52572c", "shows": ["close"], "how": "read", "reader": "opus"},
-  {"test": "1985-GR-IX_4_2_4-2-use-85", "test-digest": "a65701e8432920a8", "shows": ["lock"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-IX_4_2_4-2-use-85", "test-digest": "a65701e8432920a8", "shows": ["lock"], "how": "read", "reader": "opus"},
+  {"test": "pb7032_indexed_sequential_statements_85", "test-digest": "e8be07b10ff103d9", "shows": ["words"], "how": "read", "reader": "opus"}]}

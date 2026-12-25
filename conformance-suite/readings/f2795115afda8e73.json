@@ -5,4 +5,5 @@
   {"id": "words", "text": "the optional words KEY, IS and WITH each left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-IX_2_5_2", "test-digest": "abd643d5c4fd0233", "shows": ["clause"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf21_07", "test-digest": "573a4dfb1a6e8fa6", "shows": ["clause", "without", "words"], "how": "read", "reader": "opus"},
   {"test": "g85_f17_07", "test-digest": "420a8a600d794293", "shows": ["without"], "how": "read", "reader": "opus"}]}

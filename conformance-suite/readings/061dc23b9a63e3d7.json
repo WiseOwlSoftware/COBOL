@@ -10,6 +10,7 @@
   {"id": "in-function", "text": "accepted in the linkage section of a function", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-13_16_2_2-1", "test-digest": "a1557bf5d54c2e10", "shows": ["in-contained-program"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-13_16_2_2-3", "test-digest": "5b972d39625cf6ef", "shows": ["in-function"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_18_2_2-2-2", "test-digest": "4b0f278dcc4ea8ec", "shows": ["linkage"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_18_2_2-2-2-ok", "test-digest": "1f97f4abd319970e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_18_2_2-2-3", "test-digest": "4fecba21be88d7a9", "shows": ["level-1"], "how": "read", "reader": "opus"},

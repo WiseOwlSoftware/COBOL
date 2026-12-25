@@ -5,4 +5,4 @@
  "pairs": [
   {"test": "GR-13_4_6_4-1", "test-digest": "185854978a57b4d3", "shows": ["with"], "how": "read", "reader": "opus"},
   {"test": "pb5250_same_record_area_partly_in_sort_area", "test-digest": "c1d9aad7afe555bd", "shows": ["without"], "how": "read", "reader": "opus"},
-  {"test": "sd_record_varying_sets_the_length", "test-digest": "305dfac1429f95ef", "shows": ["with"], "how": "read", "reader": "opus"}]}
+  {"test": "sd_record_varying_sets_the_length", "test-digest": "4231245b15cd6e85", "shows": ["with"], "how": "read", "reader": "opus"}]}

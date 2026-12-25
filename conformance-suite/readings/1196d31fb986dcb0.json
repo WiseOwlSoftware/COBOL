@@ -6,6 +6,7 @@
   {"id": "national", "text": "a national literal is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-13_16_20_2-3", "test-digest": "184353c150e92fed", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_22_2-3-legal", "test-digest": "bc7a8561dcaf9ee8", "shows": ["national"], "how": "read", "reader": "opus"},
   {"test": "c13d-external-as-figurative", "test-digest": "5fbbe01dbdd5eaff", "shows": ["figurative"], "how": "read", "reader": "opus"},
   {"test": "c13d-external-as-figurative-control", "test-digest": "9cb6e21ced028075", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "c13d-external-as-numeric", "test-digest": "13419df91abedd52", "shows": ["class"], "how": "read", "reader": "opus"},

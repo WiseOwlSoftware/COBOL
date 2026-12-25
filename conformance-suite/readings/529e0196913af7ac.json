@@ -18,4 +18,5 @@
   {"test": "pb1295-sum-entry-alphabetic-ok", "test-digest": "e6cc27475b902f1f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb482-sum-addend-not-numeric", "test-digest": "b1cd263d419da668", "shows": ["numeric"], "how": "read", "reader": "opus"},
   {"test": "pb482-sum-addend-not-numeric-ok", "test-digest": "2d0a7e563ab051f4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5022_report_sum_crossfoot_same_group", "test-digest": "7e410f7b6527e420", "shows": ["same-group"], "how": "read", "reader": "opus"},
   {"test": "pb7034_sum_counters_roll_forward_85", "test-digest": "cf0639c2a2e04e17", "shows": ["lower"], "how": "read", "reader": "opus"}]}

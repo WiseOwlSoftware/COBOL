@@ -8,5 +8,5 @@
   {"id": "b-comma", "text": "so does a separator comma", "observable": "yes", "restricts": "no"},
   {"id": "b-spaces", "text": "so does a sequence of several spaces", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-XII_3_4-6", "test-digest": "f0def69a623751ae", "shows": ["a-d", "b"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-XII_3_4-6", "test-digest": "2cdf049514d92dc4", "shows": ["a-d", "b", "b-comma", "b-spaces"], "how": "read", "reader": "opus"},
   {"test": "replace-order-and-case-of-the-comparison-85", "test-digest": "81c0ec20ee52dce9", "shows": ["b-case", "c", "e"], "how": "read", "reader": "opus"}]}

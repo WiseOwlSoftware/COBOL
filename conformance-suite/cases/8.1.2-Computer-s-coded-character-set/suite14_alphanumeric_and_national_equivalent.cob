@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: suite14_alphanumeric_and_national_equivalent
-      *> rules: [GR-8.1.2-p16, 2014-GR-8.1.1-p16, GR-8.1.3.2-3]
-      *> accept: {from: 2014}
+      *> rules: [GR-8.1.2-p16, 2014-GR-8.1.1-p16, GR-8.1.3.2-3,
+      *>    2002-GR-8.1.2.1-3]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2014:8.1.1 p16: the values of the two character sets are

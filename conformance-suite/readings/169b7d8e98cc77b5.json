@@ -10,6 +10,7 @@
  "pairs": [
   {"test": "2002-SR-12_2_6_2-11", "test-digest": "b263b3825ab4a781", "shows": [], "how": "read", "reader": "opus"},
   {"test": "class-symbolic-character-2002", "test-digest": "d63e6edc0c07842a", "shows": ["literal-5"], "how": "read", "reader": "opus"},
+  {"test": "class-through-symbolic-character-2002", "test-digest": "47f2963dd403359a", "shows": ["literal-6"], "how": "read", "reader": "opus"},
   {"test": "locale-symbolic-character-2002", "test-digest": "e79194edf0be4481", "shows": ["literal-4"], "how": "read", "reader": "opus"},
   {"test": "order-table-symbolic-character", "test-digest": "787ae588bdec8995", "shows": ["literal-9"], "how": "read", "reader": "opus"},
   {"test": "suite14-alphabet-also-symbolic-character", "test-digest": "d3cd27fe91ae7f5f", "shows": ["literal-3"], "how": "read", "reader": "opus"},

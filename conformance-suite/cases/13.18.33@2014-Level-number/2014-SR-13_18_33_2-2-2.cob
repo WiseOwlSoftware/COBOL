@@ -1,14 +1,17 @@
       *>--- conformance-case
       *> id: 2014-SR-13_18_33_2-2-2
-      *> rules: [2014-SR-13.18.33.2-2]
+      *> rules: [2014-SR-13.18.33.2-2, 2002-SR-13.16.31.2-2,
+      *>    SR-13.18.33.3-2]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2014-SR-13_18_33_2-2-2-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:13.18.33.2 SR2 (Level-number). A refusal: the rule
-      *> forbids line 11 of the program below, and WiseOwl refuses it at
-      *> 2014 with COBOL1746 there; a compiler that accepts it fails.
-      *> Placed from written and run by inventory-2014 r12 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:13.16.31.2 SR2: "Data description entries subordinate to
+      *> a CD, FD, or SD entry shall have level-numbers with the values
+      *> 66, 88, or 1 through 49." (§2014:13.18.33.2 SR2 and
+      *> §2023:13.18.33.3 SR2 without the CD entry.)
+      *> An entry below the record of an SD entry has level 50, the
+      *> first number after the range.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L2SD.
        ENVIRONMENT DIVISION.
@@ -19,6 +22,8 @@
        FILE SECTION.
        SD  SW.
        01  S-REC.
-           50  S-BAD PIC X(3).
+<<         50  S-FLD PIC X(3).
        PROCEDURE DIVISION.
+       MAIN-P.
+           DISPLAY "OK"
            STOP RUN.

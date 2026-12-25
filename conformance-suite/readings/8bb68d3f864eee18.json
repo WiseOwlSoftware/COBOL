@@ -3,11 +3,12 @@
   {"id": "qualified", "text": "a qualified name in a hierarchy is accepted", "observable": "yes", "restricts": "no"},
   {"id": "shall", "text": "a name that is not unique and not qualified is refused", "observable": "yes", "restricts": "yes"},
   {"id": "not-all", "text": "not every name of the hierarchy needs to be written", "observable": "yes", "restricts": "no"},
-  {"id": "counters", "text": "an unqualified LINAGE-COUNTER, PAGE-COUNTER or LINE-COUNTER with more than one entry is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "linage", "text": "an unqualified LINAGE-COUNTER with more than one entry that has it is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "report-counter", "text": "an unqualified PAGE-COUNTER or LINE-COUNTER with more than one report is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-8_4_1_1-6", "test-digest": "52ae72a0616f7699", "shows": ["shall"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_4_1_1-6-control", "test-digest": "0c562beb9fcd888a", "shows": ["qualified"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_4_1_1-6-legal", "test-digest": "88667ca46e514bb1", "shows": ["qualified", "not-all"], "how": "read", "reader": "opus"},
-  {"test": "g2-qual-linage-counter-two-fds-unqualified", "test-digest": "bdbffc5d3f4a5a74", "shows": ["counters"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2-qual-linage-counter-two-fds-unqualified", "test-digest": "bdbffc5d3f4a5a74", "shows": ["linage"], "how": "read", "reader": "opus"},
   {"test": "g2-qual-linage-counter-two-fds-unqualified-control", "test-digest": "5aaf9152deff40d8", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb1049-unqualified-counter-two-reports", "test-digest": "1b86c2ebe6e48647", "shows": ["counters"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "pb1049-unqualified-counter-two-reports", "test-digest": "1b86c2ebe6e48647", "shows": ["report-counter"], "how": "read", "reader": "opus"}]}

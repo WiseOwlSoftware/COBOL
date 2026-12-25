@@ -5,4 +5,6 @@
   {"id": "words", "text": "INVALID and NOT INVALID without KEY", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-IX_4_6_2", "test-digest": "88c9dd8e9508c2b7", "shows": ["full"], "how": "read", "reader": "opus"},
-  {"test": "1985-FMT-VIII_4_6_2", "test-digest": "3a265f1b3391a781", "shows": ["full"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-FMT-VIII_4_6_2", "test-digest": "3a265f1b3391a781", "shows": ["full"], "how": "read", "reader": "opus"},
+  {"test": "pb7032_indexed_invalid_key_and_use_85", "test-digest": "5ea3910b1c2b36b9", "shows": ["phrases-out", "words"], "how": "read", "reader": "opus"},
+  {"test": "pb7032_relative_invalid_key_and_use_85", "test-digest": "93dfc3564bf01ef6", "shows": ["phrases-out", "words"], "how": "read", "reader": "opus"}]}

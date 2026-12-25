@@ -1,10 +1,14 @@
 {"rule-digest": "4ff8283408e6a76c",
  "parts": [
-  {"id": "accepts", "text": "source text in reference format is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "library", "text": "library text in reference format is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "implied-spaces", "text": "a separator space is implied before the first and after the last character-string of the group", "observable": "yes", "restricts": "no"},
+  {"id": "source-fixed", "text": "source text written in fixed form is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "source-free", "text": "source text written in free form is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "library-fixed", "text": "library text written in fixed form is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "library-free", "text": "library text written in free form is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "first", "text": "the first character-string is treated as though it were preceded by a separator space", "observable": "yes", "restricts": "no"},
+  {"id": "last", "text": "the last character-string is treated as though it were followed by a separator space", "observable": "yes", "restricts": "no"},
   {"id": "positions", "text": "the meaning of lines and character positions", "observable": "implementor", "restricts": "no", "clause": "§2002:6", "quote": "The implementor shall specify the meaning of lines and character positions"}],
  "pairs": [
-  {"test": "2002-GR-6-1", "test-digest": "c0a11fbe64d14d0b", "shows": ["accepts"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-6-1-last-string", "test-digest": "992aceab0b91ac0b", "shows": ["accepts", "implied-spaces"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-7_1-1", "test-digest": "d1ce63f60cd8f87f", "shows": ["library"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-6-1", "test-digest": "c0a11fbe64d14d0b", "shows": ["source-fixed"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-6-1-last-string", "test-digest": "992aceab0b91ac0b", "shows": ["source-free", "first", "last"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-7_1-1", "test-digest": "d1ce63f60cd8f87f", "shows": ["source-fixed", "library-fixed"], "how": "read", "reader": "opus"},
+  {"test": "pb1067_library_text_source_format", "test-digest": "c60b7b084ffdb254", "shows": ["source-fixed", "source-free", "library-fixed", "library-free"], "how": "read", "reader": "opus"}]}

@@ -38,4 +38,5 @@
   {"test": "pb7270_base_named_by_a_program", "test-digest": "c041e27b441698b7", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7881_redefines_byte_order", "test-digest": "5fa4d80e244468a7", "shows": ["endianness"], "how": "read", "reader": "opus"},
   {"test": "pb815_raising_factory_interface", "test-digest": "2737000fb77589ea", "shows": ["of-omitted"], "how": "read", "reader": "opus"},
+  {"test": "pb848_pointer_usage_to_optional", "test-digest": "667fe6d45d3e3d1a", "shows": ["function", "to-omitted"], "how": "read", "reader": "opus"},
   {"test": "w59_numeric_category_usages", "test-digest": "50d7e5d23d0a26be", "shows": ["neither", "float"], "how": "read", "reader": "opus"}]}

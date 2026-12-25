@@ -250,7 +250,7 @@ SCOPEDEMO SEES HELPER OUTER
 ## Proven by
 
 <!-- generated:proven-by -->
-120 conformance-suite test(s) name a rule of this entry in their header:
+122 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.6.3-Explicit-and-implicit-transfers-of-control/l1c09_sort_merge_procedure_transfer`
 - `conformance-suite/cases/14.9.28-PERFORM/pb440_perform_empty_range_85`
@@ -325,6 +325,8 @@ SCOPEDEMO SEES HELPER OUTER
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/pb5980-own-data-item-hides-global-record-entry-write-85`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/pb5980-own-data-item-hides-global-record-write-85`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/pb7033_scope_of_names_85`
+- `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/same-name-twice-in-one-program-85`
+- `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/same-name-twice-in-one-program-85-control`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/w85_pb7024_text_name_any_program`
 - `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-X_1_3_2-p1`
 - `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-X_1_3_3-p1`

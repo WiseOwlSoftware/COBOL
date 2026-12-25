@@ -3,5 +3,8 @@
   {"id": "typedef", "text": "TYPEDEF, with and without IS", "observable": "yes", "restricts": "no"},
   {"id": "strong", "text": "STRONG", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-FMT-13_16_56_1", "test-digest": "37f2d529a0d5d508", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2002-cd-typedef-no-storage", "test-digest": "7fe74d28cab16811", "shows": ["typedef"], "how": "read", "reader": "opus"},
-  {"test": "l1c34_typedef_format_spellings", "test-digest": "ec614e8525f931ac", "shows": ["typedef", "strong"], "how": "read", "reader": "opus"}]}
+  {"test": "l1c34_typedef_format_spellings", "test-digest": "ec614e8525f931ac", "shows": ["typedef", "strong"], "how": "read", "reader": "opus"},
+  {"test": "pb486-typedef-not-first", "test-digest": "f45ed0aa3f722aae", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb486-typedef-not-first-ok", "test-digest": "a0d434e99333763a", "shows": [], "how": "read", "reader": "opus"}]}

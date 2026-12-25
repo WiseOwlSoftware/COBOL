@@ -11,8 +11,12 @@
   {"id": "function", "text": "an argument in a function-identifier", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-13_18_60_3-8", "test-digest": "8d401497f7921d72", "shows": ["call", "initialize", "set", "relation"], "how": "read", "reader": "opus"},
+  {"test": "initialize_program_pointer_and_national_edited", "test-digest": "a3388c4c7eafc3f3", "shows": ["initialize", "set", "relation"], "how": "read", "reader": "opus"},
+  {"test": "pb1063_restricted_pointer_by_content", "test-digest": "d02ff16791938018", "shows": ["invoke", "set", "relation", "header"], "how": "read", "reader": "opus"},
   {"test": "pb5604-output-cd-pointer-records", "test-digest": "5fafef2c6cd07a91", "shows": ["call", "set"], "how": "read", "reader": "opus"},
+  {"test": "pointer_arguments_of_inline_invocation", "test-digest": "0640760bac7a3f53", "shows": ["invoke", "set", "relation", "header", "inline"], "how": "read", "reader": "opus"},
   {"test": "program_pointer", "test-digest": "279307545a1476e3", "shows": ["call", "set", "relation"], "how": "read", "reader": "opus"},
+  {"test": "suite14_pointer_arguments_of_length_functions", "test-digest": "9b5eec9263c2d71e", "shows": ["function"], "how": "read", "reader": "opus"},
   {"test": "usage-program-pointer-allocated", "test-digest": "74fc80f6808e859f", "shows": ["only"], "how": "read", "reader": "opus"},
   {"test": "usage-program-pointer-record-written", "test-digest": "3f058c935b0ef4cf", "shows": ["only"], "how": "read", "reader": "opus"},
   {"test": "usage-program-pointer-table-searched", "test-digest": "d1ec58a742c3e16b", "shows": ["only"], "how": "read", "reader": "opus"},

@@ -4,14 +4,14 @@
   {"id": "select-when", "text": "with more than one, the entry identified by SELECT WHEN", "observable": "yes", "restricts": "no"},
   {"id": "into", "text": "without one, READ takes the entry of the INTO identifier", "observable": "yes", "restricts": "no"},
   {"id": "from-write", "text": "WRITE takes the entry of the FROM identifier", "observable": "yes", "restricts": "no"},
-  {"id": "from-rewrite", "text": "REWRITE takes the entry of the FROM identifier", "observable": "yes", "restricts": "no"},
+  {"id": "from-rewrite", "text": "REWRITE takes the entry of the FROM identifier", "observable": "no", "restricts": "no", "clause": "§2002:14.8.26.2", "quote": "The I-O phase shall not be specified if the FORMAT clause is specified in the file description entry for file-name-1."},
   {"id": "literal-alphanumeric", "text": "an alphanumeric literal of FROM has the implicit entry X(n)", "observable": "yes", "restricts": "no"},
   {"id": "literal-boolean", "text": "a boolean literal of FROM has the implicit entry 1(n)", "observable": "yes", "restricts": "no"},
   {"id": "literal-national", "text": "a national literal of FROM has the implicit entry N(n)", "observable": "yes", "restricts": "no"},
-  {"id": "literal-rewrite", "text": "the literal of FROM of a REWRITE has the implicit entry", "observable": "yes", "restricts": "no"},
+  {"id": "literal-rewrite", "text": "the literal of FROM of a REWRITE has the implicit entry", "observable": "no", "restricts": "no", "clause": "§2002:14.8.26.2", "quote": "The I-O phase shall not be specified if the FORMAT clause is specified in the file description entry for file-name-1."},
   {"id": "numeric-literal", "text": "the implicit entry of a numeric literal", "observable": "no", "restricts": "no", "clause": "§2002:14.8.47.2", "quote": "literal-1 shall be an alphanumeric, boolean, or national literal and shall not be a figurative constant"}],
  "pairs": [
-  {"test": "format_of_a_boolean_literal", "test-digest": "0b89c7c3efbbb470", "shows": ["literal-boolean"], "how": "read", "reader": "opus"},
+  {"test": "format_of_a_boolean_literal", "test-digest": "1858ff2b19f0c7d8", "shows": ["literal-boolean"], "how": "read", "reader": "opus"},
   {"test": "format_record_less_external_operand_entry_2002", "test-digest": "ac64191f9d9bcff3", "shows": ["into", "from-write"], "how": "read", "reader": "opus"},
-  {"test": "format_record_less_operand_entry_2002", "test-digest": "c62f534a697a73b0", "shows": ["into", "from-write", "literal-alphanumeric", "literal-national"], "how": "read", "reader": "opus"},
+  {"test": "format_record_less_operand_entry_2002", "test-digest": "1d2c9ad7b20452f0", "shows": ["into", "from-write", "literal-alphanumeric", "literal-national"], "how": "read", "reader": "opus"},
   {"test": "format_selects_the_one_record_or_the_select_when_record", "test-digest": "068a5e01a1e5169f", "shows": ["one", "select-when"], "how": "read", "reader": "opus"}]}

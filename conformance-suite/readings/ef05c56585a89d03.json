@@ -2,8 +2,10 @@
  "parts": [
   {"id": "character-string", "text": "a COPY statement stands where a character-string may", "observable": "yes", "restricts": "no"},
   {"id": "separator", "text": "a COPY statement stands where a separator may", "observable": "yes", "restricts": "no"},
-  {"id": "nested", "text": "no COPY statement stands in a COPY statement", "observable": "yes", "restricts": "yes"}],
+  {"id": "nested", "text": "no COPY statement stands in a COPY statement", "observable": "yes", "restricts": "yes"},
+  {"id": "closing-quotation", "text": "a COPY statement does not stand where the closing quotation mark belongs", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-SR-XII_2_3-7", "test-digest": "364729b3f33e42cb", "shows": ["nested"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-XII_2_3-7-control", "test-digest": "40342e81d129df3a", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb7033_copy_position_85", "test-digest": "c7c7b54ca0005dce", "shows": ["character-string"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7033_copy_position_85", "test-digest": "c7c7b54ca0005dce", "shows": ["character-string"], "how": "read", "reader": "opus"},
+  {"test": "r85-copy-gives-separators", "test-digest": "4c6643e0149e5015", "shows": ["separator"], "how": "read", "reader": "opus"}]}

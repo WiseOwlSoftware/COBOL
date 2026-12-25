@@ -9,6 +9,7 @@
   {"id": "ls", "text": "of the local-storage section", "observable": "yes", "restricts": "no"},
   {"id": "linkage", "text": "of the linkage section", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2014-SR-13_18_49_2-7-2", "test-digest": "e9c9769e0c1eb8ad", "shows": ["group", "file", "ls", "linkage"], "how": "read", "reader": "opus"},
   {"test": "g2-same-as-excluded-clauses", "test-digest": "b722c9ee45e8224f", "shows": ["elementary", "group", "file", "ws"], "how": "read", "reader": "opus"},
   {"test": "pb3682_same_as_leaf_under_group_usage", "test-digest": "44ff4b3a1d64be19", "shows": ["elementary", "ws"], "how": "read", "reader": "opus"},
   {"test": "pb5606-same-as-section-list", "test-digest": "1bf32b9eb78c82e7", "shows": ["elementary", "ws"], "how": "read", "reader": "opus"},

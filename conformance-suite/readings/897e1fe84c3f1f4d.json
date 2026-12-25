@@ -7,6 +7,8 @@
  "pairs": [
   {"test": "1985-SR-IX_4_5_3-7", "test-digest": "33b6dfa4a712ff24", "shows": ["no-at-end"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-IX_4_5_3-7-control", "test-digest": "8376b8e4d9f1fc10", "shows": ["phrase"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-VIII_4_5_3-5", "test-digest": "7f6e861a146338ef", "shows": ["no-at-end"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-VIII_4_5_3-5-control", "test-digest": "cb2a0556d90b924c", "shows": ["phrase"], "how": "read", "reader": "opus"},
   {"test": "pb7032_indexed_invalid_key_and_use_85", "test-digest": "5ea3910b1c2b36b9", "shows": ["with-use"], "how": "read", "reader": "opus"},
   {"test": "pb7032_relative_invalid_key_and_use_85", "test-digest": "93dfc3564bf01ef6", "shows": ["with-use"], "how": "read", "reader": "opus"},
   {"test": "read-indexed-without-invalid-key-or-use", "test-digest": "7f35f09c03270bd9", "shows": ["no-invalid-key"], "how": "read", "reader": "opus"},

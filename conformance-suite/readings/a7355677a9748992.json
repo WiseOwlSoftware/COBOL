@@ -1,5 +1,13 @@
 {"rule-digest": "a7355677a9748992",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "neither", "text": "two record description entries, neither with a SELECT WHEN clause: refused", "observable": "yes", "restricts": "yes"},
+  {"id": "one-only", "text": "two entries, one of them without the clause: refused", "observable": "yes", "restricts": "yes"},
+  {"id": "each", "text": "two entries, each with the clause: accepted", "observable": "yes", "restricts": "no"},
+  {"id": "one-record", "text": "one entry alone needs no clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "c13r-format-record-without-select-when-flagged", "test-digest": "7c8c1b01cd6e13d0", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-13_16_22_2-1", "test-digest": "fb5d659fad0dd1f2", "shows": ["each"], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_24_3-1", "test-digest": "7ff193795930ceea", "shows": ["one-record"], "how": "read", "reader": "opus"},
+  {"test": "c13r-format-clause-legal", "test-digest": "4254cb9d04da3fb8", "shows": ["one-record"], "how": "read", "reader": "opus"},
+  {"test": "c13r-format-record-without-select-when-flagged", "test-digest": "7c8c1b01cd6e13d0", "shows": ["neither"], "how": "read", "reader": "opus"},
+  {"test": "format-each-of-two-records-with-select-when", "test-digest": "e86db4dea3ffb709", "shows": ["each"], "how": "read", "reader": "opus"},
+  {"test": "format-one-of-two-records-without-select-when", "test-digest": "21fe7d095d703153", "shows": ["one-only"], "how": "read", "reader": "opus"}]}

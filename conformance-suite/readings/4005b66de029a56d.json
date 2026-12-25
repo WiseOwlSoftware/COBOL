@@ -3,4 +3,5 @@
   {"id": "clauses", "text": "I-O-CONTROL with one or more clauses", "observable": "yes", "restricts": "no"},
   {"id": "no-clause", "text": "the paragraph header alone, the clauses are optional", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "pb7033_sd_record_forms_85", "test-digest": "6a1e523405da5696", "shows": ["no-clause"], "how": "read", "reader": "opus"},
   {"test": "pb7033_sort_sd_forms_85", "test-digest": "79d31706a9881ec9", "shows": ["clauses"], "how": "read", "reader": "opus"}]}

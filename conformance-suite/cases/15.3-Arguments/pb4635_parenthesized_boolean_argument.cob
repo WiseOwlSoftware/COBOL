@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb4635_parenthesized_boolean_argument
-*> rules: [AR-15.3-3, AR-15.45.3-1, 2014-SR-8.3.2-4]
+*> rules: [AR-15.3-3, AR-15.45.3-1, 2014-SR-8.3.2-4, SR-8.3.5-4]
 *> accept: {from: 2014}
 *> source-format: free
 *>---

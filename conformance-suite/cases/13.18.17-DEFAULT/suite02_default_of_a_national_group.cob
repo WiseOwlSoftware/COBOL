@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: suite02_default_of_a_national_group
       *> rules: [GR-13.18.17.4-1, 2014-GR-13.18.17.3-1,
-      *>    2002-GR-13.16.16.3-1]
+      *>    2002-GR-13.16.16.3-1, 2002-GR-13.16.17.3-1,
+      *>    2014-GR-13.18.18.3-1, GR-13.18.18.4-1]
       *> accept: {from: 2002}
       *> requires: [A.4.14]
       *> source-format: fixed

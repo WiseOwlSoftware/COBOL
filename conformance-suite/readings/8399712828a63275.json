@@ -2,4 +2,8 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "c13r-line-paged-next-page-not-first-flagged", "test-digest": "ed989b27f8da3d06", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-13_16_33_2-7", "test-digest": "6c6c897c84894a6f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_35_3-7", "test-digest": "11a9fc9101bea0cb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13r-line-clause-paged-legal", "test-digest": "fcfd4169519daa4e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13r-line-paged-next-page-not-first-flagged", "test-digest": "ed989b27f8da3d06", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "r85-next-page-twice-in-a-report-group", "test-digest": "a77662a6bc3afc3a", "shows": ["rule"], "how": "read", "reader": "opus"}]}

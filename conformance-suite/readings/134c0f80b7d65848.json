@@ -5,6 +5,8 @@
   {"id": "fd", "text": "accepted in a file description entry", "observable": "yes", "restricts": "no"},
   {"id": "record", "text": "accepted in a level 1 entry of the working-storage section", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-SR-X_4_5_3-1", "test-digest": "3812702912f45644", "shows": ["section"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-X_4_5_3-1-control", "test-digest": "496e81fbccf7964d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14-external-level-5", "test-digest": "ceb008f1229db015", "shows": ["level"], "how": "read", "reader": "opus"},
   {"test": "suite14-external-level-77", "test-digest": "df300eb7f4415a69", "shows": ["level"], "how": "read", "reader": "opus"},
   {"test": "suite14-external-local-storage", "test-digest": "37da7d48015a5cf4", "shows": ["section"], "how": "read", "reader": "opus"},

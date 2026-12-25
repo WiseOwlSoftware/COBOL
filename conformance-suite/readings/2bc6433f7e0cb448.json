@@ -17,4 +17,5 @@
   {"test": "pb7660_strong_weak_one_type", "test-digest": "50317a2c21412d4e", "shows": ["equivalent"], "how": "read", "reader": "opus"},
   {"test": "repository-type-of-another-name", "test-digest": "3618777b70c517d0", "shows": ["name"], "how": "read", "reader": "opus"},
   {"test": "type-one-item-against-two", "test-digest": "63cce2fa26e71156", "shows": ["position-length"], "how": "read", "reader": "opus"},
-  {"test": "type-synchronized-clause-differs", "test-digest": "33a1d7c36d6640d8", "shows": ["clauses"], "how": "read", "reader": "opus"}]}
+  {"test": "type-synchronized-clause-differs", "test-digest": "33a1d7c36d6640d8", "shows": ["clauses"], "how": "read", "reader": "opus"},
+  {"test": "w66g-pb1475-strong-type-dpc-differs", "test-digest": "73f65d26f5968ebe", "shows": [], "how": "read", "reader": "opus"}]}
