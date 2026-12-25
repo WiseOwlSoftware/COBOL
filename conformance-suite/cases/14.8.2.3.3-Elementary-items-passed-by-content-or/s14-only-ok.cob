@@ -1,0 +1,60 @@
+      *>--- conformance-case
+      *> id: s14-only-ok
+      *> rules: [2002-SR-14.7.1.2.2-2, 2014-SR-14.8.1.2.2-2,
+      *>    GR-14.8.2.3.3-2]
+      *> accept: {from: 2002}
+      *> source-format: fixed
+      *>---
+      *> The control of the s14-only tests: the same program with the
+      *> marked statement made legal.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. S14OIC-C INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. M.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 P USAGE OBJECT REFERENCE ACTIVE-CLASS.
+       PROCEDURE DIVISION USING P.
+           DISPLAY "M".
+           GOBACK.
+       END METHOD M.
+       END OBJECT.
+       END CLASS S14OIC-C.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. S14OIS-C INHERITS FROM S14OIC-C.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS S14OIC-C.
+       END CLASS S14OIS-C.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. S14OIM-C.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS S14OIC-C
+           CLASS S14OIS-C.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 R USAGE OBJECT REFERENCE S14OIC-C ONLY.
+       01 X USAGE OBJECT REFERENCE S14OIC-C.
+       01 AO USAGE OBJECT REFERENCE S14OIC-C ONLY.
+       01 AS1 USAGE OBJECT REFERENCE S14OIS-C ONLY.
+       01 AFO USAGE OBJECT REFERENCE FACTORY OF S14OIC-C ONLY.
+       PROCEDURE DIVISION.
+       P1.
+           INVOKE S14OIC-C "NEW" RETURNING R
+           SET X TO R
+           SET AO TO R
+           SET AS1 TO NULL
+           SET AFO TO NULL
+           INVOKE R "M" USING BY CONTENT AO
+           STOP RUN.
+       END PROGRAM S14OIM-C.

@@ -6,9 +6,11 @@
       *> control: s14-call-by-value-alphanumeric-ok
       *> source-format: fixed
       *>---
-      *> §2023:14.9.4.3 SR22: an identifier passed BY VALUE is of class
-      *> numeric, object or pointer. X is alphanumeric. No program breaks this rule
-      *> alone: conformance (14.8) bars the same operand.
+      *> §2023:14.9.4.3 SR22: an identifier passed BY VALUE, or whose
+      *> formal parameter is BY VALUE, is of class numeric, object or
+      *> pointer. G is an alphanumeric group item. The conformance
+      *> rules of group items (14.8.2.2) require nothing of an argument
+      *> passed by value, so this rule alone is broken.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S14VAX.
        DATA DIVISION.
@@ -18,7 +20,7 @@
           05 N PIC 9(4) VALUE 5.
        PROCEDURE DIVISION.
        MAIN-P.
-<<         CALL "S14VAXS" AS NESTED USING BY VALUE X
+<<         CALL "S14VAXS" AS NESTED USING BY VALUE G
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S14VAXS.
