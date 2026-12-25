@@ -6,6 +6,7 @@
       *> requires: [A.1-159, A.4.11, A.4.14]
       *> source-format: fixed
       *>---
+      *> V3: format 5 with THROUGH, where 3 is allowed and 4 is not.
       *> §2023:13.18.63.2, each format with its words written and left
       *> out. 1: VALUE IS, VALUE. 2: VALUES ARE, two FROM phrases, one
       *> with TO; VALUE IS. 3: VALUES ARE with a literal and a THRU
@@ -57,6 +58,8 @@
                88  VALUES 1 THRU 3 5 ARE VALID.
            05  V2 PIC 9.
                88  VALUE 7 IS INVALID WHEN W-ON = "Y".
+               05  V3 PIC 9.
+                   88  VALUES 1 THROUGH 3 ARE VALID.
        01  ST.
            05  S1 PIC X
                VALIDATE-STATUS "E" WHEN ERROR ON CONTENT FOR V1
@@ -64,6 +67,9 @@
            05  S2 PIC X
                VALIDATE-STATUS "E" WHEN ERROR ON CONTENT FOR V2
                VALIDATE-STATUS "-" WHEN NO ERROR ON CONTENT FOR V2.
+           05  S3 PIC X
+               VALIDATE-STATUS "E" WHEN ERROR ON CONTENT FOR V3
+               VALIDATE-STATUS "-" WHEN NO ERROR ON CONTENT FOR V3.
        01  WS-EOF  PIC X     VALUE "N".
        01  WS-I    PIC 99    VALUE 0.
        01  WS-LINE PIC X(12) VALUE SPACES.
@@ -99,10 +105,11 @@
            END-PERFORM.
            CLOSE CHK.
            DISPLAY "4 " WS-LINE (1:8).
-           MOVE 2 TO V1. MOVE 7 TO V2.
+           MOVE 2 TO V1. MOVE 7 TO V2. MOVE 3 TO V3.
            VALIDATE VR.
            DISPLAY "5 " ST.
            MOVE 6 TO V1.
+           MOVE 4 TO V3.
            MOVE "N" TO W-ON.
            VALIDATE VR.
            DISPLAY "5 " ST.

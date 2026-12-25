@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1304_typedef_renames
-*> rules: [GR-13.18.58.4-1, 2014-GR-13.18.58.3-1]
+*> rules: [GR-13.18.58.4-1, 2014-GR-13.18.58.3-1, 2002-GR-13.16.56.3-1]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

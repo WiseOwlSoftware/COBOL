@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: sum_of_an_addend_with_more_levels_of_repetition
-*> rules: [2002-GR-13.16.52.3-8, 2014-GR-13.18.54.3-8, GR-13.18.54.4-8]
+*> rules: [2002-GR-13.16.52.3-8, 2014-GR-13.18.54.3-8, GR-13.18.54.4-8,
+*>    2002-SR-13.16.52.2-3, 2014-SR-13.18.54.2-4, SR-13.18.54.3-4]
 *> accept: {from: 2002}
 *> requires: [A.4.11, A.1-159]
 *> source-format: free

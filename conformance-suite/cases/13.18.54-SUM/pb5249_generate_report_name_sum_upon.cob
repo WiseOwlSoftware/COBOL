@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5249_generate_report_name_sum_upon
-      *> rules: [GR-14.9.16.4-2, GR-13.18.54.4-7]
+      *> rules: [GR-14.9.16.4-2, GR-13.18.54.4-7, 2014-GR-13.18.54.3-7]
       *> accept: {from: 85}
       *> requires: [A.4.11]
       *> source-format: fixed

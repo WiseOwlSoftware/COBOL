@@ -5,6 +5,9 @@
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
+      *> E5, E6: a simple insertion symbol "to the immediate right of
+      *> this string" is part of the string, so the floating character
+      *> stands in its place, directly before the first 9.
       *> §2002:13.16.38.4 GR6 (PICTURE clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
@@ -18,6 +21,8 @@
        01 E2 PIC $$$9.99.
        01 E3 PIC +++.++.
        01 E4 PIC ---9.
+       01 E5 PIC $$$,999.
+       01 E6 PIC --/99.
        PROCEDURE DIVISION.
            MOVE -12 TO E1
            MOVE 5.5 TO E2
@@ -27,4 +32,8 @@
            DISPLAY "[" E2 "]"
            DISPLAY "[" E3 "]"
            DISPLAY "[" E4 "]"
+           MOVE 5 TO E5
+           MOVE -5 TO E6
+           DISPLAY "[" E5 "]"
+           DISPLAY "[" E6 "]"
            STOP RUN.

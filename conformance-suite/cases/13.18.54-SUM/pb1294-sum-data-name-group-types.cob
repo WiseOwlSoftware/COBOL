@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: pb1294-sum-data-name-group-types
-*> rules: [SR-13.18.54.3-4, 2014-SR-13.18.54.2-4]
+*> rules: [SR-13.18.54.3-4, 2014-SR-13.18.54.2-4, 2002-SR-13.16.52.2-3]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb1294-sum-data-name-group-types-ok
+*> requires: [A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB1294 - ISO 13.18.54.3 SR4 f): "The current report group may be a detail and data-name-1 may be defined
 *>   in a different detail." The SUM entry DT is in a DETAIL and names T1, an entry of a CONTROL FOOTING of the same
@@ -23,7 +25,7 @@ REPORT SECTION.
 RD  R CONTROL IS FINAL.
 01  DET TYPE DE LINE PLUS 1.
     05  DA COLUMN 1 PIC 99 SOURCE WS-A.
-    05  DT COLUMN 5 PIC 999 SUM T1.
+    05  DT COLUMN 5 PIC 999 SUM T1. *> <<
 01  CFF TYPE CF FINAL LINE PLUS 1.
     05  T1 COLUMN 1 PIC 999 SUM DA.
 PROCEDURE DIVISION.

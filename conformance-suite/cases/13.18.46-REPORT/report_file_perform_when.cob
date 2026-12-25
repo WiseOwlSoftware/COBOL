@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
 *> 13.18.46.3 SR3 (2002 13.16.44.2 SR3, 2014 13.18.46.2 SR3): the subject of a file description entry with a REPORT clause "may be
 *> referenced in the procedure division only by" the USE, CLOSE and OPEN statements, the OPEN "with the OUTPUT or EXTEND phrase",

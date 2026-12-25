@@ -6,6 +6,8 @@
 *> requires: [A.4.11, A.1-159]
 *> source-format: free
 *>---
+*> SUM ROWT ROWT: data-name-1 is named twice in the clause, so each ROWT (6 and 7) is
+*> added twice: 26.
 *> §2023:13.18.54.4 GR7 says when an addend is added. a) An entry of
 *> another report group: "when the report group description containing
 *> data-name-1 is processed". b) An entry of the same group: "during the
@@ -56,6 +58,7 @@ RD  R CONTROL IS FINAL.
     03  COLUMN 4 PIC 99 SUM A.
     03  COLUMN 7 PIC 99 SUM A UPON E.
     03  COLUMN 10 PIC 99 SUM A UPON E E.
+    03  COLUMN 13 PIC 99 SUM ROWT ROWT.
 PROCEDURE DIVISION.
 MAIN-P.
     OPEN OUTPUT PRT
