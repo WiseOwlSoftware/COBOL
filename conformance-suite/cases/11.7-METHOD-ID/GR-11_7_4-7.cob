@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: GR-11_7_4-7
-*> rules: [GR-11.7.4-7, 2014-GR-11.7.3-7, 2014-FMT-12.3.7.1, FMT-11.7.2]
-*> accept: {from: 2014}
+*> rules: [GR-11.7.4-7, 2014-GR-11.7.3-7, 2014-FMT-12.3.7.1, FMT-11.7.2,
+*>    2002-FMT-12.2.7.1]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
 *> §2023:11.7.4 GR7 and §2014:11.7.3 GR7: "If the SET phrase is specified, this method is a set property method for

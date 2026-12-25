@@ -1,0 +1,90 @@
+*>--- conformance-case
+*> id: exact_match_any_length_parameter
+*> rules: [GR-9.3.6-L4.3, 2014-GR-9.3.6-L4.3]
+*> accept: {from: 2014}
+*> requires: [A.4.10]
+*> source-format: free
+*>---
+*> §2023:9.3.6 and §2014:9.3.6, the criteria of an exact match, 3): "if the parameter or returning item in the invoked
+*> method is not an object reference, the corresponding parameter or returning item has the same ANY LENGTH, BLANK WHEN
+*> ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN, and USAGE clauses".
+*> The method MZ of XALE has an elementary item as its first parameter, that of XALG a group item; the second is PIC X
+*> ANY LENGTH in both. XALEG inherits XALE then XALG. The first argument, a group item passed by content, is an exact
+*> match of the group item only. With the second argument X4, PIC X(4) without the ANY LENGTH clause, no method is an
+*> exact match and the first class of the INHERITS clause, XALE, is bound (E); with the formal parameter of XALI, PIC X
+*> ANY LENGTH, the method of XALG is an exact match and is bound (G).
+*> Fails if an item without the ANY LENGTH clause is taken for an exact match of a parameter with it: G twice.
+IDENTIFICATION DIVISION.
+CLASS-ID. XALE INHERITS FROM BASE.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS BASE.
+OBJECT.
+PROCEDURE DIVISION.
+METHOD-ID. MZ.
+DATA DIVISION.
+LINKAGE SECTION.
+01 P PIC X(4).
+01 Q PIC X ANY LENGTH.
+PROCEDURE DIVISION USING P Q.
+    DISPLAY "MZ E".
+END METHOD MZ.
+END OBJECT.
+END CLASS XALE.
+IDENTIFICATION DIVISION.
+CLASS-ID. XALG INHERITS FROM BASE.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS BASE.
+OBJECT.
+PROCEDURE DIVISION.
+METHOD-ID. MZ.
+DATA DIVISION.
+LINKAGE SECTION.
+01 P.
+   05 PT PIC X(4).
+01 Q PIC X ANY LENGTH.
+PROCEDURE DIVISION USING P Q.
+    DISPLAY "MZ G".
+END METHOD MZ.
+END OBJECT.
+END CLASS XALG.
+IDENTIFICATION DIVISION.
+CLASS-ID. XALEG INHERITS FROM XALE XALG.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS XALE
+    CLASS XALG.
+END CLASS XALEG.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. XALM.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS XALEG.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 GR GLOBAL.
+   05 GR1 PIC X(4) VALUE "GRUP".
+01 O GLOBAL USAGE OBJECT REFERENCE XALEG.
+01 X4 PIC X(4) VALUE "ABCD".
+PROCEDURE DIVISION.
+MAIN-PARA.
+    INVOKE XALEG "NEW" RETURNING O
+    INVOKE O "MZ" USING BY CONTENT GR BY CONTENT X4
+    CALL "XALI" USING X4
+    STOP RUN.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. XALI.
+DATA DIVISION.
+LINKAGE SECTION.
+01 A PIC X ANY LENGTH.
+PROCEDURE DIVISION USING A.
+INNER-PARA.
+    INVOKE O "MZ" USING BY CONTENT GR BY CONTENT A
+    GOBACK.
+END PROGRAM XALI.
+END PROGRAM XALM.

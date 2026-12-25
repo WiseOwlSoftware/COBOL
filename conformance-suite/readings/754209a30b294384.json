@@ -1,6 +1,11 @@
 {"rule-digest": "754209a30b294384",
  "parts": [
-  {"id": "form", "text": "RECEIVE with the phrases is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "no-data", "text": "a RECEIVE with the NO DATA phrase is conditional: refused, when it has no END-RECEIVE, where an imperative statement is required", "observable": "yes", "restricts": "no"},
+  {"id": "with-data", "text": "a RECEIVE with the WITH DATA phrase is conditional, the same", "observable": "yes", "restricts": "no"},
+  {"id": "form", "text": "the phrases are accepted, and the statement ended by END-RECEIVE is imperative", "observable": "yes", "restricts": "no"},
   {"id": "action", "text": "which phrase is executed", "observable": "implementor", "restricts": "no", "clause": "§1985:IV.6.3.2.1", "quote": "the interface between the message control system (MCS) and the program"}],
  "pairs": [
-  {"test": "pb7028_receive_conditional_phrases_85", "test-digest": "8109dd5916719edc", "shows": ["form"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-IV_6_4_2_1_1-6", "test-digest": "1c2c6e919d2e2613", "shows": ["no-data"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-IV_6_4_2_1_1-6-control", "test-digest": "907b43f57700a1bd", "shows": ["form"], "how": "read", "reader": "opus"},
+  {"test": "pb7028_receive_conditional_phrases_85", "test-digest": "8109dd5916719edc", "shows": ["form"], "how": "read", "reader": "opus"},
+  {"test": "receive-with-data-in-an-in-line-perform-85", "test-digest": "cf7b40ec2c6771cc", "shows": ["with-data"], "how": "read", "reader": "opus"}]}
