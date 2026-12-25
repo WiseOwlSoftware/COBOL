@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb393_move_varlen_group
-*> rules: [SR-14.9.25.3-9, GR-14.9.25.4-9, 2014-GR-14.9.24.3-9,
-*>    2014-SR-14.9.24.2-9]
+*> rules: [SR-14.9.25.3-9, GR-14.9.25.4-9, 2014-GR-14.9.24.3-9, 2014-SR-14.9.24.2-9, 2014-GR-14.9.24.3-6,
+*>    GR-14.9.25.4-6]
 *> accept: {from: 2014}
 *> requires: [A.4.5]
 *> source-format: free
@@ -30,6 +30,8 @@
       *> Z= 8.5.1.10.4's zero-length arm reached through GR9: "If the length of the sending operand is zero,
       *>    no data is moved and the new length of the dynamic-length elementary item is set to zero", so
       *>    FUNCTION LENGTH of the receiving dynamic item is 0 after a zero-length sender.
+      *> I= one group as sender and receiver: MOVE GS TO GS leaves its content, that of the dynamic-length item too. Fails if
+      *>    the dynamic-length item of the receiver is reset before the sender is read.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB393MVVLG.
        DATA DIVISION.
@@ -75,4 +77,6 @@
            MOVE FUNCTION LENGTH (T-D) TO N2.
            MOVE N2 TO N2-E
            DISPLAY "Z=[" TA "]" N2-E.
+           MOVE GS TO GS.
+           DISPLAY "I=[" SA "][" S-D "][" SB "]".
            STOP RUN.

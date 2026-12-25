@@ -21,6 +21,9 @@
       *> after a line of the first four shows a missing exception to
       *> the rule; no RAISED after the last four shows a check left
       *> out.
+      *> NN is a numeric item of usage national. Its content holds the
+      *> letter Z: the class condition of it runs no procedure, and its
+      *> MOVE does.
        >>TURN EC-DATA-INCOMPATIBLE CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S23IVC.
@@ -30,6 +33,8 @@
        01 BX REDEFINES B PIC X(3).
        01 N PIC 9(3).
        01 NX REDEFINES N PIC X(3).
+       01 NN PIC 9(3) USAGE NATIONAL.
+       01 NNX REDEFINES NN PIC N(3) USAGE NATIONAL.
        01 T.
           05 V PIC 9 OCCURS 3 TIMES VALUE 1.
        01 SX PIC X.
@@ -63,6 +68,12 @@
            MOVE B TO B-TO
            DISPLAY "MOVE N"
            MOVE N TO N-TO
+           MOVE N"1Z1" TO NNX
+           DISPLAY "CLASS OF NN"
+           IF NN IS NUMERIC DISPLAY "  NUMERIC"
+           ELSE DISPLAY "  NOT" END-IF
+           DISPLAY "MOVE NN"
+           MOVE NN TO N-TO
            DISPLAY "CLASS OF V (S)"
            IF V (S) IS NUMERIC DISPLAY "  NUMERIC"
            ELSE DISPLAY "  NOT" END-IF

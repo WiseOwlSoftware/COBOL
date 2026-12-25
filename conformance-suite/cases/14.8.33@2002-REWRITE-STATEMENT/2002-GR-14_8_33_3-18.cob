@@ -10,6 +10,11 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> The transfer of control "depends on the presence or absence of
+      *> the optional INVALID KEY and NOT INVALID KEY phrases": the last
+      *> two REWRITE statements have one phrase each. NOT INVALID KEY
+      *> alone is not executed on an invalid key (23), nor INVALID KEY
+      *> alone on success (00).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RWTEST.
        ENVIRONMENT DIVISION.
@@ -49,5 +54,15 @@
                NOT INVALID KEY DISPLAY "VALID 1"
            END-REWRITE
            DISPLAY "STATUS " WS-STAT
+           MOVE 2 TO WS-KEY
+           REWRITE RREC
+               NOT INVALID KEY DISPLAY "NOT INVALID ALONE EXECUTED"
+           END-REWRITE
+           DISPLAY "NOT INVALID ALONE " WS-STAT
+           MOVE 1 TO WS-KEY
+           REWRITE RREC
+               INVALID KEY DISPLAY "INVALID ALONE EXECUTED"
+           END-REWRITE
+           DISPLAY "INVALID ALONE " WS-STAT
            CLOSE RFILE
            STOP RUN.

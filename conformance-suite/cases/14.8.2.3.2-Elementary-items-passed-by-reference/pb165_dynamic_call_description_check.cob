@@ -3,7 +3,7 @@
       *> rules: [GR-14.8.2.3.2-L2.1, GR-14.8.2.3.3-L2.1, SR-14.9.4.3-25,
       *>    GR-14.9.4.4-3, 2014-SR-14.8.1.1-1, 2014-SR-14.8.1.2.1-L2.1,
       *>    2014-SR-14.8.1.2.2-L2.1, 2014-SR-14.8.1-p2, 2014-GR-14.8-p2,
-      *>    2002-SR-14.7.1-p2, 2002-GR-14.7-p2]
+      *>    2002-SR-14.7.1-p2, 2002-GR-14.7-p2, 2002-SR-14.7.1.2.1-L2.2]
       *> accept: [2002, 2014]
       *> requires: [A.3-46]
       *> source-format: fixed
@@ -30,6 +30,10 @@
       *> a longer or shorter formal is LEGAL for a BY CONTENT argument
       *> and raises nothing (cases 10 and 11). Case 12: an elementary
       *> alphanumeric item is the other item of rule 1), and conforms.
+      *> Rule 2 (§2002:14.7.1.2.1), the same PICTURE clause and the
+      *> like, holds for a program-specifier, the NESTED phrase, a
+      *> method and a function only, so case 7, PIC 9(4) for PIC X(4),
+      *> is accepted.
        >>TURN EC-PROGRAM-ARG-MISMATCH CHECKING ON
        IDENTIFICATION DIVISION.
        FUNCTION-ID. PB165UF.
