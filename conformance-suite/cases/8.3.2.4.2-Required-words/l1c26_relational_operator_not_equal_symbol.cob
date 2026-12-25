@@ -5,7 +5,6 @@
       *>    2014-FMT-8.8.4.2.4.1]
       *> accept: [2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:8.7.5.2 SR11 — <> means NOT EQUAL
       *> SR11: "<> is an abbreviation for NOT EQUAL."

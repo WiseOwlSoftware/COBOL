@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 2002-SR-6_3-p1
-      *> rules: [2002-SR-6.3-p1]
+      *> rules: [2002-SR-6.3-p1, 2002-GR-6-p1, 2002-SR-6.3-p2]
       *> accept: [2002]
       *> source-format: fixed
       *>---

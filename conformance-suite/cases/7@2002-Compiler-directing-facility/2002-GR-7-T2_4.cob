@@ -1,30 +1,32 @@
-      *>--- conformance-case
-      *> id: 2002-GR-7-T2_4
-      *> rules: [2002-GR-7-T2.4]
-      *> accept: [2002, 2014]
-      *> source-format: fixed
-      *>---
-      *> §2002:7 Table 2 row 4 (Compiler directing facility). An output
-      *> test: the program must translate and run at 2002 and DISPLAY
-      *> exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from written and run by the review pass of the
-      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
-      *> test WRONG: Portability rule: never DISPLAY an unedited numeric
-      *> item. Line 11 DISPLAYs WS-C (PIC 9(3)), whose device form the
-      *> implementor defines (14.9.11.4 GR1); by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-       >>FLAG-85 ON
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. FLAG85T.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 WS-A PIC 9(2) VALUE 12.
-       01 WS-B PIC 9(2) VALUE 30.
-       01 WS-C PIC 9(3) VALUE 0.
-       01 WS-E PIC ZZ9.
-       PROCEDURE DIVISION.
-           ADD WS-A WS-B GIVING WS-C
-           MOVE WS-C TO WS-E
-           DISPLAY "SUM " WS-E
-           DISPLAY "FLAG-85 DONE"
-           STOP RUN.
+*>--- conformance-case
+*> id: 2002-GR-7-T2_4
+*> rules: [2002-GR-7-T2.4, 2014-GR-7.1-T1.9]
+*> accept: [2002, 2014]
+*> flag: {kind: directive, at: [2002, 2014]}
+*> control: flag_85_acts_on_replaced_text_control
+*> source-format: free
+*>---
+*> §2002:7, table 2: the FLAG-85 directive is processed in the
+*> compilation stage, so on the text that the REPLACE statement leaves.
+*> The marked statement is a de-editing MOVE statement (§2002:7.2.11.3
+*> GR4 c) only when XX1 has become ED. Fails if the directive is
+*> processed with the text manipulation, where XX1 names nothing.
+*> The marked line is flagged and the program gives its result all the
+*> same. Fails if the compiler reports no diagnostic at the marked line
+*> that it does not report for the control.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. FL85RT.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 ED PIC Z9.9.
+01 NUM PIC 99V9.
+01 NUM-E PIC Z9.9.
+PROCEDURE DIVISION.
+MAIN-P.
+    REPLACE ==XX1== BY ==ED==.
+    MOVE 9.5 TO ED
+>>FLAG-85 DE-EDITING ON
+    MOVE XX1 TO NUM *> <<
+    MOVE NUM TO NUM-E
+    DISPLAY NUM-E
+    STOP RUN.

@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: g2ev20_arith_operand_formation
-*> rules: [2002-SR-7.2.10.2-14, 2002-GR-7.2.10.3-6, 2002-GR-7.2.10.3-4, 2002-GR-7.2.10.3-5]
+*> rules: [2002-SR-7.2.10.2-14, 2002-GR-7.2.10.3-6, 2002-GR-7.2.10.3-4, 2002-GR-7.2.10.3-5,
+*>    2002-FMT-7.2.10.1]
 *> accept: [2002]
 *> source-format: free
 *>---
