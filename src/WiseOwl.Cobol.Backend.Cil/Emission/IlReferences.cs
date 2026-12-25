@@ -258,8 +258,8 @@ internal sealed partial class IlReferences
     /// the nearest declaration or override on its base chain. The tree names the slot by its declaration (<c>CobolObject.__CobolInvoke</c>), and <c>call</c> runs the method it
     /// names as declared (ECMA-335 III.3.19), so naming that declaration would skip every override between it and the caller (the standard class BASE's New and
     /// FactoryObject arms, an intermediate class's dispatch). A module class on the chain that declares the method is its definition; a class another assembly declares
-    /// (the external repository's) that declares it is named by that assembly's metadata, as Roslyn names it; past both, the reference names the method through the first
-    /// runtime class on the chain, which the loader resolves by searching that class and its bases (ECMA-335 II.22.25), as Roslyn names an inherited override.</summary>
+    /// (the external repository's) that declares it is named by that assembly's metadata, as Roslyn names it; past both, the first runtime class on the chain when the
+    /// catalogue holds its override of the method (every override of a catalogued member is catalogued, RuntimeOverridesAreCataloguedTests), else the declaration.</summary>
     public IlMethod BaseMethod(ModuleType self, MethodTarget target)
     {
         MethodRef definition = target.Definition;
@@ -290,9 +290,9 @@ internal sealed partial class IlReferences
             }
             through = type.BaseType is { } b ? HomeOf(b) : null;
         }
-        if (through is not null && definition.DeclaringType is RuntimeType declaring && Key(through.Assembly, Qualified(through)) != TypeKey(declaring))
-            return _module.MethodRef(Runtime(through), definition.Name,
-                _imports.Signature(Entry(declaring, definition.Name, definition.ParameterTypes, definition.ReturnType, isStatic: false, arity: 0)));
+        if (through is not null && definition.DeclaringType is RuntimeType && CatalogMembers.Value.TryGetValue(MemberKey(Key(through.Assembly, Qualified(through)),
+                definition.Name, definition.ParameterTypes, definition.ReturnType, isStatic: false, arity: 0), out MemberEntry? overriding))
+            return _module.MethodRef(Runtime(through), definition.Name, _imports.Signature(overriding));
         return Method(target);
     }
 
