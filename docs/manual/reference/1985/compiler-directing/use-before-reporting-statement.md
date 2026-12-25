@@ -239,10 +239,11 @@ TOTAL  400  AVG 133
 ## Proven by
 
 <!-- generated:proven-by -->
-56 conformance-suite test(s) name a rule of this entry in their header:
+60 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.45@2002-USE-STATEMENT/r02-use-before-reporting-group-twice`
 - `conformance-suite/cases/14.8.45@2002-USE-STATEMENT/r02-use-before-reporting-not-a-group`
+- `conformance-suite/cases/14.9.45-SUPPRESS/pb1186_suppress_named_group_85`
 - `conformance-suite/cases/14.9.45@2014-USE-statement/2014-SR-14_9_45_2-10`
 - `conformance-suite/cases/14.9.45@2014-USE-statement/2014-SR-14_9_45_2-10-2`
 - `conformance-suite/cases/14.9.45@2014-USE-statement/2014-SR-14_9_45_2-11`
@@ -253,6 +254,7 @@ TOTAL  400  AVG 133
 - `conformance-suite/cases/14.9.49-USE/use-before-reporting-refusal-control`
 - `conformance-suite/cases/X.5.6@1985-USE-BEFORE-REPORTING-STATEMENT/1985-SR-X_5_6_3-1`
 - `conformance-suite/cases/X.5.6@1985-USE-BEFORE-REPORTING-STATEMENT/pb7033_global_use_declaratives_85`
+- `conformance-suite/cases/X.5.6@1985-USE-BEFORE-REPORTING-STATEMENT/r85-no-qualifying-declarative-none-executed`
 - `conformance-suite/cases/X.5.6@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-first-qualifying-declarative-85`
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/1985-FMT-XIII_4_9_2`
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/1985-GR-XIII_4_9_4-2`
@@ -273,6 +275,8 @@ TOTAL  400  AVG 133
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/pb5890_corresponding_initialize_keep_control_85`
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/pb7034_use_before_reporting_and_suppress_85`
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/pb9230_performed_other_item_altered_85`
+- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/r85-go-to-another-reporting-declarative`
+- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/r85-go-to-another-reporting-declarative-control`
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/rw85-go-to-a-reporting-procedure`
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/rw85-reporting-procedure-performed-ok`
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-85-after-a-paragraph-name`
