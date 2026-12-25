@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb5197_record_contains_range_documents_1985
-      *> rules: [1985-GR-VII.1.3.5-L2.4, 1985-GR-VII.3.8.4-14]
+      *> rules: [1985-GR-VII.1.3.5-L2.4, 1985-GR-VII.3.8.4-14,
+      *>    1985-GR-VII.4.4.4-13]
       *> accept: [85]
       *> source-format: fixed
       *>---

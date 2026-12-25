@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: fatal_when_level_3_name
-      *> rules: [GR-14.6.13.1.3-4, SR-8.10-p2, GR-14.6.3-3]
+      *> rules: [GR-14.6.13.1.3-4, SR-8.10-p2, GR-14.6.3-3,
+      *>    GR-14.6.12-p1]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

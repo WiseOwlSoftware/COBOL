@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: suite23_move_concat_control
 *> rules: [SR-14.9.25.3-10, RV-15.18.4-3,
-*>    RV-15.18.1-T1.2]
+*>    RV-15.18.1-T1.2, RV-15.18.1-T1.1]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

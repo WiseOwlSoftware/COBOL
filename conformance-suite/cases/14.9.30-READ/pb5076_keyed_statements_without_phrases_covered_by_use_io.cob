@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5076_keyed_statements_without_phrases_covered_by_use_io
       *> rules: [GR-14.9.30.4-24, GR-14.9.51.4-29, GR-14.9.35.4-19, GR-14.9.10.4-3, GR-14.9.41.4-5,
-      *>    1985-SR-IX.4.7.3-3, 1985-SR-IX.4.6.3-3]
+      *>    1985-SR-IX.4.7.3-3, 1985-SR-IX.4.6.3-3, 1985-SR-IX.4.3.3-2]
       *> accept: {from: 85}
       *> requires: [A.3-31, A.3-32, A.3-35, A.3-36]
       *> source-format: fixed

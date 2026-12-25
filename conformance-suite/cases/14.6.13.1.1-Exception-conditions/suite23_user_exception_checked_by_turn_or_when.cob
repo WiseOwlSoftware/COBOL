@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: suite23_user_exception_checked_by_turn_or_when
-      *> rules: [SR-14.6.13.1.1-p8]
+      *> rules: [SR-14.6.13.1.1-p8, GR-14.6.13.1.1-p9]
       *> accept: {from: 2023}
       *> requires: [A.3-46]
       *> source-format: fixed
