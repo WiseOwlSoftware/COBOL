@@ -69,8 +69,9 @@ internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBinder h
         }
 
         if (Position(accept.screenPositionPhrase(), "ACCEPT", DiagnosticCatalog.AcceptScreenPositionOperand, AcceptPositionRule,
-                "Identifier-3 and identifier-4") is not var (line, column))
+                "Identifier-3 and identifier-4") is not { } position)
             return BoundRejected.Reported(ctx.Edition);
+        var (line, column) = position;
         var (onException, notOnException) = PhraseBlocks.Bind(accept.conditionalPhrases(), ConditionalPhraseFamily.Exception, b => host.BindBlocks([b]));
         return new BoundAcceptScreen(item.Record, item, line, column, onException, notOnException)
         {
@@ -113,8 +114,9 @@ internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBinder h
         if (ScreenNameOf(first as Core.DataReferenceContext, first!, "DISPLAY", $"{format} Format 2") is not { } item)
             return BoundRejected.Reported(ctx.Edition);
         if (Position(display.screenPositionPhrase(), "DISPLAY", DiagnosticCatalog.DisplayScreenPositionOperand, DisplayPositionRule,
-                "Identifier-2 and identifier-3") is not var (line, column))
+                "Identifier-2 and identifier-3") is not { } position)
             return BoundRejected.Reported(ctx.Edition);
+        var (line, column) = position;
         var (onException, notOnException) = PhraseBlocks.Bind(display.conditionalPhrases(), ConditionalPhraseFamily.Exception, b => host.BindBlocks([b]));
         return new BoundDisplayScreen(item.Record, item, line, column, onException, notOnException);
     }

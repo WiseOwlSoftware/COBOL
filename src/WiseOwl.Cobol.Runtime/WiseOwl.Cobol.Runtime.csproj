@@ -20,6 +20,8 @@
   <ItemGroup>
     <InternalsVisibleTo Include="WiseOwl.Cobol.Tests.Unit" />
     <InternalsVisibleTo Include="WiseOwl.Cobol.Tests.Conformance" />
+    <!-- The driver of the screen facility's real-terminal tests runs the console terminal itself (DESIGN-screen-facility.md section 6.4). -->
+    <InternalsVisibleTo Include="WiseOwl.Cobol.Tests.TerminalDriver" />
   </ItemGroup>
 
   <!--

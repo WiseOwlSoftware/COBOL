@@ -4654,9 +4654,10 @@ public static class DiagnosticCatalog
     /// <summary>COBOL9787: the operand of FROM, TO or USING is a variable-length group, or is not defined in one of the four sections.</summary>
     public static readonly DiagnosticDescriptor ScreenOperandItem = ScreenRule("COBOL9787", "screen-operand-item",
         "The identifier of the FROM, TO or USING clause of a screen description entry is an item the clause does not admit. ISO "
-        + "§2023:13.18.56.3 SR2 and §2023:13.18.61.3 SR3: \"Identifier-1 shall be defined in the file, working-storage, local-storage, "
-        + "or linkage section. Identifier-1 shall not specify a variable-length group.\" §2023:13.18.25.3 SR4: \"Identifier-1 shall not "
-        + "reference a variable-length group.\" The rule of the variable-length group begins with COBOL-2014.",
+        + "§2023:13.18.56.3 SR2: \"Identifier-1 shall be defined in the file, working-storage, local-storage, or linkage section. "
+        + "Identifier-1 shall not specify a variable-length group.\" §2023:13.18.61.3 SR3 says the same of the USING clause. For the "
+        + "FROM clause, §2023:13.18.25.3 SR4: \"Identifier-1 shall not reference a variable-length group.\" The rule of the "
+        + "variable-length group begins with COBOL-2014.",
         "ISO §2023:13.18.56.3 SR2 / §2023:13.18.61.3 SR3 / §2023:13.18.25.3 SR4");
 
     /// <summary>COBOL9788: a zero-length literal in FROM.</summary>

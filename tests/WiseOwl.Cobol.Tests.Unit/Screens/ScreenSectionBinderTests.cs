@@ -53,6 +53,11 @@ public sealed class ScreenSectionBinderTests
         { "COBOL9775", "01 S1.\n  02 F1 LINE 2 COLUMN 3 HIGHLIGHT.", "§2002:13.15.2 SR7", "§2014:13.17.2 SR7", "§2023:13.17.3 SR7" },
         // §2023:13.17.3 SR8.
         { "COBOL9776", "01 S1.\n  02 F1 PIC X(5) USING WS-A FULL JUSTIFIED.", "§2002:13.15.2 SR8", "§2014:13.17.2 SR8", "§2023:13.17.3 SR8" },
+        // §2023:13.17.3 SR9: "If the LOCALE phrase of the PICTURE clause is specified, the SIGN clause shall not be specified."
+        { "COBOL9777", "01 S1.\n  02 F1 PIC +9(3) LOCALE SIZE IS 5 SIGN IS LEADING SEPARATE FROM WS-N.", "§2002:13.15.2 SR9", "§2014:13.17.2 SR9", "§2023:13.17.3 SR9" },
+        // LINE and COLUMN format 2: before the operand stands PLUS, +, MINUS or -, and no other word.
+        { "COBOL9793", "01 S1.\n  02 FILLER LINE 1 VALUE \"T\".\n  02 F1 LINE BELOW 2 PIC X(5) FROM WS-A.", "§2002:13.16.33.1", "§2014:13.18.35.1", "§2023:13.18.35.2" },
+        { "COBOL9793", "01 S1.\n  02 FILLER LINE 1 VALUE \"T\".\n  02 F1 COLUMN BEYOND 2 PIC X(5) FROM WS-A.", "§2002:13.16.14.1", "§2014:13.18.14.1", "§2023:13.18.14.2" },
         // The general format has each clause once, and HIGHLIGHT or LOWLIGHT.
         { "COBOL9778", "01 S1.\n  02 F1 PIC X(5) FROM WS-A BELL BELL.", "§2002:13.15.1", "§2014:13.17.1", "§2023:13.17.2" },
         { "COBOL9778", "01 S1.\n  02 F1 PIC X(5) FROM WS-A HIGHLIGHT LOWLIGHT.", "§2002:13.15.1", "§2014:13.17.1", "§2023:13.17.2" },
@@ -134,6 +139,24 @@ public sealed class ScreenSectionBinderTests
     {
         var result = Check(edition, Data, "01 S1.\n  02 F1 PIC X(5) FROM \"\".");
         Assert.True(result.Errors.Any(e => e.Contains("COBOL9788", StringComparison.Ordinal) && e.Contains(rule, StringComparison.Ordinal)),
+            string.Join("\n", result.Errors));
+    }
+
+    /// <summary>"Identifier-1 shall not be a variable-length group" (§2014:13.18.25.2 SR4, §2014:13.18.56.2 SR2, §2014:13.18.61.2
+    /// SR3): a group with a dynamic-length elementary item subordinate to it (§2023:8.5.1.12). COBOL-2002 has no such item and no
+    /// such rule.</summary>
+    [Theory]
+    [InlineData("FROM", 2014, "§2014:13.18.25.2 SR4")]
+    [InlineData("FROM", 2023, "§2023:13.18.25.3 SR4")]
+    [InlineData("TO", 2014, "§2014:13.18.56.2 SR2")]
+    [InlineData("TO", 2023, "§2023:13.18.56.3 SR2")]
+    [InlineData("USING", 2014, "§2014:13.18.61.2 SR3")]
+    [InlineData("USING", 2023, "§2023:13.18.61.3 SR3")]
+    public void AVariableLengthGroupOperandIsRefusedFrom2014(string clause, int edition, string rule)
+    {
+        var result = Check(edition, Data + "\n01 WS-V.\n  02 WS-C PIC 9.\n  02 WS-D PIC X DYNAMIC LENGTH LIMIT 10.",
+            $"01 S1.\n  02 F1 PIC X(6) {clause} WS-V.");
+        Assert.True(result.Errors.Any(e => e.Contains("COBOL9787", StringComparison.Ordinal) && e.Contains(rule, StringComparison.Ordinal)),
             string.Join("\n", result.Errors));
     }
 

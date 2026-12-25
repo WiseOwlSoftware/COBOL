@@ -163,7 +163,7 @@ internal sealed class ScreenTransferBinder(BinderContext ctx, StatementBinder ho
     /// <summary>The MOVE into a screen item.</summary>
     private static readonly ImplicitMovePhrase IntoScreenItem = new("DISPLAY screen", "ISO §2023:14.9.11.4 GR13")
     {
-        Cite2002 = "ISO §2002:14.8.10.3 GR12", Cite2014 = "ISO §2014:14.9.10.3 GR12", ValidityAskedByStatement = true,
+        Cite2002 = "ISO §2002:14.8.10.3 GR12", Cite2014 = "ISO §2014:14.9.10.3 GR13", ValidityAskedByStatement = true,
     };
 
     /// <summary>The MOVE out of a screen item.</summary>

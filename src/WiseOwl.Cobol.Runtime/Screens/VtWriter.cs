@@ -45,6 +45,7 @@ internal sealed class VtWriter
     private int[] _cellOf = [];
     private Rendition _pen = Plain;
     private bool _cursorShown = true;
+    private VirtualScreen? _presented;
     private bool _drawn;
 
     /// <summary>A writer to <paramref name="output"/>; <paramref name="color"/> false leaves the colors out (row I6).</summary>
@@ -73,7 +74,9 @@ internal sealed class VtWriter
     public void Present(VirtualScreen screen)
     {
         _text.Clear();
-        bool whole = screen.Size != _size || EveryLineChanged(screen);
+        // Another screen's record of changes says nothing about what this device shows.
+        bool whole = screen.Size != _size || !ReferenceEquals(screen, _presented) || EveryLineChanged(screen);
+        _presented = screen;
         if (whole) Erase(screen.Size);
         int columns = _size.Columns;
         ScreenCell[] row = new ScreenCell[columns];
