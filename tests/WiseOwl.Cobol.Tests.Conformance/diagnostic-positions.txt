@@ -248,7 +248,6 @@ COBOL5989 _/_
 COBOL5993 _ on file _
 COBOL5994 _ of file _
 COBOL5999 _
-COBOL6000 the class-name-_ class condition over _
 COBOL6814 _
 COBOL6815 _ files _
 COBOL6816 _
