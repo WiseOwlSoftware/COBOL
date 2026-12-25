@@ -26,7 +26,7 @@ internal static class FileEntryFormats
     // the four printed diagrams (FileControlKeyRuleDriftTests re-reads them on every run), in the order a message
     // names the first that applies.
     // ⚠ A clause carried by MORE THAN ONE format identifies none — ACCESS MODE IS RANDOM appears in Formats 1 and
-    // 2 both, and the standard screens it with the ACCESS clause's own rule (§2023:12.4.5.5.2 SR2, DataBinder), not
+    // 2 both, and the standard screens it with the ACCESS clause's own rule (§2023:12.4.5.5.2 SR2, FileControlKeyScreen), not
     // with SR8/SR9. The collating-sequence-clause is likewise screened at its own resolution site
     // (FileControlBinder.ResolveFileCollating, COBOL1582), which has to guard on the organization anyway.
     private const FileFormats Formats123 = FileFormats.Format1 | FileFormats.Format2 | FileFormats.Format3;

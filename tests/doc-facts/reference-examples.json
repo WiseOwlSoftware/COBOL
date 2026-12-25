@@ -8762,8 +8762,8 @@
       "page": "docs/manual/reference/diagnostics/cobol6979.md",
       "edition": 85,
       "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. IDXFUNC.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  PRICE-TABLE     VALUE \"102030\".\n           05  PRICE       PIC 99 OCCURS 3 TIMES INDEXED BY PRICE-IX.\n       01  SAVED-POSITION  USAGE IS INDEX.\n       01  POSITION-NUMBER PIC 9.\n       01  LARGER          PIC 9.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           SET PRICE-IX TO 3\n           SET SAVED-POSITION TO PRICE-IX\n           SET PRICE-IX TO 1\n           SET PRICE-IX TO SAVED-POSITION\n           SET POSITION-NUMBER TO PRICE-IX\n           COMPUTE LARGER = FUNCTION MAX (POSITION-NUMBER 2)\n           DISPLAY LARGER \" \" PRICE (PRICE-IX)\n           STOP RUN.\n",
-      "expected": "3 30\n",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. IDXFUNC.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  PRICE-TABLE     VALUE \"102030\".\n           05  PRICE       PIC 99 OCCURS 3 TIMES INDEXED BY PRICE-IX.\n       01  SAVED-POSITION  USAGE IS INDEX.\n       01  OTHER-POSITION  USAGE IS INDEX.\n       01  SAVED-NUMBER    PIC 9.\n       01  OTHER-NUMBER    PIC 9.\n       01  LARGER          PIC 9.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           SET PRICE-IX TO 3\n           SET SAVED-POSITION TO PRICE-IX\n           SET PRICE-IX TO 2\n           SET OTHER-POSITION TO PRICE-IX\n           SET PRICE-IX TO SAVED-POSITION\n           SET SAVED-NUMBER TO PRICE-IX\n           SET PRICE-IX TO OTHER-POSITION\n           SET OTHER-NUMBER TO PRICE-IX\n           COMPUTE LARGER =\n               FUNCTION ORD-MAX (SAVED-NUMBER OTHER-NUMBER)\n           DISPLAY SAVED-NUMBER \" \" OTHER-NUMBER \" \" LARGER\n           STOP RUN.\n",
+      "expected": "3 2 1\n",
       "clean": true
     },
     {
@@ -19864,7 +19864,7 @@
       "page": "docs/manual/reference/diagnostics/cobol6979.md",
       "edition": 85,
       "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. IDXFUNC.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  PRICE-TABLE     VALUE \"102030\".\n           05  PRICE       PIC 99 OCCURS 3 TIMES INDEXED BY PRICE-IX.\n       01  SAVED-POSITION  USAGE IS INDEX.\n       01  LARGER          PIC 9.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           SET PRICE-IX TO 3\n           SET SAVED-POSITION TO PRICE-IX\n           COMPUTE LARGER = FUNCTION MAX (SAVED-POSITION 2)\n           DISPLAY LARGER\n           STOP RUN.\n",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. IDXFUNC.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  PRICE-TABLE     VALUE \"102030\".\n           05  PRICE       PIC 99 OCCURS 3 TIMES INDEXED BY PRICE-IX.\n       01  SAVED-POSITION  USAGE IS INDEX.\n       01  OTHER-POSITION  USAGE IS INDEX.\n       01  LARGER          PIC 9.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           SET PRICE-IX TO 3\n           SET SAVED-POSITION TO PRICE-IX\n           SET PRICE-IX TO 2\n           SET OTHER-POSITION TO PRICE-IX\n           COMPUTE LARGER =\n               FUNCTION ORD-MAX (SAVED-POSITION OTHER-POSITION)\n           DISPLAY LARGER\n           STOP RUN.\n",
       "diagnostics": [
         {
           "code": "COBOL6979",

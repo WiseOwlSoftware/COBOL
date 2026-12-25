@@ -47,10 +47,10 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// for every edition: the rows the edition's window holds, less the 2023 rows a held row restates. The SORT-MERGE entry is
 /// one such case: below COBOL-2002 it is SELECT and ASSIGN only (§1985:XI.2.3.3 SR2), one rule that answers every clause the
 /// 2002+ sort-merge rows would, so it is a 1985 row and those rows are windowed from 2002 (<see cref="FileModel.BeyondAssign"/>).</para>
-/// <para>⚖ THE SIBLING SITE. Entry rules that are decidable from the CLAUSES ALONE — §2023:12.4.5.5.2 SR2 (no DYNAMIC
-/// or RANDOM on a sequential file) and the §2023:12.4.5.9.3 SR2 screen beside it — stay inline in
-/// <c>FileControlBinder.BindFileControl</c>, because they need nothing resolved and can report as the entry is read.
-/// This table holds the rules that need a RESOLVED DATA ITEM: a key clause names a data-name whose OCCURS
+/// <para>⚖ THE SIBLING SITES. Entry rules that are decidable from the CLAUSES ALONE (§2023:12.4.5.9.3 SR2, §2023:12.4.5.2 SR12) stay inline
+/// in <c>FileControlBinder.BindFileControl</c>, because they need nothing resolved and can report as the entry is read;
+/// §2023:12.4.5.5.2 SR2 (no DYNAMIC or RANDOM on a sequential file) needs the kind of file the file description entry decides and is
+/// <see cref="FileControlKeyScreen"/>'s own. This table holds the rules that need a RESOLVED DATA ITEM: a key clause names a data-name whose OCCURS
 /// ancestry, PICTURE and owning record description are unknown until the data forest is indexed. That is the
 /// whole criterion for which of the two a new entry rule joins — `FILES_DESIGN.md` D19.</para>
 /// <para>⛔ WHICH FORMAT AN ENTRY SPECIFIES IS ONE TABLE TOO, and its home is <see cref="FileEntryFormats"/>:

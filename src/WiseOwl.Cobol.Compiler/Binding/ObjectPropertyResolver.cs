@@ -108,6 +108,13 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
         int subjectProperties = data.Procedure.PropertyOps.Mark();
         var resolved = refs.ResolveImpl(subject, report);
         if (resolved.Place is not { } place || !report) return resolved;
+        // The subject resolved is a node built here: the written reference names its item too, and the word the view is written
+        // over is the last qualifier of that name.
+        if (refs.Site is not null)
+        {
+            data.State.ResolvedOperands.RecordItem(dref, place.Item);
+            data.State.ResolvedOperands.RecordNoReference(view.objectReferenceTerm().dataReference());
+        }
         if (refs.Site?.ApplyObjectView(place, view, subject, subjectProperties) is { } viewed)
             return RefResolution.Resolved(viewed, "");
         return RefResolution.Refused(WrittenSource.Of(dref));

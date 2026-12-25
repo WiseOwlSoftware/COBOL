@@ -122,6 +122,7 @@ internal sealed class ReportNextGroupBinder(DataBinder host, ReportScope scope) 
                         + $"clause may be specified ({EditionInfo.Designated(NextGroupRule("SR3", "§1985:XIII.3.16.3 SR3"))})");
                 continue;   // SR6/SR7 are stated against the page regions, which an unpaged report has none of
             }
+            if (model.PageRefused) continue;   // nor are those of a refused PAGE clause known
             int? minLast = g.Kind is ReportGroupKindModel.ReportHeading or ReportGroupKindModel.PageFooting
                 ? MinimumLastLine(g, model) : null;
             switch (g.Kind, absolute)

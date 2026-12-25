@@ -116,16 +116,11 @@ internal enum OperandContext
 ///         condition", which is exactly <see cref="OperandContext.ArithmeticIndexWindow"/> plus
 ///         <see cref="OperandContext.ArithmeticIndexNameWindow"/>; CALL BY VALUE is exempt because SR22 screens
 ///         the operand itself.</item>
-///   <item><b>IndexDataItemAdmitted</b> — does §2023:13.18.60.3 SR10 admit a class-INDEX <i>data item</i> here?
-///         ⛔ THIS IS A THIRD AXIS, NOT A CONSEQUENCE OF THE FIRST, and treating it as one was a measured
-///         over-reach: SR10's list is "a SEARCH or SET statement, a relation condition, an intrinsic function
-///         argument, an inline method invocation argument, the USING phrase of a procedure division header, or
-///         the USING phrase of a CALL or INVOKE statement" — which is NOT §2023:13.18.38.3 SR7's list and NOT
-///         §2023:8.8.1.1's class rule. Deriving it from "class index is not class numeric" rejected
-///         <c>SET IN1 TO IDN1</c> in EIGHT NIST programs (IC106A · IC107A · IC207A · IC208A · NC131A · NC133A ·
-///         NC135A · NC236A), every one of them a SET statement SR10 names outright. A rule that enumerates
-///         CONTEXTS cannot be modelled as a property of the operand (feedback_model_the_rule_shape_not_one_case).
-///         </item>
+///   <item><b>IndexOperandAdmitted</b> — does the position's class screen admit a class-INDEX operand beside the numeric
+///         ones? The sender of an index-assignment SET does (§2023:14.9.39), and nothing else that screens. This is a
+///         CLASS question. The places a statement may NAME an index data item at all (§2023:13.18.60.3 SR10, a list of
+///         contexts) are not an axis of this table: they are asked once, at the statement funnel, of every name the
+///         statement writes (<c>ExplicitReferenceRules</c>).</item>
 ///   <item><b>BooleanOperandAdmitted</b> — does the position's written shape ALSO read as a boolean expression, so that a
 ///         class-boolean operand is as legal here as a numeric one? A parenthesized sole intrinsic argument is both "an
 ///         arithmetic expression" (§2023:8.8.1.1) and "a boolean expression enclosed in parentheses" (§2023:8.8.2), the two
@@ -141,34 +136,23 @@ internal enum OperandContext
 /// repository's most reproducible defect shape — into a question that cannot be asked.</summary>
 internal static class OperandContextRules
 {
-    /// <summary>⛔ SR10's ANSWER AT AN EDITION — the one question an operand position asks about an index
-    /// data item. The table's <c>IndexDataItemAdmitted</c> column is §2023:13.18.60.3 SR10's list, which is
-    /// §2002:13.16.58.2 SR9's; the COBOL-85 list, §1985:VI.5.14.3 SR5 ("a SEARCH or SET statement, a relation condition,
-    /// the USING phrase of a Procedure Division header, or the USING phrase of a CALL statement"), lacks "an intrinsic
-    /// function argument", so below 2002 that row answers no. Every other row of the column is on both lists.</summary>
-    internal static bool IndexDataItemAdmittedAt(this OperandContext c, EditionInfo edition) =>
-        c.Rules().IndexDataItemAdmitted && (edition.IndexItemMayBeFunctionArgument || c != OperandContext.FunctionArgument);
-
-    internal static (bool NumericClassScreen, bool IndexNameScreen, bool IndexDataItemAdmitted, bool BooleanOperandAdmitted) Rules(
+    internal static (bool NumericClassScreen, bool IndexNameScreen, bool IndexOperandAdmitted, bool BooleanOperandAdmitted) Rules(
         this OperandContext c) => c switch
     {
-        //                                       §2023:8.8.1.1   §2023:13.18.38.3 SR7   §2023:13.18.60.3 SR10   §2023:8.8.2
+        //                                       §2023:8.8.1.1   §2023:13.18.38.3 SR7   class index too          §2023:8.8.2
         OperandContext.Arithmetic            => (true,      true,            false,              false),
-        OperandContext.FunctionArgument      => (false,     true,            true,               false),   // SR10: "an intrinsic function argument"
-        OperandContext.CallByValue           => (false,     false,           true,               false),   // SR10: "the USING phrase of a CALL"
+        OperandContext.FunctionArgument      => (false,     true,            false,              false),   // no class screen: each function's argument rules judge
+        OperandContext.CallByValue           => (false,     false,           false,              false),   // no class screen: §2023:14.9.4.3 SR22 judges
         // A parenthesized sole argument: Arithmetic's row, plus the boolean expression the same written shape can be.
         OperandContext.GroupedFunctionArgument => (true,    true,            false,              true),
-        // ⛔ THE TWO INDEX LISTS ARE DIFFERENT, SO THEY ARE TWO ROWS. r7 (index-NAME) lists "as
-        // a subscript; in the VARYING phrase of a PERFORM statement; in the VARYING phrase of a SEARCH
-        // statement; in the SET statement; as an operand in a relation condition". SR10 (index DATA ITEM)
-        // lists "a SEARCH or SET statement, a relation condition, an intrinsic function argument, …". One
-        // member serving both could not say no to an index data item in a subscript or PERFORM
-        // VARYING, and every such site would answer SR10's question with r7's list.
-        //   · the bare sender of an index-assignment SET: on BOTH. Every other SET amount is an arithmetic expression, which
-        //     neither list opens to an index. (A relation condition and SEARCH are on both lists too, but their OPERAND is
-        //     a bare name — FieldOperand — never an expression.)
+        // ⛔ TWO ROWS FOR THE INDEX WINDOWS. r7 (index-NAME) lists "as a subscript; in the VARYING phrase of a PERFORM
+        // statement; in the VARYING phrase of a SEARCH statement; in the SET statement; as an operand in a relation
+        // condition"; a class-index DATA ITEM is an operand of the SET statement and of a relation condition only.
+        //   · the bare sender of an index-assignment SET: an index-name and an index data item. Every other SET amount is
+        //     an arithmetic expression, which admits neither. (A relation condition's and SEARCH's OPERAND is a bare name,
+        //     a FieldOperand, never an expression.)
         OperandContext.ArithmeticIndexWindow => (true,      false,           true,               false),
-        //   · a subscript's compound segment, PERFORM VARYING FROM/BY: on r7's list only. (The SIMPLE
+        //   · a subscript's compound segment, PERFORM VARYING FROM/BY: an index-name only. (The SIMPLE
         //     subscript never comes through here — ReferenceResolver screens it by the same two rules.)
         OperandContext.ArithmeticIndexNameWindow => (true,  false,           false,              false),
         //   · the Report Writer's VARYING FROM/BY (§2023:13.18.64.2: plain arithmetic-expression-1/-2) is on
@@ -177,7 +161,7 @@ internal static class OperandContextRules
         _ => throw new ArgumentOutOfRangeException(nameof(c), c,
             "a new OperandContext must declare ALL FOUR axes in OperandContextRules.Rules() — whether ISO "
             + "§2023:8.8.1.1's class screen governs the position, whether §2023:13.18.38.3 r7's index-name screen applies, "
-            + "whether §2023:13.18.60.3 SR10 admits a class-index DATA item, and whether §2023:8.8.2 makes a class-boolean "
+            + "whether the class screen admits a class-index operand, and whether §2023:8.8.2 makes a class-boolean "
             + "operand a legal alternative to the numeric ones. A context that declares none "
             + "acquires §2023:8.8.1.1 by default, which is the shape of kb/Work PB169–PB172."),
     };
@@ -751,22 +735,8 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         // twin ScreenResultant rejects it. NonNumericOperandKind only DESCRIBES a rejection the
         // §2023:8.5.2.1 Table-2 classifier has already made.
         var rules = context.Rules();
-        // ⛔ SR10 IS ASKED BEFORE §2023:8.8.1.1, because it is a DIFFERENT rule about a DIFFERENT thing: §2023:8.8.1.1
-        // says what an arithmetic expression may be built from, §2023:13.18.60.3 SR10 enumerates the CONTEXTS an
-        // index data item may be referenced in — and SET, SEARCH and a relation condition are on that list by
-        // name. Deriving SR10 from "class index is not class numeric" rejected `SET IN1 TO IDN1` in eight NIST
-        // programs; the rule enumerates contexts, so the context has to answer — and where it answers no (a
-        // subscript, PERFORM VARYING) the operand falls through to §2023:8.8.1.1's class screen.
-        bool indexItem = p.DenotedItem is not null && p.Item.Pic is { Usage: Usage.Index };
-        if (indexItem && context.IndexDataItemAdmittedAt(ctx.Edition.Edition)) return new BoundNumRef(p);
-        // A position with no class screen of its own (an intrinsic argument) that the edition's SR10 list does not name:
-        // at COBOL-85 a function argument. The §2023:8.8.1.1 positions fall through to their class screen.
-        if (indexItem && !rules.NumericClassScreen)
-        {
-            ctx.Edition.Error(DiagnosticCatalog.IndexDataItemContext, $"the index data item '{p.Item.DisplayName}' "
-                + $"is an intrinsic function argument: {ctx.Edition.Edition.IndexDataItemRule()}");
-            return BoundFailure.Refused<BoundExprError>(ctx.Edition, "an index data item as an intrinsic function argument (§1985:VI.5.14.3 SR5)");
-        }
+        // Where a statement may NAME an index data item (§2023:13.18.60.3 SR10) is asked at the statement funnel, of every
+        // name the statement writes (ExplicitReferenceRules); this is the class question of the position alone.
         if (rules.NumericClassScreen && !ClassScreenAdmits(new BoundFieldOperand(p), context))
         {
             string what = NonNumericOperandKind(p, ctx.Edition.Edition);
@@ -1829,10 +1799,12 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>⛔ THE ONE VERDICT OF THE CLASS SCREEN, for both its doors (<see cref="OperandRef"/>, <see cref="ScreenIdentifierOperand"/>):
     /// the §2023:8.8.1.1 numeric class (<see cref="IntrinsicArgumentRules.IsArithmeticOperandClass"/>), and — where the position's fourth axis says its
-    /// written shape is also a boolean expression (<see cref="OperandContextRules.Rules"/>) — class boolean (§2023:8.8.2).</summary>
+    /// written shape is also a boolean expression (<see cref="OperandContextRules.Rules"/>) — class boolean (§2023:8.8.2), and in
+    /// the window of an index-assignment SET class index (§2023:14.9.39).</summary>
     private static bool ClassScreenAdmits(BoundOperand operand, OperandContext context) =>
         IntrinsicArgumentRules.IsArithmeticOperandClass(operand)
-        || context.Rules().BooleanOperandAdmitted && IntrinsicArgumentRules.ClassOf(operand) is CobolClass.Boolean;
+        || context.Rules().BooleanOperandAdmitted && IntrinsicArgumentRules.ClassOf(operand) is CobolClass.Boolean
+        || context.Rules().IndexOperandAdmitted && IntrinsicArgumentRules.ClassOf(operand) is CobolClass.Index;
 
     /// <summary>The closing sentence of a strict §2023:8.8.1.1 refusal: the <c>--permissive</c> digit-decoding extension is
     /// named only for an operand it can actually read (<see cref="IntrinsicArgumentRules.IsDigitDecodable"/>).</summary>

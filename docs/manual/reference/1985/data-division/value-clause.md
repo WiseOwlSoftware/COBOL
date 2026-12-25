@@ -277,7 +277,7 @@ conditional variable holds one of the values, or a value within one of the range
 ## Proven by
 
 <!-- generated:proven-by -->
-60 conformance-suite test(s) name a rule of this entry in their header:
+64 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.16.61@2002-VALUE-CLAUSE/g2-value-sr10-sub-ws`
 - `conformance-suite/cases/13.16.61@2002-VALUE-CLAUSE/g2-value-sr10-sub-ws-ok`
@@ -338,5 +338,9 @@ conditional variable holds one of the values, or a value within one of the range
 - `conformance-suite/cases/XIII.3.22@1985-VALUE-CLAUSE/1985-SR-XIII_3_22_3-1`
 - `conformance-suite/cases/XIII.3.22@1985-VALUE-CLAUSE/1985-SR-XIII_3_22_3-2`
 - `conformance-suite/cases/XIII.3.22@1985-VALUE-CLAUSE/g85_f07_07`
+- `conformance-suite/cases/XIII.3.22@1985-VALUE-CLAUSE/rw85-alphanumeric-value-numeric`
+- `conformance-suite/cases/XIII.3.22@1985-VALUE-CLAUSE/rw85-numeric-value-nonnumeric`
+- `conformance-suite/cases/XIII.3.22@1985-VALUE-CLAUSE/rw85-sign-and-value-ok`
+- `conformance-suite/cases/XIII.3.22@1985-VALUE-CLAUSE/rw85-value-of-edited-and-justified-items`
 - `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/pb7034_report_group_entry_formats_85`
 <!-- /generated:proven-by -->

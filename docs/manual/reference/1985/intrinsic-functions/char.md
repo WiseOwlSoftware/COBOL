@@ -127,7 +127,7 @@ q
 ## Proven by
 
 <!-- generated:proven-by -->
-9 conformance-suite test(s) name a rule of this entry in their header:
+12 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/A.2.9@1985-CHAR-FUNCTION/1989-GR-A_2_9_1-p1`
 - `conformance-suite/cases/A.2.9@1985-CHAR-FUNCTION/1989-RV-A_2_9_4-1`
@@ -137,5 +137,8 @@ q
 - `conformance-suite/cases/A.2.9@1985-CHAR-FUNCTION/pb6019_argument_breach_text_85`
 - `conformance-suite/cases/A.2.9@1985-CHAR-FUNCTION/w85_pb7024_char_native`
 - `conformance-suite/cases/A.2.9@1985-CHAR-FUNCTION/w85_pb7024_char_ord`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-char-argument-with-a-fraction`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-integer-arguments-ok`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-numeric-function-as-an-integer`
 - `conformance-suite/wiseowl/cases/III@1985-section-preamble/w85_pb7024_pin_native_character_set`
 <!-- /generated:proven-by -->
