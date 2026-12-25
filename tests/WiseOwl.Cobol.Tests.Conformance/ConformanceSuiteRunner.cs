@@ -3,6 +3,8 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Cli;
+using WiseOwl.Cobol.Compiler.Backend;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
@@ -111,7 +113,35 @@ internal static partial class ConformanceSuiteRunner
         finally { ScratchDirectory.Remove(work); }
     }
 
-    private static string? WhyNotApplicable(string edition, SuiteTest test)
+    /// <summary>Bind the source of the accepted or flagged test <paramref name="test"/> at <paramref name="edition"/> as the suite
+    /// compiles it, check only, listing in <paramref name="unrecorded"/> each written reference the bind recorded as nothing
+    /// (<c>ReferenceRecordDriftTests</c>).</summary>
+    internal static CompilerDriver.Result CheckTest(SuiteTest test, string edition, ICollection<string> unrecorded)
+    {
+        string work = ScratchDirectory.Create("check");
+        try
+        {
+            foreach (SuiteBuildStep step in (test.Build ?? []).TakeWhile(s => s.File is not null))
+                _ = Compile(UnitOptions(test.Source, test.SourceFormat, test.Files, step.File!, step.Output!, step.Options, edition, work), null, "", "");
+            return CompilerDriver.Compile(AcceptOptions(test, edition, work) with { CheckOnly = true, UnrecordedReferences = unrecorded }, Backends.Create(BackendId.CSharp));
+        }
+        finally { ScratchDirectory.Remove(work); }
+    }
+
+    /// <summary><see cref="CheckTest"/> for a refused program: the statements of it that bind are asked the same.</summary>
+    internal static CompilerDriver.Result CheckRefusal(SuiteRefusal refusal, string edition, ICollection<string> unrecorded)
+    {
+        string work = ScratchDirectory.Create("check");
+        try
+        {
+            foreach (SuiteBuildStep step in (refusal.Build ?? []).TakeWhile(s => s.File is not null))
+                _ = Compile(UnitOptions(refusal.Source, refusal.SourceFormat, refusal.Files, step.File!, step.Output!, step.Options, edition, work), null, "", "");
+            return CompilerDriver.Compile(RefusalOptions(refusal, edition, work) with { CheckOnly = true, UnrecordedReferences = unrecorded }, Backends.Create(BackendId.CSharp));
+        }
+        finally { ScratchDirectory.Remove(work); }
+    }
+
+    internal static string? WhyNotApplicable(string edition, SuiteTest test)
     {
         SuiteProfile profile = ConformanceSuite.Profile;
         if (!profile.Editions.Contains(edition))

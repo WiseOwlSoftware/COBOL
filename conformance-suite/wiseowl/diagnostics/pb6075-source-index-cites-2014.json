@@ -1,1 +1,1 @@
-{"refuse-at": ["2014"], "expect": "§2014:14.9.24.2 SR1; §2014:13.18.60.2 SR10"}
+{"refuse-at": ["2014"], "expect": "(ISO §2014:14.9.24.2 SR1; \"An index data item may be referenced explicitly only in a SEARCH or SET statement, a relation condition, an intrinsic function argument, an inline method invocation argument, the USING phrase of a procedure division header, or the USING phrase of a CALL or INVOKE statement\" (ISO §2014:13.18.60.2 SR10)"}
