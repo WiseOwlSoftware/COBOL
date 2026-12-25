@@ -56,6 +56,10 @@
       *> 19, c) 3: a hexadecimal format is not excepted, so NX"004a"
       *> matches NX"004A" (unmatched: the content is the character of
       *> that code and not z).
+      *> 20, b): partial-word-1 may be as long as the text-word, "an
+      *> equal number of contiguous characters": WW1 and WW2 name no
+      *> data item and are replaced as a whole, by LEADING and by
+      *> TRAILING.
       *> 15, SR1: a COPY statement is no part of a literal; the
       *> characters stay as they are.
        IDENTIFICATION DIVISION.
@@ -104,6 +108,8 @@
                ==PA== BY ==PB==
                ==PB== BY ==PC==
                LEADING ==px-== BY ==LA-==
-               ==NX"004a"== BY ==N"z"==.
+               ==NX"004a"== BY ==N"z"==
+               LEADING ==WW1== BY ==W6==
+               TRAILING ==WW2== BY ==K5==.
            DISPLAY "15 " "COPY CPYMATCH. END".
            STOP RUN.

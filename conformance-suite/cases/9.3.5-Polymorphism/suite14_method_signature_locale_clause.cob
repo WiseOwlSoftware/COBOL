@@ -15,6 +15,10 @@
       *> selects the method and with EC-OO-UNIVERSAL where parametric
       *> polymorphism, an optional feature, is not provided. EC-OO
       *> takes both. The edited text is the locale's and is not shown.
+      *> NUM-IT takes PIC 9(3), without a LOCALE phrase: the second
+      *> program, whose LOCALE clause differs from that of the class,
+      *> matches it. Fails if the clauses of the two source elements
+      *> are compared, not the LOCALE phrases of the items.
        >>TURN EC-OO-METHOD EC-OO-UNIVERSAL CHECKING ON
        IDENTIFICATION DIVISION.
        CLASS-ID. PLSHOWER INHERITS FROM BASE.
@@ -36,6 +40,15 @@
            DISPLAY "INVOKED"
            GOBACK.
        END METHOD SHOW-IT.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. NUM-IT.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 P PIC 9(3).
+       PROCEDURE DIVISION USING P.
+           IF P = 7 DISPLAY "NUMBER".
+           GOBACK.
+       END METHOD NUM-IT.
        END OBJECT.
        END CLASS PLSHOWER.
        IDENTIFICATION DIVISION.
@@ -69,6 +82,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 U-REF USAGE OBJECT REFERENCE.
+       01 N PIC 9(3) VALUE 7.
        01 A PIC $Z9.99 LOCALE IS LC SIZE IS 20.
        PROCEDURE DIVISION.
        DECLARATIVES.
@@ -81,6 +95,7 @@
        MAIN-SEC SECTION.
        MAIN-P.
            INVOKE PLSHOWER "New" RETURNING U-REF
+           INVOKE U-REF "NUM-IT" USING N
            MOVE 12.5 TO A
            INVOKE U-REF "SHOW-IT" USING A
            DISPLAY "MATCHED"

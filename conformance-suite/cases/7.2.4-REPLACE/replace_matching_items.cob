@@ -43,6 +43,10 @@
       *> 15, b): a partial word matches the leftmost (LEADING) or the
       *> rightmost (TRAILING) characters alone; LX stands last in LA-LX
       *> and TX first in TX-TB, so neither is replaced (else: ac).
+      *> 16, b): partial-word-1 may be as long as the text-word, "an
+      *> equal number of contiguous characters": WW1 and WW2 name no
+      *> data item and are replaced as a whole, by LEADING and by
+      *> TRAILING.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RPLMATCH.
        DATA DIVISION.
@@ -82,7 +86,9 @@
                ==old-v== BY =="word"==
                ==N"ab"== BY ==N"zz"==
                LEADING ==px-== BY ==LA-==
-               ==NX"004a"== BY ==N"z"==.
+               ==NX"004a"== BY ==N"z"==
+               LEADING ==WW1== BY ==W6==
+               TRAILING ==WW2== BY ==K5==.
            DISPLAY "1 " X1, Y1.
            DISPLAY "2 " "A"   &   "B".
            DISPLAY "3 " "Q""R".
@@ -105,4 +111,5 @@
            IF NJ = N"z" DISPLAY "14 matched"
            ELSE DISPLAY "14 not matched".
            DISPLAY "15 " LA-LX TX-TB.
+           DISPLAY "16 " WW1 WW2.
            STOP RUN.

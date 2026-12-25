@@ -23,6 +23,9 @@ NOMATCH EC-OO-METHOD
 E JUST
  bound TJ
 NOMATCH EC-OO-METHOD                   
+E JUST ADDED
+ bound TX
+NOMATCH EC-OO-METHOD                   
 E SIGN
  bound TS
 NOMATCH EC-OO-METHOD                   
