@@ -6,4 +6,5 @@
   {"test": "2002-GR-13_16_41_3-18", "test-digest": "25fb00eaca6cc5c1", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-GR-13_16_41_3-19", "test-digest": "77fd02084f71e29a", "shows": ["limits"], "how": "read", "reader": "claude-sonnet-5-6"},
   {"test": "GR-13_18_43_4-18", "test-digest": "0c1ac58d98694811", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "record_format_3_size_of_each_description", "test-digest": "71e371dbd70f676f", "shows": ["limits", "size"], "how": "read", "reader": "claude-sonnet-5-6"},
   {"test": "suite14_record_format_3", "test-digest": "7728d114e7d9ee7b", "shows": [], "how": "read", "reader": "opus"}]}

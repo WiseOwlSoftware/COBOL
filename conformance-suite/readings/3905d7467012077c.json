@@ -5,4 +5,5 @@
   {"id": "table", "text": "syntax accepted: the ORDER TABLE clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "RV-15_85_4-1", "test-digest": "79d2b10d307de524", "shows": ["compare"], "how": "read", "reader": "sonnet"},
-  {"test": "RV-15_85_4-2", "test-digest": "7838cfba66a9ffae", "shows": ["compare", "ec"], "how": "read", "reader": "sonnet"}]}
+  {"test": "RV-15_85_4-2", "test-digest": "7838cfba66a9ffae", "shows": ["compare", "ec"], "how": "read", "reader": "sonnet"},
+  {"test": "locale_and_order_table_of_a_national_literal", "test-digest": "e5809cf869e827e7", "shows": ["compare", "table"], "how": "read", "reader": "sonnet"}]}

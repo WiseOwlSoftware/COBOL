@@ -1,5 +1,10 @@
 {"rule-digest": "c81e42c93ecf6f24",
  "parts": [
-  {"id": "rule", "text": "the rule refers to other rules", "observable": "no", "restricts": "no", "clause": "§2023:13.18.63.3 SR16", "quote": "Syntax rules 10, 11,12,13,14,and 15 above apply"}],
+  {"id": "rule-10", "text": "SR10: boolean literals, no longer than the item", "observable": "yes", "restricts": "yes"},
+  {"id": "rule-11", "text": "SR11: a numeric literal is edited; an alphanumeric-edited or national-edited item is not edited", "observable": "yes", "restricts": "no"},
+  {"id": "rule-12", "text": "SR12: no VALUE with or under REDEFINES", "observable": "yes", "restricts": "yes"},
+  {"id": "rule-13", "text": "SR13: group-level literal of the category of the group, none below", "observable": "yes", "restricts": "yes"},
+  {"id": "rule-14", "text": "SR14: restrictions on items under a group VALUE", "observable": "yes", "restricts": "yes"},
+  {"id": "rule-15", "text": "SR15: screen section literal", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "suite23_table_value_literals", "test-digest": "273a951fa60734ea", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "suite23_table_value_literals", "test-digest": "273a951fa60734ea", "shows": ["rule-11"], "how": "read", "reader": "claude-sonnet-5-6"}]}

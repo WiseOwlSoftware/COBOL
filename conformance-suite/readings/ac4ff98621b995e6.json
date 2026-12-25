@@ -16,5 +16,6 @@
   {"test": "pb5579_write_file_indexed_relative", "test-digest": "55210023f9e665e1", "shows": ["file", "f2"], "how": "read", "reader": "sonnet"},
   {"test": "pb5579_write_file_sequential", "test-digest": "9a2dbcefee50efb2", "shows": ["file", "from"], "how": "read", "reader": "sonnet"},
   {"test": "suite14_feature_mnemonic_in_write", "test-digest": "9a87a04f1e825acf", "shows": ["mnemonic"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_linage_end_of_page", "test-digest": "e26e3eda03a45f53", "shows": ["eop"], "how": "read", "reader": "sonnet"},
   {"test": "write_before_after_line_counter", "test-digest": "f8cc8585fe1d228c", "shows": ["advancing"], "how": "read", "reader": "sonnet"},
   {"test": "write_before_and_after", "test-digest": "e0d7aa3a96947a68", "shows": ["both"], "how": "read", "reader": "sonnet"}]}

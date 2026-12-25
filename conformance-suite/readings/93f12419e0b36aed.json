@@ -12,6 +12,7 @@
   {"test": "GR-13_18_60_4-14", "test-digest": "557a947c53a4f672", "shows": [], "how": "read", "reader": "opus"},
   {"test": "GR-13_18_60_4-15", "test-digest": "1855900443ed6029", "shows": [], "how": "read", "reader": "opus"},
   {"test": "GR-13_18_60_4-26", "test-digest": "c3f15c49f86369c8", "shows": ["pointer"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "float_binary_byte_order_of_each_phrase", "test-digest": "11ca22d75534525a", "shows": ["endianness"], "how": "read", "reader": "claude-sonnet-5-6"},
   {"test": "float_usage", "test-digest": "576965dfba9bad50", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2-usage-every-2002-form", "test-digest": "59623c23504281cf", "shows": ["binary", "simple", "object"], "how": "read", "reader": "opus"},
   {"test": "pb1112_active_class_universal", "test-digest": "99fc05617ea444cd", "shows": [], "how": "read", "reader": "opus"},

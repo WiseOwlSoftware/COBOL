@@ -2,4 +2,5 @@
  "parts": [
   {"id": "device", "text": "the phrase depends on the device", "observable": "implementor", "restricts": "no", "clause": "§2014:A.3", "quote": "is dependent upon a device capable of vertical positioning or of an action based on mnemonic-name"}],
  "pairs": [
+  {"test": "suite14_linage_end_of_page", "test-digest": "e26e3eda03a45f53", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "write_before_after_line_counter", "test-digest": "f8cc8585fe1d228c", "shows": [], "how": "read", "reader": "opus"}]}

@@ -12,4 +12,5 @@
   {"test": "pb1425_predefined_object_operands", "test-digest": "52c78cde7053fc6b", "shows": ["class"], "how": "read", "reader": "sonnet"},
   {"test": "pb815_raising_factory_interface", "test-digest": "2737000fb77589ea", "shows": ["class", "factory", "interface"], "how": "read", "reader": "sonnet"},
   {"test": "pb9187_goback_raising_active_class_factory", "test-digest": "2030e4090051c354", "shows": ["factory", "other"], "how": "read", "reader": "sonnet"},
+  {"test": "strong14_active_class_object_and_a_factory_raising_phrase", "test-digest": "ca735e62b1d36093", "shows": ["class", "factory", "fatal"], "how": "read", "reader": "sonnet"},
   {"test": "strong14_object_not_in_the_raising_phrase_is_fatal", "test-digest": "94da08875de6e9d1", "shows": ["fatal"], "how": "read", "reader": "sonnet"}]}

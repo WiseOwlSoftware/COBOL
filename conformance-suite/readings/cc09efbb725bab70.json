@@ -11,4 +11,4 @@
   {"test": "s14-composite-divide", "test-digest": "2b6e3588c555feea", "shows": ["limit"], "how": "read", "reader": "sonnet"},
   {"test": "s14-composite-multiply", "test-digest": "c9739d7e1279cf7b", "shows": ["limit"], "how": "read", "reader": "sonnet"},
   {"test": "s14-composite-subtract", "test-digest": "6cbe353bc2f36248", "shows": ["limit"], "how": "read", "reader": "sonnet"},
-  {"test": "strong14_composite_leaves_out_floating_point", "test-digest": "3db316c9768122f0", "shows": ["float"], "how": "read", "reader": "sonnet"}]}
+  {"test": "strong14_composite_leaves_out_floating_point", "test-digest": "1998f8d41a08b093", "shows": ["float"], "how": "read", "reader": "sonnet"}]}

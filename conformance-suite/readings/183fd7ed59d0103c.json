@@ -1,5 +1,7 @@
 {"rule-digest": "183fd7ed59d0103c",
  "parts": [
-  {"id": "rule", "text": "the rule refers to other rules", "observable": "no", "restricts": "no", "clause": "§2023:13.18.63.3 SR34", "quote": "Syntax rules 11, 17, and 25 above apply"}],
+  {"id": "rule-11", "text": "SR11: a numeric literal is edited; an alphanumeric-edited item is not edited", "observable": "yes", "restricts": "no"},
+  {"id": "rule-17", "text": "SR17: VALUE and VALUES are equivalent", "observable": "yes", "restricts": "no"},
+  {"id": "rule-25", "text": "SR25: no format 3, 4 or 5 VALUE under CONSTANT RECORD (no format 4 entry can be there)", "observable": "no", "restricts": "no", "clause": "§2023:13.18.15.3", "quote": "The CONSTANT RECORD clause may be specified only in the local-storage or working-storage sections."}],
  "pairs": [
-  {"test": "suite23_report_value_literals", "test-digest": "725d920604a9a3fc", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "suite23_report_value_literals", "test-digest": "725d920604a9a3fc", "shows": ["rule-11", "rule-17"], "how": "read", "reader": "claude-sonnet-5-6"}]}

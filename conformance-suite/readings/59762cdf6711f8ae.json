@@ -3,4 +3,5 @@
   {"id": "term", "text": "All exception-names are context-sensitive because they may appear only following [the phrases listed].", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-14_2_3-12", "test-digest": "789f94b8d920f752", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "exception_names_are_user_words_elsewhere", "test-digest": "4e68d73a0681a91b", "shows": ["term"], "how": "read", "reader": "sonnet"},
   {"test": "l1_exit_raising_ecuser_listed", "test-digest": "ad626853941ec1f7", "shows": [], "how": "read", "reader": "sonnet"}]}

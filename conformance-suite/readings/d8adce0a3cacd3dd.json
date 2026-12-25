@@ -8,4 +8,4 @@
  "pairs": [
   {"test": "GR-14_2_3-12", "test-digest": "789f94b8d920f752", "shows": ["ec"], "how": "read", "reader": "sonnet"},
   {"test": "interface_conforms_to_itself_2023", "test-digest": "f6fc785ec99b94dd", "shows": ["class", "interface"], "how": "read", "reader": "sonnet"},
-  {"test": "suite23_raising_table_name_and_subclass", "test-digest": "c9cd84fbbfeeaf8c", "shows": ["subclass"], "how": "read", "reader": "sonnet"}]}
+  {"test": "suite23_raising_table_name_and_subclass", "test-digest": "c9cd84fbbfeeaf8c", "shows": ["table", "subclass"], "how": "read", "reader": "sonnet"}]}

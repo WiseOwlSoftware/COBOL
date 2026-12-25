@@ -11,6 +11,7 @@
   {"id": "processor", "text": "FLOAT-BINARY-128, FLOAT-DECIMAL-16, FLOAT-DECIMAL-34 and encoding-phrase", "observable": "no", "restricts": "no", "clause": "§2023:A.3", "quote": "The usages FLOAT-DECIMAL-16 and FLOAT-DECIMAL-34 are dependent on the capabilities of the processor"}],
  "pairs": [
   {"test": "GR-13_18_60_4-26", "test-digest": "c3f15c49f86369c8", "shows": ["pointer"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "float_binary_byte_order_of_each_phrase", "test-digest": "11ca22d75534525a", "shows": ["endianness"], "how": "read", "reader": "claude-sonnet-5-6"},
   {"test": "g2-usage-every-2002-form", "test-digest": "59623c23504281cf", "shows": ["binary", "simple", "object", "pointer"], "how": "read", "reader": "claude-sonnet-5-6"},
   {"test": "message-tag-usage", "test-digest": "6c3bb550b2f54b4c", "shows": ["message-tag"], "how": "read", "reader": "opus"},
   {"test": "pb7881_redefines_byte_order", "test-digest": "5fa4d80e244468a7", "shows": ["endianness"], "how": "read", "reader": "claude-sonnet-5-6"},

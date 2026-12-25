@@ -5,4 +5,6 @@
   {"id": "inside", "text": "the characters inside the other ranges", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-C_2_1-T1_1", "test-digest": "516cb019087c362b", "shows": ["basic"], "how": "read", "reader": "sonnet"},
+  {"test": "annex_b_latin_letters_in_words_2014", "test-digest": "ec5dc2b8a7839e0f", "shows": ["ends", "inside"], "how": "read", "reader": "sonnet"},
+  {"test": "annex_c_latin_letters_in_words", "test-digest": "e967cbe1b8d73467", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "suite14_basic_characters_in_user_words", "test-digest": "357e8bbc1e04c79e", "shows": [], "how": "read", "reader": "sonnet"}]}

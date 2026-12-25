@@ -1,6 +1,8 @@
 {"rule-digest": "0525974649adf7f1",
  "parts": [
-  {"id": "rule", "text": "the rule refers to other rules", "observable": "no", "restricts": "no", "clause": "§2023:13.18.63.4 GR24", "quote": "General rule 18 applies"}],
+  {"id": "ends", "text": "14.7.8 in this format: the range includes literal-1 and literal-2", "observable": "yes", "restricts": "no"},
+  {"id": "between", "text": "14.7.8 in this format: the range includes the values between them", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb5577-validate-content-order", "test-digest": "116f649f44549c96", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb5577-validate-content-stage", "test-digest": "5b4830bd670f0c0b", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb5577-validate-content-order", "test-digest": "116f649f44549c96", "shows": [], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "pb5577-validate-content-stage", "test-digest": "5b4830bd670f0c0b", "shows": [], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "value_content_validation_ranges_and_words", "test-digest": "e600a8738d84cddb", "shows": ["ends", "between"], "how": "read", "reader": "claude-sonnet-5-6"}]}

@@ -15,6 +15,7 @@
   {"test": "pb1294-sum-data-name-same-group-not-repeating", "test-digest": "f59e596c1e13a427", "shows": ["same-group"], "how": "read", "reader": "claude-sonnet-5-6"},
   {"test": "pb1294-sum-data-name-subscripted", "test-digest": "7ea6ab6990522200", "shows": ["numeric"], "how": "read", "reader": "claude-sonnet-5-6"},
   {"test": "pb1294-sum-data-name-with-upon", "test-digest": "50ad3a974d04fc43", "shows": ["upon"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "pb5253_sum_counter_of_another_report", "test-digest": "2d30ddcf403dcb24", "shows": ["other-report"], "how": "read", "reader": "claude-sonnet-5-6"},
   {"test": "suite02-sum-nonrepeating-addends-control", "test-digest": "f9d70692a272c680", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14-sum-page-footing-of-page-heading", "test-digest": "925e5422ee1d3bf6", "shows": ["types"], "how": "read", "reader": "opus"},
   {"test": "suite14-sum-report-footing-of-report-heading", "test-digest": "d5be7b0733affd71", "shows": ["types"], "how": "read", "reader": "opus"},

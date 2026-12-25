@@ -1,5 +1,7 @@
 {"rule-digest": "5c5cb502e88f971a",
  "parts": [
-  {"id": "rule", "text": "the rule refers to other rules", "observable": "no", "restricts": "no", "clause": "§2023:13.18.63.3 SR24", "quote": "Syntax rules 10 and 17 above apply"}],
+  {"id": "rule-10", "text": "SR10: boolean literals, no longer than the item", "observable": "yes", "restricts": "yes"},
+  {"id": "rule-17", "text": "SR17: VALUE and VALUES are equivalent", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "SR-13_18_63_3-24", "test-digest": "498e92cf14944d8a", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "SR-13_18_63_3-24", "test-digest": "498e92cf14944d8a", "shows": ["rule-17"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "value_condition_name_of_a_boolean_item", "test-digest": "6c279bbfc90f69b8", "shows": ["rule-17"], "how": "read", "reader": "claude-sonnet-5-6"}]}

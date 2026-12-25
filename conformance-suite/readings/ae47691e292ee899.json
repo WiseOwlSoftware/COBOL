@@ -10,4 +10,5 @@
  "pairs": [
   {"test": "ec_validate_names_every_position", "test-digest": "1867a31b3db1ce5b", "shows": ["exit", "goback", "use", "when", "raise", "turn"], "how": "read", "reader": "sonnet"},
   {"test": "pb7243-validate-first-condition-when", "test-digest": "dcfdedcef1773637", "shows": ["when", "turn"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_exit_program_raising_a_validate_name", "test-digest": "79b0e334f4b67f7e", "shows": ["exit", "use", "turn"], "how": "read", "reader": "sonnet"},
   {"test": "suite14_validate_level_3_names_raised", "test-digest": "242e00216082a3ec", "shows": ["goback", "use", "raise", "turn"], "how": "read", "reader": "sonnet"}]}
