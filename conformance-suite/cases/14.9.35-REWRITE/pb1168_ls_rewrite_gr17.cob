@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1168_ls_rewrite_gr17
 *> rules: [GR-14.9.35.4-14, GR-14.9.35.4-17, GR-9.1.7.2-p2,
-*>    GR-9.1.7.2-p3]
+*>    GR-9.1.7.2-p3, GR-9.1.1-p6]
 *> accept: {from: 2023}
 *> requires: [A.3-32, A.3-35,
 *>    A.4.12]

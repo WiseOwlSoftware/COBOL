@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: write_line_sequential_trailing_spaces_2023
-*> rules: [GR-14.9.51.4-21]
+*> rules: [GR-14.9.51.4-21, GR-14.9.51.4-22, GR-9.1.1-p6]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb8290_function_before_a_tested_bound
       *> rules: [GR-14.6.4-p2, 2014-GR-14.6.4-p2,
-      *>    2002-GR-14.5.4-p2]
+      *>    2002-GR-14.5.4-p2, GR-14.6.13.1.3-5]
       *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.12]
       *> source-format: fixed

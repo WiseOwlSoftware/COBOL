@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: e85-seq-rewrite-after-at-end
-      *> rules: [1985-GR-VII.4.5.4-2]
+      *> rules: [1985-GR-VII.4.5.4-2, 1985-GR-VII.1.3.5-L2.4]
       *> accept: [85]
       *> requires: [A.3-32, A.3-35]
       *> source-format: fixed

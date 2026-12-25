@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: e85-linage-footing-beyond-body
-      *> rules: [1985-GR-VII.3.7.4-3]
+      *> rules: [1985-GR-VII.3.7.4-3, 1985-SR-VII.3.7.3-3]
       *> flag: {kind: syntax, at: [85], why: "both integers are written in the clause"}
       *> control: e85-linage-footing-beyond-body-control
       *> requires: [A.3-37]
