@@ -1680,7 +1680,7 @@ WiseOwl.Cobol.Runtime.Screens.ScreenFieldSpec.IsGroup.get -> bool
 WiseOwl.Cobol.Runtime.Screens.ScreenFieldSpec.Line.get -> WiseOwl.Cobol.Runtime.Screens.ScreenOperand
 WiseOwl.Cobol.Runtime.Screens.ScreenFieldSpec.Occurs.get -> int
 WiseOwl.Cobol.Runtime.Screens.ScreenFieldSpec.Parent.get -> int
-WiseOwl.Cobol.Runtime.Screens.ScreenFieldSpec.ScreenFieldSpec(int parent, bool isGroup, int size, WiseOwl.Cobol.Runtime.Screens.ScreenFieldCategory category, WiseOwl.Cobol.Runtime.Screens.ScreenAttributes attributes, WiseOwl.Cobol.Runtime.Screens.ScreenBehavior behavior, WiseOwl.Cobol.Runtime.Screens.ScreenOperand line, WiseOwl.Cobol.Runtime.Screens.ScreenOperand column, WiseOwl.Cobol.Runtime.Screens.ScreenOperand foreground, WiseOwl.Cobol.Runtime.Screens.ScreenOperand background, int occurs, int fullDigits) -> void
+WiseOwl.Cobol.Runtime.Screens.ScreenFieldSpec.ScreenFieldSpec(int parent, bool isGroup, int size, WiseOwl.Cobol.Runtime.Screens.ScreenFieldCategory category, WiseOwl.Cobol.Runtime.Screens.ScreenAttributes attributes, WiseOwl.Cobol.Runtime.Screens.ScreenBehavior behavior, WiseOwl.Cobol.Runtime.Screens.ScreenOperand line, WiseOwl.Cobol.Runtime.Screens.ScreenOperand column, WiseOwl.Cobol.Runtime.Screens.ScreenOperand foreground, WiseOwl.Cobol.Runtime.Screens.ScreenOperand background, int occurs, int fullDigits = 0) -> void
 WiseOwl.Cobol.Runtime.Screens.ScreenFieldSpec.Size.get -> int
 WiseOwl.Cobol.Runtime.Screens.ScreenOperand
 WiseOwl.Cobol.Runtime.Screens.ScreenOperand.Constant.get -> long
