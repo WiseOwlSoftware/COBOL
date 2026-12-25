@@ -665,7 +665,9 @@ moves to column 1 of the next line; at the last line the screen scrolls) and pre
 - the lowering of device DISPLAY and device ACCEPT does not change, and a module compiled before screens existed behaves correctly when a
   program it calls has put the terminal in screen mode;
 - the virtual screen always equals what the device shows, which is what makes repainting after a resize correct;
-- `DISPLAY … UPON SYSERR` still goes to standard error. On a terminal that is the same device, and it will draw over the screen; the user
+- `Console.Error` is replaced by the same writer when standard error is the console too: a `DISPLAY … UPON SYSERR` and a report of the
+  runtime are then text at the cursor like any device DISPLAY, and the virtual screen stays what the device shows. A standard error that
+  is redirected keeps its writer; the user
   documentation says so.
 
 On a `StreamTerminal` nothing is replaced. Device DISPLAY writes its line to the stream as today, so a test's result lines are exactly its

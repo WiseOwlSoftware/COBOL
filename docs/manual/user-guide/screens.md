@@ -165,8 +165,8 @@ Three environment variables change this; [Environment variables](../environment-
 Before the first screen statement, a DISPLAY writes a line to standard output and an ACCEPT reads a line from standard
 input, as in a program with no screens. Once a screen is shown on a terminal, a DISPLAY that names no screen writes at the
 cursor, and the screen scrolls at its last line; an ACCEPT that names no screen reads from the cursor to the end of the
-line. `DISPLAY ... UPON SYSERR` still goes to standard error. On a terminal that is the same device, and the text is drawn
-over the screen.
+line. `DISPLAY ... UPON SYSERR` still goes to standard error. When standard error is the terminal too, the text is written
+at the cursor like the text of any other DISPLAY, and the screen scrolls at its last line.
 
 When the program ends, its last screen stays visible and the cursor stands below it.
 

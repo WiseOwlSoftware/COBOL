@@ -537,6 +537,30 @@ public sealed class VtWriterTests
         Assert.Throws<IOException>(() => terminal.Present(screen));   // a statement that draws still meets the failure
     }
 
+    /// <summary>Row I7: a device that fails is an <see cref="IOException"/> to the statement that shows on it (CRT status 9002),
+    /// also when the failure is a writer its owner closed; and a reader its owner closed is the end of the input.</summary>
+    [Fact]
+    public void AClosedWriter_IsADeviceThatFailed_AndAClosedReader_IsTheEndOfTheInput()
+    {
+        var written = new StreamWriter(new MemoryStream());
+        var keys = new StreamReader(new MemoryStream("AB"u8.ToArray()));
+        var terminal = new StreamTerminal(keys, written, Small);
+        var screen = new VirtualScreen(Small);
+        terminal.EnterScreenMode(screen);
+        Assert.Equal(TerminalKey.Of('A'), terminal.ReadKey());
+        written.Dispose();
+        keys.Dispose();
+
+        screen.Put(1, 1, "X", ScreenAttributes.None, -1, -1);
+        Assert.Throws<IOException>(() => terminal.Present(screen));
+        Assert.Throws<IOException>(() => terminal.Bell());
+        Assert.Null(terminal.ReadKey());
+        terminal.LeaveScreenMode();
+
+        var closed = new StreamTerminal(null, written, Small);
+        Assert.Throws<IOException>(() => closed.EnterScreenMode(screen));
+    }
+
     private sealed class ClosingWriter : StringWriter
     {
         public bool Closed { get; set; }
