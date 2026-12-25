@@ -250,10 +250,12 @@ SCOPEDEMO SEES HELPER OUTER
 ## Proven by
 
 <!-- generated:proven-by -->
-78 conformance-suite test(s) name a rule of this entry in their header:
+112 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.6.3-Explicit-and-implicit-transfers-of-control/l1c09_sort_merge_procedure_transfer`
 - `conformance-suite/cases/14.9.28-PERFORM/pb440_perform_empty_range_85`
+- `conformance-suite/cases/8.4.6.2-Local-and-global-names/pb1047_nearest_declaring_element`
+- `conformance-suite/cases/8.4.6.2-Local-and-global-names/pb6277-own-report-name-beside-container-global-report-sum-counter`
 - `conformance-suite/cases/8.6.7-Sharing-data-items/l1c31_global_indirect_container`
 - `conformance-suite/cases/9.1.5-Sharing-file-connectors/l1c11_global_file_common_connector`
 - `conformance-suite/cases/II.6.4.1@1985-Transfer-of-Control/1985-SR-II_6_4_1_2-3`
@@ -267,17 +269,29 @@ SCOPEDEMO SEES HELPER OUTER
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/1985-SR-X_1_3_8_1-2`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/1985-SR-X_1_3_8_1-3`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/1985-SR-X_1_3_8_1-p1`
+- `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/1985-SR-X_1_3_8_1-p1-control`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/1985-SR-X_1_3_8_2-p1`
+- `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/1985-SR-X_1_3_8_2-p1-control`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/1985-SR-X_1_3_8_2-p3`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/1985-SR-X_1_3_8_2-p3-control`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/1985-SR-X_1_3_8_2-p5`
+- `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/contained-program-names-local-condition-name-85`
+- `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/contained-program-names-local-condition-name-85-control`
+- `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/contained-program-names-local-file-name-85`
+- `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/contained-program-names-local-file-name-85-control`
+- `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/contained-program-names-local-record-name-85`
+- `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/contained-program-names-local-record-name-85-control`
+- `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/contained-program-names-local-report-name-85`
+- `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/contained-program-names-local-report-name-85-control`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/contained-program-record-name-referenced-85`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/contained-program-record-name-referenced-85-control`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/contained-program-report-name-referenced-85`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/contained-program-report-name-referenced-85-control`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/g85_bf32_02`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/pb5924-index-name-qualified-set-85`
+- `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/pb5924-index-name-qualified-set-85-control`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/pb5924-index-name-qualified-subscript-85`
+- `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/pb5924-index-name-qualified-subscript-85-control`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/pb5924-index-name-unqualified-85`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/pb5924-outer-own-name-not-contained-85`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/pb5924-outer-refs-contained-condition-name-85`
@@ -286,6 +300,7 @@ SCOPEDEMO SEES HELPER OUTER
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/pb5924-outer-refs-contained-data-name-85-control`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/pb5924-same-name-nested-programs-85`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/pb5924-same-name-separate-programs-85`
+- `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/pb5924-same-name-separate-programs-85-control`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/pb5973-global-sum-counter-qualified-85`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/pb5973-hidden-global-file-qualifies-85`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/pb5973-hidden-global-names-qualify-counters-85`
@@ -315,17 +330,36 @@ SCOPEDEMO SEES HELPER OUTER
 - `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-X_1_3_8-p1`
 - `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/1985-SR-X_1_3_3-p3`
 - `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/1985-SR-X_1_3_8-1`
+- `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/1985-SR-X_1_3_8-1-control`
 - `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/1985-SR-X_1_3_8-2`
+- `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/1985-SR-X_1_3_8-2-control`
 - `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/1985-SR-X_1_3_8-3`
+- `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/1985-SR-X_1_3_8-3-control`
 - `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/1985-SR-X_1_3_8-L3_1`
+- `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/1985-SR-X_1_3_8-L3_1-control`
 - `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/1985-SR-X_1_3_8-L3_2`
+- `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/1985-SR-X_1_3_8-L3_2-control`
 - `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/1985-SR-X_1_3_8-L3_3`
+- `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/1985-SR-X_1_3_8-L3_3-control`
+- `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/communication-records-of-one-name-are-internal-85`
+- `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/file-connectors-of-one-name-are-internal-85`
 - `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/g85_bf24_04`
 - `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/g85_bf31_04`
 - `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/g85_bf32_01`
+- `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/linkage-records-of-one-name-are-internal-85`
+- `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/names-not-global-in-the-middle-program-85`
 - `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/pb7033_cd_names_local_85`
+- `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/report-records-of-one-name-are-internal-85`
+- `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/separate-program-names-alphabet-85`
+- `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/separate-program-names-alphabet-85-control`
+- `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/separate-program-names-class-85`
+- `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/separate-program-names-class-85-control`
+- `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/separate-program-names-symbolic-character-85`
+- `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/separate-program-names-symbolic-character-85-control`
+- `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/sort-records-of-one-name-are-internal-85`
 - `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/w85_pb7024_global_local_names`
 - `conformance-suite/cases/X.1@1985-INTRODUCTION-TO-THE-INTER-PROGRAM-COMMUNICATION/1985-GR-X_1_1-p1`
+- `conformance-suite/cases/X.4.5@1985-EXTERNAL-CLAUSE/external-names-are-not-global-85`
 - `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/pb5310_nested_global_sum_counter_odo_object`
 - `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/pb5310_nested_sum_counter_hides_global`
 - `conformance-suite/wiseowl/cases/X.1.3@1985-LANGUAGE-CONCEPTS/1985-SR-X_1_3_8-L2_1`

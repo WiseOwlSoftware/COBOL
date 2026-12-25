@@ -157,7 +157,7 @@ COUNTER 1
 ## Proven by
 
 <!-- generated:proven-by -->
-16 conformance-suite test(s) name a rule of this entry in their header:
+18 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/1985-FMT-X_5_3_2`
 - `conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/1985-GR-X_5_3_4-1`
@@ -165,6 +165,7 @@ COUNTER 1
 - `conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/1985-GR-X_5_3_4-7`
 - `conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/1985-SR-X_5_3_3-1`
 - `conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/1985-SR-X_5_3_3-2`
+- `conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/cancel-executes-no-use-procedure-of-a-file-85`
 - `conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/g85_bf06_03`
 - `conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/g85_bf31_09`
 - `conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/g85_bf32_04`
@@ -174,5 +175,6 @@ COUNTER 1
 - `conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/pb5241_cancel_main_program_85`
 - `conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/pb5847_cancel_implicit_close_status_85`
 - `conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/pb7033_cancel_forms_85`
+- `conformance-suite/cases/X.5.4@1985-EXIT-PROGRAM-STATEMENT/g85_f02_09`
 - `conformance-suite/cases/X.5.4@1985-EXIT-PROGRAM-STATEMENT/pb5847_initial_exit_implicit_close_status_85`
 <!-- /generated:proven-by -->

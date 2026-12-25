@@ -137,11 +137,12 @@ BACK IN MAINPGM
 ## Proven by
 
 <!-- generated:proven-by -->
-16 conformance-suite test(s) name a rule of this entry in their header:
+21 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/10.7-End-markers/pb7806-contained-program-without-end-marker`
 - `conformance-suite/cases/10.7-End-markers/pb7806_contained_program_with_end_marker`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb5924-end-program-area-b-85`
+- `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb5924-end-program-area-b-85-control`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb5924-end-program-column-9-85`
 - `conformance-suite/cases/VI.2.4@1985-END-PROGRAM-HEADER/1985-FMT-VI_2_4_2`
 - `conformance-suite/cases/VI.2.4@1985-END-PROGRAM-HEADER/1985-GR-VI_2_4_4-2`
@@ -154,5 +155,9 @@ BACK IN MAINPGM
 - `conformance-suite/cases/X.2.5@1985-END-PROGRAM-HEADER/1985-GR-X_2_5_4-4`
 - `conformance-suite/cases/X.2.5@1985-END-PROGRAM-HEADER/1985-SR-X_2_5_3-1`
 - `conformance-suite/cases/X.2.5@1985-END-PROGRAM-HEADER/g85_f05_02`
+- `conformance-suite/cases/X.2.5@1985-END-PROGRAM-HEADER/paragraph-after-contained-end-program-85`
+- `conformance-suite/cases/X.2.5@1985-END-PROGRAM-HEADER/paragraph-after-contained-end-program-85-control`
+- `conformance-suite/cases/X.2.5@1985-END-PROGRAM-HEADER/paragraph-after-end-program-85`
+- `conformance-suite/cases/X.2.5@1985-END-PROGRAM-HEADER/paragraph-after-end-program-85-control`
 - `conformance-suite/cases/X.2.5@1985-END-PROGRAM-HEADER/pb7033_end_program_nesting_85`
 <!-- /generated:proven-by -->
