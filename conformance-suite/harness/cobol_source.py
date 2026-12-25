@@ -2419,7 +2419,8 @@ def system_name_issues(tokens: list[Token], editions: Iterable[str], requires: I
       promises a code-name of an alphanumeric alphabet and none of a national one;
     - a placeholder anywhere but in the one
       place of the general format that holds its name, since every whole word of it is replaced (`implementor_names.py`);
-      from 2002 a program that writes a system-name's placeholder there may also use the word as its own (§2002:8.3.1.1 SR4).
+      a program that writes a system-name's placeholder there may also use the word as its own (§1985:IV.4.2.2.1 SR1b,
+      §2002:8.3.1.1 SR4).
       The operands of a LOCALE and an ORDER TABLE clause are judged by `written_out_names`;
     - an ENTRY-CONVENTION clause of any name but the placeholder SUITE_ENTRY_CONVENTION, whose meaning and existence are the
       implementor's (§2002:B.1 item 44), or COBOL where every accepted edition's format prints it (from 2014, §2014:11.9.6.1);
@@ -2503,14 +2504,13 @@ def system_name_issues(tokens: list[Token], editions: Iterable[str], requires: I
         if a.kind == WORD and a.upper == "VALUE" and operand.upper == SUITE_LOCALE_CURRENCY:
             slots.add(id(operand))
     in_place = {t.upper for t in tokens if id(t) in slots}
-    at_85 = "85" in accepted
     for t in tokens:
         if t.kind != WORD or t.upper not in PLACEHOLDERS:
             continue
-        if id(t) not in slots and not (
-                t.upper in in_place and not at_85 and PLACEHOLDERS[t.upper].form is SYSTEM_NAME):
-            # From 2002 "a given word may be used as a system-name and as a user-defined word" (§2002:8.3.1.1 SR4), so a
-            # program that writes the placeholder in its place may give the word its other use too: the harness replaces both.
+        if id(t) not in slots and not (t.upper in in_place and PLACEHOLDERS[t.upper].form is SYSTEM_NAME):
+            # "The same COBOL word may be used as a function-name, as a system-name, and as a user-defined word"
+            # (§1985:IV.4.2.2.1 SR1b; §2002:8.3.1.1 SR4), so a program that writes the placeholder in its place may give the
+            # word its other use too: the harness replaces both.
             issues.append(PortabilityIssue(
                 t.line, t.source, t.upper,
                 f"{t.upper} is a placeholder, which the harness replaces wherever it is written with "

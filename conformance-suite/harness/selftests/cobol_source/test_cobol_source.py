@@ -148,9 +148,8 @@ def case_a_portable_computer_name_is_the_suite_placeholder(expect):
                  [("SUITE-COMPUTER", 6)])
     both = (_CONFIGURATION, "       SOURCE-COMPUTER. SUITE-COMPUTER.")
     data = ("       WORKING-STORAGE SECTION.", "       01 SUITE-COMPUTER PIC X.")
-    expect.equal("from 2002 the word may also be a user-defined word (§2002:8.3.1.1 SR4)",
-                 _system_issues(("2002",), *both, data=data), [])
-    expect.equal("not at 1985", _system_issues(("85", "2002"), *both, data=data), [("SUITE-COMPUTER", 8)])
+    expect.equal("the word may also be a user-defined word (§1985:IV.4.2.2.1 SR1b, §2002:8.3.1.1 SR4)",
+                 [_system_issues(editions, *both, data=data) for editions in (("85",), ("2002",), ("85", "2002"))], [[], [], []])
 
 
 def case_a_relation_of_literals_is_judged_at_the_oldest_edition_held(expect):

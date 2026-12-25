@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: argument_clauses_are_the_same
-*> rules: [GR-14.8.2.3.2-L2.2, 2014-SR-14.8.1.2.1-L2.2, 2002-SR-14.7.1.2.1-L2.2]
+*> rules: [GR-14.8.2.3.2-L2.2, 2014-SR-14.8.1.2.1-L2.2, 2002-SR-14.7.1.2.1-L2.2,
+*>    SR-14.8.2.1-p2, 2014-SR-14.8.1-p2, 2002-SR-14.7.1-p2]
 *> accept: {from: 2002}
 *> source-format: free
 *>---
@@ -10,6 +11,8 @@
 *> Each argument is described as its formal parameter is, and its value arrives. The control of the tests
 *> argument-picture-differs, argument-usage-differs, argument-sign-differs, argument-justified-differs and
 *> argument-blank-when-zero-differs.
+*> Both are elementary items, so the rules for elementary items apply (§2023:14.8.2.1 p2). The rules for group items ask
+*> for an alphanumeric item (§2023:14.8.2.2 SR1): they refuse the numeric arguments.
 *> A compiler that refuses one of the clauses in an argument does not translate the program.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. ACATM.
