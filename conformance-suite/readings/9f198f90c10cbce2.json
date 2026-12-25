@@ -1,0 +1,13 @@
+{"rule-digest": "9f198f90c10cbce2",
+ "parts": [
+  {"id": "elementary", "text": "elementary", "observable": "yes", "restricts": "yes"},
+  {"id": "level-1", "text": "level 1 entry", "observable": "yes", "restricts": "yes"},
+  {"id": "linkage", "text": "in the linkage section", "observable": "yes", "restricts": "yes"},
+  {"id": "source-element", "text": "of a function, of a contained program, or of a method", "observable": "yes", "restricts": "yes"},
+  {"id": "property", "text": "a method that is not a property method", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-13_18_2_2-2-2", "test-digest": "4b0f278dcc4ea8ec", "shows": ["linkage"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_2_2-2-3", "test-digest": "4fecba21be88d7a9", "shows": ["level-1"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_2_2-2-4", "test-digest": "e1508ef92f519871", "shows": ["property"], "how": "read", "reader": "opus"},
+  {"test": "any-length-outermost", "test-digest": "33af628f1e8e5976", "shows": ["source-element"], "how": "read", "reader": "opus"},
+  {"test": "c13n2-any-length-group", "test-digest": "b3d7975375251a70", "shows": ["elementary"], "how": "read", "reader": "opus"}]}

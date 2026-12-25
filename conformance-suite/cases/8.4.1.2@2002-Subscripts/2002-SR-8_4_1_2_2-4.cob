@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: 2002-SR-8_4_1_2_2-4
-      *> rules: [2002-SR-8.4.1.2.2-4, 2014-SR-8.4.1.2.2-4]
+      *> rules: [2002-SR-8.4.1.2.2-4, 2014-SR-8.4.1.2.2-4,
+      *>    SR-8.4.2.3.3-4]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2002-SR-8_4_1_2_2-4-control
       *>---
       *> §2002:8.4.1.2.2 SR4 (Subscripts). A refusal: the rule forbids
       *> line 12 of the program below, and WiseOwl refuses it at 2002
@@ -20,6 +22,6 @@
        PROCEDURE DIVISION.
            SET IX-A TO 1
            SET IX-B TO 1
-           MOVE "X" TO ELEM-A (IX-B)
+<<         MOVE "X" TO ELEM-A (IX-B)
            DISPLAY ELEM-A (IX-A)
            STOP RUN.

@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: pb877-subscript-count-mismatch
-      *> rules: [SR-8.4.2.3.3-3, 2014-SR-8.4.1.2.2-3]
+      *> rules: [SR-8.4.2.3.3-3, 2014-SR-8.4.1.2.2-3,
+      *>    2002-SR-8.4.1.2.2-3, 1985-SR-IV.4.3.8.2.3-2]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: pb877-subscript-count-mismatch-control
       *>---
       *> kb/Work PB877 - ISO 8.4.2.3.3 SR3, the COUNT half of the same rule.
       *>
@@ -22,7 +24,8 @@
        WORKING-STORAGE SECTION.
        01 G.
          02 G2          OCCURS 3.
-           03 X         PIC 9 VALUE 4.
+           03 X         PIC X VALUE "4".
        PROCEDURE DIVISION.
-           DISPLAY X (1, 2)
+       MAIN-PARA.
+<<         DISPLAY X (1, 2)
            STOP RUN.

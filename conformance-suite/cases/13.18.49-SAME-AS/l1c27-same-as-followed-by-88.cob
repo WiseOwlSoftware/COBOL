@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: l1c27-same-as-followed-by-88
-      *> rules: [SR-13.18.49.3-2, 2014-SR-13.18.49.2-2]
+      *> rules: [SR-13.18.49.3-2, 2014-SR-13.18.49.2-2,
+      *>    2002-SR-13.16.47.2-2]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: same_as_then_no_condition_name
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.18.49.3 SR2 — a SAME AS entry followed by a level 88
       *> entry
@@ -25,7 +27,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 E PIC 9 VALUE 1.
-       01 W SAME AS E.
+<<     01 W SAME AS E.
           88 W-ON VALUE 1.
        PROCEDURE DIVISION.
        MAIN.

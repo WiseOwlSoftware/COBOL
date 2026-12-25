@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: 2014-SR-13_18_32_2-3-2
-      *> rules: [2014-SR-13.18.32.2-3]
+      *> rules: [2002-SR-13.16.30.2-3, 2014-SR-13.18.32.2-3,
+      *>    SR-13.18.32.3-3]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2014-SR-13_18_32_2-3-2-ok
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:13.18.32.2 SR3 (JUSTIFIED clause). A refusal: the rule
       *> forbids line 5 of the program below, and WiseOwl refuses it at
@@ -13,6 +15,7 @@
        PROGRAM-ID. J3NUMED.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01  X PIC ZZ9 JUSTIFIED.
+<<     01  X PIC ZZ9 JUSTIFIED.
        PROCEDURE DIVISION.
+       MAIN-PARA.
            STOP RUN.

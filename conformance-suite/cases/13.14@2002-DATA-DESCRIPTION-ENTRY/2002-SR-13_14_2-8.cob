@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: 2002-SR-13_14_2-8
-      *> rules: [2002-SR-13.14.2-8]
+      *> rules: [2002-SR-13.14.2-8, 2014-SR-13.16.2-8, SR-13.16.3-8]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2002-SR-13_14_2-8-ok
+      *> requires: [A.3-16]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.14.2 SR8 (Data description entry). A refusal: the rule
       *> forbids line 5 of the program below, and WiseOwl refuses it at
@@ -13,7 +15,7 @@
        PROGRAM-ID. T.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 X PIC S9(9) USAGE BINARY-LONG.
+<<     01 X PIC S9(9) USAGE BINARY-LONG.
        PROCEDURE DIVISION.
            MOVE 5 TO X
            DISPLAY "OK"

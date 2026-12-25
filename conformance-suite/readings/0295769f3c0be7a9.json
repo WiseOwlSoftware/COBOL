@@ -1,0 +1,5 @@
+{"rule-digest": "0295769f3c0be7a9",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb7726-destination-of-wrong-class", "test-digest": "c3de8b4bf8f5a485", "shows": ["rule"], "how": "read", "reader": "opus"}]}

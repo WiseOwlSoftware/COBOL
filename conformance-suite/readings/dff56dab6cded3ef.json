@@ -1,0 +1,5 @@
+{"rule-digest": "dff56dab6cded3ef",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "w73a-hex-literal-non-hex-digit", "test-digest": "6825c987e5065120", "shows": ["rule"], "how": "read", "reader": "opus"}]}

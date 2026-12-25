@@ -1,0 +1,5 @@
+{"rule-digest": "a6a43c5673d3d88e",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "switch-mnemonic-as-condition", "test-digest": "0f90a481303e7ea4", "shows": ["rule"], "how": "read", "reader": "opus"}]}

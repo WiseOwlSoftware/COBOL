@@ -277,14 +277,44 @@ conditional variable holds one of the values, or a value within one of the range
 ## Proven by
 
 <!-- generated:proven-by -->
-28 conformance-suite test(s) name a rule of this entry in their header:
+60 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/13.16.61@2002-VALUE-CLAUSE/g2-value-sr10-sub-ws`
+- `conformance-suite/cases/13.16.61@2002-VALUE-CLAUSE/g2-value-sr10-sub-ws-ok`
+- `conformance-suite/cases/13.18.44-REDEFINES/pb550-value-in-redefining-entry`
+- `conformance-suite/cases/13.18.44-REDEFINES/pb550-value-in-redefining-entry-ok`
+- `conformance-suite/cases/13.18.63-VALUE/c13n2-group-value-synchronized`
+- `conformance-suite/cases/13.18.63-VALUE/c13n2-group-value-synchronized-ok`
+- `conformance-suite/cases/13.18.63-VALUE/c13n2-value-alphanumeric-too-long`
+- `conformance-suite/cases/13.18.63-VALUE/c13n2-value-alphanumeric-too-long-ok`
+- `conformance-suite/cases/13.18.63-VALUE/c13n2-value-p-position`
+- `conformance-suite/cases/13.18.63-VALUE/c13n2-value-p-position-ok`
+- `conformance-suite/cases/13.18.63-VALUE/c13n2-value-thru-at-non-88`
+- `conformance-suite/cases/13.18.63-VALUE/c13n2-value-thru-at-non-88-ok`
+- `conformance-suite/cases/13.18.63-VALUE/c13n2-value-thru-numeric-descending`
+- `conformance-suite/cases/13.18.63-VALUE/c13n2-value-thru-numeric-descending-ok`
+- `conformance-suite/cases/13.18.63-VALUE/c13n2-value-truncation`
+- `conformance-suite/cases/13.18.63-VALUE/c13n2-value-truncation-ok`
 - `conformance-suite/cases/13.18.63-VALUE/l1_value_thru_through_equivalent_85`
+- `conformance-suite/cases/13.18.63-VALUE/pb184-group-value-justified`
+- `conformance-suite/cases/13.18.63-VALUE/pb184-group-value-justified-ok`
+- `conformance-suite/cases/13.18.63-VALUE/pb184-group-value-non-display`
+- `conformance-suite/cases/13.18.63-VALUE/pb184-group-value-non-display-ok`
+- `conformance-suite/cases/13.18.63-VALUE/pb184-group-value-subordinate-value`
+- `conformance-suite/cases/13.18.63-VALUE/pb184-group-value-subordinate-value-ok`
+- `conformance-suite/cases/13.18.63-VALUE/pb206-group-value-numeric-literal`
+- `conformance-suite/cases/13.18.63-VALUE/pb206-group-value-numeric-literal-ok`
+- `conformance-suite/cases/13.18.63-VALUE/pb3567-value-plus-literal-unsigned-subject`
+- `conformance-suite/cases/13.18.63-VALUE/pb3567-value-plus-literal-unsigned-subject-ok`
 - `conformance-suite/cases/13.18.63-VALUE/pb550_redefines_value_placement`
 - `conformance-suite/cases/13.18.63-VALUE/pb577_odo_value_initial_state`
+- `conformance-suite/cases/13.18.63-VALUE/pb586-level88-literal-out-of-range`
+- `conformance-suite/cases/13.18.63-VALUE/pb586-level88-literal-out-of-range-ok`
 - `conformance-suite/cases/13.18.63-VALUE/pb8180_group_value_numeric_items`
 - `conformance-suite/cases/13.18.63-VALUE/pb8221-report-value-in-alphabet`
 - `conformance-suite/cases/13.18.63-VALUE/pb8221-report-value-through`
+- `conformance-suite/cases/13.18.63-VALUE/pb94-value-alphanumeric-on-numeric`
+- `conformance-suite/cases/13.18.63-VALUE/pb94-value-alphanumeric-on-numeric-ok`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/1985-FMT-VI_5_15_2`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/1985-GR-VI_5_15_4-1`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/1985-GR-VI_5_15_5-2`
@@ -294,6 +324,8 @@ conditional variable holds one of the values, or a value within one of the range
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/1985-SR-VI_5_15_3-2`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/1985-SR-VI_5_15_3-3`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/1985-SR-VI_5_15_3-4`
+- `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/c13n2-value-numeric-on-alphanumeric`
+- `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/c13n2-value-numeric-on-alphanumeric-ok`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/g85_bf08_03`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/g85_f11_01`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/pb5181_value_through_figurative_1985`

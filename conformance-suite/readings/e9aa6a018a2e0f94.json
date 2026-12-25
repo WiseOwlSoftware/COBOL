@@ -1,0 +1,7 @@
+{"rule-digest": "e9aa6a018a2e0f94",
+ "parts": [
+  {"id": "s", "text": "'S' shall not be specified when the BLANK WHEN ZERO clause is specified", "observable": "yes", "restricts": "yes"},
+  {"id": "asterisk", "text": "nor the symbol '*'", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13r-picture-s-blank-when-zero-flagged", "test-digest": "0c03e9a895b56ea4", "shows": ["s"], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-star-blank-when-zero-flagged", "test-digest": "cb60cf19282806e3", "shows": ["asterisk"], "how": "read", "reader": "opus"}]}

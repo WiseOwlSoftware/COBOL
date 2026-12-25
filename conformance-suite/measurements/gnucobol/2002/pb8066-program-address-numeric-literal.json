@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 8.4.3.13-Program-address-identifier", "cause": "gnucobol-nonconformance", "citation": "§2002:8.4.2.12.2 SR2", "defects": ["PB9485"]}

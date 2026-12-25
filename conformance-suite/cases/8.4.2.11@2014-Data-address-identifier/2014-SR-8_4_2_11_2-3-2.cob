@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: 2014-SR-8_4_2_11_2-3-2
-      *> rules: [2014-SR-8.4.2.11.2-3]
+      *> rules: [2014-SR-8.4.2.11.2-3, SR-8.4.3.11.3-3]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2014}}
+      *> control: 2014-SR-8_4_2_11_2-3-2-control
       *>---
       *> §2014:8.4.2.11.2 SR3 (Data-address-identifier). A refusal: the
       *> rule forbids line 12 of the program below, and WiseOwl refuses
@@ -20,6 +21,6 @@
        01  P USAGE POINTER.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           SET P TO ADDRESS OF CR-A
+<<         SET P TO ADDRESS OF CR-A
            STOP RUN.
        END PROGRAM PSR3B.

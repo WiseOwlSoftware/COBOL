@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: pb1273-property-under-occurs
-*> rules: [SR-13.18.42.3-2, 2014-SR-13.18.42.2-2]
+*> rules: [SR-13.18.42.3-2, 2014-SR-13.18.42.2-2,
+*>    2002-SR-13.16.40.2-2]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: property_of_an_item_under_no_occurs
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1273 — ISO/IEC 1989:2023 §2023:13.18.42.3 SR2: "The PROPERTY clause shall not be specified for data
       *> items subject to an OCCURS clause." E is subject to T's OCCURS by subordination. Before the fix only the
@@ -35,7 +37,7 @@
        WORKING-STORAGE SECTION.
        01 G.
           05 T OCCURS 3.
-             10 E PIC 9 PROPERTY.
+             10 E PIC 9 PROPERTY. *> <<
        PROCEDURE DIVISION.
        METHOD-ID. SHOW.
        PROCEDURE DIVISION.

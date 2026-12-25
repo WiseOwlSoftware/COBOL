@@ -1,0 +1,6 @@
+{"rule-digest": "26f5b74a1fe3791b",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-8_8_4_1_1_2-2", "test-digest": "dcb475570dc3324b", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "relation-of-a-pointer-with-a-numeric-item", "test-digest": "3b7707858465d643", "shows": ["rule"], "how": "read", "reader": "opus"}]}

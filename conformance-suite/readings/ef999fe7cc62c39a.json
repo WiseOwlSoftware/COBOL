@@ -1,0 +1,7 @@
+{"rule-digest": "ef999fe7cc62c39a",
+ "parts": [
+  {"id": "report-section", "text": "In the report section, PAGE-COUNTER and LINE-COUNTER may be referenced only in a SOURCE clause.", "observable": "yes", "restricts": "yes"},
+  {"id": "procedure", "text": "In the procedure division, PAGE-COUNTER and LINE-COUNTER may be referenced in any context where an integer data item may appear.", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "report-line-counter-in-varying-clause", "test-digest": "b48840413a2b4ab1", "shows": ["report-section"], "how": "read", "reader": "opus"},
+  {"test": "report-page-counter-in-varying-clause", "test-digest": "76b40dd0e89e5a14", "shows": ["report-section"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "ebecdba4f2333657",
+ "parts": [
+  {"id": "absolute", "text": "If LEFT, CENTER, or RIGHT is specified, all the operands shall be absolute", "observable": "yes", "restricts": "yes"},
+  {"id": "left-assumed", "text": "If any of the operands is absolute and neither LEFT, CENTER, nor RIGHT is specified, LEFT is assumed", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1220-column-alignment-relative", "test-digest": "0095a1cfe5c55112", "shows": ["absolute"], "how": "read", "reader": "opus"}]}

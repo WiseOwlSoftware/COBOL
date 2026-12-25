@@ -1,0 +1,6 @@
+{"rule-digest": "0103b8e3d370bc2c",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13r-type-file-section-object-flagged", "test-digest": "1676daa7d552f17f", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "c13r-type-file-section-object-nested-flagged", "test-digest": "67376869502f701a", "shows": ["rule"], "how": "read", "reader": "opus"}]}

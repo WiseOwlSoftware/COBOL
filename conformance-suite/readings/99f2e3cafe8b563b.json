@@ -1,0 +1,6 @@
+{"rule-digest": "99f2e3cafe8b563b",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13r-source-one-operand-without-parentheses-flagged", "test-digest": "44466dfb5b9be587", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "c13r-source-operands-without-parentheses-flagged", "test-digest": "6889d20e7e5177dc", "shows": ["rule"], "how": "read", "reader": "opus"}]}

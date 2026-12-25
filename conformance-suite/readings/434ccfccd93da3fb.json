@@ -1,0 +1,11 @@
+{"rule-digest": "434ccfccd93da3fb",
+ "parts": [
+  {"id": "literal", "text": "A figurative constant may be used whenever 'literal' appears in a format or when a rule allows it", "observable": "yes", "restricts": "no"},
+  {"id": "numeric-zero", "text": "If the literal is restricted to a numeric literal, the only figurative constant permitted is ZERO (ZEROS, ZEROES)", "observable": "yes", "restricts": "yes"},
+  {"id": "numeric-no-all", "text": "without the ALL phrase", "observable": "yes", "restricts": "yes"},
+  {"id": "prohibited", "text": "A figurative constant shall not be specified where a syntax rule prohibits it.", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "all-literal-as-a-string-sending-operand", "test-digest": "1dabe9f343332ccc", "shows": ["prohibited"], "how": "read", "reader": "opus"},
+  {"test": "numeric-value-of-spaces", "test-digest": "5a7b628690b13c99", "shows": ["numeric-zero"], "how": "read", "reader": "opus"},
+  {"test": "pb1415-value-all-zero-numeric", "test-digest": "2b4590c014ccd405", "shows": ["numeric-no-all"], "how": "read", "reader": "opus"},
+  {"test": "suite02-value-all-zeros-condition-name-flagged", "test-digest": "dc8abda46454177c", "shows": ["numeric-no-all"], "how": "read", "reader": "opus"}]}
