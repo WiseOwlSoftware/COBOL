@@ -13,6 +13,9 @@
       *> requires. Placed from written and run by the 2023 hand audit of
       *> the API drafts (checked against the 2023 text, §2023:15.48.3
       *> AR1) by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> The last value is 00:30 on 15 February 1995 (day 143951), an
+      *> hour ahead of UTC, where it is still 14 February. The value is
+      *> that of "the date represented by argument-2": day 143951.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. IOFDTEST.
        DATA DIVISION.
@@ -22,6 +25,7 @@
        01 WS-D2 PIC X(10) VALUE "1601-12-31".
        01 WS-D3 PIC X(7) VALUE "1602001".
        01 WS-D4 PIC X(8) VALUE "1601-032".
+       01 WS-D5 PIC X(20) VALUE "19950215T003000+0100".
        01  WS-N-E PIC ZZZZZZ9.
        PROCEDURE DIVISION.
            MOVE FUNCTION INTEGER-OF-FORMATTED-DATE
@@ -38,6 +42,10 @@
            DISPLAY WS-N-E
            MOVE FUNCTION INTEGER-OF-FORMATTED-DATE
                 ("YYYY-DDD", WS-D4) TO WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
+           MOVE FUNCTION INTEGER-OF-FORMATTED-DATE
+                ("YYYYMMDDThhmmss+hhmm", WS-D5) TO WS-N
            MOVE WS-N TO WS-N-E
            DISPLAY WS-N-E
            STOP RUN.
