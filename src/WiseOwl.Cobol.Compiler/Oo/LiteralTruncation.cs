@@ -17,12 +17,12 @@ namespace WiseOwl.Cobol.Compiler.Oo;
 /// (§2023:13.18.2.4 GR1), so neither is ever truncated. A SET statement truncates no literal: NULL is the only one it takes for an object or a pointer.</para></summary>
 internal static class LiteralTruncation
 {
-    /// <summary>Whether storing <paramref name="argument"/> in <paramref name="formal"/> truncates it. False for an argument that is no literal.</summary>
+    /// <summary>Whether storing the literal <paramref name="argument"/> in <paramref name="formal"/> truncates it.</summary>
     public static bool Truncates(BoundCallArg argument, DataItem formal) => (argument.ContentBool, argument.Value) switch
     {
         (BoundBoolLiteral boolean, _) => TruncatesCharacters(boolean.Bits.Length, PicCategory.Boolean, formal),
         (_, BoundStringLiteral text) => TruncatesCharacters(text.Value.Length, text.Category, formal),
-        (_, BoundNumericLiteral { FunctionValue: false } number) => TruncatesNumber(number.Text, formal),
+        (_, BoundNumericLiteral number) => TruncatesNumber(number.Text, formal),
         _ => false,
     };
 
