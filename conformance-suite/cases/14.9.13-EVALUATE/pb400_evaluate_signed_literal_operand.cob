@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb400_evaluate_signed_literal_operand
-      *> rules: [GR-14.9.13.4-1, GR-14.9.13.4-4, 2014-GR-14.9.12.3-1]
+      *> rules: [GR-14.9.13.4-1, GR-14.9.13.4-4, 2014-GR-14.9.12.3-1,
+      *>    2002-GR-14.8.12.3-1]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
