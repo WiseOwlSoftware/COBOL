@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: alphabet_of_the_current_locale
       *> rules: [FMT-12.3.7.2, 2014-FMT-12.3.6.1]
-      *> accept: {from: 2014}
+      *> accept: {from: 2002}
       *> requires: [A.4.9]
       *> source-format: fixed
       *>---

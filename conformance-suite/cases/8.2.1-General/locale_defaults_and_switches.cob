@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: locale_defaults_and_switches
-*> rules: [GR-8.2.1-p4, GR-8.2.1-p5, GR-8.2.1-p6, GR-8.2.1-p7, GR-8.2.1-p9]
-*> accept: {from: 2023}
+*> rules: [GR-8.2.1-p4, GR-8.2.1-p5, GR-8.2.1-p6, GR-8.2.1-p7, GR-8.2.1-p9, 2014-GR-8.2-p5, 2014-GR-8.2-p6,
+*>    2014-GR-8.2-p7, 2002-GR-8.2-p5, 2002-GR-8.2-p6, 2002-GR-8.2-p7]
+*> accept: {from: 2002}
 *> requires: [A.4.9]
 *> source-format: free
 *>---

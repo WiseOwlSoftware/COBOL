@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb817_restricted_program_pointer
 *> rules: [SR-13.18.60.3-19, GR-13.18.60.4-25, SR-14.9.39.3-22, 2014-GR-8.3.1.1.1-L5.1, 2014-GR-13.18.60.3-24,
-*>    2014-SR-14.9.35.2-22, 2014-GR-8.5.2.13-p1]
+*>    2014-SR-14.9.35.2-22, 2014-GR-8.5.2.13-p1, GR-8.3.2.2-L5.1]
 *> accept: {from: 2002}
 *> source-format: free
 *>---
