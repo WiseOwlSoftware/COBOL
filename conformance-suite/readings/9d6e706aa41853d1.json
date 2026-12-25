@@ -34,6 +34,7 @@
   {"test": "pb491_editing_variable_width", "test-digest": "509ce09e8d5026bc", "shows": ["es"], "how": "read", "reader": "opus"},
   {"test": "pb535_picture_category_size_2023", "test-digest": "c35226dabcdec065", "shows": ["chars"], "how": "read", "reader": "opus"},
   {"test": "pb60_currency_sign_set", "test-digest": "f3a09e3f99576ed9", "shows": ["currency"], "how": "read", "reader": "opus"},
+  {"test": "pb7860_extended_floating_across_implied_point", "test-digest": "c9dbed4693f5db3c", "shows": ["es", "es-positive"], "how": "read", "reader": "opus"},
   {"test": "pb9111-validate-mixed-alphanumeric-positions", "test-digest": "9a1ac7a5ca248db8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "picture-32-digit-positions-with-p-flagged", "test-digest": "d3455059daa9e7ce", "shows": ["p-limit"], "how": "read", "reader": "opus"},
   {"test": "picture-edited-sender-with-p-to-an-edited-receiver", "test-digest": "929d5c26f63cf68f", "shows": ["p-edited-to-edited"], "how": "read", "reader": "opus"},

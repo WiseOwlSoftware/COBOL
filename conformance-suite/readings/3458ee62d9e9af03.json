@@ -14,8 +14,10 @@
   {"id": "strong-type", "text": "g) A type declaration described with the STRONG phrase", "observable": "yes", "restricts": "yes"},
   {"id": "strong-group", "text": "g) or a group item subordinate to such a type declaration", "observable": "yes", "restricts": "yes"},
   {"id": "variable-length-group", "text": "h) A variable-length group", "observable": "yes", "restricts": "yes"},
-  {"id": "format-4", "text": "the rule in format 4", "observable": "yes", "restricts": "yes"}],
+  {"id": "format-4", "text": "the rule in format 4", "observable": "yes", "restricts": "yes"},
+  {"id": "format-4-accepted", "text": "format 4: a level 88 entry of the validation format may be associated with a data item that no exception names", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-13_16_61_3-20", "test-digest": "367f2245d391c53a", "shows": ["format-4-accepted"], "how": "read", "reader": "opus"},
   {"test": "pb488-cond-var-alphanumeric-group-usage", "test-digest": "202f599d77823a93", "shows": ["group-usage"], "how": "read", "reader": "opus"},
   {"test": "pb488-cond-var-alphanumeric-group-usage-ok", "test-digest": "b99781cae0c0c301", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb488-cond-var-any-length", "test-digest": "9c5021b7efb6c3e7", "shows": ["any-length"], "how": "read", "reader": "opus"},

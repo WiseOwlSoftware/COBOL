@@ -8,5 +8,6 @@
  "pairs": [
   {"test": "1985-SR-IV_4_2_1-8", "test-digest": "8266025f745cb101", "shows": ["before"], "how": "read", "reader": "opus"},
   {"test": "g85_f03_01", "test-digest": "8e8f78f523ea69fe", "shows": ["before", "closing"], "how": "read", "reader": "opus"},
+  {"test": "l1c17_separator_spaces", "test-digest": "0f4dddadc450eec2", "shows": ["before-colon-pseudo"], "how": "read", "reader": "opus"},
   {"test": "opening-pseudo-text-delimiter-without-a-space-85", "test-digest": "0edadaf0838f2a12", "shows": ["pseudo"], "how": "read", "reader": "opus"},
   {"test": "opening-pseudo-text-delimiter-without-a-space-85-control", "test-digest": "8848d8725e2550e2", "shows": [], "how": "read", "reader": "opus"}]}

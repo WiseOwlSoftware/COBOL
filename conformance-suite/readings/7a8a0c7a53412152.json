@@ -8,6 +8,9 @@
   {"id": "length-data-name", "text": "not more than 30 characters: a data-name", "observable": "yes", "restricts": "yes"},
   {"id": "case-reserved", "text": "each lowercase letter is equivalent to its uppercase letter: a reserved word", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-III_2-p331", "test-digest": "1e24e72fbacc52ff", "shows": ["case", "case-reserved"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-IV_4_2_2_1-p1", "test-digest": "8b59ada43e4f8586", "shows": ["length-data-name"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-IV_4_2_2_1-p1-control", "test-digest": "f62fe80b4f80fd21", "shows": ["admitted"], "how": "read", "reader": "opus"},
   {"test": "pb4278-leading-hyphen-in-a-word", "test-digest": "fd5913b7b412769b", "shows": ["ends"], "how": "read", "reader": "opus"},
   {"test": "pb4278-trailing-hyphen-in-a-word", "test-digest": "602d2b6afb86bd3f", "shows": ["ends"], "how": "read", "reader": "opus"},
   {"test": "pb5924-word-hyphen-legal-85", "test-digest": "dd46c4ba5bb9c25d", "shows": ["admitted"], "how": "read", "reader": "opus"},

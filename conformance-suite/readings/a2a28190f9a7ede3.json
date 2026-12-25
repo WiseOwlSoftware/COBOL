@@ -11,4 +11,5 @@
   {"test": "c13r-picture-strings-legal", "test-digest": "9cde1198f1e6a513", "shows": ["one"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-two-floating-strings-flagged", "test-digest": "ee781105e527288b", "shows": ["plus", "currency"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-two-suppression-strings-flagged", "test-digest": "ac5eb22c09d2e874", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb6116_picture_one_extended_floating_string_2023", "test-digest": "69e070f462d9a5e3", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb6116_picture_one_extended_floating_string_2023", "test-digest": "69e070f462d9a5e3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "picture-order-z-after-currency-string-flagged", "test-digest": "c0c322841ff904a3", "shows": ["currency", "z"], "how": "read", "reader": "opus"}]}

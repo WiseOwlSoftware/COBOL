@@ -14,4 +14,5 @@
   {"test": "c13r-format-redefines-in-write-from-flagged", "test-digest": "ee0c5bdb8805402b", "shows": ["redefines-from"], "how": "read", "reader": "opus"},
   {"test": "c13r-format-renames-in-record-flagged", "test-digest": "eefd722f0a620099", "shows": ["renames-record"], "how": "read", "reader": "opus"},
   {"test": "c13r-format-renames-in-rewrite-from-flagged", "test-digest": "b365cc68e9598336", "shows": ["renames-from"], "how": "read", "reader": "opus"},
-  {"test": "c13r-format-renames-in-write-from-flagged", "test-digest": "3bf06a94aad0d828", "shows": ["renames-from"], "how": "read", "reader": "opus"}]}
+  {"test": "c13r-format-renames-in-write-from-flagged", "test-digest": "3bf06a94aad0d828", "shows": ["renames-from"], "how": "read", "reader": "opus"},
+  {"test": "record_varying_size_without_redefinitions_and_renamings", "test-digest": "c2d224587244dc38", "shows": ["without-format"], "how": "read", "reader": "opus"}]}

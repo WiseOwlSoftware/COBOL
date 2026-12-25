@@ -11,5 +11,7 @@
   {"test": "pb5658_report_odo_subscripted", "test-digest": "411a6036a5eaac73", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7522-odo-count-bound-2002", "test-digest": "348c778640844b9f", "shows": ["count", "bounds"], "how": "read", "reader": "opus"},
   {"test": "pb7522-odo-subscript-bound-2002", "test-digest": "f9a1f538fd783ef4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7670_global_table_evaluated_depending_subscript", "test-digest": "d0135ca1faf4b8fb", "shows": ["count"], "how": "read", "reader": "opus"},
   {"test": "pb8294-checking-of-a-clause-subscript-2002", "test-digest": "834ac22392b43f76", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb9174_result_count_within_bounds", "test-digest": "8d8d03fdad116b35", "shows": ["count"], "how": "read", "reader": "opus"}]}
+  {"test": "pb9174_result_count_within_bounds", "test-digest": "8d8d03fdad116b35", "shows": ["count"], "how": "read", "reader": "opus"},
+  {"test": "w70c_pb1268_ec_bound_odo_element_reference", "test-digest": "59311722e13d4996", "shows": ["bounds"], "how": "read", "reader": "opus"}]}

@@ -5,4 +5,5 @@
   {"id": "indexed-file", "text": "any record lock associated with that file connector is released by the execution of the WRITE statement (indexed file)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_47_3-7", "test-digest": "57c118fedc2ef426", "shows": ["released"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_47_3-8-2", "test-digest": "a83904a16e5954e5", "shows": ["multiple-record-locking-keeps-the-locks"], "how": "read", "reader": "opus"},
   {"test": "GR-14_9_51_4-10", "test-digest": "a6c845cc7fafd224", "shows": ["released"], "how": "read", "reader": "opus"}]}

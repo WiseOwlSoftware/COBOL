@@ -10,6 +10,7 @@
   {"id": "exp-sign", "text": "an exponent without a sign is an incorrect argument", "observable": "yes", "restricts": "no"},
   {"id": "plus", "text": "a significand with a leading plus sign", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-FMT-15_56_1", "test-digest": "0082d1f4e8788bf7", "shows": ["format", "exp", "plus"], "how": "read", "reader": "opus"},
   {"test": "argument_classes_control", "test-digest": "4546dedb5f19a0cd", "shows": [], "how": "read", "reader": "opus"},
   {"test": "character_arguments_of_the_numval_functions", "test-digest": "afbd5efd4451c003", "shows": [], "how": "read", "reader": "opus"},
   {"test": "numval-f-numeric-argument", "test-digest": "ecb9c9a4d0d8660f", "shows": ["class"], "how": "read", "reader": "opus"},

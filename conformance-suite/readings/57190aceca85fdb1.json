@@ -7,4 +7,5 @@
   {"id": "procedures", "text": "input and output procedures process the records before and after the SORT and after the MERGE", "observable": "yes", "restricts": "no"},
   {"id": "no-procedure", "text": "the procedures are optional: USING and GIVING alone", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-XI_1_1-p1", "test-digest": "3e2f7beadd734459", "shows": ["order", "combine", "procedures"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-XI_1_1-p1", "test-digest": "3e2f7beadd734459", "shows": ["order", "combine", "procedures"], "how": "read", "reader": "opus"},
+  {"test": "pb7033_sort_sd_forms_85", "test-digest": "79d31706a9881ec9", "shows": ["order", "sort-files", "key-set", "no-procedure"], "how": "read", "reader": "opus"}]}

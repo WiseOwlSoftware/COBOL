@@ -16,6 +16,7 @@
   {"id": "d-1-a-a-factory-reference-without-only-does-not", "text": "d) 1 a: a FACTORY reference without ONLY does not hold the factory object of a class that is neither the class nor a subclass", "observable": "yes", "restricts": "yes"},
   {"id": "e-1-a-factory-of-active-class-reference-holds-th", "text": "e) 1: a FACTORY OF ACTIVE-CLASS reference holds the factory object of the class that was invoked", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "active_class_in_factory_and_object_working_storage", "test-digest": "df52de7e0ab940cd", "shows": ["e-1-a-factory-of-active-class-reference-holds-th"], "how": "read", "reader": "opus"},
   {"test": "l1-set-sr12a2-superclass-sender", "test-digest": "20aa70c7eb8475df", "shows": ["instance"], "how": "read", "reader": "opus"},
   {"test": "l1-set-sr12a2-superclass-sender-control", "test-digest": "109b7cae99463059", "shows": [], "how": "read", "reader": "opus"},
   {"test": "object-of-a-class-without-the-interface-set", "test-digest": "9bc8b8c0bc4b63f1", "shows": ["interface"], "how": "read", "reader": "opus"},

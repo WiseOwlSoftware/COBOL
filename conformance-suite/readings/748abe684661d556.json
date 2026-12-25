@@ -4,5 +4,6 @@
   {"id": "several-interfaces", "text": "the names of the interfaces: each of several", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-11_4_4-1", "test-digest": "b62925a658b753f5", "shows": ["implements"], "how": "read", "reader": "opus"},
+  {"test": "factory_implements_two_interfaces", "test-digest": "27c8ff3684543d0e", "shows": ["implements", "several-interfaces"], "how": "read", "reader": "opus"},
   {"test": "g2fac01_factory_conforms", "test-digest": "db4ff4edb0a32be3", "shows": ["implements"], "how": "read", "reader": "opus"},
   {"test": "oo_implements_repeated", "test-digest": "b7be995619e9cee1", "shows": ["implements"], "how": "read", "reader": "opus"}]}

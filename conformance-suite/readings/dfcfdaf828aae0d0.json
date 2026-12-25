@@ -21,5 +21,6 @@
   {"test": "e85-seq-read-into-numeric-item-control", "test-digest": "9c0ab568b3645676", "shows": ["several"], "how": "read", "reader": "opus"},
   {"test": "e85-seq-read-into-numeric-record", "test-digest": "8061035c31658a07", "shows": ["neither-record"], "how": "read", "reader": "opus"},
   {"test": "e85-seq-read-into-numeric-record-control", "test-digest": "60990205e7dc0d65", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb337_into_receiver_admissible_85", "test-digest": "5dcededec17d418e", "shows": ["single", "several", "single-any"], "how": "read", "reader": "opus"},
   {"test": "pb7031_read_into_use_at_end_and_rewrite_from_85", "test-digest": "c3e68cd51ef5950e", "shows": ["single"], "how": "read", "reader": "opus"},
   {"test": "pb7032_indexed_sequential_statements_85", "test-digest": "e8be07b10ff103d9", "shows": ["single"], "how": "read", "reader": "opus"}]}

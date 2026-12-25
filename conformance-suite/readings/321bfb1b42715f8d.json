@@ -5,6 +5,8 @@
   {"id": "order", "text": "a combination that the precedence rules do not allow is refused", "observable": "yes", "restricts": "yes"},
   {"id": "format-2", "text": "the rule in format 2", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-13_16_38_5-T12_2", "test-digest": "f81481516f87f1ac", "shows": ["accepted"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-13_16_38_5-p9-2", "test-digest": "5b5238ba1c14454a", "shows": ["format-2"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-z-after-digit-flagged", "test-digest": "b68989fc329915fb", "shows": ["order"], "how": "read", "reader": "opus"},
   {"test": "pb528_picture_composition_legal_85", "test-digest": "121f37dadde6f63a", "shows": ["accepted"], "how": "read", "reader": "opus"},
   {"test": "pb8167-semicolon-in-picture", "test-digest": "c83e9294b2ca020a", "shows": ["other"], "how": "read", "reader": "opus"},

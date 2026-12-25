@@ -8,4 +8,5 @@
   {"id": "characters-without-before-and-after", "text": "CHARACTERS without BEFORE and AFTER", "observable": "yes", "restricts": "no"},
   {"id": "after-the-position-is-determined-before-the-firs", "text": "AFTER: the position is determined before the first cycle", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-VI_6_18_4-12", "test-digest": "3ed30531a78e93da", "shows": ["neither", "characters-without-before-and-after"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_6_18_4-8", "test-digest": "043f9cf0c3ae8a04", "shows": ["neither", "before", "after"], "how": "read", "reader": "opus"}]}

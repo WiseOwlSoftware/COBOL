@@ -10,8 +10,11 @@
  "pairs": [
   {"test": "2002-SR-13_16_61_2-5", "test-digest": "10fce4988fa75a0a", "shows": ["literals"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-13_16_61_2-5-legal", "test-digest": "08b28b32391bc4ad", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "content_thru_national_ascending", "test-digest": "9a6f2e39942ce12f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb206-national-group-value-oversize", "test-digest": "3d3405f137041472", "shows": ["group"], "how": "read", "reader": "opus"},
+  {"test": "report_group_clauses_without_optional_parts", "test-digest": "a851e80d7063b546", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14-value-national-oversize", "test-digest": "60cef115cd4d2e49", "shows": ["elementary"], "how": "read", "reader": "opus"},
   {"test": "suite14_value_national_exact_size", "test-digest": "3302630a4b4bccba", "shows": [], "how": "read", "reader": "opus"},
   {"test": "value-alphanumeric-for-national-edited-flagged", "test-digest": "25755aade0096a24", "shows": ["literals"], "how": "read", "reader": "opus"},
-  {"test": "value_national_for_national_edited", "test-digest": "0ae9386218b36b3a", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "value_national_for_national_edited", "test-digest": "0ae9386218b36b3a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "value_national_range_in_a_known_sequence", "test-digest": "5d6f0309d23e8e84", "shows": [], "how": "read", "reader": "opus"}]}

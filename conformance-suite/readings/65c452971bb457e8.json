@@ -4,4 +4,5 @@
   {"id": "all", "text": "with the LOCALE phrase and Z in every numeric position a value not zero gives the same result", "observable": "yes", "restricts": "no"},
   {"id": "all-zero", "text": "and the value zero gives all spaces", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-13_16_38_3-17", "test-digest": "984edebc145fe875", "shows": ["left"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-13_16_38_4-15", "test-digest": "b1b76ffe18679abe", "shows": [], "how": "read", "reader": "opus"}]}

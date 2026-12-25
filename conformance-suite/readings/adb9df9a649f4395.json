@@ -6,6 +6,7 @@
   {"id": "native-formats", "text": "native arithmetic in formats 1, 2 and 3", "observable": "yes", "restricts": "no"},
   {"id": "standard-decimal-mode", "text": "standard-decimal arithmetic told from native arithmetic, formats 1 and 3 too", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "divide_formats_with_identifiers", "test-digest": "db1886af6960cc2d", "shows": ["native-formats"], "how": "read", "reader": "opus"},
   {"test": "l1_divide_quotient_remainder_standard_decimal", "test-digest": "082c72cf922dc61e", "shows": ["standard-decimal"], "how": "read", "reader": "opus"},
   {"test": "pb84_sdidi_intermediate_consumers", "test-digest": "617f32954a664232", "shows": ["native"], "how": "read", "reader": "opus"},
   {"test": "pb84_standard_decimal_intermediate_consumers", "test-digest": "a4f82b003a5b863e", "shows": ["standard-decimal"], "how": "read", "reader": "opus"}]}

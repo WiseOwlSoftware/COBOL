@@ -7,4 +7,6 @@
   {"test": "SR-13_18_38_3-30", "test-digest": "35c1414d1ae74613", "shows": ["same-level"], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-capacity-name-defined", "test-digest": "d6ba5a73320e4027", "shows": ["not-elsewhere"], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-capacity-name-defined-control", "test-digest": "26d08d11113953c5", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb457_capacity_register_qualified", "test-digest": "8c9f3f8031fcffea", "shows": ["same-level"], "how": "read", "reader": "opus"}]}
+  {"test": "pb457_capacity_register_qualified", "test-digest": "8c9f3f8031fcffea", "shows": ["same-level"], "how": "read", "reader": "opus"},
+  {"test": "pb7861_capacity_register_hides_global_constant", "test-digest": "cd8fb3e1f79763a7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7862_capacity_register_occurs_depending", "test-digest": "faa1d6d123548f74", "shows": ["same-level"], "how": "read", "reader": "opus"}]}

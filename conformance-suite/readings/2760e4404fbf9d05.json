@@ -3,7 +3,8 @@
   {"id": "native-31", "text": "native arithmetic: 31 digits in the significand are accepted", "observable": "yes", "restricts": "no"},
   {"id": "native-over", "text": "native arithmetic: more than 31 digits are an incorrect argument of the function itself", "observable": "yes", "restricts": "no"},
   {"id": "standard-31", "text": "standard arithmetic: 31 digits in the significand are accepted", "observable": "yes", "restricts": "no"},
-  {"id": "standard-over", "text": "standard arithmetic: 32 digits in the significand are an incorrect argument", "observable": "yes", "restricts": "no"}],
+  {"id": "standard-over", "text": "standard arithmetic: 32 digits in the significand are an incorrect argument", "observable": "yes", "restricts": "no"},
+  {"id": "total", "text": "the digits of the significand before and after the decimal separator are counted together", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "l1_numval_family_cap_discriminators", "test-digest": "2fe61680c5f4cf3b", "shows": ["native-31"], "how": "read", "reader": "opus"},
-  {"test": "pb5718_numval_family_31_digits_standard", "test-digest": "ed77514c7ddf8d21", "shows": ["standard-31", "standard-over"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5718_numval_family_31_digits_standard", "test-digest": "2e860c1bb6d1be4f", "shows": ["standard-31", "standard-over", "total"], "how": "read", "reader": "opus"}]}

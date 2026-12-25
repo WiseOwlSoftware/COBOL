@@ -5,4 +5,5 @@
   {"id": "end-if", "text": "the scope ends at an END-IF phrase", "observable": "yes", "restricts": "no"},
   {"id": "end-if-level", "text": "the END-IF phrase of a nested IF statement ends that one and not the IF statement around it", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "l1_if_nested_else_endif_match", "test-digest": "64dc79f5bd6ef623", "shows": ["higher-else", "end-if", "end-if-level"], "how": "read", "reader": "opus"},
   {"test": "l1c31_scope_termination", "test-digest": "c8ec2193835195cf", "shows": ["period", "higher-else", "end-if"], "how": "read", "reader": "opus"}]}

@@ -3,4 +3,5 @@
   {"id": "six", "text": "hhmmss, six characters", "observable": "yes", "restricts": "no"},
   {"id": "places", "text": "mm is the place of the minutes and ss that of the seconds: a time whose minutes and seconds differ", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "all_time_formats", "test-digest": "c0444ba378f60f9d", "shows": ["six", "places"], "how": "read", "reader": "opus"},
   {"test": "suite14_datetime_formats", "test-digest": "2be637bdf770e4e2", "shows": ["six"], "how": "read", "reader": "opus"}]}

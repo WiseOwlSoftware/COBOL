@@ -3,5 +3,8 @@
   {"id": "entry-at-the-level", "text": "an entry at the level of the table that follows it is refused", "observable": "yes", "restricts": "yes"},
   {"id": "entry-after-the-group", "text": "an entry that follows the group of the table in the same record is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "SR-13_18_38_3-22", "test-digest": "f11e8133716eb26c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-odo-followed-by-sibling", "test-digest": "9ed9379ce87d20b6", "shows": ["entry-at-the-level"], "how": "read", "reader": "opus"},
-  {"test": "c13d-occurs-odo-followed-by-sibling-control", "test-digest": "8c39ebaf12e0b0eb", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-occurs-odo-followed-by-sibling-control", "test-digest": "8c39ebaf12e0b0eb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g85_f08_01", "test-digest": "f40b997ed65fe85c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_odo_ends_the_record", "test-digest": "3c4ba9061e904d05", "shows": [], "how": "read", "reader": "opus"}]}

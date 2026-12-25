@@ -8,5 +8,6 @@
   {"test": "SR-13_18_18_3-3", "test-digest": "7fd64ed184268ecd", "shows": [], "how": "read", "reader": "opus"},
   {"test": "destination_names_a_global_item", "test-digest": "f19956fb6f90eb16", "shows": [], "how": "read", "reader": "opus"},
   {"test": "destination_subscript_is_global", "test-digest": "a1bf41af0005995f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "destination_that_a_move_accepts", "test-digest": "d620315cf2f09c70", "shows": ["not-global"], "how": "read", "reader": "opus"},
   {"test": "pb5577-destination-global-subject", "test-digest": "92035d855b7f7551", "shows": ["data-name"], "how": "read", "reader": "opus"},
   {"test": "pb5577-destination-global-subscript", "test-digest": "ade61448ac9daf1d", "shows": ["subscript"], "how": "read", "reader": "opus"}]}

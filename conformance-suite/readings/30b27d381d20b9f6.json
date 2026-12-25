@@ -5,6 +5,7 @@
   {"id": "zero-length", "text": "Two zero-length operands are equal", "observable": "yes", "restricts": "no"},
   {"id": "sequence", "text": "their relative position in the national collating sequence", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-8_8_4_1_1_8-p1", "test-digest": "70d6f9bccea749ed", "shows": ["later-pair"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-8_8_4_1_1_8_1-1", "test-digest": "ea75d9e5cfdf2f61", "shows": ["pairs"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-8_8_4_1_1_8_1-1", "test-digest": "99ea4cad0005f0fb", "shows": ["zero-length"], "how": "read", "reader": "opus"},
   {"test": "GR-8_8_4_2_10-1", "test-digest": "84ae6e2238d32d7f", "shows": ["pairs", "later-pair", "zero-length", "sequence"], "how": "read", "reader": "opus"},

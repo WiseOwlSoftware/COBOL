@@ -7,6 +7,7 @@
   {"id": "implied", "text": "ON implied has the same effect", "observable": "yes", "restricts": "no"},
   {"id": "later-unit", "text": "for every qualifying statement and header that follows in the compilation group: a later compilation unit too", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g2_propagate_handled_not_propagated", "test-digest": "14d14bdf91c0affa", "shows": ["enabled", "later-unit"], "how": "read", "reader": "opus"},
   {"test": "g2trn04_on_enables_following", "test-digest": "2ed3d413bafa83f4", "shows": ["enabled", "file", "until-off"], "how": "read", "reader": "opus"},
   {"test": "g2trn06_off_disables_following", "test-digest": "ce267b3e1ebf6c4d", "shows": ["enabled", "until-off"], "how": "read", "reader": "opus"},
   {"test": "pb1365_turn_checking_implied_on", "test-digest": "a300f2dd603ef1b6", "shows": ["enabled", "implied"], "how": "read", "reader": "opus"},

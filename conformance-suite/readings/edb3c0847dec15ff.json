@@ -5,4 +5,6 @@
   {"id": "no-digit-position", "text": "a numeric-edited item without a digit position is refused", "observable": "yes", "restricts": "yes", "open-at": ["2014"], "clause": "§2014:13.18.40.2", "quote": "Character-string-1 shall contain", "reason": "before 2023 every string without a digit position also lacks the symbols SR8 asks for, so no refused program is of this rule alone"}],
  "pairs": [
   {"test": "c13r-picture-32-digits-edited-flagged", "test-digest": "c1d15fde444249b0", "shows": ["edited"], "how": "read", "reader": "opus"},
-  {"test": "c13r-picture-32-digits-numeric-flagged", "test-digest": "050e9a61397455dd", "shows": ["numeric"], "how": "read", "reader": "opus"}]}
+  {"test": "c13r-picture-32-digits-numeric-flagged", "test-digest": "050e9a61397455dd", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-strings-2002-legal", "test-digest": "a3f0157adc880b68", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb528_picture_editing_transparency_2023", "test-digest": "4295736c98202b3e", "shows": [], "how": "read", "reader": "opus"}]}

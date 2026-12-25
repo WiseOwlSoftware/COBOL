@@ -4,4 +4,4 @@
   {"id": "kinds", "text": "the distinction of physical and logical record", "observable": "no", "restricts": "no", "clause": "§2002:9.1.1", "quote": "It is important to distinguish between a physical record and a logical record"}],
  "pairs": [
   {"test": "2002-GR-9_1_1-p3", "test-digest": "ac7b7324c100582f", "shows": ["unit"], "how": "read", "reader": "opus"},
-  {"test": "pb5924-logical-records-in-blocks-85", "test-digest": "cc1fa7fabe634cc0", "shows": ["unit"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5924-logical-records-in-blocks-85", "test-digest": "bfc63ed7b43a8edd", "shows": ["unit"], "how": "read", "reader": "opus"}]}

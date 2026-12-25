@@ -3,4 +3,5 @@
   {"id": "rest", "text": "the rule apart from the parts beside it", "observable": "yes", "restricts": "no"},
   {"id": "exit-program-of-a-called-program-what-follows-st", "text": "EXIT PROGRAM of a called program: what follows stays in the range", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-X_5_4_4-2", "test-digest": "b1d085e4015b978b", "shows": ["rest"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-X_5_4_4-2", "test-digest": "b1d085e4015b978b", "shows": ["rest"], "how": "read", "reader": "opus"},
+  {"test": "r85_perform_range_reaches_another_program_by_call", "test-digest": "c1cee1359b9079ee", "shows": ["exit-program-of-a-called-program-what-follows-st"], "how": "read", "reader": "opus"}]}

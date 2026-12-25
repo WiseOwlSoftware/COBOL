@@ -4,4 +4,5 @@
   {"id": "size", "text": "the cut is at the last place of the resultant, which has places in its fraction", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "FMT-14_7_4_2", "test-digest": "13a7614577a37728", "shows": ["trunc"], "how": "read", "reader": "opus"},
-  {"test": "l1c04_arith_mixed_descriptions", "test-digest": "6be338e8a0659d07", "shows": ["trunc", "size"], "how": "read", "reader": "opus"}]}
+  {"test": "l1c04_arith_mixed_descriptions", "test-digest": "6be338e8a0659d07", "shows": ["trunc", "size"], "how": "read", "reader": "opus"},
+  {"test": "pb3839_max_min_round_once", "test-digest": "3ac015add7f140ed", "shows": ["trunc", "size"], "how": "read", "reader": "opus"}]}

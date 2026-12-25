@@ -2,6 +2,7 @@
  "parts": [
   {"id": "status", "text": "an executed CLOSE statement updates the I-O status of the file", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g85_bf18_02-last-use-85", "test-digest": "abce14c47f15f202", "shows": ["status"], "how": "read", "reader": "opus"},
   {"test": "pb5847_cancel_implicit_close_status-use-85", "test-digest": "86aef2cd36a12610", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5847_initial_exit_implicit_close_status-use-85", "test-digest": "eb92cd67e4071820", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb6888-report-close-forms-85", "test-digest": "89d541fdd8a4011b", "shows": ["status"], "how": "read", "reader": "opus"}]}

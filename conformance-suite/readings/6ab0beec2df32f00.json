@@ -20,6 +20,7 @@
   {"id": "rf-of-footing", "text": "f) a report footing sums an item of a group that is no detail", "observable": "yes", "restricts": "no"},
   {"id": "pf-of-footing", "text": "f) a page footing sums an item of a body group that is no detail", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g2sum01_sum_cd_addends_timing-ws", "test-digest": "934158a5b4431824", "shows": ["rf-of-footing"], "how": "read", "reader": "opus"},
   {"test": "pb1294-sum-data-name-chain-cycle", "test-digest": "6704420c939fa34e", "shows": ["chain"], "how": "read", "reader": "opus"},
   {"test": "pb1294-sum-data-name-fewer-levels", "test-digest": "f9d7442311a88253", "shows": ["levels"], "how": "read", "reader": "opus"},
   {"test": "pb1294-sum-data-name-group-types", "test-digest": "656074f9978310a0", "shows": ["detail"], "how": "read", "reader": "opus"},

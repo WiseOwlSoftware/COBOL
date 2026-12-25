@@ -84,7 +84,7 @@
   {"test": "l1_set_format1_once_and_itemid", "test-digest": "049891c937668253", "shows": ["f1-index-receiver", "f1-several", "f1-expression"], "how": "read", "reader": "opus"},
   {"test": "l1c20_capacity_register_set_and_read", "test-digest": "63a71f4bce9a0b2d", "shows": ["f14-to", "f14-up", "f14-down", "f14-expression"], "how": "read", "reader": "opus"},
   {"test": "locale_date_time_and_category_switch", "test-digest": "e5887593d5ff4de8", "shows": ["f11-several", "f11-locale-name"], "how": "read", "reader": "opus"},
-  {"test": "locale_defaults_and_switches", "test-digest": "0751f8cf3676c5b9", "shows": ["f11-set-user-default", "f11-locale-name", "f11-user-default"], "how": "read", "reader": "opus"},
+  {"test": "locale_defaults_and_switches", "test-digest": "30a5a28bd452938b", "shows": ["f11-set-user-default", "f11-locale-name", "f11-user-default", "f11-system-default"], "how": "read", "reader": "opus"},
   {"test": "pb3224_set_program_address_receiver_order", "test-digest": "dd420230484b2f27", "shows": ["f9", "f9-several"], "how": "read", "reader": "opus"},
   {"test": "pb3861_set_index_to_integer_literal", "test-digest": "caf15740165008c7", "shows": ["f1-index-receiver", "f1-expression"], "how": "read", "reader": "opus"},
   {"test": "pb4120-set-index-bare-zero", "test-digest": "42d55d3ba4c0f277", "shows": ["f1-index-receiver", "f1-expression", "f2-up", "f2-down"], "how": "read", "reader": "opus"},

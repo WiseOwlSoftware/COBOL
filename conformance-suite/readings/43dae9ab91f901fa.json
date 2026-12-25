@@ -29,6 +29,7 @@
   {"test": "pb5987-declaratives-after-section", "test-digest": "541ea3311794aa38", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5987-declaratives-after-section-ok", "test-digest": "25d02c6cafc831c4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb815_raising_factory_interface", "test-digest": "2737000fb77589ea", "shows": ["format3", "raising-object"], "how": "read", "reader": "opus"},
+  {"test": "strong14-pd-object-format-legal", "test-digest": "560cf827e9fcd5ad", "shows": ["format2", "format3", "format3-empty"], "how": "read", "reader": "opus"},
   {"test": "strong14-pd-raising-class-legal", "test-digest": "45bafea472b9ceb6", "shows": ["raising-several"], "how": "read", "reader": "opus"},
   {"test": "strong14_reference_and_value_transitive", "test-digest": "87bd489af5b3c219", "shows": ["using", "by-reference", "by-value", "no-by-value", "no-by-reference"], "how": "read", "reader": "opus"},
   {"test": "suite02-segment-number-removed-control", "test-digest": "c530875a1ef6cfab", "shows": ["sections"], "how": "read", "reader": "opus"},

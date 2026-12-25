@@ -21,5 +21,7 @@
   {"id": "reversed", "text": "NOT ON OVERFLOW before ON OVERFLOW", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "FMT-14_9_48_2", "test-digest": "adbc053e37f110c1", "shows": ["literal", "into", "pointer", "tallying", "overflow", "not-overflow", "end"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_48_4-17", "test-digest": "b463e208f06b60ea", "shows": ["literal", "into", "pointer", "overflow", "not-overflow", "end", "on-alone"], "how": "read", "reader": "opus"},
   {"test": "pb1123_unstring_string_item_identification_once", "test-digest": "aeb87a8d9d83c700", "shows": ["short-by"], "how": "read", "reader": "opus"},
-  {"test": "pb7030_unstring_forms_85", "test-digest": "8f7a6b86a4167739", "shows": ["literal", "identifier", "all", "or", "no-delimited", "into", "delimiter-in", "count-in", "pointer", "tallying", "overflow", "not-overflow", "end", "short"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7030_unstring_forms_85", "test-digest": "8f7a6b86a4167739", "shows": ["literal", "identifier", "all", "or", "no-delimited", "into", "delimiter-in", "count-in", "pointer", "tallying", "overflow", "not-overflow", "end", "short"], "how": "read", "reader": "opus"},
+  {"test": "phrase_order_overflow", "test-digest": "c220f9eb475ea637", "shows": ["literal", "into", "overflow", "not-overflow", "end", "reversed"], "how": "read", "reader": "opus"}]}

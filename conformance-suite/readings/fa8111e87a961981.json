@@ -4,6 +4,7 @@
   {"id": "arith", "text": "ADD and SUBTRACT pairs need two elementary numeric items", "observable": "yes", "restricts": "no"},
   {"id": "both-groups", "text": "two groups of the same name do not correspond: their subordinate items do", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g85_bf15_03", "test-digest": "c65e4dccbe320c8e", "shows": ["both-groups"], "how": "read", "reader": "opus"},
   {"test": "l1c04_corr_arith_numeric_pairs", "test-digest": "b2769460c5766f81", "shows": ["arith"], "how": "read", "reader": "opus"},
   {"test": "pb391_corresponding_rule2_table16_85", "test-digest": "f199316e75d79add", "shows": ["move"], "how": "read", "reader": "opus"},
   {"test": "suite14_corresponding_elementary_to_group", "test-digest": "fa36bb8763d8dd3b", "shows": ["move"], "how": "read", "reader": "opus"}]}

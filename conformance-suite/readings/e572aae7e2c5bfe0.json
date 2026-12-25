@@ -6,7 +6,11 @@
   {"id": "format-3", "text": "ALL FORMATS: in a declarative procedure of USE AFTER EXCEPTION CONDITION: PERFORM and GO TO of a nondeclarative procedure are refused", "observable": "yes", "restricts": "yes"},
   {"id": "format-4", "text": "ALL FORMATS: in a declarative procedure of USE AFTER EXCEPTION OBJECT: PERFORM and GO TO of a nondeclarative procedure are refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "1985-GR-VII_4_6_4-2", "test-digest": "b35f28e95d9753b5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VII_4_6_4-2-nondeclarative-reference", "test-digest": "269f3dfef726c7f5", "shows": ["no-reference"], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_49_3-3", "test-digest": "75d9c475aa05e0ec", "shows": ["resume"], "how": "read", "reader": "opus"},
   {"test": "g2_use_declarative_references", "test-digest": "03d808dff1c9967a", "shows": ["resume"], "how": "read", "reader": "opus"},
   {"test": "use-declarative-goes-to-nondeclarative", "test-digest": "5cc65dc2342b18ae", "shows": ["no-reference"], "how": "read", "reader": "opus"},
-  {"test": "use-declarative-performs-nondeclarative", "test-digest": "3351b682240d4113", "shows": ["no-reference"], "how": "read", "reader": "opus"}]}
+  {"test": "use-declarative-performs-nondeclarative", "test-digest": "3351b682240d4113", "shows": ["no-reference"], "how": "read", "reader": "opus"},
+  {"test": "use-declaratives-reference-refusal-control", "test-digest": "44c20de6cd960158", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "use-outside-declaratives-refusal-control", "test-digest": "27ebaacace422552", "shows": [], "how": "read", "reader": "opus"}]}

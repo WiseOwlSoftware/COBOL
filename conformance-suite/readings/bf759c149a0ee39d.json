@@ -6,6 +6,7 @@
   {"id": "fixed-smaller", "text": "a sort record smaller than that of a fixed-length file-name-3 is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-14_9_40_3-11", "test-digest": "f2b6b76cd8590b67", "shows": ["fixed-smaller"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf33_01", "test-digest": "89699dc9975a8b1c", "shows": ["fixed-smaller"], "how": "read", "reader": "opus"},
   {"test": "pb5731_sort_sd_format3_odo_sized_at_maximum", "test-digest": "f936c3662720ded3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "sort-giving-record-above-fixed", "test-digest": "67597e1ac871e243", "shows": ["fixed"], "how": "read", "reader": "opus"},
   {"test": "sort-giving-record-above-fixed-control", "test-digest": "911d366289ed14a2", "shows": [], "how": "read", "reader": "opus"},

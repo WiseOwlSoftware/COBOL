@@ -14,6 +14,7 @@
   {"id": "after-page-without-linage", "text": "If PAGE is specified and the LINAGE clause is not specified (after page without linage)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_47_3-21", "test-digest": "0a5e1bf646ec5079", "shows": ["default", "count", "zero", "page-linage"], "how": "read", "reader": "opus"},
+  {"test": "linage-margins-are-read-again-for-the-next-page", "test-digest": "6657ca3b1bd1b6b2", "shows": ["count", "page-linage", "after-page-with-linage-on-the-medium"], "how": "read", "reader": "opus"},
   {"test": "pb5570_external_advancing_in_class_object", "test-digest": "a4d01cb1166f31b7", "shows": ["default", "count"], "how": "read", "reader": "opus"},
   {"test": "pb7903_rollback_reopens_print_file", "test-digest": "f55ed43ddd6e9076", "shows": [], "how": "read", "reader": "opus"},
   {"test": "write_advancing_bytes_between_the_lines", "test-digest": "3daf4ca1be864fbb", "shows": ["count", "order"], "how": "read", "reader": "opus"},

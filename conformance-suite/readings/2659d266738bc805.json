@@ -6,6 +6,7 @@
  "pairs": [
   {"test": "2014-SR-14_9_45_2-7", "test-digest": "ae19d161fd41bd95", "shows": ["output"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_45_2-7-3", "test-digest": "88bad7a12d60dd68", "shows": ["extend"], "how": "read", "reader": "opus"},
+  {"test": "e85-report-file-use-of-own-program", "test-digest": "648522c8f3937dec", "shows": ["two-divisions"], "how": "read", "reader": "opus"},
   {"test": "g85_bf28_04", "test-digest": "bcb0a682f90f4f26", "shows": [], "how": "read", "reader": "opus"},
   {"test": "use-85-extend-phrase-twice", "test-digest": "dfac3fd7c22c3315", "shows": ["extend"], "how": "read", "reader": "opus"},
   {"test": "use-85-extend-phrase-twice-ok", "test-digest": "1546689494d17be8", "shows": [], "how": "read", "reader": "opus"},

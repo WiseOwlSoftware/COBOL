@@ -21,6 +21,7 @@
   {"id": "second-level", "text": "unequal maximum repetitions at the second corresponding level", "observable": "yes", "restricts": "yes"},
   {"id": "other-current-type", "text": "a current report group of a type the list does not name", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "GR-13_18_54_4-8", "test-digest": "b1a86f81853d7377", "shows": ["superordinate", "equal-levels"], "how": "read", "reader": "opus"},
   {"test": "pb1294-sum-data-name-chain-cycle", "test-digest": "6704420c939fa34e", "shows": ["chain"], "how": "read", "reader": "opus"},
   {"test": "pb1294-sum-data-name-fewer-levels", "test-digest": "f9d7442311a88253", "shows": ["levels"], "how": "read", "reader": "opus"},
   {"test": "pb1294-sum-data-name-group-types", "test-digest": "656074f9978310a0", "shows": ["detail"], "how": "read", "reader": "opus"},

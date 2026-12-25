@@ -12,6 +12,8 @@
  "pairs": [
   {"test": "SR-12_4_6_3_3-2-report-file", "test-digest": "dfd48a8dade93f16", "shows": ["excluded-report"], "how": "read", "reader": "opus"},
   {"test": "SR-12_4_6_3_3-2-report-file-control", "test-digest": "619166f9e4c076b6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "apply_commit_of_a_canceled_program", "test-digest": "539c8490332f0ed7", "shows": ["active-canceled"], "how": "read", "reader": "opus"},
+  {"test": "apply_commit_of_an_exited_initial_program", "test-digest": "a846f6143312a9c8", "shows": ["active-initial"], "how": "read", "reader": "opus"},
   {"test": "commit_deactivates_the_clause_of_an_exited_initial_program", "test-digest": "a7bb2b63dde53d68", "shows": ["ends-initial"], "how": "read", "reader": "opus"},
   {"test": "pb2306_linage_page_rollback", "test-digest": "cb13e62b4266c7eb", "shows": ["named"], "how": "read", "reader": "opus"},
   {"test": "pb3338_apply_commit_external_two_elements", "test-digest": "72e59c5cf6cbb03e", "shows": ["named", "elements"], "how": "read", "reader": "opus"},

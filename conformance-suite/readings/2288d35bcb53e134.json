@@ -4,4 +4,5 @@
   {"id": "same-type", "text": "the two are of the same type", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-8_8_4_1_1-11", "test-digest": "54bf790a0a94ec2e", "shows": ["compared"], "how": "read", "reader": "opus"},
+  {"test": "strong-groups-of-two-types-compared", "test-digest": "547710acbce4f221", "shows": ["same-type"], "how": "read", "reader": "opus"},
   {"test": "strong_group_element_order", "test-digest": "f7d2da9f8398faf9", "shows": ["compared"], "how": "read", "reader": "opus"}]}

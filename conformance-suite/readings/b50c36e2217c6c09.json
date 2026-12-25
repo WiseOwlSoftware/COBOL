@@ -8,5 +8,8 @@
   {"test": "2002-SR-7_2_10_2-3", "test-digest": "b15a01827e5b2237", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-7_3_13_3-3", "test-digest": "865ffe462bc25193", "shows": [], "how": "read", "reader": "opus"},
   {"test": "evaluate_directive_each_phrase_on_its_line", "test-digest": "a9ef67fb0ec83444", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "evaluate_true_directive_each_phrase_on_its_line", "test-digest": "f2d295e080f7bdff", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "when-condition-directive-after-other-text", "test-digest": "32c7da5731905494", "shows": ["begin-truth"], "how": "read", "reader": "opus"},
+  {"test": "when-condition-directive-on-two-lines", "test-digest": "a9a0d56d0fad6c4a", "shows": ["entirely-truth"], "how": "read", "reader": "opus"},
   {"test": "when-directive-after-other-text", "test-digest": "45fecd5fa0e1e980", "shows": ["begin"], "how": "read", "reader": "opus"},
   {"test": "when-directive-operand-on-two-lines", "test-digest": "62b6d6a2b203ed65", "shows": ["entirely"], "how": "read", "reader": "opus"}]}

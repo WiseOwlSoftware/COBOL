@@ -10,6 +10,7 @@
   {"id": "closed", "text": "the area when no file is open", "observable": "no", "restricts": "no", "clause": "§2023:12.4.6.4.4 GR2", "quote": "When none of the file connectors is open, the record area is not available to the runtime element."}],
  "pairs": [
   {"test": "SR-12_4_6_4_3-2", "test-digest": "73a242ecce73e517", "shows": ["written", "two-output"], "how": "read", "reader": "opus"},
+  {"test": "SR-12_4_6_4_3-9", "test-digest": "083690de2c2dbf4e", "shows": ["written", "two-output", "area-file-open"], "how": "read", "reader": "opus"},
   {"test": "g85_bf07_05", "test-digest": "6f38404d463bbf4b", "shows": ["written", "two-output", "read", "area-file-open"], "how": "read", "reader": "opus"},
   {"test": "g85_bf07_06", "test-digest": "3e7eae1211ea3897", "shows": ["written"], "how": "read", "reader": "opus"},
   {"test": "g85_bf07_09", "test-digest": "3141c08cd468eb19", "shows": ["written"], "how": "read", "reader": "opus"},

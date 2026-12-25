@@ -9,6 +9,7 @@
   {"id": "use-exception-name", "text": "an applicable USE AFTER EXCEPTION CONDITION procedure is executed", "observable": "yes", "restricts": "no"},
   {"id": "no-applicable-when", "text": "in an exception-checking PERFORM without an applicable WHEN phrase the USE procedure is executed", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-14_8_26_3-20", "test-digest": "af039aa707eb69a1", "shows": ["status", "exception", "use-exception-name"], "how": "read", "reader": "opus"},
   {"test": "open_unsuccessful_when_or_use_2023", "test-digest": "2a44fa33c3fc49c0", "shows": ["exception", "perform"], "how": "read", "reader": "opus"},
   {"test": "pb1515_io_status_07_open_close_only_2023", "test-digest": "da4745433eda66f4", "shows": ["unaffected", "status", "use"], "how": "read", "reader": "opus"},
   {"test": "pb4546_resume_next_statement", "test-digest": "19d368bc2124bba0", "shows": ["status", "not-enabled", "use"], "how": "read", "reader": "opus"}]}

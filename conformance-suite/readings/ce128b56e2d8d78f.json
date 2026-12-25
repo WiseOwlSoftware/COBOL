@@ -12,6 +12,8 @@
   {"id": "i", "text": "i) If identifier-1 references", "observable": "yes", "restricts": "yes"},
   {"id": "universal", "text": "a universal object reference is exempt: the method-name may be in identifier-2", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "SR-14_9_23_3-8", "test-digest": "a292cb8ab1e9d568", "shows": ["universal"], "how": "read", "reader": "opus"},
+  {"test": "g2inv41-fmt-every-argument-form", "test-digest": "6e409e0fa3451792", "shows": ["universal"], "how": "read", "reader": "opus"},
   {"test": "g2inv42-cd-operand-reach", "test-digest": "5a81ced286b4f774", "shows": ["universal"], "how": "read", "reader": "opus"},
   {"test": "invoke-active-class-factory-instance-method", "test-digest": "4cff878fdef25509", "shows": ["c"], "how": "read", "reader": "opus"},
   {"test": "invoke-active-class-factory-instance-method-control", "test-digest": "ed7963c5265b357a", "shows": [], "how": "read", "reader": "opus"},

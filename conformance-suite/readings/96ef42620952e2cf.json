@@ -6,4 +6,5 @@
  "pairs": [
   {"test": "AR-15_19_3-8", "test-digest": "2125330723ced78d", "shows": ["anum-hex"], "how": "read", "reader": "opus"},
   {"test": "argument_types_of_2023_functions_control", "test-digest": "0c5d8e267b6aed58", "shows": ["anum-hex"], "how": "read", "reader": "opus"},
-  {"test": "convert-from-any-to-a-format-without-hex", "test-digest": "99144ea5d15039ce", "shows": ["other"], "how": "read", "reader": "opus"}]}
+  {"test": "convert-from-any-to-a-format-without-hex", "test-digest": "99144ea5d15039ce", "shows": ["other"], "how": "read", "reader": "opus"},
+  {"test": "convert_formats_types_and_digits", "test-digest": "7c0993320f72064b", "shows": ["anum-hex", "nat-hex"], "how": "read", "reader": "opus"}]}

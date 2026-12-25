@@ -3,4 +3,5 @@
   {"id": "rest", "text": "the rule apart from the parts beside it", "observable": "yes", "restricts": "no"},
   {"id": "identifier-2-as-the-multiplier-with-giving", "text": "identifier-2 as the multiplier with GIVING", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf14_05", "test-digest": "2d146b7537ca3770", "shows": ["rest"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf14_05", "test-digest": "2d146b7537ca3770", "shows": ["rest"], "how": "read", "reader": "opus"},
+  {"test": "l1c04_arith_mixed_descriptions", "test-digest": "6be338e8a0659d07", "shows": ["identifier-2-as-the-multiplier-with-giving"], "how": "read", "reader": "opus"}]}

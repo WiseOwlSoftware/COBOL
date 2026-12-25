@@ -23,6 +23,7 @@
   {"id": "pf-other-group", "text": "f) a page footing sums an item of a body group other than a detail", "observable": "yes", "restricts": "no"},
   {"id": "other-types", "text": "f) the current report group is of a type the list does not name", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "g2sum01_sum_cd_addends_timing-ws", "test-digest": "934158a5b4431824", "shows": ["rf-other-group"], "how": "read", "reader": "opus"},
   {"test": "pb1294-sum-data-name-chain-cycle", "test-digest": "6704420c939fa34e", "shows": ["chain"], "how": "read", "reader": "opus"},
   {"test": "pb1294-sum-data-name-fewer-levels", "test-digest": "f9d7442311a88253", "shows": ["levels"], "how": "read", "reader": "opus"},
   {"test": "pb1294-sum-data-name-group-types", "test-digest": "656074f9978310a0", "shows": ["detail"], "how": "read", "reader": "opus"},

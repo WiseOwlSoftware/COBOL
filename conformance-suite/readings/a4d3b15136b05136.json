@@ -6,7 +6,10 @@
   {"id": "period-off", "text": "a separator period precedes it: REPLACE OFF", "observable": "yes", "restricts": "yes"},
   {"id": "first", "text": "unless it is the first statement of a separately compiled program", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-FMT-XII_3_2", "test-digest": "02a069ee85d3eae4", "shows": ["other-division"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-XII_3_3-1", "test-digest": "c2a303f1dc81dbfb", "shows": ["anywhere", "first"], "how": "read", "reader": "opus"},
   {"test": "pb5085-replace-not-after-period", "test-digest": "5fcafa71b76e7d5c", "shows": ["period"], "how": "read", "reader": "opus"},
   {"test": "pb5085-replace-not-after-period-control", "test-digest": "8a15ae71a2d77e49", "shows": ["anywhere"], "how": "read", "reader": "opus"},
-  {"test": "pb5422-replace-library-text-after-period", "test-digest": "fb00ff69047d5b41", "shows": ["anywhere"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5422-replace-library-text-after-period", "test-digest": "fb00ff69047d5b41", "shows": ["anywhere"], "how": "read", "reader": "opus"},
+  {"test": "r85-replace-off-not-after-period", "test-digest": "bbed9e8b9f1e6f1a", "shows": ["period-off"], "how": "read", "reader": "opus"},
+  {"test": "r85-replace-off-not-after-period-control", "test-digest": "63660d6ebc8a316a", "shows": ["anywhere"], "how": "read", "reader": "opus"}]}

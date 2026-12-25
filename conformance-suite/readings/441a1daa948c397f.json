@@ -15,4 +15,5 @@
   {"test": "1985-GR-VI_1_2-p2", "test-digest": "fb62d7c2b95aba6a", "shows": ["verbs", "qualify"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-VI_1_3_3-p1", "test-digest": "6e3957023cce23e2", "shows": ["figurative"], "how": "read", "reader": "opus"},
   {"test": "g85_bf09_02", "test-digest": "c5a71804f600e7d7", "shows": ["initialize"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-udw-chars-legal-85", "test-digest": "6be4a2cec324ebab", "shows": ["data-names"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7151_accept_formats", "test-digest": "adb2aa46fa1aeed3", "shows": ["accept"], "how": "read", "reader": "opus"}]}

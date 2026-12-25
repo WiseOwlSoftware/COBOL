@@ -6,5 +6,7 @@
   {"id": "lock", "text": "an OPEN after a CLOSE with LOCK is unsuccessful", "observable": "yes", "restricts": "no"},
   {"id": "reel-unit", "text": "an OPEN after a CLOSE with REEL or UNIT only is unsuccessful", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-XIII_4_2_1-p1-use-85", "test-digest": "8e5f782b996db454", "shows": ["both", "close-first", "lock"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-XIII_4_5_4-18", "test-digest": "578aa2b9a228163a", "shows": ["both", "close-first"], "how": "read", "reader": "opus"},
-  {"test": "g85_f19_05", "test-digest": "608ceacf6b4b26bd", "shows": ["both", "close-first"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_f19_05", "test-digest": "608ceacf6b4b26bd", "shows": ["both", "close-first"], "how": "read", "reader": "opus"},
+  {"test": "r85-use-output-of-a-report-file-open-in-output-mode", "test-digest": "a50c00cb4337f27f", "shows": ["close-first", "no-close"], "how": "read", "reader": "opus"}]}

@@ -10,4 +10,5 @@
   {"test": "e85-report-file-use-of-own-program", "test-digest": "648522c8f3937dec", "shows": ["any-program", "invoked", "own"], "how": "read", "reader": "opus"},
   {"test": "g85_bf10_08", "test-digest": "c694866d7ec9158d", "shows": ["any-program", "invoked", "own"], "how": "read", "reader": "opus"},
   {"test": "g85_bf10_10", "test-digest": "7f76dfa1e9bd5839", "shows": ["any-program", "invoked", "own"], "how": "read", "reader": "opus"},
-  {"test": "g85_bf10_12", "test-digest": "32a5bac6ccc809d8", "shows": ["any-program", "invoked", "own"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf10_12", "test-digest": "32a5bac6ccc809d8", "shows": ["any-program", "invoked", "own"], "how": "read", "reader": "opus"},
+  {"test": "r85-no-qualifying-exception-declarative-none-executed", "test-digest": "23063dce800052b1", "shows": ["none"], "how": "read", "reader": "opus"}]}

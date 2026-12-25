@@ -6,6 +6,7 @@
  "pairs": [
   {"test": "2002-SR-14_8_15_2-3", "test-digest": "66ee41d6c888f3fa", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_16_3-3", "test-digest": "bea886b24eba536d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2-generate-non-detail-group-ok", "test-digest": "3e03c882930cc6e4", "shows": ["same-program"], "how": "read", "reader": "opus"},
   {"test": "generate-contained-detail-file-not-global", "test-digest": "534640f9b57d6fcf", "shows": ["file"], "how": "read", "reader": "opus"},
   {"test": "generate-contained-detail-file-not-global-ok", "test-digest": "a7511b27f2bd25ad", "shows": [], "how": "read", "reader": "opus"},
   {"test": "generate-contained-detail-report-not-global", "test-digest": "d6ae31bba9df7472", "shows": ["report"], "how": "read", "reader": "opus"},

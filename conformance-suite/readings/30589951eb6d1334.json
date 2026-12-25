@@ -3,4 +3,5 @@
   {"id": "first-activation", "text": "initialized as indicated in the VALUE clause at the first activation", "observable": "yes", "restricts": "no"},
   {"id": "each-activation", "text": "initialized again at each further activation", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-13_5_3-2", "test-digest": "b30cfa85a43065dc", "shows": ["first-activation"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-13_5_3-2", "test-digest": "b30cfa85a43065dc", "shows": ["first-activation"], "how": "read", "reader": "opus"},
+  {"test": "automatic_data_and_based_items", "test-digest": "b0c8e78f649c3e42", "shows": ["first-activation", "each-activation"], "how": "read", "reader": "opus"}]}

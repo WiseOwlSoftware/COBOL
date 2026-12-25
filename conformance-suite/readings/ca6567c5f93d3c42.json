@@ -7,6 +7,7 @@
   {"id": "alternate-key", "text": "an item at the leftmost position of an alternate key is accepted", "observable": "yes", "restricts": "no"},
   {"id": "length-equal", "text": "an item exactly as long as the record key is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "e85-start-on-part-of-alternate-key", "test-digest": "4f362fcb9e50079c", "shows": ["alternate-key"], "how": "read", "reader": "opus"},
   {"test": "pb354-start-operand-class-mismatch", "test-digest": "3da1f825c2ab333c", "shows": ["category"], "how": "read", "reader": "opus"},
   {"test": "pb354-start-operand-class-mismatch-control", "test-digest": "780da8f2bd45f40d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb354-start-operand-outside-record", "test-digest": "9b105f16b58da9cf", "shows": ["in-record"], "how": "read", "reader": "opus"},

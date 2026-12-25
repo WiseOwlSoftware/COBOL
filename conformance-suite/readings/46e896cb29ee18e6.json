@@ -4,6 +4,7 @@
   {"id": "filler", "text": "Within this series any data-name may be replaced by the reserved word FILLER", "observable": "yes", "restricts": "no"},
   {"id": "other-entry", "text": "the same data-name in another CD entry is no violation", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-8_3_1_1_1_2-p1", "test-digest": "61eacd54dd93550f", "shows": ["other-entry"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-A_1_2_2-6", "test-digest": "842c13d82ca80206", "shows": ["filler"], "how": "read", "reader": "opus"},
   {"test": "cd-entry-refusal-control", "test-digest": "61179076ffc56c79", "shows": [], "how": "read", "reader": "opus"},
   {"test": "cd-entry-refusal-control-input-names", "test-digest": "a6b72fa1ebc1553a", "shows": [], "how": "read", "reader": "opus"},

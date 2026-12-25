@@ -20,6 +20,7 @@
   {"test": "1985-GR-VI_6_19_4-4-all-literal", "test-digest": "e16e225eb9a23f51", "shows": ["decimal-point", "integer-sender"], "how": "read", "reader": "opus"},
   {"test": "g85_bf12_03", "test-digest": "f0375cdce1a0865e", "shows": ["sign-not-moved", "usage"], "how": "read", "reader": "opus"},
   {"test": "g85_f08_06", "test-digest": "ee834ed6c4ef6f13", "shows": ["sign", "sign-conversion"], "how": "read", "reader": "opus"},
+  {"test": "g85_f13_04", "test-digest": "5473b7f41ba83457", "shows": ["sign-not-moved", "no-deediting", "decimal-point", "de-editing", "integer-sender", "alphabetic", "space-fill", "an-alphanumeric-edited-receiver", "an-unsigned-numeric-receiver-of-a-negative-value"], "how": "read", "reader": "opus"},
   {"test": "move_scaled_edited_and_alphabetic_85", "test-digest": "4dab779031c9f14a", "shows": ["p-positions", "de-editing", "alphabetic"], "how": "read", "reader": "opus"},
   {"test": "pb5677_figurative_digit_to_noninteger_85", "test-digest": "15acaf14bbee7013", "shows": ["decimal-point", "sign", "integer-sender"], "how": "read", "reader": "opus"},
   {"test": "pb8560_literal_negative_zero", "test-digest": "f77da8f563258d44", "shows": ["sign"], "how": "read", "reader": "opus"},

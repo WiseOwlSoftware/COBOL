@@ -5,6 +5,7 @@
   {"id": "division", "text": "the same pair in a USE statement of each of two procedure divisions is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-14_9_49_3-14", "test-digest": "25d1595b629d1655", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2_use_file_phrase_ec_i_o", "test-digest": "7c4d7285f7d16f0d", "shows": ["other-pair"], "how": "read", "reader": "opus"},
   {"test": "l1-use-sr14-pair-in-two-statements", "test-digest": "c33d941d09126c5a", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "l1_use_sr14_bare_name_repeated", "test-digest": "eb68745d8d44dd45", "shows": [], "how": "read", "reader": "opus"},
   {"test": "l1_use_sr14_pair_twice_one_statement", "test-digest": "d545d19aeaf0f7e3", "shows": [], "how": "read", "reader": "opus"},

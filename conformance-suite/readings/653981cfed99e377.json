@@ -3,4 +3,5 @@
   {"id": "same-area", "text": "files of different organization or access in a SAME AREA clause", "observable": "yes", "restricts": "no"},
   {"id": "same-record-area", "text": "files of different organization or access in a SAME RECORD AREA clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g85_bf07_09", "test-digest": "3141c08cd468eb19", "shows": ["same-record-area"], "how": "read", "reader": "opus"},
   {"test": "l1c28_same_area_mixed_org", "test-digest": "aa4f8d34bb830aed", "shows": ["same-area"], "how": "read", "reader": "opus"}]}

@@ -5,8 +5,13 @@
   {"id": "by-literal", "text": "The literal in the associated BY phrase", "observable": "yes", "restricts": "yes"},
   {"id": "format-2", "text": "FORMATS 1 AND 2: inline: with an index-name in FROM, a VARYING, AFTER or BY identifier that is no integer and BY 1.5 are refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "g2prf01_cd_operands", "test-digest": "b2987da30530baee", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb432_varying_brace_group", "test-digest": "eb6335baa62a0bca", "shows": [], "how": "read", "reader": "opus"},
   {"test": "perform-after-noninteger-from-index", "test-digest": "4d21ea349add7602", "shows": ["varying"], "how": "read", "reader": "opus"},
+  {"test": "perform-after-noninteger-from-index-control", "test-digest": "f3ebf668bab4c789", "shows": [], "how": "read", "reader": "opus"},
   {"test": "perform-from-index-noninteger-by-item", "test-digest": "ebd626bacd94a77e", "shows": ["by-item"], "how": "read", "reader": "opus"},
+  {"test": "perform-from-index-noninteger-by-item-control", "test-digest": "cedb57a1a240758d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "perform-from-index-noninteger-by-literal", "test-digest": "a6defd419bbbdc4e", "shows": ["by-literal"], "how": "read", "reader": "opus"},
-  {"test": "perform-from-index-noninteger-varying", "test-digest": "d09971de30d9ec37", "shows": ["varying"], "how": "read", "reader": "opus"}]}
+  {"test": "perform-from-index-noninteger-by-literal-control", "test-digest": "455f717d2ab4e91d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "perform-from-index-noninteger-varying", "test-digest": "d09971de30d9ec37", "shows": ["varying"], "how": "read", "reader": "opus"},
+  {"test": "perform-from-index-noninteger-varying-control", "test-digest": "45ba5733370160a6", "shows": [], "how": "read", "reader": "opus"}]}

@@ -8,6 +8,7 @@
  "pairs": [
   {"test": "2002-SR-14_8_29_2-5", "test-digest": "77dabbd53f7f8b7f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_30_3-4", "test-digest": "fffc738fa460b592", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2rd-format-arms", "test-digest": "1459678166644d45", "shows": ["not-automatic-accepted"], "how": "read", "reader": "opus"},
   {"test": "read-auto-with-lock", "test-digest": "15e1a14b2fb3fd32", "shows": ["with-lock"], "how": "read", "reader": "opus"},
   {"test": "read-auto-with-lock-control", "test-digest": "f085912db1e7114d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "read-automatic-ignoring-lock", "test-digest": "3c2ce94c951a24c2", "shows": ["ignoring"], "how": "read", "reader": "opus"},

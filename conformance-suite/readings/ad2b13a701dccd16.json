@@ -4,4 +4,7 @@
   {"id": "format-3", "text": "FORMATS 2 AND 3: data-name-1 of a report group entry describes an integer", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "c13d-occurs-depending-on-non-integer", "test-digest": "308522af613a110a", "shows": ["format-2"], "how": "read", "reader": "opus"},
-  {"test": "c13d-occurs-depending-on-non-integer-control", "test-digest": "62ac3ff0494b2003", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-occurs-depending-on-non-integer-control", "test-digest": "62ac3ff0494b2003", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "occurs_keys_indexes_and_depending_on", "test-digest": "2d23981bb063e167", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb201_odo_count_carriers", "test-digest": "bcc6c9005dc3b03b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb80_based_odo_group", "test-digest": "2e119c9f34bfdb1a", "shows": [], "how": "read", "reader": "opus"}]}

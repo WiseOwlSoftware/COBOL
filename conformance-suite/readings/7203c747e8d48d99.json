@@ -1,5 +1,10 @@
 {"rule-digest": "7203c747e8d48d99",
  "parts": [
-  {"id": "rule", "text": "a function that has only alphabetic arguments is of type alphanumeric", "observable": "yes", "restricts": "no"}],
+  {"id": "lower-case", "text": "LOWER-CASE of alphabetic arguments alone is of type alphanumeric", "observable": "yes", "restricts": "no"},
+  {"id": "max", "text": "MAX of alphabetic arguments alone is of type alphanumeric", "observable": "yes", "restricts": "no"},
+  {"id": "min", "text": "MIN of alphabetic arguments alone is of type alphanumeric", "observable": "yes", "restricts": "no"},
+  {"id": "reverse", "text": "REVERSE of alphabetic arguments alone is of type alphanumeric", "observable": "yes", "restricts": "no"},
+  {"id": "trim", "text": "TRIM of alphabetic arguments alone is of type alphanumeric", "observable": "yes", "restricts": "no"},
+  {"id": "upper-case", "text": "UPPER-CASE of alphabetic arguments alone is of type alphanumeric", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-RV-15_65-T1_1-2", "test-digest": "47054341f81aec4f", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-RV-15_65-T1_1-2", "test-digest": "47054341f81aec4f", "shows": ["reverse"], "how": "read", "reader": "opus"}]}

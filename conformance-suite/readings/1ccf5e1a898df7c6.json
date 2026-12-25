@@ -16,4 +16,5 @@
   {"test": "l1c17_parentheses_balanced", "test-digest": "e2cb711c3987594b", "shows": ["subscripts", "arguments", "modifier", "expressions", "conditions", "pseudo-text"], "how": "read", "reader": "opus"},
   {"test": "parentheses-around-a-move-operand", "test-digest": "c57dc53170ddc3b3", "shows": ["delimiting"], "how": "read", "reader": "opus"},
   {"test": "parentheses-around-a-move-operand-control", "test-digest": "e6b9df08eccf2a4a", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb5793_list_separator_where_space", "test-digest": "c5530e83c1603ae6", "shows": ["subscripts", "arguments", "modifier"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5793_list_separator_where_space", "test-digest": "c5530e83c1603ae6", "shows": ["subscripts", "arguments", "modifier"], "how": "read", "reader": "opus"},
+  {"test": "r85-arithmetic-right-parenthesis-unmatched", "test-digest": "bc2f7b6d1ad5194d", "shows": ["balanced-right"], "how": "read", "reader": "opus"}]}

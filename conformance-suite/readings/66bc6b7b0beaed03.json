@@ -8,5 +8,6 @@
   {"id": "non-sequential", "text": "plain CLOSE of a non-sequential file closes it (symbol c)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "current_volume_pointer_2023", "test-digest": "a029df1ba2c84e20", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "delete_rewrite_without_read_43", "test-digest": "a3d472808ce662a6", "shows": ["non-sequential"], "how": "read", "reader": "opus"},
   {"test": "pb1515_io_status_07_open_close_only_2023", "test-digest": "da4745433eda66f4", "shows": ["plain", "no-rewind", "unit-removal"], "how": "read", "reader": "opus"},
   {"test": "pb1515_io_warning_07_raises_ec", "test-digest": "be0f08a370406a70", "shows": ["no-rewind", "unit"], "how": "read", "reader": "opus"}]}

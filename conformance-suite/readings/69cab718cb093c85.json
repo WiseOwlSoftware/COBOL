@@ -7,4 +7,7 @@
   {"id": "format-5", "text": "the rule in format 5", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_11_3-1", "test-digest": "ba5576bd3c34fcb3", "shows": ["standard"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-14_8_11_3-1-2", "test-digest": "8b53700480bcd58c", "shows": ["native"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-14_8_11_3-1-2", "test-digest": "8b53700480bcd58c", "shows": ["native"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_11_3-7", "test-digest": "0e99db1a6e011524", "shows": ["native", "format-4"], "how": "read", "reader": "opus"},
+  {"test": "g2div02_rounded_each_format", "test-digest": "636c59e6d4d5a239", "shows": ["native", "format-1", "format-4", "format-5"], "how": "read", "reader": "opus"},
+  {"test": "g85_f04_04", "test-digest": "fdd4a503599960cd", "shows": ["native", "format-4", "format-5"], "how": "read", "reader": "opus"}]}

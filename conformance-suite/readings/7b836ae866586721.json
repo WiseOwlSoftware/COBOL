@@ -5,4 +5,4 @@
   {"id": "no-letter", "text": "a character that is no letter makes the operand not alphabetic-lower", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_6_3_1_2-3", "test-digest": "fd4ad4636656dc6b", "shows": ["content"], "how": "read", "reader": "opus"},
-  {"test": "1985-GR-VI_6_3_1_2-p1", "test-digest": "2b98e871c612f344", "shows": ["content", "range-ends"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VI_6_3_1_2-p1", "test-digest": "e0b0bf362d78a469", "shows": ["content", "range-ends"], "how": "read", "reader": "opus"}]}

@@ -10,6 +10,7 @@
   {"id": "second", "text": "the object in a later position corresponds to the subject of the same position (condition-2)", "observable": "yes", "restricts": "yes"},
   {"id": "subject-false", "text": "b) a condition object is allowed where the subject is the word FALSE", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-FMT-VI_6_13_2", "test-digest": "01679e0165dd3693", "shows": ["subject-false"], "how": "read", "reader": "opus"},
   {"test": "evaluate-condition-object-against-identifier", "test-digest": "997353d3cbf47c78", "shows": ["condition"], "how": "read", "reader": "opus"},
   {"test": "evaluate-condition-object-against-identifier-ok", "test-digest": "11252ecf185df3d4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "evaluate-noninteger-subject-alphanumeric-object", "test-digest": "de7940f432db8eb6", "shows": ["literal"], "how": "read", "reader": "opus"},

@@ -9,6 +9,8 @@
   {"id": "wide", "text": "a boolean expression of more than one boolean character is not reclassified under TRUE or FALSE", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-14_9_13_3-6", "test-digest": "e9402714d9eb7beb", "shows": ["a-true", "a-false", "b", "c"], "how": "read", "reader": "opus"},
+  {"test": "evaluate-boolean-object-against-false-subject", "test-digest": "677073f2edb99baa", "shows": ["wide"], "how": "read", "reader": "opus"},
+  {"test": "evaluate-false-object-against-boolean-subject", "test-digest": "6f38dfc8fef9bbdd", "shows": ["wide"], "how": "read", "reader": "opus"},
   {"test": "pb1412_evaluate_boolean_expression_operands", "test-digest": "e005f20d7a7f9599", "shows": ["b", "c", "d"], "how": "read", "reader": "opus"},
   {"test": "pb398_evaluate_partial_expression", "test-digest": "2424e21b547ebb84", "shows": ["e"], "how": "read", "reader": "opus"},
   {"test": "pb6329_evaluate_sign_numeric_subjects", "test-digest": "c0fa3fb4d50edc19", "shows": ["e"], "how": "read", "reader": "opus"},

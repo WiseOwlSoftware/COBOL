@@ -4,7 +4,9 @@
   {"id": "integer-2", "text": "integer-2 shall be greater than integer-1, in a data description entry", "observable": "yes", "restricts": "yes"},
   {"id": "format-3", "text": "FORMATS 2 AND 3: in a report group entry integer-1 is not negative and integer-2 is greater than integer-1", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "SR-13_18_38_3-16", "test-digest": "8ddc5dc9f267996b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-integer-1-negative", "test-digest": "f5aa3958d6b5f80f", "shows": ["integer-1"], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-integer-1-negative-control", "test-digest": "017030e7a5ec3d8b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-integer-2-not-greater", "test-digest": "512e6ef26a867506", "shows": ["integer-2"], "how": "read", "reader": "opus"},
-  {"test": "c13d-occurs-integer-2-not-greater-control", "test-digest": "2415af4e0b404922", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-occurs-integer-2-not-greater-control", "test-digest": "2415af4e0b404922", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "occurs_keys_indexes_and_depending_on", "test-digest": "2d23981bb063e167", "shows": [], "how": "read", "reader": "opus"}]}

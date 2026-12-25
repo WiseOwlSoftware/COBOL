@@ -10,6 +10,7 @@
   {"id": "longest", "text": "a digit string of 18 digits", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1989-AR-A_2_29_3-1", "test-digest": "4cbc337bb70a7aee", "shows": ["literal", "spaces"], "how": "read", "reader": "opus"},
+  {"test": "1989-AR-A_2_29_3-2", "test-digest": "d5eb11886e529d00", "shows": ["item", "longest"], "how": "read", "reader": "opus"},
   {"test": "fn85-numval-of-a-numeric-item", "test-digest": "fa5fbf27d567f51f", "shows": ["class"], "how": "read", "reader": "opus"},
   {"test": "g85_bf41_03", "test-digest": "6cef6f74d4e73f9a", "shows": ["item"], "how": "read", "reader": "opus"},
   {"test": "g85_f38_04", "test-digest": "d55bc9fcc6861aee", "shows": ["signs", "digits"], "how": "read", "reader": "opus"}]}

@@ -6,4 +6,6 @@
  "pairs": [
   {"test": "2002-SR-8_3_2-3-2", "test-digest": "01dc1123cf44abd3", "shows": ["only"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_3_2-3-2-control", "test-digest": "c426a8630b49ea77", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "w73a-period-not-followed-by-space", "test-digest": "a4cf1927cd841dc7", "shows": ["followed"], "how": "read", "reader": "opus"},
+  {"test": "w73a-period-not-followed-by-space-control", "test-digest": "ec97abca28328dfa", "shows": [], "how": "read", "reader": "opus"},
   {"test": "w73a_separator_context_conforming", "test-digest": "29198786287345c3", "shows": ["separator"], "how": "read", "reader": "opus"}]}

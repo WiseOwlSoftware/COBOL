@@ -11,7 +11,7 @@
   {"id": "subordinate-screen", "text": "screen-names subordinate to a global name are global names", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-8_4_5_1_1-p1", "test-digest": "0b3471eb45190bee", "shows": ["record", "associated"], "how": "read", "reader": "opus"},
-  {"test": "global_screen_name_in_a_contained_program", "test-digest": "aa4c542528e62ccb", "shows": ["screen"], "how": "read", "reader": "opus"},
+  {"test": "global_screen_name_in_a_contained_program", "test-digest": "203bfe5d14782605", "shows": ["screen", "subordinate-screen"], "how": "read", "reader": "opus"},
   {"test": "l1c27_global_report_counters", "test-digest": "56dfa573b1a7b979", "shows": ["report"], "how": "read", "reader": "opus"},
   {"test": "local_name_in_three_nested_programs", "test-digest": "6c7093e2da7a9b7b", "shows": ["constant", "file", "type", "associated"], "how": "read", "reader": "opus"},
   {"test": "names_of_an_object_definition_are_global", "test-digest": "76e9b5606c9f7714", "shows": ["object"], "how": "read", "reader": "opus"},

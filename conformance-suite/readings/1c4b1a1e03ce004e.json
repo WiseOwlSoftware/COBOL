@@ -6,9 +6,11 @@
   {"id": "national-literal-7", "text": "a national literal-7 is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-12_3_7_3-18", "test-digest": "cc2797a9d8a1a744", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "pb1089_currency_literal7_class_pairings", "test-digest": "8cfacf979fe961bd", "shows": ["alphanumeric", "national-literal-7"], "how": "read", "reader": "opus"},
   {"test": "pb5595-currency-hexadecimal-literal-7-bare-2002", "test-digest": "2b1e3cd56bd6569c", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "pb791-currency-boolean-literal-7", "test-digest": "712f837a0377ab82", "shows": ["type"], "how": "read", "reader": "opus"},
   {"test": "pb791-currency-boolean-literal-7-control", "test-digest": "2a3a6d261e4a251c", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "pb791-currency-figurative-literal-7-bare", "test-digest": "48704c666d62f9c1", "shows": ["figurative"], "how": "read", "reader": "opus"},
   {"test": "pb791-currency-figurative-literal-7-bare-control", "test-digest": "e0dde7c0a08ce4b3", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
-  {"test": "special_names_without_a_locale_clause", "test-digest": "6966622b28576462", "shows": ["alphanumeric"], "how": "read", "reader": "opus"}]}
+  {"test": "special_names_without_a_locale_clause", "test-digest": "6966622b28576462", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "suite14_currency_strings_and_symbols", "test-digest": "e58662ba815f9e7e", "shows": ["alphanumeric", "national-literal-7"], "how": "read", "reader": "opus"}]}

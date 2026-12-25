@@ -5,6 +5,8 @@
  "pairs": [
   {"test": "2014-SR-7_2_2_2-2", "test-digest": "2ccec32a11bea14e", "shows": ["first"], "how": "read", "reader": "opus"},
   {"test": "SR-7_2_3_3-2", "test-digest": "0f2a1c85ab08f285", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "copy-directly-after-a-parenthesis", "test-digest": "555905d0b2396ae5", "shows": ["space"], "how": "read", "reader": "opus"},
   {"test": "copy-directly-after-a-period", "test-digest": "f2e430a294785233", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "copy_after_a_parenthesis_and_a_space", "test-digest": "b47720c0251dc33f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "copy_two_statements_partial_word", "test-digest": "edd38f9e6ca13ded", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2-copy-placement-debugging-mode", "test-digest": "192e779bc1fc7464", "shows": ["first"], "how": "read", "reader": "opus"}]}

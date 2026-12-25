@@ -10,4 +10,5 @@
   {"test": "2002-GR-13_16_60_3-3", "test-digest": "39caa54cfcad3823", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-GR-13_18_62_3-2", "test-digest": "05c69dee953e8dd2", "shows": ["b-several"], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-status-stages", "test-digest": "b191c3fa3fd98763", "shows": ["a", "b"], "how": "read", "reader": "opus"},
+  {"test": "pb7235-validate-contained-conditions", "test-digest": "392df75e0c25846b", "shows": ["b", "b-error-on-relation"], "how": "read", "reader": "opus"},
   {"test": "validate_status_no_error_of_several_items", "test-digest": "44caefe4d8d5f98c", "shows": [], "how": "read", "reader": "opus"}]}

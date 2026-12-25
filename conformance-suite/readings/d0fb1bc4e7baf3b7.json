@@ -9,6 +9,7 @@
   {"id": "literal-class-3-4-5", "text": "a numeric literal is refused as literal-3, literal-4 and literal-5", "observable": "yes", "restricts": "yes"},
   {"id": "literal-class-accepted", "text": "a boolean and a national literal are accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-14_8_21_3-3-2", "test-digest": "8e9ab932d2b2e2e8", "shows": ["literal-class-accepted"], "how": "read", "reader": "opus"},
   {"test": "g2ins41-sr3-cd-figurative-class", "test-digest": "6b4629eff80f9941", "shows": ["one-character", "figurative-national", "figurative-boolean"], "how": "read", "reader": "opus"},
   {"test": "inspect-delimiter-and-converting-operands-control", "test-digest": "bf7abc312e60e2b7", "shows": [], "how": "read", "reader": "opus"},
   {"test": "inspect-numeric-literal-delimiter", "test-digest": "f871fdf7aa2c8589", "shows": ["literal-class"], "how": "read", "reader": "opus"},

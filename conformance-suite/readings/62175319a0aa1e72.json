@@ -3,4 +3,5 @@
   {"id": "one", "text": "argument-1 written once", "observable": "yes", "restricts": "no"},
   {"id": "several", "text": "argument-1 repeated", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "AR-15_98_3-1", "test-digest": "02ea864b5f45b408", "shows": ["one", "several"], "how": "read", "reader": "opus"},
   {"test": "pb56_dec_carrier_intrinsics", "test-digest": "db790f70491a93f0", "shows": ["several"], "how": "read", "reader": "opus"}]}

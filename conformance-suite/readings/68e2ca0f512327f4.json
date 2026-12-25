@@ -6,11 +6,11 @@
   {"id": "zero-date", "text": "0 for a conforming, valid date", "observable": "yes", "restricts": "no"},
   {"id": "zero-time", "text": "0 for a conforming, valid time", "observable": "yes", "restricts": "no"},
   {"id": "zero-combined", "text": "0 for a conforming, valid combined date and time", "observable": "yes", "restricts": "no"},
-  {"id": "pos", "text": "otherwise the position of the character that makes the value invalid", "observable": "yes", "restricts": "no"},
-  {"id": "form", "text": "the position of a character that breaks the form", "observable": "yes", "restricts": "no"}],
+  {"id": "form", "text": "the position of a character that breaks the form", "observable": "yes", "restricts": "no"},
+  {"id": "err-date", "text": "the position of the character in error in a date", "observable": "yes", "restricts": "no"},
+  {"id": "err-time", "text": "the position of the character in error in a time", "observable": "yes", "restricts": "no"},
+  {"id": "err-combined", "text": "the position of the character in error in a combined date and time", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-GR-15_3_1_1_2-p3", "test-digest": "0b03b5c283d22996", "shows": ["anum", "zero-date", "pos", "form"], "how": "read", "reader": "opus"},
-  {"test": "formatted_datetime", "test-digest": "e9776e94cfc2338b", "shows": ["anum", "zero-combined", "pos"], "how": "read", "reader": "opus"},
-  {"test": "l1_test_formatted_datetime_national_format", "test-digest": "92997e277d80bcf3", "shows": ["anum", "nat", "zero-date", "pos"], "how": "read", "reader": "opus"},
-  {"test": "pb255_test_formatted_datetime_bounds", "test-digest": "b0fe58210900a1f2", "shows": ["anum", "zero-time", "pos"], "how": "read", "reader": "opus"},
-  {"test": "table_integer_functions_from_2014", "test-digest": "7058d7f270d8c499", "shows": ["anum", "type", "pos"], "how": "read", "reader": "opus"}]}
+  {"test": "formatted_datetime", "test-digest": "e9776e94cfc2338b", "shows": ["anum", "zero-combined", "err-date"], "how": "read", "reader": "opus"},
+  {"test": "l1_test_formatted_datetime_national_format", "test-digest": "92997e277d80bcf3", "shows": ["anum", "nat", "zero-date", "err-date"], "how": "read", "reader": "opus"},
+  {"test": "table_integer_functions_from_2014", "test-digest": "7058d7f270d8c499", "shows": ["anum", "type", "err-date"], "how": "read", "reader": "opus"}]}

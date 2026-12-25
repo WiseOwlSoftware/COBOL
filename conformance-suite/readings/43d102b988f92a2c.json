@@ -6,4 +6,5 @@
   {"id": "not-indexed-ok", "text": "DESCENDING is accepted when the GIVING file is not indexed", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_8_23_2-10", "test-digest": "32a947c592a0f2fc", "shows": ["position"], "how": "read", "reader": "opus"},
+  {"test": "pb7033_merge_forms_85", "test-digest": "cbd5a66927f82170", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb994-merge-giving-indexed-first-key-descending", "test-digest": "92093732ac56e2e3", "shows": ["ascending"], "how": "read", "reader": "opus"}]}
