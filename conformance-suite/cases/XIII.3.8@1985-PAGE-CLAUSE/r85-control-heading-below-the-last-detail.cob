@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: r85-control-heading-below-the-last-detail
-      *> rules: [1985-SR-XIII.3.8.3-8]
-      *> flag: {kind: syntax, at: [85]}
+      *> rules: [1985-SR-XIII.3.8.3-8, 1985-GR-XIII.3.10.8-2]
+      *> flag: {kind: syntax, at: [85], why: "the LINE NUMBER clause
+      *>    and the PAGE clause are in the source"}
       *> control: r85-control-heading-below-the-last-detail-control
       *> requires: [A.4.11]
       *> source-format: fixed
