@@ -179,7 +179,7 @@ BALANCE=-50.00
 ## Proven by
 
 <!-- generated:proven-by -->
-39 conformance-suite test(s) name a rule of this entry in their header:
+40 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.44-SUBTRACT/l1-subtract-sr2-format2-minuend-alphanumeric`
 - `conformance-suite/cases/14.9.44-SUBTRACT/l1-subtract-sr2-receiver-numeric-edited`
@@ -189,6 +189,7 @@ BALANCE=-50.00
 - `conformance-suite/cases/14.9.44-SUBTRACT/l1-subtract-sr4-giving-alphanumeric`
 - `conformance-suite/cases/14.9.44-SUBTRACT/l1_subtract_format1_initial_evaluation`
 - `conformance-suite/cases/14.9.44-SUBTRACT/pb6096-subtract-corr-two-receivers`
+- `conformance-suite/cases/14.9.44-SUBTRACT/subtract-giving-later-literal-nonnumeric`
 - `conformance-suite/cases/14.9.44-SUBTRACT/subtract-giving-literal1-nonnumeric`
 - `conformance-suite/cases/14.9.44-SUBTRACT/subtract-later-literal-nonnumeric`
 - `conformance-suite/cases/14.9.44-SUBTRACT/subtract-operand-refusal-control`
