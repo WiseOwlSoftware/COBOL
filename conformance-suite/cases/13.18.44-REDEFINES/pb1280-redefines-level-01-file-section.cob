@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: pb1280-redefines-level-01-file-section
-      *> rules: [SR-13.18.44.3-3, 2014-SR-13.18.44.2-3]
+      *> rules: [SR-13.18.44.3-3, 2014-SR-13.18.44.2-3,
+      *>    2002-SR-13.16.42.2-3]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: redefines_file_records_implicitly
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1280 - SR3 - REDEFINES in a level-1 FILE SECTION entry.
       *>   cite.py --check 13.18.44.3 "This clause shall not be specified in level 1 entries in the file section" -> OK
@@ -18,9 +20,10 @@
        FILE SECTION.
        FD F.
        01 R1 PIC X(10).
-       01 R2 REDEFINES R1 PIC X(10).
+<<     01 R2 REDEFINES R1 PIC X(10).
        WORKING-STORAGE SECTION.
        01 W PIC X.
        PROCEDURE DIVISION.
-           DISPLAY "SHOULD NOT COMPILE"
+       MAIN-P.
+           DISPLAY "DONE"
            STOP RUN.

@@ -488,10 +488,13 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
             // what ELSE defines the name (the two over other VARYING clauses are ScreenReportVaryingClauses', and a name of
             // another type is the declaration funnel's). Every entry, constant and report of the source element is described
             // by now, and every CAPACITY register is declared.
-            foreach (var name in model.VaryingNames)
+            foreach (var (name, declaration) in model.VaryingNames)
                 if ((_d.Symbols.DefinedElsewhere(null, name) ?? _d.Symbols.CapacityRegisters.Defines(null, name)) is { } elsewhere)
+                {
+                    using var declarationAt = Edition.At(declaration);
                     Edition.Error(DiagnosticCatalog.ReportGroupClauseRule, $"RD '{model.DisplayName}' VARYING '{name}': '{name}' is also {elsewhere}; "
                         + $"data-name-1 shall not be defined elsewhere in the source element ({VaryingRule(2)})");
+                }
 
             // Line width: the FD's fixed RECORD CONTAINS, else the widest NOMINAL field extent — absolute
             // operands at column + width − 1; relative (PLUS) operands walked against the line's horizontal

@@ -2,7 +2,7 @@
       *> id: pb550-value-in-redefining-entry
       *> rules: [SR-13.18.44.3-9, SR-13.18.63.3-12,
       *>    2014-SR-13.18.44.2-9, 2014-SR-13.18.63.2-11,
-      *>    2002-SR-13.16.61.2-10]
+      *>    2002-SR-13.16.42.2-10, 2002-SR-13.16.61.2-10]
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: pb550-value-in-redefining-entry-ok
       *> source-format: fixed

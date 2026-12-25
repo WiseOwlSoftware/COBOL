@@ -54,7 +54,7 @@ internal sealed class ReportOperandNames(DataBinder host, ReportScope scope) : R
     internal string? ReportSectionNameIn(Antlr4.Runtime.Tree.IParseTree node, ReportModel? countersOf = null, ReportModel? varyingOf = null)
     {
         bool isReportItem(string word) => IsReportSectionOnlyName(word)
-            || varyingOf is not null && varyingOf.VaryingNames.Contains(word, StringComparer.OrdinalIgnoreCase);
+            || varyingOf is not null && varyingOf.VaryingNames.ContainsKey(word);
         // A subscript list's names are read by SubscriptWordsOfReference below, which leaves §2023:8.4.2.3.3 SR8's counters
         // to ScreenReportSubscripts; walking into the list as well would judge a counter subscript a second time.
         if (node is Core.SubscriptPartContext) return null;

@@ -1,8 +1,11 @@
 *>--- conformance-case
 *> id: pb1306-varying-from-names-its-own-counter
-*> rules: [SR-13.18.64.3-3, 2014-SR-13.18.64.2-3]
+*> rules: [SR-13.18.64.3-3, 2014-SR-13.18.64.2-3,
+*>    2002-SR-13.16.62.2-3]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: report_varying_from_names_no_counter_of_its_clause
+*> requires: [A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1306 - ISO 13.18.64.3 SR3: "Data-name-1 shall not be referenced in arithmetic-expression-1 of the same
       *> VARYING clause, but may be referenced in arithmetic-expression-2 of the same VARYING clause or in
@@ -24,7 +27,7 @@
        RD  R1.
        01  DET-A TYPE DE.
            02  LINE PLUS 1.
-               03  COLUMN 1 PIC 9 OCCURS 3 TIMES STEP 3
+               03  COLUMN 1 PIC 9 OCCURS 3 TIMES STEP 3 *> <<
                    VARYING K FROM K SOURCE K.
        PROCEDURE DIVISION.
            OPEN OUTPUT RPT.
