@@ -1,16 +1,22 @@
       *>--- conformance-case
       *> id: 2014-GR-13_18_62_3-8
-      *> rules: [2014-GR-13.18.62.3-8]
-      *> accept: [2014]
+      *> rules: [2014-GR-13.18.62.3-8, 2002-GR-13.16.60.3-8,
+      *>    GR-13.18.62.4-8]
+      *> accept: {from: 2002}
       *> requires: [A.4.14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:13.18.62.3 GR8 (VALIDATE-STATUS clause). An output test:
       *> the program must translate and run at 2014 and DISPLAY exactly
       *> the lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by inventory-2014 r14 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> "the processing defined in the above general rules applies to
+      *> each occurrence of the subject of the entry and each
+      *> corresponding occurrence of the data item referenced by
+      *> identifier-2" (GR8), here under two OCCURS clauses. D holds
+      *> 1 X 3 and X 5 6, so S holds K E K and E K K. The two rows
+      *> differ, so a row taken for the other gives another line.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. VSNESTOK.
        DATA DIVISION.

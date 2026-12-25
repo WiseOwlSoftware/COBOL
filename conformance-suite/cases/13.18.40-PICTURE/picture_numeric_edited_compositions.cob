@@ -1,10 +1,12 @@
       *>--- conformance-case
       *> id: picture_numeric_edited_compositions
-      *> rules: [2014-GR-13.18.40.3-12, GR-13.18.40.4-13]
-      *> accept: {from: 2014}
+      *> rules: [2014-GR-13.18.40.3-12, GR-13.18.40.4-13,
+      *>    2002-GR-13.16.38.3-12]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
-      *> §2014:13.18.40.3 GR12 a) and §2023:13.18.40.4 GR13 a) name
+      *> §2002:13.16.38.3 GR12 a), §2014:13.18.40.3 GR12 a) and
+      *> §2023:13.18.40.4 GR13 a) name
       *> what makes an item a fixed-point numeric-edited one: a 'Z' or
       *> an '*' (A1, A2); two identical symbols from '+', '-' and the
       *> currency symbol (B1 to B3); a '9' with one of 'B', 'CR',
@@ -14,7 +16,8 @@
       *> numeric-edited one (D2).
       *> Only a numeric-edited item is edited, so each item displays
       *> its value with the insertion characters of the editing rules
-      *> (§2014:13.18.40.4, §2023:13.18.40.5): simple insertion puts
+      *> (§2002:13.16.38.4, §2014:13.18.40.4, §2023:13.18.40.5):
+      *> simple insertion puts
       *> a space, '0', '/' or ',' in the place of its symbol; 'CR',
       *> 'DB' and '-' stand for a negative value; of two floating
       *> symbols one position is a digit. The exponent of D1 is 0,

@@ -12,14 +12,14 @@
       *> specified in both entries."
       *> The control of usage-subordinate-group-contradicts-group: the
       *> same program with the violation removed (the subordinate group
-      *> item states no usage).
+      *> item states the usage of its group).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. C5C195.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 G USAGE COMPUTATIONAL.
            05 A PIC 9(4).
-           05 H.
+           05 H USAGE COMPUTATIONAL.
                10 B PIC 9(4).
        PROCEDURE DIVISION.
        MAIN-P.
