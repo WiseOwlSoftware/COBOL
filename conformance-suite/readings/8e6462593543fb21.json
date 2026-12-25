@@ -3,4 +3,5 @@
   {"id": "ends", "text": "END-READ ends the READ statement and the next statement is outside its phrases", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VIII_4_5_4-17", "test-digest": "826f1979fbcbb2b8", "shows": ["ends"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_f21_01", "test-digest": "3c47a9b9cc0eba18", "shows": ["ends"], "how": "read", "reader": "sonnet"},
   {"test": "g85_f21_05", "test-digest": "ef72dfd9f453d69e", "shows": ["ends"], "how": "read", "reader": "sonnet"}]}

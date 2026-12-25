@@ -2,5 +2,7 @@
  "parts": [
   {"id": "mixed", "text": "one USE statement may cover files of different organization or access", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g85_bf28_01", "test-digest": "e84aa11ab0c7ee36", "shows": ["mixed"], "how": "read", "reader": "sonnet"},
   {"test": "g85_bf28_02", "test-digest": "d26627a90eae1b9f", "shows": ["mixed"], "how": "read", "reader": "sonnet"},
-  {"test": "g85_bf28_03", "test-digest": "d87d107635f46025", "shows": ["mixed"], "how": "read", "reader": "sonnet"}]}
+  {"test": "g85_bf28_03", "test-digest": "d87d107635f46025", "shows": ["mixed"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_bf28_04", "test-digest": "bcb0a682f90f4f26", "shows": ["mixed"], "how": "read", "reader": "sonnet"}]}

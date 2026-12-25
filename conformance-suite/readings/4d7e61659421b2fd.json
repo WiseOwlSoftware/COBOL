@@ -3,5 +3,6 @@
   {"id": "available", "text": "the record area is available after OPEN", "observable": "yes", "restricts": "no"},
   {"id": "one", "text": "an external file has one record area in the run unit", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g85_bf24_01", "test-digest": "a560be66c5501737", "shows": ["available", "one"], "how": "read", "reader": "sonnet"},
   {"test": "g85_bf24_02", "test-digest": "50b50b7d67864627", "shows": ["available", "one"], "how": "read", "reader": "sonnet"},
   {"test": "g85_bf24_03", "test-digest": "65e338d7c76e8c80", "shows": ["available", "one"], "how": "read", "reader": "sonnet"}]}

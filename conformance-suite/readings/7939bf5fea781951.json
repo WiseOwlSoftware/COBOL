@@ -1,4 +1,5 @@
 {"rule-digest": "7939bf5fea781951",
  "parts": [
   {"id": "required", "text": "the clause is given except in the cases a to c, which are facts of the device and of its operation", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:I.1.5.2.5.2", "quote": "This warning mechanism is required to flag only extensions that are syntactically distinguishable"}],
- "pairs": []}
+ "pairs": [
+  {"test": "1985-GR-VII_3_3_3-1", "test-digest": "fb2c7f8dc9c11732", "shows": ["required"], "how": "read", "reader": "sonnet"}]}

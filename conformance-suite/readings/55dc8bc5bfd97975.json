@@ -2,4 +2,5 @@
  "parts": [
   {"id": "eof", "text": "10 at the end of the file", "observable": "yes", "restricts": "no"},
   {"id": "optional", "text": "10 for the first READ of an absent optional file", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "1985-GR-VII_1_3_5-L2_2", "test-digest": "2dde960d933e8178", "shows": ["eof", "optional"], "how": "read", "reader": "sonnet"}]}

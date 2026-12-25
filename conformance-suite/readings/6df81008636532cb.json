@@ -3,4 +3,6 @@
   {"id": "share", "text": "the record descriptions share the record area", "observable": "yes", "restricts": "no"},
   {"id": "beyond", "text": "items beyond the record read are undefined", "observable": "no", "restricts": "no", "clause": "§1985:VII.4.4.4 GR6", "quote": "The contents of any data items which lie beyond the range of the current data record are undefined"}],
  "pairs": [
-  {"test": "g85_f24_02", "test-digest": "d81e6f4d27bc04c8", "shows": ["share"], "how": "read", "reader": "sonnet"}]}
+  {"test": "g85_f22_01", "test-digest": "055c24ed75d56289", "shows": ["share"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_f24_02", "test-digest": "d81e6f4d27bc04c8", "shows": ["share"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5729_fd_later_record_redefines_85", "test-digest": "606127d7cfb9cdc5", "shows": ["share"], "how": "read", "reader": "sonnet"}]}

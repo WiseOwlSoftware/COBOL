@@ -1,4 +1,6 @@
 {"rule-digest": "a5bf681f96bb6519",
  "parts": [
   {"id": "status", "text": "the statement updates the I-O status of the file", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "pb7031_open_write_status_and_extend_85", "test-digest": "ebb4d08539c88716", "shows": ["status"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7034_report_files_open_close_use_85", "test-digest": "1bf0914b138e93e8", "shows": ["status"], "how": "read", "reader": "sonnet"}]}

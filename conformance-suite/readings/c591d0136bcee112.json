@@ -6,5 +6,4 @@
   {"id": "not-removed", "text": "the record is not removed", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-14_9_10_4-6", "test-digest": "4140b0d21cd34650", "shows": ["conflict", "not-removed"], "how": "read", "reader": "opus"},
-  {"test": "delete_retry_makes_more_attempts", "test-digest": "f41944d09f97139c", "shows": ["conflict"], "how": "read", "reader": "sonnet"},
-  {"test": "file_sharing_mutate", "test-digest": "be183530b687bfe8", "shows": ["conflict", "status"], "how": "read", "reader": "sonnet"}]}
+  {"test": "delete_retry_makes_more_attempts", "test-digest": "f41944d09f97139c", "shows": ["conflict"], "how": "read", "reader": "sonnet"}]}

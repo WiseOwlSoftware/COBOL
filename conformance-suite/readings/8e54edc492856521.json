@@ -1,5 +1,4 @@
 {"rule-digest": "8e54edc492856521",
  "parts": [
   {"id": "page", "text": "the physical page", "observable": "implementor", "restricts": "no", "clause": "§1985:III.2", "quote": "A device dependent concept defined by the implementor."}],
- "pairs": [
-  {"test": "1985-GR-III_2-p219", "test-digest": "be0d9d8dedc8a81c", "shows": [], "how": "read", "reader": "opus"}]}
+ "pairs": []}

@@ -3,4 +3,5 @@
   {"id": "record", "text": "DATA RECORD IS", "observable": "yes", "restricts": "no"},
   {"id": "records", "text": "DATA RECORDS ARE with several names", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-FMT-VII_3_5_2", "test-digest": "0efd7972181521d3", "shows": ["records"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-FMT-VII_3_5_2", "test-digest": "0efd7972181521d3", "shows": ["records"], "how": "read", "reader": "opus"},
+  {"test": "pb7031_fd_optional_words_omitted_85", "test-digest": "39fad016aa4c9d5e", "shows": ["record"], "how": "read", "reader": "sonnet"}]}

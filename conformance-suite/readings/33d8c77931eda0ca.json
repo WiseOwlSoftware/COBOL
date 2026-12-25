@@ -2,4 +2,6 @@
  "parts": [
   {"id": "synonymous", "text": "REEL and UNIT have the same effect", "observable": "yes", "restricts": "no"},
   {"id": "tape", "text": "the treatment of mass storage and of reels is logically equivalent", "observable": "no", "restricts": "no", "clause": "§1985:VII.4.2.4 p1", "quote": "is logically equivalent to the treatment of a file on tape or analogous sequential media"}],
- "pairs": []}
+ "pairs": [
+  {"test": "1985-GR-VII_3_6_1-p1-use-85", "test-digest": "f3295637dcf18b4d", "shows": ["synonymous"], "how": "read", "reader": "sonnet"},
+  {"test": "1985-GR-XIII_4_2_1-p1-use-85", "test-digest": "8e5f782b996db454", "shows": ["synonymous"], "how": "read", "reader": "sonnet"}]}

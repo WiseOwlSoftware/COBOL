@@ -2,5 +2,7 @@
  "parts": [
   {"id": "any", "text": "the clauses are accepted in an order other than that of the format", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g85_bf22_01", "test-digest": "962ec22246c71cea", "shows": ["any"], "how": "read", "reader": "sonnet"},
   {"test": "g85_bf22_02", "test-digest": "77475ea0980d2206", "shows": ["any"], "how": "read", "reader": "sonnet"},
-  {"test": "g85_bf22_03", "test-digest": "b355b684fc62e177", "shows": ["any"], "how": "read", "reader": "sonnet"}]}
+  {"test": "g85_bf22_03", "test-digest": "b355b684fc62e177", "shows": ["any"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_bf22_04", "test-digest": "3a558bad248531bf", "shows": ["any"], "how": "read", "reader": "sonnet"}]}

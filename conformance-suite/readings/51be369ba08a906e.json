@@ -5,7 +5,6 @@
   {"id": "quotation-pair", "text": "A pair of quotation symbols indicating a single quotation symbol within a literal shall be specified on the same line", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-6_4_1-p3-2", "test-digest": "93f4f341c6e8df48", "shows": ["quotation-pair"], "how": "read", "reader": "opus"},
-  {"test": "SR-6_4_2-3-quotation-pair", "test-digest": "533be9c0241bf1d4", "shows": ["quotation-pair"], "how": "read", "reader": "opus"},
   {"test": "SR-6_4_2-3-quotation-pair-control", "test-digest": "e1edf91229812495", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "SR-6_4_2-3-separator", "test-digest": "755869c0af6b4609", "shows": ["separator"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "SR-6_4_2-3-separator-control", "test-digest": "a516ca060f747f7b", "shows": [], "how": "read", "reader": "claude-opus-5-6"},

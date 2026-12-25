@@ -2,4 +2,5 @@
  "parts": [
   {"id": "several", "text": "a file with several names has several types of record, of other sizes and formats", "observable": "yes", "restricts": "no"},
   {"id": "order", "text": "the order of the names is not significant", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "1985-GR-VII_3_5_4-1", "test-digest": "3cf746fee7ac73b4", "shows": ["several", "order"], "how": "read", "reader": "sonnet"}]}

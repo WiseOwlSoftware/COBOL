@@ -6,6 +6,4 @@
   {"id": "refused", "text": "b) otherwise the statement is unsuccessful, with the appropriate I-O status", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "file_lock_of_a_closed_file_ends_at_the_commit", "test-digest": "f5e385446ea9de11", "shows": ["none", "refused"], "how": "read", "reader": "opus"},
-  {"test": "pb3340_retry_forever_own_run_unit_hold", "test-digest": "74e7fdb34ad85f3d", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb3340_sequential_holding_exception_paths", "test-digest": "585d35648d9a9919", "shows": ["none", "refused"], "how": "read", "reader": "opus"},
   {"test": "retry_zero_and_negative_make_no_attempt", "test-digest": "60e3087d22d921a3", "shows": ["zero"], "how": "read", "reader": "sonnet"}]}

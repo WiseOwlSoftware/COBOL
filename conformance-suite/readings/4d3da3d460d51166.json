@@ -3,4 +3,8 @@
   {"id": "form", "text": "the clause and its phrases", "observable": "yes", "restricts": "no"},
   {"id": "integer-1", "text": "integer-1 is required", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "c13r-page-no-integer-flagged", "test-digest": "aeb50a2a5100f7eb", "shows": ["integer-1"], "how": "read", "reader": "opus"}]}
+  {"test": "c13r-page-clause-legal", "test-digest": "87bcc377e66aa699", "shows": ["form"], "how": "read", "reader": "sonnet"},
+  {"test": "c13r-page-no-integer-flagged", "test-digest": "aeb50a2a5100f7eb", "shows": ["integer-1"], "how": "read", "reader": "opus"},
+  {"test": "pb7034_page_clause_forms_and_single_page_85", "test-digest": "5cca00cb56a6998a", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb7034_report_group_clause_forms_85", "test-digest": "54aeb3be5070c3ec", "shows": ["form"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7034_report_group_line_sum_forms_85", "test-digest": "d754b9c25ab9ef74", "shows": [], "how": "read", "reader": "sonnet"}]}

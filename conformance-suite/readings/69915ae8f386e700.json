@@ -3,4 +3,6 @@
   {"id": "mixed", "text": "files of different organization or access are closed by one statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-SR-VIII_4_2_3-1", "test-digest": "ad42c18482ef3dfa", "shows": ["mixed"], "how": "read", "reader": "sonnet"},
+  {"test": "1985-SR-VII_4_2_3-1", "test-digest": "d6453923e0c4ce62", "shows": ["mixed"], "how": "read", "reader": "sonnet"},
+  {"test": "1985-SR-XIII_4_2_3-1", "test-digest": "722a898a6b0f40ef", "shows": ["mixed"], "how": "read", "reader": "sonnet"},
   {"test": "g85_bf18_07-use-85", "test-digest": "63631d28b36c0dc7", "shows": ["mixed"], "how": "read", "reader": "sonnet"}]}

@@ -3,5 +3,4 @@
   {"id": "length", "text": "the length is that of a sending data item", "observable": "yes", "restricts": "no"},
   {"id": "zero", "text": "a zero-length item: execution terminates immediately", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_21_3-1", "test-digest": "00ede31ac9d937ae", "shows": ["zero"], "how": "read", "reader": "opus"},
-  {"test": "g2-inspect-length-and-scan", "test-digest": "c2dd7a3259622a23", "shows": ["length", "zero"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-14_8_21_3-1", "test-digest": "00ede31ac9d937ae", "shows": ["zero"], "how": "read", "reader": "opus"}]}

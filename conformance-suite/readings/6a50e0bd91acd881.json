@@ -12,5 +12,4 @@
   {"test": "2002-GR-14_8_47_3-21", "test-digest": "0a5e1bf646ec5079", "shows": ["default", "count", "zero", "page-linage"], "how": "read", "reader": "opus"},
   {"test": "pb1023_write_advancing_count", "test-digest": "6887e970e06212d1", "shows": ["count", "zero"], "how": "read", "reader": "opus"},
   {"test": "pb7031_write_advancing_forms_85", "test-digest": "3ed9897f7d5488c8", "shows": ["count", "zero", "page-linage"], "how": "read", "reader": "opus"},
-  {"test": "write_advancing_bytes_between_the_lines", "test-digest": "757189043d048c3b", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "write_before_after_line_counter", "test-digest": "f8cc8585fe1d228c", "shows": ["default", "count", "zero", "page-linage"], "how": "read", "reader": "sonnet"}]}

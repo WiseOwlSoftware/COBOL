@@ -9,6 +9,5 @@
   {"test": "integers_in_occurs_and_perform", "test-digest": "6198353b58f27e2a", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "occurs-integer-with-a-fraction", "test-digest": "2d7605cc6edb6b02", "shows": ["integer-literal"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "occurs-signed-integer", "test-digest": "e2dc53f6906d6bd6", "shows": ["unsigned"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb859-occurs-zero-times", "test-digest": "48e7b97917be1a55", "shows": ["nonzero"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb859_integer_n_zero_permitted", "test-digest": "6ace0d8dffc45d42", "shows": ["otherwise"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb9186_constant_of_an_expression_is_unsigned", "test-digest": "5d783bccee48ada9", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -4,6 +4,4 @@
   {"id": "retry-fails", "text": "the same when the record is not removed as specified by the RETRY phrase", "observable": "yes", "restricts": "no"},
   {"id": "retry-attempts", "text": "if the RETRY phrase is specified additional attempts may be made to delete the record", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "delete_retry_makes_more_attempts", "test-digest": "f41944d09f97139c", "shows": ["conflict"], "how": "read", "reader": "sonnet"},
-  {"test": "file_sharing_mutate", "test-digest": "be183530b687bfe8", "shows": ["conflict", "retry-fails"], "how": "read", "reader": "sonnet"},
-  {"test": "pb142_retry_open_sharing", "test-digest": "134435acfbe45570", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "delete_retry_makes_more_attempts", "test-digest": "f41944d09f97139c", "shows": ["conflict"], "how": "read", "reader": "sonnet"}]}

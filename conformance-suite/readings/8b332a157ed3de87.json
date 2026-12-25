@@ -2,5 +2,4 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2014:14.9.26.3", "quote": "Additional rules affecting the execution of the OPEN statement are given in 12.4.4, File control entry, general rules 3 and 4."}],
  "pairs": [
-  {"test": "pb673_recursive_assign_linage", "test-digest": "d5360246fc411767", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb746_assign_using_2002", "test-digest": "3ccae8d174f2aadc", "shows": [], "how": "read", "reader": "opus"}]}

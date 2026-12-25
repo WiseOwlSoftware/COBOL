@@ -2,4 +2,5 @@
  "parts": [
   {"id": "specifies", "text": "the clause gives the file sequential organization", "observable": "yes", "restricts": "no"},
   {"id": "unchangeable", "text": "the organization of an existing file cannot be changed", "observable": "implementor", "restricts": "no", "clause": "§1985:VII.4.3.4 GR8", "quote": "The implementor defines which of the fixed file attributes are validated during the execution of the OPEN statement"}],
- "pairs": []}
+ "pairs": [
+  {"test": "pb7031_external_file_same_clauses_85", "test-digest": "6b1a1a610a15f9e2", "shows": ["specifies"], "how": "read", "reader": "sonnet"}]}

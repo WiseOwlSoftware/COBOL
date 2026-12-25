@@ -5,4 +5,5 @@
   {"id": "lock", "text": "WITH LOCK", "observable": "yes", "restricts": "no"},
   {"id": "several", "text": "several file-names, each with its phrase", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-FMT-VII_4_2_2-use-85", "test-digest": "6fde110f3765a601", "shows": ["reel", "rewind", "lock", "several"], "how": "read", "reader": "sonnet"},
   {"test": "pb7031_statement_optional_words_omitted_85", "test-digest": "57550973ac1626c4", "shows": ["lock"], "how": "read", "reader": "opus"}]}

@@ -1,4 +1,6 @@
 {"rule-digest": "0bcc2335b9f561b7",
  "parts": [
   {"id": "equivalent", "text": "a file of a MULTIPLE FILE TAPE clause is treated as any other sequential file", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "1985-GR-VII_4_3_4-19", "test-digest": "22e48bbe7d245f00", "shows": ["equivalent"], "how": "read", "reader": "sonnet"},
+  {"test": "1985-GR-XIII_4_5_4-12", "test-digest": "d4cb975ad8ef137a", "shows": ["equivalent"], "how": "read", "reader": "sonnet"}]}

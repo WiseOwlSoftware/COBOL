@@ -6,5 +6,4 @@
   {"id": "exhausted", "text": "retries that never succeed leave the statement unsuccessful", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_6_8_2-4", "test-digest": "087540100d201972", "shows": ["unsuccessful"], "how": "read", "reader": "sonnet"},
-  {"test": "pb142_retry_open_sharing", "test-digest": "134435acfbe45570", "shows": ["unsuccessful", "exhausted"], "how": "read", "reader": "sonnet"},
   {"test": "strong14_retry_a_negative_number_of_times", "test-digest": "50395bb369e5e87a", "shows": ["negative"], "how": "read", "reader": "sonnet"}]}

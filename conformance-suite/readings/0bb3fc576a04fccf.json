@@ -3,4 +3,6 @@
   {"id": "atend", "text": "a READ that meets the at end condition is unsuccessful with that status", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g85_bf29_01", "test-digest": "a1753a0773ce74b6", "shows": ["atend"], "how": "read", "reader": "sonnet"},
-  {"test": "g85_bf29_03", "test-digest": "02d7047d9ad3a7bd", "shows": ["atend"], "how": "read", "reader": "sonnet"}]}
+  {"test": "g85_bf29_03", "test-digest": "02d7047d9ad3a7bd", "shows": ["atend"], "how": "read", "reader": "sonnet"},
+  {"test": "pb336_optional_absent_read_46-use-85", "test-digest": "21249ee19dbca590", "shows": ["atend"], "how": "read", "reader": "sonnet"},
+  {"test": "pb810_read_46_takes_no_at_end-use-85", "test-digest": "5a3c316ae3f98e15", "shows": ["atend"], "how": "read", "reader": "sonnet"}]}

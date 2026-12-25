@@ -1,4 +1,6 @@
 {"rule-digest": "ac1ce037c911084e",
  "parts": [
   {"id": "same", "text": "the LINAGE clauses, integers and external data-names of the run unit agree", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:I.1.5.2.5.2", "quote": "This warning mechanism is required to flag only extensions that are syntactically distinguishable"}],
- "pairs": []}
+ "pairs": [
+  {"test": "g85_bf22_05", "test-digest": "53c6e651ac2516fd", "shows": ["same"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5638-external-linage-agree", "test-digest": "5dd49e839cd9d337", "shows": ["same"], "how": "read", "reader": "sonnet"}]}

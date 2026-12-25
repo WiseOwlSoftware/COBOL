@@ -3,5 +3,4 @@
   {"id": "remove", "text": "the record identified by the relative key data item is logically removed", "observable": "yes", "restricts": "no"},
   {"id": "invalid", "text": "if the file does not contain that record the invalid key condition exists", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_9_3-11", "test-digest": "d0d42ddc6b8e9ac8", "shows": ["remove", "invalid"], "how": "read", "reader": "sonnet"},
-  {"test": "file_sharing_mutate", "test-digest": "be183530b687bfe8", "shows": ["remove"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-14_8_9_3-11", "test-digest": "d0d42ddc6b8e9ac8", "shows": ["remove", "invalid"], "how": "read", "reader": "sonnet"}]}

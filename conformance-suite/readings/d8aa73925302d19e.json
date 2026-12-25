@@ -2,4 +2,5 @@
  "parts": [
   {"id": "order", "text": "records are read in the order in which they were written", "observable": "yes", "restricts": "no"},
   {"id": "extend", "text": "added records come after the last one and the others keep their order", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "1985-GR-VII_1_3_1-p1", "test-digest": "701724165fc4add7", "shows": ["order", "extend"], "how": "read", "reader": "sonnet"}]}

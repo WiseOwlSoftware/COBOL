@@ -1,4 +1,6 @@
 {"rule-digest": "df30bbaf8bf77ad0",
  "parts": [
   {"id": "qualified", "text": "the four data-names may be qualified", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "1985-SR-VII_3_7_3-2", "test-digest": "c3895b63b0da6f4a", "shows": ["qualified"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_bf10_07", "test-digest": "3929da45074a2db2", "shows": ["qualified"], "how": "read", "reader": "sonnet"}]}

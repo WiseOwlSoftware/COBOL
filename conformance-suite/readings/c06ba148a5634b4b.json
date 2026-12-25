@@ -3,4 +3,6 @@
   {"id": "open", "text": "CLOSE of a file that is not open is unsuccessful", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb140_close_status-indexed-use-85", "test-digest": "107acf4d10c30379", "shows": ["open"], "how": "read", "reader": "sonnet"},
-  {"test": "pb140_close_status-relative-use-85", "test-digest": "48603d2fefe0c717", "shows": ["open"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb140_close_status-relative-use-85", "test-digest": "48603d2fefe0c717", "shows": ["open"], "how": "read", "reader": "sonnet"},
+  {"test": "pb140_close_status-use-85", "test-digest": "a2e75c8ecc772557", "shows": ["open"], "how": "read", "reader": "sonnet"},
+  {"test": "pb6888-report-close-forms-85", "test-digest": "89d541fdd8a4011b", "shows": ["open"], "how": "read", "reader": "sonnet"}]}

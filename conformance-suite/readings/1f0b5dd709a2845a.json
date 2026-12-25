@@ -3,4 +3,5 @@
   {"id": "terminates", "text": "CLOSE ends the processing of the file", "observable": "yes", "restricts": "no"},
   {"id": "lock", "text": "with LOCK the file is locked", "observable": "yes", "restricts": "no"},
   {"id": "rewind", "text": "rewinding and removal, on media that have them", "observable": "no", "restricts": "no", "clause": "§1985:VII.4.2.1 p1", "quote": "with optional rewind and/or lock or removal where applicable"}],
- "pairs": []}
+ "pairs": [
+  {"test": "1985-GR-VII_3_6_1-p1-use-85", "test-digest": "f3295637dcf18b4d", "shows": ["terminates", "lock"], "how": "read", "reader": "sonnet"}]}
