@@ -525,6 +525,12 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
         // BoundReferences reads the statement's OWN references (a nested statement is asked at its own position).
         if (!_inDebuggingSection && Ctx.Table.HasDebugRegisters && ReferencesDebugItem(core, marks.PreOps, identificationMark))
             data.Edition.Error(DiagnosticCatalog.DebugItemOutsideDebuggingSection, NameTables.DebugRegisterNames.OutsideDebuggingSectionMessage);
+        // The USAGE rules that list where an index data item, a data-pointer and a program-pointer may be referenced
+        // explicitly (§2023:13.18.60.3 SR8-SR10): asked HERE, of every name the statement writes, so no verb binder has
+        // to remember to ask (ExplicitReferenceRules).
+        // A statement bound to nothing is a gated one, whose gate is the whole answer.
+        if (data.Edition.ErrorsRecorded == errorMark && core is not BoundNop)
+            ExplicitReferenceRules.Screen(s, data.State.ResolvedOperands, data.Edition);
         bool drewError = data.Edition.ErrorsRecorded != errorMark;
         // ⛔ A STATEMENT AN EXPANSION OWNS: a site of this statement met a question only an expansion of
         // the parameterized definition being bound as itself can answer (EditionContext.NoteExpansionDeferred). Its own

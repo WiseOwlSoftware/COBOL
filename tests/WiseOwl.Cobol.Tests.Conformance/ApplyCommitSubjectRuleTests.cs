@@ -45,7 +45,7 @@ public sealed class ApplyCommitSubjectRuleTests
     [InlineData("apply-commit-unlock", "§2023:14.9.47.3 SR2", true)]
     public void ForbiddenShape_IsRefusedByItsOwnRule(string fixture, string rule, bool permissive)
     {
-        var (ok, errors, warnings) = EditionHarness.CompileFull(Fixture(fixture), 2023, permissive);
+        var (ok, errors, warnings) = EditionHarness.CompileFull(Fixture(fixture), 2023, permissive, format: SuiteSource.FormatOf(fixture));
         Assert.False(ok, $"{fixture}: {rule} forbids this shape for a file subject to an APPLY COMMIT clause");
         Assert.Contains(errors, e => e.Contains("COBOL2974", StringComparison.Ordinal)
                                      && e.Contains(rule, StringComparison.Ordinal));
@@ -70,7 +70,7 @@ public sealed class ApplyCommitSubjectRuleTests
             .Select(line => line.Replace("ORGANIZATION IS RELATIVE.", "ORGANIZATION IS RELATIVE LOCK MODE IS AUTOMATIC.",
                 StringComparison.Ordinal)));
         Assert.Contains("LOCK MODE IS AUTOMATIC", source, StringComparison.Ordinal);
-        var (ok, errors, _) = EditionHarness.CompileFull(source, 2023, permissive);
+        var (ok, errors, _) = EditionHarness.CompileFull(source, 2023, permissive, format: SuiteSource.FormatOf("apply-commit-open-sharing"));
         EditionHarness.AssertNoDiagnostic(errors, "COBOL2974");
         Assert.True(ok, string.Join("\n", errors));
     }
