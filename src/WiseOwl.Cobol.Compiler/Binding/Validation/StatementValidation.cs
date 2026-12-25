@@ -680,18 +680,27 @@ internal sealed class StatementValidation(DataBinder data)
             return false;
         }
         // SR3 — a nondeclarative procedure, referenced from inside a declarative procedure by anything but RESUME.
+        // A debugging section has a rule of its own, §1985:XV.3.2.3 SR2.
         if (fromDeclarative && !target.IsDeclarative && kind != ProcedureReferenceKind.Resume)
             data.Edition.Warning(DiagnosticCatalog.DeclarativeReferencesNondeclarative,
                 $"{verb} '{name}': '{name}' is in the nondeclarative portion of the procedure division, and this "
-                + $"statement is in declarative section '{referencingSection!.Name}' — \""
-                + data.Edition.Edition.Cite("Within a declarative procedure, there must be no reference to any nondeclarative procedures",
-                    DeclarativeNoReference, y2002: DeclarativeNoReference, y2014: DeclarativeNoReference)
-                + "\" ("
-                + EditionInfo.Designated(new EditionCite("§2023:14.9.49.3 SR3", "§1985:VII.4.6.4 GR2", "§1985:VIII.4.8.4 GR2", "§1985:IX.4.8.4 GR2",
-                    "§2002:14.8.45.2 SR3", "§2014:14.9.45.2 SR3").AtEveryOrganization(data.Edition.Edition.Year))
-                + ")");
+                + $"statement is in declarative section '{referencingSection!.Name}' — "
+                + (referencingSection.IsDebugging ? DebuggingNoReference : NoReferenceRule(data.Edition.Edition)));
         return true;
     }
+
+    private const string DebuggingNoReference =
+        "\"Except in the USE FOR DEBUGGING statement itself, there must be no reference to any non-declarative procedure within "
+        + "the debugging section\" (§1985:XV.3.2.3 SR2)";
+
+    /// <summary>The edition's rule that a declarative procedure references no nondeclarative procedure, quoted and cited.</summary>
+    private static string NoReferenceRule(EditionInfo edition) =>
+        "\"" + edition.Cite("Within a declarative procedure, there must be no reference to any nondeclarative procedures",
+            DeclarativeNoReference, y2002: DeclarativeNoReference, y2014: DeclarativeNoReference)
+        + "\" ("
+        + EditionInfo.Designated(new EditionCite("§2023:14.9.49.3 SR3", "§1985:VII.4.6.4 GR2", "§1985:VIII.4.8.4 GR2", "§1985:IX.4.8.4 GR2",
+            "§2002:14.8.45.2 SR3", "§2014:14.9.45.2 SR3").AtEveryOrganization(edition.Year))
+        + ")";
 
     /// <summary>One end of a procedure range, described the way SR11 divides them: the declarative section it
     /// belongs to, or the nondeclarative portion (ISO §2023:14.3).</summary>
