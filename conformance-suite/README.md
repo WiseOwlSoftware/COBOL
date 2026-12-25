@@ -134,6 +134,7 @@ the tests pin.
   implementor's (design §3.1).
 - **A program WiseOwl must refuse** names no `accept` edition and has a file `wiseowl/diagnostics/<id>.json`,
   `{"refuse-at": [<editions>], "expect": "<code or message substring>"}`: the editions WiseOwl refuses it at and what it reports.
+  A flagged test that WiseOwl fails to report at every edition of its flag has its recorded failure (`measurements/wiseowl/`) in place of the file.
   A refusal is a file of its own, so two landings that each add one never edit the same file (kb/Work PB4147).
   `ConformanceSuiteTestsBase.WiseOwlRefusal_RefusesTheSourceWithItsDiagnostic` compiles it at each and requires the
   front end or the binder to refuse it with that text. A clause pass (design §6 step 2) turns such a test into a

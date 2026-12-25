@@ -700,6 +700,22 @@ def case_a_read_of_a_locales_sequence_is_settled_by_locale_compare_of_the_same_o
                  [[(ordering, "native")], [(sorting, "native")]])
 
 
+def case_a_range_in_a_locales_sequence_is_read_when_the_condition_is_tested(expect):
+    """No syntax rule orders the literals of a range in a locale's sequence (§2023:13.18.63.3 SR26b), so only a run that tests the
+    condition reads it."""
+    def reads(alphabet, *statements):
+        got = cobol_text.tokenize(cobol_text.read_lines("\n".join([
+            "ENVIRONMENT DIVISION.", "CONFIGURATION SECTION.", "SPECIAL-NAMES.", f"    ALPHABET LOC IS {alphabet}.",
+            "DATA DIVISION.", "WORKING-STORAGE SECTION.", "01 X PIC X.", "88 C VALUE \"Z\" THRU \"A\" IN LOC WHEN SET TO FALSE \"B\".",
+            "01 V PIC X.", "88 VALUES \"Z\" THRU \"A\" IN LOC VALID.", "PROCEDURE DIVISION.", "P1.", *statements]), "free"))
+        return len(T.ordering_issues(got, ["2002"]))
+
+    expect.equal("a SET stores the FALSE value and reads no range; a condition reads its own; VALIDATE reads every one",
+                 [reads("LOCALE", *s) for s in ((), ("SET C TO FALSE.",), ("IF C DISPLAY \"Y\".",), ("SET C TO FALSE.", "IF C DISPLAY \"Y\"."),
+                                                ("VALIDATE V.",))], [0, 0, 1, 1, 2])
+    expect.equal("the native sequence is known when the program is compiled", reads("NATIVE"), 2)
+
+
 def case_a_screen_display_is_not_judged_by_the_device_form_of_its_items(expect):
     def operands(*statements):
         return _operands(cobol_text.tokenize(cobol_text.read_lines("\n".join([
