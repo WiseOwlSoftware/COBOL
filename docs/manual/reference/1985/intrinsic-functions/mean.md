@@ -94,9 +94,10 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-5 conformance-suite test(s) name a rule of this entry in their header:
+6 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/15.60-MEAN-function/mean-alphanumeric-argument`
+- `conformance-suite/cases/15.60-MEAN-function/mean-alphanumeric-later-argument`
 - `conformance-suite/cases/A.2.24@1985-MEAN-FUNCTION/1989-GR-A_2_24_1-p1`
 - `conformance-suite/cases/A.2.24@1985-MEAN-FUNCTION/g85_bf05_05`
 - `conformance-suite/cases/A.2.24@1985-MEAN-FUNCTION/g85_bf40_02`

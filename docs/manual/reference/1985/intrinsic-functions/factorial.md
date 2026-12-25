@@ -101,12 +101,15 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-6 conformance-suite test(s) name a rule of this entry in their header:
+9 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/A.2.14@1985-FACTORIAL-FUNCTION/1989-GR-A_2_14_1-p1`
 - `conformance-suite/cases/A.2.14@1985-FACTORIAL-FUNCTION/g85_f35_04`
 - `conformance-suite/cases/A.2.14@1985-FACTORIAL-FUNCTION/g85_f36_01`
 - `conformance-suite/cases/A.2.14@1985-FACTORIAL-FUNCTION/pb6019_argument_breach_85`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-argument-always-an-integer-ok`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-factorial-argument-with-a-fraction`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-factorial-of-a-quotient`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-factorial-of-an-item-with-a-fraction`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-integer-arguments-ok`
 <!-- /generated:proven-by -->

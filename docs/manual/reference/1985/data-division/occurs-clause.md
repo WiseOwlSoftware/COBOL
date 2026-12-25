@@ -307,6 +307,7 @@ a receiver it takes only `XXYY` of the six characters sent.
 - `conformance-suite/cases/13.18.38-OCCURS/occurs-depending-counter-after-the-record`
 - `conformance-suite/cases/13.18.38-OCCURS/occurs-depending-entry-after-its-group`
 - `conformance-suite/cases/13.18.38-OCCURS/occurs-depending-entry-after-its-group-ok`
+- `conformance-suite/cases/13.18.38-OCCURS/occurs-depending-on-an-alphanumeric-item`
 - `conformance-suite/cases/13.18.38-OCCURS/occurs-depending-on-the-counter-of-a-container`
 - `conformance-suite/cases/13.18.38-OCCURS/occurs-depending-table-key-outside-the-table`
 - `conformance-suite/cases/13.18.38-OCCURS/occurs-depending-table-key-with-a-subscript`
