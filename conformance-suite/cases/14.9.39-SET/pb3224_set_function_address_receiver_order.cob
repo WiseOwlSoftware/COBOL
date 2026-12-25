@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3224_set_function_address_receiver_order
-*> rules: [SR-14.9.39.3-20, GR-8.4.3.12.4-3, 2014-GR-13.18.60.3-25]
-*> accept: [2014]
+*> rules: [SR-14.9.39.3-20, GR-8.4.3.12.4-3, 2014-GR-13.18.60.3-25, GR-13.18.60.4-26]
+*> accept: {from: 2014}
 *> source-format: free
 *>---
 *> ISO §2023:14.9.39.3 SR20 over a receiving LIST - identifier-12 is written `{ identifier-12 } ...`, so the last

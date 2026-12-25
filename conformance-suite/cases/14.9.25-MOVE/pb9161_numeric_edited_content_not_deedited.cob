@@ -12,7 +12,8 @@
 *> compares the characters de-edit nothing. The declarative displays RAISED (kb/Work PB9161).
 *>
 *> EXPECTED VALUES: ABC in both receivers; the second object, "ABC", is equal; the MOVE to a numeric item,
-*> which de-edits, is RAISED.
+*> which de-edits, is RAISED. The characters "  7" are what ZZ9 gives for 7, a possible result, so their
+*> de-editing MOVE raises nothing: SEVEN, with no second RAISED.
 >>TURN EC-DATA-INCOMPATIBLE CHECKING ON
 IDENTIFICATION DIVISION.
 PROGRAM-ID. PB9161B.
@@ -44,5 +45,8 @@ M.
       WHEN OTHER DISPLAY "OTHER"
     END-EVALUATE.
     MOVE NT (I) TO N.
+    MOVE "  7" TO TX (1:3).
+    MOVE NT (1) TO N.
+    IF N = 7 DISPLAY "SEVEN" ELSE DISPLAY "NOT SEVEN" END-IF.
     STOP RUN.
 END PROGRAM PB9161B.
