@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 1985-FMT-XII_2_2-named-libraries
       *> rules: [1985-FMT-XII.2.2, 1985-SR-XII.2.3-1,
-      *>    1985-GR-XII.1.2-p2]
+      *>    1985-GR-XII.1.2-p2, 1985-SR-IV.4.3.8.1-L2.7,
+      *>    1985-SR-IV.4.3.8.1-4]
       *> accept: [85]
       *> libraries: {ALTLIB: [ALTMSG.cpy], OTHERLIB: [ALTMSG.cpy]}
       *> source-format: fixed

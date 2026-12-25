@@ -167,26 +167,39 @@ SHORT FORM
 ## Proven by
 
 <!-- generated:proven-by -->
-20 conformance-suite test(s) name a rule of this entry in their header:
+33 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/8.3.5-Separators/w73a_separator_context_conforming`
 - `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/1985-SR-IV_2_1_2-p2`
+- `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/1985-SR-IV_2_1_2-p2-control`
 - `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/1985-SR-IV_2_1_4-p1`
 - `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/1985-SR-IV_2_1_4-p3`
 - `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/1985-SR-IV_2_1_6-p2`
+- `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/1985-SR-IV_2_1_6-p2-control`
+- `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/common-written-twice-85`
+- `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/common-written-twice-85-control`
 - `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/pb5924-braces-legal-85`
 - `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/pb5924-braces-refused-85`
+- `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/pb5924-braces-refused-85-control`
 - `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/pb5924-keyword-required-refused-85`
+- `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/pb5924-keyword-required-refused-85-control`
 - `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/pb5924-level-number-legal-85`
 - `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/pb5924-level-number-refused-85`
+- `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/pb5924-level-number-refused-85-control`
 - `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/pb5924-special-char-word-legal-85`
 - `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/pb5924-special-char-word-refused-85`
+- `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/pb5924-special-char-word-refused-85-control`
 - `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/pb5924-spelling-refused-85`
+- `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/pb5924-spelling-refused-85-control`
 - `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/pb7028_general_format_words_85`
+- `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/program-attributes-without-an-option-85`
+- `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/program-attributes-without-an-option-85-control`
 - `conformance-suite/cases/IV.2@1985-NOTATION-USED-IN-FORMATS/pb5924-clause-sequence-legal-85`
 - `conformance-suite/cases/IV.2@1985-NOTATION-USED-IN-FORMATS/pb5924-clause-sequence-refused-85`
+- `conformance-suite/cases/IV.2@1985-NOTATION-USED-IN-FORMATS/pb5924-clause-sequence-refused-85-control`
 - `conformance-suite/cases/IV.2@1985-NOTATION-USED-IN-FORMATS/pb5924-explicit-any-order-legal-85`
 - `conformance-suite/cases/IV.2@1985-NOTATION-USED-IN-FORMATS/pb5924-optional-sequence-legal-85`
 - `conformance-suite/cases/IV.2@1985-NOTATION-USED-IN-FORMATS/pb5924-optional-sequence-refused-85`
 - `conformance-suite/cases/IV.4.2@1985-LANGUAGE-STRUCTURE/pb5793_list_separator_where_space`
+- `conformance-suite/cases/XIII.3.2@1985-FILE-DESCRIPTION-ENTRY/pb7034_file_and_io_clause_forms_85`
 <!-- /generated:proven-by -->

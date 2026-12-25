@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb7028_next_executable_statement_85
-      *> rules: [1985-GR-IV.4.4.2-1, 1985-GR-IV.4.4.2-p5, 1985-GR-IV.4.4.2-p7, 1985-GR-IV.4.4.2-L2.3, 1985-GR-IV.4.4.2-L2.4]
+      *> rules: [1985-GR-IV.4.4.2-1, 1985-GR-IV.4.4.2-p5, 1985-GR-IV.4.4.2-p7, 1985-GR-IV.4.4.2-L2.3, 1985-GR-IV.4.4.2-L2.4,
+      *>    1985-SR-IV.6.4.1.4.2-p1]
       *> accept: [85]
       *> source-format: fixed
       *>---
