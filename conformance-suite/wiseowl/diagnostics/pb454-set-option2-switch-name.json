@@ -1,1 +1,1 @@
-{"refuse-at": ["85", "2002", "2014", "2023"], "expect": "'SWITCH-1' is itself a switch-name, an implementor-name"}
+{"refuse-at": ["85", "2002", "2014", "2023"], "expect": "COBOL1757: SET 'MY-OUT' TO ON"}
