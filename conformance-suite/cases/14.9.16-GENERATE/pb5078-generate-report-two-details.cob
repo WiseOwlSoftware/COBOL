@@ -1,13 +1,15 @@
       *>--- conformance-case
       *> id: pb5078-generate-report-two-details
-      *> rules: [SR-14.9.16.3-2]
+      *> rules: [1985-SR-XIII.4.3.3-2, SR-14.9.16.3-2]
+      *> flag: {kind: syntax, at: [85]}
+      *> control: pb5078-generate-report-two-details-ok
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> kb/Work PB5078 - 1985:XIII.3.20.3 SR6: "When a GENERATE report-name statement is specified in the Procedure Division, the
-      *> corresponding report description entry must include no more than one detail report group." (cite.py: OK). The report holds two
-      *> details. COBOL-2002 and later keep only the CONTROL-clause condition (2023:14.9.16.3 SR2), so GENERATE RPT is legal there.
-      *> conformance:pb5078-generate-report-two-details-legal is the legal side.
+      *> §1985:XIII 4.3.3 SR2b: report-name-1 may be used only if the
+      *> referenced report description contains not more than one detail
+      *> report group. RPT has two. The control has one. Fails if the
+      *> marked line is accepted in silence.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5078FN.
        ENVIRONMENT DIVISION.
@@ -28,7 +30,7 @@
        MAIN-PARA.
            OPEN OUTPUT RPT-FILE.
            INITIATE RPT.
-           GENERATE RPT.
+<<         GENERATE RPT.
            TERMINATE RPT.
            CLOSE RPT-FILE.
            STOP RUN.
