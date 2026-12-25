@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-file-section-placement
-      *> rules: [2002-SR-13.3.2-1, 2014-SR-13.4.2-1, SR-13.4.3-1]
+      *> rules: [2002-SR-13.3.2-1, 2014-SR-13.4.2-1, SR-13.4.3-1, 2002-FMT-10.5.1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

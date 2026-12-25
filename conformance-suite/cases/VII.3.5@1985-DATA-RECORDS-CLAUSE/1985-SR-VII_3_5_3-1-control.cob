@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 1985-SR-VII_3_5_3-1-control
-      *> rules: [1985-SR-VII.3.5.3-1]
+      *> rules: [1985-SR-VII.3.5.3-1, 1985-FMT-VII.3.5.2]
       *> accept: [85]
       *> source-format: fixed
       *>---

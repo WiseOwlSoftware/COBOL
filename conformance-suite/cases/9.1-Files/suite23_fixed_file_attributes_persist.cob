@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: suite23_fixed_file_attributes_persist
-*> rules: [GR-9.1.6-p1, GR-12.4.5.6.4-3, GR-9.1.7.4-p3]
+*> rules: [GR-9.1.6-p1, GR-12.4.5.6.4-3, GR-9.1.7.4-p3, GR-9.1.11-p2]
 *> accept: {from: 2023}
 *> requires: [A.3-32]
 *> source-format: free

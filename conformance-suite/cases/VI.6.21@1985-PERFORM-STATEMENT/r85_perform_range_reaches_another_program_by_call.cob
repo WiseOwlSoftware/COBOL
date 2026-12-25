@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: r85_perform_range_reaches_another_program_by_call
-      *> rules: [1985-GR-VI.6.21.4-13, 1985-GR-VI.6.21.4-11]
+      *> rules: [1985-GR-VI.6.21.4-13, 1985-GR-VI.6.21.4-11, 1985-GR-X.5.4.4-2, 1985-GR-VI.6.21.4-12]
       *> accept: [85]
       *> source-format: fixed
       *>---

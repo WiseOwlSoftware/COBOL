@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: suite23_all_intrinsic_scope
-*> rules: [SR-12.3.8.3-13]
+*> rules: [SR-12.3.8.3-13, GR-12.3.8.4-14]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

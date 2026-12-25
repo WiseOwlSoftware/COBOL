@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1_subtract_format1_initial_evaluation
-      *> rules: [GR-14.9.44.4-1, 2014-GR-14.9.40.3-1]
+      *> rules: [GR-14.9.44.4-1, 2014-GR-14.9.40.3-1, 1985-GR-VI.6.26.4-1]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

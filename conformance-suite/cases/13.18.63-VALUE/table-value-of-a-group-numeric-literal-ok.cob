@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: table-value-of-a-group-numeric-literal-ok
 *> rules: [SR-13.18.63.3-16, SR-13.18.63.3-13, 2002-SR-13.16.61.2-11,
-*>    2014-SR-13.18.63.2-12]
+*>    2014-SR-13.18.63.2-12, 2002-SR-13.16.61.2-4, 2014-SR-13.18.63.2-4, 2002-SR-13.16.61.2-1]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

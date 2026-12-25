@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: two_signatures_implement_two_interfaces
-*> rules: [GR-9.3.6-L2.2, 2014-GR-9.3.6-L2.2]
+*> rules: [GR-9.3.6-L2.2, 2014-GR-9.3.6-L2.2, 2014-FMT-11.8.1]
 *> accept: {from: 2014}
 *> requires: [A.4.10]
 *> source-format: free

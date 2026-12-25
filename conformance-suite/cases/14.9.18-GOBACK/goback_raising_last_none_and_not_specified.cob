@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: goback_raising_last_none_and_not_specified
-*> rules: [GR-14.9.18.4-1]
+*> rules: [GR-14.9.18.4-1, GR-14.6.13.1.6-T13.106]
 *> accept: {from: 2023}
 *> requires: [A.3-46, A.4.12]
 *> source-format: free

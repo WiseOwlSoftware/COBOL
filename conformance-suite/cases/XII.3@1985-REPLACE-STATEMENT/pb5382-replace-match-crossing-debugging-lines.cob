@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5382-replace-match-crossing-debugging-lines
-      *> rules: [1985-GR-XII.3.4-11]
+      *> rules: [1985-GR-XII.3.4-11, 1985-GR-XII.3.4-8]
       *> accept: [85]
       *> source-format: fixed
       *>---

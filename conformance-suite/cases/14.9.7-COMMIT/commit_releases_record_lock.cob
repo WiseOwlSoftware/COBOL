@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: commit_releases_record_lock
-      *> rules: [GR-9.1.18.3-p1, GR-14.9.7.4-3]
+      *> rules: [GR-9.1.18.3-p1, GR-14.9.7.4-3, SR-12.4.5.9.3-1]
       *> accept: {from: 2023}
       *> requires: [A.3-6, A.3-32, A.4.3, A.4.7]
       *> source-format: fixed

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: strong14_ec_i_o_file_sharing_is_nonfatal
       *> rules: [GR-14.6.13.1.6-T13.52, 2014-GR-14.6.12.1.5-T14.38,
-      *>    2002-GR-14.5.12.1.5-T14.28]
+      *>    2002-GR-14.5.12.1.5-T14.28, 2002-GR-14.8.26.3-25, 2014-GR-14.9.26.3-25]
       *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.7]
       *> source-format: fixed

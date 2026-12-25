@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c05-oo-strong-type-vs-plain-group
       *> rules: [GR-9.3.8.2.3-7, GR-9.3.8.2.3-p3, 2014-GR-9.3.8.1.2-7,
-      *>    2014-GR-9.3.8.1.2-p2, 2002-GR-9.3.7.1.2-7]
+      *>    2014-GR-9.3.8.1.2-p2, 2002-GR-9.3.7.1.2-7, 2002-GR-9.3.7.1.2-p2]
       *> flag: {kind: syntax, at: {from: 2002}, why: "the conformance
       *>    rules between interfaces are among those the warning
       *>    mechanism checks (§2023:4.2.2)"}

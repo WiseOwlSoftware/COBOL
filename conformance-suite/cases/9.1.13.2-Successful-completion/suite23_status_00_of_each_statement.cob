@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: suite23_status_00_of_each_statement
-*> rules: [GR-9.1.13.2-1]
+*> rules: [GR-9.1.13.2-1, GR-9.1.13.1-p1]
 *> accept: {from: 2023}
 *> requires: [A.3-31, A.3-32, A.3-34, A.3-35]
 *> source-format: free

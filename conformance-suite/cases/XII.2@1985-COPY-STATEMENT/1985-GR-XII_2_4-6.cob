@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 1985-GR-XII_2_4-6
-      *> rules: [1985-GR-XII.2.4-6]
+      *> rules: [1985-GR-XII.2.4-6, 1985-SR-XII.2.3-3]
       *> accept: [85]
       *> files: [LB46.cpy]
       *> source-format: fixed

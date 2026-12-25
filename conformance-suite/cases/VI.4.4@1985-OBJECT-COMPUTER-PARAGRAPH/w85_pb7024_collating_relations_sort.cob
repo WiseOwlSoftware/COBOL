@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: w85_pb7024_collating_relations_sort
       *> rules: [1985-GR-VI.4.4.4-7, 1985-GR-VI.4.4.4-8,
-      *>    1985-GR-VI.4.5.4-4, 1985-SR-VI.4.5.3-6, 1985-FMT-VI.4.5.2]
+      *>    1985-GR-VI.4.5.4-4, 1985-SR-VI.4.5.3-6, 1985-FMT-VI.4.5.2, 1985-GR-VI.4.5.1-p1, 1985-SR-VI.4.5.3-3]
       *> accept: [85]
       *> requires: [A.4.11]
       *> source-format: fixed

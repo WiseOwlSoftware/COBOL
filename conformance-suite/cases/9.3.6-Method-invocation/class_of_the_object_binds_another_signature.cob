@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: class_of_the_object_binds_another_signature
-*> rules: [GR-9.3.6-p1, 2014-GR-9.3.6-p1, GR-9.3.6-L2.2, 2014-GR-9.3.6-L2.2]
+*> rules: [GR-9.3.6-p1, 2014-GR-9.3.6-p1, GR-9.3.6-L2.2, 2014-GR-9.3.6-L2.2, 2014-GR-14.9.22.3-4, GR-14.9.23.4-4]
 *> accept: {from: 2014}
 *> requires: [A.4.10]
 *> source-format: free

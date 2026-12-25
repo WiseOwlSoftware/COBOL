@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-exit-section-outside-section-ok
       *> rules: [2002-SR-14.8.13.2-11, 2014-SR-14.9.13.2-11,
-      *>    SR-14.9.14.3-9]
+      *>    SR-14.9.14.3-9, GR-14.9.14.4-7]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

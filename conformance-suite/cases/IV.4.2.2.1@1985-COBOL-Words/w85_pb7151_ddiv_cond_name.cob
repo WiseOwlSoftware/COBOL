@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: w85_pb7151_ddiv_cond_name
-      *> rules: [1985-SR-IV.4.2.2.1.1.1-p2]
+      *> rules: [1985-SR-IV.4.2.2.1.1.1-p2, 1985-GR-IV.4.2.2.1.1.1-p1]
       *> accept: [85]
       *> source-format: fixed
       *>---

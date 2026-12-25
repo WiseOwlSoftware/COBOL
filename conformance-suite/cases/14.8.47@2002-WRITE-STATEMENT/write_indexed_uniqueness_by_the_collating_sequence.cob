@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: write_indexed_uniqueness_by_the_collating_sequence
 *> rules: [2002-GR-14.8.47.3-31, 2014-GR-14.9.47.3-32, 2014-GR-14.9.47.3-38,
-*>    GR-14.9.51.4-42]
+*>    GR-14.9.51.4-42, 2002-GR-14.8.47.3-37]
 *> accept: {from: 2002}
 *> requires: [A.3-41]
 *> source-format: free

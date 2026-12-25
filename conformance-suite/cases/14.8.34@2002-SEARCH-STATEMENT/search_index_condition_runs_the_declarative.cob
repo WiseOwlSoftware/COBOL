@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: search_index_condition_runs_the_declarative
-      *> rules: [2002-GR-14.8.34.3-1, 2014-GR-14.9.34.3-1]
+      *> rules: [2002-GR-14.8.34.3-1, 2014-GR-14.9.34.3-1, 2002-SR-13.16.36.2-7, 2014-SR-13.18.38.2-7]
       *> accept: [2002, 2014]
       *> requires: [A.3-46]
       *> source-format: fixed

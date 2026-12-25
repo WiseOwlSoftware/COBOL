@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 1985-SR-VIII_4_5_3-5
-      *> rules: [1985-SR-VIII.4.5.3-5]
+      *> rules: [1985-SR-VIII.4.5.3-5, 1985-GR-VIII.4.5.4-10]
       *> flag: {kind: syntax, at: [85], why: "the statement and the
       *>    absence of declaratives are in the program"}
       *> control: 1985-SR-VIII_4_5_3-5-control

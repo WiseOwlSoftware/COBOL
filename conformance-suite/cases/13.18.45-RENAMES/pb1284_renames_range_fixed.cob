@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1284_renames_range_fixed
       *> rules: [SR-13.18.45.3-8, 1985-SR-VI.5.11.3-6,
-      *>    2014-GR-13.18.45.3-1, 1985-GR-VI.5.11.4-1]
+      *>    2014-GR-13.18.45.3-1, 1985-GR-VI.5.11.4-1, 1985-SR-VI.5.11.3-4]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---

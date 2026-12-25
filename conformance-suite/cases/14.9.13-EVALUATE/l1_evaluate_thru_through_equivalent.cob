@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1_evaluate_thru_through_equivalent
-      *> rules: [SR-14.9.13.3-1, 2014-SR-14.9.12.2-1]
+      *> rules: [SR-14.9.13.3-1, 2014-SR-14.9.12.2-1, 1985-GR-VI.6.13.4-1]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

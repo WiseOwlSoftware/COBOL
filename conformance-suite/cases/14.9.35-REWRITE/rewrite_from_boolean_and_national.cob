@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: rewrite_from_boolean_and_national
 *> rules: [SR-14.9.35.3-9, SR-14.9.35.3-10, 2014-SR-14.9.33.2-8,
-*>    2014-SR-14.9.33.2-9, 2002-SR-14.8.33.2-10]
+*>    2014-SR-14.9.33.2-9, 2002-SR-14.8.33.2-10, 2002-GR-14.8.33.3-8]
 *> accept: {from: 2002}
 *> requires: [A.3-32, A.3-35, A.4.13]
 *> source-format: free

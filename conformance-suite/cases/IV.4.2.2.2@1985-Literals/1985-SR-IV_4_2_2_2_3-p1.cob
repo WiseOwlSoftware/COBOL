@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-SR-IV_4_2_2_2_3-p1
       *> rules: [1985-SR-IV.4.2.2.2.3-p1, 1985-SR-IV.4.2.2.2.3-p6,
-      *>    1985-GR-IV.4.2.2.2.3-2]
+      *>    1985-GR-IV.4.2.2.2.3-2, 1985-SR-IV.4.2.2.2.3-p4]
       *> accept: [85]
       *> source-format: fixed
       *>---

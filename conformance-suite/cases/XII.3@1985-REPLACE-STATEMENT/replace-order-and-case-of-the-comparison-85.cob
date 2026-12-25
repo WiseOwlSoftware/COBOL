@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: replace-order-and-case-of-the-comparison-85
-      *> rules: [1985-GR-XII.3.4-6, 1985-GR-III.2-p331]
+      *> rules: [1985-GR-XII.3.4-6, 1985-GR-III.2-p331, 1985-GR-III.2-L4.3]
       *> accept: [85]
       *> source-format: fixed
       *>---

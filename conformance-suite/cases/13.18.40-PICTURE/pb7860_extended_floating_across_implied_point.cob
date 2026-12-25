@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7860_extended_floating_across_implied_point
       *> rules: [SR-13.18.40.6-p2, SR-13.18.40.6-p6,
-      *>    GR-13.18.40.5-6, GR-13.18.40.4-12]
+      *>    GR-13.18.40.5-6, GR-13.18.40.4-12, GR-13.18.40.4-14]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

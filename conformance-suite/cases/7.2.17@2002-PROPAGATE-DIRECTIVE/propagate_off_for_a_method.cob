@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: propagate_off_for_a_method
-      *> rules: [2002-GR-7.2.17.3-3, 2014-GR-7.3.18.3-3, GR-7.3.21.4-3]
+      *> rules: [2002-GR-7.2.17.3-3, 2014-GR-7.3.18.3-3, GR-7.3.21.4-3, 2002-GR-14.5.12.1.2-3, 2014-GR-14.6.12.1.2-3, GR-14.6.13.1.3-6]
       *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.12]
       *> source-format: fixed

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: record_varying_size_without_redefinitions_and_renamings
-*> rules: [GR-13.18.43.4-8, 2014-GR-13.18.43.3-8, 2002-GR-13.16.41.3-8]
+*> rules: [GR-13.18.43.4-8, 2014-GR-13.18.43.3-8, 2002-GR-13.16.41.3-8, 2002-SR-13.16.22.2-2, 2014-SR-13.18.24.2-2, SR-13.18.24.3-2]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

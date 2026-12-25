@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb396_required_imperative_85
       *> rules: [GR-14.9.13.4-5, FMT-14.9.13.2, 1985-GR-VI.6.13.4-3,
-      *>    2014-GR-14.9.12.3-5, 2014-FMT-14.9.12.1, 2002-FMT-14.8.12.1]
+      *>    2014-GR-14.9.12.3-5, 2014-FMT-14.9.12.1, 2002-FMT-14.8.12.1, 1985-GR-VI.6.16.4-2]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

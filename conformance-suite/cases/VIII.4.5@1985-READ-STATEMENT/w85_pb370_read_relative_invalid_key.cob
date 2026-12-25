@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: w85_pb370_read_relative_invalid_key
-      *> rules: [1985-GR-VIII.4.5.4-15, 1985-GR-VIII.4.8.4-5]
+      *> rules: [1985-GR-VIII.4.5.4-15, 1985-GR-VIII.4.8.4-5, 1985-GR-VIII.1.1-p1]
       *> accept: [85, 2002]
       *> source-format: fixed
       *>---

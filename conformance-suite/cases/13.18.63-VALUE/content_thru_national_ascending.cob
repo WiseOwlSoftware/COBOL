@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: content_thru_national_ascending
       *> rules: [SR-13.18.63.3-38, 2014-SR-13.18.63.2-31,
-      *>    2002-SR-13.16.61.2-28]
+      *>    2002-SR-13.16.61.2-28, 2002-SR-13.16.61.2-5, 2014-SR-13.18.63.2-5]
       *> accept: {from: 2002}
       *> requires: [A.4.14]
       *> source-format: fixed

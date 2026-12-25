@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: propagate_on_nonfatal_raise
-*> rules: [GR-7.3.21.4-2, GR-14.9.29.4-1, GR-14.6.13.1.4-4]
+*> rules: [GR-7.3.21.4-2, GR-14.9.29.4-1, GR-14.6.13.1.4-4, 2002-GR-14.5.12.1.5-T14.18, 2014-GR-14.6.12.1.5-T14.23, GR-14.6.13.1.6-T13.34]
 *> accept: {from: 2002}
 *> requires: [A.3-46, A.4.12]
 *> source-format: free

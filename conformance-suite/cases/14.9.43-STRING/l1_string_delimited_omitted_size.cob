@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_string_delimited_omitted_size
       *> rules: [SR-14.9.43.3-9, 2014-SR-14.9.39.2-9,
-      *>    2014-FMT-14.9.39.1, FMT-14.9.43.2, 2002-FMT-14.8.39.1]
+      *>    2014-FMT-14.9.39.1, FMT-14.9.43.2, 2002-FMT-14.8.39.1, 2002-SR-14.8.39.2-8]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

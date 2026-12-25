@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-generate-non-detail-group-ok
       *> rules: [1985-SR-XIII.4.3.3-1, 2002-SR-14.8.15.2-1,
-      *>    2014-SR-14.9.15.2-1, SR-14.9.16.3-1]
+      *>    2014-SR-14.9.15.2-1, SR-14.9.16.3-1, 2002-SR-14.8.15.2-3, 2014-SR-14.9.15.2-3, SR-14.9.16.3-3]
       *> accept: {from: 85}
       *> requires: [A.4.11]
       *> source-format: fixed

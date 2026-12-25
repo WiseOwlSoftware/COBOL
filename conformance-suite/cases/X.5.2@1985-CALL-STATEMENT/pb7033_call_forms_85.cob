@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7033_call_forms_85
       *> rules: [1985-SR-X.5.2.3-1, 1985-SR-X.5.2.3-2, 1985-SR-X.5.2.3-4,
-      *>     1985-FMT-X.5.2.2]
+      *>     1985-FMT-X.5.2.2, 1985-GR-X.5.2.4-12]
       *> accept: [85]
       *> source-format: fixed
       *>---

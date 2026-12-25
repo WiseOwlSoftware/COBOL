@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb337_into_receiver_admissible_85
-      *> rules: [SR-14.9.30.3-1, SR-14.9.34.3-2]
+      *> rules: [SR-14.9.30.3-1, SR-14.9.34.3-2, 1985-GR-XI.4.3.4-5, 1985-GR-VII.4.4.4-7]
       *> accept: [85, 2002]
       *> source-format: fixed
       *>---

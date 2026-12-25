@@ -2,7 +2,7 @@
       *> id: c13d-occurs-over-depending-table-control
       *> rules: [SR-13.18.38.3-1, 2014-SR-13.18.38.2-1,
       *>     2002-SR-13.16.36.2-1, 1985-SR-VI.5.8.3-1,
-      *>    2002-FMT-13.16.36.1]
+      *>    2002-FMT-13.16.36.1, 1985-FMT-VI.5.8.2]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

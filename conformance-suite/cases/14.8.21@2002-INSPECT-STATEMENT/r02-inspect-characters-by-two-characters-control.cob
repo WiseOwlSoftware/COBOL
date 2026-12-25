@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: r02-inspect-characters-by-two-characters-control
       *> rules: [2002-SR-14.8.21.2-7, 2014-SR-14.9.21.2-7,
-      *>    SR-14.9.22.3-7, 1985-SR-VI.6.18.3-8]
+      *>    SR-14.9.22.3-7, 1985-SR-VI.6.18.3-8, FMT-14.9.22.2]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

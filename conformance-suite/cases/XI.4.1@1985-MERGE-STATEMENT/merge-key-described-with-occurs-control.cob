@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: merge-key-described-with-occurs-control
-      *> rules: [1985-SR-XI.4.1.3-4]
+      *> rules: [1985-SR-XI.4.1.3-4, 1985-SR-XI.4.1.3-3]
       *> accept: [85]
       *> source-format: fixed
       *>---

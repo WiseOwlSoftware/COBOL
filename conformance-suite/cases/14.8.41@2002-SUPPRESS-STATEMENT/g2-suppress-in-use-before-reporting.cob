@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-suppress-in-use-before-reporting
       *> rules: [2002-SR-14.8.41.2-1, 2002-GR-14.8.41.3-2,
-      *>    2014-GR-14.9.45.3-8, 2002-GR-14.8.45.3-8]
+      *>    2014-GR-14.9.45.3-8, 2002-GR-14.8.45.3-8, 2002-FMT-14.8.41.1, 2014-FMT-14.9.41.1]
       *> accept: [2002, 2014]
       *> requires: [A.4.11]
       *> source-format: fixed

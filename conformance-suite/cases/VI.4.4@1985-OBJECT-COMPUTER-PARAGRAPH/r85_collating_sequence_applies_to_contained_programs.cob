@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: r85_collating_sequence_applies_to_contained_programs
-      *> rules: [1985-GR-VI.4.4.4-2]
+      *> rules: [1985-GR-VI.4.4.4-2, 1985-GR-XVI.2.2.4-1, 1985-GR-IV.6.2.2-p2]
       *> accept: [85]
       *> source-format: fixed
       *>---

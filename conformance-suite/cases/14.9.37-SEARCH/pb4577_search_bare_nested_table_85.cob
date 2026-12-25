@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb4577_search_bare_nested_table_85
-      *> rules: [SR-14.9.37.3-2, SR-14.9.37.3-3, 1985-SR-VI.6.22.3-4]
+      *> rules: [SR-14.9.37.3-2, SR-14.9.37.3-3, 1985-SR-VI.6.22.3-4, 2002-SR-13.16.36.2-4]
       *> accept: [85, 2002]
       *> source-format: fixed
       *>---

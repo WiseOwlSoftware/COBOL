@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb854_eop_perform_when
-*> rules: [GR-14.9.51.4-27, GR-14.6.13.1.6-T13.50]
+*> rules: [GR-14.9.51.4-27, GR-14.6.13.1.6-T13.50, GR-14.6.13.1.4-1]
 *> accept: {from: 2023}
 *> requires: [A.3-46, A.4.11]
 *> source-format: free

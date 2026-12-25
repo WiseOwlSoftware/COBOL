@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: g2-exit-raising-active-class-factory
-*> rules: [2002-SR-14.8.13.2-5]
+*> rules: [2002-SR-14.8.13.2-5, 2002-GR-14.5.12.1.4-L2.1]
 *> accept: [2002]
 *> source-format: free
 *>---

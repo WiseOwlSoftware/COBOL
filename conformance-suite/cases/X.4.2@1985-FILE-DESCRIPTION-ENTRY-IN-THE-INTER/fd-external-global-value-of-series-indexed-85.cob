@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: fd-external-global-value-of-series-indexed-85
-      *> rules: [1985-FMT-X.4.2.2, 1985-SR-X.4.2.3-2]
+      *> rules: [1985-FMT-X.4.2.2, 1985-SR-X.4.2.3-2, 1985-FMT-IX.3.2.2]
       *> accept: [85]
       *> requires: [A.3-27]
       *> source-format: fixed

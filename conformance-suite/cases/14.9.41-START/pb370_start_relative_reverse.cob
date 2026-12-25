@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb370_start_relative_reverse
       *> rules: [GR-14.9.41.4-9, 2002-GR-14.8.37.3-9,
-      *>     2014-DOC-A.3-33, 2014-GR-14.9.37.3-9, FMT-14.9.41.2]
+      *>     2014-DOC-A.3-33, 2014-GR-14.9.37.3-9, FMT-14.9.41.2, SR-14.9.41.3-3, 2002-SR-14.8.37.2-3, 2014-SR-14.9.37.2-3]
       *> accept: {from: 2002}
       *> requires: [A.3-39]
       *> source-format: fixed

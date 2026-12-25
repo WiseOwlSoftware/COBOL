@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: c13n2-prototype-returning-differs
-      *> rules: [SR-13.7.3-2, 2014-SR-13.7.2-2, 2002-SR-13.6.2-2]
+      *> rules: [SR-13.7.3-2, 2014-SR-13.7.2-2, 2002-SR-13.6.2-2, 2002-SR-10.5.2-3, 2014-SR-10.6.2-3, SR-10.6.2-3]
       *> flag: {kind: syntax, at: {from: 2002}, conflict: "the returning item's entry in the prototype C13N2RF and its entry in the definition, which give it different lengths"}
       *> control: c13n2-prototype-returning-differs-ok
       *> source-format: fixed

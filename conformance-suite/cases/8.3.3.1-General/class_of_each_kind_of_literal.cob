@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: class_of_each_kind_of_literal
-*> rules: [GR-8.3.3.1-p1, 2014-GR-8.3.1.2-p1, 2002-GR-8.3.1.2-p1]
+*> rules: [GR-8.3.3.1-p1, 2014-GR-8.3.1.2-p1, 2002-GR-8.3.1.2-p1, 2014-SR-14.9.44.2-1, SR-14.9.48.3-1]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: r85-picture-lowercase-symbols
-      *> rules: [1985-SR-VI.5.9.3-3]
+      *> rules: [1985-SR-VI.5.9.3-3, 1985-GR-VI.5.9.5-6]
       *> accept: [85]
       *> source-format: fixed
       *>---

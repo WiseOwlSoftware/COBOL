@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb6770_prime_key_at_smallest_record_under_record_contains
-      *> rules: [1985-SR-IX.2.7.3-4]
+      *> rules: [1985-SR-IX.2.7.3-4, 1985-GR-IX.2.7.4-3]
       *> accept: [85]
       *> source-format: fixed
       *>---

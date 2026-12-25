@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb318_open_extend_sequential_access
-*> rules: [SR-14.9.27.3-2, 2014-SR-14.9.26.2-2]
+*> rules: [SR-14.9.27.3-2, 2014-SR-14.9.26.2-2, 2002-GR-14.8.47.3-26, 2014-GR-14.9.47.3-27]
 *> accept: [2002, 2014]
 *> requires: [A.3-34]
 *> source-format: free

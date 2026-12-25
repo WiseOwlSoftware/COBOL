@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_perform_thru_through_equivalent
       *> rules: [SR-14.9.28.3-10, 2014-SR-14.9.27.2-4,
-      *>    2014-FMT-14.9.27.1, FMT-14.9.28.2]
+      *>    2014-FMT-14.9.27.1, FMT-14.9.28.2, GR-14.9.28.1-p1]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

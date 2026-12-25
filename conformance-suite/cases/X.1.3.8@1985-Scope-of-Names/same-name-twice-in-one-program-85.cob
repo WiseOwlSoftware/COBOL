@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: same-name-twice-in-one-program-85
-      *> rules: [1985-SR-X.1.3.8.1-p1]
+      *> rules: [1985-SR-X.1.3.8.1-p1, 1985-SR-X.3.1.3-2]
       *> flag: {kind: syntax, at: [85],
       *>    conflict: "two contained programs have the name TWICEX"}
       *> control: same-name-twice-in-one-program-85-control

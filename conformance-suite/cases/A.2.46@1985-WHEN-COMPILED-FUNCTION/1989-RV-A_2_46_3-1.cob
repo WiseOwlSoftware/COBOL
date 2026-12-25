@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 1989-RV-A_2_46_3-1
-      *> rules: [1989-RV-A.2.46.3-1]
+      *> rules: [1989-RV-A.2.46.3-1, 1985-SR-III.2-p115]
       *> accept: [85, 2002, 2014]
       *> requires: [intrinsic-function-module]
       *> source-format: fixed

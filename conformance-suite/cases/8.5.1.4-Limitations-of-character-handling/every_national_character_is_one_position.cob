@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: every_national_character_is_one_position
-*> rules: [GR-8.5.1.4-2, GR-8.5.1.4-p1, 2014-GR-8.5.1.3-2, 2014-GR-8.5.1.3-p1, 2002-GR-8.5.1.3-2, 2002-GR-8.5.1.3-p1]
+*> rules: [GR-8.5.1.4-2, GR-8.5.1.4-p1, 2014-GR-8.5.1.3-2, 2014-GR-8.5.1.3-p1, 2002-GR-8.5.1.3-2, 2002-GR-8.5.1.3-p1, GR-14.2.3-2, 2014-GR-14.2.3-2, 2002-GR-14.1.3-2]
 *> accept: {from: 2002}
 *> requires: [A.3-46]
 *> source-format: free

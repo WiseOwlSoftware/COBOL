@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: r85-filler-after-picture
-      *> rules: [1985-SR-VI.5.5.3-1]
+      *> rules: [1985-SR-VI.5.5.3-1, 1985-SR-VI.5.3.3-2]
       *> flag: {kind: syntax, at: [85]}
       *> control: r85-filler-after-picture-control
       *> source-format: fixed

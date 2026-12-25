@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: e85-report-file-use-of-own-program
-      *> rules: [1985-GR-XIII.4.8.4-1]
+      *> rules: [1985-GR-XIII.4.8.4-1, 1985-SR-XIII.4.8.3-6]
       *> accept: [85]
       *> requires: [A.3-34, A.4.11]
       *> source-format: fixed

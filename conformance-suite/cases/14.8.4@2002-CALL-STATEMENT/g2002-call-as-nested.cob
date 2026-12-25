@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2002-call-as-nested
       *> rules: [2002-SR-14.8.4.2-13, 2014-SR-14.9.4.2-15,
-      *>    2014-GR-14.9.4.3-6]
+      *>    2014-GR-14.9.4.3-6, 2002-GR-14.8.4.3-6]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

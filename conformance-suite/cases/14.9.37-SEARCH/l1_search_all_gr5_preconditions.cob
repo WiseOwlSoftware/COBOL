@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1_search_all_gr5_preconditions
-      *> rules: [GR-14.9.37.4-5, FMT-14.9.37.2]
+      *> rules: [GR-14.9.37.4-5, FMT-14.9.37.2, SR-13.18.38.3-4, SR-14.9.37.3-8, GR-14.9.37.4-9]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

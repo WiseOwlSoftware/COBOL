@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: strong-groups-of-two-types-compared
       *> rules: [2002-SR-8.8.4.1.1.2-1, 2014-SR-8.8.4.1.1.2-1,
-      *>    SR-8.8.4.2.3-1]
+      *>    SR-8.8.4.2.3-1, 2002-SR-8.8.4.1.1-11, 2014-SR-8.8.4.1.1-11]
       *> source-format: fixed
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: strong-groups-of-two-types-compared-control

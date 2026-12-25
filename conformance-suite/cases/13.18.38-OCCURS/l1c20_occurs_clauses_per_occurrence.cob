@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c20_occurs_clauses_per_occurrence
       *> rules: [GR-13.18.38.4-1, GR-13.18.38.4-4, 1985-GR-VI.5.8.4-1,
-      *>    2014-GR-13.18.38.3-1, 2014-GR-13.18.38.3-4]
+      *>    2014-GR-13.18.38.3-1, 2014-GR-13.18.38.3-4, 2002-GR-13.16.36.3-1, 1985-FMT-X.4.3.2]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---

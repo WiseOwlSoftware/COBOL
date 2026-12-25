@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb842_evaluate_condition_subject
       *> rules: [GR-14.9.13.4-3, 2014-SR-14.9.12.2-7,
-      *>    1985-SR-VI.6.13.3-6]
+      *>    1985-SR-VI.6.13.3-6, 2002-SR-14.8.12.2-7]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---

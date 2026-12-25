@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: validate_varying_compares_in_content_validation
-      *> rules: [GR-13.18.64.1-p2]
+      *> rules: [GR-13.18.64.1-p2, 2002-GR-13.16.62.3-3, 2014-GR-13.18.64.3-3, GR-13.18.64.4-3]
       *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.14]
       *> source-format: fixed

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: r85-perform-range-excluded-or-overlapping
-      *> rules: [1985-GR-VI.6.21.4-14]
+      *> rules: [1985-GR-VI.6.21.4-14, 1985-GR-IV.4.4.2-1]
       *> accept: [85]
       *> source-format: fixed
       *>---

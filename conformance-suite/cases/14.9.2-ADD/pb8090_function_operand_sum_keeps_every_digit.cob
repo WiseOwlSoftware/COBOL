@@ -2,7 +2,7 @@
       *> id: pb8090_function_operand_sum_keeps_every_digit
       *> rules: [GR-14.9.2.4-4, GR-14.9.44.4-4, 2002-GR-14.8.2.3-4,
       *>    2002-GR-14.8.40.3-4, 2014-GR-14.9.2.3-4,
-      *>    2014-GR-14.9.40.3-4]
+      *>    2014-GR-14.9.40.3-4, 2002-SR-14.6.6-2]
       *> accept: {from: 2002}
       *> requires: [A.3-22]
       *> source-format: fixed
