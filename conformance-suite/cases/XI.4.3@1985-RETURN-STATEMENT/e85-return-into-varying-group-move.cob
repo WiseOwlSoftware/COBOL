@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: e85-return-into-varying-group-move
-      *> rules: [1985-GR-XI.4.3.4-6]
+      *> rules: [1985-GR-XI.4.3.4-6, 1985-GR-XI.4.3.4-5]
       *> accept: [85]
       *> source-format: fixed
       *>---
@@ -16,6 +16,12 @@
       *> returns a record of 5 characters and then one of 3: V gets
       *> those 3 and spaces; a move of the whole record area leaves
       *> other characters there.
+      *> The entry of S3 has no RECORD clause, so its implied move
+      *> follows the rules of the MOVE statement: 01234 goes to the
+      *> numeric item N aligned at the decimal point, 001234. A group
+      *> move leaves 01234 and a space. S3 has one record description,
+      *> an elementary one, so the INTO phrase may name an elementary
+      *> numeric item (§1985:XI.4.3.4 GR5a).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. E85C34.
        ENVIRONMENT DIVISION.
@@ -28,6 +34,7 @@
        FILE-CONTROL.
            SELECT S1 ASSIGN TO "E85C34A.DAT".
            SELECT S2 ASSIGN TO "E85C34B.DAT".
+           SELECT S3 ASSIGN TO "E85C34C.DAT".
        DATA DIVISION.
        FILE SECTION.
        SD  S1
@@ -40,11 +47,15 @@
        01  R2.
            05 K2 PIC X(3).
            05 V2 PIC X(2).
+       SD  S3.
+       01  R3 PIC X(5).
        WORKING-STORAGE SECTION.
        01  L1 PIC 9.
        01  L2 PIC 9.
        01  W PIC XXBXXBXX.
        01  V PIC X(7).
+       01  N PIC 9(6).
+       01  NX REDEFINES N PIC X(6).
        PROCEDURE DIVISION.
        MAIN SECTION.
        M1.
@@ -54,6 +65,9 @@
            SORT S2 ON DESCENDING KEY K2
                INPUT PROCEDURE IS IN-2
                OUTPUT PROCEDURE IS OUT-2.
+           SORT S3 ON ASCENDING KEY R3
+               INPUT PROCEDURE IS IN-3
+               OUTPUT PROCEDURE IS OUT-3.
            STOP RUN.
        IN-1 SECTION.
        I1.
@@ -81,3 +95,11 @@
            DISPLAY "(" V ")".
            RETURN S2 INTO V AT END DISPLAY "EARLY END".
            DISPLAY "(" V ")".
+       IN-3 SECTION.
+       K1.
+           MOVE "01234" TO R3.
+           RELEASE R3.
+       OUT-3 SECTION.
+       Q1.
+           RETURN S3 INTO N AT END DISPLAY "EARLY END".
+           DISPLAY "(" NX ")".

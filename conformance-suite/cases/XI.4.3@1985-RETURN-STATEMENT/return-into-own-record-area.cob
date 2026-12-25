@@ -5,6 +5,10 @@
       *> flag: {kind: syntax, at: [85, 2002]}
       *> control: return-into-own-record-area-control
       *>---
+      *> §1985:XI.4.3.3 SR1, §2002:14.8.32.2 SR1: not the same storage area.
+      *> R2 is the second record description entry of the file, so it
+      *> has the storage area of the first under another name. A
+      *> compiler that compares the names alone accepts it.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RTSAME.
        ENVIRONMENT DIVISION.
@@ -17,6 +21,7 @@
        01  SR.
            05 SK PIC 9(4).
            05 SV PIC XX.
+       01  R2 PIC X(6).
        WORKING-STORAGE SECTION.
        01 WS PIC X(6).
        PROCEDURE DIVISION.
@@ -32,4 +37,4 @@
            CONTINUE.
        DRAIN SECTION.
        D1.
-<<         RETURN SW INTO SR AT END CONTINUE END-RETURN.
+<<         RETURN SW INTO R2 AT END CONTINUE END-RETURN.

@@ -195,7 +195,7 @@ RETURNED 3 RECORDS
 ## Proven by
 
 <!-- generated:proven-by -->
-36 conformance-suite test(s) name a rule of this entry in their header:
+38 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.5.3.2-Explicit-scope-termination/l1c31_scope_termination`
 - `conformance-suite/cases/14.9.30-READ/pb337_into_receiver_admissible_85`
@@ -229,6 +229,8 @@ RETURNED 3 RECORDS
 - `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/r85-return-of-another-sort-file-control`
 - `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/return-file-not-sort-merge`
 - `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/return-file-not-sort-merge-control`
+- `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/return-in-input-procedure-85`
+- `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/return-in-input-procedure-85-control`
 - `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/return-into-own-record-area`
 - `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/return-into-own-record-area-control`
 - `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/return-outside-output-procedure`

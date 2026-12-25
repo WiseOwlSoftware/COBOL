@@ -6,6 +6,12 @@
       *> flag: {kind: syntax, at: {from: 85}}
       *> control: merge-key-subordinate-to-occurs-control
       *>---
+      *> §2023:14.9.24.3 SR4 f), §1985:XI.4.1.3 SR4: "None of the data
+      *> items identified by key data-names" may be one with an OCCURS
+      *> clause or subordinate to an entry that has one. The first key,
+      *> SV, complies; the second, SK, is subordinate to the table G. A
+      *> compiler that looks at the first key data-name alone accepts
+      *> it.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MRGKOCC.
        ENVIRONMENT DIVISION.
@@ -21,7 +27,7 @@
        01  SR.
            05 G OCCURS 2 TIMES.
               10 SK PIC 9.
-           05 SV PIC X(6).
+           05 SV PIC 9(6).
        FD  F1.
        01  R1 PIC X(8).
        FD  F2.
@@ -35,6 +41,6 @@
        MAIN-PARA.
            OPEN OUTPUT F1 F2.
            CLOSE F1 F2.
-<<         MERGE SW ASCENDING KEY SK USING F1 F2 GIVING FG.
+<<         MERGE SW ASCENDING KEY SV SK USING F1 F2 GIVING FG.
            DISPLAY "DONE".
            STOP RUN.
