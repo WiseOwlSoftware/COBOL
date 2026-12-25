@@ -11,6 +11,8 @@
   {"id": "property-specifier", "text": "literal-3, literal-4, and literal-5", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-12_2_7_2-2", "test-digest": "e6feda83139e14aa", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-12_3_7_2-2", "test-digest": "fdd5e9807cda47c7", "shows": ["national"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-12_3_7_2-2-2", "test-digest": "b0284ecbcacc0d22", "shows": ["national"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-12_3_7_2-2-3", "test-digest": "68fceb6f698742d4", "shows": ["type", "program-specifier"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-12_3_7_2-2-3-control", "test-digest": "3e25ee660e1f9a95", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-SR-12_3_7_2-2-4", "test-digest": "fee807cfc6dd0bc3", "shows": ["figurative", "program-specifier"], "how": "read", "reader": "opus"},

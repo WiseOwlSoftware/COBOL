@@ -10,5 +10,5 @@
   {"id": "outside-alphabet", "text": "alphabet-name-1: false of a character outside the coded character set", "observable": "implementor", "restricts": "no", "clause": "§2002:8.1.1", "quote": "The implementor shall specify the set of characters in and the encoding of each of the computer's alphanumeric character set and the computer's national character set."}],
  "pairs": [
   {"test": "1985-GR-VI_6_3_1_2-1", "test-digest": "a81889968b12ae96", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "classification_from_locale_ctype", "test-digest": "d4ef3149eb414738", "shows": ["numeric", "numeric-usage", "alphabetic", "locale", "boolean-class", "alphabet"], "how": "read", "reader": "opus"},
+  {"test": "classification_from_locale_ctype", "test-digest": "6aeb97e20798b673", "shows": ["numeric", "numeric-usage", "alphabetic", "locale", "boolean-class", "alphabet"], "how": "read", "reader": "opus"},
   {"test": "g2_class_truth_values", "test-digest": "2ed68ab291d4b372", "shows": ["numeric", "alphabetic", "boolean-class"], "how": "read", "reader": "opus"}]}

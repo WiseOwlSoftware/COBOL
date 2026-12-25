@@ -21,6 +21,8 @@
   {"test": "suite14-alphabet-through-zero-length-literal", "test-digest": "6f2d379e6a85a3af", "shows": ["zero-alphabet"], "how": "read", "reader": "opus"},
   {"test": "suite14-alphabet-zero-length-literal", "test-digest": "2ed61203db665a50", "shows": ["zero-alphabet"], "how": "read", "reader": "opus"},
   {"test": "suite14-class-symbolic-character", "test-digest": "cbb675ee91381b12", "shows": ["symbolic-class"], "how": "read", "reader": "opus"},
+  {"test": "suite14-class-through-symbolic-character", "test-digest": "ddd997e66477b03d", "shows": ["symbolic-class-through"], "how": "read", "reader": "opus"},
+  {"test": "suite14-class-through-zero-length-literal", "test-digest": "d3dd8542c2e36c9a", "shows": ["zero-class-through"], "how": "read", "reader": "opus"},
   {"test": "suite14-class-zero-length-literal", "test-digest": "3de9f47a209f9574", "shows": ["zero-class"], "how": "read", "reader": "opus"},
   {"test": "suite14-locale-symbolic-character", "test-digest": "f4f6c558028b9cf5", "shows": ["symbolic-locale"], "how": "read", "reader": "opus"},
   {"test": "suite14-locale-zero-length-literal", "test-digest": "987f965574be69ea", "shows": ["zero-locale"], "how": "read", "reader": "opus"},

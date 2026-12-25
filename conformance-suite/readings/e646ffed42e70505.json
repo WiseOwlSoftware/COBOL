@@ -9,4 +9,5 @@
   {"test": "2002-FMT-12_3_4_5_1", "test-digest": "860471a54e99cb0e", "shows": ["data-name", "duplicates"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-12_4_4_5_2-4", "test-digest": "de7e7c60d357e479", "shows": ["source"], "how": "read", "reader": "opus"},
   {"test": "g2akq01_qualified_key_names", "test-digest": "396c6c4ea667b233", "shows": ["source"], "how": "read", "reader": "opus"},
-  {"test": "pb756_alternate_record_key_spellings", "test-digest": "262c7fecac6fe80a", "shows": ["data-name", "duplicates", "key-is"], "how": "read", "reader": "opus"}]}
+  {"test": "pb756_alternate_record_key_spellings", "test-digest": "262c7fecac6fe80a", "shows": ["data-name", "duplicates", "key-is"], "how": "read", "reader": "opus"},
+  {"test": "suite14_file_control_optional_words", "test-digest": "80957424bc6039a1", "shows": ["duplicates", "source", "key-is", "with"], "how": "read", "reader": "opus"}]}

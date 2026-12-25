@@ -12,4 +12,5 @@
   {"test": "pb237_program_prototype", "test-digest": "c0eed1360630ce32", "shows": ["prototype"], "how": "read", "reader": "opus"},
   {"test": "pb8551-program-literal-names-nothing", "test-digest": "b65d888933657fc0", "shows": ["literal"], "how": "read", "reader": "opus"},
   {"test": "pb8551-program-literal-names-nothing-control", "test-digest": "7ec7c3fb43d36826", "shows": ["definition"], "how": "read", "reader": "opus"},
-  {"test": "pb894_program_prototype_2002", "test-digest": "898375b2a734f86d", "shows": ["prototype"], "how": "read", "reader": "opus"}]}
+  {"test": "pb894_program_prototype_2002", "test-digest": "898375b2a734f86d", "shows": ["prototype"], "how": "read", "reader": "opus"},
+  {"test": "repository_signature_of_prototype_and_definition", "test-digest": "69ef4e08aba1aff6", "shows": ["external"], "how": "read", "reader": "opus"}]}

@@ -3,5 +3,6 @@
   {"id": "implied", "text": "no clause names $: the clause CURRENCY SIGN \"$\" PICTURE SYMBOL \"$\" is implied", "observable": "yes", "restricts": "no"},
   {"id": "dollar-named", "text": "a clause names $ as the symbol: no clause is implied", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "SR-12_3_7_3-18", "test-digest": "cc2797a9d8a1a744", "shows": ["dollar-named"], "how": "read", "reader": "opus"},
   {"test": "pb60_currency_sign_bare_implied_dollar", "test-digest": "d56ffec842c28d4a", "shows": ["implied"], "how": "read", "reader": "opus"},
-  {"test": "pb60_currency_sign_set", "test-digest": "f78c72afebb24e77", "shows": ["implied"], "how": "read", "reader": "opus"}]}
+  {"test": "pb60_currency_sign_set", "test-digest": "f3a09e3f99576ed9", "shows": ["implied"], "how": "read", "reader": "opus"}]}

@@ -5,5 +5,7 @@
  "pairs": [
   {"test": "GR-12_3_8_4-8", "test-digest": "4171fb8d51bb7d46", "shows": ["created"], "how": "read", "reader": "opus"},
   {"test": "SR-11_3_3-9", "test-digest": "4891dc97f7834067", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "expands-parameter-count-of-an-interface", "test-digest": "dd29dbff7b4d9b79", "shows": ["number"], "how": "read", "reader": "opus"},
+  {"test": "expands-parameter-count-of-an-interface-control", "test-digest": "06cf1c2cac2a7596", "shows": [], "how": "read", "reader": "opus"},
   {"test": "expands_two_parameters_in_order", "test-digest": "74e2f78142c67d44", "shows": ["created"], "how": "read", "reader": "opus"},
   {"test": "pb759_parameterized_class", "test-digest": "6dfadb2c7392b158", "shows": ["created"], "how": "read", "reader": "opus"}]}

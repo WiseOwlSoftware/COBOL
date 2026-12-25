@@ -10,7 +10,7 @@
   {"id": "float", "text": "FLOAT-INFINITY; FLOAT-NOT-A-NUMBER; -QUIET; -SIGNALING", "observable": "yes", "restricts": "no"},
   {"id": "numeric", "text": "NUMERIC", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "classification_from_locale_ctype", "test-digest": "d4ef3149eb414738", "shows": ["locale"], "how": "read", "reader": "opus"},
+  {"test": "classification_from_locale_ctype", "test-digest": "6aeb97e20798b673", "shows": ["locale"], "how": "read", "reader": "opus"},
   {"test": "g2_class_truth_values", "test-digest": "2ed68ab291d4b372", "shows": ["alphabet-name", "alphabetic", "boolean-class-name", "numeric"], "how": "read", "reader": "opus"},
   {"test": "numeric_extreme_class_conditions", "test-digest": "d9632a1a35be1a72", "shows": ["extremes", "arithmetic-range"], "how": "read", "reader": "opus"},
   {"test": "pb109_class_condition_alphabet", "test-digest": "9909be10e5962e55", "shows": ["alphabet-name"], "how": "read", "reader": "opus"},

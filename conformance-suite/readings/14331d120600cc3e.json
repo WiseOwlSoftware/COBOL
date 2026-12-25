@@ -6,7 +6,7 @@
   {"id": "characters", "text": "c) none of the characters listed", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb5647-currency-picture-symbol-long-s-2002", "test-digest": "091148ca8da140ba", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb60_currency_sign_set", "test-digest": "f78c72afebb24e77", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb60_currency_sign_set", "test-digest": "f3a09e3f99576ed9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14-currency-symbol-asterisk", "test-digest": "f89a8f6fe7cf2e25", "shows": ["characters"], "how": "read", "reader": "opus"},
   {"test": "suite14-currency-symbol-comma", "test-digest": "5b710a66f386c2dc", "shows": ["characters"], "how": "read", "reader": "opus"},
   {"test": "suite14-currency-symbol-digit-nine", "test-digest": "1e42258f1632eba7", "shows": ["digits"], "how": "read", "reader": "opus"},

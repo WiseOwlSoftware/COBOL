@@ -8,4 +8,5 @@
   {"test": "GR-12_3_8_4-10", "test-digest": "f3d3b2e7f1ff779d", "shows": ["definition"], "how": "read", "reader": "opus"},
   {"test": "pb237_program_prototype", "test-digest": "c0eed1360630ce32", "shows": ["prototype"], "how": "read", "reader": "opus"},
   {"test": "pb894_program_prototype_2002", "test-digest": "898375b2a734f86d", "shows": ["prototype"], "how": "read", "reader": "opus"},
-  {"test": "repository_names_in_a_contained_program", "test-digest": "5f8a58747a516d2b", "shows": ["definition", "scope"], "how": "read", "reader": "opus"}]}
+  {"test": "repository_names_in_a_contained_program", "test-digest": "5f8a58747a516d2b", "shows": ["definition", "scope"], "how": "read", "reader": "opus"},
+  {"test": "repository_signature_of_prototype_and_definition", "test-digest": "69ef4e08aba1aff6", "shows": ["external"], "how": "read", "reader": "opus"}]}

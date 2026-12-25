@@ -2,7 +2,9 @@
       *> id: repository_signature_of_prototype_and_definition
       *> rules: [GR-8.13-p1, GR-8.13-p2, 2002-GR-8.13-p1,
       *>    2002-GR-8.13-p2, 2002-GR-8.13-p3, 2014-GR-8.13-p1,
-      *>    2014-GR-8.13-p2, 2002-GR-10.5.3-1, 2014-GR-10.6.3-1]
+      *>    2014-GR-8.13-p2, 2002-GR-10.5.3-1, 2014-GR-10.6.3-1,
+      *>    2002-SR-12.2.7.2-14, 2014-SR-12.3.7.2-14, SR-12.3.8.3-14,
+      *>    2002-GR-12.2.7.3-10, 2014-GR-12.3.7.3-10, GR-12.3.8.4-10]
       *> accept: {from: 2002}
       *> requires: [A.3-16]
       *> files: [C8BRPPT.cbl, C8BRPD.cbl, C8BRPC.cbl, C8BRPP.cbl]

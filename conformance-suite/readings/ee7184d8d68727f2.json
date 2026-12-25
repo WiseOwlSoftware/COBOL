@@ -32,6 +32,7 @@
   {"test": "pb716_class_for_position", "test-digest": "418ee1f98a93b510", "shows": ["class"], "how": "read", "reader": "opus"},
   {"test": "pb7482-special-names-sequence-2014", "test-digest": "15e981046937ed35", "shows": ["decimal"], "how": "read", "reader": "opus"},
   {"test": "pb829_dynamic_length_structure", "test-digest": "07fcd3b681aa8ab4", "shows": ["structure"], "how": "read", "reader": "opus"},
+  {"test": "special_names_optional_words_and_switch_forms", "test-digest": "4317b2eb440d91c7", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14_class_clause_for_phrase", "test-digest": "8f1ae7e36c7f50b6", "shows": ["class"], "how": "read", "reader": "opus"},
   {"test": "suite14_dynamic_length_structure_round_trip", "test-digest": "0c042c81ab610bc4", "shows": ["structure"], "how": "read", "reader": "opus"},
   {"test": "suite14_feature_mnemonic_in_write", "test-digest": "9a87a04f1e825acf", "shows": [], "how": "read", "reader": "opus"},

@@ -40,6 +40,7 @@
   {"test": "pb5801_relative_key_level66", "test-digest": "22abbf88957ccf0e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb692-access-random-organization-sequential", "test-digest": "a2326b8cfb9ad89a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb692-access-random-organization-sequential-control", "test-digest": "583a73611a454ae4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb695_lock_mode_optional_words", "test-digest": "bcf34fc06d9c10e6", "shows": ["lock-sharing"], "how": "read", "reader": "opus"},
   {"test": "pb699-relative-key-required-entry-only", "test-digest": "51088ad6d6650b19", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb699-relative-key-required-entry-only-control", "test-digest": "4c57e6bd5b9fceec", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7032_indexed_access_and_keys_85", "test-digest": "9e188b1ce8175edb", "shows": [], "how": "read", "reader": "opus"},
@@ -52,4 +53,5 @@
   {"test": "pb773-record-delimiter-on-indexed-file", "test-digest": "b800f9f52a2f85d3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb773-record-delimiter-on-indexed-file-control", "test-digest": "701306a8be04b165", "shows": [], "how": "read", "reader": "opus"},
   {"test": "record_delimiter_standard_1_varying", "test-digest": "e5ce8baffb3b1097", "shows": ["sequential"], "how": "read", "reader": "opus"},
+  {"test": "suite14_file_control_optional_words", "test-digest": "80957424bc6039a1", "shows": ["indexed", "relative", "optional-words"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_native_media_round_trip", "test-digest": "67c06d4bd891569c", "shows": [], "how": "read", "reader": "opus"}]}
