@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: g2set05-set-receiver-alphanumeric
-      *> rules: [SR-14.9.39.3-1, 2014-SR-14.9.35.2-1,
+      *> rules: [1985-SR-VI.6.23.3-2, SR-14.9.39.3-1, 2014-SR-14.9.35.2-1,
       *>    2002-SR-14.8.35.2-1]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: g2set05-set-receiver-alphanumeric-control
       *> source-format: fixed
       *>---
@@ -11,6 +11,9 @@
       *> class index or an integer data item." W-FR of the marked SET
       *> statement is of class alphanumeric. Fails if only the decimal
       *> places of a numeric receiver are examined.
+      *> §1985:VI.6.23.3 SR2: "Identifier-1 and identifier-2 must each
+      *> reference an index data item or an elementary item described as
+      *> an integer."
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2SET05.
        DATA DIVISION.

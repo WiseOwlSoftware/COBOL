@@ -34,6 +34,12 @@
       *> is 1 and is increased in the range: S (3:1) is the first Y, and
       *> BT (3) is 3, each after 2 executions. The second condition ends
       *> a loop that never sees K change.
+      *> J: the subscript of the AFTER item. K is 1 and becomes 2 after
+      *> the first execution, so V (1) is set to 1 and V (2) is
+      *> augmented: 10, 11, 12, and V (2) = 3 ends it. The second
+      *> condition ends a loop that never sees K change.
+      *> L: the subscript of condition-2. K is 1 and becomes 2, so the
+      *> limit is LM (2), 3, and not LM (1), 6: J is 1, 2, 3.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. P85PFCH.
        DATA DIVISION.
@@ -84,6 +90,13 @@
            PERFORM G1 UNTIL BT (K) = 3 OR CNT > 5.
            MOVE CNT TO CNT-E.
            DISPLAY "H " CNT-E.
+           MOVE "00" TO VX.
+           MOVE 1 TO K.
+           PERFORM J1 VARYING I FROM 1 BY 1 UNTIL I > 1
+               AFTER V (K) FROM 1 BY 1 UNTIL V (2) > 2 OR V (1) > 5.
+           MOVE 1 TO K.
+           PERFORM L1 VARYING I FROM 1 BY 1 UNTIL I > 1
+               AFTER J FROM 1 BY 1 UNTIL J > LM (K).
            STOP RUN.
        A1.
            DISPLAY "A " G.
@@ -106,3 +119,9 @@
        G1.
            ADD 1 TO CNT.
            IF K < 4 ADD 1 TO K.
+       J1.
+           DISPLAY "J " VX.
+           MOVE 2 TO K.
+       L1.
+           DISPLAY "L " G.
+           MOVE 2 TO K.

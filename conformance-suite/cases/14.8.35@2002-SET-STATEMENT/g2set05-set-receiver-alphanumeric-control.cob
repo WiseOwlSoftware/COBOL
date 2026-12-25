@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: g2set05-set-receiver-alphanumeric-control
-      *> rules: [SR-14.9.39.3-1, 2014-SR-14.9.35.2-1,
+      *> rules: [1985-SR-VI.6.23.3-2, SR-14.9.39.3-1, 2014-SR-14.9.35.2-1,
       *>    2002-SR-14.8.35.2-1]
-      *> accept: {from: 2002}
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> Control of g2set05-set-receiver-alphanumeric: W-FR is an

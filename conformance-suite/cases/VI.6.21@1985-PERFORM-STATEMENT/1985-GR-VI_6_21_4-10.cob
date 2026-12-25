@@ -11,6 +11,11 @@
       *> WEAK or WRONG record, whose filed defect was fixed; re-run to
       *> MATCH with its expectation unchanged, witnesses-85g) by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> D7: condition-1 is true when the PERFORM statement is entered:
+      *> SHOW-IJ is not executed. "At the termination of the PERFORM
+      *> statement, the data item referenced by identifier-5 contains
+      *> literal-3", 2, and identifier-2 "contains literal-1", 5. Fails
+      *> if the AFTER item is first set inside the outer loop: J keeps 7.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PERF10.
        DATA DIVISION.
@@ -75,6 +80,13 @@
            MOVE I TO I-E
            MOVE J TO J-E
            DISPLAY "D6 END " I-E " " J-E.
+           MOVE 7 TO J.
+           PERFORM SHOW-IJ
+               VARYING I FROM 5 BY 1 UNTIL I > 3
+               AFTER J FROM 2 BY 1 UNTIL J > 9.
+           MOVE I TO I-E.
+           MOVE J TO J-E.
+           DISPLAY "D7 END " I-E " " J-E.
            STOP RUN.
        BUMP-PARA.
            ADD 1 TO C.

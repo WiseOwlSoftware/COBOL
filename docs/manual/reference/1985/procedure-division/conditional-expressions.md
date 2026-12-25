@@ -471,7 +471,7 @@ NOT BINDS FIRST: FALSE
 ## Proven by
 
 <!-- generated:proven-by -->
-159 conformance-suite test(s) name a rule of this entry in their header:
+162 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/8.4.3.3-Reference-modification/pb297_figurative_refmod_relation`
 - `conformance-suite/cases/8.7.5-Relational-operators/l1c26_relational_operator_spellings`
@@ -530,9 +530,12 @@ NOT BINDS FIRST: FALSE
 - `conformance-suite/cases/VI.6.3.1.1@1985-Relation-Condition/r85-index-name-compared-with-alphanumeric-control`
 - `conformance-suite/cases/VI.6.3.1.1@1985-Relation-Condition/r85-noninteger-compared-with-alphanumeric`
 - `conformance-suite/cases/VI.6.3.1.1@1985-Relation-Condition/r85-noninteger-compared-with-alphanumeric-control`
+- `conformance-suite/cases/VI.6.3.1.1@1985-Relation-Condition/relation-comp-item-with-a-group-85`
 - `conformance-suite/cases/VI.6.3.1.1@1985-Relation-Condition/relation-noninteger-as-the-object-85-control`
 - `conformance-suite/cases/VI.6.3.1.1@1985-Relation-Condition/relation-noninteger-item-as-the-object-85`
 - `conformance-suite/cases/VI.6.3.1.1@1985-Relation-Condition/relation-noninteger-literal-as-the-object-85`
+- `conformance-suite/cases/VI.6.3.1.1@1985-Relation-Condition/relation-noninteger-with-a-group-85`
+- `conformance-suite/cases/VI.6.3.1.1@1985-Relation-Condition/relation-numeric-with-a-group-85-control`
 - `conformance-suite/cases/VI.6.3.1.1@1985-Relation-Condition/relation_words_with_equal_operands_85`
 - `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/1985-GR-VI_6_3_1_2-1`
 - `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/1985-GR-VI_6_3_1_2-2`

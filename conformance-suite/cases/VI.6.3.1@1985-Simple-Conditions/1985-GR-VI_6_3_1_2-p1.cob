@@ -26,6 +26,9 @@
       *> CC, A3 and H4: NOT and the next key word are one class test
       *> (p4), false for an operand that is numeric, alphabetic, of the
       *> class. Fails if every test with NOT is true.
+      *> D1 and D2: the usage of XD is explicitly DISPLAY, that of the
+      *> others implicitly. Fails if an item with a USAGE clause is
+      *> refused or misread.
       *> §1985:VI.6.3.1.2 p1; §1985:VI.6.3.1.2 p4; §1985:VI.6.3.1.2 p5;
       *> §1985:VI.6.3.1.2 p3 (Simple Conditions). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -55,6 +58,7 @@
        01  N        PIC 9 VALUE 0.
        01  ZG.
            05  ZE   PIC X OCCURS 0 TO 5 TIMES DEPENDING ON N.
+       01  XD       PIC X(3) USAGE IS DISPLAY VALUE "123".
        PROCEDURE DIVISION.
        P0.
            MOVE "1234" TO X4.
@@ -109,4 +113,6 @@
            IF ZG IS NOT ALPHABETIC DISPLAY "Z4 T" ELSE DISPLAY "Z4 F".
            IF ZG IS HEXD DISPLAY "Z5 T" ELSE DISPLAY "Z5 F".
            IF ZG IS NOT HEXD DISPLAY "Z6 T" ELSE DISPLAY "Z6 F".
+           IF XD IS NUMERIC DISPLAY "D1 T" ELSE DISPLAY "D1 F".
+           IF XD IS ALPHABETIC DISPLAY "D2 T" ELSE DISPLAY "D2 F".
            STOP RUN.

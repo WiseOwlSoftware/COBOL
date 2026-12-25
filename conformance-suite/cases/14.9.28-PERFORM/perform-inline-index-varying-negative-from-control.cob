@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: perform-inline-index-varying-negative-from-control
-      *> rules: [2002-SR-14.8.27.2-5, 2014-SR-14.9.27.2-5,
+      *> rules: [1985-SR-VI.6.21.3-7, 2002-SR-14.8.27.2-5, 2014-SR-14.9.27.2-5,
       *>    SR-14.9.28.3-4]
-      *> accept: {from: 2002}
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> The control of perform-inline-index-varying-negative-from: the
