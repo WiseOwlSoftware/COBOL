@@ -14,7 +14,7 @@
       *> The two data-names differ. The literal of the AS phrase gives
       *> both entries one externalized name.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB511DUP.
+       PROGRAM-ID. PB511NUQ.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  DUP-A IS EXTERNAL AS "PB511DUP" PIC X(3).
