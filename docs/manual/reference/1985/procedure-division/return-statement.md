@@ -195,13 +195,14 @@ RETURNED 3 RECORDS
 ## Proven by
 
 <!-- generated:proven-by -->
-30 conformance-suite test(s) name a rule of this entry in their header:
+35 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.5.3.2-Explicit-scope-termination/l1c31_scope_termination`
 - `conformance-suite/cases/14.9.30-READ/pb5077_from_into_outside_the_record_area`
 - `conformance-suite/cases/14.9.34-RETURN/pb350_return_at_end_required_85`
 - `conformance-suite/cases/14.9.34-RETURN/pb351_delimited_conditional_operand`
 - `conformance-suite/cases/IV.4.4@1985-EXPLICIT-AND-IMPLICIT-SPECIFICATIONS/w85_pb7024_scope_terminators`
+- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/e85-merge-collating-order`
 - `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/pb5104_release_return_in_performed_range_85`
 - `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/pb5104_release_return_through_goto_85`
 - `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/1985-FMT-XI_4_3_2`
@@ -221,6 +222,10 @@ RETURNED 3 RECORDS
 - `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/pb6008-return-in-unreached-section-after-85`
 - `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/pb6008_return_through_fall_through_85`
 - `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/pb7033_release_return_paths_85`
+- `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/r85-return-into-numeric-identifier`
+- `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/r85-return-into-numeric-identifier-control`
+- `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/r85-return-of-another-sort-file`
+- `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/r85-return-of-another-sort-file-control`
 - `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/return-file-not-sort-merge`
 - `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/return-file-not-sort-merge-control`
 - `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/return-into-own-record-area`
