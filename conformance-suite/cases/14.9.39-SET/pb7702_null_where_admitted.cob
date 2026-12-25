@@ -1,9 +1,8 @@
 *>--- conformance-case
 *> id: pb7702_null_where_admitted
-*> rules: [SR-14.9.39.3-19, 2014-SR-14.9.35.2-19]
+*> rules: [SR-14.9.39.3-19, 2014-SR-14.9.35.2-19, 2002-SR-14.8.35.2-19]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB7702. SR19 of the SET statement (§2002:14.8.35.2, §2014:14.9.35.2, §2023:14.9.39.3): "If identifier-5 references a
       *> restricted data-pointer, identifier-6 shall be the predefined address NULL or shall reference a data-pointer restricted

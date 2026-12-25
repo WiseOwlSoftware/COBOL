@@ -1,8 +1,11 @@
       *>--- conformance-case
       *> id: pb7819-active-class-reference-only-factory
-      *> rules: [GR-14.8.2.3.2-4, 2014-SR-14.8.1.2.1-4]
+      *> rules: [GR-14.8.2.3.2-4, 2014-SR-14.8.1.2.1-4,
+      *>    2002-SR-14.7.1.2.1-4]
+      *> flag: {kind: syntax, at: {from: 2002},
+      *>    why: "the declared types and the INVOKE show it"}
+      *> control: strong14-byref-active-class-legal
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB7819 - ISO 14.8.2.3.2 rule 4 b): the argument is
       *> described with an object-class-name and the ONLY phrase, "where
@@ -53,6 +56,6 @@
        MAIN-P.
            INVOKE Q7819R "NEW" RETURNING X
            SET A TO NULL
-           INVOKE X "M" USING BY REFERENCE A
+<<         INVOKE X "M" USING BY REFERENCE A
            STOP RUN.
        END PROGRAM Q7819RM.

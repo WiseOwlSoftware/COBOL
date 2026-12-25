@@ -1,0 +1,67 @@
+*>--- conformance-case
+*> id: implements-parameter-subclass
+*> rules: [GR-9.3.8.2.3-2, 2014-GR-9.3.8.1.2-2, 2002-GR-9.3.7.1.2-2]
+*> flag: {kind: syntax, at: {from: 2002}, why: "the conformance rules
+*>    between interfaces are among those the warning mechanism checks
+*>    (§2023:4.2.2)"}
+*> control: suite14_object_parameters_same_description
+*> source-format: free
+*>---
+*> §2023:9.3.8.2.3 2) c): "If the parameter in interface-2 is described with an object-class-name, the corresponding
+*> parameter in interface-1 is described with the same object-class-name".
+*> The parameter is of class ICD38X in the interface and of its subclass ICD38Y in the class. A subclass is allowed for
+*> a returning item only (item 5) c) 2.). Fails if a compiler applies that rule to the parameters.
+IDENTIFICATION DIVISION.
+CLASS-ID. ICD38X INHERITS FROM BASE.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS BASE.
+END CLASS ICD38X.
+IDENTIFICATION DIVISION.
+CLASS-ID. ICD38Y INHERITS FROM ICD38X.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS ICD38X.
+END CLASS ICD38Y.
+IDENTIFICATION DIVISION.
+INTERFACE-ID. ICD38I.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS ICD38X.
+PROCEDURE DIVISION.
+METHOD-ID. M.
+DATA DIVISION.
+LINKAGE SECTION.
+01 P USAGE OBJECT REFERENCE ICD38X.
+PROCEDURE DIVISION USING P.
+END METHOD M.
+END INTERFACE ICD38I.
+IDENTIFICATION DIVISION.
+CLASS-ID. ICD38C INHERITS FROM BASE.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS BASE
+    CLASS ICD38Y
+    INTERFACE ICD38I.
+IDENTIFICATION DIVISION.
+OBJECT. IMPLEMENTS ICD38I.
+PROCEDURE DIVISION.
+METHOD-ID. M. *> <<
+DATA DIVISION.
+LINKAGE SECTION.
+01 P USAGE OBJECT REFERENCE ICD38Y.
+PROCEDURE DIVISION USING P.
+    CONTINUE.
+END METHOD M.
+END OBJECT.
+END CLASS ICD38C.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. ICD38M.
+PROCEDURE DIVISION.
+MAIN-PARA.
+    STOP RUN.
+END PROGRAM ICD38M.

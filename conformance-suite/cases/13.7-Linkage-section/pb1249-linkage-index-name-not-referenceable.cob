@@ -1,14 +1,16 @@
 *>--- conformance-case
 *> id: pb1249-linkage-index-name-not-referenceable
 *> rules: [SR-13.7.3-4, 2014-SR-13.7.2-4]
+*> flag: {kind: syntax, at: {from: 2014}}
+*> control: linkage-items-of-the-operands-control
 *> source-format: free
-*> portable: unverified
 *>---
-      *> kb/Work PB1249 -- ISO 13.7.3 SR4 e) (cite.py --check 13.7.3 "It is a condition-name or
-      *> index-name associated with a data item that satisfies one of the above conditions"
-      *> -> OK 13.7.3 4)). L-IX is the index-name of the table L-TE, which sits in the record
-      *> L-T; L-T is not a USING operand, not a redefinition and not BASED, so neither the table
-      *> nor its index-name is referenceable: COBOL2746 at SET L-IX.
+      *> §2023:13.7.3 SR4 (§2014:13.7.2 SR4): an item of the linkage section "may be referenced within the procedure
+      *> division of that source element if, and only if, it satisfies one of the following conditions": e) "It
+      *> is a condition-name or index-name associated with a data item that satisfies one of the above conditions".
+      *> L-IX is the index-name of the table L-TE in the record L-T, and L-T satisfies none: it is no operand of the
+      *> header and no redefinition.
+      *> Fails if every index-name of the linkage section is accepted.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1249N3.
        DATA DIVISION.
@@ -27,7 +29,7 @@
            05  L-TE PIC X OCCURS 3 INDEXED BY L-IX.
        PROCEDURE DIVISION USING L-A.
        SUB-P.
-           SET L-IX TO 2.
+           SET L-IX TO 2. *> <<
            EXIT PROGRAM.
        END PROGRAM PB1249N3C.
        END PROGRAM PB1249N3.

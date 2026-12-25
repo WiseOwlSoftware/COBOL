@@ -1,11 +1,13 @@
       *>--- conformance-case
       *> id: 2014-FMT-12_4_4_6_1-5
-      *> rules: [2014-FMT-12.4.4.6.1, 2002-FMT-12.3.4.6.1]
-      *> accept: [2002, 2014]
+      *> rules: [2014-FMT-12.4.4.6.1, 2002-FMT-12.3.4.6.1,
+      *>    FMT-12.4.5.7.2]
+      *> accept: {from: 2002}
       *> requires: [A.3-41]
       *> source-format: fixed
       *>---
-      *> §2014:12.4.4.6.1 (§2002:12.3.4.6.1): COLLATING, FOR and IS are
+      *> §2014:12.4.4.6.1 (§2002:12.3.4.6.1, §2023:12.4.5.7.2):
+      *> COLLATING, FOR and IS are
       *> optional words: SEQUENCE ALPHANUMERIC AL. The alphabet AL orders
       *> Z before A, so the first record in the order of the key is Z,
       *> though the native sequence of the letters is A before Z.

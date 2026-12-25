@@ -1,13 +1,14 @@
       *>--- conformance-case
       *> id: set_condition_group_holds_its_count
       *> rules: [GR-14.9.39.4-6, GR-14.9.39.4-7, 2014-GR-14.9.35.3-6,
-      *>    2014-GR-14.9.35.3-7]
-      *> accept: {from: 2014}
+      *>    2014-GR-14.9.35.3-7, 2002-GR-14.8.35.3-5, 2002-GR-14.8.35.3-6]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> Fails if the length of the group is taken from the old value of
       *> the count within it.
-      *> §2023:14.9.39.4 GR6 and GR7 (§2014:14.9.35.3 GR6 and GR7): the
+      *> §2023:14.9.39.4 GR6 and GR7 (§2014:14.9.35.3 GR6 and GR7,
+      *> §2002:14.8.35.3 GR5 and GR6 with §2002:13.16.36.3 GR8): the
       *> length of a group with a table "is determined as specified in
       *> 13.18.38, OCCURS clause". §2023:13.18.38.4 GR8
       *> (§2014:13.18.38.3 GR8): the count is within the group, and "If

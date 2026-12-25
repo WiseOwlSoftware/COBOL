@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: resume_after_a_propagated_condition
-      *> rules: [2014-GR-14.9.31.3-2, GR-14.9.33.4-2]
+      *> rules: [2014-GR-14.9.31.3-2, GR-14.9.33.4-2, DOC-A.4.12-1]
       *> accept: {from: 2014}
       *> requires: [A.4.12]
       *> source-format: fixed

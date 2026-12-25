@@ -1,14 +1,20 @@
       *>--- conformance-case
       *> id: g2fac04-factory-method-missing
       *> rules: [2002-SR-11.3.2-2, 2014-GR-9.3.8.1.2-p1,
-      *>    2014-SR-11.4.2-2]
+      *>    2014-SR-11.4.2-2, SR-11.4.3-2]
+      *> flag: {kind: syntax, at: {from: 2002}, why: "the violation
+      *>    stands in the source text of the FACTORY paragraph"}
+      *> control: g2fac04-factory-method-missing-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2002:11.3.2 SR2 - refused: G2F4XC's factory implements G2F4XI
-      *> but neither writes nor inherits GETV; §2002:9.3.7.1.2 GR1:
-      *> 'For every method in interface-2 there is a method in
-      *> interface-1 with the same name' fails, so no conformance.
+      *> §2002:11.3.2 SR2 (§2014:11.4.2 SR2, §2023:11.4.3 SR2): "Each
+      *> method prototype in each implemented interface shall be such
+      *> that the factory interface of this class conforms to all
+      *> implemented interfaces." G2F4XI has three prototypes. The
+      *> factory has a method for the first, SPEAK, and inherits one for
+      *> the third, HELLO. It has none for the second, GETV.
+      *> Fails if the marked paragraph is accepted in silence: if only
+      *> the first prototype of the interface is looked for.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2F4X01.
        ENVIRONMENT DIVISION.
@@ -23,11 +29,15 @@
        01 V PIC 99 VALUE 0.
        PROCEDURE DIVISION.
        MAIN-P.
-           SET S TO G2F4XC.
-           INVOKE S "SPEAK" USING N.
-           INVOKE S "GETV" RETURNING V.
-           DISPLAY "GOT " V.
-           INVOKE S "HELLO".
+           SET S TO G2F4XC
+           INVOKE S "SPEAK" USING N
+           INVOKE S "GETV" RETURNING V
+           IF V = 7
+               DISPLAY "SEVEN"
+           ELSE
+               DISPLAY "ANOTHER"
+           END-IF
+           INVOKE S "HELLO"
            STOP RUN.
        END PROGRAM G2F4X01.
 
@@ -79,7 +89,7 @@
            CLASS G2F4XB
            INTERFACE G2F4XI.
        IDENTIFICATION DIVISION.
-       FACTORY. IMPLEMENTS G2F4XI.
+<<     FACTORY. IMPLEMENTS G2F4XI.
        PROCEDURE DIVISION.
        IDENTIFICATION DIVISION.
        METHOD-ID. SPEAK.
@@ -87,7 +97,7 @@
        LINKAGE SECTION.
        01 P PIC 9(4).
        PROCEDURE DIVISION USING P.
-           DISPLAY "FAC SPEAK " P.
+           DISPLAY "SPEAK".
        END METHOD SPEAK.
        END FACTORY.
        END CLASS G2F4XC.

@@ -4,7 +4,7 @@
 *>    2002-RV-15.5-T22.71, 2002-RV-15.5-T22.50, 2002-AR-15.76.2-3,
 *>    2002-AR-15.76.2-4, RV-15.6-T21.62]
 *> accept: {from: 2002}
-*> requires: [A.4.9]
+*> requires: [A.3-46, A.4.9, A.4.12]
 *> source-format: free
 *>---
 *> §2002:15.55.2 AR6, §2014:15.63.2 AR6 and §2023:15.68.3 AR5: with LOCALE
@@ -15,9 +15,12 @@
 *> The program does not know the code of a locale: it asks TEST-NUMVAL-C for
 *> each group of three letters whether it is the currency string of L2,
 *> before or after the digit, with and without a space. The code it finds is then written in small
-*> letters.
+*> letters. NUMVAL-C itself then has an incorrect argument without ANYCASE, so
+*> EC-ARGUMENT-FUNCTION is set to exist, and the value 5 with it.
 *> Fails if LOCALE takes the currency sign of the program for the locale's, if
-*> ANYCASE changes nothing with LOCALE, or if case never matters.
+*> ANYCASE changes nothing with LOCALE, or if case never matters, in
+*> TEST-NUMVAL-C or in NUMVAL-C.
+>>TURN EC-ARGUMENT-FUNCTION CHECKING ON
 IDENTIFICATION DIVISION.
 PROGRAM-ID. LOCCODE.
 ENVIRONMENT DIVISION.
@@ -38,6 +41,14 @@ WORKING-STORAGE SECTION.
 01 V PIC 9.
 01 E PIC X.
 PROCEDURE DIVISION.
+DECLARATIVES.
+ARG-S SECTION.
+    USE AFTER EXCEPTION CONDITION EC-ARGUMENT-FUNCTION.
+ARG-P.
+    DISPLAY "INCORRECT ARGUMENT"
+    RESUME AT NEXT STATEMENT.
+END DECLARATIVES.
+MAIN-S SECTION.
 MAIN-P.
     PERFORM VARYING I FROM 1 BY 1 UNTIL I > 26 OR FOUND = "Y"
         MOVE CAPITALS(I:1) TO CODE-3(1:1)
@@ -70,6 +81,8 @@ MAIN-P.
     ELSE
         DISPLAY "SMALL LETTERS NOT FOUND"
     END-IF
+    DISPLAY "NUMVAL-C WITHOUT ANYCASE"
+    COMPUTE V = FUNCTION NUMVAL-C(S LOCALE L2)
     IF FUNCTION TEST-NUMVAL-C(S LOCALE L2 ANYCASE) = 0
         DISPLAY "SMALL LETTERS FOUND WITH ANYCASE"
     ELSE

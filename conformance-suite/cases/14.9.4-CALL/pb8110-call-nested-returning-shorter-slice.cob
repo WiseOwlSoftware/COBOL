@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb8110-call-nested-returning-shorter-slice
-*> rules: [2002-SR-14.7.2.1-p1, 2014-SR-14.8.2.1-p1, SR-14.9.4.3-25]
+*> rules: [2002-SR-14.7.2.1-p1, 2014-SR-14.8.2.1-p1, SR-14.8.3.2-p1, SR-14.9.4.3-25]
+*> flag: {kind: syntax, at: {from: 2002}, why: "the descriptions of the two returning items are in the text"}
+*> control: pb8110_returning_into_slice
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB8110 - REFUSED: a CALL AS NESTED whose RETURNING item is a slice shorter than the group the program returns.
       *> 14.8.3.2: opposite an alphanumeric group "the receiving operand shall be of the same length as the sending
@@ -18,7 +19,7 @@
        01 Y PIC X(4) VALUE "ABCD".
        PROCEDURE DIVISION.
        MAIN-P.
-           CALL "N8110D" AS NESTED RETURNING Y(1:2)
+           CALL "N8110D" AS NESTED RETURNING Y(1:2) *> <<
            DISPLAY Y
            STOP RUN.
        IDENTIFICATION DIVISION.

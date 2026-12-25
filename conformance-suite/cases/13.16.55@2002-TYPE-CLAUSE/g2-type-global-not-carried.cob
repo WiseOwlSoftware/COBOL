@@ -2,7 +2,8 @@
       *> id: g2-type-global-not-carried
       *> rules: [2002-GR-13.16.55.3-1, 2014-GR-13.18.57.3-1,
       *>    GR-13.18.57.4-1,
-      *>    2014-GR-13.18.58.3-3]
+      *>    2014-GR-13.18.58.3-3, GR-13.18.58.4-3,
+      *>    2002-GR-13.16.56.3-3]
       *> flag: {kind: syntax, at: {from: 2002}, why: "the
       *>    contained program names V, which it does not declare and which
       *>    no GLOBAL clause gives it, so the name identifies no item"}

@@ -1,0 +1,30 @@
+*>--- conformance-case
+*> id: prototype-after-a-function-definition-control
+*> rules: [SR-10.6.2-1, 2014-SR-10.6.2-1, 2002-SR-10.5.2-1]
+*> accept: {from: 2002}
+*> source-format: free
+*>---
+*> The control of prototype-after-a-function-definition: the same source units, the prototype first.
+IDENTIFICATION DIVISION.
+FUNCTION-ID. PAFKP IS PROTOTYPE.
+DATA DIVISION.
+LINKAGE SECTION.
+01 R PIC 9.
+PROCEDURE DIVISION RETURNING R.
+END FUNCTION PAFKP.
+IDENTIFICATION DIVISION.
+FUNCTION-ID. PAFKD.
+DATA DIVISION.
+LINKAGE SECTION.
+01 R PIC 9.
+PROCEDURE DIVISION RETURNING R.
+F-P.
+    MOVE 1 TO R
+    GOBACK.
+END FUNCTION PAFKD.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. PAFKM.
+PROCEDURE DIVISION.
+MAIN-P.
+    STOP RUN.
+END PROGRAM PAFKM.
