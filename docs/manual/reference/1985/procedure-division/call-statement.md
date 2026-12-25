@@ -269,7 +269,7 @@ NOSUCHPG IS NOT AVAILABLE
 ## Proven by
 
 <!-- generated:proven-by -->
-38 conformance-suite test(s) name a rule of this entry in their header:
+47 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.4@2002-CALL-STATEMENT/2002-SR-14_8_4_2-1`
 - `conformance-suite/cases/14.8.4@2002-CALL-STATEMENT/2002-SR-14_8_4_2-1-ok`
@@ -293,11 +293,20 @@ NOSUCHPG IS NOT AVAILABLE
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-GR-X_5_2_4-8`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-GR-X_5_2_4-9`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-SR-X_5_2_3-1`
+- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-SR-X_5_2_3-1-ok`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-SR-X_5_2_3-2`
+- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-SR-X_5_2_3-2-ok`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-SR-X_5_2_3-3`
+- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-SR-X_5_2_3-3-ok`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-SR-X_5_2_3-3-refmod`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-SR-X_5_2_3-3-renames`
+- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-SR-X_5_2_3-3-renames-ok`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-SR-X_5_2_3-4`
+- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-SR-X_5_2_3-4-ok`
+- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/call-85-using-by-reference-function`
+- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/call-85-using-by-reference-function-ok`
+- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/call-85-using-report-section-item`
+- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/call-85-using-report-section-item-ok`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/g85_bf31_08`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/g85_f02_03`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/g85_f02_04`

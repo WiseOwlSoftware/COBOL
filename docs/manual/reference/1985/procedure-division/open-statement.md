@@ -460,11 +460,13 @@ THREE
 ## Proven by
 
 <!-- generated:proven-by -->
-120 conformance-suite test(s) name a rule of this entry in their header:
+140 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/14.9.30-READ/pb344_use_mode_invalid_key_85`
 - `conformance-suite/cases/9.1.13.2-Successful-completion/pb141_close_forms`
 - `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/pb7032_indexed_invalid_key_and_use_85`
 - `conformance-suite/cases/IX.2.4@1985-ACCESS-MODE-CLAUSE/pb7032_indexed_access_and_keys_85`
+- `conformance-suite/cases/IX.2.4@1985-ACCESS-MODE-CLAUSE/pb7032_indexed_sort_using_85`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/1985-FMT-IX_4_4_2`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/1985-GR-IX_4_4_4-1`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/1985-GR-IX_4_4_4-1-use-85`
@@ -478,6 +480,8 @@ THREE
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/1985-GR-IX_4_4_4-5`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/1985-GR-IX_4_4_4-5-use-85`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/1985-GR-IX_4_4_4-7`
+- `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/e85-idx-open-after-close-with-lock`
+- `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/e85-idx-open-several-files`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/g85_bf21_06`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/g85_bf23_04`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/g85_bf24_03`
@@ -487,8 +491,10 @@ THREE
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/g85_bf25_03`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/g85_f19_04`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/pb7032_indexed_sequential_statements_85`
+- `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/1985-GR-IX_4_5_4-11-use-85`
 - `conformance-suite/cases/VII.3.6@1985-LABEL-RECORDS-CLAUSE/1985-GR-VII_3_6_1-p1`
 - `conformance-suite/cases/VII.3.6@1985-LABEL-RECORDS-CLAUSE/1985-GR-VII_3_6_1-p1-use-85`
+- `conformance-suite/cases/VII.4.2@1985-CLOSE-STATEMENT/1985-GR-VII_4_2_4-3-use-85`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/1985-FMT-VII_4_3_2`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/1985-GR-VII_4_3_4-1`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/1985-GR-VII_4_3_4-10`
@@ -510,6 +516,9 @@ THREE
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/1985-GR-VII_4_3_4-9`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/1985-SR-VII_4_3_3-1`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/1985-SR-VII_4_3_3-2`
+- `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/e85-open-absent-file-i-o-extend`
+- `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/e85-seq-open-of-open-file`
+- `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/e85-seq-rewrite-output-extend-mode`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/g85_bf21_03`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/g85_bf23_02`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/g85_bf24_01`
@@ -527,6 +536,7 @@ THREE
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/pb5829_sizes_unchanged_by_later_open_85`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/pb5845_linage_open_refused_85`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/pb6389-multiple-file-reel-relative-member-85`
+- `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/pb6389-multiple-file-reel-relative-member-85-control`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/pb6965-reversed-line-delimited-85`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/pb7031_open_extend_outside_multiple_file_85`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/pb7031_open_write_status_and_extend_85`
@@ -534,10 +544,16 @@ THREE
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/w85_l1_open_no_first_record`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/w85_l1_open_optional_input_absent`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/w85_pb7024_close_any_category`
+- `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/g85_f20_01-extend-use-85`
+- `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/g85_f20_01-notopen-use-85`
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/pb7031_statement_optional_words_omitted_85`
+- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/g85_f20_03-io-use-85`
+- `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VIII_1_3_4-L2_5`
 - `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/pb7032_relative_invalid_key_and_use_85`
 - `conformance-suite/cases/VIII.2.6@1985-I-O-CONTROL-PARAGRAPH/1985-GR-VIII_2_6_1-p1`
 - `conformance-suite/cases/VIII.2.6@1985-I-O-CONTROL-PARAGRAPH/1985-GR-VIII_2_6_1-p1-use-85`
+- `conformance-suite/cases/VIII.4.2@1985-CLOSE-STATEMENT/1985-GR-VIII_4_2_4-2`
+- `conformance-suite/cases/VIII.4.3@1985-DELETE-STATEMENT/g85_f23_03`
 - `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/1985-FMT-VIII_4_4_2`
 - `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/1985-GR-VIII_4_4_4-1`
 - `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/1985-GR-VIII_4_4_4-12`
@@ -547,6 +563,7 @@ THREE
 - `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/1985-GR-VIII_4_4_4-19-use-85`
 - `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/1985-GR-VIII_4_4_4-5`
 - `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/1985-GR-VIII_4_4_4-7`
+- `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/e85-rel-open-of-open-file`
 - `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/g85_bf21_04`
 - `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/g85_bf23_03`
 - `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/g85_bf24_02`
@@ -558,6 +575,9 @@ THREE
 - `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/g85_f20_04`
 - `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/g85_f20_04-use-85`
 - `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/pb7032_relative_sequential_statements_85`
+- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/g85_bf26_03-use-85`
+- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/1985-GR-XI_4_1_4-11`
+- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/pb7033_merge_forms_85`
 - `conformance-suite/cases/XIII.3.2@1985-FILE-DESCRIPTION-ENTRY/pb7034_file_and_io_clause_forms_85`
 - `conformance-suite/cases/XIII.3.2@1985-FILE-DESCRIPTION-ENTRY/pb7034_report_files_open_close_use_85`
 - `conformance-suite/cases/XIII.4.2@1985-CLOSE-STATEMENT/w85_pb7024_report_no_rewind`
