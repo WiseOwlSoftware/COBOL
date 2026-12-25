@@ -16650,6 +16650,18 @@
     "reached": false,
     "why": "Every figurative constant moved is SPACES, to a group item (T, U1, V); no digit fill is moved to a numeric receiver."
    }
+  },
+  "code_set_alphanumeric_over_display_items": {
+   "F.1-7": {
+    "reached": false,
+    "why": "The program describes the file and its CODE-SET clause but opens, reads and writes nothing, so no character is ever represented under STANDARD-1."
+   }
+  },
+  "code_set_alphanumeric_signed_separate": {
+   "F.1-7": {
+    "reached": false,
+    "why": "The program describes the file and its CODE-SET clause but opens, reads and writes nothing, so no character is ever represented under STANDARD-1."
+   }
   }
  }
 }
