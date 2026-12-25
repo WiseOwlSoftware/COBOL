@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-SR-9_1_16-p2-control
-      *> rules: [2002-SR-9.1.16-p2, 2014-SR-9.1.16-p2, SR-9.1.19-p2]
-      *> accept: {from: 2002}
+      *> rules: [2002-SR-9.1.16-p2, 2014-SR-9.1.16-p2, SR-9.1.19-p2,
+      *>    1985-SR-XI.3.2.3-3]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> The control of 2002-SR-9_1_16-p2:
@@ -17,5 +18,6 @@
 000900 SD  SORT-FILE.
 001000 01  SORT-REC PIC X(10).
 001100 PROCEDURE DIVISION.
+       MAIN-PARA.
 001200     DISPLAY "CONTROL".
 001300     STOP RUN.

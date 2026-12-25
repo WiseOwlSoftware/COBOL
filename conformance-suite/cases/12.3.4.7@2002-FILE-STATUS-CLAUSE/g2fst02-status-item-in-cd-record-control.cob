@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2fst02-status-item-in-cd-record-control
-      *> rules: [2002-SR-12.3.4.7.2-2]
-      *> accept: [2002]
+      *> rules: [2002-SR-12.3.4.7.2-2, 1985-SR-VII.2.5.3-2]
+      *> accept: [85, 2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *>---

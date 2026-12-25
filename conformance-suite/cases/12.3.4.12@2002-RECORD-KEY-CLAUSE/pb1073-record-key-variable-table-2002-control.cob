@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1073-record-key-variable-table-2002-control
-      *> rules: [2002-SR-12.3.4.12.2-3]
-      *> accept: [2002]
+      *> rules: [2002-SR-12.3.4.12.2-3, 1985-SR-IX.2.7.3-3]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> The control of pb1073-record-key-variable-table-2002:

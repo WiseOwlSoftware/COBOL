@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb7681-release-of-merge-file-2002
-      *> rules: [2002-SR-9.1.17-p2, SR-9.1.20-p2, 2014-SR-9.1.17-p2]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *> rules: [2002-SR-9.1.17-p2, SR-9.1.20-p2, 2014-SR-9.1.17-p2,
+      *>    1985-SR-XI.4.2.3-2]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: pb7681-release-of-merge-file-2002-control
       *> source-format: fixed
       *>---

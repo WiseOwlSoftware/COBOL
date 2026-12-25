@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-SR-12_2_2-1
-      *> rules: [2002-SR-12.2.2-1, 2014-SR-12.3.2-1, SR-12.3.3-1]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *> rules: [2002-SR-12.2.2-1, 2014-SR-12.3.2-1, SR-12.3.3-1,
+      *>    1985-SR-VI.4.2-p3]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: 2002-SR-12_2_2-1-control
       *> source-format: fixed
       *>---
@@ -13,6 +14,7 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OUTER.
        PROCEDURE DIVISION.
+       MAIN-PARA.
            CALL "INNER"
            STOP RUN.
        IDENTIFICATION DIVISION.
@@ -20,6 +22,7 @@
        ENVIRONMENT DIVISION.
 <<     CONFIGURATION SECTION.
        PROCEDURE DIVISION.
+       MAIN-PARA.
            DISPLAY "INNER"
            EXIT PROGRAM.
        END PROGRAM INNER.

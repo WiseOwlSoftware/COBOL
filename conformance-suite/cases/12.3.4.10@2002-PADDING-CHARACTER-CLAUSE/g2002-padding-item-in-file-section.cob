@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2002-padding-item-in-file-section
-      *> rules: [2002-SR-12.3.4.10.2-3]
-      *> flag: {kind: syntax, at: [2002]}
+      *> rules: [2002-SR-12.3.4.10.2-3, 1985-SR-VII.2.7.3-3]
+      *> flag: {kind: syntax, at: [85, 2002]}
       *> control: g2002-padding-item-in-file-section-control
       *> requires: [padding-character-removed-2014]
       *> source-format: fixed
@@ -24,5 +24,6 @@
        01  PAD-CHAR PIC XX VALUE "**".
        01  PAD-ONE PIC X VALUE "*".
        PROCEDURE DIVISION.
+       MAIN-PARA.
            DISPLAY "DONE".
            STOP RUN.

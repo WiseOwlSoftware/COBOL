@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1c21-common-outermost-program-control
-      *> rules: [SR-11.10.3-4, 2014-SR-11.10.2-4, 2002-SR-11.9.2-4]
-      *> accept: {from: 2002}
+      *> rules: [SR-11.10.3-4, 2014-SR-11.10.2-4, 2002-SR-11.9.2-4,
+      *>    1985-SR-X.3.1.3-3]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> The control of l1c21-common-outermost-program:

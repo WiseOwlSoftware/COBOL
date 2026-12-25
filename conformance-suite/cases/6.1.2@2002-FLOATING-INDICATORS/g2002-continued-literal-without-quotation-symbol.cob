@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2002-continued-literal-without-quotation-symbol
-      *> rules: [2002-SR-6.1.2.1-6]
-      *> flag: {kind: syntax, at: [2002]}
+      *> rules: [2002-SR-6.1.2.1-6, 1985-SR-IV.7.2.2-p2]
+      *> flag: {kind: syntax, at: [85, 2002]}
       *> control: g2002-continued-literal-without-quotation-symbol-control
       *> source-format: fixed
       *>---

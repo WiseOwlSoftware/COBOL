@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb988-end-program-name-mismatch
-      *> rules: [SR-10.7.3-2, 2014-SR-10.7.2-2, 2002-SR-10.6.2-2]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *> rules: [SR-10.7.3-2, 2014-SR-10.7.2-2, 2002-SR-10.6.2-2,
+      *>    1985-SR-X.2.5.3-2]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: pb988-end-program-name-mismatch-control
       *> source-format: fixed
       *>---

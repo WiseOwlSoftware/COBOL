@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: pb699-relative-key-with-p
       *> rules: [2002-SR-12.3.4.13.2-2, 2014-SR-12.4.4.12.2-2,
-      *>    SR-12.4.5.13.3-2]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>    SR-12.4.5.13.3-2, 1985-SR-VIII.2.4.3-2]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: pb699-relative-key-with-p-control
       *> source-format: fixed
       *>---

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1c11-select-not-first-control
-      *> rules: [SR-12.4.5.2-1, 2014-SR-12.4.4.2-1, 2002-SR-12.3.4.2-1]
-      *> accept: {from: 2002}
+      *> rules: [SR-12.4.5.2-1, 2014-SR-12.4.4.2-1, 2002-SR-12.3.4.2-1,
+      *>    1985-SR-VII.2.3.3-1]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> The control of l1c11-select-not-first:

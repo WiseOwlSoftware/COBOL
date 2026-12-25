@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: pb699-relative-key-in-record-entry-only-control
       *> rules: [SR-12.4.5.13.3-3, 2014-SR-12.4.4.12.2-3,
-      *>    2002-SR-12.3.4.13.2-3]
-      *> accept: {from: 2002}
+      *>    2002-SR-12.3.4.13.2-3, 1985-SR-VIII.2.4.3-3]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> The control of pb699-relative-key-in-record-entry-only:

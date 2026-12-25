@@ -37,5 +37,6 @@
        01 TYPE DETAIL LINE PLUS 1.
           05 COLUMN 1 PIC X VALUE "A".
        PROCEDURE DIVISION.
+       MAIN-PARA.
            DISPLAY "RAN".
            STOP RUN.

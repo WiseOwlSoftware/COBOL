@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: pb994-sort-using-random-access
       *> rules: [SR-12.4.5.5.2-1, SR-14.9.40.3-12, 2014-SR-12.4.4.4.2-1,
-      *>    2014-SR-14.9.36.2-12, 2002-SR-12.3.4.4.2-1]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>    2014-SR-14.9.36.2-12, 2002-SR-12.3.4.4.2-1,
+      *>    1985-SR-VIII.2.4.3-4]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: pb994-sort-using-random-access-control
       *> source-format: fixed
       *>---
