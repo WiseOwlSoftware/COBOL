@@ -52,10 +52,10 @@ public sealed class KeyStreamDecoderTests
         Assert.Equal([Named(TerminalKeyKind.Enter), Named(TerminalKeyKind.Enter)], Keys("\n\n"));
     }
 
-    /// <summary>A reader that cannot show what follows a carriage return (a pipe whose writer has not written the line feed yet):
-    /// the line feed that arrives next belongs to the Enter already given.</summary>
+    /// <summary>The decoder never looks ahead of the key it gives (a pipe whose writer has not written the line feed yet): the
+    /// line feed that arrives next belongs to the Enter already given.</summary>
     [Fact]
-    public void ALineFeedTheReaderCouldNotShow_BelongsToItsCarriageReturn()
+    public void ALineFeedAfterACarriageReturn_BelongsToTheEnterAlreadyGiven()
     {
         var decoder = new KeyStreamDecoder(new NoPeekReader("A\r\nB"));
         Assert.Equal(TerminalKey.Of('A'), decoder.Read());
@@ -64,11 +64,15 @@ public sealed class KeyStreamDecoderTests
         Assert.Null(decoder.Read());
     }
 
-    /// <summary>After the Enter of a screen ACCEPT the reader stands at the next line, so a device ACCEPT reads that line whole.</summary>
-    [Fact]
-    public void AfterEnter_TheReaderStandsAtTheNextLine()
+    /// <summary>After the Enter of a screen ACCEPT the reader the decoder reads stands at the next line, whichever line end the
+    /// Enter was, so a device ACCEPT reads that line whole.</summary>
+    [Theory]
+    [InlineData("\n")]
+    [InlineData("\r")]
+    [InlineData("\r\n")]
+    public void AfterEnter_TheReaderStandsAtTheNextLine(string lineEnd)
     {
-        var reader = new StringReader("AB\r\nsecond line\r\n");
+        var reader = new LineEndReader(new StringReader("AB" + lineEnd + "second line" + lineEnd));
         var decoder = new KeyStreamDecoder(reader);
         Assert.Equal(TerminalKey.Of('A'), decoder.Read());
         Assert.Equal(TerminalKey.Of('B'), decoder.Read());
@@ -177,7 +181,7 @@ public sealed class KeyStreamDecoderTests
     private sealed class NoPeekReader(string text) : TextReader
     {
         private int _at;
-        public override int Peek() => -1;
+        public override int Peek() => throw new InvalidOperationException("the decoder looked ahead");
         public override int Read() => _at < text.Length ? text[_at++] : -1;
     }
 }

@@ -12,41 +12,33 @@ namespace WiseOwl.Cobol.Runtime.Screens;
 /// the end of the input.
 /// </summary>
 /// <remarks>
-/// The decoder reads the stream one character at a time and keeps nothing it does not use, so a device ACCEPT that reads a line
-/// of the same reader after a screen ACCEPT gets the next line whole. A carriage return looks for its line feed with
-/// <see cref="TextReader.Peek"/>, which does not wait: when the reader cannot say what follows, the decoder drops a line feed
-/// at its own next read.
+/// The decoder reads the stream one character at a time, never one it does not use, and it reads the line ends through a
+/// <see cref="LineEndReader"/>: a carriage return is Enter when it arrives, and its line feed is dropped by the next read of that
+/// reader. A terminal of the process gives the decoder the reader that is <see cref="Console.In"/>
+/// (<see cref="LineEndReader.OfStandardInput"/>), so a device ACCEPT after a screen ACCEPT reads the next line whole.
 /// </remarks>
-internal sealed class KeyStreamDecoder(TextReader input)
+internal sealed class KeyStreamDecoder
 {
     private const int Nothing = -2;
     private const int EndOfStream = -1;
     private const char Esc = '\u001B';
 
+    private readonly LineEndReader _input;
+
     /// <summary>A character read to decide a sequence that did not use it, or <see cref="Nothing"/>.</summary>
     private int _held = Nothing;
 
-    /// <summary>The last key was a carriage return whose following character the reader could not show.</summary>
-    private bool _dropLineFeed;
+    /// <summary>The decoder of <paramref name="input"/>.</summary>
+    public KeyStreamDecoder(TextReader input) => _input = input as LineEndReader ?? new LineEndReader(input);
 
     /// <summary>The next key; null at the end of the stream.</summary>
     public TerminalKey? Read()
     {
         int c = Next();
-        if (_dropLineFeed)
-        {
-            _dropLineFeed = false;
-            if (c == '\n') c = Next();
-        }
         switch (c)
         {
             case EndOfStream: return null;
             case '\n': return new TerminalKey(TerminalKeyKind.Enter);
-            case '\r':
-                int after = _held != Nothing ? _held : input.Peek();
-                if (after == '\n') Next();
-                else if (after == EndOfStream) _dropLineFeed = true;
-                return new TerminalKey(TerminalKeyKind.Enter);
             case '\t': return new TerminalKey(TerminalKeyKind.Tab);
             case '\b' or '\u007F': return new TerminalKey(TerminalKeyKind.Backspace);
             case Esc: return AfterEscape();
@@ -57,7 +49,7 @@ internal sealed class KeyStreamDecoder(TextReader input)
 
     private int Next()
     {
-        if (_held == Nothing) return input.Read();
+        if (_held == Nothing) return _input.Read();
         int c = _held;
         _held = Nothing;
         return c;
