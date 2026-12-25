@@ -11737,6 +11737,10 @@
    "VCR-7.92": {
     "reached": false,
     "why": "No name is written twice in a CONTROL clause: CONTROL IS FINAL names FINAL once."
+   },
+   "VCR-7.160": {
+    "reached": false,
+    "why": "DL saves the integer 10, and the one body group after it is the control footing of the TERMINATE statement: it fits on line 11 in 1985 (10 + 1, limit 16), and 2002 discards the saved integer there (VCR-7.59). No second page advance is taken."
    }
   },
   "pb5246_group_indicate_suppressed_generate_85": {
@@ -13179,6 +13183,10 @@
    "VCR-7.92": {
     "reached": false,
     "why": "Every CONTROL clause names distinct data items once each (no name, qualified or not, repeated)."
+   },
+   "VCR-7.160": {
+    "reached": false,
+    "why": "DE-A saves the integer 8 twice, and every body group placed after it fits. In 1985 the footing CF-K fits on line 12 of page 1 without the saved integer, then DE-A advances once and fits on line 9; from 2002 CF-K fits on line 9 and DE-A on line 10. The footing of the TERMINATE statement fits on line 12 in 1985, and 2002 discards the integer there. No second page advance is taken at either edition."
    }
   },
   "pb5824_terminate_break_at_final_85": {
@@ -14129,6 +14137,10 @@
    "VCR-7.99": {
     "reached": false,
     "why": "Each RF is LINE 3 ON NEXT PAGE and RH is LINE 1 with HEADING 1, inside both editions' vertical limits; where each group lands is decided by VCR-7.140 (the NEXT PAGE advance), not by a limit rule."
+   },
+   "VCR-7.160": {
+    "reached": false,
+    "why": "The one NEXT GROUP clause is NEXT PAGE on the report heading of RC; no body group has the clause, so no integer is saved."
    }
   },
   "pb6827_alternate_key_past_odo_record_minimum_written_at_x": {
