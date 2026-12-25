@@ -7,7 +7,12 @@
   {"id": "picture", "text": "the word PICTURE", "observable": "yes", "restricts": "no"},
   {"id": "just", "text": "the word JUST", "observable": "yes", "restricts": "no"},
   {"id": "format2", "text": "66 RENAMES", "observable": "yes", "restricts": "no"},
-  {"id": "format3", "text": "88 VALUES ARE with THRU", "observable": "yes", "restricts": "no"}],
+  {"id": "format3", "text": "88 VALUES ARE with THRU", "observable": "yes", "restricts": "no"},
+  {"id": "unnamed", "text": "neither data-name-1 nor FILLER", "observable": "yes", "restricts": "no"},
+  {"id": "bare", "text": "TIMES, BY, ON, WHEN and CHARACTER left out", "observable": "yes", "restricts": "no"},
+  {"id": "value-is", "text": "VALUE IS in format 1", "observable": "yes", "restricts": "no"},
+  {"id": "renames-one", "text": "RENAMES with data-name-2 alone", "observable": "yes", "restricts": "no"},
+  {"id": "renames-through", "text": "RENAMES with THROUGH", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-VI_5_3_2", "test-digest": "608aec3102b02b08", "shows": ["clauses", "format2", "format3"], "how": "read", "reader": "opus"},
   {"test": "1985-FMT-VI_5_9_2", "test-digest": "167ad6490e87475c", "shows": ["picture"], "how": "read", "reader": "opus"},

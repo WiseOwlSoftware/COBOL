@@ -2,6 +2,7 @@
  "parts": [
   {"id": "asterisk", "text": "an asterisk makes a comment line", "observable": "yes", "restricts": "no"},
   {"id": "slant", "text": "a slant does", "observable": "yes", "restricts": "no"},
+  {"id": "library", "text": "a comment line can stand in library text", "observable": "yes", "restricts": "no"},
   {"id": "any", "text": "any characters may stand in it, nothing is checked", "observable": "yes", "restricts": "no"},
   {"id": "listing", "text": "what the listing shows", "observable": "no", "restricts": "no", "clause": "§1985:IV.7.2.4", "quote": "will be produced on the listing but serve as documentation only"}],
  "pairs": [

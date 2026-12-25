@@ -1,7 +1,10 @@
 {"rule-digest": "ca747127b6313b68",
  "parts": [
-  {"id": "legal", "text": "the divisions in this order are accepted", "observable": "yes", "restricts": "no"},
-  {"id": "order", "text": "another order is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "legal", "text": "the four divisions in this order are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "identification", "text": "a program that does not begin with the Identification Division is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "environment", "text": "the Environment Division after the Data Division is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "data", "text": "the Data Division after the Procedure Division is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "1985-SR-X_2_2-p1", "test-digest": "87e6a7e836b30fa0", "shows": ["order"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-X_2_2-p1", "test-digest": "87e6a7e836b30fa0", "shows": ["environment"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-X_2_2-p1-control", "test-digest": "d659e3ed470e0734", "shows": [], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_reference_format", "test-digest": "4b185b17d115b803", "shows": ["legal"], "how": "read", "reader": "opus"}]}

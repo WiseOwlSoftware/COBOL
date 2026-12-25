@@ -1,5 +1,10 @@
 {"rule-digest": "59e95ddb5294245e",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "allowed", "text": "a reference-modified identifier stands where an alphanumeric identifier is permitted", "observable": "yes", "restricts": "no"},
+  {"id": "numeric", "text": "it stands nowhere else: not as a numeric operand", "observable": "yes", "restricts": "yes"},
+  {"id": "otherwise", "text": "a rule of a statement that specifies otherwise forbids it there", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "reference-modified-item-as-a-numeric-operand", "test-digest": "16ae9b9a8bbb8b1e", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-SR-IV_4_3_8_4_3-3", "test-digest": "d20daabc604128b2", "shows": ["allowed"], "how": "read", "reader": "opus"},
+  {"test": "pb7952_content_slice_of_numeric", "test-digest": "191346fbdab4ebb6", "shows": ["allowed"], "how": "read", "reader": "opus"},
+  {"test": "reference-modified-item-as-a-numeric-operand", "test-digest": "16ae9b9a8bbb8b1e", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "reference-modified-item-as-a-numeric-operand-control", "test-digest": "366b7c2facec0c09", "shows": [], "how": "read", "reader": "opus"}]}

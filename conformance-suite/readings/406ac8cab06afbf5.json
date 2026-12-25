@@ -1,6 +1,14 @@
 {"rule-digest": "406ac8cab06afbf5",
  "parts": [
-  {"id": "rule", "text": "every phrase of both formats", "observable": "yes", "restricts": "no"}],
+  {"id": "function", "text": "format 1, a function-identifier", "observable": "yes", "restricts": "no"},
+  {"id": "qualifiers", "text": "data-name-2 left out, once and repeated", "observable": "yes", "restricts": "no"},
+  {"id": "in-of", "text": "IN and OF", "observable": "yes", "restricts": "no"},
+  {"id": "cd-name", "text": "cd-name-1 as the last qualifier", "observable": "yes", "restricts": "no"},
+  {"id": "file-name", "text": "file-name-1 as the last qualifier", "observable": "yes", "restricts": "no"},
+  {"id": "report-name", "text": "report-name-1 as the last qualifier", "observable": "yes", "restricts": "no"},
+  {"id": "subscript", "text": "without a subscript and with one", "observable": "yes", "restricts": "no"},
+  {"id": "subscripts", "text": "with several subscripts", "observable": "yes", "restricts": "no"},
+  {"id": "modifier", "text": "with and without a reference-modifier", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-FMT-IV_4_3_8_5_2", "test-digest": "b5f04cc1a01ac253", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb7028_identifier_forms_85", "test-digest": "1739d63b2a6cc289", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-FMT-IV_4_3_8_5_2", "test-digest": "b5f04cc1a01ac253", "shows": ["function", "qualifiers", "in-of", "cd-name", "file-name", "report-name", "subscript", "modifier"], "how": "read", "reader": "opus"},
+  {"test": "pb7028_identifier_forms_85", "test-digest": "1739d63b2a6cc289", "shows": ["qualifiers", "in-of", "subscript", "modifier"], "how": "read", "reader": "opus"}]}

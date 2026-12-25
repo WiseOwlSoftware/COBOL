@@ -1,13 +1,18 @@
 {"rule-digest": "5a4696f9da72a0f6",
  "parts": [
   {"id": "storage", "text": "WORKING-STORAGE with record and level 77 entries", "observable": "yes", "restricts": "no"},
+  {"id": "linkage", "text": "LINKAGE SECTION with record and level 77 entries", "observable": "yes", "restricts": "no"},
+  {"id": "file", "text": "FILE SECTION with a file, a sort-merge file and a report file", "observable": "yes", "restricts": "no"},
+  {"id": "records", "text": "several record descriptions under one file description", "observable": "yes", "restricts": "no"},
+  {"id": "cd", "text": "communication description entry with a record", "observable": "yes", "restricts": "no"},
+  {"id": "cd-alone", "text": "communication description entry without a record", "observable": "yes", "restricts": "no"},
+  {"id": "rd", "text": "report description entry with a report group", "observable": "yes", "restricts": "no"},
   {"id": "empty", "text": "empty COMMUNICATION and REPORT SECTION", "observable": "yes", "restricts": "no"},
-  {"id": "file", "text": "FILE SECTION with FD, SD and report FD entries", "observable": "yes", "restricts": "no"},
-  {"id": "linkage", "text": "LINKAGE SECTION", "observable": "yes", "restricts": "no"},
-  {"id": "cd", "text": "communication description entry with records", "observable": "yes", "restricts": "no"},
-  {"id": "rd", "text": "report description entry with report groups", "observable": "yes", "restricts": "no"}],
+  {"id": "empty-storage", "text": "empty WORKING-STORAGE SECTION", "observable": "yes", "restricts": "no"},
+  {"id": "empty-linkage", "text": "empty LINKAGE SECTION", "observable": "yes", "restricts": "no"},
+  {"id": "empty-file", "text": "empty FILE SECTION", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-IV_6_3_2_2_1", "test-digest": "ab4e0eb9283524cf", "shows": ["storage"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-IV_6_3_2_1-p4", "test-digest": "c80ebf6c62b868ae", "shows": ["linkage"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-IV_7_4-p3", "test-digest": "f3ab76e9483a08c1", "shows": ["file", "cd", "rd"], "how": "read", "reader": "opus"},
-  {"test": "pb7198_empty_communication_and_report_sections_85", "test-digest": "625f0ef073ddf5af", "shows": ["storage", "empty"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7198_empty_communication_and_report_sections_85", "test-digest": "625f0ef073ddf5af", "shows": ["empty"], "how": "read", "reader": "opus"}]}

@@ -1,6 +1,9 @@
 {"rule-digest": "c490f13fd8f3f96a",
  "parts": [
-  {"id": "rule", "text": "every paragraph, with none, one and several comment-entries", "observable": "yes", "restricts": "no"}],
+  {"id": "entry", "text": "each paragraph with a comment-entry", "observable": "yes", "restricts": "no"},
+  {"id": "repeated", "text": "several comment-entries", "observable": "yes", "restricts": "no"},
+  {"id": "header-alone", "text": "each paragraph header without a comment-entry", "observable": "yes", "restricts": "no"},
+  {"id": "left-out", "text": "each optional paragraph left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-FMT-IV_6_1_3_1", "test-digest": "c557479ecab946b8", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb7198_comment_entry_repeated_85", "test-digest": "b8ff77f83a1f04b7", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-FMT-IV_6_1_3_1", "test-digest": "c557479ecab946b8", "shows": ["entry"], "how": "read", "reader": "opus"},
+  {"test": "pb7198_comment_entry_repeated_85", "test-digest": "b8ff77f83a1f04b7", "shows": ["entry", "repeated"], "how": "read", "reader": "opus"}]}

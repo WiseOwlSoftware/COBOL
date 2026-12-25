@@ -1,7 +1,14 @@
 {"rule-digest": "dc18974d4d38ed0d",
  "parts": [
+  {"id": "legal", "text": "01 through 49, 66, 77 and 88 are accepted", "observable": "yes", "restricts": "no"},
   {"id": "working-storage", "text": "working-storage section", "observable": "yes", "restricts": "yes"},
-  {"id": "linkage", "text": "linkage section", "observable": "yes", "restricts": "yes"}],
+  {"id": "linkage", "text": "linkage section", "observable": "yes", "restricts": "yes"},
+  {"id": "below", "text": "a level-number below 01 is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-13_14_2-1", "test-digest": "7a9ee6f62cf6e2eb", "shows": ["working-storage"], "how": "read", "reader": "opus"},
   {"test": "level-50-in-working-storage", "test-digest": "8a849f9db0c6359b", "shows": ["working-storage"], "how": "read", "reader": "opus"},
-  {"test": "pb485-level-50-linkage", "test-digest": "687c650ebebbf690", "shows": ["linkage"], "how": "read", "reader": "opus"}]}
+  {"test": "level-50-in-working-storage-ok", "test-digest": "7d92ec06aecf5bfb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "level_number_49_of_an_elementary_item", "test-digest": "f6c67549d2b08b5c", "shows": ["legal"], "how": "read", "reader": "opus"},
+  {"test": "pb485-level-50-linkage", "test-digest": "687c650ebebbf690", "shows": ["linkage"], "how": "read", "reader": "opus"},
+  {"test": "pb485-level-50-linkage-ok", "test-digest": "24a2ebfd8d982d4d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb485_level_number_legal_forms", "test-digest": "1f1745b9ad69b58c", "shows": ["legal"], "how": "read", "reader": "opus"}]}

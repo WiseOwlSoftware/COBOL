@@ -1,14 +1,15 @@
 {"rule-digest": "a8e66f4efaebcd39",
  "parts": [
   {"id": "values", "text": "A level-number has a value taken from the set 01 through 49, 66, 77, 88", "observable": "yes", "restricts": "no"},
-  {"id": "no-other", "text": "no other value", "observable": "yes", "restricts": "yes"},
+  {"id": "below", "text": "a level-number below 01 is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "above", "text": "a level-number above 49 that is not 66, 77 or 88 is refused", "observable": "yes", "restricts": "yes"},
   {"id": "one-digit", "text": "01 through 09 may be written either as a single digit or as a zero followed by a significant digit", "observable": "yes", "restricts": "no"},
   {"id": "space", "text": "At least one space must separate a level-number from the word following", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-SR-IV_7_4-p6", "test-digest": "19e90e089ff4ebb9", "shows": ["values", "one-digit"], "how": "read", "reader": "opus"},
   {"test": "level-01-no-space-85", "test-digest": "5f3d8bab5c1a2a6a", "shows": ["space"], "how": "read", "reader": "opus"},
   {"test": "level-01-no-space-85-control", "test-digest": "a35400e644951a73", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "level-number-50-85", "test-digest": "bb0f47fdd6b30676", "shows": ["no-other"], "how": "read", "reader": "opus"},
+  {"test": "level-number-50-85", "test-digest": "bb0f47fdd6b30676", "shows": ["above"], "how": "read", "reader": "opus"},
   {"test": "level-number-50-85-control", "test-digest": "028303e02b84f344", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5924-level-number-no-space-85", "test-digest": "5c330b910986d353", "shows": ["space"], "how": "read", "reader": "opus"},
   {"test": "pb5924-level-number-no-space-85-control", "test-digest": "a54af60c96eafc45", "shows": [], "how": "read", "reader": "opus"}]}

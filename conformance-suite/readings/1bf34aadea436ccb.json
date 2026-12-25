@@ -2,10 +2,16 @@
  "parts": [
   {"id": "computers", "text": "SOURCE-COMPUTER and OBJECT-COMPUTER, empty", "observable": "yes", "restricts": "no"},
   {"id": "entries", "text": "the same with entries", "observable": "yes", "restricts": "no"},
-  {"id": "names", "text": "SPECIAL-NAMES, empty and with an entry", "observable": "yes", "restricts": "no"},
-  {"id": "files", "text": "INPUT-OUTPUT SECTION with FILE-CONTROL", "observable": "yes", "restricts": "no"},
-  {"id": "control", "text": "I-O-CONTROL, empty and with an entry", "observable": "yes", "restricts": "no"}],
+  {"id": "names-empty", "text": "SPECIAL-NAMES without an entry", "observable": "yes", "restricts": "no"},
+  {"id": "names-entry", "text": "SPECIAL-NAMES with an entry", "observable": "yes", "restricts": "no"},
+  {"id": "files", "text": "INPUT-OUTPUT SECTION with FILE-CONTROL and its entries", "observable": "yes", "restricts": "no"},
+  {"id": "control-empty", "text": "I-O-CONTROL without an entry", "observable": "yes", "restricts": "no"},
+  {"id": "control-entry", "text": "I-O-CONTROL with an entry", "observable": "yes", "restricts": "no"},
+  {"id": "no-paragraph", "text": "a paragraph of the CONFIGURATION SECTION left out", "observable": "yes", "restricts": "no"},
+  {"id": "no-input-output", "text": "INPUT-OUTPUT SECTION left out", "observable": "yes", "restricts": "no"},
+  {"id": "no-configuration", "text": "CONFIGURATION SECTION left out", "observable": "yes", "restricts": "no"},
+  {"id": "no-control", "text": "I-O-CONTROL left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-FMT-IV_6_2_3_1", "test-digest": "33a545d29e9cad0d", "shows": ["computers"], "how": "read", "reader": "opus"},
-  {"test": "1985-GR-IV_6_2_1-p1", "test-digest": "19361964e02d5840", "shows": ["entries", "files"], "how": "read", "reader": "opus"},
-  {"test": "environment-paragraphs-without-entries-85", "test-digest": "ee57e0ae9d4457c2", "shows": ["names", "control"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-FMT-IV_6_2_3_1", "test-digest": "33a545d29e9cad0d", "shows": ["computers", "no-paragraph", "no-input-output"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-IV_6_2_1-p1", "test-digest": "19361964e02d5840", "shows": ["entries", "names-entry", "files", "control-entry"], "how": "read", "reader": "opus"},
+  {"test": "environment-paragraphs-without-entries-85", "test-digest": "ee57e0ae9d4457c2", "shows": ["names-empty", "files", "control-empty", "no-paragraph"], "how": "read", "reader": "opus"}]}

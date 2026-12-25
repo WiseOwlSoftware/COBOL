@@ -1,6 +1,9 @@
 {"rule-digest": "b8bac40d15cc6a1c",
  "parts": [
-  {"id": "end", "text": "control returns after the last paragraph of the range", "observable": "yes", "restricts": "no"},
-  {"id": "iteration", "text": "an iterative PERFORM goes back to the first paragraph", "observable": "yes", "restricts": "no"}],
+  {"id": "end", "text": "control returns to the PERFORM after the last paragraph of its range", "observable": "yes", "restricts": "no"},
+  {"id": "iteration", "text": "an iterative PERFORM goes back to the first paragraph", "observable": "yes", "restricts": "no"},
+  {"id": "use", "text": "control returns after the last paragraph of a USE procedure", "observable": "yes", "restricts": "no"},
+  {"id": "sort", "text": "and after that of a procedure of SORT", "observable": "yes", "restricts": "no"},
+  {"id": "merge", "text": "and after that of a procedure of MERGE", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb7028_next_executable_statement_85", "test-digest": "1842ddeb1dfc8c30", "shows": ["end", "iteration"], "how": "read", "reader": "opus"}]}

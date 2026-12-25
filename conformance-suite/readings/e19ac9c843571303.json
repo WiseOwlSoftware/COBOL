@@ -1,8 +1,21 @@
 {"rule-digest": "e19ac9c843571303",
  "parts": [
-  {"id": "clause-word", "text": "a word of a clause of the list is refused as a user-defined word", "observable": "yes", "restricts": "yes"}],
+  {"id": "verb", "text": "a verb of the list is refused as a user-defined word", "observable": "yes", "restricts": "yes"},
+  {"id": "clause-word", "text": "a word of a clause of the list is refused as a user-defined word", "observable": "yes", "restricts": "yes"},
+  {"id": "figurative", "text": "a figurative constant of the list is refused as a user-defined word", "observable": "yes", "restricts": "yes"},
+  {"id": "register", "text": "a special register of the list (PAGE-COUNTER) is refused as a user-defined word", "observable": "yes", "restricts": "yes"},
+  {"id": "new", "text": "a word that this edition adds to the list is refused as a user-defined word", "observable": "yes", "restricts": "yes"},
+  {"id": "withdrawn", "text": "a word of the list that a later edition withdrew is refused as a user-defined word", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb7028_reserved_words_in_formats_85", "test-digest": "9824fc57e8865c15", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "reserved-word-select-as-data-name", "test-digest": "b05e366c413ae6a5", "shows": ["clause-word"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7028_reserved_words_in_formats_85", "test-digest": "9824fc57e8865c15", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "reserved-word-position-85", "test-digest": "39ee9376492999d2", "shows": ["clause-word"], "how": "read", "reader": "opus"},
+  {"test": "reserved-word-printing-85", "test-digest": "69fa1f996a785f67", "shows": ["clause-word"], "how": "read", "reader": "opus"},
+  {"test": "reserved-word-purge-85", "test-digest": "9d1bcbfd5569a982", "shows": ["verb", "new", "withdrawn"], "how": "read", "reader": "opus"},
+  {"test": "reserved-word-select-as-data-name", "test-digest": "b05e366c413ae6a5", "shows": ["clause-word"], "how": "read", "reader": "opus"},
+  {"test": "reserved-word-separate-85", "test-digest": "310df800738ec7ed", "shows": ["clause-word"], "how": "read", "reader": "opus"},
+  {"test": "reserved-word-sort-merge-85", "test-digest": "bd42aa6d2cb6eac6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "reserved-word-suppress-85", "test-digest": "a1054a2f7f1d5aa8", "shows": ["verb"], "how": "read", "reader": "opus"},
+  {"test": "reserved-word-words-85", "test-digest": "1de38d33b60e9dd1", "shows": ["clause-word"], "how": "read", "reader": "opus"},
+  {"test": "reserved-word-zeroes-85", "test-digest": "015aef7161a95e8e", "shows": ["figurative"], "how": "read", "reader": "opus"},
   {"test": "words-near-reserved-words-2-85", "test-digest": "a7aa219e99b0e200", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "words_that_begin_like_reserved_words_control", "test-digest": "91cceb6930002dc3", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "words_that_begin_like_reserved_words_control", "test-digest": "91cceb6930002dc3", "shows": [], "how": "read", "reader": "opus"}]}

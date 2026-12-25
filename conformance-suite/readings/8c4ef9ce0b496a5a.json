@@ -1,6 +1,10 @@
 {"rule-digest": "8c4ef9ce0b496a5a",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "implicit", "text": "an item implicitly of usage DISPLAY, numeric", "observable": "yes", "restricts": "no"},
+  {"id": "explicit", "text": "an item explicitly of usage DISPLAY, numeric or numeric edited", "observable": "yes", "restricts": "no"},
+  {"id": "other", "text": "an item of another usage is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "c13r-blank-when-zero-binary-usage-flagged", "test-digest": "7ca6761d4de84971", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "c13r-blank-when-zero-packed-usage-flagged", "test-digest": "0b9ede1801e96d40", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "c13r-blank-when-zero-binary-usage-flagged", "test-digest": "7ca6761d4de84971", "shows": ["other"], "how": "read", "reader": "opus"},
+  {"test": "c13r-blank-when-zero-clause-legal", "test-digest": "5fc22addc962dda6", "shows": ["implicit", "explicit"], "how": "read", "reader": "opus"},
+  {"test": "c13r-blank-when-zero-packed-usage-flagged", "test-digest": "0b9ede1801e96d40", "shows": ["other"], "how": "read", "reader": "opus"},
+  {"test": "pb7029-blank-when-zero-display-items-85", "test-digest": "5688300dacb16ae1", "shows": ["implicit", "explicit"], "how": "read", "reader": "opus"}]}

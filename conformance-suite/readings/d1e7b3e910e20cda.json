@@ -1,5 +1,9 @@
 {"rule-digest": "d1e7b3e910e20cda",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "outside", "text": "an item before the first or after the last character position of the range is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "inside-first", "text": "an item at the first character position of the range is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "inside-last", "text": "an item at the last character position of the range is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "c13d-occurs-depending-inside-range", "test-digest": "80f3c115b162b9b6", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-occurs-depending-inside-range", "test-digest": "80f3c115b162b9b6", "shows": ["inside-first"], "how": "read", "reader": "opus"},
+  {"test": "c13d-occurs-depending-inside-range-control", "test-digest": "f624ab80dc26c937", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1261_depending_attributes_and_area", "test-digest": "b4030cceb2bbe74c", "shows": ["outside"], "how": "read", "reader": "opus"}]}
