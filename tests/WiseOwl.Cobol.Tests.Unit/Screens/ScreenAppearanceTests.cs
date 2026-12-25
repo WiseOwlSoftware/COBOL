@@ -189,4 +189,30 @@ public sealed class ScreenAppearanceTests
 
         Assert.Equal(ScreenAttributes.None, ScreenAppearance.Attributes(layout, 3, settings));
     }
+
+    /// <summary>§2023:14.9.39.3 SR16: "HIGHLIGHT and LOWLIGHT shall not both be specified in the same SET statement". No rule
+    /// gives such a statement a result, so a setting that names both is refused, on and off alike, and changes nothing. Two
+    /// statements are legal, and the latest setting stands (§2023:14.9.39.4 GR11): the entry has one intensity, never both.</summary>
+    [Fact]
+    public void BothIntensitiesInOneSetting_AreRefused_AndTwoStatementsLeaveTheLatest()
+    {
+        // 01 S.  05 A PIC X(5).
+        ScreenFieldSpec[] layout = [Entry(-1, true), Entry(0, false)];
+        var settings = new ScreenAttributeSetting[2];
+        settings[1].Set(ScreenAttributes.Underline, on: true);
+
+        Assert.Throws<ArgumentException>(
+            () => settings[1].Set(ScreenAttributes.Highlight | ScreenAttributes.Lowlight | ScreenAttributes.Blink, on: true));
+        Assert.Throws<ArgumentException>(() => settings[1].Set(ScreenAttributes.Highlight | ScreenAttributes.Lowlight, on: false));
+        Assert.Equal(ScreenAttributes.Underline, ScreenAppearance.Attributes(layout, 1, settings));
+
+        // SET A ATTRIBUTE HIGHLIGHT ON.  SET A ATTRIBUTE LOWLIGHT ON.
+        settings[1].Set(ScreenAttributes.Highlight, on: true);
+        settings[1].Set(ScreenAttributes.Lowlight, on: true);
+        Assert.Equal(ScreenAttributes.Underline | ScreenAttributes.Lowlight, ScreenAppearance.Attributes(layout, 1, settings));
+
+        // SET A ATTRIBUTE HIGHLIGHT ON.
+        settings[1].Set(ScreenAttributes.Highlight, on: true);
+        Assert.Equal(ScreenAttributes.Underline | ScreenAttributes.Highlight, ScreenAppearance.Attributes(layout, 1, settings));
+    }
 }
