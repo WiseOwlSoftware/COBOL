@@ -13,7 +13,10 @@
       *> requires. Placed from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
       *> WS-B has a decimal place: an argument need not be an integer
-      *> (§2023:15.6 Table 21, Num1).
+      *> (§2023:15.6 Table 21, Num1). In the last reference one has a
+      *> fraction that is not zero: the mean of 0.5 and 2 is 1.25 and
+      *> each lies 0.75 from it. A compiler that truncates the
+      *> arguments gives 1.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SDTEST.
        DATA DIVISION.
@@ -29,4 +32,7 @@
            COMPUTE WS-SD1 ROUNDED =
                FUNCTION STANDARD-DEVIATION(7)
            DISPLAY WS-SD1
+           COMPUTE WS-SD ROUNDED =
+               FUNCTION STANDARD-DEVIATION(0.5 2)
+           DISPLAY WS-SD
            STOP RUN.

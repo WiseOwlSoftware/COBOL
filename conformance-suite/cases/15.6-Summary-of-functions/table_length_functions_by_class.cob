@@ -14,8 +14,10 @@
 *> positions of a boolean one, 4 and 12 here, and alphanumeric positions
 *> otherwise. The bytes of a national character are the implementor's, so
 *> BYTE-LENGTH of four of them is compared with four times that of one, and
-*> one such character takes at least the byte of an alphanumeric one. The
-*> size of an index, an object reference and a pointer is the
+*> one such character takes at least the byte of an alphanumeric one. GN is
+*> an alphanumeric group of the size of N4, so its LENGTH is that size in
+*> alphanumeric character positions, and BYTE-LENGTH of N4 is as many times
+*> the bytes of "A". The size of an index, an object reference and a pointer is the
 *> implementor's; it is at least 1.
 *> A compiler that takes one of the classes for no argument refuses the
 *> program; one that gives characters for bytes, or bytes for characters,
@@ -28,6 +30,8 @@ WORKING-STORAGE SECTION.
 01 X7 PIC X(7).
 01 N1 PIC N.
 01 N4 PIC N(4).
+01 GN.
+    05 GN4 PIC N(4).
 01 B12 PIC 1(12) USAGE DISPLAY.
 01 D6 PIC 9(4)V99.
 01 IX USAGE INDEX.
@@ -60,6 +64,10 @@ MAIN-P.
     IF FUNCTION BYTE-LENGTH(N1) > 0
         AND FUNCTION BYTE-LENGTH(N4) = 4 * FUNCTION BYTE-LENGTH(N1)
         DISPLAY "BYTE-LENGTH NATIONAL TAKEN"
+    END-IF
+    IF FUNCTION BYTE-LENGTH(N4)
+        = FUNCTION LENGTH(GN) * FUNCTION BYTE-LENGTH("A")
+        DISPLAY "BYTE-LENGTH NATIONAL IN BYTES"
     END-IF
     IF FUNCTION BYTE-LENGTH(IX) > 0 DISPLAY "BYTE-LENGTH INDEX TAKEN" END-IF
     IF FUNCTION BYTE-LENGTH(OB) > 0 DISPLAY "BYTE-LENGTH OBJECT TAKEN" END-IF

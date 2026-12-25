@@ -10,7 +10,8 @@
       *> position that corresponds to the plus sign in the subformat
       *> shall contain one of the following values;"
       *> The offset sign position takes plus, minus or zero; a zero sign
-      *> is accepted and any other character rejected.
+      *> is accepted and any other character rejected, in the basic
+      *> and in the extended format, where the sign is character 9.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DRAFT1.
        DATA DIVISION.
@@ -39,4 +40,12 @@
                "hhmmss+hhmm"
                "235959Z0000") TO R
            DISPLAY "Z=" R
+           MOVE FUNCTION TEST-FORMATTED-DATETIME(
+               "hh:mm:ss+hh:mm"
+               "23:59:59-01:00") TO R
+           DISPLAY "XMINUS=" R
+           MOVE FUNCTION TEST-FORMATTED-DATETIME(
+               "hh:mm:ss+hh:mm"
+               "23:59:59 00:00") TO R
+           DISPLAY "XSPACE=" R
            STOP RUN.
