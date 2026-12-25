@@ -1,8 +1,11 @@
       *>--- conformance-case
       *> id: delete-record-invalid-key-sequential-access
-      *> rules: [SR-14.9.10.3-2, 2014-SR-14.9.9.2-2]
+      *> rules: [2002-SR-14.8.9.2-2, 2014-SR-14.9.9.2-2,
+      *>    SR-14.9.10.3-2, 1985-SR-VIII.4.3.3-1]
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: delete-record-invalid-key-sequential-access-ok
+      *> requires: [A.3-31, A.3-32]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 14.9.10.3 SR2: "The INVALID KEY and the NOT INVALID KEY
       *> phrases shall not be specified for a DELETE RECORD statement that
@@ -26,9 +29,12 @@
        01 R-K PIC 9(4).
        PROCEDURE DIVISION.
        MAIN.
+           OPEN OUTPUT R
+           MOVE "AAAA" TO R-REC
+           WRITE R-REC INVALID KEY CONTINUE END-WRITE
+           CLOSE R
            OPEN I-O R
-           READ R
-           DELETE R RECORD
-               INVALID KEY CONTINUE
-           END-DELETE
+           READ R AT END CONTINUE END-READ
+<<         DELETE R RECORD INVALID KEY CONTINUE END-DELETE
+           DISPLAY "DONE"
            STOP RUN.

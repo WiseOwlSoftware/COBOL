@@ -122,7 +122,7 @@ EXACT= 6.67 WHOLE= 6
 ## Proven by
 
 <!-- generated:proven-by -->
-13 conformance-suite test(s) name a rule of this entry in their header:
+17 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.6.10-Overlapping-operands/l1c09_overlap_same_entry`
 - `conformance-suite/cases/14.6.10-Overlapping-operands/pb1907_overlap_move`
@@ -130,6 +130,10 @@ EXACT= 6.67 WHOLE= 6
 - `conformance-suite/cases/14.7.7-Arithmetic-statements/l1c04_arith_mixed_descriptions`
 - `conformance-suite/cases/14.7.7-Arithmetic-statements/l1c04_arith_multiple_receivers`
 - `conformance-suite/cases/14.9.8-COMPUTE/pb6119-compute-no-expression`
+- `conformance-suite/cases/14.9.8-COMPUTE/s14-compute-receiver-alphanumeric`
+- `conformance-suite/cases/14.9.8-COMPUTE/s14-compute-receiver-alphanumeric-ok`
+- `conformance-suite/cases/14.9.8-COMPUTE/s14-compute-receiver-group`
+- `conformance-suite/cases/14.9.8-COMPUTE/s14-compute-receiver-group-ok`
 - `conformance-suite/cases/VI.6.8@1985-COMPUTE-STATEMENT/1985-FMT-VI_6_8_2`
 - `conformance-suite/cases/VI.6.8@1985-COMPUTE-STATEMENT/1985-GR-VI_6_8_4-1`
 - `conformance-suite/cases/VI.6.8@1985-COMPUTE-STATEMENT/1985-GR-VI_6_8_4-3`
