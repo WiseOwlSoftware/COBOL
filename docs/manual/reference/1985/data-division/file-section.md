@@ -137,9 +137,11 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-4 conformance-suite test(s) name a rule of this entry in their header:
+6 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/VII.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-GR-VII_3_2_1-p1`
+- `conformance-suite/cases/VII.3.2@1985-FILE-DESCRIPTION-ENTRY/r85-file-description-without-period`
+- `conformance-suite/cases/VII.3.2@1985-FILE-DESCRIPTION-ENTRY/r85-file-description-without-period-control`
 - `conformance-suite/cases/XI.3.1@1985-FILE-SECTION/1985-SR-XI_3_1_1-p1`
 - `conformance-suite/cases/XI.3.1@1985-FILE-SECTION/1985-SR-XI_3_1_1-p1-control`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb7033_sort_sd_forms_85`
