@@ -222,11 +222,12 @@ INDEPENDENT: ALTERED PATH
 ## Proven by
 
 <!-- generated:proven-by -->
-83 conformance-suite test(s) name a rule of this entry in their header:
+84 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.2-Procedure-division-structure/pb5084_independent_segment_initial_state_85`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/1985-GR-VI_6_21_4-16`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/e85-merge-proc-other-independent-segment`
+- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/e85-sort-output-proc-partly-independent`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/e85-sort-proc-other-independent-segment`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/e85-sort-procs-two-independent-segments`
 - `conformance-suite/cases/XVI.1.4@1985-ORGANIZATION/1985-GR-XVI_1_4_3-1`
