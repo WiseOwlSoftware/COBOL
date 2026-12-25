@@ -146,7 +146,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// <para>The static-reset condition, the ONE condition for both EMITTING <c>__ResetStatics</c> and REGISTERING it as the
     /// unit's initial-state hook: static storage exists, or the unit-scoped file-registration flag does — the
     /// flag must return to false on the §2023:14.6.2.3.2 initial-state cases so a run-unit re-run and a post-CANCEL activation
-    /// re-register their connectors. The static channel is populated for one kind of storage — a <see cref="UnitStaticWs"/>
+    /// re-register their connectors — or a <see cref="UnitStaticWs"/> unit declares a screen record, whose attribute settings are
+    /// static items (§2023:8.6.4), which the same cases set as their screen description entry specifies. The static channel is populated for one kind of storage — a <see cref="UnitStaticWs"/>
     /// unit's WORKING-STORAGE (<see cref="RouteStaticUnitStoragePass.Run"/>) — so a non-empty channel IS the condition, with no
     /// unit-kind conjunct (a METHOD owns no WORKING-STORAGE at any edition, §2023:13.5.3 SR1).</para>
     /// <para>The declared CAPACITY registers: the element's own (an inherited register's profile is its container's, whose
@@ -173,7 +174,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             NumericDisplay = Edition.NumericDisplay,
             LeapSecond = LeapSecond,
             UnitStaticWs = UnitStaticWs,
-            EmitsStaticReset = State.StorageTier.HasStaticMembers || (UnitStaticWs && State.Files.Declared.Count > 0),
+            EmitsStaticReset = State.StorageTier.HasStaticMembers || (UnitStaticWs && (State.Files.Declared.Count > 0 || State.Screens.Declared.Count > 0)),
             DeclaredCapacityRegisterTables = [.. Symbols.CapacityRegisters.DeclaredCapacityRegisterTables],
             CellLifetimes = CellLifetimes(),
         };
@@ -637,16 +638,16 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // one is that report's consequence and no §2023:8.4.2.1 UNDEFINED report of its own.
         if (program.dataDivision()?.screenSection() is { } scr)
         {
-            List<string> screenNames = [];
-            bool refused = Edition.GateRefuses(Constructs.ScreenSection2002);
-            if (refused)
+            if (Edition.GateRefuses(Constructs.ScreenSection2002)) DeclareRefusedScreenSection(scr);
+            else
             {
-                Edition.NoteEntryRefusalReported(scr);
-                foreach (var entry in scr.screenDescriptionEntry())
-                    if (entry.dataName()?.cobolWord()?.GetText() is { } sn) screenNames.Add(sn);
+                List<string> screenNames = [];
+                List<Core.ScreenDescriptionEntryContext> refusedEntries = [];
+                ScreenSection.BindSection(scr, screenNames, refusedEntries);
+                foreach (var sn in Symbols.DataNames.DeclareScreenNames(null, screenNames)) Words.DeclareUserWord(sn, UserWordKind.ScreenName);
+                foreach (var refused in refusedEntries)
+                    if (refused.dataName()?.cobolWord()?.GetText() is { } refusedName) DeclareRefusedScreenNames(refused, [refusedName]);
             }
-            else ScreenSection.BindSection(scr, screenNames);
-            foreach (var sn in Symbols.DataNames.DeclareScreenNames(refused ? scr : null, screenNames)) Words.DeclareUserWord(sn, UserWordKind.ScreenName);
             // A constant entry among the screen entries (§2023:13.9.2) is a constant of this source element
             // like any other (§2023:13.10), bound as the report section binds its own (BindReportSectionEntries).
             foreach (var constant in scr.constantEntry())

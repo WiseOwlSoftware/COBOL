@@ -24,7 +24,7 @@ internal struct ScreenAttributeSetting
         if ((attributes & Intensities) == Intensities)
         {
             throw new ArgumentException(
-                "HIGHLIGHT and LOWLIGHT are named in one SET ATTRIBUTE statement (ISO/IEC 1989:2023 14.9.39.3 syntax rule 16).",
+                "One SET ATTRIBUTE statement names HIGHLIGHT and LOWLIGHT: a statement names at most one of the two.",
                 nameof(attributes));
         }
         if (on)

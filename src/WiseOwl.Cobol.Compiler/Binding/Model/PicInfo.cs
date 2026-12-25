@@ -868,6 +868,22 @@ public sealed record PicInfo(
     /// <see cref="Digits"/> (the two coincide). (CA33.)</summary>
     public int DigitPositions { get => _digitPositions ?? Digits; init => _digitPositions = value; }
 
+    /// <summary>The character positions of a numeric or numeric-edited PICTURE that hold a digit character when zero suppression
+    /// takes effect in none of them: the digit positions of §2023:13.18.40.3 SR14 (<see cref="DigitPositions"/>) without the
+    /// <c>P</c> positions, in which no character stands, and with each <c>0</c> insertion position. <c>-9(3)</c> has 3,
+    /// <c>99B99</c> 4, <c>ZZ9.99</c> and <c>$$$9.99</c> 5, <c>ZZ00</c> 4, <c>S9(3)V99</c> 5, <c>ZZ9PP</c> 3. A floating-point
+    /// edited item suppresses no zero and shows every <c>9</c> of its significand and its exponent. 0 for every other
+    /// category. The FULL clause of a screen item is tested with it (§2023:13.18.26.3 GR3 c: "there shall be no digit position
+    /// in which zero suppression has taken effect").</summary>
+    public int DigitCharacterPositions => Category switch
+    {
+        PicCategory.Numeric => Digits,
+        PicCategory.NumericEdited when EditMask is { } mask =>
+            IsFloatEdited ? mask.Count(c => c is '9') : DigitPositions - mask.Count(c => c is 'P') + mask.Count(c => c is '0'),
+        PicCategory.NumericEdited => DigitPositions,   // format 2, the LOCALE phrase: no mask
+        _ => 0,
+    };
+
     /// <summary><see cref="DigitPositions"/>' backing as the analyzer wrote it — null when it defaulted to <see cref="Digits"/>.
     /// Read only by the repository codec, which persists the backing so a decoded profile is record-equal to its original
     /// (DESIGN-external-repository §6.1, §6.3).</summary>

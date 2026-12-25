@@ -109,8 +109,8 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
                     body.Add(b.If(b.Unary(UnaryOp.Not, b.Load(constructed)), b.Block([.. construct])));
                 }
             }
-            // The screen engines of an instance are constructed once: a fresh instance (the first CALL, after a CANCEL, an INITIAL program) is the initial state, in
-            // which "the attributes of screen items are set as specified in the screen description entry" (§2023:14.6.2.3.2).
+            // The screen engines of an instance are constructed once, at its first activation. Their attribute settings live as long as the unit's static data
+            // (§2023:8.6.4): with the instance, or in a unit with static working storage in a static field that __ResetStatics returns to the initial state.
             if (ctx.Data.Screens.Declared.Count > 0)
             {
                 var constructed = Field(b, self, "__screensConstructed", Bool);

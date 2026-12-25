@@ -2101,15 +2101,18 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         return false;
     }
 
-    /// <summary><c>FUNCTION NUMVAL (text)</c> or <c>FUNCTION NUMVAL-C (text)</c> over an operand the compiler names, the call a
-    /// statement of the program would make with that one argument: the argument-class screen, the result type, and for NUMVAL-C the
-    /// currency string of the compilation unit as argument-2 (§2023:15.68.3 AR3). The ACCEPT screen statement stores a numeric or
-    /// numeric-edited screen item so (docs/rearchitecture/DESIGN-screen-facility.md section 3.1).</summary>
-    internal BoundExpr NumericValueOf(IntrinsicFunction function, BoundOperand text)
+    /// <summary><c>FUNCTION NUMVAL (text)</c> or <c>FUNCTION NUMVAL-C (text)</c> over an operand the compiler names: the argument-class
+    /// screen and the result type of the call a statement of the program would make. The ACCEPT screen statement stores a numeric or
+    /// numeric-edited screen item so (docs/rearchitecture/DESIGN-screen-facility.md section 3.1).
+    /// <para>NUMVAL-C looks for <paramref name="currency"/>, the currency string the caller's item has, and for none when it is empty.
+    /// The rules of the currency string of a function-identifier are rules of what a program writes and are not asked here: the one
+    /// currency string of the compilation unit (§2023:15.68.3 AR3) and the content of argument-2 (AR2), which a currency string of the
+    /// CURRENCY SIGN clause need not meet (§2023:12.3.7.3 SR23 b).</para></summary>
+    internal BoundExpr NumericValueOf(IntrinsicFunction function, BoundOperand text, string currency)
     {
         var sig = IntrinsicCatalog.Of(function);
         return function == IntrinsicFunction.NumvalC
-            ? NumvalCCall(sig, [text], anycase: false, LocaleRef.Current, localeWritten: false)
+            ? PhraseCall(sig, [text, new BoundStringLiteral(currency)]) with { CurrencyContentUnrestricted = true }
             : PhraseCall(sig, [text]);
     }
 
@@ -2209,7 +2212,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// <summary>The call of NUMVAL-C or TEST-NUMVAL-C over operands already read, the one tail of the two functions: the count of
     /// the operands, the rules of the currency string, and the currency string of the compilation unit as argument-2 when neither
     /// argument-2 nor the LOCALE keyword is written (§2023:15.68.3 AR2, AR3). <see cref="BindNumvalCFamily"/> reads the operands of
-    /// a function-identifier of the program; <see cref="NumericValueOf"/> names the one operand of a call the compiler writes.</summary>
+    /// a function-identifier of the program.</summary>
     private BoundExpr NumvalCCall(IntrinsicSig sig, List<BoundOperand> operands, bool anycase, LocaleRef locale, bool localeWritten)
     {
         bool isNumvalC = sig.Id == IntrinsicFunction.NumvalC;

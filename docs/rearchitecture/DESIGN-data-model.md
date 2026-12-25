@@ -875,11 +875,11 @@ sum `OverStorageChildren` among them, and none re-filters `Children` by the clau
     asks without recording, for a probe. A name is never the key: the name table resolves the written word to its
     declarations in the reference's scope (the data items a qualifier names, the constant entries of a constant-name, the
     REPOSITORY entry of the class-, interface-, program- or function-specifier in force, the `BoundUnit` a function
-    signature is read from, the declined SCREEN SECTION), so a refused declaration in one source element never silences a
+    signature is read from, the SCREEN SECTION a COBOL-85 compilation refuses), so a refused declaration in one source element never silences a
     reference to another declaration of the same spelling. The entries: a `DataItem` (a REDEFINES or RENAMES entry, a leaf
     whose entry was refused, a subject whose SAME AS or TYPE composition was refused), a `DeclaredConstant`, a REPOSITORY entry
     (refused by its AS literal, §2023:12.3.8.3 SR2, or answered by no provider, REPO-1), a function `BoundUnit` without
-    RETURNING (§2023:14.2.2 SR3), the declined SCREEN SECTION and a refused property method.
+    RETURNING (§2023:14.2.2 SR3), the SCREEN SECTION refused at COBOL-85 and a refused property method.
   - *Not part of the mechanism:* `EditionContext.GateRefuses(construct)` is a predicate on the edition and a construct —
     whether the construct's edition gate is an error at this edition — read BEFORE a description or literal is bound, to
     decide to bind it refused and to keep the construct's own rules from being asked. It records nothing about any

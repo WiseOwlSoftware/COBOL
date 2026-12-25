@@ -124,7 +124,9 @@ public sealed class ScreenFieldSpec
     /// <see cref="FullDigits"/>; <paramref name="attributes"/>,
     /// <paramref name="foreground"/> and <paramref name="background"/> hold only what this entry itself writes, because the engine
     /// resolves their hierarchy (§2023:13.17.4 GR1 and GR2) after SET ATTRIBUTE; <paramref name="behavior"/> is already resolved
-    /// through the hierarchy by the compiler; <paramref name="occurs"/> is this entry's own OCCURS integer, or 1.</summary>
+    /// through the hierarchy by the compiler; <paramref name="occurs"/> is the integer of the OCCURS clause this entry itself writes,
+    /// or 0 when it writes none. An entry that writes the clause is one dimension of a table, <c>OCCURS 1 TIMES</c> too, and each
+    /// of its occurrences has a number from 1.</summary>
     [GeneratedCodeCallable]
     public ScreenFieldSpec(int parent, bool isGroup, int size, ScreenFieldCategory category, ScreenAttributes attributes,
         ScreenBehavior behavior, ScreenOperand line, ScreenOperand column, ScreenOperand foreground, ScreenOperand background,
@@ -142,6 +144,7 @@ public sealed class ScreenFieldSpec
         Column = column;
         Foreground = foreground;
         Background = background;
+        ArgumentOutOfRangeException.ThrowIfNegative(occurs);
         Occurs = occurs;
     }
 
@@ -183,12 +186,13 @@ public sealed class ScreenFieldSpec
     /// <summary>BACKGROUND-COLOR as this entry writes it.</summary>
     public ScreenOperand Background { get; }
 
-    /// <summary>The OCCURS integer, or 1.</summary>
+    /// <summary>The integer of the entry's own OCCURS clause, or 0 when the entry writes none.</summary>
     public int Occurs { get; }
 }
 
 /// <summary>The exception conditions that the events of one screen statement raise when checking enables them (§2023:14.9.1.4 GR25,
-/// §2023:14.9.11.4 GR13 to GR19). The engine does not know whether checking is on.</summary>
+/// §2023:14.9.11.4 GR13 to GR19), and what the store of a screen record answers for one field. The engine does not know whether
+/// checking is on.</summary>
 [Flags]
 [GeneratedCodeCallable]
 public enum ScreenConditions
@@ -207,6 +211,9 @@ public enum ScreenConditions
     Implementor = 16,
     /// <summary>EC-DATA-INCOMPATIBLE.</summary>
     DataIncompatible = 32,
+    /// <summary>EC-SIZE-TRUNCATION: the transfer of a numeric or numeric-edited field had a size error (§2023:14.9.1.4 GR22 a and
+    /// b, §2023:14.7.5). The store of the record answers it, and only where checking for the condition is on.</summary>
+    SizeTruncation = 64,
 }
 
 /// <summary>What a screen statement did.</summary>

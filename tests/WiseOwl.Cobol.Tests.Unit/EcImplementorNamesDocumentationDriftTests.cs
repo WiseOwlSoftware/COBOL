@@ -17,15 +17,16 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class EcImplementorNamesDocumentationDriftTests
 {
-    /// <summary>A.1 item 100's population is Table 13's 22 level-2 <c>-IMP</c> exception-names, each fatal because the
-    /// catalog treats every one as fatal. The names themselves are the facts file's, which the audit holds item 100 to.</summary>
+    /// <summary>A.1 item 100's population is Table 13's 22 level-2 <c>-IMP</c> exception-names, each fatal by the catalog's
+    /// determination except EC-SCREEN-IMP, which the rules of the screen statements process as nonfatal (§2023:14.9.1.4
+    /// GR25 c 2). The names themselves are the facts file's, which the audit holds item 100 to.</summary>
     [Fact]
     public void Item100_NamesExactlyTheCatalogsImplementorDefinedLevel2Names()
     {
         var provided = ExceptionCatalog.Level3Rows.Where(i => i.Fatality == EcFatality.Imp).ToList();
         Assert.Equal(22, provided.Count);   // Table 13's EC-level-2-IMP rows — the population is asserted before the audit matches it
         Assert.Equal(22, provided.Select(i => i.Name).Distinct(StringComparer.Ordinal).Count());
-        Assert.All(provided, i => Assert.True(i.IsFatal, i.Name));
+        Assert.All(provided, i => Assert.True(i.IsFatal == (i.Name != ExceptionCatalog.ScreenImplementor), i.Name));
     }
 
     /// <summary>A.1 item 99 says this implementation provides no <c>EC-IMP-suffix</c> name, and the catalog agrees: no

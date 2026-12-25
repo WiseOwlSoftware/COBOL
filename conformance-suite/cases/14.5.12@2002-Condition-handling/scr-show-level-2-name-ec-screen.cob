@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: scr-show-level-2-name-ec-screen
-*> rules: [2002-GR-14.5.12.1-p5, 2014-GR-14.6.12.1-p5, GR-14.6.13.1.1-p6, GR-14.6.13.1.6-T13.128,
-*>     2014-GR-14.6.12.1.5-T14.103]
+*> rules: [2002-GR-14.5.12.1-p5, 2014-GR-14.6.12.1-p5, GR-14.6.13.1.1-p6, 2002-GR-14.5.12.1.5-T14.92,
+*>    2014-GR-14.6.12.1.5-T14.103, GR-14.6.13.1.6-T13.128]
 *> accept: {from: 2002}
 *> requires: [A.4.2, A.3-46]
 *> source-format: free
@@ -17,6 +17,10 @@
 *> EXCEPTION-STATUS reports the level-3 name each time.
 *> A compiler in which the level-2 name enables or selects nothing prints 0, and one that reports the name written in
 *> the USE statement prints EC-SCREEN twice.
+*> §2002:14.5.12.1.5 Table 14 row 92: "EC-SCREEN | | Screen handling exception", the row of the level-2 name above the
+*> rows of the screen conditions (§2014:14.6.12.1.5 Table 14 row 103, §2023:14.6.13.1.6 Table 13 row 128). A compiler
+*> whose table lacks the name does not translate the directive or the USE statement, and one in which the name is not
+*> the level above EC-SCREEN-LINE-NUMBER and EC-SCREEN-STARTING-COLUMN prints 0.
 *> The later texts have the same hierarchy: §2014:14.6.12.1 p5, §2023:14.6.13.1.1 p6.
 >>TURN EC-SCREEN CHECKING ON
 IDENTIFICATION DIVISION.
