@@ -1,7 +1,8 @@
 {"rule-digest": "179dc64f488beda1",
  "parts": [
-  {"id": "record", "text": "DATA RECORD IS", "observable": "yes", "restricts": "no"},
-  {"id": "records", "text": "DATA RECORDS ARE with several names", "observable": "yes", "restricts": "no"}],
+  {"id": "record", "text": "DATA RECORD and one data-name", "observable": "yes", "restricts": "no"},
+  {"id": "records", "text": "DATA RECORDS with several data-names", "observable": "yes", "restricts": "no"},
+  {"id": "words", "text": "IS and ARE left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-VII_3_5_2", "test-digest": "0efd7972181521d3", "shows": ["records"], "how": "read", "reader": "opus"},
-  {"test": "pb7031_fd_optional_words_omitted_85", "test-digest": "39fad016aa4c9d5e", "shows": ["record"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb7031_fd_optional_words_omitted_85", "test-digest": "0162e7362692aa69", "shows": ["record", "words"], "how": "read", "reader": "opus"}]}

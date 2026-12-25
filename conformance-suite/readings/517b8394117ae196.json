@@ -1,5 +1,6 @@
 {"rule-digest": "517b8394117ae196",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "contains", "text": "an entry that contains the OCCURS clause: every occurrence has the value", "observable": "yes", "restricts": "no"},
+  {"id": "subordinate", "text": "an entry subordinate to an OCCURS clause: every occurrence has the value", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb577_odo_value_initial_state", "test-digest": "ae42115551d2e4d1", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb577_odo_value_initial_state", "test-digest": "a80073ceb4f6da50", "shows": ["contains", "subordinate"], "how": "read", "reader": "opus"}]}

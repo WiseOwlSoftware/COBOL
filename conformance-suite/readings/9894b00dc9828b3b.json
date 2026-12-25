@@ -8,4 +8,4 @@
  "pairs": [
   {"test": "receive_from_a_tag_of_no_requestor_2023", "test-digest": "6638b1339fb694f7", "shows": ["phrase"], "how": "read", "reader": "opus"},
   {"test": "receive_one_way_then_its_end_2023", "test-digest": "3d0d5142acfb4e2d", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "receive_refused_without_its_phrase_2023", "test-digest": "fa9748243e540c8c", "shows": ["when", "use", "none"], "how": "read", "reader": "opus"}]}
+  {"test": "receive_refused_without_its_phrase_2023", "test-digest": "211e68b50377d4e9", "shows": ["when", "when-end", "use", "none"], "how": "read", "reader": "opus"}]}

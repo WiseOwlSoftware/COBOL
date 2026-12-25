@@ -1,5 +1,10 @@
 {"rule-digest": "153f5d83ccfd16a6",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "delete", "text": "the invalid key condition can occur in a DELETE statement, which is then unsuccessful", "observable": "yes", "restricts": "no"},
+  {"id": "read", "text": "the invalid key condition can occur in a READ statement, which is then unsuccessful", "observable": "yes", "restricts": "no"},
+  {"id": "rewrite", "text": "the invalid key condition can occur in a REWRITE statement, which is then unsuccessful", "observable": "yes", "restricts": "no"},
+  {"id": "start", "text": "the invalid key condition can occur in a START statement, which is then unsuccessful", "observable": "yes", "restricts": "no"},
+  {"id": "write", "text": "the invalid key condition can occur in a WRITE statement, which is then unsuccessful", "observable": "yes", "restricts": "no"},
+  {"id": "file", "text": "the file is not affected", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VIII_1_3_1-p1-use-85", "test-digest": "975463760be368ae", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VIII_1_3_1-p1-use-85", "test-digest": "054380e44a2b5b24", "shows": ["delete", "read", "rewrite", "start", "write", "file"], "how": "read", "reader": "opus"}]}

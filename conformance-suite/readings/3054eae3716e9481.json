@@ -5,10 +5,12 @@
   {"id": "phrase-order", "text": "the first occurrence of the EDITING phrase shall be for the leftmost symbol and the second for the rightmost", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-13_18_40_3-36", "test-digest": "0b4124eb3a9fcf53", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "c13r-picture-editing-legal", "test-digest": "c0de8d0aae429711", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "c13r-picture-editing-phrase-order-flagged", "test-digest": "8d9bc01a91cfcb37", "shows": ["phrase-order"], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-editing-legal", "test-digest": "5b437b2fe372833a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-editing-phrase-order-flagged", "test-digest": "dfcf50371a974d55", "shows": ["phrase-order"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-minus-in-middle-flagged", "test-digest": "9e89d5d79b18b605", "shows": ["minus-place"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-sign-in-middle-flagged", "test-digest": "059c0e36cefac87b", "shows": ["plus-place"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-strings-legal", "test-digest": "9cde1198f1e6a513", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb530_picture_editing_order_2023", "test-digest": "5e3dd3ecda723121", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb855-picture-editing-es-mid-string", "test-digest": "cbae54b2c50b70a4", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb855-picture-editing-es-mid-string", "test-digest": "cbae54b2c50b70a4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "picture-minus-in-the-middle", "test-digest": "d144e72e1d493d7d", "shows": ["minus-place"], "how": "read", "reader": "opus"},
+  {"test": "picture-minus-in-the-middle-control", "test-digest": "34b9d6c976762fd3", "shows": [], "how": "read", "reader": "opus"}]}

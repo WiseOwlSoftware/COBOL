@@ -12,7 +12,8 @@
  "pairs": [
   {"test": "g2mrg-format-arms", "test-digest": "c0fd13fc01b8711e", "shows": ["records", "termination"], "how": "read", "reader": "opus"},
   {"test": "merge_continues_after_a_write_that_is_not_successful", "test-digest": "1410ca5eea5916b7", "shows": ["use-write", "termination"], "how": "read", "reader": "opus"},
-  {"test": "merge_ends_at_a_write_that_is_not_successful", "test-digest": "6be708a115aff333", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "merge_continues_after_an_exception_of_a_giving_file", "test-digest": "6430a38a152a0675", "shows": ["open-nonfatal"], "how": "read", "reader": "opus"},
+  {"test": "merge_ends_at_a_write_that_is_not_successful", "test-digest": "83fa8395c6964306", "shows": ["terminate"], "how": "read", "reader": "opus"},
   {"test": "merge_giving_goes_on_after_a_failed_write", "test-digest": "69eb5dda34f9c52b", "shows": ["use-write", "termination"], "how": "read", "reader": "opus"},
   {"test": "merge_giving_relative_file_sets_key", "test-digest": "b92a8e0b11373f1a", "shows": ["relative-key"], "how": "read", "reader": "opus"},
   {"test": "pb5612_merge_giving_open_fatal_2002", "test-digest": "dabb5927f77762e6", "shows": ["open"], "how": "read", "reader": "opus"},

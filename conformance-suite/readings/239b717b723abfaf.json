@@ -9,4 +9,5 @@
   {"test": "cd-input-without-record", "test-digest": "a48485ea15a27fc0", "shows": ["required"], "how": "read", "reader": "opus"},
   {"test": "cd-io-record-required-refusal-control", "test-digest": "d88b2e0dd3cc46e6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "cd-io-without-record", "test-digest": "76c9f85ba2dcf795", "shows": ["required"], "how": "read", "reader": "opus"},
-  {"test": "w85_pb7035_cd_entry_legal_forms", "test-digest": "2e1b0d07e0bded62", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "w85_pb7035_cd_entry_legal_forms", "test-digest": "2e1b0d07e0bded62", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7196_cd_input_optional_phrases", "test-digest": "1039cd4145c119a9", "shows": ["after-clauses", "after-series"], "how": "read", "reader": "opus"}]}

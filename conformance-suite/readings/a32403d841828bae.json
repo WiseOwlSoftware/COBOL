@@ -2,7 +2,8 @@
  "parts": [
   {"id": "a", "text": "data-name-1 in a different report group: added when that report group is processed", "observable": "yes", "restricts": "no"},
   {"id": "b", "text": "data-name-1 in the current report group: added during its processing, before any of its lines are printed", "observable": "yes", "restricts": "no"},
-  {"id": "c1", "text": "identifier or expression, no UPON phrase: added whenever any GENERATE statement is executed for the report or any of its details", "observable": "yes", "restricts": "no"},
+  {"id": "c1-report", "text": "c) 1. no UPON phrase: added whenever a GENERATE report-name is executed for the current report", "observable": "yes", "restricts": "no"},
+  {"id": "c1-detail", "text": "c) 1. and whenever a GENERATE is executed for any detail of the current report", "observable": "yes", "restricts": "no"},
   {"id": "c2", "text": "with an UPON phrase: added only for a detail referenced by the UPON phrase", "observable": "yes", "restricts": "no"},
   {"id": "twice", "text": "two or more instances of identifier-1 of the same data item: added as many times", "observable": "yes", "restricts": "no"},
   {"id": "twice-data-name-1", "text": "two or more instances of data-name-1 of the same data item: added as many times", "observable": "yes", "restricts": "no"},
@@ -10,12 +11,12 @@
  "pairs": [
   {"test": "2002-GR-13_16_52_3-7", "test-digest": "88168abed1184c46", "shows": ["twice"], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_54_3-7", "test-digest": "00a9d5e5e25fa0d6", "shows": ["c2"], "how": "read", "reader": "opus"},
-  {"test": "g2sum01_sum_cd_addends_timing", "test-digest": "abdce4fe149c9d46", "shows": ["a", "c1", "c2", "twice", "upon-twice"], "how": "read", "reader": "opus"},
+  {"test": "g2sum01_sum_cd_addends_timing", "test-digest": "abdce4fe149c9d46", "shows": ["a", "c1-detail", "c2", "twice", "upon-twice"], "how": "read", "reader": "opus"},
   {"test": "g2sum01_sum_cd_addends_timing-ws", "test-digest": "934158a5b4431824", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb4552_report_sum_upon_reset_rounded", "test-digest": "36ff605742532761", "shows": ["upon-twice"], "how": "read", "reader": "opus"},
   {"test": "pb5127_detail_use_computes_source_before_rolled_addition", "test-digest": "087c5819a3072e9c", "shows": ["a"], "how": "read", "reader": "opus"},
-  {"test": "pb5249_generate_report_name_sum_upon", "test-digest": "2f048f00a6b5312c", "shows": ["c1", "twice"], "how": "read", "reader": "opus"},
+  {"test": "pb5249_generate_report_name_sum_upon", "test-digest": "2f048f00a6b5312c", "shows": ["c1-report", "c1-detail", "c2", "twice"], "how": "read", "reader": "opus"},
   {"test": "pb5337_generate_report_name_sums_detail_entry", "test-digest": "fccc020ba46f4bfb", "shows": ["a"], "how": "read", "reader": "opus"},
   {"test": "pb8481_sum_varying_counter_conditions", "test-digest": "ec598d569a995c91", "shows": [], "how": "read", "reader": "opus"},
   {"test": "sum-size-indicator-of-one-group-and-a-name-twice", "test-digest": "335bf531544bd4a1", "shows": ["twice-data-name-1"], "how": "read", "reader": "opus"},
-  {"test": "sum_addition_times", "test-digest": "678d343d40006db7", "shows": ["b"], "how": "read", "reader": "opus"}]}
+  {"test": "sum_addition_times", "test-digest": "57fb26f384ae6d56", "shows": ["a", "b", "c1-detail", "c2", "twice-data-name-1", "upon-twice"], "how": "read", "reader": "opus"}]}

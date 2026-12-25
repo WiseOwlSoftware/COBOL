@@ -31,6 +31,11 @@
   {"test": "suite14-sum-report-footing-of-report-heading", "test-digest": "d5be7b0733affd71", "shows": ["rf"], "how": "read", "reader": "opus"},
   {"test": "suite14_sum_of_other_group_types", "test-digest": "800bd5d3f1dbefd9", "shows": ["permitted"], "how": "read", "reader": "opus"},
   {"test": "suite23_sum_counter_signed_and_its_addends", "test-digest": "d82e3fa62bde5f06", "shows": ["lower-cf"], "how": "read", "reader": "opus"},
+  {"test": "sum-in-a-detail-of-a-control-footing-entry", "test-digest": "20f92491c0c48770", "shows": ["detail"], "how": "read", "reader": "opus"},
+  {"test": "sum-in-a-detail-of-a-control-footing-entry-control", "test-digest": "0dde155b81ae073f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "sum-in-a-footing-of-a-higher-footing-entry", "test-digest": "aee6f529aafdab6a", "shows": ["cf"], "how": "read", "reader": "opus"},
+  {"test": "sum-in-a-footing-of-a-higher-footing-entry-control", "test-digest": "f36db7028b6c0141", "shows": ["lower-cf"], "how": "read", "reader": "opus"},
   {"test": "sum-of-an-item-of-a-higher-footing-flagged", "test-digest": "61bb8b22899d48b1", "shows": ["cf"], "how": "read", "reader": "opus"},
-  {"test": "sum_addition_times", "test-digest": "678d343d40006db7", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "sum_in_a_footing_below_another", "test-digest": "0227be9560d0aa80", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "sum_addition_times", "test-digest": "57fb26f384ae6d56", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "sum_in_a_footing_below_another", "test-digest": "0227be9560d0aa80", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "sum_of_an_addend_with_more_levels_of_repetition", "test-digest": "b14c14a88bba60bb", "shows": ["superordinate"], "how": "read", "reader": "opus"}]}

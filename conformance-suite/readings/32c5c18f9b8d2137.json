@@ -6,4 +6,4 @@
   {"id": "depending", "text": "the VALUE of the DEPENDING ON item is placed after the variable occurrence item is initialized", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_5_15_6-5", "test-digest": "a24fe99054830a48", "shows": ["group"], "how": "read", "reader": "opus"},
-  {"test": "pb577_odo_value_initial_state", "test-digest": "ae42115551d2e4d1", "shows": ["group", "item", "subordinate"], "how": "read", "reader": "opus"}]}
+  {"test": "pb577_odo_value_initial_state", "test-digest": "a80073ceb4f6da50", "shows": ["group", "item", "subordinate", "depending"], "how": "read", "reader": "opus"}]}

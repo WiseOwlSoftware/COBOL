@@ -11,9 +11,11 @@
   {"id": "locale-no-name", "text": "LOCALE without a locale-name", "observable": "yes", "restricts": "no"},
   {"id": "locale-words", "text": "IS left out of LOCALE and of SIZE", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-13_16_38_4-14", "test-digest": "9a83397e4858db1b", "shows": ["locale-no-name"], "how": "read", "reader": "opus"},
   {"test": "FMT-13_18_40_2", "test-digest": "438bdec48cbb3b4f", "shows": ["basic"], "how": "read", "reader": "opus"},
-  {"test": "pb490_editing_simple_insertion", "test-digest": "1c1385e94aed9671", "shows": ["editing", "for"], "how": "read", "reader": "opus"},
+  {"test": "pb490_editing_simple_insertion", "test-digest": "482430c7f79ea9cd", "shows": ["editing", "for"], "how": "read", "reader": "opus"},
   {"test": "pb491_editing_variable_width", "test-digest": "509ce09e8d5026bc", "shows": ["basic", "editing", "for-negative"], "how": "read", "reader": "opus"},
-  {"test": "pb528_picture_editing_transparency_2023", "test-digest": "db14050433847e1b", "shows": ["editing", "for-negative", "for-positive"], "how": "read", "reader": "opus"},
-  {"test": "picture-editing-without-is-and-positive-first", "test-digest": "07f2579195e570ca", "shows": ["for", "for-negative", "positive-first", "no-is"], "how": "read", "reader": "opus"},
-  {"test": "suite14_picture_locale_declared", "test-digest": "2754859a3882bc44", "shows": ["locale"], "how": "read", "reader": "opus"}]}
+  {"test": "pb528_picture_editing_transparency_2023", "test-digest": "4295736c98202b3e", "shows": ["editing", "for-negative", "for-positive"], "how": "read", "reader": "opus"},
+  {"test": "picture-editing-without-is-and-positive-first", "test-digest": "12a7378a01a771da", "shows": ["for", "for-negative", "positive-first", "no-is"], "how": "read", "reader": "opus"},
+  {"test": "suite14_picture_locale_declared", "test-digest": "2754859a3882bc44", "shows": ["locale"], "how": "read", "reader": "opus"},
+  {"test": "w66g_pb1475_strong_type_locale_identification", "test-digest": "03aba36f2263faeb", "shows": ["locale-words"], "how": "read", "reader": "opus"}]}

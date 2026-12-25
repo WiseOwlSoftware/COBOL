@@ -19,6 +19,6 @@
   {"test": "g85_bf36_07", "test-digest": "0e6408d08507e110", "shows": ["rel-fits", "rel-not-set", "np-advance", "np-not-set"], "how": "read", "reader": "opus"},
   {"test": "pb6025_relative_next_group_past_page_limit_85", "test-digest": "1f16364707c60c47", "shows": ["rel-exceeds", "rel-not-set"], "how": "read", "reader": "opus"},
   {"test": "pb6778_next_page_detail_after_suppressed_85", "test-digest": "828ccb081603a440", "shows": ["np-not-set"], "how": "read", "reader": "opus"},
-  {"test": "pb9112_saved_next_group_line_counter_85", "test-digest": "c9963d289a1c1de1", "shows": ["abs-saved-otherwise", "rel-saved-fits", "rel-saved-exceeds"], "how": "read", "reader": "opus"},
+  {"test": "pb9112_saved_next_group_line_counter_85", "test-digest": "74ed04c65c958712", "shows": ["abs-saved-less", "abs-saved-otherwise", "rel-saved-fits", "rel-saved-exceeds"], "how": "read", "reader": "opus"},
   {"test": "pb9540_saved_next_group_not_set_by_final_group_85", "test-digest": "a8d5647e1974e59a", "shows": ["abs-advance", "rel-fits", "rel-exceeds", "rel-not-set", "rel-saved-fits", "np-not-set"], "how": "read", "reader": "opus"},
   {"test": "rw85-next-page-with-a-saved-next-group", "test-digest": "1eec992e7f1dc5e1", "shows": ["np-advance", "np-saved-less", "np-saved-otherwise"], "how": "read", "reader": "opus"}]}

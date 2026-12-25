@@ -8,4 +8,4 @@
   {"id": "asterisks", "text": "suppression with asterisks", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_38_4-1", "test-digest": "b43f8cfcd184a459", "shows": ["special", "asterisks"], "how": "read", "reader": "sonnet"},
-  {"test": "pb490_editing_simple_insertion", "test-digest": "1c1385e94aed9671", "shows": ["simple", "fixed", "floating", "spaces"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "pb490_editing_simple_insertion", "test-digest": "482430c7f79ea9cd", "shows": ["simple", "fixed", "floating", "spaces"], "how": "read", "reader": "opus"}]}
