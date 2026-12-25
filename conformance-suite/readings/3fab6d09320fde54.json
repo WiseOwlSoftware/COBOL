@@ -1,10 +1,12 @@
 {"rule-digest": "3fab6d09320fde54",
  "parts": [
   {"id": "a-d", "text": "the comparison starts at the leftmost text word; unmatched words are copied and it moves on", "observable": "yes", "restricts": "no"},
-  {"id": "b", "text": "equal character for character, separators comma, semicolon and space counting as one space", "observable": "yes", "restricts": "no"},
+  {"id": "b", "text": "equal character for character, a separator comma counts as one space", "observable": "yes", "restricts": "no"},
   {"id": "b-case", "text": "a lowercase letter equals the uppercase letter", "observable": "yes", "restricts": "no"},
   {"id": "c", "text": "the next REPLACING operands are tried in order", "observable": "yes", "restricts": "no"},
-  {"id": "e", "text": "after a match the cycle starts again after the matched words", "observable": "yes", "restricts": "no"}],
+  {"id": "e", "text": "after a match the cycle starts again after the matched words", "observable": "yes", "restricts": "no"},
+  {"id": "b-semicolon", "text": "so does a separator semicolon", "observable": "yes", "restricts": "no"},
+  {"id": "b-spaces", "text": "so does a sequence of several spaces", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-XII_2_4-5", "test-digest": "037218cb7e4b8c0c", "shows": ["a-d", "b", "c", "e"], "how": "read", "reader": "opus"},
   {"test": "copy-replacing-ignores-the-case-of-words-85", "test-digest": "b5cfe9d95638fea8", "shows": ["b-case"], "how": "read", "reader": "opus"},

@@ -1,5 +1,8 @@
 {"rule-digest": "b61f7150975da837",
  "parts": [
-  {"id": "rule", "text": "without PAGE and CONTROL the item is presented once after INITIATE", "observable": "yes", "restricts": "no"}],
+  {"id": "once", "text": "the item is presented the first time after INITIATE", "observable": "yes", "restricts": "no"},
+  {"id": "again", "text": "and again after the next INITIATE", "observable": "yes", "restricts": "no"},
+  {"id": "spaces-value", "text": "thereafter spaces for an item with VALUE", "observable": "yes", "restricts": "no"},
+  {"id": "spaces-source", "text": "thereafter spaces for an item with SOURCE", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-XIII_3_13_4-2", "test-digest": "b24d443198567091", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-XIII_3_13_4-2", "test-digest": "b24d443198567091", "shows": ["once", "again", "spaces-value"], "how": "read", "reader": "opus"}]}

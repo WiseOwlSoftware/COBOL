@@ -1,8 +1,10 @@
 {"rule-digest": "ac101dc69db23764",
  "parts": [
-  {"id": "national", "text": "usage national: the national representation", "observable": "yes", "restricts": "no"},
-  {"id": "alphanumeric", "text": "otherwise the alphanumeric representation", "observable": "yes", "restricts": "no"}],
+  {"id": "insertion-national", "text": "an insertion character, usage national", "observable": "yes", "restricts": "no"},
+  {"id": "replacement-national", "text": "a replacement character, usage national", "observable": "yes", "restricts": "no"},
+  {"id": "insertion-alphanumeric", "text": "an insertion character, otherwise", "observable": "yes", "restricts": "no"},
+  {"id": "replacement-alphanumeric", "text": "a replacement character, otherwise", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-13_16_38_3-2", "test-digest": "c5869271b71ea26b", "shows": ["national", "alphanumeric"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb490_editing_simple_insertion", "test-digest": "1c1385e94aed9671", "shows": ["alphanumeric"], "how": "read", "reader": "claude-sonnet-5-6"},
-  {"test": "pb492_national_edited_2023", "test-digest": "3f2c2b6ffd7810ee", "shows": ["national"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-GR-13_16_38_3-2", "test-digest": "c5869271b71ea26b", "shows": ["insertion-national", "insertion-alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "pb490_editing_simple_insertion", "test-digest": "1c1385e94aed9671", "shows": ["insertion-alphanumeric", "replacement-alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "pb492_national_edited_2023", "test-digest": "3f2c2b6ffd7810ee", "shows": ["insertion-national"], "how": "read", "reader": "opus"}]}

@@ -3,9 +3,11 @@
   {"id": "format", "text": "the allocation and format of the index", "observable": "implementor", "restricts": "no", "clause": "§2002:13.16.36.3", "quote": "The allocation and format of the index defined by index-name-1 are dependent on the implementor and the hardware"},
   {"id": "range", "text": "the range includes the values for the occurrence numbers (1 - integer-2) through (2 * integer-2)", "observable": "yes", "restricts": "no"},
   {"id": "modified", "text": "an index may be modified only by PERFORM VARYING, SEARCH and SET", "observable": "yes", "restricts": "yes"},
-  {"id": "exception", "text": "a value outside the range allowed sets EC-RANGE-INDEX to exist", "observable": "yes", "restricts": "no"}],
+  {"id": "permitted", "text": "PERFORM VARYING, SEARCH and SET modify an index", "observable": "yes", "restricts": "no"},
+  {"id": "exception-set", "text": "SET with a value outside the range sets EC-RANGE-INDEX to exist", "observable": "yes", "restricts": "no"},
+  {"id": "exception-perform-varying", "text": "PERFORM VARYING with a value outside the range sets EC-RANGE-INDEX to exist", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_36_3-2", "test-digest": "5fed114c240e6e8b", "shows": ["range"], "how": "read", "reader": "opus"},
-  {"test": "suite02-index-name-as-move-receiver", "test-digest": "151908369f7c516d", "shows": ["modified"], "how": "read", "reader": "sonnet"},
-  {"test": "suite02_index_name_set", "test-digest": "d699567b064722cb", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "suite02_index_out_of_the_range", "test-digest": "fd94ee7f53d02866", "shows": ["range", "exception"], "how": "read", "reader": "sonnet"}]}
+  {"test": "suite02-index-name-as-move-receiver", "test-digest": "151908369f7c516d", "shows": ["modified"], "how": "read", "reader": "opus"},
+  {"test": "suite02_index_name_set", "test-digest": "d699567b064722cb", "shows": ["permitted"], "how": "read", "reader": "opus"},
+  {"test": "suite02_index_out_of_the_range", "test-digest": "fd94ee7f53d02866", "shows": ["range", "exception-set"], "how": "read", "reader": "opus"}]}

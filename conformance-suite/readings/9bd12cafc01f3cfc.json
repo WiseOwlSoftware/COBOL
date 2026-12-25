@@ -2,10 +2,11 @@
  "parts": [
   {"id": "modes", "text": "a file is opened in all four modes in one run unit", "observable": "yes", "restricts": "no"},
   {"id": "close-first", "text": "a second OPEN needs a CLOSE in between", "observable": "yes", "restricts": "no"},
-  {"id": "not-reel", "text": "CLOSE REEL or UNIT is not such a CLOSE", "observable": "yes", "restricts": "no"},
-  {"id": "not-lock", "text": "CLOSE WITH LOCK is not such a CLOSE", "observable": "yes", "restricts": "no"}],
+  {"id": "not-lock", "text": "CLOSE WITH LOCK is not such a CLOSE", "observable": "yes", "restricts": "no"},
+  {"id": "not-reel", "text": "CLOSE REEL is not such a CLOSE", "observable": "yes", "restricts": "no"},
+  {"id": "not-unit", "text": "CLOSE UNIT is not such a CLOSE", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VII_4_2_4-3-use-85", "test-digest": "5391385ae417ecab", "shows": ["not-lock"], "how": "read", "reader": "sonnet"},
+  {"test": "1985-GR-VII_4_2_4-3-use-85", "test-digest": "5391385ae417ecab", "shows": ["not-lock"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VII_4_3_4-5", "test-digest": "3dd6f61b31b90d9c", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "e85-seq-open-of-open-file", "test-digest": "df086d6261a136bf", "shows": ["close-first", "not-reel"], "how": "read", "reader": "sonnet"},
+  {"test": "e85-seq-open-of-open-file", "test-digest": "df086d6261a136bf", "shows": ["close-first", "not-reel"], "how": "read", "reader": "opus"},
   {"test": "g85_f19_01", "test-digest": "bf3d056a2d209ea5", "shows": ["modes"], "how": "read", "reader": "opus"}]}

@@ -4,8 +4,8 @@
       *>    1985-GR-VI.5.7.4-1, 1985-FMT-XIII.3.14.2,
       *>    1985-GR-XIII.3.14.4-1, 2014-GR-13.18.33-p1,
       *>    2014-SR-13.16.2-2, 2014-SR-13.16.2-1, 2014-GR-13.18.33.3-1,
-      *>    2002-SR-13.14.2-1]
-      *> accept: [85, 2002, 2014]
+      *>    2002-SR-13.14.2-1, GR-13.18.33.1-p1]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB1246 - the positive twin of the pb1246-* negatives.  ISO 13.11.1 (a record description's first entry has level-number 1), 8.5.1.3.2 (a level-77

@@ -9,7 +9,20 @@
  "pairs": [
   {"test": "2014-SR-13_15_2-11", "test-digest": "e4461a4df48efa3d", "shows": ["picture"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_15_2-11-2", "test-digest": "46d9f69ea37dc057", "shows": ["column"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_15_2-11-2-control", "test-digest": "647206f4dd8f7259", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_15_2-11-3", "test-digest": "216a1c5939e0f601", "shows": ["source"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_15_2-11-3-control", "test-digest": "f695e4ceca567886", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_15_2-11-4", "test-digest": "f71ebe940302b423", "shows": ["value"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_15_2-11-4-control", "test-digest": "ddea774d21205846", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_15_2-11-6", "test-digest": "bac1dbe67b4d6dab", "shows": ["group-indicate"], "how": "read", "reader": "opus"},
-  {"test": "c13d-rgd-sum-on-group", "test-digest": "537fd751beb32303", "shows": ["sum"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-SR-13_15_2-11-6-control", "test-digest": "0d503e47d2053b33", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_15_2-11-control", "test-digest": "6e085f4921d5498b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_28_2-1-ok", "test-digest": "51de585fc0085965", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13d-rgd-sum-on-group", "test-digest": "537fd751beb32303", "shows": ["sum"], "how": "read", "reader": "opus"},
+  {"test": "c13d-rgd-sum-on-group-control", "test-digest": "682ff3b280fe17fa", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2-rgd-elementary-clauses", "test-digest": "af1f63db37103d14", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1245-group-indicate-no-column-ok", "test-digest": "2e463af005ec021b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1245-group-indicate-not-detail-ok", "test-digest": "5bbb2fbf223479b7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5079-format-2-no-optional-clause-legal", "test-digest": "899a07c09d2810c7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5079-format-2-without-format-3-legal", "test-digest": "c5008450eb505018", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5079-usage-on-unprinted-format-3-legal", "test-digest": "099236dd6b8204bd", "shows": [], "how": "read", "reader": "opus"}]}

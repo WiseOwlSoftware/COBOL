@@ -1,11 +1,15 @@
 {"rule-digest": "c768390349f8647a",
  "parts": [
   {"id": "applies", "text": "segmentation can be applied to a program with the statement", "observable": "yes", "restricts": "no"},
-  {"id": "not-independent", "text": "a, a statement outside an independent segment: the procedures lie in non-independent segments or in one independent segment", "observable": "yes", "restricts": "yes"},
-  {"id": "independent", "text": "b, a statement in an independent segment: the procedures lie in non-independent segments or in the same segment", "observable": "yes", "restricts": "yes"}],
+  {"id": "not-independent", "text": "a, a statement outside an independent segment: the procedures must not lie in two independent segments", "observable": "yes", "restricts": "yes"},
+  {"id": "independent", "text": "b, a statement in an independent segment: the procedures must not lie in another independent segment", "observable": "yes", "restricts": "yes"},
+  {"id": "a1", "text": "a1, the statement and the procedures in non-independent segments are allowed", "observable": "yes", "restricts": "no"},
+  {"id": "a2", "text": "a2, the procedures in one independent segment are allowed", "observable": "yes", "restricts": "no"},
+  {"id": "b1", "text": "b1, the statement in an independent segment, the procedures in non-independent ones, is allowed", "observable": "yes", "restricts": "no"},
+  {"id": "b2", "text": "b2, the procedures in the same independent segment are allowed", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-XI_4_1_4-13", "test-digest": "5286182ec7cc8e34", "shows": ["applies"], "how": "read", "reader": "opus"},
-  {"test": "e85-merge-proc-other-independent-segment", "test-digest": "ef63a1629899eea1", "shows": ["independent"], "how": "read", "reader": "sonnet"},
-  {"test": "e85-merge-proc-other-independent-segment-control", "test-digest": "abd2e704ccf6ed82", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "e85-merge-procs-two-independent-segments", "test-digest": "cc9e3e4bedf49fc7", "shows": ["not-independent"], "how": "read", "reader": "sonnet"},
-  {"test": "e85-merge-procs-two-independent-segments-control", "test-digest": "284c737f737b56d8", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "1985-GR-XI_4_1_4-13", "test-digest": "5286182ec7cc8e34", "shows": ["applies", "a2"], "how": "read", "reader": "opus"},
+  {"test": "e85-merge-proc-other-independent-segment", "test-digest": "ef63a1629899eea1", "shows": ["independent"], "how": "read", "reader": "opus"},
+  {"test": "e85-merge-proc-other-independent-segment-control", "test-digest": "abd2e704ccf6ed82", "shows": ["b2"], "how": "read", "reader": "opus"},
+  {"test": "e85-merge-procs-two-independent-segments", "test-digest": "cc9e3e4bedf49fc7", "shows": ["not-independent"], "how": "read", "reader": "opus"},
+  {"test": "e85-merge-procs-two-independent-segments-control", "test-digest": "284c737f737b56d8", "shows": ["a2"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "2c398ceb8e2256e4",
+ "parts": [
+  {"id": "container", "text": "a program that contains another has the header", "observable": "yes", "restricts": "yes"},
+  {"id": "contained", "text": "a contained program has the header", "observable": "yes", "restricts": "yes"}],
+ "pairs": []}

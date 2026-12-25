@@ -3,5 +3,10 @@
   {"id": "function", "text": "referenced in a function identifier", "observable": "yes", "restricts": "yes"},
   {"id": "inline", "text": "or inline method invocation", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-13_7_5_1_3-p3-2", "test-digest": "aea4301c43f30a41", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13r-report-item-function-elementary-legal", "test-digest": "2eb8a965bebba87c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13r-report-item-group-in-function-flagged", "test-digest": "10298e7a726a37b8", "shows": ["function"], "how": "read", "reader": "opus"},
-  {"test": "c13r-report-item-group-in-inline-invocation-flagged", "test-digest": "cb2924cbc36369d2", "shows": ["inline"], "how": "read", "reader": "opus"}]}
+  {"test": "c13r-report-item-group-in-inline-invocation-flagged", "test-digest": "cb2924cbc36369d2", "shows": ["inline"], "how": "read", "reader": "opus"},
+  {"test": "c13r-report-item-method-argument-legal", "test-digest": "998b7c9cf39c71c3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "sum_counter_as_function_argument", "test-digest": "2695242b26a24bca", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "sum_counter_as_inline_argument", "test-digest": "2fbd4526cfb39735", "shows": [], "how": "read", "reader": "opus"}]}

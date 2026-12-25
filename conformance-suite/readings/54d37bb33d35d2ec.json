@@ -1,8 +1,10 @@
 {"rule-digest": "54d37bb33d35d2ec",
  "parts": [
-  {"id": "perform", "text": "a PERFORM statement refers to the procedure-names from outside", "observable": "yes", "restricts": "no"},
-  {"id": "only-perform", "text": "another statement can not refer to them", "observable": "yes", "restricts": "yes"}],
+  {"id": "perform-nondeclarative", "text": "a PERFORM in a nondeclarative procedure may refer to a procedure-name associated with a USE BEFORE REPORTING statement", "observable": "yes", "restricts": "no"},
+  {"id": "perform-declarative", "text": "a PERFORM in another declarative section may refer to it", "observable": "yes", "restricts": "no"},
+  {"id": "only-nondeclarative", "text": "a statement other than PERFORM in a nondeclarative procedure may not", "observable": "yes", "restricts": "yes"},
+  {"id": "only-declarative", "text": "a statement other than PERFORM in a different declarative section may not", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb7034_use_before_reporting_and_suppress_85", "test-digest": "02c327040f861e51", "shows": ["perform"], "how": "read", "reader": "opus"},
-  {"test": "rw85-go-to-a-reporting-procedure", "test-digest": "e925dda88759cac8", "shows": ["only-perform"], "how": "read", "reader": "sonnet"},
-  {"test": "rw85-reporting-procedure-performed-ok", "test-digest": "1f5f280366aa6711", "shows": ["perform"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb7034_use_before_reporting_and_suppress_85", "test-digest": "02c327040f861e51", "shows": ["perform-nondeclarative"], "how": "read", "reader": "opus"},
+  {"test": "rw85-go-to-a-reporting-procedure", "test-digest": "e925dda88759cac8", "shows": ["only-nondeclarative"], "how": "read", "reader": "opus"},
+  {"test": "rw85-reporting-procedure-performed-ok", "test-digest": "1f5f280366aa6711", "shows": ["perform-nondeclarative"], "how": "read", "reader": "opus"}]}

@@ -1,5 +1,10 @@
 {"rule-digest": "c83ecb5748fa84d9",
  "parts": [
-  {"id": "ends", "text": "the first and last character of every range of the row, in words", "observable": "yes", "restricts": "no"}],
+  {"id": "hyphen", "text": "the hyphen-minus, 002D, is permitted in a user-defined word", "observable": "yes", "restricts": "no"},
+  {"id": "underscore", "text": "the underscore, 005F, is permitted in a user-defined word", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "b3_item_3_characters", "test-digest": "3a703d99b7dbaa42", "shows": ["ends"], "how": "read", "reader": "sonnet"}]}
+  {"test": "b3_item_3_characters", "test-digest": "3a703d99b7dbaa42", "shows": ["hyphen", "underscore"], "how": "read", "reader": "opus"},
+  {"test": "pb4234-leading-underscore-in-a-word", "test-digest": "cc52876ad8d34470", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb4234-trailing-underscore-in-a-word", "test-digest": "148041fffa935743", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb4278-leading-hyphen-in-a-word", "test-digest": "fd5913b7b412769b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb4278-trailing-hyphen-in-a-word", "test-digest": "602d2b6afb86bd3f", "shows": [], "how": "read", "reader": "opus"}]}

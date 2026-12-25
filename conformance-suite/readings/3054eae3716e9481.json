@@ -1,7 +1,13 @@
 {"rule-digest": "3054eae3716e9481",
  "parts": [
-  {"id": "sign-place", "text": "The symbol '+' or the symbol '-', when used, shall be either the leftmost or the rightmost symbol", "observable": "yes", "restricts": "yes"},
+  {"id": "plus-place", "text": "The symbol '+' only as the leftmost or the rightmost symbol", "observable": "yes", "restricts": "yes"},
+  {"id": "minus-place", "text": "The symbol '-' only as the leftmost or the rightmost symbol", "observable": "yes", "restricts": "yes"},
   {"id": "phrase-order", "text": "the first occurrence of the EDITING phrase shall be for the leftmost symbol and the second for the rightmost", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "SR-13_18_40_3-36", "test-digest": "0b4124eb3a9fcf53", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-editing-legal", "test-digest": "c0de8d0aae429711", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-editing-phrase-order-flagged", "test-digest": "8d9bc01a91cfcb37", "shows": ["phrase-order"], "how": "read", "reader": "opus"},
-  {"test": "c13r-picture-sign-in-middle-flagged", "test-digest": "059c0e36cefac87b", "shows": ["sign-place"], "how": "read", "reader": "opus"}]}
+  {"test": "c13r-picture-sign-in-middle-flagged", "test-digest": "059c0e36cefac87b", "shows": ["plus-place"], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-strings-legal", "test-digest": "9cde1198f1e6a513", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb530_picture_editing_order_2023", "test-digest": "5e3dd3ecda723121", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb855-picture-editing-es-mid-string", "test-digest": "cbae54b2c50b70a4", "shows": [], "how": "read", "reader": "opus"}]}

@@ -3,5 +3,10 @@
   {"id": "only-level-1", "text": "The TYPE clause may be specified only in a level 1 entry", "observable": "yes", "restricts": "yes"},
   {"id": "every-level-1", "text": "and shall be specified in every level 1 entry", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-13_13_2-5", "test-digest": "b3302da92adaae20", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-13_15_3-5", "test-digest": "4ac0ecdc0706f5c8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-rgd-level-1-without-type", "test-digest": "131e5c8fa3bd9bb1", "shows": ["every-level-1"], "how": "read", "reader": "opus"},
-  {"test": "c13d-rgd-type-below-level-1", "test-digest": "15dc8c7bfb444662", "shows": ["only-level-1"], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-rgd-level-1-without-type-control", "test-digest": "08f87b26eabdf953", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13d-rgd-type-below-level-1", "test-digest": "15dc8c7bfb444662", "shows": ["only-level-1"], "how": "read", "reader": "opus"},
+  {"test": "c13d-rgd-type-below-level-1-control", "test-digest": "273a88a405204020", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1288_report_entry_placement", "test-digest": "42ec7e33a0391f14", "shows": [], "how": "read", "reader": "opus"}]}

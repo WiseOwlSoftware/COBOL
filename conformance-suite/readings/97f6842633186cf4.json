@@ -1,8 +1,12 @@
 {"rule-digest": "97f6842633186cf4",
  "parts": [
   {"id": "unique", "text": "Data-name-1 shall be unique in any given CONTROL clause", "observable": "yes", "restricts": "yes"},
-  {"id": "overlap", "text": "Two or more instances of data-name-1 in the same clause may, however, refer to the same physical data item or to overlapping data items", "observable": "yes", "restricts": "no"}],
+  {"id": "same-item", "text": "two instances may refer to the same physical data item", "observable": "yes", "restricts": "no"},
+  {"id": "overlap", "text": "two instances may refer to overlapping data items", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-13_16_15_2-6", "test-digest": "cef55dc6fd1ac76c", "shows": ["overlap"], "how": "read", "reader": "opus"},
   {"test": "pb205-control-operand-not-unique", "test-digest": "4983553a91a51933", "shows": ["unique"], "how": "read", "reader": "opus"},
-  {"test": "pb5078-controls-one-item-twice-legal", "test-digest": "f1f0773b0f8a0072", "shows": ["overlap"], "how": "read", "reader": "opus"}]}
+  {"test": "pb205-control-operand-not-unique-ok", "test-digest": "2f4d0520f021c5d2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb205_control_ref_mod", "test-digest": "e2715f0b3542b7a5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5078-controls-one-item-twice-legal", "test-digest": "f1f0773b0f8a0072", "shows": ["same-item"], "how": "read", "reader": "opus"},
+  {"test": "pb5801_control_level66", "test-digest": "7a2ed4c5a955ff1a", "shows": ["same-item"], "how": "read", "reader": "opus"}]}

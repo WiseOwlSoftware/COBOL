@@ -1,34 +1,41 @@
       *>--- conformance-case
       *> id: 1985-SR-VIII_2_4_3-5
       *> rules: [1985-SR-VIII.2.4.3-5]
+      *> flag: {kind: syntax, at: [85], conflict: "the ACCESS MODE
+      *>    clause of F1 has no RELATIVE KEY phrase, and a START
+      *>    statement references F1"}
+      *> control: 1985-SR-VIII_2_4_3-5-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §1985:VIII.2.4.3 SR5 (THE ACCESS MODE CLAUSE). A refusal: the
-      *> rule forbids line 20 of the program below, and WiseOwl refuses
-      *> it at 85 with COBOL0862 there; a compiler that accepts it
-      *> fails. Placed from written and run by the triage of the drafts
-      *> that did not match (a suspect draft corrected) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §1985:VIII.2.4.3 SR5: "If a relative file is referenced by a
+      *> START statement, the RELATIVE KEY phrase within the ACCESS
+      *> MODE clause must be specified for that file." The START
+      *> statement references F1, whose ACCESS MODE clause has no
+      *> RELATIVE KEY phrase.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. RELSTART.
+       PROGRAM-ID. R85BPF.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT REL-FILE ASSIGN TO RELFILE
+           SELECT F1 ASSIGN TO "R85BPF1.DAT"
                ORGANIZATION IS RELATIVE
-               ACCESS MODE IS SEQUENTIAL.
+<<             ACCESS MODE IS SEQUENTIAL.
        DATA DIVISION.
        FILE SECTION.
-       FD  REL-FILE
-           LABEL RECORDS ARE STANDARD.
-       01  REL-REC PIC X(10).
+       FD  F1.
+       01  F1-REC PIC X(5).
        WORKING-STORAGE SECTION.
-       01  WS-KEY PIC 9(4).
+       01  RK PIC 9(4) VALUE 1.
        PROCEDURE DIVISION.
-       MAIN-PARA.
-           MOVE 1 TO WS-KEY.
-           OPEN INPUT REL-FILE.
-           START REL-FILE INVALID KEY DISPLAY "NOT FOUND".
-           CLOSE REL-FILE.
+       MAIN-P.
+           OPEN OUTPUT F1.
+           MOVE "FIRST" TO F1-REC.
+           WRITE F1-REC INVALID KEY DISPLAY "NOT WRITTEN".
+           CLOSE F1.
+           OPEN INPUT F1.
+           MOVE 1 TO RK.
+<<         START F1 INVALID KEY DISPLAY "NOT FOUND".
+           READ F1 AT END DISPLAY "NO RECORD".
+           DISPLAY F1-REC.
+           CLOSE F1.
            STOP RUN.

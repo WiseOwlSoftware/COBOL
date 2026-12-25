@@ -1,5 +1,10 @@
 {"rule-digest": "35da73ffbc15b94a",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "refused", "text": "another clause", "observable": "yes", "restricts": "yes"},
+  {"id": "picture-usage", "text": "PICTURE and USAGE are allowed beside it", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "VALUE is allowed beside it", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "dde-dynamic-length-with-global", "test-digest": "05829edde1c2ed03", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-13_16_3-18", "test-digest": "4b3e62a3c4bbd289", "shows": ["picture-usage"], "how": "read", "reader": "opus"},
+  {"test": "dde-dynamic-length-with-global", "test-digest": "05829edde1c2ed03", "shows": ["refused"], "how": "read", "reader": "opus"},
+  {"test": "dde-dynamic-length-with-global-ok", "test-digest": "3380cac18f06c77e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7710_all_literal_value_of_dynamic_length_item", "test-digest": "14bc09efeb7aea4a", "shows": ["value"], "how": "read", "reader": "opus"}]}

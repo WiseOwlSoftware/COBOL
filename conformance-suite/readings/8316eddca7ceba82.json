@@ -1,0 +1,5 @@
+{"rule-digest": "8316eddca7ceba82",
+ "parts": [
+  {"id": "format-3", "text": "a format 3 entry with USAGE defines a printable item", "observable": "yes", "restricts": "yes"},
+  {"id": "format-2", "text": "a format 1 or 2 entry with USAGE has a printable item below it", "observable": "yes", "restricts": "yes"}],
+ "pairs": []}

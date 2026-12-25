@@ -1,7 +1,19 @@
 {"rule-digest": "071022fda30ebeb2",
  "parts": [
   {"id": "level-1-group", "text": "shall reference an elementary item or a level 1 group item", "observable": "yes", "restricts": "yes"},
-  {"id": "section", "text": "described in the file, working-storage, local-storage, or linkage section", "observable": "yes", "restricts": "yes"}],
+  {"id": "section", "text": "described in the file, working-storage, local-storage, or linkage section", "observable": "yes", "restricts": "yes"},
+  {"id": "elementary", "text": "an elementary item is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "group", "text": "a level 1 group item is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "file", "text": "of the file section", "observable": "yes", "restricts": "no"},
+  {"id": "ws", "text": "of the working-storage section", "observable": "yes", "restricts": "no"},
+  {"id": "ls", "text": "of the local-storage section", "observable": "yes", "restricts": "no"},
+  {"id": "linkage", "text": "of the linkage section", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g2-same-as-excluded-clauses", "test-digest": "b722c9ee45e8224f", "shows": ["elementary", "group", "file", "ws"], "how": "read", "reader": "opus"},
+  {"test": "pb3682_same_as_leaf_under_group_usage", "test-digest": "44ff4b3a1d64be19", "shows": ["elementary", "ws"], "how": "read", "reader": "opus"},
+  {"test": "pb5606-same-as-section-list", "test-digest": "1bf32b9eb78c82e7", "shows": ["elementary", "ws"], "how": "read", "reader": "opus"},
+  {"test": "pb5606-same-as-section-list-ws", "test-digest": "1817addbb09e660c", "shows": ["elementary", "ws"], "how": "read", "reader": "opus"},
   {"test": "pb7724-same-as-subordinate-group", "test-digest": "5c462cbd3d5c75c2", "shows": ["level-1-group"], "how": "read", "reader": "opus"},
-  {"test": "same-as-a-report-group", "test-digest": "110e6e19813d438c", "shows": ["section"], "how": "read", "reader": "opus"}]}
+  {"test": "same-as-a-report-group", "test-digest": "110e6e19813d438c", "shows": ["section"], "how": "read", "reader": "opus"},
+  {"test": "same_as_a_working_storage_group_beside_reports", "test-digest": "a5f0635d75e5ea92", "shows": ["group", "ws"], "how": "read", "reader": "opus"},
+  {"test": "same_as_an_elementary_item_of_a_group", "test-digest": "3def69f093b98d48", "shows": ["elementary", "ws"], "how": "read", "reader": "opus"}]}

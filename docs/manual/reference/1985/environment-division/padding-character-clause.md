@@ -156,7 +156,7 @@ AT END
 ## Proven by
 
 <!-- generated:proven-by -->
-27 conformance-suite test(s) name a rule of this entry in their header:
+30 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.3.4.10@2002-PADDING-CHARACTER-CLAUSE/2002-SR-12_3_4_10_2-3`
 - `conformance-suite/cases/12.3.4.10@2002-PADDING-CHARACTER-CLAUSE/2002-SR-12_3_4_10_2-3-control`
@@ -177,6 +177,7 @@ AT END
 - `conformance-suite/cases/VII.2.7@1985-PADDING-CHARACTER-CLAUSE/1985-GR-VII_2_7_4-6`
 - `conformance-suite/cases/VII.2.7@1985-PADDING-CHARACTER-CLAUSE/1985-GR-VII_2_7_4-6-control`
 - `conformance-suite/cases/VII.2.7@1985-PADDING-CHARACTER-CLAUSE/1985-SR-VII_2_7_3-1`
+- `conformance-suite/cases/VII.2.7@1985-PADDING-CHARACTER-CLAUSE/1985-SR-VII_2_7_3-1-control`
 - `conformance-suite/cases/VII.2.7@1985-PADDING-CHARACTER-CLAUSE/1985-SR-VII_2_7_3-2`
 - `conformance-suite/cases/VII.2.7@1985-PADDING-CHARACTER-CLAUSE/1985-SR-VII_2_7_3-3`
 - `conformance-suite/cases/VII.2.7@1985-PADDING-CHARACTER-CLAUSE/g85-padding-item-in-report-section`
@@ -185,4 +186,6 @@ AT END
 - `conformance-suite/cases/VII.2.7@1985-PADDING-CHARACTER-CLAUSE/pb5420-padding-symbolic-character`
 - `conformance-suite/cases/VII.2.7@1985-PADDING-CHARACTER-CLAUSE/pb5499-padding-table-element`
 - `conformance-suite/cases/VII.2.7@1985-PADDING-CHARACTER-CLAUSE/pb7031_padding_character_data_name_85`
+- `conformance-suite/cases/VII.2.7@1985-PADDING-CHARACTER-CLAUSE/r85-padding-numeric-literal`
+- `conformance-suite/cases/VII.2.7@1985-PADDING-CHARACTER-CLAUSE/r85-padding-numeric-literal-control`
 <!-- /generated:proven-by -->

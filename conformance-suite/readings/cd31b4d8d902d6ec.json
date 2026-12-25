@@ -1,5 +1,12 @@
 {"rule-digest": "cd31b4d8d902d6ec",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "bit", "text": "the group is a bit group item", "observable": "yes", "restricts": "yes"},
+  {"id": "national", "text": "the group is a national group item", "observable": "yes", "restricts": "yes"},
+  {"id": "strong", "text": "the group is a strongly-typed group item", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "c13d-occurs-key-under-occurs-group", "test-digest": "f84b5d27566b2706", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-occurs-key-under-occurs-group", "test-digest": "f84b5d27566b2706", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "c13d-occurs-key-under-occurs-group-control", "test-digest": "4f715e36be7ad4a4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "occurs_keys_indexes_and_depending_on", "test-digest": "2d23981bb063e167", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1263_occurs_key_items_admitted", "test-digest": "0b7fc33a1822eef5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5192_occurs_between_key_and_subject_2002", "test-digest": "7f548d84ab7a9dfb", "shows": [], "how": "read", "reader": "opus"}]}

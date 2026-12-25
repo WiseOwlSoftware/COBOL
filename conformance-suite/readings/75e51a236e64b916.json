@@ -1,5 +1,8 @@
 {"rule-digest": "75e51a236e64b916",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "less", "text": "integer-3 less than integer-2 is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "equal", "text": "integer-3 equal to integer-2 is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "c13r-page-first-detail-before-heading-flagged", "test-digest": "917b899ea891d594", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "c13r-page-clause-legal", "test-digest": "87bcc377e66aa699", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13r-page-first-detail-before-heading-flagged", "test-digest": "917b899ea891d594", "shows": ["less"], "how": "read", "reader": "opus"},
+  {"test": "pb1270_report_page_region_boundaries", "test-digest": "edcc4194edf6578f", "shows": [], "how": "read", "reader": "opus"}]}

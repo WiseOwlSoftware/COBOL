@@ -1,5 +1,8 @@
 {"rule-digest": "ac02e72f7e252506",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "f1", "text": "format 1 with NEXT, RECORD, INTO, both AT END phrases and END-READ", "observable": "yes", "restricts": "no"},
+  {"id": "f2", "text": "format 2 with RECORD, INTO, both INVALID KEY phrases and END-READ", "observable": "yes", "restricts": "no"},
+  {"id": "phrases-out", "text": "each optional phrase and END-READ left out", "observable": "yes", "restricts": "no"},
+  {"id": "words-out", "text": "the words AT and KEY left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-FMT-VIII_4_5_2", "test-digest": "7a644ec5c78d1435", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-FMT-VIII_4_5_2", "test-digest": "7a644ec5c78d1435", "shows": ["f1", "f2"], "how": "read", "reader": "opus"}]}

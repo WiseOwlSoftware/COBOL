@@ -1,6 +1,12 @@
 {"rule-digest": "a2a28190f9a7ede3",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "plus", "text": "a string of two or more '+' with another of the five", "observable": "yes", "restricts": "yes"},
+  {"id": "minus", "text": "a string of two or more '-' with another of the five", "observable": "yes", "restricts": "yes"},
+  {"id": "currency", "text": "a string of two or more currency symbols with another of the five", "observable": "yes", "restricts": "yes"},
+  {"id": "star", "text": "a string of '*' with another of the five", "observable": "yes", "restricts": "yes"},
+  {"id": "z", "text": "a string of 'Z' with another of the five", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "c13r-picture-two-floating-strings-flagged", "test-digest": "ee781105e527288b", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "c13r-picture-two-suppression-strings-flagged", "test-digest": "ac5eb22c09d2e874", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "c13r-picture-strings-legal", "test-digest": "9cde1198f1e6a513", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-two-floating-strings-flagged", "test-digest": "ee781105e527288b", "shows": ["plus", "currency"], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-two-suppression-strings-flagged", "test-digest": "ac5eb22c09d2e874", "shows": ["star", "z"], "how": "read", "reader": "opus"},
+  {"test": "pb6116_picture_one_extended_floating_string_2023", "test-digest": "69e070f462d9a5e3", "shows": [], "how": "read", "reader": "opus"}]}

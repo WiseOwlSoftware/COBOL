@@ -250,7 +250,7 @@ arithmetic gives. The sizes of the three groups are WiseOwl COBOL's choices
 ## Proven by
 
 <!-- generated:proven-by -->
-63 conformance-suite test(s) name a rule of this entry in their header:
+64 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.16-Data-description/dde-picture-on-index`
 - `conformance-suite/cases/13.16-Data-description/dde-picture-on-index-ok`
@@ -309,6 +309,7 @@ arithmetic gives. The sizes of the three groups are WiseOwl COBOL's choices
 - `conformance-suite/cases/XIII.3.21@1985-USAGE-CLAUSE/1985-GR-XIII_3_21_4-4`
 - `conformance-suite/cases/XIII.3.21@1985-USAGE-CLAUSE/1985-SR-XIII_3_21_3-2`
 - `conformance-suite/cases/XIII.3.21@1985-USAGE-CLAUSE/1985-SR-XIII_3_21_3-3`
+- `conformance-suite/cases/XIII.3.21@1985-USAGE-CLAUSE/1985-SR-XIII_3_21_3-3-control`
 - `conformance-suite/cases/XIII.3.21@1985-USAGE-CLAUSE/g85_bf12_04`
 - `conformance-suite/cases/XIII.3.21@1985-USAGE-CLAUSE/g85_bf13_06`
 - `conformance-suite/cases/XIII.3.21@1985-USAGE-CLAUSE/g85_f10_02`

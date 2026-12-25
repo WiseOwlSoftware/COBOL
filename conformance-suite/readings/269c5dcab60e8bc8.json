@@ -1,9 +1,14 @@
 {"rule-digest": "269c5dcab60e8bc8",
  "parts": [
-  {"id": "page-heading", "text": "PAGE HEADING", "observable": "yes", "restricts": "yes"},
-  {"id": "page-footing", "text": "PAGE FOOTING", "observable": "yes", "restricts": "yes"},
-  {"id": "or-page", "text": "the OR PAGE phrase", "observable": "yes", "restricts": "yes"}],
+  {"id": "page-heading", "text": "PAGE HEADING only if a PAGE clause is specified", "observable": "yes", "restricts": "yes"},
+  {"id": "page-footing", "text": "PAGE FOOTING only if a PAGE clause is specified", "observable": "yes", "restricts": "yes"},
+  {"id": "or-page", "text": "the OR PAGE phrase only if a PAGE clause is specified", "observable": "yes", "restricts": "yes"},
+  {"id": "page-ok", "text": "with a PAGE clause PAGE HEADING and PAGE FOOTING are allowed", "observable": "yes", "restricts": "no"},
+  {"id": "or-page-ok", "text": "with a PAGE clause OR PAGE is allowed", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "SR-13_18_57_3-12", "test-digest": "14b8033b139d2d2d", "shows": ["page-ok"], "how": "read", "reader": "opus"},
+  {"test": "c13r-type-report-no-page-legal", "test-digest": "a34d725e196643df", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13r-type-report-or-page-without-page-flagged", "test-digest": "b7276a47930c6dd2", "shows": ["or-page"], "how": "read", "reader": "opus"},
   {"test": "c13r-type-report-page-footing-without-page-flagged", "test-digest": "c71e9a63cd997b05", "shows": ["page-footing"], "how": "read", "reader": "opus"},
-  {"test": "c13r-type-report-page-heading-without-page-flagged", "test-digest": "2e2388b7aa473fba", "shows": ["page-heading"], "how": "read", "reader": "opus"}]}
+  {"test": "c13r-type-report-page-heading-without-page-flagged", "test-digest": "2e2388b7aa473fba", "shows": ["page-heading"], "how": "read", "reader": "opus"},
+  {"test": "g2-type-page-groups-page-limit", "test-digest": "00f9c2e43a508afe", "shows": ["page-ok", "or-page-ok"], "how": "read", "reader": "opus"}]}

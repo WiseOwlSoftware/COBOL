@@ -1,6 +1,15 @@
 {"rule-digest": "897e1fe84c3f1f4d",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "no-invalid-key", "text": "a random READ with neither INVALID KEY nor a USE procedure is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "no-at-end", "text": "a sequential READ with neither AT END nor a USE procedure is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "phrase", "text": "with the phrase and no USE procedure it is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "with-use", "text": "with an applicable USE procedure it is accepted without the phrase", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "read-indexed-without-invalid-key-or-use", "test-digest": "7f35f09c03270bd9", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "read-random-without-invalid-key-or-use", "test-digest": "c8abd56cdd18ec1d", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-SR-IX_4_5_3-7", "test-digest": "33b6dfa4a712ff24", "shows": ["no-at-end"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-IX_4_5_3-7-control", "test-digest": "8376b8e4d9f1fc10", "shows": ["phrase"], "how": "read", "reader": "opus"},
+  {"test": "pb7032_indexed_invalid_key_and_use_85", "test-digest": "5ea3910b1c2b36b9", "shows": ["with-use"], "how": "read", "reader": "opus"},
+  {"test": "pb7032_relative_invalid_key_and_use_85", "test-digest": "93dfc3564bf01ef6", "shows": ["with-use"], "how": "read", "reader": "opus"},
+  {"test": "read-indexed-without-invalid-key-or-use", "test-digest": "7f35f09c03270bd9", "shows": ["no-invalid-key"], "how": "read", "reader": "opus"},
+  {"test": "read-indexed-without-invalid-key-or-use-control", "test-digest": "f13d16cb72ac6f93", "shows": ["phrase"], "how": "read", "reader": "opus"},
+  {"test": "read-random-without-invalid-key-or-use", "test-digest": "c8abd56cdd18ec1d", "shows": ["no-invalid-key"], "how": "read", "reader": "opus"},
+  {"test": "read-random-without-invalid-key-or-use-control", "test-digest": "8391ac261bc0de96", "shows": ["phrase"], "how": "read", "reader": "opus"}]}

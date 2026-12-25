@@ -1,13 +1,16 @@
 {"rule-digest": "65bc697c7663bc79",
  "parts": [
-  {"id": "words", "text": "CONTROL IS and CONTROLS ARE", "observable": "yes", "restricts": "no"},
+  {"id": "control-is", "text": "CONTROL IS", "observable": "yes", "restricts": "no"},
+  {"id": "controls-are", "text": "CONTROLS ARE", "observable": "yes", "restricts": "no"},
+  {"id": "is-left-out", "text": "CONTROL without IS", "observable": "yes", "restricts": "no"},
+  {"id": "are-left-out", "text": "CONTROLS without ARE", "observable": "yes", "restricts": "no"},
   {"id": "one", "text": "one data-name", "observable": "yes", "restricts": "no"},
   {"id": "several", "text": "several data-names", "observable": "yes", "restricts": "no"},
   {"id": "final", "text": "FINAL alone", "observable": "yes", "restricts": "no"},
   {"id": "final-names", "text": "FINAL and data-names", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "FMT-13_18_16_2", "test-digest": "f5f5864398414239", "shows": ["final-names"], "how": "read", "reader": "opus"},
-  {"test": "pb205_control_ref_mod", "test-digest": "e2715f0b3542b7a5", "shows": ["words", "several"], "how": "read", "reader": "sonnet"},
+  {"test": "FMT-13_18_16_2", "test-digest": "f5f5864398414239", "shows": ["controls-are", "final-names"], "how": "read", "reader": "opus"},
+  {"test": "pb205_control_ref_mod", "test-digest": "e2715f0b3542b7a5", "shows": ["controls-are", "several"], "how": "read", "reader": "opus"},
   {"test": "pb7608-report-synonym-spellings", "test-digest": "253c706a8a1b31bb", "shows": ["one"], "how": "read", "reader": "opus"},
-  {"test": "pb9018_code_identifier_with_headings", "test-digest": "2a624a172c09e5b4", "shows": ["final"], "how": "read", "reader": "sonnet"},
-  {"test": "rw_suppress", "test-digest": "c2f173185400c97f", "shows": ["words", "one"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb9018_code_identifier_with_headings", "test-digest": "2a624a172c09e5b4", "shows": ["control-is", "final"], "how": "read", "reader": "opus"},
+  {"test": "rw_suppress", "test-digest": "c2f173185400c97f", "shows": ["control-is", "one"], "how": "read", "reader": "opus"}]}

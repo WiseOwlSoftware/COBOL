@@ -382,7 +382,7 @@ WRITE, OPEN INPUT     48
 ## Proven by
 
 <!-- generated:proven-by -->
-115 conformance-suite test(s) name a rule of this entry in their header:
+119 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.30-READ/pb810_read_46_takes_no_at_end`
 - `conformance-suite/cases/9.1.13.4-At-end-condition-with-unsuccessful-completion/pb336_optional_absent_read_46_85`
@@ -414,6 +414,7 @@ WRITE, OPEN INPUT     48
 - `conformance-suite/cases/IX.4.3@1985-DELETE-STATEMENT/g85_bf30_04-use-85`
 - `conformance-suite/cases/IX.4.3@1985-DELETE-STATEMENT/g85_f25_01-use-85`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/pb7032_indexed_sequential_statements_85`
+- `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/suite85_length_conflict_indexed`
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/1985-GR-IX_4_5_4-11-use-85`
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/1985-GR-IX_4_5_4-12-use-85`
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/e85-not-phrase-branches-away`
@@ -450,11 +451,13 @@ WRITE, OPEN INPUT     48
 - `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/pb5924-seq-update-in-place-85`
 - `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/pb5924-seq-update-in-place-use-85`
 - `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/pb7031_linage_counter_size_85`
+- `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/suite85_length_conflict_sequential`
 - `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/e85-linage-counter-as-report-source`
 - `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/e85-linage-counter-as-report-source-control`
 - `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/pb7007_linage_violation_then_advancing_page_85`
 - `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/g85_f18_03-use-85`
 - `conformance-suite/cases/VII.4.2@1985-CLOSE-STATEMENT/pb5210_close_lock_exception_paths_85`
+- `conformance-suite/cases/VII.4.2@1985-CLOSE-STATEMENT/suite85_optional_phrases_on_mass_storage`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/1985-GR-VII_4_3_4-26-use-85`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/1985-GR-VII_4_3_4-4-use-47-85`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/1985-GR-VII_4_3_4-4-use-48-85`
@@ -494,6 +497,7 @@ WRITE, OPEN INPUT     48
 - `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/pb6888-rel-critical-use-85`
 - `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/pb6888-rel-exception-not-invalid-key-85`
 - `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/pb7032_relative_invalid_key_and_use_85`
+- `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/suite85_length_conflict_relative`
 - `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/pb6888-rel-write-size-large-85`
 - `conformance-suite/cases/XI.1.2@1985-LANGUAGE-CONCEPTS/1985-GR-XI_1_2_1-p1`
 - `conformance-suite/cases/XI.1@1985-INTRODUCTION-OF-THE-SORT-MERGE-MODULE/1985-GR-XI_1_1-p1`

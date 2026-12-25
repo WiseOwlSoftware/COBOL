@@ -1,5 +1,10 @@
 {"rule-digest": "7827cf1e1844f82f",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "lowest", "text": "level-number 01 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "highest", "text": "level-number 49 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "special", "text": "level-number 77 is not allowed", "observable": "yes", "restricts": "yes"},
+  {"id": "above", "text": "level-number 50 is not allowed", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "level-77-in-a-report-group", "test-digest": "91887a1862a32236", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "level-77-in-a-report-group", "test-digest": "91887a1862a32236", "shows": ["special"], "how": "read", "reader": "opus"},
+  {"test": "level-77-in-a-report-group-ok", "test-digest": "4fed420d5457cfc2", "shows": ["lowest"], "how": "read", "reader": "opus"},
+  {"test": "pb7034_report_group_entry_formats_85", "test-digest": "518233be379c73e1", "shows": ["lowest", "highest"], "how": "read", "reader": "opus"}]}

@@ -4,5 +4,5 @@
   {"id": "unsigned", "text": "the date, time and length are integers without sign", "observable": "yes", "restricts": "no"},
   {"id": "series", "text": "the series of data-names gives the same record", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-A_1_2_3-24", "test-digest": "29526454443035db", "shows": ["layout", "unsigned"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "communication_series_of_names_lays_out_the_record", "test-digest": "9f1e745fe212c37f", "shows": ["series"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-A_1_2_3-24", "test-digest": "29526454443035db", "shows": ["layout"], "how": "read", "reader": "opus"},
+  {"test": "communication_series_of_names_lays_out_the_record", "test-digest": "9f1e745fe212c37f", "shows": ["series"], "how": "read", "reader": "opus"}]}

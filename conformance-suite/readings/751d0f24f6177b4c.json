@@ -1,7 +1,11 @@
 {"rule-digest": "751d0f24f6177b4c",
  "parts": [
-  {"id": "other-class", "text": "when literal-6 is of a class other than alphanumeric or national, the value of literal-5 shall be less than the value of literal-6", "observable": "yes", "restricts": "yes"},
-  {"id": "alphanumeric-national", "text": "when literal-5 is of class alphanumeric or national, and the runtime collating sequence is known, the value of literal-5 shall be less than the value of literal-6", "observable": "yes", "restricts": "yes"}],
+  {"id": "other-class", "text": "when the literals are of a class other than alphanumeric or national, the value of literal-5 shall be less than the value of literal-6", "observable": "yes", "restricts": "yes"},
+  {"id": "alphanumeric", "text": "when literal-5 is of class alphanumeric, and the runtime collating sequence is known, its value shall be less than the value of literal-6", "observable": "yes", "restricts": "yes"},
+  {"id": "national", "text": "so it is when literal-5 is of class national", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "c13n2-content-thru-alnum-descending", "test-digest": "b92b17fc561b11cd", "shows": ["alphanumeric-national"], "how": "read", "reader": "opus"},
-  {"test": "pb5577-content-entry-descending", "test-digest": "ee21707ec890d7e9", "shows": ["other-class"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-13_16_61_2-28", "test-digest": "0dc5c37a2e8277af", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13n2-content-thru-alnum-descending", "test-digest": "b92b17fc561b11cd", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "c13n2-content-thru-alnum-descending-ok", "test-digest": "ccd2412b14af395a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5577-content-entry-descending", "test-digest": "ee21707ec890d7e9", "shows": ["other-class"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-content-entry-descending-ok", "test-digest": "1d999580c3dd7b4d", "shows": [], "how": "read", "reader": "opus"}]}

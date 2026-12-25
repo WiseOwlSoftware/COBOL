@@ -1,26 +1,31 @@
       *>--- conformance-case
       *> id: 1985-SR-VII_2_12_3-3
       *> rules: [1985-SR-VII.2.12.3-3]
+      *> flag: {kind: syntax, at: [85]}
+      *> control: 1985-SR-VII_2_12_3-3-control
+      *> requires: [A.3-28]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §1985:VII.2.12.3 SR3 (THE RERUN CLAUSE). A refusal: the rule
-      *> forbids line 8 of the program below, and WiseOwl refuses it at
-      *> 85 with COBOL6530 there; a compiler that accepts it fails.
-      *> Placed from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §1985:VII.2.12.3 SR3: "When either the integer-1 RECORDS
+      *> phrase or the integer-2 CLOCK-UNITS phrase is specified,
+      *> implementor-name-1 must be given in the RERUN clause." The
+      *> RECORDS phrase stands in a clause without an implementor-name.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. RERUNT.
+       PROGRAM-ID. R85A7F.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT INFILE ASSIGN TO DISK1.
+           SELECT F1 ASSIGN TO "R85A7F1.DAT".
+           SELECT CKPT ASSIGN TO "R85A7F2.DAT".
        I-O-CONTROL.
-           RERUN EVERY 100 RECORDS OF INFILE.
+<<         RERUN EVERY 100 RECORDS OF F1.
        DATA DIVISION.
        FILE SECTION.
-       FD  INFILE LABEL RECORDS ARE STANDARD.
-       01  INREC PIC X(80).
+       FD  F1.
+       01  F1-REC PIC X(5).
+       FD  CKPT.
+       01  CKPT-REC PIC X(80).
        PROCEDURE DIVISION.
-       MAIN-PARA.
+       MAIN-P.
+           DISPLAY "DONE".
            STOP RUN.

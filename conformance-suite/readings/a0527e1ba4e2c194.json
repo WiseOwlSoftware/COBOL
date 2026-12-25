@@ -3,10 +3,21 @@
   {"id": "elementary", "text": "an elementary", "observable": "yes", "restricts": "yes"},
   {"id": "unsigned", "text": "unsigned", "observable": "yes", "restricts": "yes"},
   {"id": "integer", "text": "integer", "observable": "yes", "restricts": "yes"},
-  {"id": "section", "text": "in the working-storage, local-storage, or linkage section", "observable": "yes", "restricts": "yes"}],
+  {"id": "section", "text": "in the working-storage, local-storage, or linkage section", "observable": "yes", "restricts": "yes"},
+  {"id": "ws", "text": "an item of the working-storage section is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "ls", "text": "an item of the local-storage section is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "linkage", "text": "an item of the linkage section is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "c13r-record-clause-legal", "test-digest": "899076d10f05185b", "shows": ["ws"], "how": "read", "reader": "opus"},
   {"test": "c13r-record-depending-alphanumeric-flagged", "test-digest": "71bb8007b2a889b2", "shows": ["integer"], "how": "read", "reader": "opus"},
   {"test": "c13r-record-depending-file-section-flagged", "test-digest": "0e8247f5870e774d", "shows": ["section"], "how": "read", "reader": "opus"},
   {"test": "c13r-record-depending-group-flagged", "test-digest": "e193493f40022e47", "shows": ["elementary"], "how": "read", "reader": "opus"},
   {"test": "c13r-record-depending-noninteger-flagged", "test-digest": "f27410252554f57c", "shows": ["integer"], "how": "read", "reader": "opus"},
-  {"test": "c13r-record-depending-signed-flagged", "test-digest": "468cc35e7311871e", "shows": ["unsigned"], "how": "read", "reader": "opus"}]}
+  {"test": "c13r-record-depending-signed-flagged", "test-digest": "468cc35e7311871e", "shows": ["unsigned"], "how": "read", "reader": "opus"},
+  {"test": "g2-record-contains-odo-maximum", "test-digest": "f1083779d351b615", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5658_sd_depending_subscripted", "test-digest": "6d61ea2316c01592", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5801_record_depending_level66", "test-digest": "0cb3bad5a07da677", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb6993_record_depending_subscripted", "test-digest": "1213dc5dbd4113e2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7522-record-depending-division-subscript", "test-digest": "1e96c5f545125427", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7522-record-depending-function-subscript", "test-digest": "5561831283b3768a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7522-record-depending-varying-subscript", "test-digest": "a42c91c3fdb8f913", "shows": [], "how": "read", "reader": "opus"}]}

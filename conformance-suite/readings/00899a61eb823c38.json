@@ -1,7 +1,13 @@
 {"rule-digest": "00899a61eb823c38",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "fifty", "text": "level 50, just outside, is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "zero", "text": "level 00, just below 1, is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "1985-SR-XIII_3_9_3-3", "test-digest": "92ba15db99a3e944", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "1985-SR-XIII_3_9_3-3-control", "test-digest": "5628819da4a52338", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "level-77-in-a-report-group", "test-digest": "91887a1862a32236", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-SR-XIII_3_9_3-3", "test-digest": "92ba15db99a3e944", "shows": ["rule", "fifty"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XIII_3_9_3-3-control", "test-digest": "5628819da4a52338", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-13_16_31_2-4", "test-digest": "c8e8f275ef1be40d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_33_3-4", "test-digest": "8560d838412bc3cf", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_35_3-3", "test-digest": "5bac39f58ebfde59", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "level-77-in-a-report-group", "test-digest": "91887a1862a32236", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "level-77-in-a-report-group-ok", "test-digest": "4fed420d5457cfc2", "shows": [], "how": "read", "reader": "opus"}]}

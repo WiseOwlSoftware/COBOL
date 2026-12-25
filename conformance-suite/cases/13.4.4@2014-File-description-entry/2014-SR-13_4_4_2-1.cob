@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2014-SR-13_4_4_2-1
-      *> rules: [2002-SR-13.3.4.2-1, 2014-SR-13.4.4.2-1, SR-13.4.5.3-1]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *> rules: [2002-SR-13.3.4.2-1, 2014-SR-13.4.4.2-1,
+      *>    SR-13.4.5.3-1, 1985-SR-VII.2.3.3-2]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: 2014-SR-13_4_4_2-1-ok
       *> source-format: fixed
       *>---

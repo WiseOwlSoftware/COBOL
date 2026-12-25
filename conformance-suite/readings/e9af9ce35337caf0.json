@@ -2,7 +2,9 @@
  "parts": [
   {"id": "bytes", "text": "the three formats with BYTES", "observable": "yes", "restricts": "no"},
   {"id": "characters", "text": "the three formats with CHARACTERS", "observable": "yes", "restricts": "no"},
-  {"id": "varying", "text": "format 2 without FROM, without TO, without DEPENDING", "observable": "yes", "restricts": "no"}],
+  {"id": "varying", "text": "format 2 without FROM, without TO, without DEPENDING", "observable": "yes", "restricts": "no"},
+  {"id": "from-alone", "text": "format 2 with FROM and without TO", "observable": "yes", "restricts": "no"},
+  {"id": "from-word", "text": "format 2 with the word FROM omitted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2002-record-formats-accepted", "test-digest": "9b807fb09ac456d7", "shows": ["characters", "varying"], "how": "read", "reader": "claude-sonnet-5-6"},
-  {"test": "pb721_record_bytes_synonym", "test-digest": "1e8123a226de7f35", "shows": ["bytes"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "g2002-record-formats-accepted", "test-digest": "9b807fb09ac456d7", "shows": ["characters", "varying"], "how": "read", "reader": "opus"},
+  {"test": "pb721_record_bytes_synonym", "test-digest": "1e8123a226de7f35", "shows": ["bytes"], "how": "read", "reader": "opus"}]}

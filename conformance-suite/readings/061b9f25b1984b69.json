@@ -4,7 +4,8 @@
   {"id": "assign-literal", "text": "ASSIGN TO literal-1", "observable": "yes", "restricts": "no"},
   {"id": "assign-name", "text": "ASSIGN TO implementor-name-1, and more than one operand", "observable": "yes", "restricts": "no"},
   {"id": "padding", "text": "PADDING CHARACTER IS data-name-1 and literal-1", "observable": "yes", "restricts": "no"},
-  {"id": "delimiter", "text": "RECORD DELIMITER IS STANDARD-1 and implementor-name-2", "observable": "yes", "restricts": "no"},
+  {"id": "delimiter", "text": "RECORD DELIMITER IS implementor-name-2", "observable": "yes", "restricts": "no"},
+  {"id": "standard-1", "text": "RECORD DELIMITER IS STANDARD-1", "observable": "implementor", "restricts": "no", "clause": "§1985:VII.2.8.3 SR2", "quote": "If the STANDARD-1 phrase is specified, the external medium must be a magnetic tape file"},
   {"id": "others", "text": "RESERVE, ORGANIZATION, ACCESS MODE and FILE STATUS", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-VII_2_3_2", "test-digest": "71e811bf64ad8a5b", "shows": ["optional", "assign-literal", "others"], "how": "read", "reader": "opus"},

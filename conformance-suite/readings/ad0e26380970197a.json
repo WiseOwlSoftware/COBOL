@@ -1,5 +1,9 @@
 {"rule-digest": "ad0e26380970197a",
  "parts": [
   {"id": "one", "text": "without DESTINATION TABLE OCCURS there are one error key and one symbolic destination area", "observable": "yes", "restricts": "no"},
-  {"id": "subscript", "text": "subscripting is not permitted when these data items are referenced", "observable": "yes", "restricts": "yes"}],
- "pairs": []}
+  {"id": "destination", "text": "the symbolic destination is not subscripted", "observable": "yes", "restricts": "yes"},
+  {"id": "error-key", "text": "the error key is not subscripted", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-A_1_2_2-11", "test-digest": "2361582d30f4d9ea", "shows": ["one"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-A_1_2_2-11-2", "test-digest": "89987c8236dc0b4f", "shows": ["destination"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-A_1_2_2-11-2-control", "test-digest": "c979908866fb6357", "shows": [], "how": "read", "reader": "opus"}]}

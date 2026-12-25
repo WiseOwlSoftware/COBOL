@@ -2,7 +2,8 @@
  "parts": [
   {"id": "own", "text": "a. If the name is declared in program B, the object in program B is the referenced object", "observable": "yes", "restricts": "no"},
   {"id": "container", "text": "b.1 Otherwise the object in program A if the name is declared in program A", "observable": "yes", "restricts": "no"},
-  {"id": "outer", "text": "b.2 the object in the containing program if the name is not declared in program A, applied to further containing programs", "observable": "yes", "restricts": "no"}],
+  {"id": "outer", "text": "b.2 the object in the program containing program A if the name is not declared in program A", "observable": "yes", "restricts": "no"},
+  {"id": "further", "text": "b.2 applied to further containing programs", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "global-record-under-a-redeclared-file-name", "test-digest": "ca11d31fd494f83e", "shows": ["own"], "how": "read", "reader": "opus"},
   {"test": "names-not-global-in-the-middle-program-85", "test-digest": "4a436fa7030176bb", "shows": ["own", "outer"], "how": "read", "reader": "opus"},

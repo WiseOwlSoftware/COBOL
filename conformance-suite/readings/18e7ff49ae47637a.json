@@ -2,4 +2,9 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "constant-from-compilation-variable", "test-digest": "2a49415abee4781d", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-13_9_2-8-legal", "test-digest": "1c7181edde51c06b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-13_10_3-8", "test-digest": "48759a5d7e048c1c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "constant-from-compilation-variable", "test-digest": "2a49415abee4781d", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "constant-from-compilation-variable-ok", "test-digest": "c437e166f875c994", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "constant_from_a_variable_redefined_after_off", "test-digest": "64b0316a30840cbf", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1368-constant-from-after-define-off", "test-digest": "7260d5293fde67ad", "shows": ["rule"], "how": "read", "reader": "opus"}]}

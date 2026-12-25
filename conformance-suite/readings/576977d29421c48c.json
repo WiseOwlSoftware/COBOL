@@ -1,8 +1,9 @@
 {"rule-digest": "576977d29421c48c",
  "parts": [
   {"id": "condition-name", "text": "a condition-name of format 4 has the same meaning as in format 3 and is used in the same way", "observable": "yes", "restricts": "no"},
-  {"id": "valid", "text": "with VALID the values make the subject valid in the content validation stage", "observable": "yes", "restricts": "no"},
-  {"id": "invalid", "text": "with INVALID they make it invalid", "observable": "yes", "restricts": "no"}],
+  {"id": "valid", "text": "with VALID the values make the subject valid, in a VALIDATE statement of the record", "observable": "yes", "restricts": "no"},
+  {"id": "invalid", "text": "with INVALID they make it invalid", "observable": "yes", "restricts": "no"},
+  {"id": "direct", "text": "the VALIDATE statement references the subject of the entry itself", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_14_3-4", "test-digest": "d189e9713dc56bf3", "shows": ["condition-name"], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-content-stage", "test-digest": "5b4830bd670f0c0b", "shows": ["condition-name", "valid", "invalid"], "how": "read", "reader": "opus"}]}

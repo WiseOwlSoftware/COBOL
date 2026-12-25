@@ -1,9 +1,12 @@
 {"rule-digest": "1b7c3af9dab65a51",
  "parts": [
   {"id": "level", "text": "only level 1 (or a file description entry)", "observable": "yes", "restricts": "yes"},
-  {"id": "section", "text": "a data description entry only in the working-storage section", "observable": "yes", "restricts": "yes"}],
+  {"id": "section", "text": "a data description entry only in the working-storage section", "observable": "yes", "restricts": "yes"},
+  {"id": "record", "text": "a record description entry of the working-storage section is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "file", "text": "a file description entry is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "suite14-external-level-5", "test-digest": "ceb008f1229db015", "shows": ["level"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "suite14-external-level-77", "test-digest": "df300eb7f4415a69", "shows": ["level"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "suite14-external-local-storage", "test-digest": "37da7d48015a5cf4", "shows": ["section"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "suite14_external_level_1", "test-digest": "ee61b80e87dc644e", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-SR-13_16_20_2-1", "test-digest": "2d5b5cb69d13b9fc", "shows": ["record"], "how": "read", "reader": "opus"},
+  {"test": "suite14-external-level-5", "test-digest": "ceb008f1229db015", "shows": ["level"], "how": "read", "reader": "opus"},
+  {"test": "suite14-external-level-77", "test-digest": "df300eb7f4415a69", "shows": ["level"], "how": "read", "reader": "opus"},
+  {"test": "suite14-external-local-storage", "test-digest": "37da7d48015a5cf4", "shows": ["section"], "how": "read", "reader": "opus"},
+  {"test": "suite14_external_level_1", "test-digest": "ee61b80e87dc644e", "shows": ["record"], "how": "read", "reader": "opus"}]}

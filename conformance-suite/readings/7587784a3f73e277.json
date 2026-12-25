@@ -4,4 +4,7 @@
   {"id": "based", "text": "BASED", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-13_16_2-5", "test-digest": "b4a9c7a3ca700416", "shows": ["based"], "how": "read", "reader": "opus"},
-  {"test": "pb519-external-redefines", "test-digest": "c5bc0eea19131e2f", "shows": ["redefines"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-SR-13_16_2-5-ok", "test-digest": "ad64299faf63f6a0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-13_16_3-5", "test-digest": "84226bc4a28e7644", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb519-external-redefines", "test-digest": "c5bc0eea19131e2f", "shows": ["redefines"], "how": "read", "reader": "opus"},
+  {"test": "pb519-external-redefines-ok", "test-digest": "ecc9779f91f4e827", "shows": [], "how": "read", "reader": "opus"}]}

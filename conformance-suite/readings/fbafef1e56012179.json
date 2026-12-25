@@ -4,11 +4,12 @@
   {"id": "b", "text": "without it the size is that of the record", "observable": "yes", "restricts": "no"},
   {"id": "c", "text": "with a variable table the current number of occurrences counts", "observable": "yes", "restricts": "no"},
   {"id": "unsuccessful", "text": "a size outside the limits makes the statement unsuccessful", "observable": "yes", "restricts": "no"},
-  {"id": "status", "text": "then the status tells the cause, except for RELEASE", "observable": "yes", "restricts": "no"}],
+  {"id": "status", "text": "then the status tells the cause, except for RELEASE", "observable": "yes", "restricts": "no"},
+  {"id": "rewrite", "text": "the same for the REWRITE statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-FMT-VII_3_8_2", "test-digest": "2f90142e220c8029", "shows": ["a"], "how": "read", "reader": "sonnet"},
-  {"test": "e85-varying-size-from-table", "test-digest": "e96e273761f63762", "shows": ["c"], "how": "read", "reader": "sonnet"},
-  {"test": "pb1190_varying_advancing_bounds-min-use-85", "test-digest": "4cadff665040eb07", "shows": ["unsuccessful", "status"], "how": "read", "reader": "sonnet"},
-  {"test": "pb339_into_current_record_85", "test-digest": "4d5c70572c041478", "shows": ["a", "b"], "how": "read", "reader": "sonnet"},
+  {"test": "1985-FMT-VII_3_8_2", "test-digest": "2f90142e220c8029", "shows": ["a"], "how": "read", "reader": "opus"},
+  {"test": "e85-varying-size-from-table", "test-digest": "e96e273761f63762", "shows": ["c"], "how": "read", "reader": "opus"},
+  {"test": "pb1190_varying_advancing_bounds-min-use-85", "test-digest": "4cadff665040eb07", "shows": ["unsuccessful", "status"], "how": "read", "reader": "opus"},
+  {"test": "pb339_into_current_record_85", "test-digest": "4d5c70572c041478", "shows": ["a", "b"], "how": "read", "reader": "opus"},
   {"test": "pb5124_release_outside_record_range_85", "test-digest": "e921c5ed14442a48", "shows": ["a", "unsuccessful"], "how": "read", "reader": "opus"},
   {"test": "pb6854-seq-varying-depending-on-85", "test-digest": "eb69444ba6053cb7", "shows": ["a"], "how": "read", "reader": "opus"}]}

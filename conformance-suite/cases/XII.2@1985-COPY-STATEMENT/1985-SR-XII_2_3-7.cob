@@ -1,24 +1,18 @@
       *>--- conformance-case
       *> id: 1985-SR-XII_2_3-7
       *> rules: [1985-SR-XII.2.3-7]
-      *> files: [TXT37.cpy]
+      *> flag: {kind: syntax, at: [85]}
+      *> control: 1985-SR-XII_2_3-7-control
+      *> files: [PDTEXT.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §1985:XII.2.3 SR7 (THE COPY STATEMENT). A refusal: the rule
-      *> forbids line 6 of the program below, and WiseOwl refuses it at
-      *> 85 with COBOL2451 there; a compiler that accepts it fails.
-      *> Placed from written and run by the triage of the drafts that
-      *> did not match (a suspect draft corrected); run with its library
-      *> texts (drafts-85n, kb/Work PB5067) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §1985:XII.2.3 SR7: "a COPY statement must not occur within a
+      *> COPY statement." Pseudo-text-2 holds a COPY statement. NOWHERE
+      *> is no word of the library text, so nothing is replaced and the
+      *> library text is that of the control.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. CPYNEST.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       COPY TXT37 REPLACING ==ZZQ== BY
-           ==COPY TEXTB.==.
+       PROGRAM-ID. R85ZEF.
        PROCEDURE DIVISION.
-       P1.
-           DISPLAY "DONE".
+       MAIN-P.
+<<         COPY PDTEXT REPLACING ==NOWHERE== BY ==COPY PDTEXT.==.
            STOP RUN.

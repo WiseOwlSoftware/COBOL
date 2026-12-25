@@ -1,5 +1,11 @@
 {"rule-digest": "027810ef1d3577bc",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "returning", "text": "the returning item of a function is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "not-referenced", "text": "an item the header does not reference is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "by-value", "text": "a formal parameter with BY VALUE is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "by-reference", "text": "a formal parameter with BY REFERENCE is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "c13n2-any-length-function-returning", "test-digest": "9ae16da40bc64fa5", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-13_16_2_2-3", "test-digest": "5b972d39625cf6ef", "shows": ["by-reference"], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_2_3-4", "test-digest": "af5a1f308bd6a854", "shows": ["by-reference"], "how": "read", "reader": "opus"},
+  {"test": "c13n2-any-length-function-returning", "test-digest": "9ae16da40bc64fa5", "shows": ["returning"], "how": "read", "reader": "opus"},
+  {"test": "c13n2-any-length-function-returning-ok", "test-digest": "0e697c7a8c6be388", "shows": [], "how": "read", "reader": "opus"}]}

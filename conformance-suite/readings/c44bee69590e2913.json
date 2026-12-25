@@ -6,6 +6,7 @@
   {"id": "zero-length", "text": "not for a zero-length literal", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "g2-rg-implied-picture", "test-digest": "30916b6d34d09e34", "shows": ["alphanumeric", "boolean"], "how": "read", "reader": "opus"},
+  {"test": "suite02_report_national_literal_implies_picture_n", "test-digest": "c688f6ad77e0f190", "shows": ["national"], "how": "read", "reader": "opus"},
   {"test": "suite14-report-zero-length-literal-without-picture", "test-digest": "122279f0a5de850f", "shows": ["zero-length"], "how": "read", "reader": "opus"},
   {"test": "suite14_implied_picture_national_length", "test-digest": "10ca5b51ef5b529f", "shows": ["national"], "how": "read", "reader": "opus"},
   {"test": "suite14_report_literal_without_picture", "test-digest": "dc5bac68d92eea28", "shows": [], "how": "read", "reader": "opus"}]}

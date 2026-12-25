@@ -1,7 +1,16 @@
 {"rule-digest": "d673575db78ab562",
  "parts": [
   {"id": "section", "text": "only in data description entries in the linkage section, in the working-storage section, and in the local-storage section", "observable": "yes", "restricts": "yes"},
-  {"id": "level", "text": "The level number of such data description entries shall be 1 or 77", "observable": "yes", "restricts": "yes"}],
+  {"id": "level", "text": "The level number of such data description entries shall be 1 or 77", "observable": "yes", "restricts": "yes"},
+  {"id": "working", "text": "a based entry of the working-storage section is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "linkage", "text": "and of the linkage section", "observable": "yes", "restricts": "no"},
+  {"id": "local", "text": "and of the local-storage section", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-SR-13_14_2-15", "test-digest": "b7113a9978cdde56", "shows": ["working"], "how": "read", "reader": "opus"},
+  {"test": "SR-13_16_3-16", "test-digest": "0bcfc3a146576f5d", "shows": ["working"], "how": "read", "reader": "opus"},
   {"test": "based-level-05", "test-digest": "f57ab1f6ed240b17", "shows": ["level"], "how": "read", "reader": "opus"},
-  {"test": "pb516-based-in-file-section", "test-digest": "72d0dddf270809fe", "shows": ["section"], "how": "read", "reader": "opus"}]}
+  {"test": "based-level-05-ok", "test-digest": "84aa02b376ac6466", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1c17_linkage_based_access", "test-digest": "0576d8e1f49dd2c4", "shows": ["linkage"], "how": "read", "reader": "opus"},
+  {"test": "pb1249_linkage_based_item_referenceable", "test-digest": "1461631be49305c3", "shows": ["linkage"], "how": "read", "reader": "opus"},
+  {"test": "pb516-based-in-file-section", "test-digest": "72d0dddf270809fe", "shows": ["section"], "how": "read", "reader": "opus"},
+  {"test": "pb516-based-in-file-section-ok", "test-digest": "7a2010abd761cc69", "shows": [], "how": "read", "reader": "opus"}]}

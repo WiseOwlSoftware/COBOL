@@ -1,6 +1,7 @@
 {"rule-digest": "424adb998dba920c",
  "parts": [
   {"id": "one", "text": "DESTINATION IS identifier-1", "observable": "yes", "restricts": "no"},
-  {"id": "several", "text": "more than one identifier", "observable": "yes", "restricts": "no"}],
+  {"id": "several", "text": "more than one identifier", "observable": "yes", "restricts": "no"},
+  {"id": "is-left-out", "text": "DESTINATION without the optional word IS", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-13_16_17_1", "test-digest": "7aaaedd1f990a1fd", "shows": ["one", "several"], "how": "read", "reader": "opus"}]}

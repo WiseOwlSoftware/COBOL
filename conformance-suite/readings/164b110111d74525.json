@@ -1,5 +1,7 @@
 {"rule-digest": "164b110111d74525",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "series", "text": "CLOSE of one file and of several", "observable": "yes", "restricts": "no"},
+  {"id": "with-lock", "text": "WITH LOCK", "observable": "yes", "restricts": "no"},
+  {"id": "lock", "text": "LOCK without the word WITH", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-FMT-VIII_4_2_2", "test-digest": "db751eaf744f8ff8", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-FMT-VIII_4_2_2", "test-digest": "db751eaf744f8ff8", "shows": ["series", "with-lock"], "how": "read", "reader": "opus"}]}

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-file-section-placement
-      *> rules: [2002-SR-13.3.2-1, 2014-SR-13.4.2-1]
-      *> accept: [2002, 2014]
+      *> rules: [2002-SR-13.3.2-1, 2014-SR-13.4.2-1, SR-13.4.3-1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:13.3.2 SR1 - "The file section may be specified in a

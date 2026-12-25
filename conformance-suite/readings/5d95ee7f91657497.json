@@ -1,8 +1,10 @@
 {"rule-digest": "5d95ee7f91657497",
  "parts": [
   {"id": "message", "text": "RECEIVE ... MESSAGE INTO with NO DATA, WITH DATA and END-RECEIVE", "observable": "yes", "restricts": "no"},
-  {"id": "segment", "text": "RECEIVE ... SEGMENT INTO", "observable": "yes", "restricts": "no"}],
+  {"id": "segment", "text": "RECEIVE ... SEGMENT INTO", "observable": "yes", "restricts": "no"},
+  {"id": "phrases-left-out", "text": "NO DATA and END-RECEIVE left out", "observable": "yes", "restricts": "no"},
+  {"id": "with-left-out", "text": "DATA without the optional word WITH", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-FMT-A_2_5_1", "test-digest": "a9015dca894b5b85", "shows": ["message"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "2002-GR-A_2_5_3-7", "test-digest": "a1d2b3ccc0993fd9", "shows": ["message", "segment"], "how": "read", "reader": "sonnet"},
-  {"test": "communication_status_input", "test-digest": "edf6d588e5b2a333", "shows": ["message", "segment"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-FMT-A_2_5_1", "test-digest": "a9015dca894b5b85", "shows": ["message"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-A_2_5_3-7", "test-digest": "a1d2b3ccc0993fd9", "shows": ["segment"], "how": "read", "reader": "opus"},
+  {"test": "communication_status_input", "test-digest": "edf6d588e5b2a333", "shows": ["segment"], "how": "read", "reader": "opus"}]}

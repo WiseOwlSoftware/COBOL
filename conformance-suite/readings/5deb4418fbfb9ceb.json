@@ -5,7 +5,8 @@
   {"id": "pseudo", "text": "words of pseudo-text-2 begin in the area they have there", "observable": "yes", "restricts": "no"},
   {"id": "operand", "text": "identifier-2, literal-2 and word-2 begin in the area of the word replaced", "observable": "yes", "restricts": "no"},
   {"id": "debug", "text": "which introduced words appear on debugging lines", "observable": "yes", "restricts": "no"},
-  {"id": "refused", "text": "library text not in reference format, or a literal to be continued on a debugging line, is in error", "observable": "yes", "restricts": "yes"}],
+  {"id": "format", "text": "library text conforms to the rules for reference format", "observable": "yes", "restricts": "yes"},
+  {"id": "debug-literal", "text": "a literal that would be continued on a debugging line is in error: its length against area B decides", "observable": "implementor", "restricts": "yes", "clause": "§1985:IV.7.2", "quote": "Area B occupies a finite number of character positions specified by the"}],
  "pairs": [
   {"test": "1985-GR-XII_2_4-9", "test-digest": "a932bb42c6f339b8", "shows": ["kept"], "how": "read", "reader": "opus"},
   {"test": "copy-replacing-areas-of-the-words-placed-85", "test-digest": "a2cc5ca9fd5798dd", "shows": ["pushed", "operand"], "how": "read", "reader": "opus"},

@@ -1,5 +1,13 @@
 {"rule-digest": "5a1d453cc577e6bf",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "subscript", "text": "accepted as a subscript", "observable": "yes", "restricts": "no"},
+  {"id": "perform", "text": "accepted in PERFORM VARYING", "observable": "yes", "restricts": "no"},
+  {"id": "search", "text": "accepted in SEARCH VARYING", "observable": "yes", "restricts": "no"},
+  {"id": "set", "text": "accepted in SET", "observable": "yes", "restricts": "no"},
+  {"id": "relation", "text": "accepted in a relation condition", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "c13d-occurs-index-name-in-move", "test-digest": "2d5a5ffd82b63c69", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-13_18_38_3-7", "test-digest": "b553db3a1750cb83", "shows": ["subscript", "perform", "search", "set", "relation"], "how": "read", "reader": "opus"},
+  {"test": "c13d-occurs-index-name-in-move", "test-digest": "2d5a5ffd82b63c69", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "c13d-occurs-index-name-in-move-control", "test-digest": "061e2103262c98e6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite02-index-name-as-move-receiver", "test-digest": "151908369f7c516d", "shows": ["rule"], "how": "read", "reader": "opus"}]}

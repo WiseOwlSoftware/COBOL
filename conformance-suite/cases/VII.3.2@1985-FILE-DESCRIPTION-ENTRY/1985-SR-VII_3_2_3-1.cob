@@ -1,24 +1,26 @@
       *>--- conformance-case
       *> id: 1985-SR-VII_3_2_3-1
       *> rules: [1985-SR-VII.3.2.3-1]
+      *> flag: {kind: syntax, at: [85]}
+      *> control: 1985-SR-VII_3_2_3-1-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §1985:VII.3.2.3 SR1 (THE FILE DESCRIPTION ENTRY). A refusal:
-      *> the rule forbids line 9 of the program below, and WiseOwl
-      *> refuses it at 85 with COBOL0001 there; a compiler that accepts
-      *> it fails. Placed from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §1985:VII.3.2.3 SR1: "The level indicator FD identifies the
+      *> beginning of a file description entry and must precede
+      *> file-name-1." The entry of F1 has no level indicator.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. FDTEST.
+       PROGRAM-ID. R85AEF.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT OUT-FILE ASSIGN TO "OUTFILE".
+           SELECT F1 ASSIGN TO "R85AEF1.DAT".
        DATA DIVISION.
        FILE SECTION.
-       OUT-FILE.
-       01  OUT-REC PIC X(10).
+<<     F1.
+       01  F1-REC.
+           05  F1-K PIC X(2).
+           05  F1-V PIC X(3).
        PROCEDURE DIVISION.
-       MAIN-PARA.
+       MAIN-P.
+           DISPLAY "DONE".
            STOP RUN.

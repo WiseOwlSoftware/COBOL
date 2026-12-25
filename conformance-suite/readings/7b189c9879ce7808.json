@@ -4,11 +4,19 @@
   {"id": "b", "text": "Both format 2 and format 3 entries may be immediately subordinate to a format 1 entry.", "observable": "yes", "restricts": "no"},
   {"id": "c", "text": "At least one format 3 entry must be immediately subordinate to a format 2 entry.", "observable": "yes", "restricts": "yes"},
   {"id": "d", "text": "Format 3 entries must define elementary data items.", "observable": "yes", "restricts": "yes"},
-  {"id": "levels", "text": "A description of a report group may consist of one, two, or three hierarchic levels", "observable": "yes", "restricts": "yes"}],
+  {"id": "levels", "text": "a report group of four levels is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "one-level", "text": "one level is allowed", "observable": "yes", "restricts": "no"},
+  {"id": "two-levels", "text": "two levels are allowed", "observable": "yes", "restricts": "no"},
+  {"id": "three-levels", "text": "three levels are allowed", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "c13d-rgd-entry-under-format-3", "test-digest": "9b92229b683bcdc4", "shows": ["d"], "how": "read", "reader": "opus"},
+  {"test": "c13d-rgd-entry-under-format-3-control", "test-digest": "28a3299b512030b4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-rgd-first-entry-not-level-1", "test-digest": "67102bddff108c5e", "shows": ["a"], "how": "read", "reader": "opus"},
+  {"test": "c13d-rgd-first-entry-not-level-1-control", "test-digest": "58a897e370976003", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-rgd-format2-childless", "test-digest": "2e34133c26f43d12", "shows": ["c"], "how": "read", "reader": "opus"},
-  {"test": "c13d-rgd-format2-level-48-childless", "test-digest": "3d96c5836845f9a5", "shows": ["c"], "how": "read", "reader": "sonnet"},
+  {"test": "c13d-rgd-format2-childless-control", "test-digest": "ce00a4ebcf5761ff", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13d-rgd-format2-level-48-childless", "test-digest": "3d96c5836845f9a5", "shows": ["c"], "how": "read", "reader": "opus"},
+  {"test": "c13d-rgd-format2-level-48-childless-control", "test-digest": "5030e19842aead47", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-rgd-four-levels", "test-digest": "fe83c0f054de07b4", "shows": ["levels"], "how": "read", "reader": "opus"},
-  {"test": "pb7034_report_group_entry_formats_85", "test-digest": "518233be379c73e1", "shows": ["b"], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-rgd-four-levels-control", "test-digest": "2022f70cd2d955d7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7034_report_group_entry_formats_85", "test-digest": "518233be379c73e1", "shows": ["b", "two-levels", "three-levels"], "how": "read", "reader": "opus"}]}

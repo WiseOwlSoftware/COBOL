@@ -1,5 +1,6 @@
 {"rule-digest": "bc247bed6a90e283",
  "parts": [
-  {"id": "open-first", "text": "OPEN OUTPUT or EXTEND is executed before INITIATE", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:XIII.4.4.4", "quote": "must be executed prior to the execution of the INITIATE statement"}],
+  {"id": "output", "text": "OPEN OUTPUT is executed before INITIATE", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:XIII.4.4.4", "quote": "must be executed prior to the execution of the INITIATE statement"},
+  {"id": "extend", "text": "OPEN EXTEND is executed before INITIATE", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:XIII.4.4.4", "quote": "must be executed prior to the execution of the INITIATE statement"}],
  "pairs": [
-  {"test": "1985-GR-XIII_4_4_4-2", "test-digest": "9946026032585ccb", "shows": ["open-first"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-XIII_4_4_4-2", "test-digest": "9946026032585ccb", "shows": ["output"], "how": "read", "reader": "opus"}]}

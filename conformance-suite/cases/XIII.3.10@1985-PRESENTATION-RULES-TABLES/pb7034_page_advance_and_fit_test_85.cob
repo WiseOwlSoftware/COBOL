@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb7034_page_advance_and_fit_test_85
       *> rules: [1985-GR-XIII.3.10.2-p6, 1985-GR-XIII.3.10.2-p9,
-      *>     1985-SR-XIII.3.15.3-9, 1985-SR-XIII.3.15.3-2]
+      *>    1985-SR-XIII.3.15.3-9, 1985-SR-XIII.3.15.3-2,
+      *>    1985-SR-XIII.3.8.3-9]
       *> accept: [85]
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed

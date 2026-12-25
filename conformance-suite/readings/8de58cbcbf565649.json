@@ -1,5 +1,7 @@
 {"rule-digest": "8de58cbcbf565649",
  "parts": [
-  {"id": "rule", "text": "a contained program is a separate program that may additionally reference certain resources of the containing program", "observable": "yes", "restricts": "no"}],
+  {"id": "separate", "text": "a contained program is a separate program: its own names are its own", "observable": "yes", "restricts": "no"},
+  {"id": "direct", "text": "a directly contained program may reference resources of the containing program", "observable": "yes", "restricts": "no"},
+  {"id": "indirect", "text": "an indirectly contained program may reference them", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_f06_05", "test-digest": "6320fa8942511aed", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_f06_05", "test-digest": "6320fa8942511aed", "shows": ["separate", "direct"], "how": "read", "reader": "opus"}]}

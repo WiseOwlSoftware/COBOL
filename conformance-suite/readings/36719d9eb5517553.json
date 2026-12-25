@@ -5,7 +5,13 @@
   {"id": "file-external", "text": "record descriptions associated with a file description entry that contains the clause EXTERNAL", "observable": "yes", "restricts": "yes"},
   {"id": "file-global", "text": "record descriptions associated with a file description entry that contains the clause GLOBAL", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-13_14_2-7-legal", "test-digest": "2e4744802b75ebd0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-13_16_3-7", "test-digest": "5f4951a9c498eb55", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2-dde-fd-external-filler-record", "test-digest": "a2987be7929d7a68", "shows": ["file-external"], "how": "read", "reader": "opus"},
+  {"test": "g2-dde-fd-external-filler-record-ok", "test-digest": "bd6f4b27f7750805", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2-dde-fd-global-unnamed-record", "test-digest": "888e0955730117ec", "shows": ["file-global"], "how": "read", "reader": "opus"},
+  {"test": "g2-dde-fd-global-unnamed-record-ok", "test-digest": "e7d3d73c59fc54c4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2-dde-ws-filler-external", "test-digest": "7e59393775dbc721", "shows": ["entry-external"], "how": "read", "reader": "opus"},
-  {"test": "g2-dde-ws-unnamed-global", "test-digest": "e1c284197a813aaf", "shows": ["entry-global"], "how": "read", "reader": "opus"}]}
+  {"test": "g2-dde-ws-filler-external-ok", "test-digest": "f19fe2e48d591a08", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2-dde-ws-unnamed-global", "test-digest": "e1c284197a813aaf", "shows": ["entry-global"], "how": "read", "reader": "opus"},
+  {"test": "g2-dde-ws-unnamed-global-ok", "test-digest": "ff6d588d2b6b074c", "shows": [], "how": "read", "reader": "opus"}]}

@@ -3,5 +3,11 @@
   {"id": "data-name-1", "text": "data-name-1 (BYTE-LENGTH)", "observable": "yes", "restricts": "yes"},
   {"id": "data-name-2", "text": "data-name-2 (LENGTH)", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "SR-13_10_3-11", "test-digest": "3f746c65c49c1269", "shows": [], "how": "read", "reader": "opus"},
   {"test": "constant-byte-length-report-group", "test-digest": "04519306d8a48850", "shows": ["data-name-1"], "how": "read", "reader": "opus"},
-  {"test": "pb1226-constant-length-report-group", "test-digest": "37145b2e91473f1c", "shows": ["data-name-2"], "how": "read", "reader": "opus"}]}
+  {"test": "constant-byte-length-report-group-ok", "test-digest": "141095d8fa408472", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "constant_byte_length_and_literal_operands", "test-digest": "0247341441da4a25", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2-constant-cd-as-if-written", "test-digest": "3270afb64666dff6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1226-constant-length-report-group", "test-digest": "37145b2e91473f1c", "shows": ["data-name-2"], "how": "read", "reader": "opus"},
+  {"test": "pb1226-constant-length-report-group-ok", "test-digest": "5c39f1234ab781a4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1226_constant_length_report_item", "test-digest": "518fceace16f76f0", "shows": [], "how": "read", "reader": "opus"}]}

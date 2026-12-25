@@ -1,11 +1,13 @@
 {"rule-digest": "90c557fb97448c75",
  "parts": [
-  {"id": "transferred", "text": "all the records of the files are transferred to file-name-1", "observable": "yes", "restricts": "no"},
-  {"id": "size", "text": "b, with variable length records each record keeps the size it had in its file", "observable": "yes", "restricts": "no"},
+  {"id": "transferred", "text": "all the records of a file are transferred to file-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "size", "text": "b, each record keeps the size it had in its file, regardless of the DEPENDING ON item of RECORD IS VARYING", "observable": "yes", "restricts": "no"},
   {"id": "closed", "text": "c, the file is closed as by CLOSE", "observable": "yes", "restricts": "no"},
   {"id": "use", "text": "an associated USE procedure is executed", "observable": "yes", "restricts": "no"},
-  {"id": "undefined", "text": "the DEPENDING ON item and the relative key item are undefined afterwards", "observable": "no", "restricts": "no", "clause": "§1985:XI.4.4.4", "quote": "is undefined upon completion of the"}],
+  {"id": "undefined", "text": "the DEPENDING ON item and the relative key item are undefined afterwards", "observable": "no", "restricts": "no", "clause": "§1985:XI.4.4.4", "quote": "is undefined upon completion of the"},
+  {"id": "each", "text": "those of each of several files are", "observable": "yes", "restricts": "no"},
+  {"id": "size-occurs", "text": "the size, regardless of the DEPENDING ON item of an OCCURS clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-XI_4_4_4-9", "test-digest": "2a0420ebef20f584", "shows": ["transferred", "closed"], "how": "read", "reader": "opus"},
-  {"test": "e85-sort-merge-keep-record-sizes", "test-digest": "b99d20ccdc643b56", "shows": ["size"], "how": "read", "reader": "sonnet"},
-  {"test": "e85-sort-using-absent-file-use", "test-digest": "eeb68c3bd5e0f489", "shows": ["use"], "how": "read", "reader": "sonnet"}]}
+  {"test": "e85-sort-merge-keep-record-sizes", "test-digest": "b99d20ccdc643b56", "shows": ["size"], "how": "read", "reader": "opus"},
+  {"test": "e85-sort-using-absent-file-use", "test-digest": "eeb68c3bd5e0f489", "shows": ["use"], "how": "read", "reader": "opus"}]}

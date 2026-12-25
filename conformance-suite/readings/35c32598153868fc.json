@@ -3,13 +3,14 @@
   {"id": "count", "text": "the integer is the number of occurrences of the symbol before it", "observable": "yes", "restricts": "no"},
   {"id": "constant", "text": "a constant-name", "observable": "yes", "restricts": "no"},
   {"id": "length", "text": "the length of the integer, not of the name, is counted", "observable": "yes", "restricts": "no"},
-  {"id": "nonzero", "text": "zero, a sign and a value that is no integer are refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "nonzero", "text": "zero and a signed integer are refused", "observable": "yes", "restricts": "yes"},
+  {"id": "non-integer", "text": "a value that is no integer is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-13_16_38_2-7", "test-digest": "36e52ee4473125e5", "shows": ["constant"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "2014-SR-13_18_40_2-6", "test-digest": "d4b392845a990908", "shows": ["constant", "length"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "2014-SR-13_18_40_2-6-2", "test-digest": "b4565d09db668ad1", "shows": ["count", "constant", "length"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb5118-repeat-after-any-symbol", "test-digest": "645679e9c0ad5f3c", "shows": ["count"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb531-picture-repetition-factor-negative", "test-digest": "c67e185f4a8036c9", "shows": ["nonzero"], "how": "read", "reader": "claude-sonnet-5-6"},
-  {"test": "pb531-picture-repetition-factor-signed", "test-digest": "64574b2d47f9f3f8", "shows": ["nonzero"], "how": "read", "reader": "claude-sonnet-5-6"},
-  {"test": "pb531-picture-repetition-factor-zero", "test-digest": "d7d53be88146ce51", "shows": ["nonzero"], "how": "read", "reader": "claude-sonnet-5-6"},
-  {"test": "pb9186-signed-constant-as-picture", "test-digest": "c3d737e2a6866c7c", "shows": ["constant"], "how": "read", "reader": "claude-sonnet-5-6"}]}
+  {"test": "2002-SR-13_16_38_2-7", "test-digest": "36e52ee4473125e5", "shows": ["constant"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_40_2-6", "test-digest": "d4b392845a990908", "shows": ["constant", "length"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_40_2-6-2", "test-digest": "b4565d09db668ad1", "shows": ["count", "constant", "length"], "how": "read", "reader": "opus"},
+  {"test": "pb5118-repeat-after-any-symbol", "test-digest": "645679e9c0ad5f3c", "shows": ["count"], "how": "read", "reader": "opus"},
+  {"test": "pb531-picture-repetition-factor-negative", "test-digest": "c67e185f4a8036c9", "shows": ["nonzero"], "how": "read", "reader": "opus"},
+  {"test": "pb531-picture-repetition-factor-signed", "test-digest": "64574b2d47f9f3f8", "shows": ["nonzero"], "how": "read", "reader": "opus"},
+  {"test": "pb531-picture-repetition-factor-zero", "test-digest": "d7d53be88146ce51", "shows": ["nonzero"], "how": "read", "reader": "opus"},
+  {"test": "pb9186-signed-constant-as-picture", "test-digest": "c3d737e2a6866c7c", "shows": ["constant"], "how": "read", "reader": "opus"}]}

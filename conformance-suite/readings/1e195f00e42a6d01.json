@@ -1,8 +1,10 @@
 {"rule-digest": "1e195f00e42a6d01",
  "parts": [
-  {"id": "marked", "text": "a pair marked in the table is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "unmarked", "text": "a pair not marked is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "marked-some", "text": "some marked pairs are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "marked-all", "text": "each row and column of the table has a marked pair accepted", "observable": "yes", "restricts": "no"},
+  {"id": "unmarked-some", "text": "some unmarked pairs are refused", "observable": "yes", "restricts": "yes"},
+  {"id": "unmarked-all", "text": "each row that has one has an unmarked pair refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-13_16_38_5-p2-legal", "test-digest": "8ecfafcd7d4a4758", "shows": ["marked"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "c13r-picture-z-after-digit-flagged", "test-digest": "b68989fc329915fb", "shows": ["unmarked"], "how": "read", "reader": "claude-sonnet-5-6"},
-  {"test": "pb7860_picture_floating_across_implied_point", "test-digest": "236b4bf939c9efcb", "shows": ["marked"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-SR-13_16_38_5-p2-legal", "test-digest": "8ecfafcd7d4a4758", "shows": ["marked-some"], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-z-after-digit-flagged", "test-digest": "b68989fc329915fb", "shows": ["unmarked-some"], "how": "read", "reader": "opus"},
+  {"test": "pb7860_picture_floating_across_implied_point", "test-digest": "236b4bf939c9efcb", "shows": ["marked-some"], "how": "read", "reader": "opus"}]}

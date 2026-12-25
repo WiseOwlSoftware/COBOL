@@ -2,4 +2,12 @@
  "parts": [
   {"id": "exclusive", "text": "the symbols +, -, CR and DB are mutually exclusive in character-string-1", "observable": "yes", "restricts": "yes"},
   {"id": "floating", "text": "a floating-point numeric-edited character-string has a sign in the significand and + in the exponent", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "2002-SR-13_16_38_2-19", "test-digest": "adb537d7e92ff2c1", "shows": ["exclusive"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_40_2-20-cr-db", "test-digest": "d429293a25cfa181", "shows": ["exclusive"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_40_2-20-minus-cr", "test-digest": "907e5069d3166e07", "shows": ["exclusive"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_40_2-20-minus-db", "test-digest": "bd46b374ae842a5a", "shows": ["exclusive"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_40_2-20-plus-db", "test-digest": "9fd21e9a70691d7c", "shows": ["exclusive"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_40_2-20-plus-minus", "test-digest": "b92679e3f9aef541", "shows": ["exclusive"], "how": "read", "reader": "opus"},
+  {"test": "pb66_float_edited_picture", "test-digest": "7481f4163b9b2cad", "shows": ["floating"], "how": "read", "reader": "opus"},
+  {"test": "picture-symbols-mutually-exclusive-control", "test-digest": "62af1a766d11b7b4", "shows": [], "how": "read", "reader": "opus"}]}

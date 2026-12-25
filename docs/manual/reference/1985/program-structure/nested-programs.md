@@ -176,8 +176,12 @@ COUNTER CALL 1
 ## Proven by
 
 <!-- generated:proven-by -->
-27 conformance-suite test(s) name a rule of this entry in their header:
+31 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/10.7-End-markers/pb988-end-program-missing-container`
+- `conformance-suite/cases/10.7-End-markers/pb988-end-program-missing-container-control`
+- `conformance-suite/cases/10.7-End-markers/suite14-contained-program-without-end-marker`
+- `conformance-suite/cases/10.7-End-markers/suite14_contained_program_with_end_marker`
 - `conformance-suite/cases/11.10-PROGRAM-ID/l1c21_initial_program_state`
 - `conformance-suite/cases/14.6.2.3.2-Initial-state/l1c15_initial_container_resets_nested`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb5924-level-number-indentation-85`

@@ -1,5 +1,10 @@
 {"rule-digest": "ec0acdb35e0b53f8",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "upper", "text": "more than 31 digit positions is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "lower", "text": "no digit position is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "range", "text": "1 and 31 digit positions are accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "c13r-picture-locale-32-digits-flagged", "test-digest": "6e4752bc0cdae3ff", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-13_18_40_3-35", "test-digest": "fe7273c321332361", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-locale-32-digits-flagged", "test-digest": "6e4752bc0cdae3ff", "shows": ["upper"], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-locale-legal", "test-digest": "1630f5eedf55a2f9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_locale_picture_digits", "test-digest": "236381293dd8e622", "shows": ["range"], "how": "read", "reader": "opus"}]}

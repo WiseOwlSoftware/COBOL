@@ -1,8 +1,20 @@
 {"rule-digest": "efcd552bffa3a263",
  "parts": [
   {"id": "section", "text": "Each of the operands in the USING phrase must have been defined as a data item in the File Section, Working-Storage Section, Communication Section, or Linkage Section", "observable": "yes", "restricts": "yes"},
-  {"id": "level", "text": "and must be a level 01 data item, a level 77 data item, or an elementary data item", "observable": "yes", "restricts": "yes"}],
+  {"id": "level", "text": "and must be a level 01 data item, a level 77 data item, or an elementary data item", "observable": "yes", "restricts": "yes"},
+  {"id": "working-storage", "text": "a data item of the Working-Storage Section is allowed", "observable": "yes", "restricts": "no"},
+  {"id": "file", "text": "one of the File Section is allowed", "observable": "yes", "restricts": "no"},
+  {"id": "communication", "text": "one of the Communication Section is allowed", "observable": "yes", "restricts": "no"},
+  {"id": "linkage", "text": "one of the Linkage Section is allowed", "observable": "yes", "restricts": "no"},
+  {"id": "level-01", "text": "a level 01 data item is allowed", "observable": "yes", "restricts": "no"},
+  {"id": "level-77", "text": "a level 77 data item is allowed", "observable": "yes", "restricts": "no"},
+  {"id": "elementary", "text": "an elementary data item is allowed", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-SR-X_5_2_3-3", "test-digest": "aa2806820d7c71fb", "shows": ["level"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-X_5_2_3-3-ok", "test-digest": "11c2ea1f78aacec4", "shows": ["working-storage", "level-01"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-X_5_2_3-3-refmod", "test-digest": "8b09f889ff1f0192", "shows": ["working-storage", "elementary"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-X_5_2_3-3-renames", "test-digest": "38a8f889fcc8b1e9", "shows": ["level"], "how": "read", "reader": "opus"},
-  {"test": "call-85-using-report-section-item", "test-digest": "af627083ed69c594", "shows": ["section"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-SR-X_5_2_3-3-renames-ok", "test-digest": "7ad0390664539c44", "shows": ["working-storage", "elementary"], "how": "read", "reader": "opus"},
+  {"test": "call-85-using-report-section-item", "test-digest": "af627083ed69c594", "shows": ["section"], "how": "read", "reader": "opus"},
+  {"test": "call-85-using-report-section-item-ok", "test-digest": "1c6960e8d11f2add", "shows": ["working-storage", "level-01"], "how": "read", "reader": "opus"},
+  {"test": "pb7952_content_slice_of_numeric", "test-digest": "191346fbdab4ebb6", "shows": ["working-storage", "elementary"], "how": "read", "reader": "opus"}]}

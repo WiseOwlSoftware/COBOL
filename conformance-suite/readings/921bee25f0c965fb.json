@@ -1,11 +1,13 @@
 {"rule-digest": "921bee25f0c965fb",
  "parts": [
   {"id": "select", "text": "the entry is selected by the SELECT WHEN clauses", "observable": "yes", "restricts": "no"},
-  {"id": "from", "text": "without record entries the description is that of the FROM operand", "observable": "yes", "restricts": "no"},
+  {"id": "from", "text": "without record entries the description is that of the identifier of WRITE FROM", "observable": "yes", "restricts": "no"},
   {"id": "display", "text": "alphabet-name-1 converts each item of usage display", "observable": "yes", "restricts": "no"},
   {"id": "national", "text": "alphabet-name-2 converts each item of usage national", "observable": "implementor", "restricts": "no", "clause": "§2023:A.3", "quote": "The CODE-SET clause is dependent upon a device capable of supporting the specified code."},
-  {"id": "others", "text": "an item of another usage is not converted", "observable": "yes", "restricts": "no"}],
+  {"id": "others", "text": "an item of another usage is not converted", "observable": "yes", "restricts": "no"},
+  {"id": "from-literal", "text": "or of the literal of the FROM phrase", "observable": "yes", "restricts": "no"},
+  {"id": "from-rewrite", "text": "or of the FROM operand of a REWRITE statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-13_16_49_3-4", "test-digest": "1506bfb2e0f98bfe", "shows": ["select"], "how": "read", "reader": "sonnet"},
-  {"test": "code_set_by_selected_or_from_entry", "test-digest": "17b462e13d7e8427", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "suite02_code_set_by_the_selected_description", "test-digest": "c7d237029b70218a", "shows": ["from", "display", "others"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-13_16_49_3-4", "test-digest": "1506bfb2e0f98bfe", "shows": ["select"], "how": "read", "reader": "opus"},
+  {"test": "code_set_by_selected_or_from_entry", "test-digest": "17b462e13d7e8427", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite02_code_set_by_the_selected_description", "test-digest": "c7d237029b70218a", "shows": ["select", "from", "display", "others"], "how": "read", "reader": "opus"}]}

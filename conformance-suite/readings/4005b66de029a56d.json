@@ -1,5 +1,6 @@
 {"rule-digest": "4005b66de029a56d",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "clauses", "text": "I-O-CONTROL with one or more clauses", "observable": "yes", "restricts": "no"},
+  {"id": "no-clause", "text": "the paragraph header alone, the clauses are optional", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb7033_sort_sd_forms_85", "test-digest": "79d31706a9881ec9", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7033_sort_sd_forms_85", "test-digest": "79d31706a9881ec9", "shows": ["clauses"], "how": "read", "reader": "opus"}]}

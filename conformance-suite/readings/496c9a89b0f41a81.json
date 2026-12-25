@@ -2,4 +2,9 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "c13d-rgd-line-in-line", "test-digest": "6bd58c5420fce960", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-13_13_2-8", "test-digest": "753da8f658da05ad", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-13_15_3-8", "test-digest": "63a875a50d59cbed", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13d-rgd-line-in-line", "test-digest": "6bd58c5420fce960", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "c13d-rgd-line-in-line-control", "test-digest": "e33a80af9c65db5d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13r-line-clause-paged-legal", "test-digest": "fcfd4169519daa4e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2-rgd-elementary-clauses", "test-digest": "af1f63db37103d14", "shows": [], "how": "read", "reader": "opus"}]}

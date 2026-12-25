@@ -1,5 +1,6 @@
 {"rule-digest": "0c3ea83a6ea1c649",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "transferred", "text": "without the end-of-page condition control goes to imperative-statement-2", "observable": "yes", "restricts": "no"},
+  {"id": "after", "text": "and it does so after the input-output operation", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VII_4_7_4-9", "test-digest": "cea6fdd86af09d79", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VII_4_7_4-9", "test-digest": "cea6fdd86af09d79", "shows": ["transferred"], "how": "read", "reader": "opus"}]}

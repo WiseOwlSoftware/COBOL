@@ -1,5 +1,13 @@
 {"rule-digest": "b16fa68b3ad08335",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "program-not-referenced", "text": "a contained program: an item the header does not reference is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "method-not-referenced", "text": "a method: an item the header does not reference is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "by-value", "text": "a formal parameter with BY VALUE is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "by-reference", "text": "a formal parameter with BY REFERENCE is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "returning", "text": "the returning item is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-SR-13_18_2_2-3", "test-digest": "fe86fec95e5bd3bb", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-SR-13_18_2_2-3", "test-digest": "fe86fec95e5bd3bb", "shows": ["program-not-referenced"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_2_2-3-ok", "test-digest": "d8638d7b00c75cc7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_2_3-3", "test-digest": "faddd5ccb72c5515", "shows": ["by-reference"], "how": "read", "reader": "opus"},
+  {"test": "any_length_contained", "test-digest": "eab9a068c8327f07", "shows": ["by-reference"], "how": "read", "reader": "opus"},
+  {"test": "oo_any_length", "test-digest": "51b8c403be71caf1", "shows": ["by-reference"], "how": "read", "reader": "opus"}]}

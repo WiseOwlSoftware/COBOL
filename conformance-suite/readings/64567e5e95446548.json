@@ -1,5 +1,11 @@
 {"rule-digest": "64567e5e95446548",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "an entry with neither an OCCURS clause nor one above it is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "same", "text": "an entry that contains an OCCURS clause", "observable": "yes", "restricts": "no"},
+  {"id": "subordinate", "text": "an entry subordinate to one that contains an OCCURS clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb505-table-value-no-occurs", "test-digest": "02f92b6bec35966e", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-13_16_61_2-14-legal", "test-digest": "b88725dcc3b0cd48", "shows": ["same"], "how": "read", "reader": "opus"},
+  {"test": "pb505-table-value-no-occurs", "test-digest": "02f92b6bec35966e", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb505-table-value-no-occurs-ok", "test-digest": "5e9b09d13881e872", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb505_table_value_subordinate_odometer", "test-digest": "6c6a66ac8028a483", "shows": ["same", "subordinate"], "how": "read", "reader": "opus"},
+  {"test": "suite23_table_value_literals", "test-digest": "273a951fa60734ea", "shows": ["same", "subordinate"], "how": "read", "reader": "opus"}]}

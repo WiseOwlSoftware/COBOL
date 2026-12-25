@@ -1,7 +1,8 @@
 {"rule-digest": "73dca1f26e091f4f",
  "parts": [
-  {"id": "first-range", "text": "0400-0481", "observable": "yes", "restricts": "no"},
-  {"id": "other-ranges", "text": "048C-04C4, 04C7-04C8, 04CB-04CC, 04D0-04F5, 04F8-04F9", "observable": "yes", "restricts": "no"}],
+  {"id": "first-inside", "text": "a sample of the characters inside 0400-0481", "observable": "yes", "restricts": "no"},
+  {"id": "first-ends", "text": "the first and the last character of 0400-0481", "observable": "yes", "restricts": "no"},
+  {"id": "other-ranges", "text": "048C-04C4, 04C7-04C8, 04CB-04CC, 04D0-04F5, 04F8-04F9: the ends", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "suite14_cyrillic_letters_in_user_words", "test-digest": "94726221bbd44be8", "shows": ["first-range"], "how": "read", "reader": "opus"},
+  {"test": "suite14_cyrillic_letters_in_user_words", "test-digest": "94726221bbd44be8", "shows": ["first-inside"], "how": "read", "reader": "opus"},
   {"test": "suite14_cyrillic_ranges_in_user_words", "test-digest": "e3d9289d7000e957", "shows": ["other-ranges"], "how": "read", "reader": "opus"}]}

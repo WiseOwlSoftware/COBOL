@@ -3,4 +3,9 @@
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-13_4_4_2-1", "test-digest": "926d7c2761f0bbbe", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "sd-without-a-file-control-entry", "test-digest": "b65c71a95af5991a", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-SR-13_4_4_2-1-ok", "test-digest": "e0f333c18629a3f5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-13_4_5_3-1", "test-digest": "c1e85e94f9bc97cb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-13_4_6_3-1", "test-digest": "00ab237cb21391e3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb773_legal_file_control_entries_85", "test-digest": "8739cbb7688a5216", "shows": [], "how": "read", "reader": "opus", "places": 2},
+  {"test": "sd-without-a-file-control-entry", "test-digest": "b65c71a95af5991a", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "sd-without-a-file-control-entry-ok", "test-digest": "92dbe7ede2b2b987", "shows": [], "how": "read", "reader": "opus"}]}

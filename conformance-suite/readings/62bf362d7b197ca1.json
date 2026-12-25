@@ -7,6 +7,8 @@
  "pairs": [
   {"test": "FMT-13_4_2", "test-digest": "d3cff34854a7626b", "shows": ["fd-entries", "sd-entries"], "how": "read", "reader": "opus"},
   {"test": "pb337_into_receiver_admissible_2014", "test-digest": "134bf97bfcc68f59", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb485-level-77-file-section", "test-digest": "26fa3267ce7ed87a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb485-level-77-file-section-ok", "test-digest": "ff8ce22a46b29b80", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5250_same_record_area_partly_in_sort_area", "test-digest": "c1d9aad7afe555bd", "shows": [], "how": "read", "reader": "opus"},
   {"test": "sections_without_entries", "test-digest": "4968b829b5bd1058", "shows": ["none"], "how": "read", "reader": "opus"},
   {"test": "suite02-data-records-control", "test-digest": "ade1839d0f2e3c63", "shows": [], "how": "read", "reader": "opus"},

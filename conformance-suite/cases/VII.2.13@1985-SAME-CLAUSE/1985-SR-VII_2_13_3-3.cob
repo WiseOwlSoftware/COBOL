@@ -1,36 +1,32 @@
       *>--- conformance-case
       *> id: 1985-SR-VII_2_13_3-3
       *> rules: [1985-SR-VII.2.13.3-3]
+      *> flag: {kind: syntax, at: [85]}
+      *> control: 1985-SR-VII_2_13_3-3-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §1985:VII.2.13.3 SR3 (THE SAME CLAUSE). A refusal: the rule
-      *> forbids line 12 of the program below, and WiseOwl refuses it at
-      *> 85 with COBOL2738 there; a compiler that accepts it fails.
-      *> Placed from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §1985:VII.2.13.3 SR3: "A file-name must not appear in more
+      *> than one SAME AREA clause." F2 appears in two SAME AREA
+      *> clauses.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. SAMEAR.
+       PROGRAM-ID. R85ABF.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT F1 ASSIGN TO "F1".
-           SELECT F2 ASSIGN TO "F2".
-           SELECT F3 ASSIGN TO "F3".
-           SELECT F4 ASSIGN TO "F4".
+           SELECT F1 ASSIGN TO "R85ABF1.DAT".
+           SELECT F2 ASSIGN TO "R85ABF2.DAT".
+           SELECT F3 ASSIGN TO "R85ABF3.DAT".
        I-O-CONTROL.
-           SAME AREA FOR F1 F2
-           SAME AREA FOR F2 F3.
+<<         SAME AREA FOR F1 F2 SAME AREA FOR F2 F3.
        DATA DIVISION.
        FILE SECTION.
-       FD  F1 LABEL RECORDS ARE STANDARD.
-       01  R1 PIC X(10).
-       FD  F2 LABEL RECORDS ARE STANDARD.
-       01  R2 PIC X(10).
-       FD  F3 LABEL RECORDS ARE STANDARD.
-       01  R3 PIC X(10).
-       FD  F4 LABEL RECORDS ARE STANDARD.
-       01  R4 PIC X(10).
+       FD  F1.
+       01  F1-REC PIC X(5).
+       FD  F2.
+       01  F2-REC PIC X(5).
+       FD  F3.
+       01  F3-REC PIC X(5).
        PROCEDURE DIVISION.
-       P1.
+       MAIN-P.
+           DISPLAY "DONE".
            STOP RUN.

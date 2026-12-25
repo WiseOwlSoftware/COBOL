@@ -1,6 +1,4 @@
 {"rule-digest": "29a6379849f66a47",
  "parts": [
-  {"id": "same", "text": "every entry of the run unit has the same access mode", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:I.1.5.2.5.2", "quote": "This warning mechanism is required to flag only extensions that are syntactically distinguishable"}],
- "pairs": [
-  {"test": "pb7031_external_file_same_clauses_85", "test-digest": "6b1a1a610a15f9e2", "shows": ["same"], "how": "read", "reader": "sonnet"},
-  {"test": "pb7032_indexed_external_file_85", "test-digest": "1097733d44312825", "shows": ["same"], "how": "read", "reader": "sonnet"}]}
+  {"id": "same", "text": "every entry of the run unit has the same access mode; COBOL 1985 defines no consequence of a disagreement", "observable": "implementor", "restricts": "yes", "clause": "§1985:VII.2.4.3 GR3", "quote": "every file control entry in the run unit which is associated with that file connector must specify the same access mode"}],
+ "pairs": []}

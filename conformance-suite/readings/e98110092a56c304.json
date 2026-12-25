@@ -1,5 +1,7 @@
 {"rule-digest": "e98110092a56c304",
  "parts": [
-  {"id": "first", "text": "the code is in the first characters of each record of the report", "observable": "yes", "restricts": "no"}],
+  {"id": "first", "text": "literal-1 is in the first characters of each record of the report", "observable": "yes", "restricts": "no"},
+  {"id": "identifier", "text": "the value of identifier-1 is in the first characters of each record", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb1050_reports_share_file", "test-digest": "68a96e0f22e6f53b", "shows": ["first"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1050_reports_share_file", "test-digest": "68a96e0f22e6f53b", "shows": ["first"], "how": "read", "reader": "opus"},
+  {"test": "pb1129_rd_code_literal", "test-digest": "80016dd0ebab28de", "shows": [], "how": "read", "reader": "opus"}]}

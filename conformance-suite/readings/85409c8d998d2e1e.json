@@ -1,6 +1,9 @@
 {"rule-digest": "85409c8d998d2e1e",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "random", "text": "START of a file in random access is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "dynamic", "text": "START of a file in dynamic access is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "sequential", "text": "START of a file in sequential access is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb325-start-random-access", "test-digest": "97eda50c714468e0", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb7032_indexed_invalid_key_and_use_85", "test-digest": "5ea3910b1c2b36b9", "shows": [], "how": "read", "reader": "calibration: fable, opus and sonnet agree"}]}
+  {"test": "pb325-start-random-access", "test-digest": "97eda50c714468e0", "shows": ["random"], "how": "read", "reader": "opus"},
+  {"test": "pb325-start-random-access-control", "test-digest": "481e767f86b76171", "shows": ["dynamic"], "how": "read", "reader": "opus"},
+  {"test": "pb7032_indexed_invalid_key_and_use_85", "test-digest": "5ea3910b1c2b36b9", "shows": ["dynamic"], "how": "read", "reader": "opus"}]}

@@ -1,5 +1,6 @@
 {"rule-digest": "f869e87b547be2be",
  "parts": [
-  {"id": "rule", "text": "REPLACE in the place of a comment-entry is part of the comment-entry", "observable": "yes", "restricts": "no"}],
+  {"id": "place", "text": "REPLACE in the place where a comment-entry may appear is part of the comment-entry", "observable": "yes", "restricts": "no"},
+  {"id": "inside", "text": "so is REPLACE within a comment-entry", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-SR-XII_3_3-8", "test-digest": "e3d985cecdae9022", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-SR-XII_3_3-8", "test-digest": "e3d985cecdae9022", "shows": ["place"], "how": "read", "reader": "opus"}]}

@@ -2,11 +2,17 @@
  "parts": [
   {"id": "basic", "text": "PICTURE and PIC, IS optional", "observable": "yes", "restricts": "no"},
   {"id": "editing", "text": "EDITING character-1 IS literal-1, repeated", "observable": "yes", "restricts": "no"},
-  {"id": "for", "text": "FOR NEGATIVE, FOR POSITIVE, both", "observable": "yes", "restricts": "no"},
-  {"id": "locale", "text": "format 2: LOCALE, IS locale-name-1, SIZE IS", "observable": "yes", "restricts": "no"}],
+  {"id": "locale", "text": "format 2: LOCALE, IS locale-name-1, SIZE IS", "observable": "yes", "restricts": "no"},
+  {"id": "for", "text": "FOR NEGATIVE and POSITIVE", "observable": "yes", "restricts": "no"},
+  {"id": "for-negative", "text": "FOR NEGATIVE alone", "observable": "yes", "restricts": "no"},
+  {"id": "for-positive", "text": "FOR POSITIVE alone", "observable": "yes", "restricts": "no"},
+  {"id": "positive-first", "text": "POSITIVE before NEGATIVE", "observable": "yes", "restricts": "no"},
+  {"id": "no-is", "text": "IS left out of the EDITING phrase", "observable": "yes", "restricts": "no"},
+  {"id": "locale-no-name", "text": "LOCALE without a locale-name", "observable": "yes", "restricts": "no"},
+  {"id": "locale-words", "text": "IS left out of LOCALE and of SIZE", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "FMT-13_18_40_2", "test-digest": "438bdec48cbb3b4f", "shows": ["basic"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb490_editing_simple_insertion", "test-digest": "1c1385e94aed9671", "shows": ["editing", "for"], "how": "read", "reader": "sonnet"},
-  {"test": "pb491_editing_variable_width", "test-digest": "509ce09e8d5026bc", "shows": ["basic", "editing", "for"], "how": "read", "reader": "sonnet"},
-  {"test": "pb528_picture_editing_transparency_2023", "test-digest": "db14050433847e1b", "shows": ["editing", "for"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_picture_locale_declared", "test-digest": "2754859a3882bc44", "shows": ["locale"], "how": "read", "reader": "sonnet"}]}
+  {"test": "FMT-13_18_40_2", "test-digest": "438bdec48cbb3b4f", "shows": ["basic"], "how": "read", "reader": "opus"},
+  {"test": "pb490_editing_simple_insertion", "test-digest": "1c1385e94aed9671", "shows": ["editing", "for"], "how": "read", "reader": "opus"},
+  {"test": "pb491_editing_variable_width", "test-digest": "509ce09e8d5026bc", "shows": ["basic", "editing", "for-negative"], "how": "read", "reader": "opus"},
+  {"test": "pb528_picture_editing_transparency_2023", "test-digest": "db14050433847e1b", "shows": ["editing", "for-negative", "for-positive"], "how": "read", "reader": "opus"},
+  {"test": "suite14_picture_locale_declared", "test-digest": "2754859a3882bc44", "shows": ["locale"], "how": "read", "reader": "opus"}]}

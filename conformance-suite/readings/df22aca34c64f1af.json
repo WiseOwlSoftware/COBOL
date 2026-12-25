@@ -1,5 +1,9 @@
 {"rule-digest": "df22aca34c64f1af",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "beyond", "text": "an alternate key that lies beyond the minimum record size is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "within", "text": "one that ends at or before the minimum record size is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "each", "text": "each alternate key: one lies within the minimum and another beyond it", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb1025-alternate-key-beyond-minimum-85", "test-digest": "2ba5d77128b0a3f0", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1025-alternate-key-beyond-minimum-85", "test-digest": "2ba5d77128b0a3f0", "shows": ["beyond"], "how": "read", "reader": "opus"},
+  {"test": "pb1025-alternate-key-beyond-minimum-85-control", "test-digest": "b29730ab4e5a5f61", "shows": ["within"], "how": "read", "reader": "opus"},
+  {"test": "pb6827_alternate_key_past_odo_record_minimum_written_at_x", "test-digest": "21df6b1556c359e4", "shows": ["within"], "how": "read", "reader": "opus"}]}

@@ -1,9 +1,11 @@
 {"rule-digest": "7aa0292c646c81b6",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "data-item", "text": "the value persists through the processing of the occurrence of a data item", "observable": "yes", "restricts": "no"},
+  {"id": "report-item", "text": "the value persists through the processing of the occurrence of a report item", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb5577-validate-varying", "test-digest": "9d1b4ebcb0ebbcda", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb5577-validate-varying-default-noninteger", "test-digest": "f9ea14560f258ec5", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb7235-default-held-per-occurrence", "test-digest": "6e985db62ffdf27a", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb7249-validate-default-is-counter", "test-digest": "e51da64d43801dda", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "varying_value_persists_in_its_occurrence", "test-digest": "91fd8577a855216c", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5577-validate-varying", "test-digest": "9d1b4ebcb0ebbcda", "shows": ["data-item"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-varying-default-noninteger", "test-digest": "f9ea14560f258ec5", "shows": ["data-item"], "how": "read", "reader": "opus"},
+  {"test": "pb7235-default-held-per-occurrence", "test-digest": "6e985db62ffdf27a", "shows": ["data-item"], "how": "read", "reader": "opus"},
+  {"test": "pb7249-validate-default-is-counter", "test-digest": "e51da64d43801dda", "shows": ["data-item"], "how": "read", "reader": "opus"},
+  {"test": "pb8481_sum_varying_counter_conditions", "test-digest": "ec598d569a995c91", "shows": ["report-item"], "how": "read", "reader": "opus"},
+  {"test": "varying_value_persists_in_its_occurrence", "test-digest": "91fd8577a855216c", "shows": ["report-item"], "how": "read", "reader": "opus"}]}

@@ -2,4 +2,7 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "c13d-rgd-next-group-below-level-1", "test-digest": "fa67fcfeb20c208c", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-13_15_3-6", "test-digest": "36ee7738a9b6d8f9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13d-rgd-next-group-below-level-1", "test-digest": "fa67fcfeb20c208c", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "c13d-rgd-next-group-below-level-1-control", "test-digest": "d6188e5a9b86d0e1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2-rgd-next-group-level-1", "test-digest": "fce310f11c5a966d", "shows": [], "how": "read", "reader": "opus"}]}

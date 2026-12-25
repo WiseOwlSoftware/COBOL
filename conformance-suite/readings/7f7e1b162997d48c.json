@@ -5,11 +5,16 @@
   {"id": "heading", "text": "c) HEADING is the first line of a report or page heading", "observable": "yes", "restricts": "no"},
   {"id": "first-detail", "text": "d) FIRST DETAIL is the first line of a body group", "observable": "yes", "restricts": "no"},
   {"id": "last", "text": "e, f) LAST CONTROL HEADING and LAST DETAIL", "observable": "yes", "restricts": "no"},
-  {"id": "footing", "text": "g) FOOTING is the last line of a control footing; the page footing begins after it", "observable": "yes", "restricts": "no"}],
+  {"id": "footing", "text": "g) FOOTING is the last line of a control footing; the page footing begins after it", "observable": "yes", "restricts": "no"},
+  {"id": "above-heading", "text": "c) a line above HEADING is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "heading-ends", "text": "d) a report or page heading that does not end before FIRST DETAIL is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "footing-begins", "text": "g) a page or report footing that does not begin after FOOTING is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "control_footing_ends_at_the_footing_line", "test-digest": "fcfd7ed8bd8f729e", "shows": ["footing"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "l1c20_page_clause_defaults", "test-digest": "2f94831e8be13bb9", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "page_regions_of_each_group_type", "test-digest": "ca12547bc2cbb20e", "shows": ["limit", "heading", "first-detail", "last"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb484_report_line_placement", "test-digest": "d2cb2700fdc16ac1", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb7034_page_clause_forms_and_single_page_85", "test-digest": "5cca00cb56a6998a", "shows": ["limit"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "suite23_page_width_line_truncated", "test-digest": "38bb34012a02e05b", "shows": ["width"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "control_footing_ends_at_the_footing_line", "test-digest": "fcfd7ed8bd8f729e", "shows": ["footing"], "how": "read", "reader": "opus"},
+  {"test": "g2-type-group-lower-limits", "test-digest": "93e7e7779e9a6621", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1c20_page_clause_defaults", "test-digest": "2f94831e8be13bb9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "page_regions_of_each_group_type", "test-digest": "ca12547bc2cbb20e", "shows": ["limit", "heading", "first-detail", "last"], "how": "read", "reader": "opus"},
+  {"test": "pb1270-report-heading-above-heading", "test-digest": "f26efaeb542c8d5b", "shows": ["above-heading"], "how": "read", "reader": "opus"},
+  {"test": "pb484_report_line_placement", "test-digest": "d2cb2700fdc16ac1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7034_page_clause_forms_and_single_page_85", "test-digest": "5cca00cb56a6998a", "shows": ["limit"], "how": "read", "reader": "opus"},
+  {"test": "suite23_page_width_line_truncated", "test-digest": "38bb34012a02e05b", "shows": ["width"], "how": "read", "reader": "opus"}]}

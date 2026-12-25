@@ -1,5 +1,12 @@
 {"rule-digest": "4dfb6220934cb94e",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "cols", "text": "IS with COLS is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "columns", "text": "IS with COLUMNS is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "numbers", "text": "IS with NUMBERS is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "accepted", "text": "COLUMNS and COLS without IS are accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-SR-13_18_14_2-5", "test-digest": "1696b7fba3e7fbe0", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-13_16_14_2-5", "test-digest": "445b68ed4d8dbe35", "shows": ["accepted"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_14_2-5", "test-digest": "1696b7fba3e7fbe0", "shows": ["cols"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_14_2-5-ok", "test-digest": "1c4b9cae665f3ee3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_14_3-5", "test-digest": "6d75a56f2ff14461", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1221_report_keyword_prefixes", "test-digest": "6da50448a3bdcfa8", "shows": ["accepted"], "how": "read", "reader": "opus"}]}

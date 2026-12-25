@@ -1,7 +1,12 @@
 {"rule-digest": "c664942174cf09b6",
  "parts": [
   {"id": "numeric", "text": "For data items of category numeric, 1 through 31 digit positions", "observable": "yes", "restricts": "yes"},
-  {"id": "edited", "text": "For items of category numeric-edited, 1 through 31 digit positions", "observable": "yes", "restricts": "yes"}],
+  {"id": "edited", "text": "For items of category numeric-edited, 1 through 31 digit positions", "observable": "yes", "restricts": "yes"},
+  {"id": "numeric-zero", "text": "no digit position at all is refused for category numeric", "observable": "yes", "restricts": "yes"},
+  {"id": "edited-zero", "text": "no digit position at all is refused for category numeric-edited", "observable": "yes", "restricts": "yes"},
+  {"id": "limits", "text": "31 digit positions are accepted, numeric and numeric-edited", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "c13r-picture-32-digits-edited-flagged", "test-digest": "c1d15fde444249b0", "shows": ["edited"], "how": "read", "reader": "opus"},
-  {"test": "c13r-picture-32-digits-numeric-flagged", "test-digest": "050e9a61397455dd", "shows": ["numeric"], "how": "read", "reader": "opus"}]}
+  {"test": "c13r-picture-32-digits-numeric-flagged", "test-digest": "050e9a61397455dd", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-strings-2002-legal", "test-digest": "a3f0157adc880b68", "shows": ["limits"], "how": "read", "reader": "opus"},
+  {"test": "g2002-pic-float-edited-bounds-accepted", "test-digest": "e21ede1197281b64", "shows": [], "how": "read", "reader": "opus"}]}

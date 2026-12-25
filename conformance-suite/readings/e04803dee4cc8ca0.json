@@ -1,5 +1,10 @@
 {"rule-digest": "e04803dee4cc8ca0",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "sequential", "text": "SEQUENTIAL with RELATIVE KEY IS", "observable": "yes", "restricts": "no"},
+  {"id": "random", "text": "RANDOM RELATIVE KEY IS", "observable": "yes", "restricts": "no"},
+  {"id": "dynamic", "text": "DYNAMIC RELATIVE KEY IS", "observable": "yes", "restricts": "no"},
+  {"id": "no-key-phrase", "text": "SEQUENTIAL without the RELATIVE KEY phrase", "observable": "yes", "restricts": "no"},
+  {"id": "words", "text": "the words IS and KEY left out", "observable": "yes", "restricts": "no"},
+  {"id": "no-mode", "text": "the word MODE left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-FMT-VIII_2_4_2", "test-digest": "8cdfc1bd32f31df5", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-FMT-VIII_2_4_2", "test-digest": "8cdfc1bd32f31df5", "shows": ["sequential", "random", "dynamic"], "how": "read", "reader": "opus"}]}

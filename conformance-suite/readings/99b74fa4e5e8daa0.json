@@ -1,5 +1,6 @@
 {"rule-digest": "99b74fa4e5e8daa0",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "from", "text": "RELEASE record-name-1 FROM identifier-1", "observable": "yes", "restricts": "no"},
+  {"id": "no-from", "text": "RELEASE without FROM", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-FMT-XI_4_2_2", "test-digest": "cd55d166275fd79c", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-FMT-XI_4_2_2", "test-digest": "cd55d166275fd79c", "shows": ["from"], "how": "read", "reader": "opus"}]}

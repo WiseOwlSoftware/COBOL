@@ -1,0 +1,5 @@
+{"rule-digest": "0e37d64d2f8e5b9e",
+ "parts": [
+  {"id": "fit", "text": "a report group fits on one page", "observable": "yes", "restricts": "yes"},
+  {"id": "split", "text": "the RWCS never splits a report group", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

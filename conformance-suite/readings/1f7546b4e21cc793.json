@@ -1,6 +1,16 @@
 {"rule-digest": "1f7546b4e21cc793",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "input-refused", "text": "an input CD is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "output", "text": "an output CD is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "input-output", "text": "an input-output CD is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-A_2_6_2-1", "test-digest": "f98ff1311f47ff28", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "comm-purge-input-cd", "test-digest": "00b8096709bf094e", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-A_2_4_2-1", "test-digest": "da697a9bcbb0a560", "shows": ["output"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-A_2_6_2-1", "test-digest": "f98ff1311f47ff28", "shows": ["input-refused"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-A_2_6_2-1-legal", "test-digest": "aa0be465385b45d5", "shows": ["output"], "how": "read", "reader": "opus"},
+  {"test": "comm-purge-input-cd", "test-digest": "00b8096709bf094e", "shows": ["input-refused"], "how": "read", "reader": "opus"},
+  {"test": "comm-purge-refusal-control", "test-digest": "83ce6bcf2f0e849d", "shows": ["output"], "how": "read", "reader": "opus"},
+  {"test": "comm-send-refusal-control", "test-digest": "7ed76dbc055cf138", "shows": ["output"], "how": "read", "reader": "opus"},
+  {"test": "comm-send-refusal-control-advancing", "test-digest": "a214497b31f73163", "shows": ["output"], "how": "read", "reader": "opus"},
+  {"test": "comm-send-refusal-control-cd", "test-digest": "1a825671859ce8b4", "shows": ["output"], "how": "read", "reader": "opus"},
+  {"test": "comm-send-refusal-control-from", "test-digest": "9c0def1724b7d03e", "shows": ["output"], "how": "read", "reader": "opus"},
+  {"test": "comm-send-refusal-control-function", "test-digest": "be81bd5a0fd5299d", "shows": ["output"], "how": "read", "reader": "opus"}]}

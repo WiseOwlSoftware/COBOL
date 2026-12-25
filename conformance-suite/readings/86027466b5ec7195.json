@@ -1,5 +1,10 @@
 {"rule-digest": "86027466b5ec7195",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "refused", "text": "any other SAME clause must not name a sort or merge file", "observable": "yes", "restricts": "yes"},
+  {"id": "sort", "text": "a sort file may be named in SAME SORT AREA", "observable": "yes", "restricts": "no"},
+  {"id": "sort-merge", "text": "and in SAME SORT-MERGE AREA", "observable": "yes", "restricts": "no"},
+  {"id": "record", "text": "and in SAME RECORD AREA", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb1087-same-sort-file-file-area-85", "test-digest": "faec76daf2ea8fbf", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1087-same-sort-file-file-area-85", "test-digest": "faec76daf2ea8fbf", "shows": ["refused"], "how": "read", "reader": "opus"},
+  {"test": "pb1087-same-sort-file-file-area-85-control", "test-digest": "7bfc935693d5eecb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7033_sort_sd_forms_85", "test-digest": "79d31706a9881ec9", "shows": ["sort", "sort-merge", "record"], "how": "read", "reader": "opus"}]}

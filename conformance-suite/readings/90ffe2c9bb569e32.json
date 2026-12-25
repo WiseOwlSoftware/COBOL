@@ -1,10 +1,12 @@
 {"rule-digest": "90ffe2c9bb569e32",
  "parts": [
   {"id": "procedure", "text": "the procedure takes the records one at a time by RETURN", "observable": "yes", "restricts": "no"},
-  {"id": "range", "text": "its range includes the statements reached by CALL, EXIT, GO TO and PERFORM", "observable": "yes", "restricts": "no"},
+  {"id": "range", "text": "its range includes the statements reached by GO TO and PERFORM", "observable": "yes", "restricts": "no"},
   {"id": "declarative", "text": "and those of declarative procedures executed because of it", "observable": "yes", "restricts": "no"},
-  {"id": "not-executed", "text": "no MERGE, RELEASE or SORT statement may be executed in the range", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:XI.4.4.4", "quote": "must not cause the execution of any"}],
+  {"id": "not-executed", "text": "no MERGE, RELEASE or SORT statement may be executed in the range", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:XI.4.4.4", "quote": "must not cause the execution of any"},
+  {"id": "range-call", "text": "and by CALL", "observable": "yes", "restricts": "no"},
+  {"id": "range-exit", "text": "and by EXIT", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-XI_4_4_4-10", "test-digest": "25a03fe0992c5986", "shows": ["procedure", "range"], "how": "read", "reader": "opus"},
-  {"test": "e85-sort-merge-range-has-declaratives", "test-digest": "75e1c0eb40f03236", "shows": ["declarative"], "how": "read", "reader": "sonnet"},
+  {"test": "e85-sort-merge-range-has-declaratives", "test-digest": "75e1c0eb40f03236", "shows": ["declarative"], "how": "read", "reader": "opus"},
   {"test": "pb5274_sort_written_in_sort_merge_procedures", "test-digest": "75e5a991d2efa72b", "shows": ["procedure", "not-executed"], "how": "read", "reader": "opus"}]}

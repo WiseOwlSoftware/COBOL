@@ -1,7 +1,13 @@
 {"rule-digest": "45493e85d0408458",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "body", "text": "accepted in a body group", "observable": "yes", "restricts": "no"},
+  {"id": "report-footing", "text": "accepted in a report footing", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "SR-13_18_35_3-8", "test-digest": "40fb978d8383e308", "shows": ["body"], "how": "read", "reader": "opus"},
+  {"test": "c13r-line-clause-paged-legal", "test-digest": "fcfd4169519daa4e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13r-line-paged-next-page-in-page-footing-flagged", "test-digest": "bcbe75c32318c1c0", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "c13r-line-paged-next-page-in-page-heading-flagged", "test-digest": "b56850c5297ae3e5", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "c13r-line-paged-next-page-in-report-heading-flagged", "test-digest": "4f4b8bc2472c68b4", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "c13r-line-paged-next-page-in-report-heading-flagged", "test-digest": "4f4b8bc2472c68b4", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g2-line-next-page-body-rf", "test-digest": "b4f19aa02dc2ae43", "shows": ["body", "report-footing"], "how": "read", "reader": "opus"},
+  {"test": "g85_f30_05", "test-digest": "31dde3024beb2eec", "shows": ["body", "report-footing"], "how": "read", "reader": "opus"}]}

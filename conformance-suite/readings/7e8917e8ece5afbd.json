@@ -6,5 +6,6 @@
   {"test": "fd_two_formats_each_its_own_file", "test-digest": "f9692ba4c50d4b98", "shows": ["sequential"], "how": "read", "reader": "opus"},
   {"test": "g85_f17_05", "test-digest": "a146c955f67c0f1c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g85_f17_08", "test-digest": "cd8698384b05e286", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "l1_fd_clauses_any_order", "test-digest": "9130b84dc42d7966", "shows": ["sequential"], "how": "read", "reader": "sonnet"},
-  {"test": "pb1238-fd-linage-relative", "test-digest": "fb7949fdf2958504", "shows": ["others"], "how": "read", "reader": "sonnet"}]}
+  {"test": "l1_fd_clauses_any_order", "test-digest": "9130b84dc42d7966", "shows": ["sequential"], "how": "read", "reader": "opus"},
+  {"test": "pb1238-fd-linage-relative", "test-digest": "fb7949fdf2958504", "shows": ["others"], "how": "read", "reader": "opus"},
+  {"test": "pb1238-fd-linage-relative-ok", "test-digest": "b7a3dd2ae6b7648d", "shows": [], "how": "read", "reader": "opus"}]}

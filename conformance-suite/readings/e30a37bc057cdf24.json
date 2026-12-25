@@ -2,6 +2,6 @@
  "parts": [
   {"id": "a", "text": "without a phrase OPEN positions the file at its beginning", "observable": "yes", "restricts": "no"},
   {"id": "b", "text": "with NO REWIND the file, already at its beginning, is not repositioned", "observable": "yes", "restricts": "no"},
-  {"id": "c", "text": "with REVERSED the file is positioned at its end", "observable": "yes", "restricts": "no"}],
+  {"id": "c", "text": "with REVERSED the file is positioned at its end", "observable": "implementor", "restricts": "no", "clause": "§1985:VII.4.3.4 GR10", "quote": "The NO REWIND and REVERSED phrases will be ignored if they do not apply to the storage medium on which the file resides"}],
  "pairs": [
   {"test": "1985-GR-VII_4_3_4-11", "test-digest": "0ac57cf8e606ba04", "shows": ["a", "b"], "how": "read", "reader": "opus"}]}

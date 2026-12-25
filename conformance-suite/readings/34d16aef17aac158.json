@@ -2,4 +2,8 @@
  "parts": [
   {"id": "elsewhere", "text": "an identifier of the expression may reference an entry of any section other than the report section", "observable": "yes", "restricts": "no"},
   {"id": "report", "text": "it does not reference an entry of the report section", "observable": "yes", "restricts": "yes"}],
- "pairs": []}
+ "pairs": [
+  {"test": "2002-SR-13_16_52_2-5", "test-digest": "cac5a91278a2e493", "shows": ["report"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-13_16_52_2-5-control", "test-digest": "94aee1bdfc206e16", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_54_3-6", "test-digest": "f565663d5cedb8d0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2sum04_sum_cd_identifier_expression", "test-digest": "5defbad7e3db4739", "shows": ["elsewhere"], "how": "read", "reader": "opus"}]}

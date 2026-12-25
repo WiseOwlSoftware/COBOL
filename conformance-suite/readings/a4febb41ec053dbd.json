@@ -2,4 +2,8 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "fd-format-clause-with-fixed-records", "test-digest": "fbe2aacd2830cad3", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-13_16_22_2-1", "test-digest": "fb5d659fad0dd1f2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-13_3_4_2-5", "test-digest": "dc69b2cea0e546a1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-13_4_5_3-6", "test-digest": "ab41d65a7639a676", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "fd-format-clause-with-fixed-records", "test-digest": "fbe2aacd2830cad3", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "fd-format-clause-with-fixed-records-ok", "test-digest": "bc7f6f2e8bc06323", "shows": [], "how": "read", "reader": "opus"}]}

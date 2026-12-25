@@ -1,5 +1,11 @@
 {"rule-digest": "dbd725b6b9abddf3",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "program", "text": "in a contained program the subject is not in the header", "observable": "yes", "restricts": "yes"},
+  {"id": "method", "text": "in a method the subject is not in the header", "observable": "yes", "restricts": "yes"},
+  {"id": "formal", "text": "as a formal parameter BY REFERENCE, in a program and in a method", "observable": "yes", "restricts": "no"},
+  {"id": "returning", "text": "as the returning item", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-SR-13_18_2_2-3", "test-digest": "fe86fec95e5bd3bb", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-SR-13_18_2_2-3", "test-digest": "fe86fec95e5bd3bb", "shows": ["program"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_2_2-3-ok", "test-digest": "d8638d7b00c75cc7", "shows": ["formal"], "how": "read", "reader": "opus"},
+  {"test": "any_length_contained", "test-digest": "eab9a068c8327f07", "shows": ["formal"], "how": "read", "reader": "opus"},
+  {"test": "oo_any_length", "test-digest": "51b8c403be71caf1", "shows": ["formal"], "how": "read", "reader": "opus"}]}

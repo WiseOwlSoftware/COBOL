@@ -1,5 +1,4 @@
 {"rule-digest": "6fe55158ef7bc888",
  "parts": [
-  {"id": "same", "text": "the CODE-SET clauses of the run unit give the same character set", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:I.1.5.2.5.2", "quote": "This warning mechanism is required to flag only extensions that are syntactically distinguishable"}],
- "pairs": [
-  {"test": "1985-GR-VII_3_4_4-3", "test-digest": "f572fa9842b058a2", "shows": ["same"], "how": "read", "reader": "sonnet"}]}
+  {"id": "same", "text": "the CODE-SET clauses of the run unit give the same character set; COBOL 1985 defines no consequence of a disagreement", "observable": "implementor", "restricts": "yes", "clause": "§1985:VII.3.4.4 GR3", "quote": "all CODE-SET clauses in the run unit which are associated with that file connector must have the same character set"}],
+ "pairs": []}

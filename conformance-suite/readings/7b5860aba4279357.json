@@ -1,13 +1,16 @@
 {"rule-digest": "7b5860aba4279357",
  "parts": [
-  {"id": "rh", "text": "a) b) report heading: the page limit, or the line preceding the page heading", "observable": "yes", "restricts": "no"},
+  {"id": "rh-alone", "text": "a) report heading on a page by itself: the page limit", "observable": "yes", "restricts": "no"},
+  {"id": "rh-ph", "text": "b) report heading with a page heading: the line preceding it", "observable": "yes", "restricts": "no"},
+  {"id": "rh-none", "text": "b) report heading with no page heading: the FIRST DETAIL integer minus 1", "observable": "yes", "restricts": "no"},
   {"id": "ph", "text": "c) page heading: the FIRST DETAIL integer minus 1", "observable": "yes", "restricts": "no"},
   {"id": "ch", "text": "d) control heading: the LAST CONTROL HEADING integer", "observable": "yes", "restricts": "no"},
   {"id": "de", "text": "e) detail: the LAST DETAIL integer", "observable": "yes", "restricts": "no"},
   {"id": "cf", "text": "f) control footing: the FOOTING integer", "observable": "yes", "restricts": "no"},
-  {"id": "pf-rf", "text": "g) page footing or report footing: the page limit", "observable": "yes", "restricts": "no"}],
+  {"id": "pf", "text": "g) page footing: the page limit", "observable": "yes", "restricts": "no"},
+  {"id": "rf", "text": "g) report footing: the page limit", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_55_3-8", "test-digest": "6517ea7bd359dd6f", "shows": ["de"], "how": "read", "reader": "opus"},
   {"test": "GR-13_18_57_4-8", "test-digest": "b54525731340d0b4", "shows": ["cf"], "how": "read", "reader": "opus"},
-  {"test": "g2-type-group-lower-limits", "test-digest": "93e7e7779e9a6621", "shows": ["ch", "pf-rf"], "how": "read", "reader": "claude-sonnet-5-6"},
-  {"test": "pb1270_report_page_region_boundaries", "test-digest": "edcc4194edf6578f", "shows": ["rh", "ph", "de"], "how": "read", "reader": "opus"}]}
+  {"test": "g2-type-group-lower-limits", "test-digest": "93e7e7779e9a6621", "shows": ["rh-alone", "ph", "ch", "de", "pf"], "how": "read", "reader": "opus"},
+  {"test": "pb1270_report_page_region_boundaries", "test-digest": "edcc4194edf6578f", "shows": ["rh-ph", "ph", "de"], "how": "read", "reader": "opus"}]}

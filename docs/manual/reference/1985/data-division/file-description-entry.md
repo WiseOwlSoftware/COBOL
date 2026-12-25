@@ -458,7 +458,7 @@ WRITTEN BY ADDLINE
 ## Proven by
 
 <!-- generated:proven-by -->
-78 conformance-suite test(s) name a rule of this entry in their header:
+88 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.4.5-File-control/pb773_legal_file_control_entries_85`
 - `conformance-suite/cases/13.18.46-REPORT/c13d-report-file-read`
@@ -476,7 +476,9 @@ WRITTEN BY ADDLINE
 - `conformance-suite/cases/IX.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-GR-IX_3_2_4-4`
 - `conformance-suite/cases/IX.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-GR-IX_3_2_4-6`
 - `conformance-suite/cases/IX.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-SR-IX_3_2_3-1`
+- `conformance-suite/cases/IX.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-SR-IX_3_2_3-1-control`
 - `conformance-suite/cases/IX.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-SR-IX_3_2_3-3`
+- `conformance-suite/cases/IX.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-SR-IX_3_2_3-3-control`
 - `conformance-suite/cases/IX.3.2@1985-FILE-DESCRIPTION-ENTRY/g85_bf22_03`
 - `conformance-suite/cases/IX.3.2@1985-FILE-DESCRIPTION-ENTRY/g85_f17_08`
 - `conformance-suite/cases/IX.3.2@1985-FILE-DESCRIPTION-ENTRY/pb7032_indexed_fd_record_forms_85`
@@ -484,7 +486,9 @@ WRITTEN BY ADDLINE
 - `conformance-suite/cases/VII.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-GR-VII_3_2_1-p1`
 - `conformance-suite/cases/VII.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-GR-VII_3_2_4-2`
 - `conformance-suite/cases/VII.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-SR-VII_3_2_3-1`
+- `conformance-suite/cases/VII.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-SR-VII_3_2_3-1-control`
 - `conformance-suite/cases/VII.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-SR-VII_3_2_3-3`
+- `conformance-suite/cases/VII.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-SR-VII_3_2_3-3-control`
 - `conformance-suite/cases/VII.3.2@1985-FILE-DESCRIPTION-ENTRY/g85_bf22_01`
 - `conformance-suite/cases/VII.3.2@1985-FILE-DESCRIPTION-ENTRY/g85_f17_02`
 - `conformance-suite/cases/VII.3.2@1985-FILE-DESCRIPTION-ENTRY/pb7031_fd_optional_words_omitted_85`
@@ -501,7 +505,9 @@ WRITTEN BY ADDLINE
 - `conformance-suite/cases/VIII.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-GR-VIII_3_2_4-4`
 - `conformance-suite/cases/VIII.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-GR-VIII_3_2_4-6`
 - `conformance-suite/cases/VIII.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-SR-VIII_3_2_3-1`
+- `conformance-suite/cases/VIII.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-SR-VIII_3_2_3-1-control`
 - `conformance-suite/cases/VIII.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-SR-VIII_3_2_3-3`
+- `conformance-suite/cases/VIII.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-SR-VIII_3_2_3-3-control`
 - `conformance-suite/cases/VIII.3.2@1985-FILE-DESCRIPTION-ENTRY/e85-label-records-omitted-rel-idx`
 - `conformance-suite/cases/VIII.3.2@1985-FILE-DESCRIPTION-ENTRY/g85_bf22_02`
 - `conformance-suite/cases/VIII.3.2@1985-FILE-DESCRIPTION-ENTRY/g85_f17_05`
@@ -537,5 +543,9 @@ WRITTEN BY ADDLINE
 - `conformance-suite/cases/XIII.3.2@1985-FILE-DESCRIPTION-ENTRY/pb7034_file_and_io_clause_forms_85`
 - `conformance-suite/cases/XIII.3.2@1985-FILE-DESCRIPTION-ENTRY/pb7034_report_files_open_close_use_85`
 - `conformance-suite/cases/XIII.3.2@1985-FILE-DESCRIPTION-ENTRY/pb7198_report_file_value_of_85`
+- `conformance-suite/cases/XIII.3.2@1985-FILE-DESCRIPTION-ENTRY/r85-report-file-entry-without-indicator`
+- `conformance-suite/cases/XIII.3.2@1985-FILE-DESCRIPTION-ENTRY/r85-report-file-entry-without-indicator-control`
+- `conformance-suite/cases/XIII.3.2@1985-FILE-DESCRIPTION-ENTRY/r85-report-file-of-relative-organization`
+- `conformance-suite/cases/XIII.3.2@1985-FILE-DESCRIPTION-ENTRY/r85-report-file-of-relative-organization-control`
 - `conformance-suite/cases/XIII.3.3@1985-REPORT-CLAUSE/pb7034_report_clause_and_rd_forms_85`
 <!-- /generated:proven-by -->

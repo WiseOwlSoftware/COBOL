@@ -3,10 +3,13 @@
   {"id": "elementary", "text": "an elementary", "observable": "yes", "restricts": "yes"},
   {"id": "unsigned", "text": "unsigned", "observable": "yes", "restricts": "yes"},
   {"id": "integer", "text": "integer", "observable": "yes", "restricts": "yes"},
-  {"id": "section", "text": "in the Working-Storage or Linkage Section", "observable": "yes", "restricts": "yes"}],
+  {"id": "section", "text": "in the Working-Storage or Linkage Section", "observable": "yes", "restricts": "yes"},
+  {"id": "linkage", "text": "an item of the Linkage Section is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "c13r-record-clause-legal", "test-digest": "899076d10f05185b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13r-record-depending-alphanumeric-flagged", "test-digest": "71bb8007b2a889b2", "shows": ["integer"], "how": "read", "reader": "opus"},
   {"test": "c13r-record-depending-file-section-flagged", "test-digest": "0e8247f5870e774d", "shows": ["section"], "how": "read", "reader": "opus"},
   {"test": "c13r-record-depending-group-flagged", "test-digest": "e193493f40022e47", "shows": ["elementary"], "how": "read", "reader": "opus"},
   {"test": "c13r-record-depending-noninteger-flagged", "test-digest": "f27410252554f57c", "shows": ["integer"], "how": "read", "reader": "opus"},
-  {"test": "c13r-record-depending-signed-flagged", "test-digest": "468cc35e7311871e", "shows": ["unsigned"], "how": "read", "reader": "opus"}]}
+  {"test": "c13r-record-depending-signed-flagged", "test-digest": "468cc35e7311871e", "shows": ["unsigned"], "how": "read", "reader": "opus"},
+  {"test": "pb5801_record_depending_level66_85", "test-digest": "178072cf4be3fcb4", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,5 +1,10 @@
 {"rule-digest": "e9e36bfe82564427",
  "parts": [
-  {"id": "rule", "text": "a later GENERATE processes the footings, the headings and the detail group in order", "observable": "yes", "restricts": "no"}],
+  {"id": "prior", "text": "a.1 the control footings have the prior values", "observable": "yes", "restricts": "no"},
+  {"id": "footings", "text": "a.2 the footings from minor to major, up to the level of the break only", "observable": "yes", "restricts": "no"},
+  {"id": "headings", "text": "a.3 the headings from major to minor, from the level of the break only", "observable": "yes", "restricts": "no"},
+  {"id": "no-break", "text": "without a break no footing and no heading", "observable": "yes", "restricts": "no"},
+  {"id": "data-name", "text": "b. GENERATE data-name: then the detail group is processed", "observable": "yes", "restricts": "no"},
+  {"id": "report-name", "text": "b. GENERATE report-name: the same groups, and no detail group is presented", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-XIII_4_3_4-6", "test-digest": "a8f75258bf382a45", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-XIII_4_3_4-6", "test-digest": "a8f75258bf382a45", "shows": ["prior", "footings", "headings", "data-name"], "how": "read", "reader": "opus"}]}

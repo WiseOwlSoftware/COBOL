@@ -1,5 +1,9 @@
 {"rule-digest": "96168513d604c6f4",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "equal", "text": "a footing start equal to the page size is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb524-linage-footing-beyond-page", "test-digest": "6c144f08d09b2dbc", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-13_18_34_3-3", "test-digest": "f0767d909150a19a", "shows": ["equal"], "how": "read", "reader": "opus"},
+  {"test": "pb524-linage-footing-beyond-page", "test-digest": "6c144f08d09b2dbc", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb524-linage-footing-beyond-page-ok", "test-digest": "af7884b1ec5237d9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb524_linage_operand_shapes", "test-digest": "6380d48add3ee836", "shows": ["equal"], "how": "read", "reader": "opus"}]}

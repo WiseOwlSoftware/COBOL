@@ -1,7 +1,12 @@
 {"rule-digest": "1196d31fb986dcb0",
  "parts": [
   {"id": "class", "text": "Literal-1 shall be an alphanumeric or national literal", "observable": "yes", "restricts": "yes"},
-  {"id": "figurative", "text": "Literal-1 shall not be a figurative constant", "observable": "yes", "restricts": "yes"}],
+  {"id": "figurative", "text": "Literal-1 shall not be a figurative constant", "observable": "yes", "restricts": "yes"},
+  {"id": "alphanumeric", "text": "an alphanumeric literal is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "a national literal is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-SR-13_16_20_2-3", "test-digest": "184353c150e92fed", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "c13d-external-as-figurative", "test-digest": "5fbbe01dbdd5eaff", "shows": ["figurative"], "how": "read", "reader": "opus"},
-  {"test": "c13d-external-as-numeric", "test-digest": "13419df91abedd52", "shows": ["class"], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-external-as-figurative-control", "test-digest": "9cb6e21ced028075", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "c13d-external-as-numeric", "test-digest": "13419df91abedd52", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "c13d-external-as-numeric-control", "test-digest": "5486abd30b734c6c", "shows": ["alphanumeric"], "how": "read", "reader": "opus"}]}

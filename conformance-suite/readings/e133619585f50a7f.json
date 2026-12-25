@@ -1,0 +1,6 @@
+{"rule-digest": "e133619585f50a7f",
+ "parts": [
+  {"id": "entry", "text": "the entry with the EXTERNAL clause has no VALUE clause", "observable": "yes", "restricts": "yes"},
+  {"id": "subordinate", "text": "an entry subordinate to it has no VALUE clause", "observable": "yes", "restricts": "yes"},
+  {"id": "condition-name", "text": "a condition-name entry of it may have one", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

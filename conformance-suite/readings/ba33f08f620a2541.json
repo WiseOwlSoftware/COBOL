@@ -1,5 +1,10 @@
 {"rule-digest": "ba33f08f620a2541",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "as-name", "text": "the name given by AS literal-1 is the externalized name that shall not be repeated", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "c13d-external-name-twice", "test-digest": "368ed3307a5f283f", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-13_16_20_2-2", "test-digest": "ea531c67813d3f58", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_22_3-2", "test-digest": "b317421222413e09", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13d-external-name-twice", "test-digest": "368ed3307a5f283f", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "c13d-external-name-twice-control", "test-digest": "103c095381e9acbc", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "external_names_of_basic_letters", "test-digest": "f8a7a5d5d2c4dc03", "shows": [], "how": "read", "reader": "opus"}]}

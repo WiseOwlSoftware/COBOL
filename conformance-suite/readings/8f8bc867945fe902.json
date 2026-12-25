@@ -1,0 +1,6 @@
+{"rule-digest": "8f8bc867945fe902",
+ "parts": [
+  {"id": "once", "text": "a file-name has one file control entry only", "observable": "yes", "restricts": "yes"},
+  {"id": "specified", "text": "a file-name of the Data Division has a file control entry", "observable": "yes", "restricts": "yes"},
+  {"id": "described", "text": "a file-name of a SELECT clause has a description entry in the same program", "observable": "yes", "restricts": "yes"}],
+ "pairs": []}

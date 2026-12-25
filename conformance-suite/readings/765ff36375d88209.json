@@ -1,7 +1,13 @@
 {"rule-digest": "765ff36375d88209",
  "parts": [
   {"id": "fd", "text": "subordinate to an FD entry", "observable": "yes", "restricts": "yes"},
-  {"id": "sd", "text": "subordinate to an SD entry", "observable": "yes", "restricts": "yes"}],
+  {"id": "sd", "text": "subordinate to an SD entry", "observable": "yes", "restricts": "yes"},
+  {"id": "fifty", "text": "level 50, just outside 1 through 49, is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "zero", "text": "level 00, just below 1, is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "accepted", "text": "levels 1, 49, 66 and 88 are accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "SR-13_18_33_3-2", "test-digest": "0c0294d5db9c7008", "shows": ["accepted"], "how": "read", "reader": "opus"},
   {"test": "level-77-after-a-sort-record", "test-digest": "12ca3f3545f234ae", "shows": ["sd"], "how": "read", "reader": "opus"},
-  {"test": "pb485-level-77-file-section", "test-digest": "26fa3267ce7ed87a", "shows": ["fd"], "how": "read", "reader": "opus"}]}
+  {"test": "level-77-after-a-sort-record-ok", "test-digest": "aca33878682841b6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb485-level-77-file-section", "test-digest": "26fa3267ce7ed87a", "shows": ["fd"], "how": "read", "reader": "opus"},
+  {"test": "pb485-level-77-file-section-ok", "test-digest": "ff8ce22a46b29b80", "shows": [], "how": "read", "reader": "opus"}]}

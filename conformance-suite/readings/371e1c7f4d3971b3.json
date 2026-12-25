@@ -3,8 +3,10 @@
   {"id": "larger", "text": "a record larger than the largest is refused with a status that indicates the cause", "observable": "yes", "restricts": "no"},
   {"id": "smaller", "text": "a record smaller than the smallest is refused in the same way", "observable": "yes", "restricts": "no"},
   {"id": "not-updated", "text": "the updating operation does not take place", "observable": "yes", "restricts": "no"},
-  {"id": "record-area", "text": "the content of the record area is unaffected", "observable": "yes", "restricts": "no"}],
+  {"id": "record-area", "text": "the content of the record area is unaffected", "observable": "yes", "restricts": "no"},
+  {"id": "smallest", "text": "a record of exactly the smallest number of positions is rewritten", "observable": "yes", "restricts": "no"},
+  {"id": "largest", "text": "a record of exactly the largest number of positions is rewritten", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "e85-rel-rewrite-size-not-allowed", "test-digest": "d3b21164c5348f60", "shows": ["larger", "smaller", "not-updated", "record-area"], "how": "read", "reader": "sonnet"},
+  {"test": "e85-rel-rewrite-size-not-allowed", "test-digest": "d3b21164c5348f60", "shows": ["larger", "smaller", "not-updated", "record-area"], "how": "read", "reader": "opus"},
   {"test": "l1c26_rewrite_relative_invalid_key-use-85", "test-digest": "c79814b4e95916c4", "shows": ["smaller", "record-area"], "how": "read", "reader": "opus"},
   {"test": "l1c26_rewrite_relative_invalid_key-use2-85", "test-digest": "2bb276d1af5919a6", "shows": ["larger", "record-area"], "how": "read", "reader": "opus"}]}

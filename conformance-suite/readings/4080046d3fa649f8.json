@@ -8,8 +8,12 @@
   {"id": "sequential", "text": "ACCESS SEQUENTIAL with RELATIVE KEY", "observable": "yes", "restricts": "no"},
   {"id": "random", "text": "ACCESS RANDOM RELATIVE KEY", "observable": "yes", "restricts": "no"},
   {"id": "dynamic", "text": "ACCESS DYNAMIC RELATIVE KEY", "observable": "yes", "restricts": "no"},
-  {"id": "status", "text": "FILE STATUS", "observable": "yes", "restricts": "no"}],
+  {"id": "status", "text": "FILE STATUS", "observable": "yes", "restricts": "no"},
+  {"id": "no-access", "text": "the ACCESS phrase left out", "observable": "yes", "restricts": "no"},
+  {"id": "no-mode", "text": "the word MODE left out", "observable": "yes", "restricts": "no"},
+  {"id": "no-to", "text": "the word TO of ASSIGN left out", "observable": "yes", "restricts": "no"},
+  {"id": "status-no-is", "text": "the word IS of FILE STATUS left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VIII_2_3_4-1", "test-digest": "b066f9601d40ea73", "shows": ["optional"], "how": "read", "reader": "sonnet"},
-  {"test": "1985-GR-VIII_4_8_4-1", "test-digest": "434f587c3c6521a1", "shows": ["name"], "how": "read", "reader": "sonnet"},
+  {"test": "1985-GR-VIII_2_3_4-1", "test-digest": "b066f9601d40ea73", "shows": ["optional"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VIII_4_8_4-1", "test-digest": "434f587c3c6521a1", "shows": ["name"], "how": "read", "reader": "opus"},
   {"test": "pb7032_relative_access_modes_85", "test-digest": "ae5024236fdc4682", "shows": ["literal", "reserve", "organization", "sequential", "random", "dynamic", "status"], "how": "read", "reader": "opus"}]}

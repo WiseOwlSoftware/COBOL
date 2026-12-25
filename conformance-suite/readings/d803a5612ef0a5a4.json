@@ -1,0 +1,5 @@
+{"rule-digest": "d803a5612ef0a5a4",
+ "parts": [
+  {"id": "qualified", "text": "where more than one library is available, the text-name is qualified", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:I.1.5.2.4", "quote": "An implementation may require specifications outside the source program to interface with the operating environment"},
+  {"id": "unique", "text": "the text-names of one library are unique", "observable": "no", "restricts": "yes", "clause": "§1985:I.1.5.2.4", "quote": "An implementation may require specifications outside the source program to interface with the operating environment"}],
+ "pairs": []}

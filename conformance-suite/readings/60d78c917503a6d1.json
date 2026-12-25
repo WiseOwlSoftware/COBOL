@@ -5,7 +5,14 @@
   {"id": "page-counter", "text": "Condition-1 shall not reference PAGE-COUNTER", "observable": "yes", "restricts": "yes"},
   {"id": "other", "text": "Condition-1 shall not reference any other report section data item", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "SR-13_15_3-16", "test-digest": "12a36133b3b47edb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "arrangement_under_different_present_when", "test-digest": "7e32dc837cbe7129", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-rgd-condition-line-counter", "test-digest": "7ae7a1fd06f50e78", "shows": ["line-counter"], "how": "read", "reader": "opus"},
+  {"test": "c13d-rgd-condition-line-counter-control", "test-digest": "85edb2ba0df2d61a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-rgd-condition-page-counter", "test-digest": "089f41ef1025db2c", "shows": ["page-counter"], "how": "read", "reader": "opus"},
+  {"test": "c13d-rgd-condition-page-counter-control", "test-digest": "8d9d0cbce824430f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-rgd-condition-report-item", "test-digest": "ccaa4e91dd830c23", "shows": ["other"], "how": "read", "reader": "opus"},
-  {"test": "c13d-rgd-condition-sum-counter", "test-digest": "b5f19151d27dee97", "shows": ["sum-counter"], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-rgd-condition-report-item-control", "test-digest": "19579cf097081995", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13d-rgd-condition-sum-counter", "test-digest": "b5f19151d27dee97", "shows": ["sum-counter"], "how": "read", "reader": "opus"},
+  {"test": "c13d-rgd-condition-sum-counter-control", "test-digest": "734df89924b7d339", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "present_when_items_lines_and_groups", "test-digest": "373436fddf2654dd", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,8 +1,12 @@
 {"rule-digest": "9996c9c85caf56b2",
  "parts": [
-  {"id": "from", "text": "arithmetic-expression-1 with a noninteger value sets EC-REPORT-VARYING to exist and the statement is unsuccessful", "observable": "yes", "restricts": "no"},
-  {"id": "by", "text": "arithmetic-expression-2 with a noninteger value does the same", "observable": "yes", "restricts": "no"}],
+  {"id": "from", "text": "arithmetic-expression-1 with a noninteger value sets EC-REPORT-VARYING", "observable": "yes", "restricts": "no"},
+  {"id": "by", "text": "arithmetic-expression-2 with a noninteger value sets EC-REPORT-VARYING", "observable": "yes", "restricts": "no"},
+  {"id": "generate", "text": "the GENERATE statement is unsuccessful", "observable": "yes", "restricts": "no"},
+  {"id": "terminate", "text": "the TERMINATE statement is unsuccessful", "observable": "yes", "restricts": "no"},
+  {"id": "initiate", "text": "the INITIATE statement is unsuccessful", "observable": "no", "restricts": "no", "clause": "§2023:14.9.21.1", "quote": "The INITIATE statement initializes any internal storage locations used by the specified reports before any printing begins"}],
  "pairs": [
-  {"test": "GR-13_18_64_4-5", "test-digest": "c8f2663d5b9a923a", "shows": ["from"], "how": "read", "reader": "opus"},
-  {"test": "pb1305_report_varying_expression", "test-digest": "d6a1f7030637ff16", "shows": ["from"], "how": "read", "reader": "opus"},
-  {"test": "report_varying_by_noninteger", "test-digest": "b284bc7054c4b872", "shows": ["by"], "how": "read", "reader": "claude-sonnet-5-6"}]}
+  {"test": "GR-13_18_64_4-5", "test-digest": "c8f2663d5b9a923a", "shows": ["from", "generate"], "how": "read", "reader": "opus"},
+  {"test": "pb1305_report_varying_expression", "test-digest": "d6a1f7030637ff16", "shows": ["from", "generate"], "how": "read", "reader": "opus"},
+  {"test": "pb8481_sum_varying_counter_conditions", "test-digest": "ec598d569a995c91", "shows": ["from", "by", "generate"], "how": "read", "reader": "opus"},
+  {"test": "report_varying_by_noninteger", "test-digest": "b284bc7054c4b872", "shows": ["by", "generate"], "how": "read", "reader": "opus"}]}

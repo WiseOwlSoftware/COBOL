@@ -1572,11 +1572,11 @@ public abstract class FileConnector
     /// file has any; sequential and relative files answer the shared empty list.</summary>
     protected virtual IReadOnlyList<FixedFileAttributes.KeyDescriptor> DeclaredKeys => [];
 
-    /// <summary>The drain of the ONE print line held back on this connector — the report writer's:
-    /// <see cref="CobolReport"/> keeps its most recent report line unwritten so that a relative line with an
-    /// integer-2 of zero can overwrite it (ISO §2023:13.18.35.4 GR3). Whoever writes next to the device
-    /// claims it first (<see cref="FileRegistry.HoldLine"/>), which writes out a different holder's line, and
-    /// <see cref="Close"/> writes out the holder's line before the file closes. Null = nothing held.</summary>
+    /// <summary>The drain of the print lines held back on this connector — the report writer's:
+    /// <see cref="CobolReport"/> keeps a report line unwritten while a later line can still be printed on it or above
+    /// it (ISO §2023:13.18.35.4 GR3 and GR7, <see cref="PageAdvance"/>). Whoever writes next to the device
+    /// claims it first (<see cref="FileRegistry.HoldLine"/>), which writes out a different holder's lines, and
+    /// <see cref="Close"/> writes out the holder's lines before the file closes. Null = nothing held.</summary>
     internal Action? HeldLineDrain { get; set; }
 
     /// <summary>CLOSE the file (ISO §2023:14.9.6): the not-open guard ('42', §2023:9.1.13.7 GR2), then the

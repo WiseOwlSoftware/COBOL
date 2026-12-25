@@ -1,8 +1,16 @@
 {"rule-digest": "6161c0961fdde630",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "above", "text": "50 is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "below", "text": "0 is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "upper", "text": "49 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "lower", "text": "1 is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-SR-XIII_3_9_3-3", "test-digest": "92ba15db99a3e944", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "1985-SR-XIII_3_9_3-3-control", "test-digest": "5628819da4a52338", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "c13d-rgd-level-50", "test-digest": "96d8668a830716b9", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "c13d-rgd-level-50-control", "test-digest": "8883eed05ec53128", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "1985-SR-XIII_3_9_3-3", "test-digest": "92ba15db99a3e944", "shows": ["above"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XIII_3_9_3-3-control", "test-digest": "5628819da4a52338", "shows": ["upper", "lower"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-13_13_2-3", "test-digest": "9743c7a2f6d1a0b8", "shows": ["upper", "lower"], "how": "read", "reader": "opus"},
+  {"test": "c13d-rgd-level-50", "test-digest": "96d8668a830716b9", "shows": ["above"], "how": "read", "reader": "opus"},
+  {"test": "c13d-rgd-level-50-control", "test-digest": "8883eed05ec53128", "shows": ["upper", "lower"], "how": "read", "reader": "opus"},
+  {"test": "level-77-in-a-report-group-ok", "test-digest": "4fed420d5457cfc2", "shows": ["lower"], "how": "read", "reader": "opus"},
+  {"test": "pb5316-level-01-format-3-clauses-legal", "test-digest": "eee11bf6fa9eebd8", "shows": ["lower"], "how": "read", "reader": "opus"},
+  {"test": "pb5316_level_49_format_3", "test-digest": "05db89d3266e8dd7", "shows": ["upper", "lower"], "how": "read", "reader": "opus"},
+  {"test": "pb5426-four-hierarchic-levels-legal", "test-digest": "87e901cb5de8d69e", "shows": ["lower"], "how": "read", "reader": "opus"}]}

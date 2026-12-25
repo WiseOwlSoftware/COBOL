@@ -1,9 +1,10 @@
 {"rule-digest": "37c77d0bc25ab34c",
  "parts": [
-  {"id": "format", "text": "it takes effect in the format validation stage", "observable": "yes", "restricts": "no"},
+  {"id": "indirect", "text": "it takes effect when VALIDATE names a group that holds the item", "observable": "yes", "restricts": "no"},
+  {"id": "direct", "text": "and when VALIDATE names the item itself", "observable": "yes", "restricts": "no"},
   {"id": "locale", "text": "the check follows the character classification and the monetary specification of the locale", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-13_16_38_3-18", "test-digest": "df5bb850141e196d", "shows": ["format"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb5577-validate-format-stage", "test-digest": "2582ed780f3fa051", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "suite02_validate_two_locales", "test-digest": "fc760b15d9e217b4", "shows": ["locale"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_picture_locale_validate", "test-digest": "ada79dbd437c0829", "shows": ["format"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-GR-13_16_38_3-18", "test-digest": "df5bb850141e196d", "shows": ["indirect"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-format-stage", "test-digest": "2582ed780f3fa051", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite02_validate_two_locales", "test-digest": "fc760b15d9e217b4", "shows": ["locale"], "how": "read", "reader": "opus"},
+  {"test": "suite14_picture_locale_validate", "test-digest": "ada79dbd437c0829", "shows": ["indirect"], "how": "read", "reader": "opus"}]}

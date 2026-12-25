@@ -1,11 +1,15 @@
 {"rule-digest": "17c85f691bafc8b5",
  "parts": [
-  {"id": "added", "text": "The current content of each addend is implicitly added into the sum counter during execution of GENERATE and TERMINATE statements", "observable": "yes", "restricts": "no"},
-  {"id": "expression", "text": "in the case of an arithmetic expression, the COMPUTE statement with the ON SIZE ERROR phrase", "observable": "yes", "restricts": "no"},
+  {"id": "generate", "text": "the current content of each addend is implicitly added into the sum counter during execution of GENERATE statements", "observable": "yes", "restricts": "no"},
+  {"id": "terminate", "text": "and during execution of TERMINATE statements", "observable": "yes", "restricts": "no"},
+  {"id": "expression", "text": "an arithmetic expression is added as by the COMPUTE statement", "observable": "yes", "restricts": "no"},
   {"id": "sign", "text": "Any algebraic sign of the addend is taken into account", "observable": "yes", "restricts": "no"},
-  {"id": "size-error", "text": "if a size error occurs, the EC-REPORT-SUM-SIZE exception condition is set to exist", "observable": "yes", "restricts": "no"}],
+  {"id": "size", "text": "as with the ON SIZE ERROR phrase: an addition that has a size error leaves the counter unchanged", "observable": "yes", "restricts": "no"},
+  {"id": "condition", "text": "if a size error occurs, the EC-REPORT-SUM-SIZE exception condition is set to exist", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "SR-13_18_54_3-6", "test-digest": "f565663d5cedb8d0", "shows": ["expression", "sign"], "how": "read", "reader": "claude-sonnet-5-6"},
-  {"test": "pb5643_sum_size_error_raise_time", "test-digest": "fd784c9743d0dbe2", "shows": ["size-error"], "how": "read", "reader": "opus"},
-  {"test": "pb8090_sum_counter_keeps_every_digit", "test-digest": "faeb12ca49f6e8d9", "shows": ["added"], "how": "read", "reader": "opus"},
-  {"test": "suite23_sum_counter_signed_and_its_addends", "test-digest": "d82e3fa62bde5f06", "shows": ["expression", "sign"], "how": "read", "reader": "claude-sonnet-5-6"}]}
+  {"test": "SR-13_18_54_3-6", "test-digest": "f565663d5cedb8d0", "shows": ["generate", "expression"], "how": "read", "reader": "opus"},
+  {"test": "g2sum01_sum_cd_addends_timing-ws", "test-digest": "934158a5b4431824", "shows": ["generate", "terminate", "expression"], "how": "read", "reader": "opus"},
+  {"test": "pb1130_report_sum_size_line_overlap", "test-digest": "f8dfca2f898b31e8", "shows": ["generate", "size", "condition"], "how": "read", "reader": "opus"},
+  {"test": "pb5643_sum_size_error_raise_time", "test-digest": "fd784c9743d0dbe2", "shows": ["condition"], "how": "read", "reader": "opus"},
+  {"test": "pb8090_sum_counter_keeps_every_digit", "test-digest": "faeb12ca49f6e8d9", "shows": ["generate"], "how": "read", "reader": "opus"},
+  {"test": "suite23_sum_counter_signed_and_its_addends", "test-digest": "d82e3fa62bde5f06", "shows": ["generate", "terminate", "sign"], "how": "read", "reader": "opus"}]}

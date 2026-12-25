@@ -2,8 +2,14 @@
  "parts": [
   {"id": "cd", "text": "subordinate to a CD entry", "observable": "yes", "restricts": "yes"},
   {"id": "fd", "text": "subordinate to an FD entry", "observable": "yes", "restricts": "yes"},
-  {"id": "sd", "text": "subordinate to an SD entry", "observable": "yes", "restricts": "yes"}],
+  {"id": "sd", "text": "subordinate to an SD entry", "observable": "yes", "restricts": "yes"},
+  {"id": "level-50", "text": "a level-number that may not stand there, the first outside the limit, is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "accepted", "text": "the level-numbers the rule permits are accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-SR-13_16_31_2-2-legal", "test-digest": "e0c948a6a355db53", "shows": ["accepted"], "how": "read", "reader": "opus"},
   {"test": "level-77-after-a-cd-record", "test-digest": "be335ad7acb7d744", "shows": ["cd"], "how": "read", "reader": "opus"},
+  {"test": "level-77-after-a-cd-record-ok", "test-digest": "97449606c46afe60", "shows": [], "how": "read", "reader": "opus"},
   {"test": "level-77-after-a-sort-record", "test-digest": "12ca3f3545f234ae", "shows": ["sd"], "how": "read", "reader": "opus"},
-  {"test": "pb485-level-77-file-section", "test-digest": "26fa3267ce7ed87a", "shows": ["fd"], "how": "read", "reader": "opus"}]}
+  {"test": "level-77-after-a-sort-record-ok", "test-digest": "aca33878682841b6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb485-level-77-file-section", "test-digest": "26fa3267ce7ed87a", "shows": ["fd"], "how": "read", "reader": "opus"},
+  {"test": "pb485-level-77-file-section-ok", "test-digest": "ff8ce22a46b29b80", "shows": [], "how": "read", "reader": "opus"}]}

@@ -10,10 +10,20 @@
   {"id": "validation-clauses", "text": "validation-clauses", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "dde-constant-record-any-length", "test-digest": "f2212d0852c8d892", "shows": ["any-length"], "how": "read", "reader": "opus"},
+  {"test": "dde-constant-record-any-length-ok", "test-digest": "2d37b540cec7db10", "shows": [], "how": "read", "reader": "opus"},
   {"test": "dde-constant-record-based", "test-digest": "abfefadf3a27ba36", "shows": ["based"], "how": "read", "reader": "opus"},
+  {"test": "dde-constant-record-based-ok", "test-digest": "ed8ce8786eb02341", "shows": [], "how": "read", "reader": "opus"},
   {"test": "dde-constant-record-blank-when-zero", "test-digest": "b73175a6472c5c72", "shows": ["blank"], "how": "read", "reader": "opus"},
+  {"test": "dde-constant-record-blank-when-zero-ok", "test-digest": "286bcf0cc8e23fab", "shows": [], "how": "read", "reader": "opus"},
   {"test": "dde-constant-record-select-when", "test-digest": "19abe03a0efb4685", "shows": ["select-when"], "how": "read", "reader": "opus"},
+  {"test": "dde-constant-record-select-when-ok", "test-digest": "6d22c6bdbf390cdd", "shows": [], "how": "read", "reader": "opus"},
   {"test": "dde-constant-record-synchronized", "test-digest": "503e2ebf9c47105d", "shows": ["synchronized"], "how": "read", "reader": "opus"},
+  {"test": "dde-constant-record-synchronized-ok", "test-digest": "a380ff294747c02d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "dde-constant-record-typedef", "test-digest": "bf97699a82cc73bb", "shows": ["typedef"], "how": "read", "reader": "opus"},
+  {"test": "dde-constant-record-typedef-ok", "test-digest": "5aa8255573d5cfa3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1262-constant-record-subordinate-dynamic-length", "test-digest": "fc505d835811adf0", "shows": ["dynamic-length"], "how": "read", "reader": "opus"},
-  {"test": "pb7705-constant-record-class", "test-digest": "cf1cdcaeaa9dccac", "shows": ["validation-clauses"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1262-constant-record-subordinate-dynamic-length-ok", "test-digest": "963432f52e6f76f0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7705-constant-record-class", "test-digest": "cf1cdcaeaa9dccac", "shows": ["validation-clauses"], "how": "read", "reader": "opus"},
+  {"test": "pb7705-constant-record-class-ok", "test-digest": "4fc4b5c8e9335bde", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7705_validation_clauses_elsewhere", "test-digest": "1e6904d7f04cff2f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7866_constant_record_from_type_or_same_as", "test-digest": "c3c4870b91bf495e", "shows": [], "how": "read", "reader": "opus"}]}

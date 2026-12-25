@@ -7,7 +7,14 @@
   {"id": "compilation-variable-name-1", "text": "compilation-variable-name-1", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "constant-dup-byte-length-operand", "test-digest": "9908199146e36749", "shows": ["data-name-1"], "how": "read", "reader": "opus"},
+  {"test": "constant-dup-byte-length-operand-ok", "test-digest": "ca233c2f3cf61f16", "shows": [], "how": "read", "reader": "opus"},
   {"test": "constant-dup-compilation-variable", "test-digest": "816ccf079e8a6ce2", "shows": ["compilation-variable-name-1"], "how": "read", "reader": "opus"},
+  {"test": "constant-dup-compilation-variable-ok", "test-digest": "80e16c7efd074f01", "shows": [], "how": "read", "reader": "opus"},
   {"test": "constant-dup-length-operand", "test-digest": "23d7b34817bb5419", "shows": ["data-name-2"], "how": "read", "reader": "opus"},
+  {"test": "constant-dup-length-operand-ok", "test-digest": "8d55481b8dd57e44", "shows": [], "how": "read", "reader": "opus"},
   {"test": "constant-dup-mismatch", "test-digest": "ee36a9afa8d4b6d1", "shows": ["literal-1"], "how": "read", "reader": "opus"},
-  {"test": "pb1230-constant-dup-same-value", "test-digest": "d077e5c3bbcd877f", "shows": ["arithmetic-expression-1"], "how": "read", "reader": "opus"}]}
+  {"test": "constant-dup-mismatch-ok", "test-digest": "206c9c9c62154b07", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "constant_literal_expression_and_duplicate", "test-digest": "1ef53f11a96d12e9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2-constant-cd-as-if-written", "test-digest": "3270afb64666dff6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1230-constant-dup-same-value", "test-digest": "d077e5c3bbcd877f", "shows": ["arithmetic-expression-1"], "how": "read", "reader": "opus"},
+  {"test": "pb1230-constant-dup-same-value-ok", "test-digest": "71593d35169bf1ee", "shows": [], "how": "read", "reader": "opus"}]}

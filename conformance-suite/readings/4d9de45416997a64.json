@@ -1,8 +1,9 @@
 {"rule-digest": "4d9de45416997a64",
  "parts": [
-  {"id": "execution", "text": "it decides during a VALIDATE that names the record of the entry", "observable": "yes", "restricts": "no"},
+  {"id": "indirect", "text": "during a VALIDATE of a group that holds the entry", "observable": "yes", "restricts": "no"},
+  {"id": "direct", "text": "during a VALIDATE of the item itself", "observable": "yes", "restricts": "no"},
   {"id": "only", "text": "it has no effect on other statements", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-13_16_39_3-4", "test-digest": "185edfd82395d27b", "shows": ["only"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "2002-GR-13_16_39_3-5", "test-digest": "d81c5a278a421578", "shows": ["execution"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb5577-validate-present-when", "test-digest": "f768b1bde814e1f6", "shows": ["execution"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-GR-13_16_39_3-4", "test-digest": "185edfd82395d27b", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-13_16_39_3-5", "test-digest": "d81c5a278a421578", "shows": ["indirect"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-present-when", "test-digest": "f768b1bde814e1f6", "shows": ["indirect"], "how": "read", "reader": "opus"}]}

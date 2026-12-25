@@ -4,6 +4,6 @@
   {"id": "only", "text": "and only those", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-13_16_58_3-17", "test-digest": "f9307ffbcaf10b62", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb817-set-program-pointer-signature", "test-digest": "adddf5df1cd2b5ca", "shows": ["only"], "how": "read", "reader": "sonnet"},
+  {"test": "pb817-set-program-pointer-signature", "test-digest": "adddf5df1cd2b5ca", "shows": ["only"], "how": "read", "reader": "opus"},
   {"test": "pb817-set-program-pointer-signature-control", "test-digest": "c1906dee51359616", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "pb817_restricted_program_pointer", "test-digest": "3db1980605d2bab6", "shows": ["holds"], "how": "read", "reader": "opus"}]}

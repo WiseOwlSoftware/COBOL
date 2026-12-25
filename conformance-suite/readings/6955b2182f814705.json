@@ -7,4 +7,4 @@
   {"id": "report", "text": "the same report-name", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-SR-X_1_3_8_2-p5", "test-digest": "fb63742eeda9cdfe", "shows": ["condition", "data", "file", "record"], "how": "read", "reader": "opus"},
-  {"test": "pb6277-own-report-name-beside-container-global-report-sum-counter", "test-digest": "af95d2745d3ebbf2", "shows": ["condition", "data", "file", "record", "report"], "how": "read", "reader": "opus"}]}
+  {"test": "pb6277-own-report-name-beside-container-global-report-sum-counter", "test-digest": "af95d2745d3ebbf2", "shows": ["data", "report"], "how": "read", "reader": "opus"}]}

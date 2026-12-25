@@ -5,6 +5,8 @@
   {"id": "none", "text": "the section without an entry", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "FMT-13_8_2", "test-digest": "59d921b6015cb661", "shows": ["entries"], "how": "read", "reader": "opus"},
-  {"test": "suite02_entries_of_the_report_section", "test-digest": "8e66e2ab358a5231", "shows": ["entries", "several"], "how": "read", "reader": "sonnet"},
-  {"test": "suite02_report_section_without_entries", "test-digest": "8ab2dd4f0e90d586", "shows": ["none"], "how": "read", "reader": "sonnet"},
-  {"test": "suite23_report_heading_and_footing_region", "test-digest": "dbc12aa870a01499", "shows": ["entries", "several"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb1226-rd-without-report-group", "test-digest": "62a02dcbdc80f8a5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1226-rd-without-report-group-ok", "test-digest": "e61f47acf62e23a4", "shows": ["entries"], "how": "read", "reader": "opus"},
+  {"test": "suite02_entries_of_the_report_section", "test-digest": "8e66e2ab358a5231", "shows": ["entries", "several"], "how": "read", "reader": "opus"},
+  {"test": "suite02_report_section_without_entries", "test-digest": "8ab2dd4f0e90d586", "shows": ["none"], "how": "read", "reader": "opus"},
+  {"test": "suite23_report_heading_and_footing_region", "test-digest": "dbc12aa870a01499", "shows": ["entries", "several"], "how": "read", "reader": "opus"}]}

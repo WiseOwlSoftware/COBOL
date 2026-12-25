@@ -4,8 +4,11 @@
   {"id": "select-when", "text": "b) the entry identified by SELECT WHEN is selected", "observable": "yes", "restricts": "no"},
   {"id": "into", "text": "c1) READ: the description of the INTO identifier", "observable": "yes", "restricts": "no"},
   {"id": "from-item", "text": "c2) WRITE: the description of the FROM identifier", "observable": "yes", "restricts": "no"},
-  {"id": "from-literal", "text": "c3) an implicit entry describes the literal in FROM", "observable": "yes", "restricts": "no"}],
+  {"id": "from-literal", "text": "c3a) an implicit entry PIC X(n) describes an alphanumeric literal", "observable": "yes", "restricts": "no"},
+  {"id": "from-boolean", "text": "c3b) an implicit entry PIC 1(n) describes a boolean literal", "observable": "yes", "restricts": "no"},
+  {"id": "from-national", "text": "c3c) an implicit entry PIC N(n) describes a national literal", "observable": "yes", "restricts": "no"},
+  {"id": "rewrite", "text": "c2, c3) the same for a REWRITE statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "format_entry_selected_for_each_file", "test-digest": "85d450dbfa5ad816", "shows": ["select-when"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "format_presents_the_sign_ahead", "test-digest": "aad7d5cdfca2191a", "shows": ["one"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_format_of_the_operand", "test-digest": "501d5619e2ddf1bc", "shows": ["into", "from-item", "from-literal"], "how": "read", "reader": "sonnet"}]}
+  {"test": "format_entry_selected_for_each_file", "test-digest": "85d450dbfa5ad816", "shows": ["select-when"], "how": "read", "reader": "opus"},
+  {"test": "format_presents_the_sign_ahead", "test-digest": "aad7d5cdfca2191a", "shows": ["one"], "how": "read", "reader": "opus"},
+  {"test": "suite14_format_of_the_operand", "test-digest": "501d5619e2ddf1bc", "shows": ["into", "from-item", "from-literal"], "how": "read", "reader": "opus"}]}

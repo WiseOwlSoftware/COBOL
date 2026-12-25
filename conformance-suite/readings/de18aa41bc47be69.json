@@ -1,0 +1,4 @@
+{"rule-digest": "de18aa41bc47be69",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": []}

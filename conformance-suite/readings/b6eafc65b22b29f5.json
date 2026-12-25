@@ -2,8 +2,18 @@
  "parts": [
   {"id": "working-storage", "text": "working-storage section", "observable": "yes", "restricts": "yes"},
   {"id": "local-storage", "text": "local-storage section", "observable": "yes", "restricts": "yes"},
-  {"id": "linkage", "text": "linkage section", "observable": "yes", "restricts": "yes"}],
+  {"id": "linkage", "text": "linkage section", "observable": "yes", "restricts": "yes"},
+  {"id": "zero", "text": "level 00, just below 1, is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "accepted", "text": "levels 1, 49, 66, 77 and 88 are accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-SR-13_14_2-1", "test-digest": "7a9ee6f62cf6e2eb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-8_5_1_3_2-2", "test-digest": "c3de55438443ceec", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_33_3-5", "test-digest": "f141ac4e0c1b0a48", "shows": ["accepted"], "how": "read", "reader": "opus"},
   {"test": "level-50-in-local-storage", "test-digest": "e24fa96b813746a6", "shows": ["local-storage"], "how": "read", "reader": "opus"},
+  {"test": "level-50-in-local-storage-ok", "test-digest": "65a2ae8b0743db6f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "level-50-in-working-storage", "test-digest": "8a849f9db0c6359b", "shows": ["working-storage"], "how": "read", "reader": "opus"},
-  {"test": "pb485-level-50-linkage", "test-digest": "687c650ebebbf690", "shows": ["linkage"], "how": "read", "reader": "opus"}]}
+  {"test": "level-50-in-working-storage-ok", "test-digest": "7d92ec06aecf5bfb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "level_number_49_of_an_elementary_item", "test-digest": "f6c67549d2b08b5c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb485-level-50-linkage", "test-digest": "687c650ebebbf690", "shows": ["linkage"], "how": "read", "reader": "opus"},
+  {"test": "pb485-level-50-linkage-ok", "test-digest": "24a2ebfd8d982d4d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb485_level_number_legal_forms", "test-digest": "1f1745b9ad69b58c", "shows": ["accepted"], "how": "read", "reader": "opus"}]}

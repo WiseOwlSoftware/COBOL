@@ -4,11 +4,13 @@
   {"id": "group", "text": "reset to zero at the end of the processing of the report group in which it is printed", "observable": "yes", "restricts": "no"},
   {"id": "reset", "text": "if the RESET phrase is specified, at the end of the processing of the control footing for the specified level", "observable": "yes", "restricts": "no"},
   {"id": "assumed", "text": "If no such control footing is defined, it is assumed to be present", "observable": "yes", "restricts": "no"},
-  {"id": "indicator", "text": "the size error indicator is unset at the same times", "observable": "yes", "restricts": "no"}],
+  {"id": "indicator", "text": "the size error indicator is unset by INITIATE", "observable": "yes", "restricts": "no"},
+  {"id": "indicator-group", "text": "the size error indicator is unset at the end of the group in which the counter is printed", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g85_bf09_09", "test-digest": "9aae915ea31ebd07", "shows": ["initiate", "group", "reset"], "how": "read", "reader": "opus"},
   {"test": "g85_f29_08", "test-digest": "e530a5f7804f009a", "shows": ["initiate"], "how": "read", "reader": "opus"},
   {"test": "pb1130_report_sum_size_line_overlap", "test-digest": "f8dfca2f898b31e8", "shows": ["initiate"], "how": "read", "reader": "sonnet"},
   {"test": "pb4552_report_sum_upon_reset_rounded", "test-digest": "36ff605742532761", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb9183_reset_on_final_in_the_final_footing", "test-digest": "38fc247d58b95a26", "shows": ["reset"], "how": "read", "reader": "opus"},
-  {"test": "sum_counter_set_to_zero_and_reset", "test-digest": "fd7cea1dc4e325e4", "shows": ["assumed", "indicator"], "how": "read", "reader": "claude-sonnet-5-6"}]}
+  {"test": "suite02_sum_size_error_and_line_overlap", "test-digest": "38919a8d88bb3d8a", "shows": ["indicator"], "how": "read", "reader": "opus"},
+  {"test": "sum_counter_set_to_zero_and_reset", "test-digest": "fd7cea1dc4e325e4", "shows": ["assumed"], "how": "read", "reader": "opus"}]}

@@ -3,8 +3,9 @@
   {"id": "larger", "text": "a record larger than the largest is refused with a status that indicates the cause", "observable": "yes", "restricts": "no"},
   {"id": "smaller", "text": "a record smaller than the smallest is refused in the same way", "observable": "yes", "restricts": "no"},
   {"id": "not-written", "text": "the WRITE operation does not take place", "observable": "yes", "restricts": "no"},
-  {"id": "record-area", "text": "the content of the record area is unaffected", "observable": "yes", "restricts": "no"}],
+  {"id": "record-area", "text": "the content of the record area is unaffected", "observable": "yes", "restricts": "no"},
+  {"id": "limits", "text": "a record of exactly the largest and one of exactly the smallest number of positions is written", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "e85-rel-write-size-not-allowed", "test-digest": "f6e4318ab944408c", "shows": ["larger", "smaller", "not-written", "record-area"], "how": "read", "reader": "sonnet"},
+  {"test": "e85-rel-write-size-not-allowed", "test-digest": "f6e4318ab944408c", "shows": ["larger", "smaller", "not-written", "record-area"], "how": "read", "reader": "opus"},
   {"test": "pb6888-rel-write-size-large-85", "test-digest": "016cdbee00aec104", "shows": ["larger", "record-area"], "how": "read", "reader": "opus"},
   {"test": "pb6888-rel-write-size-small-85", "test-digest": "04549515790210e5", "shows": ["smaller", "record-area"], "how": "read", "reader": "opus"}]}

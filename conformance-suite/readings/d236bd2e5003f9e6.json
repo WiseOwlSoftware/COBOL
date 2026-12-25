@@ -4,8 +4,10 @@
   {"id": "constant", "text": "a constant-entry", "observable": "yes", "restricts": "no"},
   {"id": "record", "text": "a record-description-entry", "observable": "yes", "restricts": "no"},
   {"id": "type", "text": "a type-declaration-entry", "observable": "yes", "restricts": "no"},
-  {"id": "several", "text": "several entries, in any order", "observable": "yes", "restricts": "no"}],
+  {"id": "several", "text": "several entries, in any order", "observable": "yes", "restricts": "no"},
+  {"id": "none", "text": "the section without an entry", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2014-FMT-13_6_1-legal", "test-digest": "c791acf5fb22a513", "shows": ["none"], "how": "read", "reader": "opus"},
   {"test": "2014-FMT-13_6_1-type-declaration", "test-digest": "3a41116defd4f94e", "shows": ["level-77", "record", "type", "several"], "how": "read", "reader": "opus"},
   {"test": "FMT-13_2_1", "test-digest": "9591682c4f02d64b", "shows": ["level-77", "constant", "record", "several"], "how": "read", "reader": "opus"},
   {"test": "FMT-13_6_2", "test-digest": "28a8ecd2bfafda41", "shows": ["level-77", "constant", "record", "several"], "how": "read", "reader": "opus"},

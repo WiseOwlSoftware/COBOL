@@ -1,5 +1,8 @@
 {"rule-digest": "c9ddedf32c935d91",
  "parts": [
-  {"id": "rule", "text": "the forms of the NEXT GROUP clause", "observable": "yes", "restricts": "no"}],
+  {"id": "absolute", "text": "NEXT GROUP integer-1", "observable": "yes", "restricts": "no"},
+  {"id": "relative", "text": "NEXT GROUP PLUS integer-2", "observable": "yes", "restricts": "no"},
+  {"id": "next-page", "text": "NEXT GROUP NEXT PAGE", "observable": "yes", "restricts": "no"},
+  {"id": "is", "text": "IS written and left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb7034_line_and_next_group_forms_85", "test-digest": "41958fbcff1a001b", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7034_line_and_next_group_forms_85", "test-digest": "41958fbcff1a001b", "shows": ["absolute", "relative", "next-page", "is"], "how": "read", "reader": "opus"}]}

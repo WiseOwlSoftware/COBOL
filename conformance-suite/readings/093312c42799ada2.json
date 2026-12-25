@@ -1,8 +1,18 @@
 {"rule-digest": "093312c42799ada2",
  "parts": [
   {"id": "level", "text": "only at the 01 level of a record description entry", "observable": "yes", "restricts": "yes"},
-  {"id": "section", "text": "in the file, linkage, local-storage, or working-storage section", "observable": "yes", "restricts": "yes"}],
+  {"id": "section", "text": "in the file, linkage, local-storage, or working-storage section", "observable": "yes", "restricts": "yes"},
+  {"id": "file", "text": "accepted in the file section", "observable": "yes", "restricts": "no"},
+  {"id": "ws", "text": "accepted in the working-storage section", "observable": "yes", "restricts": "no"},
+  {"id": "ls", "text": "accepted in the local-storage section", "observable": "yes", "restricts": "no"},
+  {"id": "linkage", "text": "accepted in the linkage section", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g2sw02_select_when_storage_sections_no_effect", "test-digest": "fa1846d666cd43c1", "shows": ["ws", "ls", "linkage"], "how": "read", "reader": "opus"},
+  {"test": "pb6276-method-select-when-own-condition-name", "test-digest": "4f989b3a78a6aec5", "shows": ["ls"], "how": "read", "reader": "opus"},
   {"test": "select-when-below-level-01", "test-digest": "83c1b6e21dc7ee92", "shows": ["level"], "how": "read", "reader": "opus"},
+  {"test": "select-when-below-level-01-ok", "test-digest": "676ff2b7fb33acff", "shows": ["file"], "how": "read", "reader": "opus"},
   {"test": "select-when-in-the-communication-section", "test-digest": "c448eb6c14ef99a2", "shows": ["section"], "how": "read", "reader": "opus"},
-  {"test": "select-when-in-the-report-section", "test-digest": "74e5df50432b4f12", "shows": ["section"], "how": "read", "reader": "opus"}]}
+  {"test": "select-when-in-the-communication-section-ok", "test-digest": "2f015b7ea7f61d94", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "select-when-in-the-report-section", "test-digest": "74e5df50432b4f12", "shows": ["section"], "how": "read", "reader": "opus"},
+  {"test": "select-when-in-the-report-section-ok", "test-digest": "a31e88bc782c13b4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "select_when_selects_record_2002", "test-digest": "b0534adf536635ea", "shows": ["file"], "how": "read", "reader": "opus"}]}

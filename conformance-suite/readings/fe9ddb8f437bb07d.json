@@ -1,5 +1,8 @@
 {"rule-digest": "fe9ddb8f437bb07d",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "itself", "text": "data-name-1 itself is described with such a TYPE clause", "observable": "yes", "restricts": "yes"},
+  {"id": "subordinate", "text": "an item subordinate to data-name-1 is", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "l1c27-same-as-type-of-enclosing-record", "test-digest": "d78230156dd071a9", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-13_16_47_2-4", "test-digest": "74495b2bebb1eb70", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1c27-same-as-type-of-enclosing-record", "test-digest": "d78230156dd071a9", "shows": ["itself"], "how": "read", "reader": "opus"},
+  {"test": "same_as_item_without_the_record_type", "test-digest": "a7e2610cf89696aa", "shows": [], "how": "read", "reader": "opus"}]}

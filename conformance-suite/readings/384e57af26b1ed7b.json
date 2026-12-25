@@ -1,12 +1,22 @@
 {"rule-digest": "384e57af26b1ed7b",
  "parts": [
-  {"id": "digits", "text": "the digits are refused", "observable": "yes", "restricts": "yes"},
-  {"id": "letters", "text": "the listed letters and the space are refused", "observable": "yes", "restricts": "yes"},
-  {"id": "characters", "text": "the listed special characters are refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "digits", "text": "a) a digit", "observable": "yes", "restricts": "yes"},
+  {"id": "letters", "text": "b) a listed letter", "observable": "yes", "restricts": "yes"},
+  {"id": "lowercase", "text": "b) the lowercase equivalent of a listed letter", "observable": "yes", "restricts": "yes"},
+  {"id": "space", "text": "b) the space", "observable": "yes", "restricts": "yes"},
+  {"id": "single", "text": "literal-7 of more than one character", "observable": "yes", "restricts": "yes"},
+  {"id": "characters-1", "text": "c) plus and comma", "observable": "yes", "restricts": "yes"},
+  {"id": "characters-2", "text": "c) - . * / ; ( ) quotation mark and =", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "currency-sign-alone-comma", "test-digest": "830fea66f1d3d8d9", "shows": ["characters-1"], "how": "read", "reader": "opus"},
+  {"test": "currency-sign-alone-control", "test-digest": "9cc2c053f3017d22", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "currency-sign-alone-digit", "test-digest": "8872c5944d5a4e0a", "shows": ["digits"], "how": "read", "reader": "opus"},
+  {"test": "currency-sign-alone-lowercase-letter", "test-digest": "47375bfb1a0a8a1c", "shows": ["lowercase"], "how": "read", "reader": "opus"},
+  {"test": "currency-sign-alone-space", "test-digest": "564306541c4b2329", "shows": ["space"], "how": "read", "reader": "opus"},
+  {"test": "currency-sign-alone-two-characters", "test-digest": "7c69f49ab76bd81f", "shows": ["single"], "how": "read", "reader": "opus"},
   {"test": "suite02-currency-sign-digit-flagged", "test-digest": "14eedfdb272d4159", "shows": ["digits"], "how": "read", "reader": "opus"},
   {"test": "suite02-currency-sign-e-control", "test-digest": "52a939d8878d7a3f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite02-currency-sign-e-flagged", "test-digest": "db4923f8b0bc3bcf", "shows": ["letters"], "how": "read", "reader": "opus"},
   {"test": "suite02-currency-sign-n-control", "test-digest": "1c6910fc76933c4f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite02-currency-sign-n-flagged", "test-digest": "f27a85d16b196af4", "shows": ["letters"], "how": "read", "reader": "opus"},
-  {"test": "suite02-currency-sign-plus-flagged", "test-digest": "2ae3614ed1d0a041", "shows": ["characters"], "how": "read", "reader": "opus"}]}
+  {"test": "suite02-currency-sign-plus-flagged", "test-digest": "2ae3614ed1d0a041", "shows": ["characters-1"], "how": "read", "reader": "opus"}]}

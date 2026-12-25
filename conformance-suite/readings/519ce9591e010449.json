@@ -4,6 +4,12 @@
   {"id": "no-record", "text": "No record description entries shall be associated with the file description entry for a report file", "observable": "yes", "restricts": "yes"},
   {"id": "no-constant", "text": "No constant entries shall be associated with the file description entry for a report file", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "1985-SR-X_4_2_3-3", "test-digest": "1b7e030123e85145", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-13_4_5_3-8", "test-digest": "5bbbf20f62fb4d35", "shows": [], "how": "read", "reader": "opus"},
   {"test": "fd-constant-entry-under-report-file", "test-digest": "5947e4b76956e1a5", "shows": ["no-constant"], "how": "read", "reader": "opus"},
   {"test": "fd-linage-on-a-report-file", "test-digest": "69dbdb3b3b5c3d10", "shows": ["format-3"], "how": "read", "reader": "opus"},
-  {"test": "pb1171-report-fd-record-entry", "test-digest": "366157adfae4cd60", "shows": ["no-record"], "how": "read", "reader": "opus"}]}
+  {"test": "fd-linage-on-a-report-file-ok", "test-digest": "7b1c7c155ee75ba7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "fd-report-file-without-entries", "test-digest": "c0550e0bd9da9387", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1171-report-fd-record-entry", "test-digest": "366157adfae4cd60", "shows": ["no-record"], "how": "read", "reader": "opus"},
+  {"test": "pb1171-report-fd-record-entry-ok", "test-digest": "d8711b426497a9bb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb773_legal_file_control_entries_85", "test-digest": "8739cbb7688a5216", "shows": [], "how": "read", "reader": "opus"}]}

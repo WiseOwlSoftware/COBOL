@@ -4,7 +4,7 @@
   {"id": "page", "text": "b) f) the page heading before the first body group and first on each new page; the page footing last on each page", "observable": "yes", "restricts": "no"},
   {"id": "ch", "text": "c) control headings at the first GENERATE and before the detail after a control break", "observable": "yes", "restricts": "no"},
   {"id": "or-page", "text": "c) OR PAGE: printed in addition after each page advance", "observable": "yes", "restricts": "no"},
-  {"id": "or-page-not", "text": "c) provided that the page advance did not take place just before a control footing at a lower control level", "observable": "yes", "restricts": "no"},
+  {"id": "or-page-not", "text": "c) provided that the page advance did not take place just before a control footing at a lower control level", "observable": "no", "restricts": "no", "clause": "§2023:13.18.57.4 GR7d.4", "quote": "If the body group is a control footing, the upper limit is the line following the last line of the lowest-level control heading with an OR PAGE phrase at the same level as the control footing, or higher"},
   {"id": "de", "text": "d) a detail as the result of a GENERATE statement that references it", "observable": "yes", "restricts": "no"},
   {"id": "cf", "text": "e) control footings after a control break and at TERMINATE", "observable": "yes", "restricts": "no"},
   {"id": "order", "text": "c) e) headings from the highest level down, footings from the lowest up", "observable": "yes", "restricts": "no"}],

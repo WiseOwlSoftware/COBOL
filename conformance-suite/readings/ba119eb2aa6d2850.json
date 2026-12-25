@@ -5,4 +5,6 @@
   {"test": "2002-SR-13_14_2-21", "test-digest": "d5b1017b02bdff69", "shows": ["subordinate"], "how": "read", "reader": "opus"},
   {"test": "SR-13_16_3-23", "test-digest": "02df752c9aae2b5f", "shows": ["subordinate"], "how": "read", "reader": "opus"},
   {"test": "g2-dde-cd-condition-name-qualified", "test-digest": "be463168e8f03267", "shows": ["subordinate"], "how": "read", "reader": "opus"},
+  {"test": "pb567-condition-name-misqualified", "test-digest": "c4537bb76deabd99", "shows": ["subordinate"], "how": "read", "reader": "opus"},
+  {"test": "pb567-condition-name-misqualified-control", "test-digest": "1b1434d06b02ff49", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb567_condition_name_qualification", "test-digest": "1a4985950573391f", "shows": ["subordinate"], "how": "read", "reader": "opus"}]}

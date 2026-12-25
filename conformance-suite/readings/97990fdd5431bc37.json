@@ -2,11 +2,14 @@
  "parts": [
   {"id": "own", "text": "no other data item occupies any of the byte positions between the natural boundaries; the unused bytes shall not be used for any other data item", "observable": "yes", "restricts": "no"},
   {"id": "item", "text": "The unused bytes are not included in the bytes redefined when the elementary item is the object of a REDEFINES clause", "observable": "yes", "restricts": "no"},
-  {"id": "size", "text": "they are included in the size of a group item that contains the subject of the entry", "observable": "yes", "restricts": "no"},
-  {"id": "allocated", "text": "they are included in the bytes allocated when such a group item is the object of a REDEFINES clause", "observable": "yes", "restricts": "no"}],
+  {"id": "alphanumeric", "text": "they are included in the size of an alphanumeric group item that contains the subject of the entry", "observable": "yes", "restricts": "no"},
+  {"id": "bit", "text": "in the size of a bit group item", "observable": "yes", "restricts": "no"},
+  {"id": "strong", "text": "in the size of a strongly-typed group item", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "in the size of a national group item: a national item is a whole number of bytes, so whether it has unused bytes is the implementor's", "observable": "implementor", "restricts": "no", "clause": "§2002:13.16.53.3 GR8", "quote": "The effect of this clause is defined by the implementor"},
+  {"id": "allocated", "text": "and in the bytes allocated when such a group item is the object of a REDEFINES clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_53_3-10", "test-digest": "363336bb4c3c6fff", "shows": [], "how": "read", "reader": "opus"},
   {"test": "FMT-13_18_55_2", "test-digest": "5795aa53c8e46635", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "redefines-larger-than-synchronized-item", "test-digest": "881db3c5e9886c21", "shows": ["item", "size"], "how": "read", "reader": "claude-sonnet-5-6"},
-  {"test": "synchronized_bit_items_have_bytes_of_their_own", "test-digest": "6a7dbb0068569c83", "shows": ["own", "item", "size", "allocated"], "how": "read", "reader": "claude-sonnet-5-6"},
-  {"test": "synchronized_items_share_no_position", "test-digest": "1f798f7bd979246a", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "redefines-larger-than-synchronized-item", "test-digest": "881db3c5e9886c21", "shows": ["item"], "how": "read", "reader": "opus"},
+  {"test": "synchronized_bit_items_have_bytes_of_their_own", "test-digest": "6a7dbb0068569c83", "shows": ["own", "alphanumeric", "allocated"], "how": "read", "reader": "opus"},
+  {"test": "synchronized_items_share_no_position", "test-digest": "1f798f7bd979246a", "shows": ["own"], "how": "read", "reader": "opus"}]}

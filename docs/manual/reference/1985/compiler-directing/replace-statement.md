@@ -191,7 +191,7 @@ times, giving 6. REPLACE OFF ends the replacement ([§1985:XII.3.4 GR2](../../..
 ## Proven by
 
 <!-- generated:proven-by -->
-45 conformance-suite test(s) name a rule of this entry in their header:
+53 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/7.2.2.5-Text-words/pb1350_text_words_85`
 - `conformance-suite/cases/7.2.3-COPY/pb1353_replacing_operands_legal`
@@ -208,12 +208,14 @@ times, giving 6. REPLACE OFF ends the replacement ([§1985:XII.3.4 GR2](../../..
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/1985-GR-XII_3_4-8`
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/1985-SR-XII_3_3-1`
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/1985-SR-XII_3_3-3`
+- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/1985-SR-XII_3_3-3-control`
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/1985-SR-XII_3_3-6`
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/1985-SR-XII_3_3-7`
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/1985-SR-XII_3_3-8`
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/g85_f28_02`
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/g85_f28_03`
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/pb5085-replace-not-after-period`
+- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/pb5085-replace-not-after-period-control`
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/pb5277-replace-scope-ended`
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/pb5277-replace-scope-separately-compiled`
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/pb5313-replace-introduced-line-in-area-a`
@@ -232,6 +234,12 @@ times, giving 6. REPLACE OFF ends the replacement ([§1985:XII.3.4 GR2](../../..
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/pb5887-replace-pseudo-text-debugging-line`
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/pb5993-replace-literal-operand-cites-1985-85`
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/pb7033_replace_result_85`
+- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/r85-replace-pseudo-text-1-comma`
+- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/r85-replace-pseudo-text-1-comma-control`
+- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/r85-replace-pseudo-text-1-semicolon`
+- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/r85-replace-pseudo-text-1-semicolon-control`
+- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/r85-replace-without-period`
+- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/r85-replace-without-period-control`
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/replace-comment-lines-in-pseudo-text-1-85`
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/replace-on-a-continuation-line-85`
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/replace-order-and-case-of-the-comparison-85`

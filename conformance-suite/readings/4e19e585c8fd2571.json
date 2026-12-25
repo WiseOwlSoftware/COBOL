@@ -1,6 +1,7 @@
 {"rule-digest": "4e19e585c8fd2571",
  "parts": [
   {"id": "container", "text": "a common file connector by a global file-name of the containing program", "observable": "yes", "restricts": "no"},
-  {"id": "indirect", "text": "or of a program which directly or indirectly contains the containing program", "observable": "yes", "restricts": "no"}],
+  {"id": "indirect", "text": "or of a program which directly contains the containing program", "observable": "yes", "restricts": "no"},
+  {"id": "outermost", "text": "or of a program which indirectly contains the containing program", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "l1c11_global_file_common_connector", "test-digest": "0b6d770da02083b2", "shows": ["container", "indirect"], "how": "read", "reader": "opus"}]}

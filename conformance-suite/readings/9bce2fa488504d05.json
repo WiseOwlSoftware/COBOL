@@ -1,6 +1,15 @@
 {"rule-digest": "9bce2fa488504d05",
  "parts": [
-  {"id": "literal", "text": "a constant-name stands where a format specifies a literal of its class and category", "observable": "yes", "restricts": "no"},
+  {"id": "literal", "text": "an integer constant-name stands where a format specifies such a literal", "observable": "yes", "restricts": "no"},
+  {"id": "other-class", "text": "a constant-name of another class or category stands where a format specifies a literal of that class and category", "observable": "yes", "restricts": "no"},
   {"id": "picture", "text": "an integer constant-name repeats a symbol in a picture character-string", "observable": "yes", "restricts": "no"},
   {"id": "directive", "text": "a constant-name is not used in a compiler directive", "observable": "yes", "restricts": "yes"}],
- "pairs": []}
+ "pairs": [
+  {"test": "2014-SR-13_10_2-2", "test-digest": "53662d28441c97e6", "shows": ["directive"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_10_2-2-control", "test-digest": "f36bd36e64ba5945", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "constant_entry", "test-digest": "c9d561758cee1e01", "shows": ["literal", "other-class", "picture"], "how": "read", "reader": "opus"},
+  {"test": "pb780_constant_names_literal_operands", "test-digest": "fc677e7fb9ecae7a", "shows": ["literal", "other-class"], "how": "read", "reader": "opus"},
+  {"test": "pb780_constant_names_slot_witnesses", "test-digest": "103d08922fe74a6d", "shows": ["literal", "other-class"], "how": "read", "reader": "opus"},
+  {"test": "pb8021_index_subscript_constant_integer", "test-digest": "867d28f05ffff851", "shows": ["literal"], "how": "read", "reader": "opus"},
+  {"test": "pb8211_index_offset_constant", "test-digest": "07a9952e22d42dfb", "shows": ["literal"], "how": "read", "reader": "opus"},
+  {"test": "pb9186_constant_of_an_expression_is_unsigned", "test-digest": "5d783bccee48ada9", "shows": ["literal", "picture"], "how": "read", "reader": "opus"}]}

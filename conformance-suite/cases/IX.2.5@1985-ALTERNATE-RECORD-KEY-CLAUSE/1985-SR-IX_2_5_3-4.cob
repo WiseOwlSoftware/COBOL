@@ -1,33 +1,35 @@
       *>--- conformance-case
       *> id: 1985-SR-IX_2_5_3-4
       *> rules: [1985-SR-IX.2.5.3-4]
+      *> flag: {kind: syntax, at: [85]}
+      *> control: 1985-SR-IX_2_5_3-4-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §1985:IX.2.5.3 SR4 (THE ALTERNATE RECORD KEY CLAUSE). A
-      *> refusal: the rule forbids line 10 of the program below, and
-      *> WiseOwl refuses it at 85 with COBOL0863 there; a compiler that
-      *> accepts it fails. Placed from written and run by the triage of
-      *> the drafts that did not match (a suspect draft corrected) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §1985:IX.2.5.3 SR4: "Data-name-1 must not reference an item
+      *> whose leftmost character position corresponds to the leftmost
+      *> character position of the prime record key or of any other
+      *> alternate record key associated with this file." The alternate
+      *> key F1-S begins where the prime record key F1-P begins.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. ALTKEY.
+       PROGRAM-ID. R85CRF.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT IFILE ASSIGN TO DISK1
+           SELECT F1 ASSIGN TO "R85CRF1.DAT"
                ORGANIZATION IS INDEXED
-               ACCESS MODE IS DYNAMIC
-               RECORD KEY IS REC-KEY
-               ALTERNATE RECORD KEY IS ALT-KEY.
+<<             RECORD KEY IS F1-P ALTERNATE RECORD KEY IS F1-S.
        DATA DIVISION.
        FILE SECTION.
-       FD  IFILE
-           LABEL RECORDS ARE STANDARD.
-       01  IREC.
-           05  REC-KEY PIC X(5).
-           05  ALT-KEY REDEFINES REC-KEY PIC X(3).
-           05  REC-DATA PIC X(10).
+       FD  F1.
+       01  F1-REC.
+           05  F1-K PIC X(3).
+           05  F1-A PIC X(4).
+           05  F1-N PIC 9(4).
+           05  F1-S REDEFINES F1-N PIC X(2).
+           05  F1-P REDEFINES F1-N PIC X(4).
+       WORKING-STORAGE SECTION.
+       01  W-K PIC X(4).
        PROCEDURE DIVISION.
-       MAIN-PARA.
+       MAIN-P.
+           DISPLAY "DONE".
            STOP RUN.

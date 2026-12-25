@@ -1,35 +1,34 @@
       *>--- conformance-case
       *> id: 1985-SR-VII_2_12_3-2
       *> rules: [1985-SR-VII.2.12.3-2]
+      *> flag: {kind: syntax, at: [85]}
+      *> control: 1985-SR-VII_2_12_3-2-control
+      *> requires: [A.3-28]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §1985:VII.2.12.3 SR2 (THE RERUN CLAUSE). A refusal: the rule
-      *> forbids line 12 of the program below, and WiseOwl refuses it at
-      *> 85 with COBOL6529 there; a compiler that accepts it fails.
-      *> Placed from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-000100 IDENTIFICATION DIVISION.
-000200 PROGRAM-ID. RERUNT.
-000300 ENVIRONMENT DIVISION.
-000400 INPUT-OUTPUT SECTION.
-000500 FILE-CONTROL.
-000600     SELECT CKPT ASSIGN TO DISK1.
-000700     SELECT SEQF ASSIGN TO DISK2.
-000800     SELECT RELF ASSIGN TO DISK3
-000900         ORGANIZATION IS RELATIVE
-001000         ACCESS MODE IS SEQUENTIAL.
-001100 I-O-CONTROL.
-001200     RERUN ON CKPT EVERY END OF REEL OF RELF.
-001300 DATA DIVISION.
-001400 FILE SECTION.
-001500 FD  CKPT.
-001600 01  CKPT-REC PIC X(80).
-001700 FD  SEQF.
-001800 01  SEQF-REC PIC X(80).
-001900 FD  RELF.
-002000 01  RELF-REC PIC X(80).
-002100 PROCEDURE DIVISION.
-002200 MAIN-PARA.
-002300     DISPLAY "OK".
-002400     STOP RUN.
+      *> §1985:VII.2.12.3 SR2: "The END OF REEL/UNIT phrase may only be
+      *> used if file-name-2 is a sequentially organized file." The
+      *> file of the REEL phrase is relative.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. R85A6F.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT F1 ASSIGN TO "R85A6F1.DAT".
+           SELECT CKPT ASSIGN TO "R85A6F2.DAT".
+           SELECT RELF ASSIGN TO "R85A6F3.DAT"
+               ORGANIZATION IS RELATIVE.
+       I-O-CONTROL.
+<<         RERUN ON CKPT EVERY END OF REEL OF RELF.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  F1.
+       01  F1-REC PIC X(5).
+       FD  CKPT.
+       01  CKPT-REC PIC X(80).
+       FD  RELF.
+       01  REL-REC PIC X(80).
+       PROCEDURE DIVISION.
+       MAIN-P.
+           DISPLAY "DONE".
+           STOP RUN.

@@ -2,4 +2,6 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb177-control-occurs-depending", "test-digest": "891696f3a64597e7", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-13_16_15_2-5", "test-digest": "b4b9525cb8ce231d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb177-control-occurs-depending", "test-digest": "891696f3a64597e7", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb177-control-occurs-depending-ok", "test-digest": "ca0a4801eadd13e2", "shows": [], "how": "read", "reader": "opus"}]}

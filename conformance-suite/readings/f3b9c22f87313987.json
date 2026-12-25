@@ -1,7 +1,10 @@
 {"rule-digest": "f3b9c22f87313987",
  "parts": [
-  {"id": "rule", "text": "INVALID KEY is required when no applicable USE procedure is specified", "observable": "yes", "restricts": "yes"}],
+  {"id": "missing", "text": "WRITE without INVALID KEY and without a USE procedure is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "phrase", "text": "with INVALID KEY and no USE procedure it is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "with-use", "text": "with an applicable USE procedure it is accepted without INVALID KEY", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-SR-IX_4_9_3-3", "test-digest": "7cd842cc5ef58884", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "1985-SR-IX_4_9_3-3-control", "test-digest": "f2b448f039f4d6e6", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "pb7032_indexed_invalid_key_and_use_85", "test-digest": "5ea3910b1c2b36b9", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "1985-SR-IX_4_9_3-3", "test-digest": "7cd842cc5ef58884", "shows": ["missing"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-IX_4_9_3-3-control", "test-digest": "f2b448f039f4d6e6", "shows": ["phrase"], "how": "read", "reader": "opus"},
+  {"test": "pb7032_indexed_invalid_key_and_use_85", "test-digest": "5ea3910b1c2b36b9", "shows": ["with-use"], "how": "read", "reader": "opus"},
+  {"test": "pb7032_relative_invalid_key_and_use_85", "test-digest": "93dfc3564bf01ef6", "shows": ["with-use"], "how": "read", "reader": "opus"}]}

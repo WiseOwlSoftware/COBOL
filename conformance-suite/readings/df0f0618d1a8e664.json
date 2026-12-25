@@ -1,5 +1,11 @@
 {"rule-digest": "df0f0618d1a8e664",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "plus", "text": "a + that is neither leftmost nor rightmost is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "minus", "text": "a - that is neither leftmost nor rightmost is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "ends", "text": "+ and - are accepted leftmost and rightmost", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "c13r-picture-sign-in-middle-flagged", "test-digest": "059c0e36cefac87b", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "c13r-picture-sign-in-middle-flagged", "test-digest": "059c0e36cefac87b", "shows": ["plus"], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-strings-legal", "test-digest": "9cde1198f1e6a513", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2002u-pic-cd-sign-currency-forms", "test-digest": "2f746dd9e5db15e3", "shows": ["ends"], "how": "read", "reader": "opus"},
+  {"test": "g2002u-pic-cd-sign-currency-forms-ws", "test-digest": "e5f20a99d22f8b7f", "shows": ["ends"], "how": "read", "reader": "opus"},
+  {"test": "pb528_picture_composition_legal_85", "test-digest": "121f37dadde6f63a", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,6 +1,7 @@
 {"rule-digest": "b4b55e67c9ecdfa0",
  "parts": [
   {"id": "any", "text": "the name of a separately compiled program may be referenced in any other program of the run unit", "observable": "yes", "restricts": "no"},
-  {"id": "except", "text": "except programs it directly or indirectly contains", "observable": "yes", "restricts": "no"}],
+  {"id": "except", "text": "except programs it directly contains", "observable": "yes", "restricts": "no"},
+  {"id": "except-indirect", "text": "except programs it indirectly contains", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-SR-X_1_3_8_1-3", "test-digest": "e461930d6f0741b1", "shows": ["any", "except"], "how": "read", "reader": "opus"}]}

@@ -1,6 +1,15 @@
 {"rule-digest": "21b021c227feac5e",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "other", "text": "the data-name is referenced in any other way", "observable": "yes", "restricts": "yes"},
+  {"id": "generate", "text": "in a GENERATE statement", "observable": "yes", "restricts": "no"},
+  {"id": "use", "text": "in a USE statement", "observable": "yes", "restricts": "no"},
+  {"id": "qualifier", "text": "as a qualifier", "observable": "yes", "restricts": "no"},
+  {"id": "upon", "text": "in the UPON phrase", "observable": "yes", "restricts": "no"},
+  {"id": "sum-operand", "text": "as an operand of SUM", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "c13d-rgd-group-referenced", "test-digest": "212b13bd425fd883", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "c13d-rgd-report-item-referenced", "test-digest": "94b30d470de7620a", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-rgd-group-referenced", "test-digest": "212b13bd425fd883", "shows": ["other"], "how": "read", "reader": "opus"},
+  {"test": "c13d-rgd-group-referenced-control", "test-digest": "5cb6537348a7858f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13d-rgd-report-item-referenced", "test-digest": "94b30d470de7620a", "shows": ["other"], "how": "read", "reader": "opus"},
+  {"test": "c13d-rgd-report-item-referenced-control", "test-digest": "efc22f6b1c73a4a0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2-rgd-elementary-clauses", "test-digest": "af1f63db37103d14", "shows": ["generate", "use", "qualifier", "upon", "sum-operand"], "how": "read", "reader": "opus"},
+  {"test": "pb1046_report_sum_counter_in_contained_program", "test-digest": "96d216c58c17478e", "shows": ["generate"], "how": "read", "reader": "opus"}]}

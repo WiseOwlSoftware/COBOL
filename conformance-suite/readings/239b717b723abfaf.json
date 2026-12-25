@@ -1,8 +1,12 @@
 {"rule-digest": "239b717b723abfaf",
  "parts": [
   {"id": "required", "text": "If neither option for specifying the interface area is used, a level 01 data description entry must follow the CD entry", "observable": "yes", "restricts": "yes"},
-  {"id": "optional", "text": "Either option may be followed by a level 01 data description entry", "observable": "yes", "restricts": "no"}],
+  {"id": "after-clauses", "text": "a level 01 data description entry may follow the first option, the clauses", "observable": "yes", "restricts": "no"},
+  {"id": "after-series", "text": "a level 01 data description entry may follow the second option, the series of data-names", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "cd-entry-refusal-control", "test-digest": "61179076ffc56c79", "shows": ["optional"], "how": "read", "reader": "opus"},
+  {"test": "cd-entry-refusal-control", "test-digest": "61179076ffc56c79", "shows": ["after-clauses"], "how": "read", "reader": "opus"},
+  {"test": "cd-input-record-required-refusal-control", "test-digest": "1ac9e3d6b3eacc13", "shows": [], "how": "read", "reader": "opus"},
   {"test": "cd-input-without-record", "test-digest": "a48485ea15a27fc0", "shows": ["required"], "how": "read", "reader": "opus"},
-  {"test": "cd-io-without-record", "test-digest": "76c9f85ba2dcf795", "shows": ["required"], "how": "read", "reader": "opus"}]}
+  {"test": "cd-io-record-required-refusal-control", "test-digest": "d88b2e0dd3cc46e6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "cd-io-without-record", "test-digest": "76c9f85ba2dcf795", "shows": ["required"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7035_cd_entry_legal_forms", "test-digest": "2e1b0d07e0bded62", "shows": [], "how": "read", "reader": "opus"}]}

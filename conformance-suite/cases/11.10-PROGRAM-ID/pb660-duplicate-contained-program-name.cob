@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb660-duplicate-contained-program-name
-      *> rules: [SR-11.10.3-3, SR-8.4.6.3-p1, 2014-SR-11.10.2-3]
-      *> flag: {kind: syntax, at: {from: 2002}, why: "the names are in
+      *> rules: [SR-11.10.3-3, SR-8.4.6.3-p1, 2014-SR-11.10.2-3,
+      *>    1985-SR-X.3.1.3-2]
+      *> flag: {kind: syntax, at: {from: 85}, why: "the names are in
       *>    the text", conflict: "two programs contained in one
       *>    outermost program have the name PB660CTD"}
       *> control: pb660-duplicate-contained-program-name-control

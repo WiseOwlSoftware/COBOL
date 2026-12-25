@@ -1,12 +1,13 @@
 {"rule-digest": "7bf2a2905574e1a1",
  "parts": [
-  {"id": "literals", "text": "literals shall be national literals", "observable": "yes", "restricts": "yes"},
+  {"id": "national", "text": "an item of category national: literals shall be national literals", "observable": "yes", "restricts": "yes"},
+  {"id": "national-edited", "text": "an item of category national-edited: literals shall be national literals", "observable": "yes", "restricts": "yes"},
   {"id": "elementary", "text": "National literals in the VALUE clause of an elementary item shall not exceed the size indicated by an explicit PICTURE clause", "observable": "yes", "restricts": "yes"},
   {"id": "group", "text": "nor the size of a national group item", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-13_16_61_2-5", "test-digest": "10fce4988fa75a0a", "shows": ["literals"], "how": "read", "reader": "claude-sonnet-5-6"},
-  {"test": "2002-SR-13_16_61_2-5-legal", "test-digest": "08b28b32391bc4ad", "shows": [], "how": "read", "reader": "claude-sonnet-5-6"},
-  {"test": "pb206-national-group-value-oversize", "test-digest": "3d3405f137041472", "shows": ["group"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "2002-SR-13_16_61_2-5", "test-digest": "10fce4988fa75a0a", "shows": ["national"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-13_16_61_2-5-legal", "test-digest": "08b28b32391bc4ad", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb206-national-group-value-oversize", "test-digest": "3d3405f137041472", "shows": ["group"], "how": "read", "reader": "opus"},
   {"test": "pb4610_value_size_national_edited", "test-digest": "9eee0d247d4feda7", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14-value-national-oversize", "test-digest": "60cef115cd4d2e49", "shows": ["elementary"], "how": "read", "reader": "opus"},
   {"test": "suite14_value_national_exact_size", "test-digest": "3302630a4b4bccba", "shows": [], "how": "read", "reader": "opus"}]}

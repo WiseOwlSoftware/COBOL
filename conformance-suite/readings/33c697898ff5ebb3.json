@@ -3,5 +3,5 @@
   {"id": "other", "text": "a condition on an operand of an earlier DESTINATION is allowed", "observable": "yes", "restricts": "no"},
   {"id": "later", "text": "condition-2 shall not reference an operand of a later DESTINATION clause, or its storage", "observable": "implementor", "restricts": "yes", "clause": "§2023:4.2.2", "quote": "An implementation may, but is not required to, flag violations of such rules."}],
  "pairs": [
-  {"test": "2002-GR-13_16_39_3-6", "test-digest": "fc9588035bf2b6a4", "shows": ["other"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb5577-validate-present-when", "test-digest": "f768b1bde814e1f6", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-GR-13_16_39_3-6", "test-digest": "fc9588035bf2b6a4", "shows": ["other"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-present-when", "test-digest": "f768b1bde814e1f6", "shows": [], "how": "read", "reader": "opus"}]}
