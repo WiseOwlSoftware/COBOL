@@ -2,7 +2,8 @@
       *> id: strong14_incompatible_content_in_validate_and_class_condition
       *> rules: [GR-14.6.13.2-1, GR-14.6.13.2-2,
       *>    2014-GR-14.6.12.2-1, 2014-GR-14.6.12.2-2,
-      *>    2002-GR-14.5.12.2-1, GR-14.6.13.1.6-T13.21]
+      *>    2002-GR-14.5.12.2-1, GR-14.6.13.1.6-T13.21,
+      *>    2002-GR-14.5.12.1.5-T14.14, 2014-GR-14.6.12.1.5-T14.17]
       *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.12, A.4.14]
       *> source-format: fixed

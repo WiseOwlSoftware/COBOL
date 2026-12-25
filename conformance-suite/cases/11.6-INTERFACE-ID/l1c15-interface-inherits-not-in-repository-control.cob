@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c15-interface-inherits-not-in-repository-control
       *> rules: [SR-11.6.3-2, SR-8.4.6.4-p3, 2014-SR-11.6.2-2,
-      *>    2002-SR-11.5.2-2]
+      *>    2002-SR-11.5.2-2, 2002-SR-8.4.5.3-p3, 2014-SR-8.4.5.3-p3]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

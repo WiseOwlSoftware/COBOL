@@ -4,7 +4,7 @@
       *>    2014-SR-13.18.33.2-5, SR-13.18.33.3-5, SR-8.5.1.3.2-p1,
       *>    2014-SR-8.5.1.2.1-p1, 2002-SR-8.5.1.2.1-p1,
       *>    1985-SR-IV.4.3.2.1-p1, 1985-SR-VI.5.3.3-1,
-      *>    1985-SR-VI.5.7.3-3]
+      *>    1985-SR-VI.5.7.3-3, SR-13.16.3-1]
       *> flag: {kind: syntax, at: {from: 85}, why: "The level-number
       *>    is in the source text"}
       *> control: level_number_49_of_an_elementary_item

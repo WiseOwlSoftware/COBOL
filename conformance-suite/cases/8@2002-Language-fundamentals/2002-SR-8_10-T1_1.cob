@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-8_10-T1_1
-      *> rules: [2002-SR-8.10-T1.1, 2014-SR-8.10-T1.1, 2014-GR-8.10-p1]
+      *> rules: [2002-SR-8.10-T1.1, 2014-SR-8.10-T1.1, 2014-GR-8.10-p1,
+      *>    2002-GR-8.10-p1]
       *> accept: [2002, 2014]
       *> requires: [arithmetic-standard-2002]
       *> source-format: fixed

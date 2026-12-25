@@ -2,7 +2,7 @@
       *> id: accept_date_to_an_alphanumeric_item
       *> rules: [SR-14.9.1.3-3, 2014-SR-14.9.1.2-3, 2002-SR-14.8.1.2-3,
       *>    GR-8.5.2.1-T2.1, 2014-GR-8.5.2-T3.1, 2002-GR-8.5.2-T3.1,
-      *>    GR-14.9.1.4-6]
+      *>    GR-14.9.1.4-6, 2002-GR-14.8.1.3-6, 2014-GR-14.9.1.3-6]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb3957-order-reserved-at-every-edition
-      *> rules: [SR-8.3.2.1-1, 2014-SR-8.9-T2]
+      *> rules: [SR-8.3.2.1-1, 2014-SR-8.9-T2, 2014-SR-8.3.1.1-1]
       *> flag: {kind: syntax, at: {from: 85}}
       *> control: pb3957-order-reserved-at-every-edition-control
       *> source-format: fixed

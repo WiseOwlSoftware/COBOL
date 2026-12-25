@@ -2,7 +2,7 @@
       *> id: g2_goback_global_declarative_range
       *> rules: [2002-GR-14.8.17.3-5, 2014-GR-14.9.17.3-5,
       *>    2014-GR-14.6.12.1.5-T14.23, 2002-GR-14.5.12.1.5-T14.18,
-      *>    GR-14.9.18.4-6]
+      *>    GR-14.9.18.4-6, GR-14.6.13.1.6-T13.34]
       *> accept: {from: 2002}
       *> requires: [A.3-46]
       *> source-format: fixed

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: sign_clause_every_subject
       *> rules: [2002-SR-13.16.50.2-1, 2002-GR-13.16.50.3-5,
-      *>    2014-SR-13.18.52.2-1, SR-13.18.52.3-1]
+      *>    2014-SR-13.18.52.2-1, SR-13.18.52.3-1, GR-13.18.52.4-5]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

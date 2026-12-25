@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2014-AR-15_20_2-6
       *> rules: [2014-AR-15.20.2-6, 2014-FMT-15.20.1, AR-15.23.3-6,
-      *>    2002-AR-15.18.2-6]
+      *>    2002-AR-15.18.2-6, 2002-FMT-15.18.1]
       *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.12]
       *> source-format: fixed

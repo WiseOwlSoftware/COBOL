@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: all-subscript-in-its-place
-*> rules: [SR-8.4.2.3.3-6, 2014-SR-8.4.1.2.2-6, 2002-SR-8.4.1.2.2-6, 2014-FMT-8.4.1.2.1]
+*> rules: [SR-8.4.2.3.3-6, 2014-SR-8.4.1.2.2-6, 2002-SR-8.4.1.2.2-6, 2014-FMT-8.4.1.2.1,
+*>    2002-FMT-8.4.1.2.1]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

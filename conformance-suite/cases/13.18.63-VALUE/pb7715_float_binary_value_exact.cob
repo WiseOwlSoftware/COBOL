@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7715_float_binary_value_exact
       *> rules: [SR-13.18.63.3-2, 2014-SR-13.18.63.2-2,
-      *>    2014-GR-14.6.8.1-1]
+      *>    2014-GR-14.6.8.1-1, GR-14.6.8.2-1]
       *> accept: {from: 2014}
       *> requires: [A.3-17, A.3-22]
       *> source-format: fixed

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb8182_address_of_omitted_parameter
       *> rules: [GR-14.9.4.4-12, 2014-GR-14.9.4.3-12, 2002-GR-14.8.4.3-12,
-      *>    2014-GR-14.6.12.1.5-T14.72]
+      *>    2014-GR-14.6.12.1.5-T14.72, 2002-GR-14.5.12.1.5-T14.61,
+      *>    GR-14.6.13.1.6-T13.97]
       *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.12]
       *> source-format: fixed

@@ -2,7 +2,7 @@
       *> id: pb7810_search_through_interface
       *> rules: [2014-GR-9.3.6-L2.2, GR-9.3.6-L2.2,
       *>    2014-GR-9.3.6-L2.4, GR-9.3.6-L2.4, 2014-GR-9.3.6-L4.3,
-      *>    GR-9.3.6-L4.3, 2014-GR-9.3.6-p1]
+      *>    GR-9.3.6-L4.3, 2014-GR-9.3.6-p1, GR-9.3.6-p1]
       *> accept: {from: 2014}
       *> requires: [A.4.10]
       *> source-format: fixed

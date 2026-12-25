@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: assign_using_in_sort_and_merge
 *> rules: [GR-12.4.5.3-3, 2014-GR-12.4.4.3-3, 2002-GR-12.3.4.3-3, 2014-FMT-12.4.4.1, FMT-12.4.5.1,
-*>    SR-12.4.5.2-3]
+*>    SR-12.4.5.2-3, 2002-SR-12.3.4.2-3, 2014-SR-12.4.4.2-3]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

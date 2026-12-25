@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: level-77-in-a-report-group-ok
       *> rules: [2002-SR-13.16.31.2-4, 2014-SR-13.18.33.2-4,
-      *>    SR-13.18.33.3-4, 1985-SR-XIII.3.14.3-2]
+      *>    SR-13.18.33.3-4, 1985-SR-XIII.3.14.3-2, SR-13.15.3-3]
       *> accept: {from: 85}
       *> requires: [A.4.11]
       *> source-format: fixed

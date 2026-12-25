@@ -134,8 +134,9 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-11 conformance-suite test(s) name a rule of this entry in their header:
+12 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/8.4.2.2-Qualification/pb466_procedure_name_uniqueness`
 - `conformance-suite/cases/8.4.2.2-Qualification/pb567_condition_name_qualification`
 - `conformance-suite/cases/8.4.2.2-Qualification/qualified_unique_match`
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/pb7028_subscript_forms_85`

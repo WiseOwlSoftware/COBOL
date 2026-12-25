@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g2-replace-pseudo-text-continuation
-      *> rules: [2002-SR-7.1.3.2-8, 2014-SR-7.2.3.2-8, 2014-SR-6.3.4-p1]
+      *> rules: [2002-SR-7.1.3.2-8, 2014-SR-7.2.3.2-8, 2014-SR-6.3.4-p1,
+      *>    2002-SR-6.2.4-p1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

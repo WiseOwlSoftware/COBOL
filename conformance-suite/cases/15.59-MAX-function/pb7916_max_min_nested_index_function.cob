@@ -2,7 +2,7 @@
       *> id: pb7916_max_min_nested_index_function
       *> rules: [RV-15.59.1-T1.3, RV-15.63.1-T1.3, AR-15.3-5,
       *>    2014-RV-15.55-T1.3, 2014-RV-15.59-T1.3, 2002-GR-15.1-6,
-      *>    2014-GR-15.2-6, GR-15.2-6]
+      *>    2014-GR-15.2-6, GR-15.2-6, 2002-AR-15.2-4, 2014-AR-15.3-4]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

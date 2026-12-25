@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: w85_l1c28_same_sort_merge_area
-      *> rules: [1985-FMT-XI.2.5.2]
+      *> rules: [1985-FMT-XI.2.5.2, 1985-SR-XI.2.5.3-3]
       *> accept: [85, 2002]
       *> source-format: fixed
       *>---

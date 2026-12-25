@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7945_paragraph_name_beside_container_global_data_item
       *> rules: [GR-8.4.6.1-p1, 2014-GR-8.4.5-p1, 2002-SR-8.3.1.1.1-p3,
-      *>    2014-SR-8.3.1.1.1-p3]
+      *>    2014-SR-8.3.1.1.1-p3, 2002-GR-8.4.5-p1]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: exit-raising-class-under-factory-header
       *> rules: [2002-SR-14.8.13.2-5, 2014-SR-14.9.13.2-5,
-      *>    SR-14.9.14.3-5]
+      *>    SR-14.9.14.3-5, 2014-SR-14.9.17.2-4]
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: exit-raising-factory-presence-differs-ok
       *> source-format: fixed

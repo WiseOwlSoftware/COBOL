@@ -2,7 +2,7 @@
       *> id: pb7866_constant_record_from_type_or_same_as
       *> rules: [SR-13.16.3-13, 2014-SR-13.16.2-13, SR-13.18.40.3-32,
       *>    2014-SR-13.18.40.2-29, SR-13.16.3-12, 2014-SR-13.16.2-14,
-      *>    SR-13.16.3-14]
+      *>    SR-13.16.3-14, 2014-SR-13.16.2-12]
       *> accept: {from: 2014}
       *> requires: [A.3-15]
       *> source-format: fixed

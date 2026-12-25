@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb4827_median_of_a_dynamic_capacity_table_all
-*> rules: [RV-15.61.4-2, RV-15.61.4-1, 2014-AR-15.3-p7, AR-15.3-p7]
+*> rules: [RV-15.61.4-2, RV-15.61.4-1, 2014-AR-15.3-p7, AR-15.3-p7,
+*>    2014-RV-15.57.3-1, 2014-RV-15.57.3-2]
 *> accept: {from: 2014}
 *> requires: [A.3-22, A.4.4]
 *> source-format: free

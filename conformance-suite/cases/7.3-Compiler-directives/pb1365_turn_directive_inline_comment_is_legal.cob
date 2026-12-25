@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb1365_turn_directive_inline_comment_is_legal
-*> rules: [SR-7.3.3-3, 2014-SR-7.3.2-4, 2014-SR-6.4.3.2-p1]
+*> rules: [SR-7.3.3-3, 2014-SR-7.3.2-4, 2014-SR-6.4.3.2-p1, SR-7.3.3-4,
+*>    SR-6.4.4.3-p1]
 *> accept: {from: 2014}
 *> source-format: free
 *>---

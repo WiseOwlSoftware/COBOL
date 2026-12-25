@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb1216_ls_and_cancel_pointer_lifetime
 *> rules: [GR-13.18.5.4-4, 2014-GR-13.18.5.3-4, GR-8.6.5-p3,
-*>    2014-GR-8.6.4-p2, GR-8.6.5-p2, 2002-GR-8.6.4-p2]
+*>    2014-GR-8.6.4-p2, GR-8.6.5-p2, 2002-GR-8.6.4-p2,
+*>    2002-GR-13.16.5.3-4, 2002-GR-8.6.4-p3, 2014-GR-8.6.4-p3]
 *> accept: {from: 2002}
 *> requires: [A.3-46, A.4.12]
 *> source-format: free

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb5577-destination-method-scope
       *> rules: [SR-13.18.18.3-1, GR-13.18.18.4-2, 2014-SR-14.9.46.2-1,
-      *>    2002-SR-14.8.46.2-1, SR-14.9.50.3-1]
+      *>    2002-SR-14.8.46.2-1, SR-14.9.50.3-1, 2002-SR-13.16.17.2-1,
+      *>    2014-SR-13.18.18.2-1]
       *> accept: {from: 2002}
       *> requires: [A.4.14]
       *> source-format: fixed

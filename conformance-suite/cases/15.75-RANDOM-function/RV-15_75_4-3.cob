@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: RV-15_75_4-3
       *> rules: [RV-15.75.4-3, RV-15.6-T21.69, AR-15.75.3-2,
-      *>    2014-RV-15.6-T22.64]
+      *>    2014-RV-15.6-T22.64, 2014-AR-15.70.2-2, 2014-RV-15.70.3-3]
       *> accept: {from: 2014}
       *> requires: [A.3-22]
       *> source-format: fixed

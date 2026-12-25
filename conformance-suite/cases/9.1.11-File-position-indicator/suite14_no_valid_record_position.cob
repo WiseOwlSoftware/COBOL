@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: suite14_no_valid_record_position
       *> rules: [GR-9.1.11-1, 2014-GR-9.1.11-1, 2002-GR-9.1.11-1,
-      *>    2002-GR-9.1.11-p1, 2014-GR-9.1.11-p1]
+      *>    2002-GR-9.1.11-p1, 2014-GR-9.1.11-p1, GR-9.1.11-p1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

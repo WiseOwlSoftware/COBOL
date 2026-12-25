@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: suite23_high_and_low_value_as_literals
 *> rules: [GR-12.3.7.4-10, GR-12.3.7.4-8, 2002-GR-12.2.6.3-8,
-*>    2014-GR-12.3.6.3-8]
+*>    2014-GR-12.3.6.3-8, 2002-GR-12.2.6.3-10, 2014-GR-12.3.6.3-10]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

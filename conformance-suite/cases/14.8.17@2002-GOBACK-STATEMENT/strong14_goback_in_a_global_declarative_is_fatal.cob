@@ -2,7 +2,7 @@
       *> id: strong14_goback_in_a_global_declarative_is_fatal
       *> rules: [2002-GR-14.5.12.1.5-T14.18,
       *>    2014-GR-14.6.12.1.5-T14.23, 2002-GR-14.8.17.3-5,
-      *>    2014-GR-14.9.17.3-5, GR-14.9.18.4-6]
+      *>    2014-GR-14.9.17.3-5, GR-14.9.18.4-6, GR-14.6.13.1.6-T13.34]
       *> accept: {from: 2002}
       *> requires: [A.3-44, A.3-46]
       *> termination: error

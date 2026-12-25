@@ -3,7 +3,7 @@
       *> rules: [1985-FMT-XIV.2.2.2, 1985-SR-XIV.2.2.3-2,
       *>    1985-SR-XIV.2.2.3-3, 1985-SR-XIV.2.2.3-5,
       *>    1985-SR-XIV.2.2.3-6, 1985-GR-XIV.2.2.4-2, 2002-FMT-A.1.2.1,
-      *>    1985-SR-XIV.2.2.3-4]
+      *>    1985-SR-XIV.2.2.3-4, 2002-SR-A.1.2.2-3]
       *> accept: [85, 2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed

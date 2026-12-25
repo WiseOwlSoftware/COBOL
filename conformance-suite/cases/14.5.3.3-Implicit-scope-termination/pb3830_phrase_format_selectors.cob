@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb3830_phrase_format_selectors
-      *> rules: [GR-14.5.3.3-4, 2014-GR-14.5.2.2-4, GR-14.5.3.3-p2]
+      *> rules: [GR-14.5.3.3-4, 2014-GR-14.5.2.2-4, GR-14.5.3.3-p2,
+      *>    2014-GR-14.5.2.2-p2]
       *> accept: {from: 85}
       *> requires: [A.3-32, A.3-37]
       *> source-format: fixed

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f14_04
       *> rules: [1985-SR-VI.6.27.3-6, 1985-GR-VI.6.27.4-5,
-      *>    GR-14.9.48.4-11]
+      *>    GR-14.9.48.4-11, GR-14.9.48.4-4]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

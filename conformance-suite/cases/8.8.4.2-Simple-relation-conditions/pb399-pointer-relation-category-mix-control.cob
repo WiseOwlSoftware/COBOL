@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb399-pointer-relation-category-mix-control
 *> rules: [SR-8.8.4.2.3-5, 2014-SR-8.8.4.1.1-10,
-*>    2014-SR-8.8.4.1.1.2-5, 2002-SR-8.8.4.1.1.2-5]
+*>    2014-SR-8.8.4.1.1.2-5, 2002-SR-8.8.4.1.1.2-5,
+*>    2002-SR-8.8.4.1.1-10]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1502-interface-inherits-conflicting-prototypes-control
 *> rules: [SR-11.6.3-5, DOC-A.4.10-2, GR-9.3.10-p1, 2014-SR-11.6.2-5,
-*>    2014-GR-9.3.10-p1, 2002-GR-9.3.10-p1]
+*>    2014-GR-9.3.10-p1, 2002-GR-9.3.10-p1, 2014-DOC-A.4.9-2]
 *> accept: {from: 2002}
 *> requires: [A.4.10]
 *> source-format: free

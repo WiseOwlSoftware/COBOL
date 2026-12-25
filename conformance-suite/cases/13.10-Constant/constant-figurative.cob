@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: constant-figurative
 *> rules: [2002-SR-13.9.2-6, 2014-SR-13.10.2-6, SR-13.10.3-6,
-*>    2014-SR-8.3.1.2.5.2-1]
+*>    2014-SR-8.3.1.2.5.2-1, 2002-SR-8.3.1.2.5.2-1, SR-8.3.3.6.3-1]
 *> flag: {kind: syntax, at: {from: 2002}}
 *> control: constant-figurative-ok
 *> source-format: free
