@@ -268,6 +268,32 @@ public sealed class CobolScreenTests
         Assert.Equal(shown, CobolScreen.Fit(form, category, size, '.'));
     }
 
+    // §2023:15.67.3 AR5: with DECIMAL-POINT IS COMMA the comma is the decimal separator of the argument of NUMVAL, so it ends the
+    // integer part of a device form.
+    [Theory]
+    [InlineData("0012,50", ',', "12,50")]
+    [InlineData("-0,5", ',', "-,5")]
+    public void TheIntegerPartEndsAtTheProgramsDecimalSeparator(string form, char separator, string shown)
+    {
+        Assert.Equal(shown, CobolScreen.Fit(form, Numeric, shown.Length, separator));
+    }
+
+    // §2023:13.18.6.3 GR1: the tone sounds "when the screen item in which it is specified is processed during the execution of a
+    // DISPLAY screen statement": not in an ACCEPT, and not for an item that takes no part (§2023:13.18.35.4 GR14).
+    [Fact]
+    public void TheBellDoesNotSoundInAcceptNorForAnItemThatTakesNoPart()
+    {
+        var program = new Program(Group(), Item(1, 1, 2, Input | Output, attributes: ScreenAttributes.Bell),
+            Item(9, 1, 2, Output, attributes: ScreenAttributes.Bell));
+        var terminal = new ScriptedTerminal(2, 10, "{Enter}");
+        Run(terminal, () =>
+        {
+            program.Engine.Accept(0, 1, 1, 0);
+            return program.Engine.Display(2, 1, 1);
+        });
+        Assert.Equal(0, terminal.Bells);
+    }
+
     // ── ACCEPT ──────────────────────────────────────────────────────────────────────────────
 
     // §2023:14.9.1.4 GR13: the items show their initial values; GR22: at the terminator each input field is transferred to its
@@ -569,6 +595,28 @@ public sealed class CobolScreenTests
         });
         Assert.Equal(ScreenConditions.LineNumber, outcome.Conditions);
         Assert.Equal(["AA", "", "BB", ""], Enumerable.Range(1, 4).Select(terminal.Last.Line));
+    }
+
+    // Design section 4.2: a host may assign another terminal. The run unit's screen goes with the run unit: the terminal it was
+    // shown on leaves screen mode and the new one enters it with the same screen.
+    [Fact]
+    public void AnotherTerminalAssignedDuringTheRunUnitTakesOverTheScreen()
+    {
+        var program = new Program(Group(), Item(1, 1, 2, Output));
+        program.Data[(1, 0, 0)] = "AA";
+        var first = new ScriptedTerminal(2, 10);
+        var second = new ScriptedTerminal(2, 10);
+        RunUnit.Run(runUnit =>
+        {
+            runUnit.Terminal = first;
+            program.Engine.Display(0, 1, 1);
+            runUnit.Terminal = second;
+            program.Engine.Display(0, 2, 1);
+            Assert.False(first.InScreenMode);
+            Assert.True(second.InScreenMode);
+        });
+        Assert.Equal((1, 1), (first.Left, second.Left));
+        Assert.Equal(["AA", "AA"], Enumerable.Range(1, 2).Select(second.Last.Line));
     }
 
     // Row I7: CRT status 9002 when the terminal could not be put in screen mode; EC-SCREEN-IMP. No key is read.
