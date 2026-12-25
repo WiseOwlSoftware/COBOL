@@ -227,10 +227,11 @@ SECOND FILE
 ## Proven by
 
 <!-- generated:proven-by -->
-47 conformance-suite test(s) name a rule of this entry in their header:
+48 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.4.6-I-O-CONTROL/pb4919_rerun_optional_words_85`
 - `conformance-suite/cases/12.4.6.4-SAME/l1c28_same_area_mixed_org`
+- `conformance-suite/cases/IV.6.2.3@1985-Structure/environment-paragraphs-without-entries-85`
 - `conformance-suite/cases/IX.1@1985-INTRODUCTION-TO-THE-INDEXED-I-O/1985-GR-IX_1_1-p1`
 - `conformance-suite/cases/IX.2.8@1985-I-O-CONTROL-PARAGRAPH/1985-FMT-IX_2_8_2`
 - `conformance-suite/cases/IX.2.8@1985-I-O-CONTROL-PARAGRAPH/1985-GR-IX_2_8_3-1`
