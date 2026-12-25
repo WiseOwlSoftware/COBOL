@@ -9,6 +9,8 @@
       *> the lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> Zero raised to 2, a power greater than zero, is no size error:
+      *> S becomes 0.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. EXPTST.
        DATA DIVISION.
@@ -24,6 +26,11 @@
            DISPLAY R
            COMPUTE S = Z ** 0
                ON SIZE ERROR DISPLAY "SIZE ERROR"
+           END-COMPUTE
+           MOVE S TO S-E
+           DISPLAY S-E
+           COMPUTE S = Z ** 2
+               ON SIZE ERROR DISPLAY "SIZE ERROR ABOVE ZERO"
            END-COMPUTE
            MOVE S TO S-E
            DISPLAY S-E

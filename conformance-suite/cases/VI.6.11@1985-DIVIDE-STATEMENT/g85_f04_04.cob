@@ -30,6 +30,7 @@
       *> unaffected resultants are stored): F: 99 / 50 is 1, remainder 49
       *> into PIC 9 is a size error, so Q4 is 1 and R4 keeps 3. Scaled
       *> items are shown through their groups (character positions only).
+      *> G to J are B, A, D and F in format 5, DIVIDE ... BY.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G85F0404.
        DATA DIVISION.
@@ -80,4 +81,23 @@
            MOVE Q4 TO Q4-E
            MOVE R4 TO R4-E
            DISPLAY "F " Q4-E " " R4-E.
+           DIVIDE 1 BY 13 GIVING Q1 REMAINDER RB.
+           DISPLAY "G " G-Q1 " " G-RB.
+           DIVIDE 1 BY 13 GIVING Q1 REMAINDER R1.
+           DISPLAY "H " G-Q1 " " G-R1.
+           DIVIDE 500 BY 2 GIVING Q3 REMAINDER R3
+               ON SIZE ERROR DISPLAY "I SIZE ERROR"
+               NOT ON SIZE ERROR DISPLAY "I NO SIZE ERROR"
+           END-DIVIDE.
+           MOVE Q3 TO Q3-E
+           MOVE R3 TO R3-E
+           DISPLAY "I " Q3-E " " R3-E.
+           MOVE 5 TO Q4.
+           DIVIDE 99 BY 50 GIVING Q4 REMAINDER R4
+               ON SIZE ERROR DISPLAY "J SIZE ERROR"
+               NOT ON SIZE ERROR DISPLAY "J NO SIZE ERROR"
+           END-DIVIDE.
+           MOVE Q4 TO Q4-E
+           MOVE R4 TO R4-E
+           DISPLAY "J " Q4-E " " R4-E.
            STOP RUN.

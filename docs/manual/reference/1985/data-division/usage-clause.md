@@ -250,7 +250,7 @@ arithmetic gives. The sizes of the three groups are WiseOwl COBOL's choices
 ## Proven by
 
 <!-- generated:proven-by -->
-64 conformance-suite test(s) name a rule of this entry in their header:
+68 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.16-Data-description/dde-picture-on-index`
 - `conformance-suite/cases/13.16-Data-description/dde-picture-on-index-ok`
@@ -292,6 +292,8 @@ arithmetic gives. The sizes of the three groups are WiseOwl COBOL's choices
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/pb5849_packed_under_binary_group_refused_85`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/pb7029-usage-numeric-pictures-index-items-85`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/r85-index-data-item-through-a-file`
+- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/r85-usage-computational-group-of-alphanumeric`
+- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/r85-usage-computational-group-of-alphanumeric-control`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/r85-usage-on-a-level-66-entry`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/r85-usage-on-a-level-88-entry`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/r85-usage-on-a-level-88-entry-control`
@@ -305,6 +307,8 @@ arithmetic gives. The sizes of the three groups are WiseOwl COBOL's choices
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/usage_integer_all_subscript_argument`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/w85_pb7024_binary_capacity`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/w85_pb7024_computational_values`
+- `conformance-suite/cases/VI.6.22@1985-SEARCH-STATEMENT/g85_bf15_07`
+- `conformance-suite/cases/X.4.1@1985-LINKAGE-SECTION/1985-SR-X_4_1_1-p2-control-85`
 - `conformance-suite/cases/XIII.3.21@1985-USAGE-CLAUSE/1985-FMT-XIII_3_21_2`
 - `conformance-suite/cases/XIII.3.21@1985-USAGE-CLAUSE/1985-GR-XIII_3_21_4-4`
 - `conformance-suite/cases/XIII.3.21@1985-USAGE-CLAUSE/1985-SR-XIII_3_21_3-2`

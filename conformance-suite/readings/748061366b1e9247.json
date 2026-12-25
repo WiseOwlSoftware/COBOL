@@ -1,5 +1,7 @@
 {"rule-digest": "748061366b1e9247",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "uppercase", "text": "uppercase letters A to Z and space alone, both ends of the range included", "observable": "yes", "restricts": "no"},
+  {"id": "lowercase", "text": "lowercase letters a to z and space alone, both ends of the range included", "observable": "yes", "restricts": "no"},
+  {"id": "combination", "text": "a combination of both and spaces; another character makes the operand not alphabetic", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_6_3_1_2-2", "test-digest": "2cdabbd094287ad3", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VI_6_3_1_2-2", "test-digest": "882fc5fd9073a1ee", "shows": ["uppercase", "lowercase", "combination"], "how": "read", "reader": "opus"}]}

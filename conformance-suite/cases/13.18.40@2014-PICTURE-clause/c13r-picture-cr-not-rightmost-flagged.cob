@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: c13r-picture-cr-not-rightmost-flagged
       *> rules: [2002-SR-13.16.38.2-22, 2014-SR-13.18.40.2-23,
-      *>     1985-GR-VI.5.9.5-6]
+      *>     1985-GR-VI.5.9.5-6, 1985-SR-VI.5.9.6-p1]
       *> flag: {kind: syntax, at: [85, 2002, 2014], why: "The picture character-string shows the violation"}
       *> control: c13r-picture-strings-legal
       *> source-format: fixed
