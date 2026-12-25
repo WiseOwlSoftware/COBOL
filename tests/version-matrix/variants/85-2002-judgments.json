@@ -16650,6 +16650,18 @@
     "reached": false,
     "why": "Every figurative constant moved is SPACES, to a group item (T, U1, V); no digit fill is moved to a numeric receiver."
    }
+  },
+  "strong14-divide-operands-legal": {
+   "F.1-17": {
+    "reached": false,
+    "why": "DIVIDE A INTO B GIVING Q REMAINDER R divides 4 by 2 into unsigned PIC 99 receivers, so dividend and divisor never differ in sign and the remainder is the same whether or not the quotient is signed."
+   }
+  },
+  "strong14-cancel-identifier-legal": {
+   "VCR-7.66": {
+    "reached": false,
+    "why": "CANCEL PN names no program of the run unit (S14CANX is not defined), so no active program is cancelled."
+   }
   }
  }
 }
