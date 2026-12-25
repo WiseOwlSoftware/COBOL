@@ -24,7 +24,7 @@ one of these, inside that procedure or one it chains into, at a depth of at leas
                    decide;
     resume         the procedure executes RESUME, whose transfer of control the standard defines (§2023:14.9.33.4 GR2, GR3).
 
-Anything else is `continues`: no USE procedure applies (the status is followed by anything but its file's `use`), the procedure
+`classify` calls anything else `continues`: no USE procedure applies (the status is followed by anything but its file's `use`), the procedure
 selected is not executed, it returns (falls off its end, EXIT PROGRAM: a `leave` to d or less), another I-O statement runs at d
 or less, STOP RUN begins or the run unit ends outside it. A critical status inside a USE procedure is an obligation of its own,
 judged the same way at its own depth. The status '9B' opens none: WiseOwl tells it when an exception condition raised while an operand
@@ -32,8 +32,14 @@ of the statement was evaluated ended the statement before it began (§2023:9.1.1
 so what the run unit does next is that condition's rules', not an implementor's action after an I-O status. A test that sets no critical status is `none`; a run that never reached the run unit's end
 is `unrun` and no verdict.
 
+THE STOP THAT COMES NEXT. A run `classify` calls `continues` is `stop-next` when the event that follows the critical status is a
+STOP RUN's (`stops_next`): no USE procedure was selected, nothing was displayed (`display`) and no input-output statement was
+executed, so the output is the same whether the implementor ends the run unit or goes on to the STOP RUN. What the operating
+system is told and the content of a file left open may differ, so a test that expects either (`termination`, an `output-file`)
+is refused with that verdict.
+
 THE RECORD, `wiseowl/status-reads/<edition>/<test id>.json`, one file per test (config.py, ONE FILE PER TEST): `{"inputs":
-<digest of the test's source without its `requires` line, declared files and standard input>, "reading": <digest of classify>, "verdict": ..., "why": ...}`
+<digest of the test's source without its `requires` line, declared files and standard input>, "reading": <digest of what gave the verdict>, "verdict": ..., "why": ...}`
 (`entry_of`), one for each portable test accepted at the edition whose program declares a file (a program with no SELECT sets no
 I-O status and is not run). Each entry names the reading it was made by, so an entry measured under another reading of the trace
 is stale wherever it came from. The record is a measurement of the tests as they stand, as the coverage record is (coverage.py):
@@ -59,9 +65,9 @@ ENTRY_FIELDS = ("inputs", "reading", "verdict", "why")
 #: The word a program that declares a file holds (`generate.Case.words`): a program with none sets no I-O status.
 FILE_WORD = "SELECT"
 
-NONE, USE_ENDS_RUN, RESUME, CONTINUES, UNRUN = "none", "use-ends-run", "resume", "continues", "unrun"
+NONE, USE_ENDS_RUN, RESUME, STOP_NEXT, CONTINUES, UNRUN = "none", "use-ends-run", "resume", "stop-next", "continues", "unrun"
 #: The verdicts that keep a test portable.
-PORTABLE = (NONE, USE_ENDS_RUN, RESUME)
+PORTABLE = (NONE, USE_ENDS_RUN, RESUME, STOP_NEXT)
 VERDICTS = PORTABLE + (CONTINUES, UNRUN)
 
 
@@ -69,7 +75,8 @@ VERDICTS = PORTABLE + (CONTINUES, UNRUN)
 
 def parse(trace: str) -> list[tuple[str, ...]]:
     """The trace's events: `status` (file, told status, critical 0|1, depth), `enter` (depth, the file whose status selected
-    the declarative or `-`), `leave` (depth), `resume` (depth), `stop` (depth), `end` (depth), each a tuple of its fields."""
+    the declarative or `-`), `leave` (depth), `resume` (depth), `display` (the standard output was written), `stop` (depth),
+    `end` (depth), each a tuple of its fields."""
     return [tuple(line.split("\t")) for line in trace.splitlines() if line.strip()]
 
 
@@ -115,13 +122,28 @@ def classify(events: list[tuple[str, ...]]) -> tuple[str, str]:
     return UNRUN, "the run never reached the run unit's end" + (f" after {top[0]}" if top else "")
 
 
+def stops_next(events: list[tuple[str, ...]]) -> bool:
+    """Of a run `classify` calls `continues`: is the event after the critical status it goes on past a STOP RUN's? Up to that
+    status `classify` finds nothing wrong, so it only misses the run unit's end."""
+    return any(event[0] == "status" and after[0] == "stop" and classify(events[:i + 1])[0] == UNRUN
+               and "after" in classify(events[:i + 1])[1] for i, (event, after) in enumerate(zip(events, events[1:])))
+
+
+def verdict_of(events: list[tuple[str, ...]]) -> tuple[str, str]:
+    """The verdict of one run and, for `continues`, why: the module's THE READING and THE STOP THAT COMES NEXT."""
+    verdict, why = classify(events)
+    return (STOP_NEXT, "") if verdict == CONTINUES and stops_next(events) else (verdict, why)
+
+
 def _name(file: str) -> str:
     return Path(file.replace(chr(92), "/")).name
 
 
-def reading() -> str:
-    """The digest of the reading: the classifier's text and its helper's, so a change of either makes every record stale."""
-    return hashlib.sha256((inspect.getsource(classify) + inspect.getsource(_name)).encode()).hexdigest()[:12]
+def reading(verdict: str = NONE) -> str:
+    """The digest of what gives `verdict`: the text of the classifier and its helper, so a change of either makes every record
+    stale, and with them that of `stops_next` for the one verdict it gives."""
+    gives = [classify, _name] + ([stops_next] if verdict == STOP_NEXT else [])
+    return hashlib.sha256("".join(map(inspect.getsource, gives)).encode()).hexdigest()[:12]
 
 
 #: The header's `requires` line: the claims a compiler needs before the test judges it, a comment no run depends on.
@@ -165,7 +187,6 @@ def check_tree(root: Path, cases: list[Any], editions: Iterable[str]) -> list[tu
     status (or never reached its end), and an entry for no such test."""
     records, out = config.load_editions(root / DIRECTORY, root)
     records = records or {}
-    current = reading()
     for edition in editions:
         pop = population(cases, edition)
         rel = (DIRECTORY / edition).as_posix()
@@ -178,7 +199,7 @@ def check_tree(root: Path, cases: list[Any], editions: Iterable[str]) -> list[tu
             isinstance(e, dict) and set(ENTRY_FIELDS[:3]) <= set(e) <= set(ENTRY_FIELDS) and all(isinstance(v, str) for v in e.values())))
         out += [(f"{rel}/{config.sidecar_name(t)}", f"an entry is {{{', '.join(ENTRY_FIELDS[:3])}[, why]}}, each a text") for t in malformed]
         entries = {t: e for t, e in entries.items() if t not in malformed}
-        if other := sorted(t for t, e in entries.items() if e["reading"] != current):
+        if other := sorted(t for t, e in entries.items() if e["reading"] != reading(e["verdict"])):
             out.append((rel, f"{len(other)} entr{'y was' if len(other) == 1 else 'ies were'} made by another reading of the trace "
                              f"({', '.join(other[:5])}{', ...' if len(other) > 5 else ''}); run `{how}`"))
             continue
@@ -191,6 +212,10 @@ def check_tree(root: Path, cases: list[Any], editions: Iterable[str]) -> list[tu
                             f"What the run unit does next is the implementor's (§1985:IX.1.3.4, §1985:C.2 item 43; "
                             f"§2002:9.1.12, §2014:9.1.12, §2023:9.1.13.1): a USE procedure that ends the run unit makes the test "
                             f"portable, otherwise mark it `portable: unverified` (§3.3)"))
+            elif entry["verdict"] == STOP_NEXT and (case.termination is not None or case.output_file is not None):
+                out.append((case.path.as_posix(), f"{case.test_id} at {edition}: STOP RUN follows a critical I-O status that no USE "
+                            f"procedure takes, and the test expects its `{'termination' if case.termination else 'output-file'}`, which "
+                            f"the implementor's action may change (§3.3): mark it `portable: unverified`"))
             elif entry["verdict"] not in PORTABLE:
                 out.append((case.path.as_posix(), f"{case.test_id} at {edition}: its run has no verdict ({entry.get('why', '')}); run `{how}`"))
         ids = {c.test_id for c in pop}
