@@ -191,11 +191,12 @@ times, giving 6. REPLACE OFF ends the replacement ([§1985:XII.3.4 GR2](../../..
 ## Proven by
 
 <!-- generated:proven-by -->
-61 conformance-suite test(s) name a rule of this entry in their header:
+62 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/7.2.2.5-Text-words/pb1350_text_words_85`
 - `conformance-suite/cases/7.2.3-COPY/pb1353_replacing_operands_legal`
 - `conformance-suite/cases/8.3.5-Separators/w73a_separator_context_conforming`
+- `conformance-suite/cases/III@1985-section-preamble/1985-GR-III_2-p229`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/g85_bf34_01`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/r85-copy-and-replace-inside-comment-entries`
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/1985-FMT-XII_3_2`

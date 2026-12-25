@@ -129,7 +129,8 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-1 conformance-suite test(s) name a rule of this entry in their header:
+2 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/g85_bf21_07`
 - `conformance-suite/cases/IX.2.4@1985-ACCESS-MODE-CLAUSE/pb7032_indexed_access_and_keys_85`
 <!-- /generated:proven-by -->

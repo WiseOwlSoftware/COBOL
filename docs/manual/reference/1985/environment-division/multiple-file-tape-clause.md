@@ -125,8 +125,9 @@ SECOND FILE
 ## Proven by
 
 <!-- generated:proven-by -->
-5 conformance-suite test(s) name a rule of this entry in their header:
+6 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/VII.2.10@1985-I-O-CONTROL-PARAGRAPH/1985-FMT-VII_2_10_2`
 - `conformance-suite/cases/VII.2.11@1985-MULTIPLE-FILE-TAPE-CLAUSE/1985-FMT-VII_2_11_2`
 - `conformance-suite/cases/VII.2.11@1985-MULTIPLE-FILE-TAPE-CLAUSE/1985-GR-VII_2_11_3-1`
 - `conformance-suite/cases/VII.2.11@1985-MULTIPLE-FILE-TAPE-CLAUSE/obsolete-85-multiple-file-tape`

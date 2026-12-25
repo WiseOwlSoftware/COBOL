@@ -471,9 +471,10 @@ NOT BINDS FIRST: FALSE
 ## Proven by
 
 <!-- generated:proven-by -->
-132 conformance-suite test(s) name a rule of this entry in their header:
+133 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/8.4.3.3-Reference-modification/pb297_figurative_refmod_relation`
+- `conformance-suite/cases/8.7.5-Relational-operators/l1c26_relational_operator_spellings`
 - `conformance-suite/cases/8.7.5-Relational-operators/pb1034_printed_relational_operator_set`
 - `conformance-suite/cases/8.8.4.11.3-Combined-conditions-rules/SR-8_8_4_11_3-T5-88`
 - `conformance-suite/cases/8.8.4.11.3-Combined-conditions-rules/SR-8_8_4_11_3-T5-and-first`

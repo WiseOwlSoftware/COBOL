@@ -244,7 +244,7 @@ its page footing and starts a new page with its page heading. TERMINATE prints t
 ## Proven by
 
 <!-- generated:proven-by -->
-61 conformance-suite test(s) name a rule of this entry in their header:
+62 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.35-LINE/c13r-line-clause-heading-region-legal`
 - `conformance-suite/cases/13.18.35-LINE/c13r-line-clause-paged-legal`
@@ -264,6 +264,7 @@ its page footing and starts a new page with its page heading. TERMINATE prints t
 - `conformance-suite/cases/13.18.39-PAGE/c13r-page-heading-zero-flagged`
 - `conformance-suite/cases/13.18.39-PAGE/c13r-page-last-detail-before-first-detail-flagged`
 - `conformance-suite/cases/13.18.39-PAGE/c13r-page-no-integer-flagged`
+- `conformance-suite/cases/X.4.4@1985-REPORT-DESCRIPTION-ENTRY-IN-THE-INTER/pb7033_rd_forms_85`
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/1985-GR-XIII_3_10_2-p8`
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/1985-GR-XIII_3_10_8-3`
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/pb7034_page_advance_and_fit_test_85`

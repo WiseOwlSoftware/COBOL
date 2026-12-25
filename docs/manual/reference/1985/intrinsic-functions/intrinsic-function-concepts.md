@@ -219,13 +219,14 @@ functions here, so each appears in the arithmetic expression of a COMPUTE statem
 ## Proven by
 
 <!-- generated:proven-by -->
-43 conformance-suite test(s) name a rule of this entry in their header:
+44 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/15.3-Arguments/pb7934_present_value_run_time_count`
 - `conformance-suite/cases/15.3-Arguments/table-all-as-the-repeated-argument`
 - `conformance-suite/cases/15.57-LOWER-CASE-function/lower-case-numeric-argument`
 - `conformance-suite/cases/15.70-ORD-function/ord-numeric-argument`
 - `conformance-suite/cases/15.78-REVERSE-function/reverse-numeric-argument`
+- `conformance-suite/cases/15.84-SQRT-function/sqrt-alphanumeric-argument`
 - `conformance-suite/cases/15.97-UPPER-CASE-function/upper-case-numeric-argument`
 - `conformance-suite/cases/A.2.23@1985-MAX-FUNCTION/1989-GR-A_2_23_1-T1_1`
 - `conformance-suite/cases/A.2.23@1985-MAX-FUNCTION/w85_pb7024_max_min_alpha`

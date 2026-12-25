@@ -483,8 +483,9 @@ title alone and the headings start on page 2.
 ## Proven by
 
 <!-- generated:proven-by -->
-87 conformance-suite test(s) name a rule of this entry in their header:
+88 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-control-footing-region-flagged`
 - `conformance-suite/cases/13.18.35-LINE/pb1270_report_page_region_boundaries`
 - `conformance-suite/cases/13.18.37-NEXT-GROUP/c13d-next-group-in-page-heading`
 - `conformance-suite/cases/13.18.37-NEXT-GROUP/pb957_next_group_control_85`
