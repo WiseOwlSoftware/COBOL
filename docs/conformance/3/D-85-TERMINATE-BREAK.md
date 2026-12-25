@@ -6,5 +6,6 @@
   Manual SC26-4301-04, section 3.13.3 rule 5: 'If the level of the break is higher than the level of this group, the NEXT
   GROUP clause is ignored', with its end-of-report example). Witnesses:
   `conformance:cases/XIII.3.16@1985-NEXT-GROUP-CLAUSE/pb5824_terminate_break_at_final_85` (kb/Work PB5824's probe
-  `m3tfin.cob`, made a case) pins the choice; `conformance:cases/XIII.3.16@1985-NEXT-GROUP-CLAUSE/g85_bf36_03` is the
-  row's own case for the clause.
+  `m3tfin.cob`, made a case) pins the choice; `conformance:cases/XIII.3.16@1985-NEXT-GROUP-CLAUSE/g85_bf36_03` and
+  `conformance:cases/XIII.3.16@1985-NEXT-GROUP-CLAUSE/next-group-of-a-lower-control-footing-85` are the row's own cases for
+  the clause, with the same result under either reading.

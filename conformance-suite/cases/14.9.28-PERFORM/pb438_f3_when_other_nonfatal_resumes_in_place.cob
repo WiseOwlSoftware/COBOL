@@ -2,8 +2,13 @@
 *> id: pb438_f3_when_other_nonfatal_resumes_in_place
 *> rules: [GR-14.9.28.4-18, GR-14.9.28.4-19, GR-14.9.28.4-20]
 *> accept: {from: 2023}
+*> portable: unverified
 *> source-format: free
 *>---
+*> NOT PORTABLE: GR18 has two sentences on where control goes after
+*> imperative-statement-3, and by the first of them AFTER-1 is not displayed; the
+*> choice is that of WiseOwl COBOL (D-PERFORM-WHEN-OTHER).
+*> when-other-and-when-common-of-a-nonfatal-condition shows the rules.
       *> kb/Work PB438 - where control goes after WHEN OTHER's imperative-statement-3 (docs/CONFORMANCE.md §3,
       *> "where control goes after WHEN OTHER's imperative-statement-3").
       *>

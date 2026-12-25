@@ -3,8 +3,12 @@
 *> rules: [GR-14.9.36.4-3, GR-9.1.15-p8, GR-9.1.13.1-p5, GR-12.4.5.3-3]
 *> accept: {from: 2023}
 *> requires: [A.3-6, A.4.3, A.4.7]
+*> portable: unverified
 *> source-format: free
 *>---
+*> NOT PORTABLE: the text does not say what a ROLLBACK does with a file that cannot be
+*> opened again; the expected lines are the choice of WiseOwl COBOL
+*> (docs/conformance/5/A.4.3.md).
 *> kb/Work PB7903 - a file that cannot be opened again by a ROLLBACK (docs/conformance/5/A.4.3.md). A and C are open INPUT at the
 *> COMMIT and closed after it. A's ASSIGN USING then associates it with a second physical file, and its OPEN there gives up what
 *> was kept of the first (ISO 12.4.5.3 GR3); B, which no clause names, opens the first with SHARING WITH NO OTHER, 00.

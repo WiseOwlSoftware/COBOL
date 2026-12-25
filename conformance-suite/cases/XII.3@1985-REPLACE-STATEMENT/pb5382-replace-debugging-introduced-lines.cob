@@ -2,8 +2,14 @@
       *> id: pb5382-replace-debugging-introduced-lines
       *> rules: [1985-GR-XII.3.4-11]
       *> accept: [85]
+      *> portable: unverified
       *> source-format: fixed
       *>---
+      *> NOT PORTABLE: §1985:XII.3.4 GR11 may be read to put a line that
+      *> REPLACE introduces on a line like that of the replaced text, a
+      *> source line here; that a debugging line of pseudo-text-2 stays
+      *> one is the choice of WiseOwl COBOL
+      *> (D-85-REPLACE-DEBUGGING-LINES).
       *> §1985:XII.3.4 GR11 (cite.py --check: OK): "the indicator area of the
       *> introduced lines contains the same character as the line on which the
       *> text being replaced begins". XSTMT is replaced on a debugging line, so

@@ -3,8 +3,12 @@
       *> rules: [GR-14.9.51.4-13, GR-14.9.35.4-15, GR-14.9.51.4-42]
       *> accept: [85]
       *> requires: [A.3-31, A.3-32, A.3-35]
+      *> portable: unverified
       *> source-format: fixed
       *>---
+      *> NOT PORTABLE: the content of the record past record-name-1 is
+      *> undefined (§2023:14.9.51.4 GR13); the expected lines show it as
+      *> WiseOwl COBOL defines it (D-WRT1).
       *> kb/Work PB5217 - a WRITE or REWRITE in a file one of whose record
       *> descriptions holds an OCCURS DEPENDING ON table. Every level-1
       *> entry of an FD redefines the same area (13.18.33.4 GR3), so the

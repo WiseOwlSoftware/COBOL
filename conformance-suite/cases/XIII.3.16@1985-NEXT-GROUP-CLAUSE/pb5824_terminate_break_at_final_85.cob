@@ -1,10 +1,16 @@
       *>--- conformance-case
       *> id: pb5824_terminate_break_at_final_85
-      *> rules: [1985-GR-XIII.3.16.4-3, 1985-GR-XIII.3.10.8-6]
+      *> rules: [1985-GR-XIII.3.16.4-3]
       *> accept: [85, 2002]
       *> requires: [A.4.11]
+      *> portable: unverified
       *> source-format: fixed
       *>---
+      *> NOT PORTABLE: the text also supports the level of the most major
+      *> control data-name at TERMINATE (§1985:XIII.4.7.4 GR1), which
+      *> gives 6 twice; 3 is the choice of WiseOwl COBOL
+      *> (D-85-TERMINATE-BREAK). next-group-of-a-lower-control-footing-85
+      *> shows the rule.
       *> kb/Work PB5824. §1985:XIII.3.16.4 GR3: NEXT GROUP is ignored on
       *> a control footing "at a level other than the highest level at
       *> which a control break is detected". The determination
