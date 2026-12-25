@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: pb4652-set-super-position
-      *> rules: [SR-14.9.39.3-9, 2014-SR-14.9.35.2-9]
+      *> rules: [SR-14.9.39.3-9, 2014-SR-14.9.35.2-9,
+      *>    2002-SR-14.8.35.2-9]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb4652-set-super-position-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 14.9.39.3 SR9 - Identifier-4 shall be an object reference; the predefined object
       *> reference SUPER shall not be specified. The refusal is about the word SUPER, so it is
@@ -15,5 +17,6 @@
        01 O USAGE OBJECT REFERENCE.
        01 P USAGE POINTER.
        PROCEDURE DIVISION.
-           SET O TO SUPER.
+<<         SET O TO SUPER.
+           DISPLAY "DONE"
            STOP RUN.

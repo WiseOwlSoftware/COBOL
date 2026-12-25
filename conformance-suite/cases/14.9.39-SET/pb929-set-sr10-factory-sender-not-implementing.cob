@@ -1,9 +1,11 @@
-*>--- conformance-case
-*> id: pb929-set-sr10-factory-sender-not-implementing
-*> rules: [SR-14.9.39.3-10, 2014-SR-14.9.35.2-10]
-*> source-format: free
-*> portable: unverified
-*>---
+      *>--- conformance-case
+      *> id: pb929-set-sr10-factory-sender-not-implementing
+      *> rules: [SR-14.9.39.3-10, 2014-SR-14.9.35.2-10,
+      *>    2002-SR-14.8.35.2-10]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb929-set-sr10-factory-sender-not-implementing-control
+      *> source-format: fixed
+      *>---
       *> ISO §2023:14.9.39.3 syntax rule 10 b) 1.: for an interface-name receiver, a sender described with an
       *> object-class-name and WITH a FACTORY phrase is permitted only if "the factory object of the specified class shall
       *> implement int-1".  FF is described FACTORY OF P9B1C.  P9B1C's INSTANCE definition carries IMPLEMENTS P9B1I and
@@ -25,7 +27,8 @@
        PROCEDURE DIVISION.
        MAIN.
            SET FF TO P9B1C.
-           SET RI TO FF.
+<<         SET RI TO FF.
+           DISPLAY "DONE".
            STOP RUN.
        END PROGRAM P9B1.
 

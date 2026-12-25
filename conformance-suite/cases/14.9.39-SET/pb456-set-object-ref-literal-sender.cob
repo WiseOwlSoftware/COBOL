@@ -1,9 +1,11 @@
-*>--- conformance-case
-*> id: pb456-set-object-ref-literal-sender
-*> rules: [SR-14.9.39.3-8, SR-14.9.39.3-9, 2014-SR-14.9.35.2-9]
-*> source-format: free
-*> portable: unverified
-*>---
+      *>--- conformance-case
+      *> id: pb456-set-object-ref-literal-sender
+      *> rules: [SR-14.9.39.3-8, SR-14.9.39.3-9, 2014-SR-14.9.35.2-9,
+      *>    2002-SR-14.8.35.2-9]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb456-set-object-ref-literal-sender-control
+      *> source-format: fixed
+      *>---
       *> ISO 14.9.39.3 SR9 - "Identifier-4 shall be an object reference; the predefined object reference SUPER
       *> shall not be specified." A numeric literal is not an object reference, so SET U TO 5 is not a legal
       *> Format 5 - and it is not a legal Format 1 either, because SR1 makes identifier-1 "a data item of class
@@ -22,5 +24,6 @@
        01 U USAGE OBJECT REFERENCE.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           SET U TO 5
+<<         SET U TO 5
+           DISPLAY "DONE"
            STOP RUN.

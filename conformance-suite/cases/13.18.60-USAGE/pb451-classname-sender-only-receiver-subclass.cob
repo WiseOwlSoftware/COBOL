@@ -1,10 +1,13 @@
-*>--- conformance-case
-*> id: pb451-classname-sender-only-receiver-subclass
-*> rules: [GR-13.18.60.4-22, SR-14.9.39.3-13, 2014-SR-14.9.35.2-13,
-*>    2014-GR-13.18.60.3-21]
-*> source-format: free
-*> portable: unverified
-*>---
+      *>--- conformance-case
+      *> id: pb451-classname-sender-only-receiver-subclass
+      *> rules: [GR-13.18.60.4-22, SR-14.9.39.3-13,
+      *>    2014-SR-14.9.35.2-13, 2014-GR-13.18.60.3-21,
+      *>    2002-SR-14.8.35.2-13]
+      *> flag: {kind: syntax, at: {from: 2002},
+      *>    why: "the violation is in the words the source writes"}
+      *> control: pb451-classname-sender-only-receiver-subclass-control
+      *> source-format: fixed
+      *>---
       *> ISO §2023:14.9.39.3 syntax rule 13 a): "if the data item referenced by identifier-3 is
       *> described with the ONLY phrase, object-class-name-1 shall be the object-class-name
       *> specified in the description of the data item referenced by identifier-3."
@@ -27,7 +30,8 @@
        01 F USAGE OBJECT REFERENCE FACTORY OF PB451N2C ONLY.
        PROCEDURE DIVISION.
        MAIN.
-           SET F TO PB451N2D.
+<<         SET F TO PB451N2D.
+           DISPLAY "DONE".
            STOP RUN.
        END PROGRAM PB451N2.
 

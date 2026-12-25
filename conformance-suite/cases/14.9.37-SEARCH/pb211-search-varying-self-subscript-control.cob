@@ -1,0 +1,25 @@
+      *>--- conformance-case
+      *> id: pb211-search-varying-self-subscript-control
+      *> rules: [SR-14.9.37.3-5, 2014-SR-14.9.34.2-3,
+      *>    2002-SR-14.8.34.2-3, 1985-SR-VI.6.22.3-2]
+      *> accept: {from: 85}
+      *> source-format: fixed
+      *>---
+      *> Control of pb211-search-varying-self-subscript: identifier-2 is
+      *> subscripted by a literal, not by the first index-name of
+      *> identifier-1.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB211N2.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 T.
+          05 E OCCURS 3 INDEXED BY IX.
+             10 K PIC 9.
+       PROCEDURE DIVISION.
+       MAIN-P.
+           MOVE "222" TO T
+           SET IX TO 1.
+           SEARCH E VARYING K (2) AT END DISPLAY "NONE"
+               WHEN K (IX) = 2 DISPLAY "HIT"
+           END-SEARCH.
+           STOP RUN.

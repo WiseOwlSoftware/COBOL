@@ -1,9 +1,11 @@
-*>--- conformance-case
-*> id: pb451-classname-sender-factory-not-implements
-*> rules: [SR-14.9.39.3-11, 2014-SR-14.9.35.2-11]
-*> source-format: free
-*> portable: unverified
-*>---
+      *>--- conformance-case
+      *> id: pb451-classname-sender-factory-not-implements
+      *> rules: [SR-14.9.39.3-11, 2014-SR-14.9.35.2-11,
+      *>    2002-SR-14.8.35.2-11]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb451-classname-sender-factory-not-implements-control
+      *> source-format: fixed
+      *>---
       *> ISO §2023:14.9.39.3 syntax rule 11: "If object-class-name-1 is specified and the data item
       *> referenced by identifier-3 is described with an interface-name that identifies the
       *> interface int-1, the factory object of object-class-name-1 shall be described with an
@@ -25,7 +27,8 @@
        01 R USAGE OBJECT REFERENCE PB451N1I.
        PROCEDURE DIVISION.
        MAIN.
-           SET R TO PB451N1C.
+<<         SET R TO PB451N1C.
+           DISPLAY "DONE".
            STOP RUN.
        END PROGRAM PB451N1.
 

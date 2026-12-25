@@ -1,10 +1,13 @@
-*>--- conformance-case
-*> id: pb389-only-receiver-subclass-sender
-*> rules: [GR-13.18.60.4-22, SR-14.9.39.3-12, 2014-SR-14.9.35.2-12,
-*>    2014-GR-13.18.60.3-21]
-*> source-format: free
-*> portable: unverified
-*>---
+      *>--- conformance-case
+      *> id: pb389-only-receiver-subclass-sender
+      *> rules: [GR-13.18.60.4-22, SR-14.9.39.3-12,
+      *>    2014-SR-14.9.35.2-12, 2014-GR-13.18.60.3-21,
+      *>    2002-SR-14.8.35.2-12]
+      *> flag: {kind: syntax, at: {from: 2002},
+      *>    why: "the violation is in the words the source writes"}
+      *> control: pb389-only-receiver-subclass-sender-control
+      *> source-format: fixed
+      *>---
       *> ISO §2023:14.9.39.3 syntax rule 12 a)1.: "if the data item referenced by identifier-3 is
       *> described with an ONLY phrase, the data item referenced by identifier-4 shall be
       *> described with the ONLY phrase, and the object-class-name specified in the
@@ -29,7 +32,8 @@
        PROCEDURE DIVISION.
        MAIN.
            INVOKE PB389N4D "NEW" RETURNING D.
-           SET BO TO D.
+<<         SET BO TO D.
+           DISPLAY "DONE".
            STOP RUN.
        END PROGRAM PB389N4.
 
