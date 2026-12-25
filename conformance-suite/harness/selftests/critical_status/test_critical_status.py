@@ -33,7 +33,7 @@ def _verdict(*lines):
     flat = []
     for line in lines:
         flat.extend(line if isinstance(line[0], tuple) else [line])
-    return T.classify(_trace(*flat))[0]
+    return T.verdict_of(_trace(*flat))[0]
 
 
 def case_01_a_run_unit_that_goes_on_past_a_critical_status_continues(expect):
@@ -45,8 +45,8 @@ def case_01_a_run_unit_that_goes_on_past_a_critical_status_continues(expect):
                  _verdict(_status("46", True), _use(), ("leave", 0), ("end", 0)), T.CONTINUES)
     expect.equal("another input-output statement outside a USE procedure after the status",
                  _verdict(_status("35", True), _status("00", False), ("stop", 0), ("end", 0)), T.CONTINUES)
-    expect.equal("STOP RUN written after the statement, outside any USE procedure",
-                 _verdict(_status("42", True), ("stop", 0), ("end", 0)), T.CONTINUES)
+    expect.equal("the program displays something and STOP RUN follows, outside any USE procedure",
+                 _verdict(_status("42", True), ("display",), ("stop", 0), ("end", 0)), T.CONTINUES)
     expect.equal("a 9x the runtime calls critical is critical too",
                  _verdict(_status("92", True), ("end", 0)), T.CONTINUES)
     expect.equal("the run unit ends abnormally inside the USE procedure that was running (no STOP RUN begins there)",
@@ -103,7 +103,7 @@ def case_06_only_a_use_procedure_that_applies_to_the_status_takes_it(expect):
     any declarative that happens to run later."""
     expect.equal("(a) p2.cob at 85: inside FA's USE procedure a CLOSE of FB (not open) is 42 with no USE procedure for FB; the "
                  "procedure DISPLAYs and STOPs RUN at the depth the 42 arose at",
-                 _verdict(_status("10", False), _use(), _status("42", True, 1, G), ("stop", 1), ("leave", 0), ("end", 0)), T.CONTINUES)
+                 _verdict(_status("10", False), _use(), _status("42", True, 1, G), ("display",), ("stop", 1), ("leave", 0), ("end", 0)), T.CONTINUES)
     expect.equal("(b) p1.cob at 2023: an OPEN's 35 with no USE procedure; the program goes on, and a later EC-SIZE declarative RESUMEs",
                  _verdict(_status("35", True), ("enter", 1, "-"), ("resume", 1), ("leave", 0), ("stop", 0), ("end", 0)), T.CONTINUES)
     why = T.classify(_trace(_status("35", True), ("enter", 1, "-"), ("resume", 1), ("leave", 0), ("stop", 0), ("end", 0)))[1]
@@ -126,7 +126,24 @@ def case_06_only_a_use_procedure_that_applies_to_the_status_takes_it(expect):
                  _verdict(_status("46", True), _use(), _status("42", True, 1, G), _use(1, G), ("resume", 2), ("leave", 1), ("stop", 1), ("end", 0)), T.USE_ENDS_RUN)
 
 
+def case_06b_a_stop_run_that_comes_next_shows_nothing_of_the_implementors_action(expect):
+    expect.equal("the statement after the unsuccessful OPEN is STOP RUN, and no USE procedure applies",
+                 _verdict(("display",), _status("35", True), ("stop", 0), ("end", 0)), T.STOP_NEXT)
+    expect.equal("the same inside a USE procedure that took the status before it",
+                 _verdict(_status("46", True), _use(), ("display",), _status("42", True, 1, G), ("stop", 1), ("end", 0)), T.STOP_NEXT)
+    expect.equal("another status between them", _verdict(_status("35", True), _status("42", True), ("stop", 0), ("end", 0)), T.CONTINUES)
+    expect.equal("an earlier critical status the run went on past",
+                 _verdict(_status("35", True), ("display",), _status("42", True), ("stop", 0), ("end", 0)), T.CONTINUES)
+    expect.equal("a USE procedure that applies returns, and STOP RUN follows",
+                 _verdict(_status("35", True), _use(), ("leave", 0), ("stop", 0), ("end", 0)), T.CONTINUES)
+    expect.equal("the run unit ends with no STOP RUN", _verdict(_status("35", True), ("end", 0)), T.CONTINUES)
+    expect.equal("a STOP RUN after a status that is not critical", _verdict(_status("35", True), _use(), ("leave", 0), _status("00", False), ("stop", 0)), T.CONTINUES)
+    expect("the verdict names a reading of its own", T.reading(T.STOP_NEXT) != T.reading() == T.reading(T.USE_ENDS_RUN))
+
+
 class _Case:
+    termination = output_file = None
+
     def __init__(self, test_id, accept=("85",), words=("SELECT",), in_suite=True, files=(), stdin=None):
         self.test_id, self.accept, self.words, self.in_suite = test_id, list(accept), frozenset(words), in_suite
         self.path, self.files, self.stdin = Path("cases/c") / f"{test_id}.cob", tuple(files), stdin
@@ -138,7 +155,7 @@ def _tree(root, cases, entries, reading=None):
     for c in cases:
         (root / c.path).parent.mkdir(parents=True, exist_ok=True)
         (root / c.path).write_text(f"       PROGRAM-ID. {c.test_id}.\n", encoding="utf-8", newline="\n")
-    T.config.write_sidecars(T.path_of(root, "85"), {t: T.entry_of(e["inputs"], reading or T.reading(), e["verdict"], e["why"])
+    T.config.write_sidecars(T.path_of(root, "85"), {t: T.entry_of(e["inputs"], reading or T.reading(e["verdict"]), e["verdict"], e["why"])
                                                     for t, e in entries.items()})
 
 
@@ -164,6 +181,16 @@ def case_07_the_record_keeps_a_test_that_goes_on_out_of_the_portable_suite(expec
     expect.equal("one refusal: the test that goes on, at its own path", [p for p, _ in found], ["cases/c/bad.cob"])
     expect("the refusal names the status, the rule of each edition and the way out",
            all(w in found[0][1] for w in ("46 on f.dat", "§1985:IX.1.3.4", "§2002:9.1.12", "§2023:9.1.13.1", "portable: unverified")), found[0][1])
+    stops = {"ok": entries["ok"], "bad": _entry(root, bad, T.STOP_NEXT)}
+    _tree(root, cases, stops)
+    expect.equal("a STOP RUN that comes next keeps a test portable", T.check_tree(root, cases, ["85"]), [])
+    for name, value in (("termination", "error"), ("output_file", ("P", "p.out"))):
+        setattr(bad, name, value)
+        found = T.check_tree(root, cases, ["85"])
+        expect(f"but not one that expects its {name}", len(found) == 1 and "the implementor's action may change" in found[0][1], found)
+        delattr(bad, name)
+    _tree(root, cases, stops, reading=T.reading())
+    expect("an entry that names the classifier alone did not give that verdict", "another reading" in str(T.check_tree(root, cases, ["85"])))
     _tree(root, cases, {"ok": entries["ok"]})
     found = T.check_tree(root, cases, ["85"])
     expect("a portable test with no entry is refused, so a new test must be read", [p for p, _ in found] == ["cases/c/bad.cob"]

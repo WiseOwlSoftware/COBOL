@@ -69,7 +69,7 @@ def observe(run: Any, edition: str, entry: dict[str, Any], keep: bool = False) -
             text = trace.read_text(encoding="utf-8")
         except FileNotFoundError:
             return reads.UNRUN, "the run wrote no trace (the runtime's WISEOWL_COBOL_IO_TRACE did not reach it)"
-        return reads.classify(reads.parse(text))
+        return reads.verdict_of(reads.parse(text))
     finally:
         if not keep:
             shutil.rmtree(work, ignore_errors=True)
@@ -113,13 +113,13 @@ def measure(root: Path, cases: list[Any], edition: str, cobol: str, jobs: int, e
 
 def current(root: Path, cases: list[Any], edition: str) -> dict[str, dict[str, str]]:
     """The entries of `cases` that need no run: made by this reading, of the same inputs, by a run that finished."""
-    directory, made_by, kept = reads.path_of(root, edition), reads.reading(), {}
+    directory, kept = reads.path_of(root, edition), {}
     for case in cases:
         try:
             entry = json.loads((directory / f"{case.test_id}.json").read_text(encoding="utf-8"))
         except FileNotFoundError:
             continue
-        if entry["reading"] == made_by and entry["verdict"] != reads.UNRUN and entry["inputs"] == reads.case_inputs(root, case):
+        if entry["reading"] == reads.reading(entry["verdict"]) and entry["verdict"] != reads.UNRUN and entry["inputs"] == reads.case_inputs(root, case):
             kept[case.test_id] = {"inputs": entry["inputs"], "verdict": entry["verdict"], "why": entry.get("why", "")}
     return kept
 
@@ -127,8 +127,7 @@ def current(root: Path, cases: list[Any], edition: str) -> dict[str, dict[str, s
 def write(root: Path, edition: str, tests: dict[str, dict[str, str]]) -> Path:
     """Make the edition's record hold exactly `tests`, each entry made by this reading, one file per test."""
     directory = reads.path_of(root, edition)
-    made_by = reads.reading()
-    config.write_sidecars(directory, {t: reads.entry_of(e["inputs"], made_by, e["verdict"], e["why"]) for t, e in sorted(tests.items())})
+    config.write_sidecars(directory, {t: reads.entry_of(e["inputs"], reads.reading(e["verdict"]), e["verdict"], e["why"]) for t, e in sorted(tests.items())})
     return directory
 
 
