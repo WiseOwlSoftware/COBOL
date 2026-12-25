@@ -35,8 +35,7 @@
        MAIN-P.
            OPEN OUTPUT F1 F2.
            CLOSE F1 F2.
-           MERGE SM ON ASCENDING KEY SM-REC
-               COLLATING SEQUENCE IS AA AB
+<<         MERGE SM ASCENDING SM-REC COLLATING SEQUENCE AA AB
                USING F1 F2 GIVING FO.
            DISPLAY "OK"
            STOP RUN.

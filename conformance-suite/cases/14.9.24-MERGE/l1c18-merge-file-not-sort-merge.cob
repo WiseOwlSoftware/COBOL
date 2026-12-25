@@ -36,6 +36,5 @@
        01  FO-REC        PIC X(5).
        PROCEDURE DIVISION.
        MAIN-P.
-<<         MERGE F3 ON ASCENDING KEY F3-REC
-               USING F1 F2 GIVING FO.
+<<         MERGE F3 ASCENDING F3-REC USING F1 F2 GIVING FO.
            STOP RUN.

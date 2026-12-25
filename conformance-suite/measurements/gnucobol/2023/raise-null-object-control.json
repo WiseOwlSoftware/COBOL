@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: OBJECTS is not implemented [-Wpending]", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: OBJECTS is not implemented [-Wpending]", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.29.3 SR2", "defects": ["PB3928"]}

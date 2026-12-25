@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: # is not an alphanumeric literal", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: # is not an alphanumeric literal", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.21.2 SR3", "defects": ["PB9060"]}

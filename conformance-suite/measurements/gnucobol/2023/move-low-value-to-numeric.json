@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "accepted-must-reject: 14.9.25-MOVE", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 14.9.25-MOVE", "cause": "gnucobol-edition-unclaimed", "citation": "§2023:14.9.25.3 SR5", "defects": ["PB9645"]}
