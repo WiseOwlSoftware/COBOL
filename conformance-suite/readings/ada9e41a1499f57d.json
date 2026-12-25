@@ -5,7 +5,6 @@
   {"id": "not-global", "text": "a subject that is not a global name may have a destination that is not global", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-13_16_17_2-3", "test-digest": "b9bc083904dabd0e", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "SR-13_18_18_3-3", "test-digest": "7fd64ed184268ecd", "shows": [], "how": "read", "reader": "opus"},
   {"test": "destination_names_a_global_item", "test-digest": "f19956fb6f90eb16", "shows": [], "how": "read", "reader": "opus"},
   {"test": "destination_subscript_is_global", "test-digest": "a1bf41af0005995f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5577-destination-global-subject", "test-digest": "92035d855b7f7551", "shows": ["data-name"], "how": "read", "reader": "opus"},

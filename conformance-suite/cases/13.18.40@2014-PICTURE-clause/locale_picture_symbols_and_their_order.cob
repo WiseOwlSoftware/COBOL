@@ -9,7 +9,12 @@
       *>---
       *> E13: of 0.05 the Z positions are spaces and "the decimal point
       *> position" stops the suppression, so the zero after the point
-      *> stays, as in E14.
+      *> stays, as in E14. E15 has Z in every position. Its value is
+      *> not zero, so the result is the same "as if the zero
+      *> suppression with replacement were defined only to the left of
+      *> the decimal point position", as in E13. With zero in it "all
+      *> character positions of the item will contain the character
+      *> space", the point among them.
       *> The PICTURE clause with the LOCALE phrase, format 2.
       *> §2014:13.18.40.2 SR30: "Character-string-1 shall contain at
       *> least one of the symbols 'Z' or '9'." E1 has the 9 alone, E2
@@ -47,6 +52,7 @@
            05  E12 PIC +Z9        LOCALE SIZE IS 12.
        01  E13 PIC ZZ.99 LOCALE SIZE IS 12.
        01  E14 PIC .99 LOCALE SIZE IS 12.
+       01  E15 PIC ZZ.ZZ LOCALE SIZE IS 12.
        01  L PIC 999.
        PROCEDURE DIVISION.
        MAIN-P.
@@ -78,10 +84,21 @@
            ELSE
                DISPLAY "ZERO BY ZZ9 HAS A DIGIT"
            END-IF
-           MOVE 0.05 TO E13 E14
+           MOVE 0.05 TO E13 E14 E15
            IF E13 = E14
                DISPLAY "Z STOPS AT THE POINT"
            ELSE
                DISPLAY "WRONG: Z STOPS AT THE POINT"
+           END-IF
+           IF E13 = E15
+               DISPLAY "ALL Z STOPS AT THE POINT"
+           ELSE
+               DISPLAY "WRONG: ALL Z STOPS AT THE POINT"
+           END-IF
+           MOVE 0 TO E15
+           IF E15 = SPACES
+               DISPLAY "ZERO BY ZZ.ZZ IS SPACES"
+           ELSE
+               DISPLAY "WRONG: ZERO BY ZZ.ZZ IS SPACES"
            END-IF
            STOP RUN.
