@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "accepted-must-reject: 8.5.1.12-Variable-length-groups", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 8.5.1.12-Variable-length-groups", "cause": "gnucobol-nonconformance", "citation": "§2023:8.5.1.12.1 p4", "defects": ["PB4521"]}

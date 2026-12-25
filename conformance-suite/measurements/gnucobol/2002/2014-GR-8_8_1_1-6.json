@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 8.8.1@2014-Arithmetic-expressions", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 8.8.1@2014-Arithmetic-expressions", "cause": "gnucobol-nonconformance", "citation": "§2002:8.8.1.1 GR6a", "defects": ["PB3886"]}

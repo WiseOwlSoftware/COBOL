@@ -1,1 +1,1 @@
-{"verdict": "NO VERDICT", "bucket": "abend: the compiler crashed", "cause": "unclassified"}
+{"verdict": "NO VERDICT", "bucket": "abend: the compiler crashed", "cause": "gnucobol-nonconformance", "citation": "§2002:7.1.3.3 GR8", "defects": ["PB8818", "PB8821"]}

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 8.4.3.15-Report-counters", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 8.4.3.15-Report-counters", "cause": "gnucobol-nonconformance", "citation": "§2023:8.4.3.15.4 GR4", "defects": ["PB4541"]}

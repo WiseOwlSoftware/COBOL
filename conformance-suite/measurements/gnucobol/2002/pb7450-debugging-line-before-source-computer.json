@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "accepted-must-reject: 6.2.7@2002-DEBUGGING-LINES", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 6.2.7@2002-DEBUGGING-LINES", "cause": "gnucobol-nonconformance", "citation": "§2002:6.2.7 p2", "defects": ["PB9662"]}

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "accepted-must-reject: 7@2002-Compiler-directing-facility", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 7@2002-Compiler-directing-facility", "cause": "gnucobol-nonconformance", "citation": "§2002:7 Table 2 row 4", "defects": ["PB9633"]}

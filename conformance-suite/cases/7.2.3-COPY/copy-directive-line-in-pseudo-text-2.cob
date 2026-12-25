@@ -10,12 +10,15 @@
       *> "Compiler directive lines shall not be specified within
       *> pseudo-text-1, pseudo-text-2, partial-word-1, or
       *> partial-word-2." The marked line stands in pseudo-text-2.
+      *> Pseudo-text-1 occurs nowhere in the library text, so that the
+      *> directive is not brought there and the marked line is the only
+      *> fault.
       *> Fails if the marked line is accepted in silence.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CPWH.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       COPY CPWHOLE REPLACING ==PIC== BY ==PICTURE
+       COPY CPWHOLE REPLACING ==PIX== BY ==PICTURE
 <<     >>PAGE
            ==.
        PROCEDURE DIVISION.
