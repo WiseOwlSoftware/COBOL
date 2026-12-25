@@ -193,8 +193,9 @@ END REGION S
 ## Proven by
 
 <!-- generated:proven-by -->
-21 conformance-suite test(s) name a rule of this entry in their header:
+23 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/13.15-Report-group-description/c13d-rgd-sum-without-picture-control`
 - `conformance-suite/cases/13.18.16-CONTROL/pb177-control-occurs-depending`
 - `conformance-suite/cases/13.18.16-CONTROL/pb177-control-occurs-depending-ok`
 - `conformance-suite/cases/13.18.16-CONTROL/pb205-control-operand-not-unique`
@@ -202,6 +203,7 @@ END REGION S
 - `conformance-suite/cases/13.18.16-CONTROL/pb205-control-operand-report-section`
 - `conformance-suite/cases/13.18.16-CONTROL/pb205-control-operand-report-section-ok`
 - `conformance-suite/cases/13.18.16-CONTROL/pb5782_numeric_control_signed_zero`
+- `conformance-suite/cases/X.4.4@1985-REPORT-DESCRIPTION-ENTRY-IN-THE-INTER/pb7033_rd_forms_85`
 - `conformance-suite/cases/XIII.3.16@1985-NEXT-GROUP-CLAUSE/g85_bf36_03`
 - `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/1985-GR-XIII_3_20_4-11`
 - `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/g85_f01_02`
