@@ -3,7 +3,7 @@
  "rule-digest": "fa35244dcc3d",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/MethodRoster.cs#Resolve",
- "test-ref": "conformance:cases/9.3.6-Method-invocation/pb7810_search_class_of_a_literal; conformance:cases/9.3.6-Method-invocation/pb7810_search_two_superclasses",
+ "test-ref": "conformance:cases/9.3.6-Method-invocation/pb7810_search_class_of_a_literal; conformance:cases/9.3.6-Method-invocation/pb7810_search_two_superclasses; conformance:cases/9.3.6-Method-invocation/exact_match_of_a_literal_without_picture",
  "editions": "2002,2014,2023",
  "notes": "§2023:9.3.6. A literal argument is exact only for the formal its class and length make equivalent, and exactness chooses between the methods of two superclasses."
 }
