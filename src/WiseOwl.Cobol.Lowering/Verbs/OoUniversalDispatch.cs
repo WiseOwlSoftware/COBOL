@@ -220,7 +220,7 @@ internal sealed partial class OoEmitter
         // The method on this object: by C# dispatch of its name, which runs the object's override, or its own body where another method of the name stands above it.
         // A copy, and a class for its own method, asks what the type itself declares.
         var definition = _frame is { Position: 0 } f && !ReferenceEquals(f.Stack, m.Owner) ? MethodRefOf(DeclaringTypeOf(f.Stack, m), m.ClrName, m) : MethodRefOf(u.Self, m.ClrName, m);
-        var call = _frame is { Position: 0 } at && !ReferenceEquals(at.Stack.SelfCallReach(0, m.RosterKey, m.IsFactory), m)
+        var call = _frame is { Position: 0 } at && !ReferenceEquals(at.Stack.SelfCallReach(0, m.Slot), m)
             ? SuperCall(b, u.Self, m, definition, entry: false, callArgs.ToImmutable())
             : Linked(b, b.Call(definition, b.Load(b.ThisAt(u.Self)), callArgs.ToImmutable()), m.DisplayName);
         if (returning is null) arm.Add(b.Do(call));

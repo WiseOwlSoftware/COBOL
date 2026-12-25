@@ -30,6 +30,7 @@ internal sealed partial class OoEmitter
     public ImmutableArray<EmitStmt> EmitInvoke(BoundInvoke inv) => inv.Form switch
     {
         InvokeForm.New or InvokeForm.NewSelf or InvokeForm.NewSuper or InvokeForm.NewSuperOf => EmitNew(inv),
+        InvokeForm.Instance or InvokeForm.Self or InvokeForm.Super when inv.OfSubclasses.Count > 0 => EmitByClassOfObject(inv),
         InvokeForm.Instance or InvokeForm.Self or InvokeForm.Super or InvokeForm.SuperOf or InvokeForm.Factory => EmitInstanceInvoke(inv),
         _ => throw new InvalidOperationException($"OoEmitter: the binder produced an INVOKE of no call form ('{inv.Form}')"),
     };
@@ -95,6 +96,21 @@ internal sealed partial class OoEmitter
         call.Target.Definition.DeclaringType is ModuleType { QualifiedName: var name } && (NamingConvention.IsImportedTypeName(name) || expansions.LivesElsewhere(name))
             ? links.Through(b, call, NamingConvention.ClassOfType(name), method)
             : call;
+
+    /// <summary>An INVOKE that the class of its object can resolve in several C# members (<see cref="BoundInvoke.OfSubclasses"/>, §2023:9.3.6): the object is asked for each class in turn, and
+    /// the call of the first it is of is made, else the described class's. A null reference is of none, so the described class's call raises GR5's EC-OO-NULL.</summary>
+    private ImmutableArray<EmitStmt> EmitByClassOfObject(BoundInvoke inv)
+    {
+        var b = Statement(out var tree, out var family);
+        using var scope = family;
+        return [inv.OfSubclasses.Reverse().Aggregate(b.Block(EmitInstanceInvoke(inv)), (otherwise, call) => b.Block(b.Commented(
+            b.If(b.IsType(ObjectOf(b, tree, call), CarrierTypes.OfClass(call.FoundClass!.Value.Class)), b.Block(EmitInstanceInvoke(call)), otherwise),
+            "§2023:9.3.6 — the class of the object resolves the method")))];
+    }
+
+    /// <summary>The object <paramref name="inv"/> is made on, as the runtime root every class derives from, for a question its description does not answer.</summary>
+    private static EmitExpr ObjectOf(EmitBuilder b, TreeEmission tree, BoundInvoke inv) =>
+        b.Convert(inv.Receiver is { } reference ? tree.Places.Read(reference) : b.Load(b.ThisAt(tree.Self)), RuntimeRefs.Types.CobolObject, ConversionKind.Reference);
 
     // ── The typed INVOKE ─────────────────────────────────────────────────────────────────────────
 
@@ -225,8 +241,7 @@ internal sealed partial class OoEmitter
                 // An ANY LENGTH result has the length of identifier-4 already (§2023:13.18.2.4 GR1b, __retLen above), which the temporary takes with it.
                 var received = b.Load(b.LocalAt(result));
                 body.Add(rs.IsAnyLength ? tree.Places.Write(via, received) : ReturningDelivery(b, tree, rs, via, received));
-                var sent = new BoundFieldOperand(via);
-                body.Add(tree.Places.Write(recv, recv is RefModPlace ? U.Converter.SendingCharacters(sent, recv) : U.Converter.Convert(sent, recv.Item)));
+                body.AddRange(U.Move.Emit(new BoundMove(new BoundFieldOperand(via), [recv])));
             }
             else
                 body.Add(ReturningDelivery(b, tree, rs, recv, b.Load(b.LocalAt(result))));
@@ -246,6 +261,13 @@ internal sealed partial class OoEmitter
     /// an interface's prototype in the interface, any other in the type that renders its owner's definitions.</summary>
     private Call InvokeCall(EmitBuilder b, TreeEmission tree, BoundInvoke inv, OoMethodSymbol m, ImmutableArray<EmitExpr> args)
     {
+        if (inv.FoundClass is { } found)
+        {
+            if (inv.Form is InvokeForm.Super) return SuperTargetCall(b, tree.Self, inv.ReceiverClass!, m, MethodRefOf(DeclaringTypeOf(inv.ReceiverClass!, m), m.ClrName, m), args);
+            var type = CarrierTypes.OfClass(found.Class);
+            return b.Call(found.IsClrInterface ? MethodRefOf(type, m.ClrName, m, typed: m.OverriddenRoot) : MethodRefOf(DeclaringTypeOf(inv.ReceiverClass!, m), m.ClrName, m),
+                b.Convert(ObjectOf(b, tree, inv), type, ConversionKind.Reference), args);
+        }
         switch (inv.Form)
         {
             case InvokeForm.Super:
@@ -283,7 +305,7 @@ internal sealed partial class OoEmitter
         if (inv.ReceiverClass is { } resolvedIn) return MethodRefOf(DeclaringTypeOf(resolvedIn, m), name, m);
         if (_frame is { } f && m.Owner is not null)
         {
-            if (inv.Form is InvokeForm.Self && f.Stack.SelfCallReach(f.Position, m.RosterKey, m.IsFactory) is { } found)
+            if (inv.Form is InvokeForm.Self && f.Stack.SelfCallReach(f.Position, m.Slot) is { } found)
                 return MethodRefOf(DeclaringTypeOf(f.Stack, found), name, found);
             if (inv.Form is InvokeForm.Self or InvokeForm.Super or InvokeForm.SuperOf) return MethodRefOf(DeclaringTypeOf(f.Stack, m), name, m);
         }

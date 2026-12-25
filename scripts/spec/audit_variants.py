@@ -3,13 +3,20 @@
 
     python scripts/spec/audit_variants.py --check [--edge E]   # every edge's register (or E's): well formed, cited, each seed item judged
     python scripts/spec/audit_variants.py --index [--edge E]   # the older rules that carry a variant, by change
+    python scripts/spec/audit_variants.py --owed [--edge E]    # the items and judgments with no refuter record, one JSON line each
+    python scripts/spec/audit_variants.py --record FILE --edge E   # add the refuter's records in FILE to the edge's record files
 
-`variants.py` is the register's reader; this module is its check, a gate audit: every item is a variant or a not-variant of a
+`variants.py` is the register's reader; this module is its check, a gate audit (`doc_audits.py --check` runs it): every item is a variant or a not-variant of a
 class the schema names; each id of a variant exists in its edition's rule catalog; each quotation passes `cite.py` and holds the
 schema's minimum of real words (a printed format is cited with a null quotation and names its format row); every number the seed
 lists of the held newer text print, every option of its flag directive and every row of Table 7 that falls to the edge is judged by
 exactly one item; and each item has exactly one record of the independent refuter that attacked the register. An edge whose schema
 entry names a `reach` file is held to it as well: what in a program reaches each variant.
+
+A NEW JUDGMENT IS SETTLED IN THE ROUND THAT WRITES IT. The refuter is another agent than the one that judged, not another
+session: whoever adds a judgment writes `--owed` to a file, gives that file to one `cobol-refuter` agent, and adds the records it
+returns with `--record`. A record is `{"test", "item", "outcome", "reason"}` for a judgment and `{"item", "outcome", "reason"}` for a
+register item. An OVERTURNED or AMENDED judgment is corrected in the same change.
 """
 from __future__ import annotations
 
@@ -30,6 +37,12 @@ import inventory_schema  # noqa: E402
 import variants  # noqa: E402  (the register's reader)
 
 VERDICT = "=== VARIANTS: "
+
+
+def settled_by(edge: str) -> str:
+    """How a judgment or an item that lacks its refuter record gets one, in the round that wrote it (module doc)."""
+    return (f"settle it now: `audit_variants.py --owed --edge '{edge}'` lists what is owed, one `cobol-refuter` agent that did not judge it "
+            f"writes the records, `audit_variants.py --record FILE --edge '{edge}'` adds them")
 
 
 def source_pattern(seeds: Iterable[str], directive: str) -> re.Pattern[str]:
@@ -165,7 +178,7 @@ def problems(doc: Mapping[str, Any], rules: Mapping[str, Any], ctx: Context, edg
         for option, target in flag.items():
             if target != "all" and target not in seen_ids:
                 out.append(f"{key} {option}: item {target!r} is not in the register")
-    out += _refutation_problems(seen_ids, rules, ctx)
+    out += _refutation_problems(seen_ids, rules, ctx, edge)
     return out
 
 
@@ -278,7 +291,7 @@ def _accounting_problems(owner: Mapping[str, str], ctx: Context) -> list[str]:
     return out
 
 
-def _refutation_problems(ids: set[str], rules: Mapping[str, Any], ctx: Context) -> list[str]:
+def _refutation_problems(ids: set[str], rules: Mapping[str, Any], ctx: Context, edge: str) -> list[str]:
     out: list[str] = []
     outcomes = set(rules["refutation"]["outcomes"])
     recorded: dict[str, int] = {}
@@ -293,7 +306,8 @@ def _refutation_problems(ids: set[str], rules: Mapping[str, Any], ctx: Context) 
             out.append(f"refutation of {item}: the register has no such item and the outcome is not OVERTURNED")
     for iid in sorted(ids):
         if recorded.get(iid, 0) != 1:
-            out.append(f"{iid}: {recorded.get(iid, 0)} refutation records (one independent refuter pass records one)")
+            out.append(f"{iid}: {recorded.get(iid, 0)} refutation records (one independent refuter pass records one)"
+                       + (f"; {settled_by(edge)}" if iid not in recorded else ""))
     return out
 
 
@@ -364,7 +378,8 @@ def reach_problems(doc: Mapping[str, Any], reach_doc: Mapping[str, Any], judgmen
             out.append(f"judgment refutation {key}: an outcome of {sorted(outcomes)} and a reason")
     for key in sorted(pairs):
         if seen.get(key, 0) != 1:
-            out.append(f"judgment {key[0]} / {key[1]}: {seen.get(key, 0)} refuter records (one pass records one)")
+            out.append(f"judgment {key[0]} / {key[1]}: {seen.get(key, 0)} refuter records (one pass records one)"
+                       + (f"; {settled_by(edge)}" if key not in seen else ""))
     for key in sorted(k for k in seen if k not in pairs):
         out.append(f"judgment refutation {key}: no such judgment")
     return out
@@ -424,6 +439,69 @@ def _records(path: pathlib.Path) -> list[Mapping[str, Any]]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()] if path.is_file() else []
 
 
+def owed(doc: Mapping[str, Any], reach_doc: Mapping[str, Any], judgment_doc: Mapping[str, Any], refutations: Iterable[Mapping[str, Any]],
+         judgment_refutations: Iterable[Mapping[str, Any]]) -> list[dict[str, Any]]:
+    """What a refuter still owes a record, each with what it is to attack: a register item with its title and reason, a judgment with
+    the item's question, the answer and its reason."""
+    items = {e["id"]: e for e in doc["items"]}
+    recorded = {r.get("item") for r in refutations}
+    out = [{"item": iid, "verdict": e.get("verdict"), "title": e.get("title"), "why": e.get("why")}
+           for iid, e in items.items() if iid not in recorded]
+    judged = {(r.get("test"), r.get("item")) for r in judgment_refutations}
+    return out + [{"test": test, "item": iid, "question": reach_doc.get("reach", {}).get(iid, {}).get("judged") or items.get(iid, {}).get("title"),
+                   "reached": j.get("reached"), "why": j.get("why")}
+                  for test, by_item in judgment_doc.get("judgments", {}).items() for iid, j in by_item.items() if (test, iid) not in judged]
+
+
+def misfit_records(records: Iterable[Mapping[str, Any]], owing: Iterable[Mapping[str, Any]], outcomes: Iterable[str]) -> list[str]:
+    """Why the refuter's `records` cannot be added: one that answers nothing owed (or answers it twice), or lacks its outcome or reason."""
+    open_keys = {(o.get("test"), o["item"]) for o in owing}
+    out = []
+    for n, rec in enumerate(records, 1):
+        key = (rec.get("test"), rec.get("item"))
+        if key not in open_keys:
+            out.append(f"record {n} {key}: no such record is owed")
+        open_keys.discard(key)
+        if rec.get("outcome") not in set(outcomes) or not rec.get("reason"):
+            out.append(f"record {n} {key}: an outcome of {sorted(outcomes)} and a reason")
+    return out
+
+
+def _edge_owed(schema: inventory_schema.Schema, edge: str) -> list[dict[str, Any]]:
+    spec = schema.variants["edges"][edge]
+
+    def document(name: str) -> dict[str, Any]:
+        return json.loads((REPO / spec[name]).read_text(encoding="utf-8")) if name in spec else {}
+
+    return owed(document("register"), document("reach"), document("judgments"), _records(REPO / spec["refutations"]),
+                _records(REPO / spec["judgment-refutations"]) if "judgment-refutations" in spec else [])
+
+
+def print_owed(schema: inventory_schema.Schema, edge: str) -> int:
+    for o in _edge_owed(schema, edge):
+        print(json.dumps({"edge": edge, **o}, ensure_ascii=False))
+    return 0
+
+
+def record(schema: inventory_schema.Schema, edge: str, path: pathlib.Path) -> int:
+    """Adds the refuter's records to the edge's two files, or none of them when one does not fit."""
+    spec = schema.variants["edges"][edge]
+    records = _records(path)
+    bad = misfit_records(records, _edge_owed(schema, edge), schema.variants["refutation"]["outcomes"])
+    if bad or not records:
+        print("\n".join(bad or [f"{path}: no record"]))
+        return 1
+    for name, keys in (("refutations", ("item", "outcome", "reason")), ("judgment-refutations", ("test", "item", "outcome", "reason"))):
+        if mine := [r for r in records if ("test" in r) == ("test" in keys)]:
+            with (REPO / spec[name]).open("a", encoding="utf-8", newline="\n") as f:
+                f.writelines(json.dumps({k: r[k] for k in keys}, ensure_ascii=False) + "\n" for r in mine)
+            print(f"{spec[name]}: {len(mine)} record(s) added")
+    for r in records:
+        if r["outcome"] != "UPHELD":
+            print(f"  {r['outcome']}: {r.get('test', '')} {r['item']}: correct it in this change ({r['reason']})")
+    return 0
+
+
 def check_edge(schema: inventory_schema.Schema, edge: str) -> int:
     """The register of one edge against its texts, and its reach and judgments where the edge has them."""
     doc = json.loads(variants.register_path(schema, edge).read_text(encoding="utf-8"))
@@ -446,12 +524,16 @@ def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--check", action="store_true", help="the register is well formed and every citation checks (a gate audit)")
     ap.add_argument("--index", action="store_true", help="the older rules that carry a variant, by change")
+    ap.add_argument("--owed", action="store_true", help="what has no refuter record yet, one JSON line each: a cobol-refuter's input")
+    ap.add_argument("--record", type=pathlib.Path, metavar="FILE", help="add the refuter's records, a JSON line each, to the files of --edge")
     ap.add_argument("--edge", help="one edge, as 85|2002 (default: every edge of the schema)")
     args = ap.parse_args(argv)
-    if not (args.check or args.index):
-        ap.error("--check or --index")
+    if sum((args.check, args.index, args.owed, args.record is not None)) != 1 or (args.record and not args.edge):
+        ap.error("one of --check, --index, --owed and --record FILE --edge E")
     schema = inventory_schema.load_schema()
-    run = index if args.index else check_edge
+    if args.record:
+        return record(schema, args.edge, args.record)
+    run = index if args.index else print_owed if args.owed else check_edge
     return max(run(schema, edge) for edge in ([args.edge] if args.edge else schema.variants["edges"]))
 
 
