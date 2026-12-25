@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1_open_optional_create
       *> rules: [GR-9.1.13.2-4, GR-9.1.13.4-1, GR-14.9.27.4-17,
-      *>    2014-GR-9.1.12.1-4, 2014-GR-14.9.26.3-15]
+      *>    2014-GR-9.1.12.1-4, 2014-GR-14.9.26.3-15,
+      *>    2002-GR-14.8.26.3-15]
       *> accept: {from: 85}
       *> requires: [A.3-32, A.3-34]
       *> source-format: fixed

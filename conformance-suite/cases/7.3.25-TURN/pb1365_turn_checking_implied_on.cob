@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1365_turn_checking_implied_on
 *> rules: [GR-7.3.25.4-6, FMT-7.3.25.2,
-*>    2014-FMT-7.3.20.1]
+*>    2014-FMT-7.3.20.1, 2014-GR-7.3.20.3-5]
 *> accept: {from: 2014}
 *> requires: [A.3-46, A.4.12]
 *> source-format: free

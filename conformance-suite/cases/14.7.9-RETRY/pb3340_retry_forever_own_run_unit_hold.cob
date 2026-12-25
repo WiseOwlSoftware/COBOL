@@ -4,7 +4,11 @@
 *> accept: {from: 2023}
 *> requires: [A.3-6, A.3-31, A.3-32, A.3-34, A.4.3, A.4.7]
 *> source-format: free
+*> portable: unverified
 *>---
+*> NOT PORTABLE: "The implementor shall specify under what conditions a deadlock is detected" (§2023:9.1.13.8 GR2), so a
+*> conforming implementation may wait for ever for a file its own run unit holds. The portable form is
+*> file_lock_of_a_closed_file_ends_at_the_commit.
 *> kb/Work PB3340 - a RETRY FOREVER phrase does not wait for a hold of its OWN run unit. ISO 14.7.9.3 GR3: "If the FOREVER
 *> phrase is specified, the mass storage control system shall attempt to gain access to a locked resource until the
 *> input-output operation has been completed." ISO 14.9.7.4 GR4: "For files specified in active APPLY COMMIT clauses that

@@ -1,0 +1,104 @@
+*>--- conformance-case
+*> id: read_previous_at_the_beginning_10
+*> rules: [2002-GR-9.1.12.3-1, 2014-GR-9.1.12.3-1, GR-9.1.13.4-1]
+*> accept: {from: 2002}
+*> requires: [A.3-39]
+*> source-format: free
+*>---
+*> §2002:9.1.12.3 GR1 gives 10 when "no next or prior logical record exists in the physical file", and its item b) is
+*> "PREVIOUS was specified and the beginning of the physical file has been reached". §2014:9.1.12.3 GR1 and
+*> §2023:9.1.13.4 GR1 are the same rule.
+*> Each file, one of each organization, holds the records A and B. Two READ NEXT give A and B, a READ PREVIOUS gives A,
+*> and the next READ PREVIOUS finds the beginning of the file: 10 and the AT END phrase.
+*> No READ PREVIOUS follows an OPEN, for which the editions have different rules.
+*> Fails if the beginning gives another status, or a record again.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. PREVBEG.
+ENVIRONMENT DIVISION.
+INPUT-OUTPUT SECTION.
+FILE-CONTROL.
+    SELECT SEQ-F ASSIGN TO "prevbegs.dat" ORGANIZATION IS SEQUENTIAL FILE STATUS IS ST.
+    SELECT REL-F ASSIGN TO "prevbegr.dat" ORGANIZATION IS RELATIVE
+        ACCESS MODE IS SEQUENTIAL FILE STATUS IS ST.
+    SELECT IDX-F ASSIGN TO "prevbegx.dat" ORGANIZATION IS INDEXED ACCESS MODE IS SEQUENTIAL
+        RECORD KEY IS X-REC FILE STATUS IS ST.
+DATA DIVISION.
+FILE SECTION.
+FD SEQ-F.
+01 S-REC PIC X.
+FD REL-F.
+01 R-REC PIC X.
+FD IDX-F.
+01 X-REC PIC X.
+WORKING-STORAGE SECTION.
+01 ST PIC XX.
+PROCEDURE DIVISION.
+MAIN-P.
+    OPEN OUTPUT SEQ-F REL-F IDX-F
+    MOVE "A" TO S-REC
+    WRITE S-REC
+    MOVE "B" TO S-REC
+    WRITE S-REC
+    MOVE "A" TO R-REC
+    WRITE R-REC
+    MOVE "B" TO R-REC
+    WRITE R-REC
+    MOVE "A" TO X-REC
+    WRITE X-REC
+    MOVE "B" TO X-REC
+    WRITE X-REC
+    CLOSE SEQ-F REL-F IDX-F
+    OPEN INPUT SEQ-F REL-F IDX-F
+    READ SEQ-F NEXT
+        AT END DISPLAY "SEQUENTIAL AT END"
+        NOT AT END DISPLAY "SEQUENTIAL " S-REC
+    END-READ
+    READ SEQ-F NEXT
+        AT END DISPLAY "SEQUENTIAL AT END"
+        NOT AT END DISPLAY "SEQUENTIAL " S-REC
+    END-READ
+    READ SEQ-F PREVIOUS
+        AT END DISPLAY "SEQUENTIAL AT END"
+        NOT AT END DISPLAY "SEQUENTIAL " S-REC
+    END-READ
+    READ SEQ-F PREVIOUS
+        AT END DISPLAY "SEQUENTIAL AT END"
+        NOT AT END DISPLAY "SEQUENTIAL " S-REC
+    END-READ
+    DISPLAY "STATUS " ST
+    READ REL-F NEXT
+        AT END DISPLAY "RELATIVE AT END"
+        NOT AT END DISPLAY "RELATIVE " R-REC
+    END-READ
+    READ REL-F NEXT
+        AT END DISPLAY "RELATIVE AT END"
+        NOT AT END DISPLAY "RELATIVE " R-REC
+    END-READ
+    READ REL-F PREVIOUS
+        AT END DISPLAY "RELATIVE AT END"
+        NOT AT END DISPLAY "RELATIVE " R-REC
+    END-READ
+    READ REL-F PREVIOUS
+        AT END DISPLAY "RELATIVE AT END"
+        NOT AT END DISPLAY "RELATIVE " R-REC
+    END-READ
+    DISPLAY "STATUS " ST
+    READ IDX-F NEXT
+        AT END DISPLAY "INDEXED AT END"
+        NOT AT END DISPLAY "INDEXED " X-REC
+    END-READ
+    READ IDX-F NEXT
+        AT END DISPLAY "INDEXED AT END"
+        NOT AT END DISPLAY "INDEXED " X-REC
+    END-READ
+    READ IDX-F PREVIOUS
+        AT END DISPLAY "INDEXED AT END"
+        NOT AT END DISPLAY "INDEXED " X-REC
+    END-READ
+    READ IDX-F PREVIOUS
+        AT END DISPLAY "INDEXED AT END"
+        NOT AT END DISPLAY "INDEXED " X-REC
+    END-READ
+    DISPLAY "STATUS " ST
+    CLOSE SEQ-F REL-F IDX-F
+    STOP RUN.

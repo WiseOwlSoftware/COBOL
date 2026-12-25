@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: paths_in_contained_and_separate_programs
-      *> rules: [GR-9.1.15-p7]
-      *> accept: {from: 2023}
+      *> rules: [GR-9.1.15-p7, 2014-GR-9.1.14-p7, 2002-GR-9.1.14-p7]
+      *> accept: {from: 2002}
       *> requires: [A.4.7]
       *> source-format: fixed
       *>---
@@ -13,6 +13,7 @@
       *> and a separately compiled one each open it again. Each reads
       *> AAAAA through its own path, and the outer READ then gets BBBBB:
       *> a shared position or a refused OPEN changes a line.
+      *> §2014:9.1.14 p7 and §2002:9.1.14 p7 are the same rule.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PATHS.
        ENVIRONMENT DIVISION.

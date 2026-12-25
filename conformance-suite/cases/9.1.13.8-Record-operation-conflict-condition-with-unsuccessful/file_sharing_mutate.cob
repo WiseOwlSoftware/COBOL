@@ -1,11 +1,12 @@
 *>--- conformance-case
 *> id: file_sharing_mutate
-*> rules: [GR-9.1.13.8-1, GR-14.9.10.4-4, GR-14.9.10.4-6, GR-14.9.10.4-10, GR-14.9.47.4-1,
-*>    DOC-A.1-109, GR-9.1.16-p4, 2002-GR-14.8.9.3-4, 2002-GR-14.8.9.3-6, 2002-GR-14.8.9.3-10,
-*>    2014-GR-14.9.9.3-10, 2014-DOC-A.4.6-1, 2014-DOC-A.4.6-2,
-*>    2014-DOC-A.4.6-3, 2014-DOC-A.4.6-5, 2014-DOC-A.1-100,
-*>    2014-GR-9.1.12.7-1, 2014-GR-14.9.9.3-6, 2014-GR-14.9.33.3-10,
-*>    2014-FMT-14.9.33.1, 2014-GR-9.1.15-p4, 2014-DOC-A.4.6-4]
+*> rules: [GR-9.1.13.8-1, GR-14.9.10.4-4, GR-14.9.10.4-6,
+*>    GR-14.9.10.4-10, GR-14.9.47.4-1, GR-9.1.16-p4, 2002-GR-14.8.9.3-4,
+*>    2002-GR-14.8.9.3-6, 2002-GR-14.8.9.3-10, 2014-GR-14.9.9.3-10,
+*>    2014-DOC-A.4.6-1, 2014-DOC-A.4.6-2, 2014-DOC-A.4.6-3,
+*>    2014-DOC-A.4.6-5, 2014-GR-9.1.12.7-1, 2014-GR-14.9.9.3-6,
+*>    2014-GR-14.9.33.3-10, 2014-FMT-14.9.33.1, 2014-GR-9.1.15-p4,
+*>    2014-DOC-A.4.6-4, 2014-GR-12.4.4.14.2-1]
 *> accept: [2002, 2014]
 *> requires: [A.3-31, A.3-32, A.3-35, A.4.7]
 *> source-format: free
@@ -16,9 +17,8 @@
       *> verbs (ISO 9.1.16): a record locked by another file connector
       *> shall not be rewritten (14.9.35 GR11 -> 51) or deleted (14.9.10
       *> GR6 -> 51); the RETRY phrase re-attempts on REWRITE and DELETE
-      *> (14.7.9 - n TIMES exhausts to 51, FOREVER deadlock-bails to 52
-      *> in one run unit); WRITE ... WITH LOCK locks the record written
-      *> (14.9.51 GR11), blocking another connector's REWRITE of it.
+      *> (14.7.9 - n TIMES exhausts to 51); WRITE ... WITH LOCK locks
+      *> the record written (14.9.51 GR11), blocking another connector's REWRITE of it.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
@@ -69,11 +69,11 @@
            MOVE 1 TO P-KEY. READ F-P WITH LOCK.
            DISPLAY "READP1=" P-ST " " P-REC.
       *> Q may not REWRITE the record P holds (14.9.35 GR11 -> 51);
-      *> RETRY n TIMES exhausts to 51; RETRY FOREVER deadlock-bails 52.
+      *> RETRY n TIMES exhausts to 51. RETRY FOREVER stands in
+      *> retry_forever_on_a_record_of_the_own_run_unit.
            MOVE 1 TO Q-KEY. MOVE "QQQQ1" TO Q-REC.
            REWRITE Q-REC. DISPLAY "REWQ51=" Q-ST.
            REWRITE Q-REC RETRY 2 TIMES. DISPLAY "REWQRT=" Q-ST.
-           REWRITE Q-REC RETRY FOREVER. DISPLAY "REWQFV=" Q-ST.
       *> Q may not DELETE it either (14.9.10 GR6 -> 51; RETRY likewise).
            DELETE F-Q RECORD. DISPLAY "DELQ51=" Q-ST.
            DELETE F-Q RECORD RETRY 1 TIMES. DISPLAY "DELQRT=" Q-ST.
@@ -87,6 +87,10 @@
            WRITE Q-REC WITH LOCK. DISPLAY "WRQ=" Q-ST.
            MOVE 3 TO P-KEY. MOVE "PPPPP" TO P-REC.
            REWRITE P-REC. DISPLAY "REWP51=" P-ST.
+      *> Q releases the record: no conflict is left, so the first attempt
+      *> of a REWRITE with RETRY FOREVER is successful.
+           UNLOCK F-Q. DISPLAY "UNLQ=" Q-ST.
+           REWRITE P-REC RETRY FOREVER. DISPLAY "REWPFV=" P-ST.
            CLOSE F-P.
            CLOSE F-Q.
            STOP RUN.

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: current_volume_pointer_2023
-      *> rules: [GR-14.9.27.4-19, GR-14.9.6.4-3, GR-9.1.10-p1]
+      *> rules: [GR-14.9.27.4-19, GR-14.9.6.4-3, GR-9.1.10-p1,
+      *>    GR-9.1.9-p1]
       *> accept: {from: 2023}
       *> requires: [A.3-28, A.3-32, A.3-34]
       *> source-format: fixed
