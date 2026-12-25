@@ -9,6 +9,6 @@
   {"id": "sel-interface", "text": "an interface-name selects the declarative", "observable": "yes", "restricts": "no"},
   {"id": "sel-when", "text": "the exception-names of a WHEN phrase select the statements executed", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "checking_enabled_by_turn_or_when", "test-digest": "c0a87fe4d90e8118", "shows": ["turn", "when", "sel-name", "sel-when"], "how": "read", "reader": "opus"},
+  {"test": "checking_enabled_by_turn_or_when", "test-digest": "b37845266721c763", "shows": ["turn", "when", "sel-name", "sel-when"], "how": "read", "reader": "opus"},
   {"test": "pb815_raising_factory_interface", "test-digest": "2737000fb77589ea", "shows": ["sel-class", "sel-interface"], "how": "read", "reader": "opus"},
   {"test": "pb867_raise_checking_not_enabled", "test-digest": "6883204472e099e1", "shows": ["initial", "turn", "sel-name", "sel-class"], "how": "read", "reader": "opus"}]}

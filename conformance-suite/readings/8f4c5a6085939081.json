@@ -1,10 +1,13 @@
 {"rule-digest": "8f4c5a6085939081",
  "parts": [
-  {"id": "order", "text": "the initialization actions happen in the listed order (OPTIONS fill before VALUE, ...)", "observable": "yes", "restricts": "no"}],
+  {"id": "order", "text": "the initialization actions happen in the listed order (OPTIONS fill before VALUE, ...)", "observable": "yes", "restricts": "no"},
+  {"id": "fill-table", "text": "the capacity and the INITIALIZED occurrences of a dynamic-capacity table are set after the OPTIONS fill", "observable": "yes", "restricts": "no"},
+  {"id": "fill-based", "text": "the address of a based item is set to null after the OPTIONS fill", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_6_2_3_2-L2_2", "test-digest": "29cb4370f8963f72", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "GR-14_6_2_3_2-L2_5", "test-digest": "de79fde292c2de70", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "GR-14_6_2_3_2-L2_6", "test-digest": "c636166c927e55eb", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "GR-14_6_2_3_2-L2_7", "test-digest": "c15284c14023493a", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "pb1133_recursive_container_file_section", "test-digest": "ee66dfe05fa63bba", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "pb6261_options_initialize_redefined_figurative_value", "test-digest": "d6d7e09dc25ec31d", "shows": ["order"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-14_6_2_3_2-L2_2", "test-digest": "29cb4370f8963f72", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-14_6_2_3_2-L2_5", "test-digest": "abe8e67bba6b8e2d", "shows": ["order", "fill-based"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_6_2_3_2-L2_6", "test-digest": "c636166c927e55eb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-14_6_2_3_2-L2_7", "test-digest": "c15284c14023493a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1133_recursive_container_file_section", "test-digest": "ee66dfe05fa63bba", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb6261_options_initialize_redefined_figurative_value", "test-digest": "d6d7e09dc25ec31d", "shows": ["order"], "how": "read", "reader": "opus"},
+  {"test": "pb8031_initialized_table_opening_replaces_fill", "test-digest": "c54d02e4157b308e", "shows": ["fill-table"], "how": "read", "reader": "opus"}]}

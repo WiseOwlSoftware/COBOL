@@ -7,12 +7,14 @@
   {"id": "boolean", "text": "an identifier-1 of class boolean is accepted", "observable": "yes", "restricts": "no"},
   {"id": "object-pointer", "text": "an identifier-1 of class object or pointer is accepted", "observable": "yes", "restricts": "no"},
   {"id": "message-tag", "text": "an identifier-1 of class message-tag is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "strongly-typed", "text": "a strongly typed identifier-1 is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "strongly-typed", "text": "a strongly typed identifier-1 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "later-operand", "text": "INITIALIZE { identifier-1 } ...: a later identifier-1 of a class that is not allowed is refused, the first being allowed", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "g2ini01_cd_initialize_phrases-ws", "test-digest": "602e8028ac7928b1", "shows": ["alphabetic-alphanumeric", "numeric"], "how": "read", "reader": "opus"},
   {"test": "initialize-index-item", "test-digest": "85f1d9fd05cac191", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "initialize-index-item-control", "test-digest": "6e356d02426dc820", "shows": ["numeric"], "how": "read", "reader": "opus"},
   {"test": "initialize-message-tag", "test-digest": "bf9fece6aba10c61", "shows": ["message-tag", "strongly-typed"], "how": "read", "reader": "opus"},
+  {"test": "initialize-second-item-index", "test-digest": "9fd8a5e5f6669b92", "shows": ["rule", "later-operand"], "how": "read", "reader": "opus"},
   {"test": "initialize_bit_group", "test-digest": "52f9a2c61c186799", "shows": ["boolean"], "how": "read", "reader": "opus"},
   {"test": "initialize_program_pointer_and_national_edited", "test-digest": "a3388c4c7eafc3f3", "shows": ["national"], "how": "read", "reader": "opus"},
   {"test": "initialize_value_sent_to_each_category", "test-digest": "a527f7fd59bad1b3", "shows": ["object-pointer"], "how": "read", "reader": "opus"}]}

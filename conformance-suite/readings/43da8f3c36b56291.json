@@ -5,7 +5,9 @@
   {"id": "current-report", "text": "defined in the current report", "observable": "yes", "restricts": "yes"},
   {"id": "expression", "text": "applies to any identifier appearing in arithmetic-expression-1", "observable": "yes", "restricts": "yes"},
   {"id": "counters", "text": "a report counter identifier and a sum counter of the current report may be named", "observable": "yes", "restricts": "no"},
-  {"id": "counter-in-expression", "text": "a report counter and a sum counter of the current report accepted in arithmetic-expression-1", "observable": "yes", "restricts": "no"}],
+  {"id": "counter-in-expression", "text": "a report counter and a sum counter of the current report accepted in arithmetic-expression-1", "observable": "yes", "restricts": "no"},
+  {"id": "later-operand", "text": "a later operand of SOURCES is the report section item, and the first is not", "observable": "yes", "restricts": "yes"},
+  {"id": "later-in-expression", "text": "any identifier in arithmetic-expression-1: a later one is the report section item, and the first is not", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "c13r-source-clause-2002-legal", "test-digest": "ef082ec1b2be1618", "shows": ["counters"], "how": "read", "reader": "opus"},
   {"test": "c13r-source-clause-legal", "test-digest": "fc9d050eefe72da1", "shows": ["counters"], "how": "read", "reader": "opus"},
@@ -19,4 +21,6 @@
   {"test": "pb5079-source-renames-thru-covers-control-legal", "test-digest": "2e77b30843f6316b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5079-source-table-disjoint-legal", "test-digest": "01da4ca63857bbe1", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5079-source-table-redefines-control-legal", "test-digest": "01a6fdd88c22066e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "source-expression-second-identifier-a-report-item", "test-digest": "9c8315ac805af3c2", "shows": ["expression", "later-in-expression"], "how": "read", "reader": "opus"},
+  {"test": "source-second-operand-a-report-item", "test-digest": "74bfa3f394978357", "shows": ["report-item", "later-operand"], "how": "read", "reader": "opus"},
   {"test": "source_expression_of_the_report_counters", "test-digest": "dfb54003451d6fa3", "shows": ["counter-in-expression"], "how": "read", "reader": "opus"}]}

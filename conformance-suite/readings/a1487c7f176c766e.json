@@ -2,8 +2,10 @@
  "parts": [
   {"id": "group-usage", "text": "shall not contain a GROUP-USAGE clause", "observable": "yes", "restricts": "yes"},
   {"id": "sign", "text": "shall not contain a SIGN clause", "observable": "yes", "restricts": "yes"},
-  {"id": "usage", "text": "shall not contain a USAGE clause", "observable": "yes", "restricts": "yes"}],
+  {"id": "usage", "text": "shall not contain a USAGE clause", "observable": "yes", "restricts": "yes"},
+  {"id": "outer-group", "text": "the clause stands on an outer group, and the group directly above the entry has none", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-13_16_47_2-9-2", "test-digest": "58d4831562d6b828", "shows": ["usage"], "how": "read", "reader": "opus"},
   {"test": "pb889-group-usage-over-same-as", "test-digest": "f14740f67ea4075b", "shows": ["group-usage"], "how": "read", "reader": "opus"},
-  {"test": "same-as-below-a-group-with-sign", "test-digest": "3258a8f94160c3e3", "shows": ["sign"], "how": "read", "reader": "opus"}]}
+  {"test": "same-as-below-a-group-with-sign", "test-digest": "3258a8f94160c3e3", "shows": ["sign"], "how": "read", "reader": "opus"},
+  {"test": "same-as-two-levels-below-a-group-with-usage", "test-digest": "501a655be720007a", "shows": ["usage", "outer-group"], "how": "read", "reader": "opus"}]}

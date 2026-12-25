@@ -1,8 +1,10 @@
 {"rule-digest": "006e2accaf2f329c",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "later-operand", "text": "where the format repeats data-name-1 (CONTROLS), a later operand is subscripted and the first is not", "observable": "yes", "restricts": "yes", "open-at": ["2014-SR-12.4.4.7.2-1", "2014-SR-12.4.4.12.2-1", "2014-SR-13.18.49.2-1"], "clause": "§2014:12.4.4.7.2 SR1", "quote": "Data-name-1 shall not be subscripted.", "reason": "FILE STATUS, RELATIVE KEY and SAME AS write data-name-1 once: only the CONTROL clause repeats it"}],
  "pairs": [
   {"test": "2014-SR-12_4_4_7_2-1", "test-digest": "771798387aad106a", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "controls-second-operand-subscripted", "test-digest": "636e9cdae907f633", "shows": ["rule", "later-operand"], "how": "read", "reader": "opus"},
   {"test": "pb205-control-operand-subscripted", "test-digest": "abd08044c6f24cc8", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb5602-relative-key-only-subscripted", "test-digest": "3fb9dd16635261e7", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "same-as-data-name-1-subscripted", "test-digest": "c99cbcb461e7d49d", "shows": ["rule"], "how": "read", "reader": "opus"}]}

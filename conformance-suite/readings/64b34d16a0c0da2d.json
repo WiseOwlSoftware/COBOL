@@ -1,9 +1,12 @@
 {"rule-digest": "64b34d16a0c0da2d",
  "parts": [
   {"id": "direct", "text": "an element activated by the declarative itself ends the run unit", "observable": "yes", "restricts": "no"},
-  {"id": "indirect", "text": "an element activated further down ends the run unit", "observable": "yes", "restricts": "no"}],
+  {"id": "indirect", "text": "an element activated further down ends the run unit", "observable": "yes", "restricts": "no"},
+  {"id": "function-or-method", "text": "the element that ends the run unit is a function or a method, not a program", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_5_12_1_1-2", "test-digest": "4b613f18d09ff52d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "GR-14_6_13_1_2-2", "test-digest": "a6e1c46b107de361", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "function_activated_by_a_declarative_ends_the_run_unit", "test-digest": "f8ea2058f75d0270", "shows": ["direct", "function-or-method"], "how": "read", "reader": "opus"},
   {"test": "l1c08_declarative_indirect_stop_run", "test-digest": "5e8ffb4cf575c142", "shows": ["indirect"], "how": "read", "reader": "opus"},
+  {"test": "method_activated_by_a_declarative_ends_the_run_unit", "test-digest": "e1fdacb55e5f3a67", "shows": ["direct", "function-or-method"], "how": "read", "reader": "opus"},
   {"test": "strong23_program_called_by_a_declarative_ends_the_run_unit", "test-digest": "68b6ead84f2cebf5", "shows": ["direct"], "how": "read", "reader": "opus"}]}

@@ -1,8 +1,10 @@
 {"rule-digest": "a75b4da8946bc149",
  "parts": [
   {"id": "rule", "text": "a GO TO statement in a WHEN phrase of an exception-checking PERFORM statement is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "outside", "text": "a GO TO outside a WHEN phrase of an exception-checking PERFORM is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "outside", "text": "a GO TO outside a WHEN phrase of an exception-checking PERFORM is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "when-other-nested", "text": "a GO TO in a statement nested in the WHEN OTHER phrase is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-14_9_17_3-3", "test-digest": "48ec4c1aee2aca87", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "goto-in-an-if-of-when-other", "test-digest": "c8856eebca2fcf2a", "shows": ["rule", "when-other-nested"], "how": "read", "reader": "opus"},
   {"test": "pb1154-goto-in-f3-when", "test-digest": "503c6f446e6e04ca", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb1154-goto-in-f3-when-ok", "test-digest": "cbaf189505c9b093", "shows": ["outside"], "how": "read", "reader": "opus"}]}

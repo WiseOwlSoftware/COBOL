@@ -1,6 +1,12 @@
 {"rule-digest": "35d336ed53857a43",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "before-when", "text": "the LAST phrase in an exception-checking PERFORM statement, outside its WHEN phrases (in imperative-statement-1), is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "when-phrase", "text": "the LAST phrase in a WHEN phrase of a PERFORM statement is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "declarative", "text": "the LAST phrase in a declarative procedure is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "SR-14_9_18_3-5", "test-digest": "a5570c174fb1e5f5", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb410-goback-raising-last-out-of-place", "test-digest": "b3cb3a9f56161e4c", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-14_9_18_3-5", "test-digest": "a5570c174fb1e5f5", "shows": ["declarative"], "how": "read", "reader": "opus"},
+  {"test": "goback-raising-last-before-when-phrases", "test-digest": "6f7d09bf451cb190", "shows": ["rule", "before-when"], "how": "read", "reader": "opus"},
+  {"test": "pb410-goback-raising-last-out-of-place", "test-digest": "b3cb3a9f56161e4c", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "strong14-goback-last-in-when", "test-digest": "6cc3d609ad885b29", "shows": ["when-phrase"], "how": "read", "reader": "opus"},
+  {"test": "strong14-goback-last-legal", "test-digest": "879ae018acff5ccd", "shows": ["declarative"], "how": "read", "reader": "opus"}]}

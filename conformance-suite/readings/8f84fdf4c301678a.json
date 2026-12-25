@@ -2,10 +2,12 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
   {"id": "display", "text": "usage display is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "national", "text": "usage national is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "national", "text": "usage national is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "inherited-usage", "text": "the usage of the item comes from its group, and its own entry has no USAGE clause: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-13_16_50_2-2-legal", "test-digest": "855975fe0c727935", "shows": ["display", "national"], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_52_3-2", "test-digest": "3ab4cb3eb596d517", "shows": ["display", "national"], "how": "read", "reader": "opus"},
   {"test": "c13r-sign-binary-item-flagged", "test-digest": "4326fb3b2064d8bb", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "c13r-sign-clause-legal", "test-digest": "9b4e5dda55b0a8d6", "shows": ["display"], "how": "read", "reader": "opus"},
-  {"test": "c13r-sign-packed-item-flagged", "test-digest": "775d4c001119f5ee", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "c13r-sign-packed-item-flagged", "test-digest": "775d4c001119f5ee", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "sign-clause-of-an-item-in-a-binary-group", "test-digest": "9f9b71f9c05fd464", "shows": ["rule", "inherited-usage"], "how": "read", "reader": "opus"}]}
