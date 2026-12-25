@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-sd-open
       *> rules: [2002-SR-13.3.5.2-3, 2014-SR-13.4.5.2-3, SR-13.4.6.3-3,
-      *>    SR-9.1.19-p2]
+      *>    SR-9.1.19-p2, 2014-SR-9.1.16-p2, 2014-SR-9.1.17-p2]
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: g2-sd-open-ok
       *> source-format: fixed

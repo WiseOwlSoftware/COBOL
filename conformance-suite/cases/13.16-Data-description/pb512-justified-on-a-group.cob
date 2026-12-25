@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb512-justified-on-a-group
 *> rules: [2002-SR-13.14.2-11, 2014-SR-13.16.2-11, SR-13.16.3-11,
-*>    SR-13.18.32.3-1, 2014-SR-13.18.32.2-1]
+*>    SR-13.18.32.3-1, 2014-SR-13.18.32.2-1,
+*>    2002-SR-13.16.30.2-1]
 *> flag: {kind: syntax, at: {from: 2002}}
 *> control: pb512-justified-on-a-group-ok
 *> source-format: free
