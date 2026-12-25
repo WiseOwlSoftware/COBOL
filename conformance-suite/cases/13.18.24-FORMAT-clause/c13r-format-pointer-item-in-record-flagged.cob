@@ -12,8 +12,8 @@
       *> description entry associated with a file description entry in
       *> which a FORMAT clause is specified or in the data description
       *> entry of the identifier specified in a FROM phrase"
-      *> A record of a file with a FORMAT clause holds a data item of
-      *> class pointer.
+      *> The record of a file with a FORMAT clause is a data item of
+      *> class pointer, at level 1, where its USAGE clause may stand.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. C13RFM11.
        ENVIRONMENT DIVISION.
@@ -25,12 +25,12 @@
        FILE SECTION.
        FD  F RECORD IS VARYING IN SIZE FROM 1 TO 80 CHARACTERS
            FORMAT CHARACTER DATA.
-       01  F-A PIC X(4).
+<<     01  F-A USAGE POINTER.
        FD  G RECORD IS VARYING IN SIZE FROM 1 TO 80 CHARACTERS
            FORMAT CHARACTER DATA.
        01  G-REC.
            05 GA PIC X(4).
-<<         05 GB USAGE POINTER.
+           05 GB PIC X(4).
        WORKING-STORAGE SECTION.
        01  S.
            05 SA PIC X(4).
