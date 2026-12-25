@@ -70,4 +70,16 @@ public sealed record ScreenLoad(IReadOnlyList<BoundStatement> Steps, Place Devic
 /// <summary>The transfer out of a screen item (§2023:14.9.1.4 GR22).</summary>
 /// <param name="Text">The temporary that receives the field's characters.</param>
 /// <param name="Steps">COMPUTE of NUMVAL or NUMVAL-C, or the MOVE, over <paramref name="Text"/>.</param>
-public sealed record ScreenStore(Place Text, IReadOnlyList<BoundStatement> Steps);
+public sealed record ScreenStore(Place Text, IReadOnlyList<BoundStatement> Steps)
+{
+    /// <summary>The transfer as a statement with EC-SIZE-TRUNCATION checking runs it, for the COMPUTE of a numeric or numeric-edited
+    /// item; null for a MOVE, which has no size error condition.</summary>
+    public ScreenSizeChecked? Checked { get; init; }
+}
+
+/// <summary>The COMPUTE of a transfer under EC-SIZE-TRUNCATION checking (§2023:14.7.5): a value the receiving item cannot hold
+/// leaves that item unchanged and is recorded, and the ACCEPT raises the condition when its transfers are done.</summary>
+/// <param name="Steps">The statements of <see cref="ScreenStore.Steps"/> with the size error of the COMPUTE taken by its own ON SIZE
+/// ERROR phrase, so they raise no size error condition. The first sets <paramref name="SizeError"/> to 0.</param>
+/// <param name="SizeError">The temporary that is 0 after <paramref name="Steps"/> when the value was stored, and 1 after a size error.</param>
+public sealed record ScreenSizeChecked(IReadOnlyList<BoundStatement> Steps, Place SizeError);
