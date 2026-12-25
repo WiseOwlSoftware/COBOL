@@ -791,4 +791,28 @@ public sealed class ScreenProgramTests
             """, keys: " 42{Enter}");
         Assert.Equal("[042  ]", terminal.Last.Text(5, 1, 7));
     }
+
+    /// <summary>Two conditions in one ACCEPT with no ON EXCEPTION phrase and no procedure: an item on a line the terminal does not have
+    /// (EC-SCREEN-LINE-NUMBER, §2023:13.18.35.4 GR14, nonfatal) and inconsistent data that remains. "If the EC-DATA-INCOMPATIBLE exception condition exists,
+    /// execution continues as specified in 14.6.13.1.3, Fatal exception conditions" (§2023:14.9.1.4 GR25 c 1): the run unit ends abnormally by that condition,
+    /// though the other was detected first.</summary>
+    [Theory]
+    [MemberData(nameof(BackEnds))]
+    public async Task InconsistentDataIsFatal_ThoughANonfatalScreenConditionWasDetectedFirst(string backend)
+    {
+        (_, RunUnitEndedException? ended) = await RunToItsEnd(backend, "STWO", ">>TURN EC-SCREEN-LINE-NUMBER EC-DATA-INCOMPATIBLE CHECKING ON\n" + Head + """
+            01 N PIC 9(3) VALUE 7.
+            SCREEN SECTION.
+            01 S1.
+               05 LINE 30 COLUMN 1 VALUE "LOW".
+               05 LINE 1 COLUMN 1 PIC 9(3) USING N.
+            PROCEDURE DIVISION.
+            P1.
+                ACCEPT S1.
+                GOBACK.
+            """, keys: "1-");
+        Assert.NotNull(ended);
+        Assert.True(ended.Abnormal, ended.Message);
+        Assert.Contains("EC-DATA-INCOMPATIBLE", ended.Message, StringComparison.Ordinal);
+    }
 }

@@ -10,22 +10,26 @@ namespace WiseOwl.Cobol.Runtime.Screens;
 public static class ScreenStatement
 {
     /// <summary>The order in which one condition is chosen when the statement's first detected one is not enabled: the placement
-    /// conditions, then overlap (row U7), then the implementor's and the data condition.</summary>
+    /// conditions, then overlap (row U7), then the implementor's.</summary>
     private static readonly ScreenConditions[] Order =
     [
         ScreenConditions.LineNumber, ScreenConditions.StartingColumn, ScreenConditions.ItemTruncated, ScreenConditions.FieldOverlap,
-        ScreenConditions.Implementor, ScreenConditions.DataIncompatible,
+        ScreenConditions.Implementor,
     ];
 
-    /// <summary>The condition the statement raises: the one detected first when checking enables it, else the first of
-    /// <see cref="Order"/> that happened and is enabled; 0 when no enabled condition happened. A condition exists only under
-    /// checking (§2023:14.6.13.1.1).</summary>
+    /// <summary>The condition the statement raises (row U7); 0 when no enabled condition happened. A condition exists only under
+    /// checking (§2023:14.6.13.1.1). EC-DATA-INCOMPATIBLE comes before every other: an ACCEPT without an exception phrase and
+    /// without an exception processing procedure ends by it alone, "If the EC-DATA-INCOMPATIBLE exception condition exists,
+    /// execution continues as specified in 14.6.13.1.3, Fatal exception conditions" (§2023:14.9.1.4 GR25 c), so a nonfatal
+    /// EC-SCREEN condition of the same statement shall not stand in its place. Then the condition detected first when checking
+    /// enables it, else the first of <see cref="Order"/> that happened and is enabled.</summary>
     [GeneratedCodeCallable]
     public static int Raised(ScreenOutcome outcome, ScreenConditions enabled)
     {
         ArgumentNullException.ThrowIfNull(outcome);
         var exist = outcome.Conditions & enabled;
         if (exist == ScreenConditions.None) return 0;
+        if ((exist & ScreenConditions.DataIncompatible) != ScreenConditions.None) return (int)ScreenConditions.DataIncompatible;
         if ((outcome.First & exist) != ScreenConditions.None) return (int)(outcome.First & exist);
         foreach (var condition in Order)
             if ((exist & condition) != ScreenConditions.None) return (int)condition;
