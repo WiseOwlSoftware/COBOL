@@ -5,8 +5,9 @@
       *> accept: [85]
       *> source-format: fixed
       *>---
-      *> MADE writes records of 15, 8 and 3 characters under a
-      *> description of 3 to 15 characters, which creates the file:
+      *> MADE has variable length records (RECORD IS VARYING, format 2
+      *> of the RECORD clause), and writes them with 15, 8 and 3
+      *> characters. Its sizes, 3 to 15, are those of the file:
       *> "The minimum and maximum record sizes for a file are
       *> established at the time the file is created"
       *> (§1985:IX.4.4.4 GR18).
@@ -42,13 +43,15 @@
                FILE STATUS IS W-ST.
        DATA DIVISION.
        FILE SECTION.
-       FD  MADE RECORD CONTAINS 3 TO 15 CHARACTERS.
+       FD  MADE RECORD IS VARYING IN SIZE
+           FROM 3 TO 15 CHARACTERS.
        01  M3.
            02  MK PIC XX.
            02  FILLER PIC X.
        01  M8 PIC X(8).
        01  M15 PIC X(15).
-       FD  OTHER-FILE RECORD CONTAINS 5 TO 10 CHARACTERS.
+       FD  OTHER-FILE RECORD IS VARYING IN SIZE
+           FROM 5 TO 10 CHARACTERS.
        01  O5.
            02  OK PIC XX.
            02  FILLER PIC X(3).
