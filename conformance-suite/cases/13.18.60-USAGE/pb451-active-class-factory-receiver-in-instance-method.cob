@@ -2,8 +2,9 @@
 *> id: pb451-active-class-factory-receiver-in-instance-method
 *> rules: [GR-13.18.60.4-22, SR-14.9.39.3-14, 2014-SR-14.9.35.2-14,
 *>    2014-GR-13.18.60.3-21]
+*> flag: {kind: syntax, at: {from: 2014}, why: "Syntax rule 14 b) 2. of the SET statement"}
+*> control: pb451_active_class_factory_receiver_set_to_null
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.39.3 syntax rule 14 b)2.: with identifier-3 described with an ACTIVE-CLASS
       *> phrase and the sender "the predefined object SELF", "if the data item referenced by
@@ -59,7 +60,10 @@
        01 R USAGE OBJECT REFERENCE FACTORY OF ACTIVE-CLASS.
        PROCEDURE DIVISION.
        MAIN.
-           SET R TO SELF.
+           SET R TO SELF. *> <<
+           IF R = NULL
+               DISPLAY "R IS NULL"
+           END-IF.
        END METHOD MK.
        END OBJECT.
        END CLASS PB451N8C.

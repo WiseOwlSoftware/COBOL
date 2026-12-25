@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: locale_defaults_and_switches
 *> rules: [GR-8.2.1-p4, GR-8.2.1-p5, GR-8.2.1-p6, GR-8.2.1-p7, GR-8.2.1-p9,
-*>    GR-14.9.39.4-22, GR-14.9.39.4-23, FMT-14.9.39.2]
+*>    GR-14.9.39.4-22, GR-14.9.39.4-23, FMT-14.9.39.2, GR-14.9.39.1-p1]
 *> accept: {from: 2023}
 *> requires: [A.4.9]
 *> source-format: free
