@@ -24,7 +24,7 @@
       *> value (§2023:13.18.18.4 GR3), or with DEFAULT NONE leaves the
       *> destination unchanged (GR4, and §2023:13.18.17.4 GR4); with no
       *> default it moves the content (§2023:13.18.18.4 GR2).
-      *> Every input item holds all spaces.
+      *> Every input item but IN9 holds all spaces.
       *>   E1 PIC ZZZ DEFAULT 7: all spaces is the valid zero image of
       *>     ZZZ, and the item is display and all spaces (a), so D1
       *>     (PIC 999) takes 7: [007].
@@ -40,6 +40,9 @@
       *>   G5 (XX, 9B9 OCCURS 2): no default: D5 [        ].
       *>   G6 (XX, 99) DEFAULT NONE: the group contains all spaces
       *>     (§2023:13.18.17.4 GR4), so D6 keeps [----].
+      *>   G7 (XX, 99) DEFAULT NONE holds ABXY: G7B is invalid on
+      *>     format, but the group is neither elementary nor all
+      *>     spaces, so its DESTINATION is not ignored: D7 [ABXY].
       *> WHY IT CAN FAIL. A default tested for spaces only in the
       *> alphanumeric and national categories leaves E1 and G1 without
       *> one (D1 [000] or spaces moved, DG and D4 spaces) and moves
@@ -58,6 +61,7 @@
        01 D4 PIC X(6) VALUE '------'.
        01 D5 PIC X(8) VALUE '--------'.
        01 D6 PIC X(4) VALUE '----'.
+       01 D7 PIC X(4) VALUE '----'.
        01 IN1.
           05 E1 PIC ZZZ DEFAULT 7 DESTINATION D1.
        01 IN2.
@@ -86,6 +90,10 @@
           05 G6 DEFAULT NONE DESTINATION D6.
              10 G6A PIC XX.
              10 G6B PIC 99.
+       01 IN9.
+          05 G7 DEFAULT NONE DESTINATION D7.
+             10 G7A PIC XX.
+             10 G7B PIC 99.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE SPACES TO IN1 IN2 IN3 IN4 IN5 IN6 IN7 IN8
@@ -97,6 +105,9 @@
            VALIDATE IN6
            VALIDATE IN7
            VALIDATE IN8
+           MOVE 'ABXY' TO IN9
+           VALIDATE IN9
            DISPLAY "[" D1X "][" D2 "][" DG "][" DH "]"
            DISPLAY "[" DN "][" D4 "][" D5 "][" D6 "]"
+           DISPLAY "[" D7 "]"
            STOP RUN.

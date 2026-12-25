@@ -11,7 +11,9 @@
       *> *, or at least two occurrences of one of the symbols +, - and
       *> the currency symbol. §2023:13.18.40.3 SR12 says so for an item
       *> without the FOR phrase.
-      *> The character-string is one currency symbol.
+      *> The character-string is one currency symbol. It has no digit
+      *> position, where §2014:13.18.40.2 SR11 asks for one to 31; each
+      *> string of a numeric-edited item without one breaks SR8 too.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PICONECS.
        DATA DIVISION.
