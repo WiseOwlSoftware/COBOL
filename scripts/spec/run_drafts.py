@@ -58,7 +58,7 @@ TOOL = "run_drafts"
 MATCH, MISMATCH, NO_VERDICT = "MATCH", "MISMATCH", "NO VERDICT"
 #: The harness's verdict of a draft's test as the draft's: a control the compiler refuses (the harness's NOT APPLICABLE) is
 #: a MISMATCH here, since a draft's control is legal 1985 by its own claim (a refused control is a defect or a bad draft).
-VERDICT_OF = {harness.PASS: MATCH, harness.FAIL: MISMATCH, harness.NOT_APPLICABLE: MISMATCH}
+VERDICT_OF = {harness.PASS: MATCH, harness.FAIL: MISMATCH, harness.UNLOCATED: MISMATCH, harness.NOT_APPLICABLE: MISMATCH}
 #: The adapter and profile the drafts run through: WiseOwl COBOL's (conformance-suite/adapters/wiseowl.json).
 ADAPTER = REPO / "conformance-suite" / "adapters" / "wiseowl.json"
 DEFAULT_COBOL = REPO / "src" / "WiseOwl.Cobol.Cli" / "bin" / "Debug" / toolchain.target_framework() / (
@@ -108,9 +108,9 @@ def judge(run: harness.Run, edition: str, test: dict[str, Any]) -> dict[str, Any
     work = run.work / test["id"]
     try:
         if test["expect"] == "accept":
-            verdict, reason = run.accept(edition, test, work)
+            verdict, reason, *_ = run.accept(edition, test, work)
             return {"expected": "output", "verdict": VERDICT_OF.get(verdict, NO_VERDICT), "reason": reason}
-        verdict, reason = run.flagged(edition, test, work)
+        verdict, reason, *_ = run.flagged(edition, test, work)
         return {"expected": "refused", "verdict": VERDICT_OF.get(verdict, NO_VERDICT),
                 "reason": reason or f"a diagnostic at the violating line {test['lines'][0]}"}
     except (harness.HarnessError, OSError) as e:

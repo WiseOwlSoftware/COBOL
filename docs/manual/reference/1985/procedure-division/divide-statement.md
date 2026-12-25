@@ -228,7 +228,7 @@ AMOUNT=02.5
 ## Proven by
 
 <!-- generated:proven-by -->
-26 conformance-suite test(s) name a rule of this entry in their header:
+28 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.7.7-Arithmetic-statements/pb5386_arith_receiver_identified_at_store`
 - `conformance-suite/cases/14.9.11@2014-DIVIDE-statement/2014-SR-14_9_11_2-1`
@@ -250,10 +250,12 @@ AMOUNT=02.5
 - `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/1985-GR-VI_6_11_4-5`
 - `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/1985-GR-VI_6_11_4-6`
 - `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/1985-SR-VI_6_11_3-3`
+- `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/1985-SR-VI_6_11_3-3-control`
 - `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/g85_bf14_04`
 - `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/g85_f04_04`
 - `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/g85_f04_05`
 - `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/pb5182-unsigned-quotient-remainder-1985`
 - `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/pb7030_divide_operands_and_forms_85`
 - `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/pb8105-divide-operand-identifier-85`
+- `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/r85_divide_composite_without_remainder`
 <!-- /generated:proven-by -->

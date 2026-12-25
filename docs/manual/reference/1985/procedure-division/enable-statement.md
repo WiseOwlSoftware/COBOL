@@ -191,7 +191,7 @@ SEND    00 0
 ## Proven by
 
 <!-- generated:proven-by -->
-35 conformance-suite test(s) name a rule of this entry in their header:
+37 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/A.2.3@2002-ENABLE-statement/2002-SR-A_2_3_2-1-2`
 - `conformance-suite/cases/A.2.3@2002-ENABLE-statement/2002-SR-A_2_3_2-2-2`
@@ -218,6 +218,8 @@ SEND    00 0
 - `conformance-suite/cases/XIV.3.3@1985-ENABLE-STATEMENT/1985-SR-XIV_3_3_3-3`
 - `conformance-suite/cases/XIV.3.3@1985-ENABLE-STATEMENT/1985-SR-XIV_3_3_3-4`
 - `conformance-suite/cases/XIV.3.3@1985-ENABLE-STATEMENT/1985-SR-XIV_3_3_3-4-control`
+- `conformance-suite/cases/XIV.3.3@1985-ENABLE-STATEMENT/obsolete-85-enable-key`
+- `conformance-suite/cases/XIV.3.3@1985-ENABLE-STATEMENT/obsolete-85-enable-key-control`
 - `conformance-suite/cases/XIV.3.3@1985-ENABLE-STATEMENT/pb5240_key_function_identifier`
 - `conformance-suite/cases/XIV.3.3@1985-ENABLE-STATEMENT/pb5286_enable_input_reopens_source_path`
 - `conformance-suite/cases/XIV.3.3@1985-ENABLE-STATEMENT/pb5286_enable_terminal_reopens_queue_path`
