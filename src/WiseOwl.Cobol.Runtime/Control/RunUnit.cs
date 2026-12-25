@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Runtime.Exceptions;
 using WiseOwl.Cobol.Runtime.IO;
 using WiseOwl.Cobol.Runtime.Messaging;
+using WiseOwl.Cobol.Runtime.Screens;
 
 namespace WiseOwl.Cobol.Runtime;
 
@@ -62,6 +63,7 @@ public sealed class RunUnit
 
     public RunUnit()
     {
+        Screen = new RunUnitScreen(this);
         Files.Owing = NoteOwing;
         Messaging = new MessagingPeer(() => MessagingSettings);
         Exceptions = new ExceptionEngine(Modules);   // the staged-RAISING slot names its activation
@@ -129,6 +131,19 @@ public sealed class RunUnit
     /// it replaces (<see cref="HostConfiguration"/>).</summary>
     public IClock Clock { get; set; } = SystemClock.Instance;
 
+    /// <summary>The run unit's terminal: the device of its screens (ISO §2023:9.2.1; docs/rearchitecture/DESIGN-screen-facility.md
+    /// section 4.2). A run unit that a host embeds has none (<see cref="NoTerminal"/>) until the host assigns one; a process entry
+    /// installs the console's. HOST CONFIGURATION like <see cref="Clock"/> (<see cref="HostConfiguration"/>).</summary>
+    public ITerminal Terminal { get; set; } = NoTerminal.Instance;
+
+    /// <summary>The run unit's one screen and its terminal's screen mode, which begin at the first screen statement and end in
+    /// <see cref="Terminate"/>.</summary>
+    internal RunUnitScreen Screen { get; }
+
+    /// <summary>The terminal is in screen mode: the run unit owes it the way out, at its own boundary or at the process's
+    /// (<see cref="EndAtProcessExit"/>).</summary>
+    internal void NoteScreenMode() => NoteOwing(true);
+
     /// <summary>The run unit's LOCALE state (ISO §2023:8.2.1 / §2023:14.6.6; DESIGN-locale-facility §4.3): the two implementor
     /// defaults (determination L2) and the locale current per category — what a LOCALE-based collating sequence
     /// resolves at each use (<see cref="LocaleCollation"/>).</summary>
@@ -178,7 +193,7 @@ public sealed class RunUnit
     /// the one <see cref="Begin"/> starts in its place — a host that injects a fixed clock and then runs a compiled
     /// program's <c>Main</c> (whose first statement begins the run unit) keeps its clock. Every OTHER member is
     /// fresh in a new run unit; <c>RunUnitStateDriftTests</c> holds both halves by reflection.</summary>
-    public static IReadOnlyList<string> HostConfiguration { get; } = [nameof(Clock), nameof(DebugMode), nameof(MessagingSettings)];
+    public static IReadOnlyList<string> HostConfiguration { get; } = [nameof(Clock), nameof(DebugMode), nameof(MessagingSettings), nameof(Terminal)];
 
     /// <summary>The run unit's FACTORY OBJECTS, one per class, created at the first reference in THIS run unit
     /// (ISO §2023:9.3.14.2: "A factory object is created before it is first referenced by a run unit", and "deleted
@@ -264,8 +279,23 @@ public sealed class RunUnit
     /// static field refers to it, and everything else the run unit owned is released with this object.
     /// <para>The storage is released even when a close failed: item 2's closes run "even when an error occurs", and
     /// <see cref="IO.FileRegistry.CloseAll"/> rethrows a failure no I-O status describes only after every file is
-    /// closed, so the rest of the epilogue must not hang on it either.</para></summary>
+    /// closed, so the rest of the epilogue must not hang on it either.</para>
+    /// <para>First of all the terminal leaves screen mode (docs/rearchitecture/DESIGN-screen-facility.md section 4.2), so what the
+    /// ending writes afterwards, a failed close or the message of an abnormal termination, is shown on the terminal as the run unit
+    /// found it.</para></summary>
     public void Terminate()
+    {
+        try
+        {
+            Screen.Leave();
+        }
+        finally
+        {
+            EndFilesAndStorage();
+        }
+    }
+
+    private void EndFilesAndStorage()
     {
         lock (_openRunUnits) _openRunUnits.Remove(this);
         IoStatusTrace.End(Exceptions);   // the I-O status trace's last event
@@ -365,7 +395,7 @@ public sealed class RunUnit
 
     private void NoteOwing(bool owes)
     {
-        lock (_openRunUnits) _ = owes ? _openRunUnits.Add(this) : _openRunUnits.Remove(this);
+        lock (_openRunUnits) _ = owes || Screen.InScreenMode ? _openRunUnits.Add(this) : _openRunUnits.Remove(this);
     }
 
     /// <summary>End every run unit the process leaves running, as a NORMAL termination (§2023:14.6.11 GR2): "These implicit
@@ -452,6 +482,7 @@ public sealed class RunUnit
             ru.Clock = prior.Clock;
             ru._debugMode = prior._debugMode;
             ru.MessagingSettings = prior.MessagingSettings;
+            ru.Terminal = prior.Terminal;
         }
         // design 5.5: a run unit that serves a name is reachable from its beginning. The ambient replacement of EndForHost serves nothing: no program runs
         // in it until the host's next activation, so a published name would have no server behind it (the first lazy ambient run unit serves nothing either).
