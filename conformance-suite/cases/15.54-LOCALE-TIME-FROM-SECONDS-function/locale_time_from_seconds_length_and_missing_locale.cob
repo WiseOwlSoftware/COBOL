@@ -1,0 +1,58 @@
+*>--- conformance-case
+*> id: locale_time_from_seconds_length_and_missing_locale
+*> rules: [RV-15.54.4-1, RV-15.54.4-3, 2014-RV-15.50.3-1, 2014-RV-15.50.3-3]
+*> accept: {from: 2014}
+*> requires: [A.3-46, A.4.9, A.4.12]
+*> source-format: free
+*>---
+*> §2014:15.50.3 RV1 and §2023:15.54.4 RV1: the locale is that of
+*> locale-name-1, else the current one, and if it is not available
+*> "the EC-LOCALE-MISSING exception condition is set to exist". RV3: "The
+*> length of the returned value depends on the format indicated in the
+*> locale."
+*> 49507 seconds are 13:45:07. The harness promises that L1 and L2 write
+*> that time differently and that the text of L3 is longer than that of L1.
+*> LX is not available.
+*> Fails if every value has one length, if the current locale takes the
+*> place of the named one, or if a missing locale goes unnoticed.
+>>TURN EC-LOCALE-MISSING CHECKING ON
+IDENTIFICATION DIVISION.
+PROGRAM-ID. LTFSLEN.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+SPECIAL-NAMES.
+    LOCALE L1 IS SUITE-LOCALE
+    LOCALE L2 IS SUITE-OTHER-LC-TIME
+    LOCALE L3 IS SUITE-LONGER-LC-TIME
+    LOCALE LX IS SUITE-LOCALE-MISSING.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 S1 PIC X(60).
+01 S2 PIC X(60).
+01 S PIC X(60).
+PROCEDURE DIVISION.
+DECLARATIVES.
+H SECTION.
+    USE AFTER EXCEPTION CONDITION EC-LOCALE-MISSING.
+H-P.
+    DISPLAY "  " FUNCTION EXCEPTION-STATUS.
+    RESUME AT NEXT STATEMENT.
+END DECLARATIVES.
+MAIN SECTION.
+MAIN-P.
+    MOVE FUNCTION LOCALE-TIME-FROM-SECONDS(49507 L1) TO S1
+    MOVE FUNCTION LOCALE-TIME-FROM-SECONDS(49507 L2) TO S2
+    IF S1 NOT = S2 DISPLAY "BY THE LOCALE" ELSE DISPLAY "ONE FORMAT" END-IF
+    SET LOCALE LC_TIME TO L2
+    MOVE FUNCTION LOCALE-TIME-FROM-SECONDS(49507) TO S
+    IF S = S2 DISPLAY "CURRENT L2" ELSE DISPLAY "CURRENT WRONG" END-IF
+    MOVE FUNCTION LOCALE-TIME-FROM-SECONDS(49507 L1) TO S
+    IF S = S1 DISPLAY "NAMED L1" ELSE DISPLAY "NAMED WRONG" END-IF
+    IF FUNCTION LENGTH(FUNCTION LOCALE-TIME-FROM-SECONDS(49507 L3)) >
+       FUNCTION LENGTH(FUNCTION LOCALE-TIME-FROM-SECONDS(49507 L1))
+        DISPLAY "LENGTH BY THE FORMAT"
+    ELSE DISPLAY "ONE LENGTH" END-IF
+    DISPLAY "MISSING"
+    MOVE FUNCTION LOCALE-TIME-FROM-SECONDS(49507 LX) TO S
+    DISPLAY "END"
+    STOP RUN.
