@@ -329,7 +329,7 @@ places: 12345 stores as 12, and its value is 12000 when it is moved to a numeric
 ## Proven by
 
 <!-- generated:proven-by -->
-133 conformance-suite test(s) name a rule of this entry in their header:
+140 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.16-Data-description/item-of-an-index-group-control`
 - `conformance-suite/cases/13.16-Data-description/pb515_index_item_without_value`
@@ -361,6 +361,7 @@ places: 12345 stores as 12, and its value is 12000 when it is moved to a numeric
 - `conformance-suite/cases/13.18.40.5-Editing-rules/pb8165_decimal_point_ends_editing_strings_comma`
 - `conformance-suite/cases/13.18.40@2014-PICTURE-clause/c13r-picture-cr-not-rightmost-flagged`
 - `conformance-suite/cases/8.5.2.8-Index-category/l1c04_index_category_implicit`
+- `conformance-suite/cases/VI.5.2@1985-WORKING-STORAGE-SECTION/1985-SR-VI_5_2_1-p2-no-picture-85`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/1985-FMT-VI_5_9_2`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/1985-GR-VI_5_9_1-p1`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/1985-GR-VI_5_9_4-1`
@@ -396,12 +397,18 @@ places: 12345 stores as 12, and its value is 12000 when it is moved to a numeric
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/g85_f08_02`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/g85_f08_03`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/g85_f08_04`
+- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/item-with-a-value-and-no-picture-85`
+- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/item-with-a-value-and-no-picture-85-control`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/pb5213-picture-is-written-twice-85`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/pb5924-pic-content-symbols-85`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/pb5924-pic-single-cs-85`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/pb5924-pic-single-cs-85-control`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/pb5924-pic-single-plus-85`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/pb5924-pic-single-plus-85-control`
+- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/picture-floating-currency-with-asterisk-85`
+- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/picture-floating-currency-with-asterisk-85-control`
+- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/picture-of-simple-insertion-symbols-only-85`
+- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/picture-of-simple-insertion-symbols-only-85-control`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-asterisk-with-blank-when-zero`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-19-positions-with-p`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-9-before-asterisk`

@@ -311,7 +311,7 @@ SAME 012 012
 ## Proven by
 
 <!-- generated:proven-by -->
-115 conformance-suite test(s) name a rule of this entry in their header:
+118 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.14@2002-DATA-DESCRIPTION-ENTRY/2002-SR-13_14_2-1`
 - `conformance-suite/cases/13.14@2002-DATA-DESCRIPTION-ENTRY/g2-dde-fd-external-filler-record`
@@ -376,6 +376,7 @@ SAME 012 012
 - `conformance-suite/cases/IV.4.3.2@1985-Concept-of-Levels/1985-GR-IV_4_3_2_1-1-renames`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/level-number-00-85`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/level-number-00-85-control`
+- `conformance-suite/cases/VI.5.2@1985-WORKING-STORAGE-SECTION/1985-SR-VI_5_2_1-p2-no-picture-85`
 - `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/1985-FMT-VI_5_3_2`
 - `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/1985-GR-VI_5_3_4-1`
 - `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/1985-GR-VI_5_3_4-1-blank-85`
@@ -405,6 +406,8 @@ SAME 012 012
 - `conformance-suite/cases/VI.5.7@1985-LEVEL-NUMBER/g85_bf10_02`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/1985-FMT-VI_5_8_2`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/1985-FMT-VI_5_9_2`
+- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/item-with-a-value-and-no-picture-85`
+- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/item-with-a-value-and-no-picture-85-control`
 - `conformance-suite/cases/VI.5@1985-DATA-DIVISION-IN-THE-NUCLEUS-MODULE/1985-GR-VI_5_2-p1`
 - `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-X_1_3_2-p1`
 - `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/names-not-global-in-the-middle-program-85`
