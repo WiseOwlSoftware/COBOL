@@ -349,7 +349,7 @@ CLOSE: 00
 ## Proven by
 
 <!-- generated:proven-by -->
-88 conformance-suite test(s) name a rule of this entry in their header:
+91 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.4.4@2014-File-control-entry/2014-SR-12_4_4_2-4-3`
 - `conformance-suite/cases/12.4.4@2014-File-control-entry/2014-SR-12_4_4_2-4-3-control`
@@ -436,6 +436,9 @@ CLOSE: 00
 - `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/1985-GR-XIII_2_3_4-3`
 - `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/g85_bf19_04`
 - `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/g85_bf19_04-use-85`
+- `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/rw85-report-file-clauses-ok`
+- `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/rw85-report-file-record-delimiter`
+- `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/rw85-report-file-relative`
 - `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/w85_pb7175_assign_figurative_report`
 - `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/w85_pb7175_assign_numeric_report`
 - `conformance-suite/cases/XIII.3.2@1985-FILE-DESCRIPTION-ENTRY/pb7034_file_and_io_clause_forms_85`

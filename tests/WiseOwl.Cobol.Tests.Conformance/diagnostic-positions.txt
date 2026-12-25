@@ -51,6 +51,7 @@ COBOL1553 _ formal parameter _
 COBOL1559 _
 COBOL1568 _
 COBOL1572 _
+COBOL1600 exception-name _
 COBOL1618 >>_: compilation variable _
 COBOL1619 >>_
 COBOL1619 >>_: malformed compile-time expression _

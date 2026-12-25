@@ -1302,7 +1302,7 @@ public static class DiagnosticCatalog
         + "ACCESS MODE, not the organization: EXTEND stays legal on a relative or indexed file whose ACCESS MODE "
         + "IS SEQUENTIAL. The site names which of the two conjuncts the statement violated.",
         "ISO §2023:14.9.27.3",
-        Rule1985: "§1985:VII.4.3.3 SR3 / §1985:VIII.4.4.3 SR1");
+        Rule1985: "§1985:VII.4.3.3 SR3 / §1985:VIII.4.4.3 SR1 / §1985:IX.4.4.3 SR1");
     public static readonly DiagnosticDescriptor OpenReversedOrganization = new(
         "COBOL2210", "open-reversed-organization", DiagnosticSeverity.Error,
         "An OPEN statement's REVERSED phrase on a file whose organization is not RECORD sequential. REVERSED "
