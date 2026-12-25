@@ -1,8 +1,11 @@
 *>--- conformance-case
 *> id: pb6598-initialize-dynamic-table-element-not-subscripted
-*> rules: [SR-8.4.2.3.3-5]
+*> rules: [SR-8.4.2.3.3-5, SR-8.5.1.9.2-p1, 2014-SR-8.4.1.2.2-5,
+*>    2014-SR-8.5.1.6.3.1-p1]
+*> flag: {kind: syntax, at: {from: 2014}}
+*> control: pb6598-initialize-dynamic-table-element-not-subscripted-ok
+*> requires: [A.4.4]
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO 1989:2023 §2023:8.4.2.3.3 SR5: "Each table element reference shall be subscripted except when such reference
 *> appears" - as a SEARCH subject, in a REDEFINES clause, in an OCCURS KEY IS phrase, in a SORT key or table
@@ -21,5 +24,5 @@
              10 WS-NAME PIC X(3) VALUE "XYZ".
        PROCEDURE DIVISION.
        MAIN-PARA.
-           INITIALIZE WS-ROW.
+           INITIALIZE WS-ROW. *> <<
            STOP RUN.
