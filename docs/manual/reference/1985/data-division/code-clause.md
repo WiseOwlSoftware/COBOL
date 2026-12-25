@@ -166,12 +166,13 @@ line follows the code ([§1985:XIII.3.6.4 GR1](../../../../standard/1985/section
 ## Proven by
 
 <!-- generated:proven-by -->
-17 conformance-suite test(s) name a rule of this entry in their header:
+18 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.12-CODE/c13d-code-literal-numeric`
 - `conformance-suite/cases/13.18.12-CODE/c13d-code-literal-numeric-control`
 - `conformance-suite/cases/13.18.12-CODE/c13d-code-not-on-every-report`
 - `conformance-suite/cases/13.18.12-CODE/c13d-code-not-on-every-report-control`
+- `conformance-suite/cases/13.18.12-CODE/code-not-on-the-first-report`
 - `conformance-suite/cases/X.4.4@1985-REPORT-DESCRIPTION-ENTRY-IN-THE-INTER/pb7033_rd_forms_85`
 - `conformance-suite/cases/XIII.3.6@1985-CODE-CLAUSE/1985-FMT-XIII_3_6_2`
 - `conformance-suite/cases/XIII.3.6@1985-CODE-CLAUSE/1985-GR-XIII_3_6_4-1`
