@@ -177,7 +177,7 @@ RECORDS WRITTEN: 004
 ## Proven by
 
 <!-- generated:proven-by -->
-32 conformance-suite test(s) name a rule of this entry in their header:
+34 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.4.6-I-O-CONTROL/pb4919_rerun_optional_words_85`
 - `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/1985-FMT-VII_2_12_2`
@@ -200,6 +200,8 @@ RECORDS WRITTEN: 004
 - `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/pb7031_rerun_every_forms_85`
 - `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/r85-rerun-clock-units-without-name`
 - `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/r85-rerun-clock-units-without-name-control`
+- `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/r85-rerun-records-on-a-file`
+- `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/r85-rerun-records-on-a-file-control`
 - `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/r85-rerun-reel-and-unit-same-file`
 - `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/r85-rerun-reel-and-unit-same-file-control`
 - `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/r85-rerun-reel-same-file-twice`

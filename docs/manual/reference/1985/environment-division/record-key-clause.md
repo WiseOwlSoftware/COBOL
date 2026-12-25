@@ -173,7 +173,7 @@ P300 BOLT
 ## Proven by
 
 <!-- generated:proven-by -->
-28 conformance-suite test(s) name a rule of this entry in their header:
+29 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.3.4.12@2002-RECORD-KEY-CLAUSE/pb1073-record-key-variable-table-2002`
 - `conformance-suite/cases/12.3.4.12@2002-RECORD-KEY-CLAUSE/pb1073-record-key-variable-table-2002-control`
@@ -200,6 +200,7 @@ P300 BOLT
 - `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/pb6770_prime_key_past_smallest_record_under_record_contains`
 - `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/pb6827_prime_key_in_odo_record_minimum_under_record_contains`
 - `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/prime-key-ends-at-the-minimum-record-size`
+- `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/r85-record-key-in-another-files-record`
 - `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/r85-record-key-outside-the-record`
 - `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/r85-record-key-outside-the-record-control`
 - `conformance-suite/wiseowl/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/pb6827_prime_key_past_odo_record_minimum_written_at_x`

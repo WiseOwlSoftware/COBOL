@@ -166,7 +166,7 @@ APPLE015
 ## Proven by
 
 <!-- generated:proven-by -->
-23 conformance-suite test(s) name a rule of this entry in their header:
+25 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.3.5@2002-SORT-MERGE-FILE-DESCRIPTION-ENTRY/g2-sd-open`
 - `conformance-suite/cases/13.3.5@2002-SORT-MERGE-FILE-DESCRIPTION-ENTRY/g2-sd-open-ok`
@@ -180,6 +180,8 @@ APPLE015
 - `conformance-suite/cases/XI.3.2@1985-SORT-MERGE-FILE-DESCRIPTION-ENTRY/1985-GR-XI_3_2_1-p1`
 - `conformance-suite/cases/XI.3.2@1985-SORT-MERGE-FILE-DESCRIPTION-ENTRY/1985-GR-XI_3_2_4-1`
 - `conformance-suite/cases/XI.3.2@1985-SORT-MERGE-FILE-DESCRIPTION-ENTRY/1985-SR-XI_3_2_3-4`
+- `conformance-suite/cases/XI.3.2@1985-SORT-MERGE-FILE-DESCRIPTION-ENTRY/g85-sort-file-in-close`
+- `conformance-suite/cases/XI.3.2@1985-SORT-MERGE-FILE-DESCRIPTION-ENTRY/g85-sort-file-in-read`
 - `conformance-suite/cases/XI.3.2@1985-SORT-MERGE-FILE-DESCRIPTION-ENTRY/g85-sort-file-without-record`
 - `conformance-suite/cases/XI.3.2@1985-SORT-MERGE-FILE-DESCRIPTION-ENTRY/g85-sort-file-without-record-control`
 - `conformance-suite/cases/XI.3.2@1985-SORT-MERGE-FILE-DESCRIPTION-ENTRY/g85_bf07_11`

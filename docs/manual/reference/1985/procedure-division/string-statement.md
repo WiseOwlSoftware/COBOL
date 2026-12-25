@@ -192,7 +192,7 @@ ABCD
 ## Proven by
 
 <!-- generated:proven-by -->
-52 conformance-suite test(s) name a rule of this entry in their header:
+56 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.6.4-Item-identification/pb5119_odo_object_changed_by_statement`
 - `conformance-suite/cases/14.8.39@2002-STRING-STATEMENT/2002-GR-14_8_39_3-6`
@@ -246,4 +246,8 @@ ABCD
 - `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/r85-string-of-a-not-integer-item`
 - `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/string-delimited-by-a-computational-item`
 - `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/string-delimited-by-a-computational-item-control`
+- `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/string-into-an-alphanumeric-edited-item`
+- `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/string-into-an-alphanumeric-edited-item-control`
+- `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/string-of-an-item-of-a-computational-group`
+- `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/string-of-an-item-of-a-computational-group-control`
 <!-- /generated:proven-by -->
