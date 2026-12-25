@@ -1624,6 +1624,7 @@ const WiseOwl.Cobol.Runtime.IO.FileStatusCode.OperandCondition = "9B" -> string!
 const WiseOwl.Cobol.Runtime.IO.FileStatusCode.RecordIdentificationFailure = "45" -> string!
 const WiseOwl.Cobol.Runtime.IO.RecordFormat.BySelectWhen = -1 -> int
 const WiseOwl.Cobol.Runtime.IO.RecordFormat.NoSelection = -1 -> int
+const WiseOwl.Cobol.Runtime.IO.RecordFormat.SelectedElseFirst = -2 -> int
 const WiseOwl.Cobol.Runtime.MethodInvocation.ElementaryKind = 'E' -> char
 const WiseOwl.Cobol.Runtime.MethodInvocation.Exact = '2' -> char
 const WiseOwl.Cobol.Runtime.MethodInvocation.GroupKind = 'G' -> char
@@ -2232,6 +2233,7 @@ static WiseOwl.Cobol.Runtime.IO.CobolSort.RegisterFormat1Sort(string! name, obje
 static WiseOwl.Cobol.Runtime.IO.CobolSort.Release(string! name, string! image, int readSize, int min, int max, WiseOwl.Cobol.Runtime.RecordExtents? extents = null, object?[]? slots = null) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolSort.TakeActivationReturnTermination() -> string?
 static WiseOwl.Cobol.Runtime.IO.CobolSort.TerminateAfterActivation(string? terminated) -> void
+static WiseOwl.Cobol.Runtime.IO.CobolSort.TransferOpened(string! name, string! file) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolSort.UseProcedureExited(object! useScope) -> bool
 static WiseOwl.Cobol.Runtime.IO.CommitItem.AnyLengthFormal(WiseOwl.Cobol.Runtime.ManagedPointer<string!>! carrier, WiseOwl.Cobol.Runtime.CellPointer? at, int bytesPerPosition) -> WiseOwl.Cobol.Runtime.IO.CommitItem
 static WiseOwl.Cobol.Runtime.IO.CommitItem.Area(WiseOwl.Cobol.Runtime.CellPointer? at, int offset, int width, int component, int components, bool ofContainer, bool ofArgument) -> WiseOwl.Cobol.Runtime.IO.CommitItem

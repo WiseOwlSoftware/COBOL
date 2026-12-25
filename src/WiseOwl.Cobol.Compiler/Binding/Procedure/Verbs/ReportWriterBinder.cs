@@ -537,6 +537,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
         // head's, and when it names a report the report-name form IS the reference (the group form below is not asked).
         if (qualifier is null && ctx.Data.Symbols.IdentifyReport(operand.cobolWord(), report: true) is { } summary)
         {
+            if (ctx.Edition.NoteCauseReportedAtEntry(summary)) return BoundRejected.Reported(ctx.Edition);   // reported at the second RD
             if (summary.Controls.Count == 0)
                 ctx.Edition.Error(DiagnosticCatalog.ReportGenerateNeedsControl, $"GENERATE {name}: the report-name form requires a CONTROL "
                     + "clause in the report description entry ("

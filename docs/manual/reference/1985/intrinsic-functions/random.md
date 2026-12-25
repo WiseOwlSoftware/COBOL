@@ -124,13 +124,16 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-7 conformance-suite test(s) name a rule of this entry in their header:
+10 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/A.2.35@1985-RANDOM-FUNCTION/1989-FMT-A_2_35_2`
 - `conformance-suite/cases/A.2.35@1985-RANDOM-FUNCTION/1989-GR-A_2_35_1-p1`
+- `conformance-suite/cases/A.2.35@1985-RANDOM-FUNCTION/fn85-random-is-spread-over-the-interval`
 - `conformance-suite/cases/A.2.35@1985-RANDOM-FUNCTION/g85_bf38_03`
 - `conformance-suite/cases/A.2.35@1985-RANDOM-FUNCTION/g85_bf42_04`
 - `conformance-suite/cases/A.2.35@1985-RANDOM-FUNCTION/g85_f38_07`
 - `conformance-suite/cases/A.2.35@1985-RANDOM-FUNCTION/g85_f39_01`
 - `conformance-suite/cases/A.2.35@1985-RANDOM-FUNCTION/w85_pb7035_random_both_forms_first_reference`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-integer-arguments-ok`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-random-argument-with-a-fraction`
 <!-- /generated:proven-by -->

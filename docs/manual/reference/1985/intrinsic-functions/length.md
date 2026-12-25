@@ -128,11 +128,12 @@ count at each reference ([§1989:A.2.19.3 AR2](../../../../standard/1985/amendme
 ## Proven by
 
 <!-- generated:proven-by -->
-5 conformance-suite test(s) name a rule of this entry in their header:
+6 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/A.2.19@1985-LENGTH-FUNCTION/1989-AR-A_2_19_3-1`
 - `conformance-suite/cases/A.2.19@1985-LENGTH-FUNCTION/1989-FMT-A_2_19_2`
 - `conformance-suite/cases/A.2.19@1985-LENGTH-FUNCTION/1989-GR-A_2_19_1-p1`
 - `conformance-suite/cases/A.2.19@1985-LENGTH-FUNCTION/g85_bf05_04`
 - `conformance-suite/cases/A.2.19@1985-LENGTH-FUNCTION/g85_f36_03`
+- `conformance-suite/cases/A.2@1985-EVOLUTION-OF-CODASYL-COBOL/w85_pb7024_fn_table`
 <!-- /generated:proven-by -->

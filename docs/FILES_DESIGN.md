@@ -1288,17 +1288,19 @@ guarded on the same null. Five null arms for one absent fact is four too many (`
 *Synthesize at emit time instead* — the record has to exist for the binder's own record-area resolution
 (`PlaceBuilder.ResolveItem`), not just for the registration call.
 
-### D19. A syntax rule of a FILE CONTROL ENTRY clause is enforced ON THE ENTRY — in `FileControlBinder.BindFileControl` when the clauses alone decide it, in `FileControlBinder.ResolveFiles` when it needs a resolved data item — never on a verb. It is the converse of D13, and the two together decide where every I-O syntax rule goes.
+### D19. A syntax rule of a FILE CONTROL ENTRY clause is enforced ON THE ENTRY — in `FileControlBinder.BindFileControl` when the clauses alone decide it, in `FileControlBinder.ResolveFiles` when it needs a resolved data item or the file's description entry — never on a verb. It is the converse of D13, and the two together decide where every I-O syntax rule goes.
 
 **The rule.** §2023:12.4.5.5.2 SR2: *"The DYNAMIC and RANDOM phrases shall not be specified for a sequential file."*
 The general format says the same thing structurally — Format 3, the sequential file control entry, admits only
 `[ ACCESS MODE IS SEQUENTIAL ]` — but a format is not a check, and nothing screened it: `SELECT F ASSIGN TO "f"
 ORGANIZATION IS SEQUENTIAL ACCESS MODE IS RANDOM.` compiled and ran clean.
 
-**Where it lives.** `FileControlBinder.BindFileControl`, immediately after the clause loop, beside the §2023:12.4.5.9.3 SR2
-screen already there: `file.IsSequential && file.AccessMode is Random or Dynamic` — the predicate NAMES the
+**Where it lives.** `FileControlKeyScreen.Screen` (`ScreenAccessMode`), the one screen of an entry, run from
+`FileControlBinder.ResolveFiles`: `file.IsSequential && file.AccessMode is Random or Dynamic` — the predicate NAMES the
 two phrases SR2 names rather than negating SEQUENTIAL → **COBOL1858**,
-positioned at the ACCESS MODE clause itself. Both banned phrases go through one screen and one descriptor,
+positioned at the ACCESS MODE clause itself. The entry's clauses alone do not decide it: a file described by a
+sort-merge file description entry is no sequential file, its entry has no ACCESS MODE clause at all
+(§1985:XI.2.3.3 SR2, §2023:12.4.5.2 SR13), and that rule's row is then the one report of the clause. Both banned phrases go through one screen and one descriptor,
 because SR2 is one prohibition with two spellings.
 
 **Which files are "sequential".** `FileModel.IsSequential` — the ONE spelling of sequential organization, now
@@ -1343,9 +1345,9 @@ become decidable at the same moment, so "on the entry" is two places, and which 
 what the rule needs rather than by taste:
 
 - **Decidable from the CLAUSES ALONE** → `FileControlBinder.BindFileControl`, inline after the clause loop, reporting at
-  once. §2023:12.4.5.5.2 SR2 above, and the §2023:12.4.5.9.3 SR2 screen beside it, are of this kind: organization against
-  access mode, a clause against another clause.
-- **Needs a RESOLVED DATA ITEM** → `FileControlBinder.ResolveFiles`, the post-build pass, through the one table below.
+  once. The §2023:12.4.5.9.3 SR2 and §2023:12.4.5.2 SR12 screens are of this kind: a clause against another clause.
+- **Needs a RESOLVED DATA ITEM, or the KIND OF FILE the file description entry decides** (§2023:12.4.5.5.2 SR2 above) →
+  `FileControlBinder.ResolveFiles`, the post-build pass, through the one table below.
   A key clause names a data-name whose OCCURS ancestry, PICTURE and owning record description are not known until
   the data forest is indexed, so a screen in `BindFileControl` could only guess at them.
 
@@ -1545,8 +1547,8 @@ complement).
 **Still homeless, and NOT closed by either half** (measured over the entry-rule family while here):
 §2023:12.4.5.5.2 **SR1** (RANDOM banned on a file named in a SORT/MERGE USING or GIVING phrase — a statement-context
 rule, so D13 puts it in the SORT/MERGE binder, not here); §2023:12.4.5.2 **SR12** (LINE SEQUENTIAL excludes RESERVE;
-the RESERVE clause is carried, `FileModel.ReserveAreas`, so it is one clause-pair check beside
-the §2023:12.4.5.5.2 SR2 screen). §2023:12.4.5.2 **SR8/SR9**, **SR11/SR13** and the CATEGORY
+the RESERVE clause is carried, `FileModel.ReserveAreas`, so it is one clause-pair check in
+`FileControlBinder.BindFileControl`). §2023:12.4.5.2 **SR8/SR9**, **SR11/SR13** and the CATEGORY
 arm of both SR2s; the over-rejection sweep behind them measured **zero** hits across `tests/` (1611 file control
 entries — 230 RECORD KEY, 29 ALTERNATE RECORD KEY, 94 RELATIVE KEY clauses, 263 ORGANIZATION INDEXED, and no
 numeric indexed key), and the external GnuCOBOL corpus is absent from a worktree and was not swept there. The

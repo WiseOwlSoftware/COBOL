@@ -112,7 +112,7 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-11 conformance-suite test(s) name a rule of this entry in their header:
+13 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/A.2.23@1985-MAX-FUNCTION/pb5833-all-refmod-alphanumeric-max-min-85`
 - `conformance-suite/cases/A.2.23@1985-MAX-FUNCTION/w85_pb7024_max_min_alpha`
@@ -125,4 +125,6 @@ No diagnostic's descriptor cites a rule of this entry.
 - `conformance-suite/cases/A.2.27@1985-MIN-FUNCTION/g85_bf40_04`
 - `conformance-suite/cases/A.2.27@1985-MIN-FUNCTION/g85_f33_03`
 - `conformance-suite/cases/A.2.27@1985-MIN-FUNCTION/g85_f38_01`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-argument-classes-ok`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-min-arguments-of-two-classes`
 <!-- /generated:proven-by -->
