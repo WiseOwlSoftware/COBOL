@@ -1,19 +1,31 @@
-*>--- conformance-case
-*> id: pb169-goback-status-zero-length-literal
-*> rules: [SR-14.9.18.3-8]
-*> source-format: free
-*> portable: unverified
-*>---
-      *> THE ARM PIN. GOBACK's status phrase is 14.9.18.3 SR6/SR7/SR8 - the same
-      *> three rules as STOP RUN's SR2/SR3/SR4, over the SAME shared grammar rule
-      *> and the SAME binder method. This fixture exists so a future edit that
-      *> fixes STOP and misses GOBACK fails, because "which arm did I fix" is the
-      *> most reproducible defect shape in this repository.
-      *> (GOBACK ... WITH STATUS is a COBOL-2023 introduction, so 2023 only - at
-      *> 85/2002/2014 the introduction gate COBOL0900 would answer first and
-      *> the fixture would pin the wrong rejection.)
+      *>--- conformance-case
+      *> id: pb169-goback-status-zero-length-literal
+      *> rules: [SR-14.9.18.3-8]
+      *> flag: {kind: syntax, at: {from: 2023}}
+      *> control: strong14-goback-status-legal
+      *> requires: [A.3-23]
+      *> source-format: fixed
+      *>---
+      *> §2023:14.9.18.3 SR8: "Literal-1 shall not be a zero-length
+      *> literal." The literal is zero-length. Fails if the marked line
+      *> is accepted in silence.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB169N5.
+       PROGRAM-ID. S14GSM.
        PROCEDURE DIVISION.
-       MAIN.
-           GOBACK WITH ERROR STATUS "".
+           DISPLAY "GOBACK WITH STATUS"
+           GOBACK.
+       END PROGRAM S14GSM.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. S14GSS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 XI PIC 9 PACKED-DECIMAL VALUE 1.
+       01 XF PIC 9V9 PACKED-DECIMAL VALUE 1.
+       PROCEDURE DIVISION.
+       P1.
+           GOBACK WITH ERROR STATUS XI.
+       P2.
+           GOBACK WITH ERROR STATUS 16.
+       P3.
+<<         GOBACK WITH ERROR STATUS "".
+       END PROGRAM S14GSS.

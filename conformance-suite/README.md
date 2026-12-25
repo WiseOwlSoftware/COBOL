@@ -156,7 +156,8 @@ the tests pin.
   test; put them in a manifest that `run.py --suites` reads (a test of
   `portable: unverified` is in no suite, so take its entry from `suites/wiseowl/manifest.json`), run `run.py --compiler gnucobol --editions 85 --suites DIR`,
   and `measurements.py record --compiler gnucobol --edition 85 --version "cobc (GnuCOBOL) 3.2.0" results.json`. A FAIL or
-  NO VERDICT then takes its cause (design §5), each from its own diff read against the rule the test names, and one that is
+  NO VERDICT then takes its cause (an UNLOCATED, a diagnostic away from the marked line, is recorded with the compiler's lines
+  and takes none; design §5), each from its own diff read against the rule the test names, and one that is
   the compiler's names the `kb/Work` upstream notes it shows: `measurements.py judge --compiler gnucobol --from FILE.json`, a list
   of `{"edition", "test", "cause", "citation", "defects": ["PB<number>"]}`. A new failure without both is refused, because the
   counts of `measurements/gnucobol/record.json` only fall. A facility of an edition the compiler does not claim is
@@ -203,12 +204,13 @@ python conformance-suite/harness/run.py --self-test
 `--editions 85,2014` and `--test <id>` narrow a run, `--jobs`, `--hang-guard` and `--keep` tune it. Each test runs in
 its own fresh working directory with its declared files and stdin closed (or fed the file its `stdin` declares). Its verdict is **PASS**, **FAIL** (the
 output differs, an accepted test did not translate or run, or no diagnostic was reported at a flagged test's marked
-line), **NOT APPLICABLE** (the profile lacks the edition, a required module or element, the test writes a placeholder the
+line), **UNLOCATED** (the compiler diagnosed the program only away from the marked line: no pass, its lines kept in the
+results), **NOT APPLICABLE** (the profile lacks the edition, a required module or element, the test writes a placeholder the
 adapter gives no name, or it uses a word the compiler reserves beyond the standard; or a flagged test's control did not compile) or **NO VERDICT** (the compiler
 crashed, a process exceeded the hang guard, or the harness could not run the test). Results go to
 `results/<compiler>/` as JSON and JUnit XML, with totals per edition and per clause and the changes against
 `baselines/<compiler>/`: a run is RED only when a verdict became worse than the recorded one (or, with no
-baseline, on any FAIL or NO VERDICT). `--record-baseline` with `--editions` re-records only those editions and keeps
+baseline, on any FAIL, UNLOCATED or NO VERDICT). `--record-baseline` with `--editions` re-records only those editions and keeps
 the others' verdicts; it cannot be combined with `--test`.
 
 ### In WiseOwl COBOL's own test assembly

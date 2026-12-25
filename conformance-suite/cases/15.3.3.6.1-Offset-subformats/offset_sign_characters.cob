@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: offset_sign_characters
-      *> rules: [GR-15.3.3.6.1-p3]
+      *> rules: [GR-15.3.3.6.1-p3, GR-15.3.3.6.1-3]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---

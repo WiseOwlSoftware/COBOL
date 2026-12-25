@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "output: 15.67-NUMVAL", "cause": "gnucobol-nonconformance", "citation": "§2002:15.54.2 AR1", "defects": ["PB8779"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 15.67-NUMVAL"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 15.67-NUMVAL"}}}

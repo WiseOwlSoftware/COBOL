@@ -17,7 +17,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 G-REC IS GLOBAL.
-          05 G-A      PIC X DESTINATION L-A.
+<<        05 G-A      PIC X DESTINATION L-A.
        01 L-A         PIC X IS GLOBAL.
        PROCEDURE DIVISION.
            DISPLAY "RAN"

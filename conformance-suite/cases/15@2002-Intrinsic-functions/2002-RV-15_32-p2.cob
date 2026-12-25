@@ -1,14 +1,12 @@
       *>--- conformance-case
       *> id: 2002-RV-15_32-p2
-      *> rules: [2002-RV-15.32-p2]
-      *> accept: [2002]
+      *> rules: [2002-RV-15.38.3-1, 2014-RV-15.45.3-1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
-      *> §2002:15.32 p2 (Intrinsic functions). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> Value of INTEGER-PART (§2002:15.38.3 RV1): the sign of the
+      *> argument times the integer of its absolute value, so -3 for
+      *> -3.7. INTEGER, the nearest wrong value, is -4 and gives -4.5.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. T1532.
        DATA DIVISION.

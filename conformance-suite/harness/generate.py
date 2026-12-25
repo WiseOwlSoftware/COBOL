@@ -2171,6 +2171,7 @@ def _planted_inputs(diagnostics: dict[str, dict[str, Any]] | None = None) -> Inp
         implementor_defined={9: ("one", "two")},
         diagnostics=diagnostics if diagnostics is not None else {
             "flagged": {"refuse-at": ["85", "2002", "2014", "2023"], "expect": "X1"},
+            "flagged-char": {"refuse-at": ["2023"], "expect": "X1"},
             **{t: {"refuse-at": ["2023"], "expect": "X1"} for t in ("marked-flag", "unmarked-control", "conflict")},
             "free-flag": {"refuse-at": ["2002"], "expect": "X2"},
             "directed": {"warn-at": ["2002", "2014", "2023"], "expect": "W2"},
@@ -2253,6 +2254,10 @@ def self_test() -> int:
         "cases/1.1.1-Rule/flagged.cob": _fixed(
             ["id: flagged", "rules: [SR-1.1.1-1]", "flag: {kind: syntax, at: {from: 85}}",
              "control: accepted", "source-format: fixed"], _PROGRAM[:9] + ["<<         MOVE 1 TO W-A"] + _PROGRAM[9:]),
+        # A refused reference returns no result, so no collating sequence it would read is shown (§3.3).
+        "cases/1.1.1-Rule/flagged-char.cob": _fixed(
+            ["id: flagged-char", "rules: [SR-1.1.1-1]", "flag: {kind: syntax, at: {from: 2023}}", "control: accepted", "source-format: fixed"],
+            _PROGRAM[:9] + ["<<         MOVE FUNCTION CHAR (1.5) TO W-A"] + _PROGRAM[9:]),
         # Kind `directive` (§3.2): accepted where it is flagged, and its control marks the place too.
         "cases/1.1.1-Rule/directed.cob": _fixed(
             ["id: directed", "rules: [GR-1.1.1-1]", "accept: {from: 2002}", "flag: {kind: directive, at: {from: 2002}}",

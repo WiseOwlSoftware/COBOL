@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7915_max_min_national_numeric_edited
       *> rules: [RV-15.59.1-T1.5, RV-15.63.1-T1.5, 2014-RV-15.55-T1.5,
-      *>    2014-RV-15.59-T1.5]
+      *>    2014-RV-15.59-T1.5, 2002-RV-15.47-T1.5, 2002-RV-15.51-T1.5]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

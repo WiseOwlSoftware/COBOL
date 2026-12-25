@@ -311,9 +311,51 @@ SAME 012 012
 ## Proven by
 
 <!-- generated:proven-by -->
-21 conformance-suite test(s) name a rule of this entry in their header:
+63 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/13.14@2002-DATA-DESCRIPTION-ENTRY/g2-dde-fd-external-filler-record`
+- `conformance-suite/cases/13.14@2002-DATA-DESCRIPTION-ENTRY/g2-dde-fd-external-filler-record-ok`
+- `conformance-suite/cases/13.14@2002-DATA-DESCRIPTION-ENTRY/g2-dde-fd-global-unnamed-record`
+- `conformance-suite/cases/13.14@2002-DATA-DESCRIPTION-ENTRY/g2-dde-fd-global-unnamed-record-ok`
+- `conformance-suite/cases/13.14@2002-DATA-DESCRIPTION-ENTRY/g2-dde-ws-filler-external`
+- `conformance-suite/cases/13.14@2002-DATA-DESCRIPTION-ENTRY/g2-dde-ws-filler-external-ok`
+- `conformance-suite/cases/13.14@2002-DATA-DESCRIPTION-ENTRY/g2-dde-ws-sync-group`
+- `conformance-suite/cases/13.14@2002-DATA-DESCRIPTION-ENTRY/g2-dde-ws-sync-group-ok`
+- `conformance-suite/cases/13.14@2002-DATA-DESCRIPTION-ENTRY/g2-dde-ws-unnamed-global`
+- `conformance-suite/cases/13.14@2002-DATA-DESCRIPTION-ENTRY/g2-dde-ws-unnamed-global-ok`
+- `conformance-suite/cases/13.16-Data-description/dde-blank-when-zero-on-a-group`
+- `conformance-suite/cases/13.16-Data-description/dde-blank-when-zero-on-a-group-ok`
+- `conformance-suite/cases/13.16-Data-description/dde-entry-name-after-a-clause`
+- `conformance-suite/cases/13.16-Data-description/dde-entry-name-after-a-clause-ok`
+- `conformance-suite/cases/13.16-Data-description/dde-picture-on-a-renames-entry`
+- `conformance-suite/cases/13.16-Data-description/dde-picture-on-a-renames-entry-ok`
+- `conformance-suite/cases/13.16-Data-description/dde-picture-on-index`
+- `conformance-suite/cases/13.16-Data-description/dde-picture-on-index-ok`
+- `conformance-suite/cases/13.16-Data-description/pb1280-redefines-after-picture`
+- `conformance-suite/cases/13.16-Data-description/pb1280-redefines-after-picture-ok`
+- `conformance-suite/cases/13.16-Data-description/pb487-picture-required-elementary`
+- `conformance-suite/cases/13.16-Data-description/pb487-picture-required-elementary-ok`
+- `conformance-suite/cases/13.16-Data-description/pb488-cond-var-alphanumeric-group-usage`
+- `conformance-suite/cases/13.16-Data-description/pb488-cond-var-alphanumeric-group-usage-ok`
+- `conformance-suite/cases/13.16-Data-description/pb488-cond-var-class-index`
+- `conformance-suite/cases/13.16-Data-description/pb488-cond-var-class-index-ok`
+- `conformance-suite/cases/13.16-Data-description/pb488-cond-var-group-justified`
+- `conformance-suite/cases/13.16-Data-description/pb488-cond-var-group-justified-ok`
+- `conformance-suite/cases/13.16-Data-description/pb488-cond-var-group-synchronized-member`
+- `conformance-suite/cases/13.16-Data-description/pb488-cond-var-group-synchronized-member-ok`
+- `conformance-suite/cases/13.16-Data-description/pb488-cond-var-level-66`
+- `conformance-suite/cases/13.16-Data-description/pb488-cond-var-level-66-ok`
+- `conformance-suite/cases/13.16-Data-description/pb488-cond-var-none`
+- `conformance-suite/cases/13.16-Data-description/pb488-cond-var-none-ok`
+- `conformance-suite/cases/13.16-Data-description/pb512-justified-on-a-group`
+- `conformance-suite/cases/13.16-Data-description/pb512-justified-on-a-group-ok`
+- `conformance-suite/cases/13.16-Data-description/pb518-global-below-level-1`
+- `conformance-suite/cases/13.16-Data-description/pb518-global-below-level-1-ok`
 - `conformance-suite/cases/13.16-Data-description/pb518_clause_placement_legal`
+- `conformance-suite/cases/13.16-Data-description/pb519-external-redefines`
+- `conformance-suite/cases/13.16-Data-description/pb519-external-redefines-ok`
+- `conformance-suite/cases/13.16-Data-description/pb527-picture-on-a-group`
+- `conformance-suite/cases/13.16-Data-description/pb527-picture-on-a-group-ok`
 - `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/1985-FMT-VI_5_3_2`
 - `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/1985-GR-VI_5_3_4-1`
 - `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/1985-GR-VI_5_3_4-2`

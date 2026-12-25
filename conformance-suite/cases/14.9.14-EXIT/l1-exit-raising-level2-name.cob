@@ -1,21 +1,29 @@
       *>--- conformance-case
       *> id: l1-exit-raising-level2-name
-      *> rules: [SR-14.9.14.3-3, 2014-SR-14.9.13.2-3]
+      *> rules: [2002-SR-14.8.13.2-3, 2014-SR-14.9.13.2-3,
+      *>    SR-14.9.14.3-3]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: l1-exit-raising-level2-name-ok
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> ISO §2023:14.9.14.3 SR3, first paragraph — "Exception-name-1 shall
-      *> be a level-3 exception-name as specified in the rules for
-      *> exception conditions specified in 14.6.13.1, Exception
-      *> conditions."
-      *> EC-BOUND is the LEVEL-2 family name of the EC-BOUND-* group
-      *> (§2023:14.6.13.1.1), not a level-3 exception-name, so this EXIT
-      *> PROGRAM RAISING shall be rejected at every edition that has the
-      *> RAISING phrase (a COBOL-2002 introduction; at 85 the phrase
-      *> itself is the diagnostic, which is a different rule).
+      *> §2023:14.9.14.3 SR3 (§2014:14.9.13.2 SR3, §2002:14.8.13.2 SR3):
+      *> "Exception-name-1 shall be a level-3 exception-name". EC-BOUND
+      *> is level-2. The control names the level-3 EC-BOUND-SUBSCRIPT.
+      *> Fails if the marked line is accepted in silence. The statement
+      *> is written over several lines so that the marked line holds the
+      *> operand alone: the archaic EXIT PROGRAM of 2023 stands on
+      *> another line.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. NEGL1XR1.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 W PIC X VALUE "N".
        PROCEDURE DIVISION.
        MAIN-P.
-           EXIT PROGRAM RAISING EXCEPTION EC-BOUND.
+           IF W = "Y"
+               EXIT PROGRAM
+                   RAISING EXCEPTION
+<<                 EC-BOUND
+           END-IF.
+           DISPLAY "OK".
            STOP RUN.

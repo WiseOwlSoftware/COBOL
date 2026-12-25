@@ -1,0 +1,11 @@
+REM         1.50
+STD-DEV     0.50
+VARIANCE    0.25
+VARIANCE    0.00
+RANGE       2.50
+MEAN        1.50
+MEDIAN      3.50
+ABS         3.50
+LOWEST    -99.99
+NUMVAL-F   -0.25
+RANDOM   A FRACTION

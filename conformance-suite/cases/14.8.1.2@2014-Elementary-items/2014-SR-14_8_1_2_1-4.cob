@@ -1,18 +1,48 @@
       *>--- conformance-case
       *> id: 2014-SR-14_8_1_2_1-4
-      *> rules: [2014-SR-14.8.1.2.1-4, 2014-GR-14.8-p1]
+      *> rules: [2014-SR-14.8.1.2.1-4, 2002-SR-14.7.1.2.1-4,
+      *>    GR-14.8.2.3.2-4, 2014-GR-14.8-p1]
+      *> flag: {kind: syntax, at: {from: 2002}, why: "The argument and the formal parameter are both described in the compilation group."}
+      *> control: strong14-byref-active-class-legal
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:14.8.1.2.1 SR4 (Elementary items). A refusal: the rule
-      *> forbids line 19 of the program below, and WiseOwl refuses it at
-      *> 2014 with COBOL0828 there; a compiler that accepts it fails.
-      *> Placed from written and run by inventory-2014 r15 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-      *> draft 2014-SR-14.8.1.2.1-4: by reference, a FACTORY OF
-      *> ACTIVE-CLASS argument for an ACTIVE-CLASS formal is refused
+      *> §2023:14.8.2.3.2 rule 4: "If the formal parameter is described
+      *> with the ACTIVE-CLASS phrase, one of the following conditions
+      *> shall be true:" (The 2002 text, 14.7.1.2.1, and the 2014 text,
+      *> 14.8.1.2.1, state the same.) a) The argument is described with
+      *> ACTIVE-CLASS, with the same presence of FACTORY, and the
+      *> method is invoked with SELF, SUPER or an ACTIVE-CLASS
+      *> reference; b) the argument is described with a class-name and
+      *> ONLY, with the same presence of FACTORY, and the method is
+      *> invoked with that class-name or a reference described with it
+      *> and ONLY. Condition a) with an argument that has the FACTORY
+      *> phrase while the formal parameter has not. Fails if the marked
+      *> line is accepted in silence.
        IDENTIFICATION DIVISION.
-       CLASS-ID. K INHERITS BASE.
+       PROGRAM-ID. S14ACM.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS S14ACC
+           CLASS S14ACZ.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 R USAGE OBJECT REFERENCE S14ACC ONLY.
+       01 X USAGE OBJECT REFERENCE S14ACC.
+       01 AO USAGE OBJECT REFERENCE S14ACC ONLY.
+       01 AP USAGE OBJECT REFERENCE S14ACC.
+       01 AZ USAGE OBJECT REFERENCE S14ACZ ONLY.
+       01 AF USAGE OBJECT REFERENCE FACTORY OF S14ACC ONLY.
+       PROCEDURE DIVISION.
+           INVOKE S14ACC "NEW" RETURNING R
+           SET X TO R
+           INVOKE R "M" USING AO
+           DISPLAY "ACTIVE-CLASS"
+           INVOKE R "N"
+           GOBACK.
+       END PROGRAM S14ACM.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. S14ACC INHERITS FROM BASE.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
@@ -20,37 +50,26 @@
        IDENTIFICATION DIVISION.
        OBJECT.
        PROCEDURE DIVISION.
-       IDENTIFICATION DIVISION.
-       METHOD-ID. DOWORK.
-       DATA DIVISION.
-       LOCAL-STORAGE SECTION.
-       01 OF1 USAGE OBJECT REFERENCE FACTORY OF ACTIVE-CLASS.
-       PROCEDURE DIVISION.
-           SET OF1 TO NULL
-           INVOKE SELF "SHOWIT" USING OF1.
-       END METHOD DOWORK.
-       IDENTIFICATION DIVISION.
-       METHOD-ID. SHOWIT.
+       METHOD-ID. M.
        DATA DIVISION.
        LINKAGE SECTION.
-       01 LK USAGE OBJECT REFERENCE ACTIVE-CLASS.
-       PROCEDURE DIVISION USING LK.
-           IF LK = SELF DISPLAY "SAME"
-           ELSE DISPLAY "DIFF".
-       END METHOD SHOWIT.
-       END OBJECT.
-       END CLASS K.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. ACTFAC.
-       ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       REPOSITORY.
-           CLASS K.
+       01 P USAGE OBJECT REFERENCE ACTIVE-CLASS.
+       PROCEDURE DIVISION USING P.
+           GOBACK.
+       END METHOD M.
+       METHOD-ID. N.
        DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 O USAGE OBJECT REFERENCE K.
+       LOCAL-STORAGE SECTION.
+       01 Y USAGE OBJECT REFERENCE ACTIVE-CLASS.
+       01 YF USAGE OBJECT REFERENCE FACTORY OF ACTIVE-CLASS.
+       01 Q USAGE OBJECT REFERENCE S14ACC.
        PROCEDURE DIVISION.
-           INVOKE K "NEW" RETURNING O
-           INVOKE O "DOWORK"
-           STOP RUN.
-       END PROGRAM ACTFAC.
+           SET Q TO SELF
+<<         INVOKE SELF "M" USING YF
+           DISPLAY "METHOD".
+       END METHOD N.
+       END OBJECT.
+       END CLASS S14ACC.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. S14ACZ.
+       END CLASS S14ACZ.

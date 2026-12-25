@@ -1,29 +1,62 @@
       *>--- conformance-case
       *> id: pb5579-write-file-bit-misaligned
-      *> rules: [SR-14.9.51.3-9, 2002-SR-14.8.47.2-9,
-      *>    2014-SR-14.9.47.2-9]
+      *> rules: [SR-14.9.51.3-9, 2014-SR-14.9.47.2-9,
+      *>     2002-SR-14.8.47.2-9]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: write-from-operand-refusal-control
+      *> requires: [A.4.13]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> kb/Work PB5579 - §2002:14.8.47.2 SR9b "it is aligned on a byte boundary": B2 starts at bit 3 of BT. Expected: COBOL7353.
+      *> ISO 14.9.51.3: "If identifier-1 references a bit data item
+      *> other than a function and the FILE phrase is specified,
+      *> identifier-1 shall be described such that: a) subscripting and
+      *> reference modification in identifier-1 consist of only
+      *> fixed-point numeric literals or arithmetic expressions in
+      *> which all operands are fixed-point numeric literals and the
+      *> exponentiation operator is not specified; and b) it is aligned
+      *> on a byte boundary." The marked line breaks it: B2 begins at
+      *> the fourth bit of its byte.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. P5579N09.
+       PROGRAM-ID. C4WBMA.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT F ASSIGN TO "P5579N09.dat" ORGANIZATION IS SEQUENTIAL.
+           SELECT F ASSIGN TO "C4WBMAF.dat".
        DATA DIVISION.
        FILE SECTION.
        FD F.
-       01 R PIC X(10).
+       01 F-REC PIC X(10).
        WORKING-STORAGE SECTION.
        01 W10 PIC X(10) VALUE "EXACT-TEN!".
+       01 IXD USAGE INDEX.
+       01 NV PIC 9V9 VALUE 1.5.
+       01 IV PIC 9 VALUE 2.
+       01 LEN PIC 99 VALUE 8.
        01 BT.
-          05 B1 PIC 1(3) BIT.
-          05 B2 PIC 1(8) BIT.
+          05 B1 PIC 1(3) USAGE BIT VALUE B"101".
+          05 B2 PIC 1(8) USAGE BIT VALUE B"11110000".
+       01 BG.
+          05 B8 PIC 1(16) USAGE BIT VALUE B"1111111100000000".
+       01 TBL.
+          05 E PIC 1(8) USAGE BIT OCCURS 3 VALUE B"00001111".
+       01 OT TYPEDEF STRONG.
+          05 OT-X PIC X(4).
+          05 OT-O USAGE OBJECT REFERENCE.
+       01 OG TYPE OT.
+       01 PT TYPEDEF STRONG.
+          05 PT-X PIC X(4).
+       01 PG TYPE PT.
        PROCEDURE DIVISION.
-       MAIN.
+       M1.
            OPEN OUTPUT F.
-           WRITE FILE F FROM B2.
+           MOVE "ABCD" TO PT-X OF PG.
+           WRITE F-REC FROM W10.
+           WRITE FILE F FROM W10.
+           WRITE FILE F FROM "ABC".
+           WRITE FILE F FROM PG.
+           WRITE FILE F FROM E (2).
+           WRITE FILE F FROM B8 (1:8).
+<<         WRITE FILE F FROM B2.
            CLOSE F.
+           DISPLAY "OK".
            STOP RUN.

@@ -2,7 +2,7 @@
       *> id: 2014-SR-13_18_29_2-1
       *> rules: [SR-13.18.29.3-1, 2014-SR-13.18.29.2-1,
       *>    2002-SR-13.16.27.2-1]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *> flag: {kind: syntax, at: {from: 2002}, conflict: "the type declaration T, which writes GROUP-USAGE and STRONG, and G, which TYPE T makes strongly typed"}
       *> control: group_usage_on_a_weakly_typed_group
       *> source-format: fixed
       *>---
@@ -16,7 +16,7 @@
        PROGRAM-ID. D1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 T IS TYPEDEF STRONG GROUP-USAGE NATIONAL.
+<<     01 T IS TYPEDEF STRONG GROUP-USAGE NATIONAL.
           05 A PIC N(2).
 <<     01 G TYPE T.
        PROCEDURE DIVISION.

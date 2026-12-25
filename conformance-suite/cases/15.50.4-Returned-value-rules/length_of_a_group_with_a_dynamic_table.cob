@@ -1,0 +1,50 @@
+*>--- conformance-case
+*> id: length_of_a_group_with_a_dynamic_table
+*> rules: [RV-15.50.4-7, RV-15.50.4-8, 2014-RV-15.46.3-7, 2014-RV-15.46.3-8]
+*> accept: {from: 2014}
+*> requires: [A.4.4, A.4.5]
+*> source-format: free
+*>---
+*> §2014:15.46.3 RV7 and §2023:15.50.4 RV7: the length of a variable-length
+*> group is the sum of its fixed items, the current lengths of its
+*> dynamic-length items and the lengths of its dynamic-capacity tables "based
+*> on their current capacity": 4 + 3 * 2 + 3 = 13, then 4 + 1 * 2 + 5 = 11.
+*> RV8: with PHYSICAL the value is that without it if the group is where it
+*> is defined, else "only the length of the implementor-defined pointer",
+*> which does not change with the contents. So the two values are those
+*> without PHYSICAL, or both are the same.
+*> Fails if the table counts with its largest or least capacity, if a
+*> dynamic-length item counts as nothing, or if PHYSICAL gives a third
+*> value.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. LENDYNT.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 G.
+   05 GF PIC X(4).
+   05 GT PIC X(2) OCCURS DYNAMIC CAPACITY IN GC.
+   05 GD PIC X DYNAMIC LENGTH.
+01 L1 PIC 99.
+01 L2 PIC 99.
+01 P1 PIC 99.
+01 P2 PIC 99.
+01 E PIC Z9.
+PROCEDURE DIVISION.
+MAIN-P.
+    MOVE "F" TO GF
+    SET GC TO 3
+    MOVE "abc" TO GD
+    MOVE FUNCTION LENGTH(G) TO L1
+    MOVE FUNCTION LENGTH(G PHYSICAL) TO P1
+    MOVE L1 TO E
+    DISPLAY "CAPACITY 3, LENGTH 3 " E
+    SET GC TO 1
+    MOVE "abcde" TO GD
+    MOVE FUNCTION LENGTH(G) TO L2
+    MOVE FUNCTION LENGTH(G PHYSICAL) TO P2
+    MOVE L2 TO E
+    DISPLAY "CAPACITY 1, LENGTH 5 " E
+    IF (P1 = L1 AND P2 = L2) OR (P1 = P2 AND P1 > 0)
+        DISPLAY "PHYSICAL"
+    ELSE DISPLAY "PHYSICAL WRONG" END-IF
+    STOP RUN.

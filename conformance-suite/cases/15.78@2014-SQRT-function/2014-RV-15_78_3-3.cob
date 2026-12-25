@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2014-RV-15_78_3-3
-      *> rules: [2014-RV-15.78.3-3]
-      *> accept: [2014]
+      *> rules: [2014-RV-15.78.3-3,
+      *>    RV-15.84.4-2]
+      *> accept: {from: 2014}
       *> requires: [A.3-3]
       *> source-format: fixed
       *>---

@@ -1,7 +1,6 @@
       *>--- conformance-case
       *> id: pb849-condition-name-entry-filler
-      *> rules: [2002-SR-13.14.2-22, 2014-SR-13.16.2-24, SR-13.16.3-24,
-      *>    FMT-13.16.2]
+      *> rules: [FMT-13.16.2]
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: pb849-condition-name-entry-filler-ok
       *> source-format: fixed

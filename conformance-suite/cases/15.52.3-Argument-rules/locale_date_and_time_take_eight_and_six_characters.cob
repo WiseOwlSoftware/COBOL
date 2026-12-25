@@ -1,0 +1,64 @@
+*>--- conformance-case
+*> id: locale_date_and_time_take_eight_and_six_characters
+*> rules: [AR-15.52.3-1, AR-15.53.3-1, 2014-AR-15.48.2-1, 2014-AR-15.49.2-1,
+*>    2002-AR-15.41.2-1, 2002-AR-15.42.2-1]
+*> accept: {from: 2002}
+*> requires: [A.3-46, A.4.9, A.4.12]
+*> source-format: free
+*>---
+*> The argument of LOCALE-DATE "shall be 8 character positions in length"
+*> and that of LOCALE-TIME 6 (§2002:15.41.2 AR1, §2002:15.42.2 AR1 and the
+*> same rules of 2014 and 2023). The length is taken from data by
+*> reference modification. The right length gives a text, for an
+*> alphanumeric and for a national item; one character less or more sets
+*> EC-ARGUMENT-FUNCTION to exist (§2002:15.2).
+*> Fails if a longer argument is cut, or a shorter one filled.
+>>TURN EC-ARGUMENT-FUNCTION CHECKING ON
+IDENTIFICATION DIVISION.
+PROGRAM-ID. LDTLEN.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 D PIC X(9) VALUE "200212311".
+01 ND PIC N(9) VALUE N"200212311".
+01 T PIC X(7) VALUE "1345070".
+01 NT PIC N(7) VALUE N"1345070".
+01 L PIC 99.
+01 R PIC X(80).
+PROCEDURE DIVISION.
+DECLARATIVES.
+H SECTION.
+    USE AFTER EXCEPTION CONDITION EC-ARGUMENT-FUNCTION.
+H-P.
+    DISPLAY "  INCORRECT".
+    RESUME AT NEXT STATEMENT.
+END DECLARATIVES.
+MAIN SECTION.
+MAIN-P.
+    MOVE 8 TO L
+    MOVE SPACES TO R
+    MOVE FUNCTION LOCALE-DATE(D(1:L)) TO R
+    IF R NOT = SPACES DISPLAY "DATE, 8" ELSE DISPLAY "NO DATE" END-IF
+    MOVE SPACES TO R
+    MOVE FUNCTION LOCALE-DATE(ND(1:L)) TO R
+    IF R NOT = SPACES DISPLAY "NATIONAL DATE, 8" ELSE DISPLAY "NO DATE" END-IF
+    DISPLAY "DATE, 7"
+    MOVE 7 TO L
+    MOVE FUNCTION LOCALE-DATE(D(1:L)) TO R
+    DISPLAY "DATE, 9"
+    MOVE 9 TO L
+    MOVE FUNCTION LOCALE-DATE(D(1:L)) TO R
+    MOVE 6 TO L
+    MOVE SPACES TO R
+    MOVE FUNCTION LOCALE-TIME(T(1:L)) TO R
+    IF R NOT = SPACES DISPLAY "TIME, 6" ELSE DISPLAY "NO TIME" END-IF
+    MOVE SPACES TO R
+    MOVE FUNCTION LOCALE-TIME(NT(1:L)) TO R
+    IF R NOT = SPACES DISPLAY "NATIONAL TIME, 6" ELSE DISPLAY "NO TIME" END-IF
+    DISPLAY "TIME, 5"
+    MOVE 5 TO L
+    MOVE FUNCTION LOCALE-TIME(T(1:L)) TO R
+    DISPLAY "TIME, 7"
+    MOVE 7 TO L
+    MOVE FUNCTION LOCALE-TIME(T(1:L)) TO R
+    DISPLAY "END"
+    STOP RUN.

@@ -2,7 +2,7 @@
       *> id: pb1281-redefines-odo-in-redefinition
       *> rules: [SR-13.18.44.3-5, 2014-SR-13.18.44.2-5,
       *>    2002-SR-13.16.42.2-6, 1985-SR-VI.5.10.3-5]
-      *> flag: {kind: syntax, at: {from: 85}}
+      *> flag: {kind: syntax, at: {from: 85}, conflict: "the entry B, which redefines A, and the OCCURS DEPENDING entry B-T within that redefinition"}
       *> control: redefines_with_fixed_table_in_redefinition
       *> source-format: fixed
       *>---
@@ -16,7 +16,7 @@
        01 N PIC 9 VALUE 2.
        01 G.
            05 A PIC X(6) VALUE "ABCDEF".
-           05 B REDEFINES A.
+<<         05 B REDEFINES A.
 <<         10 B-T PIC X OCCURS 1 TO 6 TIMES DEPENDING ON N.
        PROCEDURE DIVISION.
        MAIN-P.

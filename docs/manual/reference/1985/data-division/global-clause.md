@@ -121,10 +121,12 @@ LINES 002
 ## Proven by
 
 <!-- generated:proven-by -->
-13 conformance-suite test(s) name a rule of this entry in their header:
+15 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.27-GLOBAL/global-clause-at-level-77`
 - `conformance-suite/cases/13.18.27-GLOBAL/global-clause-below-level-1`
+- `conformance-suite/cases/13.18.27-GLOBAL/global-fd-with-same-record-area`
+- `conformance-suite/cases/13.18.27-GLOBAL/global-record-with-same-record-area`
 - `conformance-suite/cases/13.18.27-GLOBAL/pb1523_global_fd_records_and_redefiners`
 - `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/w85_pb7024_global_local_names`
 - `conformance-suite/cases/X.4.6@1985-GLOBAL-CLAUSE/1985-SR-X_4_6_3-1`

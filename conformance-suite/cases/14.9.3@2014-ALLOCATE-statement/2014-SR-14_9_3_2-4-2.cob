@@ -1,14 +1,15 @@
       *>--- conformance-case
       *> id: 2014-SR-14_9_3_2-4-2
-      *> rules: [2014-SR-14.9.3.2-4]
+      *> rules: [2002-SR-14.8.3.2-4, 2014-SR-14.9.3.2-4, SR-14.9.3.3-4]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2014-SR-14_9_3_2-4-2-ok
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:14.9.3.2 SR4 (ALLOCATE statement). A refusal: the rule
-      *> forbids line 16 of the program below, and WiseOwl refuses it at
-      *> 2014 with COBOL0869 there; a compiler that accepts it fails.
-      *> Placed from written and run by inventory-2014 r16 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:14.9.3.3 (§2014:14.9.3.2, §2002:14.8.3.2) SR4: the
+      *> restricted data-pointer data-name-2 shall be restricted to the
+      *> type of data-name-1. QA is restricted to TA and VB is of type
+      *> TB. The control allocates an item of type TA. Fails if the
+      *> marked line is accepted in silence.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ALS4T.
       *> Refused (COBOL0869): QA is restricted to another type.
@@ -24,5 +25,5 @@
        01 VB TYPE TB BASED.
        PROCEDURE DIVISION.
        MAIN-P.
-           ALLOCATE VB RETURNING QA.
+<<         ALLOCATE VB RETURNING QA.
            STOP RUN.

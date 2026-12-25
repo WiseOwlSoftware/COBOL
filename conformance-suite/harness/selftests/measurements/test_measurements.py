@@ -709,6 +709,42 @@ def case_25_a_verdict_that_disagrees_with_the_profile_is_reported(expect):
     expect("each says why", "requires A.4.12, which the profile does not claim" in found[0][1] and "applies" in found[1][1], str(found))
 
 
+def case_26_a_diagnosis_away_from_the_mark_is_recorded_with_its_words_and_owes_no_cause(expect):
+    """UNLOCATED (decision 9): no pass and no failure, so no bucket, cause, citation or link; what the compiler said is kept."""
+    root, ids = scratch_dir("measure-unlocated-"), {"a", "b"}
+    (root / "baselines").mkdir()
+    words = ["t.cob:23: error: PAGE LIMIT FOOTING should be >= LAST DETAIL"]
+    away = {**_res("a", "UNLOCATED", "no diagnostic at the marked line 26"), "expect": "flag", "diagnostics": words}
+    T.record(root, "stub", "85", "stub 1", [_results(root, away, _res("b", "PASS"))], ids, {"a"})
+    expect.equal("the file holds the verdict and the compiler's lines", _entry(root, "85", "a"),
+                 {"verdict": "UNLOCATED", "diagnostics": words})
+    raw, problems = T.load(root, "stub")
+    expect("it loads clean and is owed nothing", not problems and T.owed(raw["editions"]["85"]) == ([], []), str(problems))
+    expect.equal("it is counted as no failure to classify", T.unmet(root, "stub", "85", ids),
+                 {"population": 2, "unrecorded": 0, "unclassified": 0})
+    expect.equal("a cleared test's verdict reaches the baseline as it is, never as a PASS",
+                 T.config.load_baseline(root, "stub")[0], {"85": {"a": "UNLOCATED"}})
+    expect("a judgement of it is refused: there is no failure to judge",
+           _raises(lambda: T.judge(root, "stub", [{"edition": "85", "test": "a", "cause": "non-portable-test"}])))
+    T.record_version(root, "stub", "85", DEV, [_results(root, away, _res("b", "PASS"))])
+    expect.equal("another version's is recorded with its own lines", _entry(root, "85", "a")["versions"][DEV],
+                 {"verdict": "UNLOCATED", "diagnostics": words})
+    expect("and the record holding both loads clean", not T.load(root, "stub")[1], str(T.load(root, "stub")[1]))
+    for what, entry in (("an UNLOCATED with no lines", {"verdict": "UNLOCATED"}),
+                        ("an UNLOCATED with a cause", {"verdict": "UNLOCATED", "diagnostics": words, "cause": T.UNCLASSIFIED}),
+                        ("lines on a PASS", {"verdict": "PASS", "diagnostics": words})):
+        _plant(root, "85", "b", entry)
+        expect(f"{what} is refused", bool(T.load(root, "stub")[1]))
+    _plant(root, "85", "b", {"verdict": "PASS"})
+    T.record(root, "stub", "85", "stub 1", [_results(root, _res("a", "PASS"))], ids, set())
+    expect.equal("a later PASS drops the lines", {k: v for k, v in _entry(root, "85", "a").items() if k != "versions"},
+                 {"verdict": "PASS"})
+    own = T.record_results([{**away, "clause": "13.18.39-PAGE"}], None, own=True)
+    expect.equal("WiseOwl's own diagnosis away from the mark is its failure still",
+                 (own["verdicts"], own["failures"]["a"]["bucket"], own["unlocated"]),
+                 ({"a": "FAIL"}, "accepted-must-reject: 13.18.39-PAGE", {}))
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

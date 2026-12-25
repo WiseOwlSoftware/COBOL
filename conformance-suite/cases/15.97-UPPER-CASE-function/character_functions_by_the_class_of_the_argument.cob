@@ -1,0 +1,64 @@
+*>--- conformance-case
+*> id: character_functions_by_the_class_of_the_argument
+*> rules: [2014-RV-15.6-T22.67, 2014-RV-15.6-T22.84, 2014-RV-15.53-T1.1,
+*>    2002-RV-15.45-T1.1, 2014-RV-15.55-T1.1, 2002-RV-15.47-T1.1,
+*>    2014-RV-15.59-T1.1, 2002-RV-15.51-T1.1, 2014-RV-15.90-T1.1,
+*>    2002-RV-15.78-T1.1, 2002-RV-15.51-T1.5,
+*>    RV-15.97.1-T1.1, RV-15.57.1-T1.1, RV-15.78.1-T1.1, RV-15.59.1-T1.1, RV-15.63.1-T1.1]
+*> accept: {from: 2002}
+*> source-format: free
+*>---
+*> The value of these functions is of the class of their argument, but an
+*> alphabetic argument gives an alphanumeric value (§2023:15.6). The
+*> function of an alphabetic argument is the sending operand of a MOVE to
+*> a numeric item, which an alphanumeric but no alphabetic operand may be
+*> (§2023:14.9.25.3 SR10); that statement is not executed, since letters
+*> are no number. The function of a national argument is the argument of
+*> DISPLAY-OF, which takes a national one alone.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. CHRCLS.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+OBJECT-COMPUTER. SUITE-COMPUTER
+    PROGRAM COLLATING SEQUENCE FOR ALPHANUMERIC IS AB
+    FOR NATIONAL IS NAB.
+SPECIAL-NAMES.
+    ALPHABET AB FOR ALPHANUMERIC IS "A" "B" "C" "a" "b" "c"
+    ALPHABET NAB FOR NATIONAL IS N"A" N"B" N"C" N"a" N"b" N"c".
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 A-LOW PIC A(3) VALUE "abc".
+01 A-CAP PIC A(3) VALUE "ABC".
+01 N-LOW PIC N(3) VALUE N"abc".
+01 N-CAP PIC N(3) VALUE N"BCA".
+01 N3 PIC 9(3).
+01 R PIC X(4).
+01 YES PIC X VALUE "N".
+PROCEDURE DIVISION.
+MAIN-P.
+    MOVE FUNCTION REVERSE(A-CAP) TO R
+    DISPLAY "REVERSE    " R
+    IF YES = "Y" MOVE FUNCTION REVERSE(A-CAP) TO N3 END-IF
+    MOVE FUNCTION LOWER-CASE(A-CAP) TO R
+    DISPLAY "LOWER-CASE " R
+    IF YES = "Y" MOVE FUNCTION LOWER-CASE(A-CAP) TO N3 END-IF
+    MOVE FUNCTION UPPER-CASE(A-LOW) TO R
+    DISPLAY "UPPER-CASE " R
+    IF YES = "Y" MOVE FUNCTION UPPER-CASE(A-LOW) TO N3 END-IF
+    MOVE FUNCTION MAX(A-CAP A-LOW) TO R
+    DISPLAY "MAX        " R
+    IF YES = "Y" MOVE FUNCTION MAX(A-CAP A-LOW) TO N3 END-IF
+    MOVE FUNCTION MIN(A-LOW A-CAP) TO R
+    DISPLAY "MIN        " R
+    IF YES = "Y" MOVE FUNCTION MIN(A-LOW A-CAP) TO N3 END-IF
+    MOVE FUNCTION DISPLAY-OF(FUNCTION REVERSE(N-CAP)) TO R
+    DISPLAY "REVERSE    " R
+    MOVE FUNCTION DISPLAY-OF(FUNCTION LOWER-CASE(N-CAP)) TO R
+    DISPLAY "LOWER-CASE " R
+    MOVE FUNCTION DISPLAY-OF(FUNCTION UPPER-CASE(N-LOW)) TO R
+    DISPLAY "UPPER-CASE " R
+    MOVE FUNCTION DISPLAY-OF(FUNCTION MAX(N-CAP N-LOW)) TO R
+    DISPLAY "MAX        " R
+    MOVE FUNCTION DISPLAY-OF(FUNCTION MIN(N-LOW N-CAP)) TO R
+    DISPLAY "MIN        " R
+    STOP RUN.

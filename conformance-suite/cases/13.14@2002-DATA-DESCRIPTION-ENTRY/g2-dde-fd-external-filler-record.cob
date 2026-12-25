@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2-dde-fd-external-filler-record
-      *> rules: [2002-SR-13.14.2-7, 2014-SR-13.16.2-7, SR-13.16.3-7]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *> rules: [2002-SR-13.14.2-7, 2014-SR-13.16.2-7, SR-13.16.3-7,
+      *>    1985-SR-X.4.3.3-5]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: g2-dde-fd-external-filler-record-ok
       *> source-format: fixed
       *>---

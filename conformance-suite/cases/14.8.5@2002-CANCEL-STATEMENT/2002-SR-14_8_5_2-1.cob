@@ -1,20 +1,24 @@
       *>--- conformance-case
       *> id: 2002-SR-14_8_5_2-1
-      *> rules: [2002-SR-14.8.5.2-1]
+      *> rules: [SR-14.9.5.3-1, 2014-SR-14.9.5.2-1,
+      *>    2002-SR-14.8.5.2-1, 1985-SR-X.5.3.3-2]
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: strong14-cancel-identifier-legal
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2002:14.8.5.2 SR1 (CANCEL statement). A refusal: the rule
-      *> forbids line 8 of the program below, and WiseOwl refuses it at
-      *> 2002 with COBOL1696 there; a compiler that accepts it fails.
-      *> Placed from the confirmation pass's redraft (WEAK original) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:14.9.5.3 SR1: "Identifier-1 shall be defined as an
+      *> alphanumeric or national data item." (The 2014 and 2002 CANCEL
+      *> statements state the same, and 1985: "Identifier-1 must
+      *> reference an alphanumeric data item".) NN is a numeric item.
+      *> Fails if the marked line is accepted in silence.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. CANTEST.
+       PROGRAM-ID. S14CAN.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 PROG-NAME PIC X(8) VALUE "SUBPROG".
-       01 PROG-NUM  PIC 9(8) VALUE 12345678.
+       01 PN PIC X(8) VALUE "S14CANX".
+       01 NN PIC 9(8) VALUE 1.
        PROCEDURE DIVISION.
-           CANCEL PROG-NUM.
-           STOP RUN.
+       MAIN-P.
+<<         CANCEL NN.
+           DISPLAY "CANCEL".
+           EXIT PROGRAM.

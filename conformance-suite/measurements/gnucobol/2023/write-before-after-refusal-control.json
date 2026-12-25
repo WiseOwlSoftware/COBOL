@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected AFTER", "cause": "gnucobol-edition-unclaimed", "citation": "§2023:14.9.51.3 SR17", "defects": ["PB9113"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: syntax error, unexpected AFTER"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: syntax error, unexpected AFTER"}}}

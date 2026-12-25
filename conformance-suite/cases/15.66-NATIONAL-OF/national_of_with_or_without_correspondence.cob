@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: national_of_with_or_without_correspondence
       *> rules: [RV-15.66.4-2, RV-15.66.4-3, 2002-RV-15.53.3-2,
-      *>    2002-RV-15.53.3-3, 2014-RV-15.61.3-2, 2014-RV-15.61.3-3]
+      *>    2002-RV-15.53.3-3, 2014-RV-15.61.3-2, 2014-RV-15.61.3-3,
+      *>    2002-RV-15.5-T22.48]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
