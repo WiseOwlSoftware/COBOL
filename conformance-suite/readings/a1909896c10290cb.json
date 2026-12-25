@@ -1,7 +1,8 @@
 {"rule-digest": "a1909896c10290cb",
  "parts": [
-  {"id": "determine-first", "text": "divisor and dividend are determined before any quotient is stored", "observable": "yes", "restricts": "no"},
+  {"id": "divisor-first", "text": "the divisor is determined before any quotient is stored", "observable": "yes", "restricts": "no"},
+  {"id": "dividend-first", "text": "the dividend is determined before any quotient is stored", "observable": "yes", "restricts": "no"},
   {"id": "each", "text": "the quotient is stored in each identifier-3", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_11_3-5", "test-digest": "6f06fcd0396d2623", "shows": ["determine-first", "each"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_11_3-5", "test-digest": "6f06fcd0396d2623", "shows": ["divisor-first", "each"], "how": "read", "reader": "opus"},
   {"test": "pb2144_divide_phrase_sending_operands", "test-digest": "f7ea72eb5cf1a5d4", "shows": [], "how": "read", "reader": "opus"}]}

@@ -2,11 +2,20 @@
  "parts": [
   {"id": "several", "text": "several identifier-1", "observable": "yes", "restricts": "no"},
   {"id": "rounded", "text": "the rounded phrase", "observable": "yes", "restricts": "no"},
-  {"id": "size-error", "text": "the SIZE ERROR phrases, END-COMPUTE", "observable": "yes", "restricts": "no"},
-  {"id": "boolean", "text": "format 2 with several identifier-2", "observable": "yes", "restricts": "no"}],
+  {"id": "neither", "text": "neither SIZE ERROR phrase", "observable": "yes", "restricts": "no"},
+  {"id": "size-error", "text": "ON SIZE ERROR alone", "observable": "yes", "restricts": "no"},
+  {"id": "not-size-error", "text": "NOT ON SIZE ERROR alone", "observable": "yes", "restricts": "no"},
+  {"id": "both", "text": "both SIZE ERROR phrases, in either order", "observable": "yes", "restricts": "no"},
+  {"id": "on-left-out", "text": "SIZE ERROR and NOT SIZE ERROR without the optional word ON", "observable": "yes", "restricts": "no"},
+  {"id": "end-compute", "text": "END-COMPUTE", "observable": "yes", "restricts": "no"},
+  {"id": "boolean", "text": "format 2 without END-COMPUTE", "observable": "yes", "restricts": "no"},
+  {"id": "boolean-several", "text": "format 2 with several identifier-2", "observable": "yes", "restricts": "no"},
+  {"id": "boolean-end", "text": "format 2 with END-COMPUTE", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "SR-8_8_2-4", "test-digest": "575e2c971e952ad3", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb157_compute_bit_group", "test-digest": "64453a1c45fe24bb", "shows": ["boolean"], "how": "read", "reader": "opus"},
-  {"test": "pb157_compute_multi_sizeerr", "test-digest": "b77ea526f4ade4dc", "shows": ["several", "size-error"], "how": "read", "reader": "opus"},
-  {"test": "pb3830_compute_zero_size_error", "test-digest": "de7178470053db8a", "shows": ["size-error"], "how": "read", "reader": "opus"},
-  {"test": "pb7030_compute_receivers_85", "test-digest": "10f73a5c96e69491", "shows": ["several", "rounded", "size-error"], "how": "read", "reader": "opus"}]}
+  {"test": "FMT-15_9_2", "test-digest": "38a8d4d0420fd1e9", "shows": ["rounded", "neither"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_8_2-4", "test-digest": "575e2c971e952ad3", "shows": ["boolean"], "how": "read", "reader": "opus"},
+  {"test": "g2cmp04_format_phrases", "test-digest": "62b0932d963cd21a", "shows": ["several", "rounded", "size-error", "not-size-error", "both", "end-compute", "boolean", "boolean-several", "boolean-end"], "how": "read", "reader": "opus"},
+  {"test": "pb157_compute_bit_group", "test-digest": "64453a1c45fe24bb", "shows": ["boolean", "boolean-several", "boolean-end"], "how": "read", "reader": "opus"},
+  {"test": "pb157_compute_multi_sizeerr", "test-digest": "b77ea526f4ade4dc", "shows": ["several", "both", "end-compute"], "how": "read", "reader": "opus"},
+  {"test": "pb3830_compute_zero_size_error", "test-digest": "de7178470053db8a", "shows": ["not-size-error", "both", "end-compute"], "how": "read", "reader": "opus"},
+  {"test": "pb7030_compute_receivers_85", "test-digest": "10f73a5c96e69491", "shows": ["several", "rounded", "neither", "both", "on-left-out", "end-compute"], "how": "read", "reader": "opus"}]}

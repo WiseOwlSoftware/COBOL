@@ -1,7 +1,8 @@
 {"rule-digest": "adb9df9a649f4395",
  "parts": [
   {"id": "native", "text": "native arithmetic: dividend divided by divisor", "observable": "yes", "restricts": "no"},
-  {"id": "standard", "text": "standard-decimal arithmetic: the arithmetic expression", "observable": "yes", "restricts": "no"}],
+  {"id": "standard-decimal", "text": "standard-decimal arithmetic: the arithmetic expression", "observable": "yes", "restricts": "no"},
+  {"id": "standard-binary", "text": "standard-binary arithmetic: the arithmetic expression", "observable": "implementor", "restricts": "no", "clause": "§2023:A.3", "quote": "The ARITHMETIC IS STANDARD-BINARY clause in the OPTIONS paragraph is dependent on the capabilities of the processor."}],
  "pairs": [
-  {"test": "pb84_sdidi_intermediate_consumers", "test-digest": "617f32954a664232", "shows": ["native"], "how": "read", "reader": "sonnet"},
-  {"test": "pb84_standard_decimal_intermediate_consumers", "test-digest": "a4f82b003a5b863e", "shows": ["standard"], "how": "read", "reader": "opus"}]}
+  {"test": "pb84_sdidi_intermediate_consumers", "test-digest": "617f32954a664232", "shows": ["native"], "how": "read", "reader": "opus"},
+  {"test": "pb84_standard_decimal_intermediate_consumers", "test-digest": "a4f82b003a5b863e", "shows": ["standard-decimal"], "how": "read", "reader": "opus"}]}

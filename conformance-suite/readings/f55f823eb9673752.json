@@ -9,11 +9,20 @@
   {"id": "active-factory", "text": "(of an ACTIVE-CLASS phrase) the presence or absence of the FACTORY phrase is the same in the data description entry of identifier-1 as in the RAISING phrase", "observable": "yes", "restricts": "yes"},
   {"id": "universal", "text": "Identifier-1 shall not be a universal object reference", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "SR-14_9_14_3-5", "test-digest": "fada72b6581e7466", "shows": [], "how": "read", "reader": "opus"},
   {"test": "exit-raising-active-class-factory-differs", "test-digest": "84d3a6e0b5caff47", "shows": ["active-factory"], "how": "read", "reader": "opus"},
+  {"test": "exit-raising-active-class-factory-differs-ok", "test-digest": "6daffc87e26de510", "shows": [], "how": "read", "reader": "opus"},
   {"test": "exit-raising-active-class-not-in-raising", "test-digest": "6d776addead51295", "shows": ["active-class"], "how": "read", "reader": "opus"},
+  {"test": "exit-raising-active-class-not-in-raising-ok", "test-digest": "338e092e871b586a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "exit-raising-class-not-in-raising", "test-digest": "6d1ab850b30b75ae", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "exit-raising-class-not-in-raising-ok", "test-digest": "bec1c229b18035f2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "exit-raising-factory-presence-differs", "test-digest": "c875e65f8e858fdd", "shows": ["class-factory"], "how": "read", "reader": "opus"},
+  {"test": "exit-raising-factory-presence-differs-ok", "test-digest": "a4355372e7474740", "shows": [], "how": "read", "reader": "opus"},
   {"test": "exit-raising-interface-not-conforming", "test-digest": "5fe032ed9c24379b", "shows": ["interface"], "how": "read", "reader": "opus"},
+  {"test": "exit-raising-interface-not-conforming-ok", "test-digest": "129a018e55eb440a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "exit-raising-not-an-object-reference", "test-digest": "6e4edc7b6d9e6223", "shows": ["object-reference"], "how": "read", "reader": "opus"},
+  {"test": "exit-raising-not-an-object-reference-ok", "test-digest": "ba3c7f074dbfbbe9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "exit-raising-universal-reference", "test-digest": "7112f2351268ae25", "shows": ["universal"], "how": "read", "reader": "opus"},
-  {"test": "exit_program_raising_subclass_object", "test-digest": "d8a368729193e810", "shows": ["superclass"], "how": "read", "reader": "opus"}]}
+  {"test": "exit-raising-universal-reference-ok", "test-digest": "912859a1b8e5db59", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "exit_program_raising_subclass_object", "test-digest": "d8a368729193e810", "shows": ["superclass"], "how": "read", "reader": "opus"},
+  {"test": "pb9188_exit_raising_active_class_itself", "test-digest": "db3656d0eb0f7a5b", "shows": [], "how": "read", "reader": "opus"}]}

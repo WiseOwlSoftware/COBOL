@@ -5,6 +5,8 @@
  "pairs": [
   {"test": "l1_display_admitted_classes", "test-digest": "a88a42d836976947", "shows": [], "how": "read", "reader": "opus"},
   {"test": "s14-display-object-operand", "test-digest": "1107bab30812b0e7", "shows": ["object"], "how": "read", "reader": "opus"},
+  {"test": "s14-display-object-operand-ok", "test-digest": "22fab030acbcbab1", "shows": [], "how": "read", "reader": "opus"},
   {"test": "s14-display-pointer-operand", "test-digest": "281834fbd0574a51", "shows": ["pointer"], "how": "read", "reader": "opus"},
+  {"test": "s14-display-pointer-operand-ok", "test-digest": "f6a16ce4cb876977", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14-display-function-pointer", "test-digest": "d1c2aa27088665fc", "shows": ["pointer"], "how": "read", "reader": "opus"},
   {"test": "suite14_display_function_pointer_control", "test-digest": "4ef06a79c6dc24b0", "shows": [], "how": "read", "reader": "opus"}]}

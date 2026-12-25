@@ -1,7 +1,12 @@
 {"rule-digest": "3115d7cff96dd887",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "contained", "text": "the called program is a contained program: its description determines the kind of the call", "observable": "yes", "restricts": "no"},
+  {"id": "common", "text": "the called program is a common program: its description determines the kind of the call", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_4_3-6", "test-digest": "f5f5301bdb2513d1", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb46_call_format2_as_nested", "test-digest": "65c0ab50034ddbf7", "shows": ["rule"], "how": "read", "reader": "calibration: fable, opus and sonnet agree"},
-  {"test": "suite14_group_formal_by_content", "test-digest": "12c86cc158abff63", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "g2002-call-as-nested", "test-digest": "7b4a68bc1e6cfb14", "shows": ["contained", "common"], "how": "read", "reader": "opus"},
+  {"test": "pb131_gr9_formal_mode", "test-digest": "f7d4a51c3f4a309b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb165_content_conformance", "test-digest": "b2031a077b05f4d1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb165_dynamic_length_boundary", "test-digest": "d7d1ca5c0dcea4fa", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb46_call_format2_as_nested", "test-digest": "65c0ab50034ddbf7", "shows": ["contained"], "how": "read", "reader": "opus"},
+  {"test": "suite14_group_formal_by_content", "test-digest": "12c86cc158abff63", "shows": ["contained"], "how": "read", "reader": "opus"}]}

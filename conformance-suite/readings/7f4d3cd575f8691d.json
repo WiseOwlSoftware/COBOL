@@ -1,5 +1,7 @@
 {"rule-digest": "7f4d3cd575f8691d",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "item", "text": "a nonfatal condition in an item that another item of the line follows: execution resumes at that item", "observable": "yes", "restricts": "no"},
+  {"id": "line", "text": "in the last item of a line that another line of the group follows: at that line", "observable": "yes", "restricts": "no"},
+  {"id": "group", "text": "in the last item of a report group that another group follows: at that group", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb8294_nonfatal_condition_in_a_source_clause", "test-digest": "374016eb6cd8434b", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb8294_nonfatal_condition_in_a_source_clause", "test-digest": "374016eb6cd8434b", "shows": ["item"], "how": "read", "reader": "opus"}]}

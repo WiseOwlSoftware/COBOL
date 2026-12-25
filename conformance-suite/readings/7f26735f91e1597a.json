@@ -1,7 +1,11 @@
 {"rule-digest": "7f26735f91e1597a",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "format-1", "text": "GO TO procedure-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "format-2", "text": "GO TO { procedure-name-1 } … DEPENDING ON identifier-1", "observable": "yes", "restricts": "no"},
+  {"id": "one-name", "text": "format 2 with one procedure-name", "observable": "yes", "restricts": "no"},
+  {"id": "no-to", "text": "the optional word TO is left out", "observable": "yes", "restricts": "no"},
+  {"id": "no-on", "text": "the optional word ON is left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb1421_goto_depending_function_identifier", "test-digest": "6f8451b1fe47ad68", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "suite02-alter-removed-control", "test-digest": "9b266248c07466fa", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "suite02-go-to-optional-control", "test-digest": "231ef253e9ccf741", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "pb1421_goto_depending_function_identifier", "test-digest": "6f8451b1fe47ad68", "shows": ["format-1", "format-2"], "how": "read", "reader": "opus"},
+  {"test": "suite02-alter-removed-control", "test-digest": "9b266248c07466fa", "shows": ["format-1"], "how": "read", "reader": "opus"},
+  {"test": "suite02-go-to-optional-control", "test-digest": "231ef253e9ccf741", "shows": ["format-1"], "how": "read", "reader": "opus"}]}

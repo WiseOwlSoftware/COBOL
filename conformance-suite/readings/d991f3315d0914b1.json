@@ -3,12 +3,14 @@
   {"id": "exception", "text": "RAISING EXCEPTION exception-name-1", "observable": "yes", "restricts": "no"},
   {"id": "identifier", "text": "RAISING identifier-1", "observable": "yes", "restricts": "no"},
   {"id": "last", "text": "RAISING LAST", "observable": "yes", "restricts": "no"},
+  {"id": "last-exception", "text": "RAISING LAST EXCEPTION, the optional word EXCEPTION written", "observable": "yes", "restricts": "no"},
   {"id": "error", "text": "WITH ERROR STATUS", "observable": "yes", "restricts": "no"},
   {"id": "normal", "text": "WITH NORMAL STATUS, STATUS literal-1", "observable": "yes", "restricts": "no"},
   {"id": "status-identifier", "text": "STATUS identifier-2", "observable": "yes", "restricts": "no"},
-  {"id": "both", "text": "both phrases, in either order", "observable": "yes", "restricts": "no"}],
+  {"id": "both", "text": "both phrases, in either order", "observable": "yes", "restricts": "no"},
+  {"id": "no-with", "text": "the optional word WITH is left out before ERROR or NORMAL", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "goback_raising_subclass_object", "test-digest": "84361553a3ea5044", "shows": ["identifier"], "how": "read", "reader": "sonnet"},
-  {"test": "goback_status", "test-digest": "be60339fe0014acf", "shows": ["normal", "status-identifier"], "how": "read", "reader": "sonnet"},
-  {"test": "goback_with_error", "test-digest": "158eb4bccd6be50a", "shows": ["error"], "how": "read", "reader": "sonnet"},
-  {"test": "pb407_goback_general_format", "test-digest": "dc2fc94f9fccaebf", "shows": ["exception", "last", "normal", "both"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "goback_raising_subclass_object", "test-digest": "84361553a3ea5044", "shows": ["identifier"], "how": "read", "reader": "opus"},
+  {"test": "goback_status", "test-digest": "be60339fe0014acf", "shows": ["normal", "status-identifier"], "how": "read", "reader": "opus"},
+  {"test": "goback_with_error", "test-digest": "158eb4bccd6be50a", "shows": ["error"], "how": "read", "reader": "opus"},
+  {"test": "pb407_goback_general_format", "test-digest": "dc2fc94f9fccaebf", "shows": ["exception", "last", "normal", "both"], "how": "read", "reader": "opus"}]}
