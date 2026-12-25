@@ -1,0 +1,7 @@
+GOBACK
+FILE   [10First-F]
+FILE-N [10First-F   ]
+EXIT
+FILE   [10Second-F]
+FILE-N [10Second-F  ]
+END
