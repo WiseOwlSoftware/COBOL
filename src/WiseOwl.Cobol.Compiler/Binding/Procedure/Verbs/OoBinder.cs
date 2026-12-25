@@ -1836,7 +1836,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 // A BOOLEAN literal (or a boolean concatenation expression, §2023:8.8.3.3 GR3) is a boolean VALUE with no
                 // storage, so it rides the boolean channel — Table 16's BOOLEAN row (§2023:14.8.2.3.3 rule 2d), the same
                 // receivers the boolean-expression arm takes, from the SAME rule.
-                var boolLitVerdict = ContentArgumentVerdict(oof, LiteralArg(null) with { ContentBool = new BoundBoolLiteral(boolLit.Value) });
+                var boolLitVerdict = ContentArgumentVerdict(oof, LiteralArg(null) with { ContentBool = new BoundBoolLiteral(boolLit.Value) }, literal: true);
                 if (boolLitVerdict.Refusal is { } blErr)
                 {
                     Err($"boolean literal argument {literalText} for formal '{formal.DisplayName}': {blErr}");
@@ -1849,7 +1849,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 // literal) — or a NATIONAL one (§2023:8.3.3.5): the §2023:14.8.2.3.3 verdict the CALL and function activations
                 // get for the same literal (rule 2a's COMPUTE into a numeric formal, else rule 2d's MOVE asked of the
                 // literal's own category — a national literal does not move to an alphanumeric formal, Table 16).
-                var textVerdict = ContentArgumentVerdict(oof, LiteralArg(textLit));
+                var textVerdict = ContentArgumentVerdict(oof, LiteralArg(textLit), literal: foldedAlnum is null);
                 if (textVerdict.Refusal is { } tErr)
                 {
                     Err($"nonnumeric literal argument {literalText} for formal '{formal.DisplayName}': {tErr}");
@@ -1858,9 +1858,9 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 // The BOUND literal crosses, category and all: a national literal is usage NATIONAL, which the
                 // emitter's group arm reads through the one sending codec.
                 return Located(new BoundInvokeArg(formal, null, null, textLit, WriteBack: false, ByContent: true),
-                    textVerdict with { Truncated = textVerdict.Truncated && foldedAlnum is null }, literalText);   // a folded function is no literal
+                    textVerdict, literalText);
             case BoundNumericLiteral numLit:
-                var numVerdict = ContentArgumentVerdict(oof, LiteralArg(numLit));
+                var numVerdict = ContentArgumentVerdict(oof, LiteralArg(numLit), literal: !numLit.FunctionValue);
                 if (numVerdict.Refusal is { } nErr)
                 {
                     Err($"numeric literal argument {numLit.Text} for formal '{formal.DisplayName}' — {nErr}");
@@ -2519,8 +2519,10 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     /// formal means is the invocation's, which the SET rules, read against the formal alone, do not know: they admit no ONLY sender (§2023:14.9.39.3 SR14).
     /// §2023:14.8.2.3.3 names the receiving operand of the activating unit, "an object reference described with that object-class-name and the ONLY phrase" for a method
     /// invoked with one, so the match asks <see cref="OoConformance.ActiveClassFormalMismatch"/>, the relation the conformance asked. A pair it admits is an exact match (2 d) and e):
-    /// the argument evaluates to an object of the class the method is invoked with, or to its factory object).</para></summary>
-    private ArgumentVerdict ContentArgumentVerdict(OoFormal formal, BoundCallArg argument, ObjectRefDescriptor? invokedWith = null)
+    /// the argument evaluates to an object of the class the method is invoked with, or to its factory object).</para>
+    /// <para>An argument the source writes as a <paramref name="literal"/>, no figurative constant and no function's value the binder folded, is described for the exact match as the
+    /// data item it is equivalent to (<see cref="ActivationDescriptions.OfLiteral"/>), and one the formal truncates matches in resolution step 5 alone (<see cref="LiteralTruncation"/>).</para></summary>
+    private ArgumentVerdict ContentArgumentVerdict(OoFormal formal, BoundCallArg argument, ObjectRefDescriptor? invokedWith = null, bool literal = false)
     {
         if (ActivationDescriptions.EitherRefused(formal.Item, argument.Place?.Item)) return default;
         if (host.Params.ContentConformanceReason(formal.Item, argument, invokedWith) is { } refusal)
@@ -2538,33 +2540,22 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 invocation, byReference: false, OoConformance.SetRules(ctx.Edition.Edition), clauses);
             return new ArgumentVerdict(null, mismatch is null ? null : $"{mismatch} (ISO {clauses.MethodMatch} GRL3.{(formal.ByValue ? '5' : '4')}c)", Exact: mismatch is null);
         }
+        var described = literal ? ActivationDescriptions.OfLiteral(argument, ctx.Edition) : a;
         var ofOtherKind = !_resolvedByObject || ActivationDescriptions.OfOtherKind(formal) is not { } other
                 || WiseOwl.Cobol.Runtime.ActivationMatch.ContentMatchViolation(a, other, clauses) is not null ? MethodMatch.None
-            : argument.Value is not BoundNumericLiteral { FunctionValue: false } && DescribedAlike(a, other, clauses) ? MethodMatch.Exact
-            : MethodMatch.Match;
-        return new ArgumentVerdict(null, WiseOwl.Cobol.Runtime.ActivationMatch.ContentMatchViolation(a, f, clauses), SameDescription(formal, argument), ofOtherKind)
-            { Truncated = LiteralTruncation.Truncates(argument, formal.Item) };
+            : DescribedAs(other) ? MethodMatch.Exact : MethodMatch.Match;
+        return new ArgumentVerdict(null, WiseOwl.Cobol.Runtime.ActivationMatch.ContentMatchViolation(a, f, clauses), DescribedAs(f), ofOtherKind)
+            { Truncated = literal && LiteralTruncation.Truncates(argument, formal.Item) };
+
+        bool DescribedAs(WiseOwl.Cobol.Runtime.ActivationDescription parameter) => described is { } d && DescribedAlike(d, parameter, clauses);
     }
 
     /// <summary>Whether an argument passed by content or by value is an EXACT match of its formal (§2023:9.3.6, the three criteria after match
-    /// rule 7): the same class and category, the same object reference description, or the same clauses (<see cref="DescribedAlike"/>). A literal is described as the
-    /// paragraph after the criteria says: a numeric one as an unedited DISPLAY item of its digits, sign and decimal point; any other as an
-    /// item with no PICTURE clause, which is a group's description and never an elementary item's.</summary>
-    private bool SameDescription(OoFormal formal, BoundCallArg argument)
-    {
-        if (argument.Value is BoundNumericLiteral { FunctionValue: false } literal)
-        {
-            string text = literal.Text;
-            int point = text.IndexOf('.');
-            return formal.Item is { BlankWhenZero: false, Pic: { Category: PicCategory.Numeric, Usage: Usage.Display } pic }
-                && pic.Signed == (text[0] is '+' or '-')
-                && pic.Digits == text.Count(char.IsAsciiDigit)
-                && pic.Scale == (point < 0 ? 0 : text.Length - point - 1);
-        }
-        return ActivationDescriptions.OfCallArgument(argument, programRestriction: null, host.OoClasses) is { } a
-            && ActivationDescriptions.OfFormal(formal, host.OoClasses) is { } f
-            && DescribedAlike(a, f, ConformanceChapter.Of(ctx.Edition.Edition));
-    }
+    /// rule 7): the same class and category, the same object reference description, or the same clauses (<see cref="DescribedAlike"/>).</summary>
+    private bool SameDescription(OoFormal formal, BoundCallArg argument) =>
+        ActivationDescriptions.OfCallArgument(argument, programRestriction: null, host.OoClasses) is { } a
+        && ActivationDescriptions.OfFormal(formal, host.OoClasses) is { } f
+        && DescribedAlike(a, f, ConformanceChapter.Of(ctx.Edition.Edition));
 
     /// <summary>⛔ THE CRITERIA OF AN EXACT MATCH OVER TWO DESCRIPTIONS (§2023:9.3.6, 1) to 3)). They are the identities match rule 3 c) to e) states for an argument passed by reference, so that
     /// relation is asked, with one difference: rule 3 e) reads the ANY LENGTH clause of a parameter as one that takes an argument of any length (docs/conformance D-RM1 a)), because an
