@@ -87,7 +87,7 @@ internal sealed class DataNames(ElementEntries entries, MethodTiers tiers, Fores
 
     /// <summary>Record the screen-names the refused SCREEN SECTION <paramref name="section"/> declared, as written in source order, and
     /// answer each distinct name once, as first written, for the declaration funnel (§2023:8.3.2.2).</summary>
-    internal List<string> DeclareScreenNames(object section, IEnumerable<string> names)
+    internal List<string> DeclareScreenNames(object? section, IEnumerable<string> names)
     {
         DeclinedScreenSection = section;
         List<string> declared = [];

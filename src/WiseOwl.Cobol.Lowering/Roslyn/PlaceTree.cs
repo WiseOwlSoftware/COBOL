@@ -868,6 +868,15 @@ internal sealed partial class PlaceTree
         return _b.FieldAt(instance, new FieldRef(declaring, MemberNames.ReportEngineField(reportIndex), RuntimeRefs.Types.CobolReport, false));
     }
 
+    /// <summary>The engine field of the screen record numbered <paramref name="ordinal"/> (<c>ScreenModel.Ordinal</c>): an instance field of the program that declares
+    /// the record, <paramref name="depth"/> programs out (<c>ScreenScope.Depth</c>), read through that program's instance (<see cref="Outer"/>). A GLOBAL screen record is
+    /// one engine (§2023:13.18.27.4 GR2), so the attributes a contained program sets are the ones its container displays.</summary>
+    public EmitPlace ScreenEnginePlace(int ordinal, int depth)
+    {
+        var (declaring, instance) = Outer(depth);
+        return _b.FieldAt(instance, new FieldRef(declaring, MemberNames.ScreenEngineField(ordinal), RuntimeRefs.Types.CobolScreen, false));
+    }
+
     /// <summary>The instance of the program class <paramref name="depth"/> programs out of the unit (0, the unit's own) and its type: <c>this</c> read through each contained
     /// class's <see cref="MemberNames.OuterField"/> in turn (see <see cref="Outer"/>). A depth past the unit's containers is a binder defect, refused as one.</summary>
     private (ModuleType Declaring, EmitExpr Instance) Outer(int depth)

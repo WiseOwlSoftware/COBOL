@@ -312,6 +312,18 @@ public static class BoundStores
         public StoreKind Visit(BoundStop n) => StoreKind.None;
         public StoreKind Visit(BoundStopLiteral n) => StoreKind.None;
         public StoreKind Visit(BoundDisplay n) => StoreKind.None;
+        // DISPLAY screen stores into no data item of the program: its transfers go into the screen items (§2023:14.9.11.4 GR13),
+        // whose temporaries the load steps name. The steps are the statement's own transfers, so every query descends them.
+        public StoreKind Visit(BoundDisplayScreen n) =>
+            Steps(ScreenItems.LoadSteps(n.Item)) is not StoreKind.None and var kind ? kind : Kids(n.OnException, n.NotOnException);
+        // ACCEPT screen stores the CRT status and the cursor locator (§2023:14.9.1.4 GR23), having read the locator to place the
+        // cursor (GR18), and each input item's TO or USING item through the item's bound store (GR22).
+        public StoreKind Visit(BoundAcceptScreen n) =>
+            Hit(n.SpecialNames.Cursor) ? StoreKind.ReadWrite
+            : Hit(n.SpecialNames.CrtStatus) ? StoreKind.Write
+            : Steps(ScreenItems.LoadSteps(n.Item), ScreenItems.StoreSteps(n.Item)) is not StoreKind.None and var kind ? kind
+            : Kids(n.OnException, n.NotOnException);
+        public StoreKind Visit(BoundSetScreenAttribute n) => StoreKind.None;   // an attribute is no data item (§2023:14.9.39.4 GR11)
         // The communication facility's statements read and write the CD's whole area, and RECEIVE keeps the receiving item's unfilled positions.
         public StoreKind Visit(BoundCommunicationStatement n) => StoreOrKids(Hit(n.Area) || Hit(n.Into), StoreKind.ReadWrite, n.NoData, n.WithData);
         // The messaging facility's statements: SEND Format 1 stores the server tag it RETURNS, RECEIVE reads and may set its tag, stores the message into identifier-1 (keeping the positions a shorter message leaves) and its length.
