@@ -323,11 +323,12 @@ The glossary defines terms; it has no behavior of its own to show. The pages of 
 ## Proven by
 
 <!-- generated:proven-by -->
-131 conformance-suite test(s) name a rule of this entry in their header:
+138 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.3.7-SPECIAL-NAMES/l1c01_native_ordinal_positions`
 - `conformance-suite/cases/13.18.54-SUM/pb5022_report_sum_crossfoot_same_group`
 - `conformance-suite/cases/13.18.57-TYPE/pb1299_report_summary_control_footing_only`
+- `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-times-noninteger-identifier`
 - `conformance-suite/cases/5.5-Integer-operands/occurs-signed-integer`
 - `conformance-suite/cases/5.5-Integer-operands/pb859-occurs-zero-times`
 - `conformance-suite/cases/5.5-Integer-operands/pb859_integer_n_zero_permitted`
@@ -406,11 +407,15 @@ The glossary defines terms; it has no behavior of its own to show. The pages of 
 - `conformance-suite/cases/III@1985-section-preamble/1985-GR-III_2-p83`
 - `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p142`
 - `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p142-not-integer-85`
+- `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p142-not-literal-85`
+- `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p142-not-literal-85-control`
 - `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p212`
 - `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p213`
 - `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p213-other-header-85`
 - `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p230`
 - `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p275`
+- `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p275-no-period-85`
+- `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p275-no-period-85-control`
 - `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p275-other-header-85`
 - `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p279`
 - `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p279-control-85`
@@ -442,6 +447,8 @@ The glossary defines terms; it has no behavior of its own to show. The pages of 
 - `conformance-suite/cases/IX.1@1985-INTRODUCTION-TO-THE-INDEXED-I-O/1985-GR-IX_1_1-p1`
 - `conformance-suite/cases/VI.2.3@1985-STRUCTURE/g85_f05_01`
 - `conformance-suite/cases/VI.2.4@1985-END-PROGRAM-HEADER/pb7029-end-program-header-85`
+- `conformance-suite/cases/VI.3.2.1@1985-Structure/pb5168-comment-entry-header-without-period`
+- `conformance-suite/cases/VI.3.2.1@1985-Structure/pb5168-comment-entry-header-without-period-control`
 - `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/1985-GR-VI_6_27_4-10`
 - `conformance-suite/cases/VII.2.5@1985-FILE-STATUS-CLAUSE/1985-SR-VII_2_5_3-1`
 - `conformance-suite/cases/VII.3.3@1985-BLOCK-CONTAINS-CLAUSE/g85_f18_01`

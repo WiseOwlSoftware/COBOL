@@ -1,16 +1,16 @@
       *>--- conformance-case
       *> id: e85-not-phrase-branches-away
       *> rules: [1985-GR-IX.1.3.5-L2.2, 1985-GR-IX.4.5.4-11,
-      *>     1985-GR-VII.4.4.4-11]
+      *>     1985-GR-VII.4.4.4-11, 1985-GR-VIII.1.3.5-L2.2]
       *> accept: [85]
       *> source-format: fixed
       *>---
-      *> §1985:IX.1.3.5 GRL2.2, §1985:IX.4.5.4 GR11c, §1985:VII.4.4.4
-      *> GR11c: "If a procedure branching or conditional statement
+      *> §1985:IX.1.3.5 GRL2.2, §1985:VIII.1.3.5 GRL2.2, §1985:IX.4.5.4
+      *> GR11c, §1985:VII.4.4.4 GR11c: "If a procedure branching or conditional statement
       *> which causes explicit transfer of control is executed, control
       *> is transferred in accordance with the rules for that
       *> statement". The NOT INVALID KEY phrase of a WRITE and of a
-      *> random READ and the NOT AT END phrase of a sequential READ of
+      *> random READ of an indexed and of a relative file and the NOT AT END phrase of a sequential READ of
       *> an indexed and of a sequential file hold a GO TO. A compiler
       *> that returns to the end of the input-output statement displays
       *> a line FELL THROUGH; one that skips the phrase does so too.
@@ -24,6 +24,10 @@
                ORGANIZATION IS INDEXED
                ACCESS MODE IS DYNAMIC
                RECORD KEY IS X-K.
+           SELECT R ASSIGN TO "E85A01R.DAT"
+               ORGANIZATION IS RELATIVE
+               ACCESS MODE IS RANDOM
+               RELATIVE KEY IS R-K.
        DATA DIVISION.
        FILE SECTION.
        FD  S.
@@ -32,6 +36,10 @@
        01  X-R.
            05 X-K PIC X(2).
            05 X-V PIC X(2).
+       FD  R.
+       01  R-R PIC X(4).
+       WORKING-STORAGE SECTION.
+       01  R-K PIC 9 VALUE 1.
        PROCEDURE DIVISION.
        P1.
            OPEN OUTPUT X.
@@ -80,4 +88,25 @@
        P5.
            DISPLAY "P5 AFTER READ " S-R.
            CLOSE S.
+           OPEN OUTPUT R.
+           MOVE "REL1" TO R-R.
+           WRITE R-R
+               INVALID KEY DISPLAY "RELATIVE WRITE INVALID"
+               NOT INVALID KEY GO TO P6.
+           DISPLAY "RELATIVE WRITE FELL THROUGH".
+       P5-B.
+           DISPLAY "P5-B REACHED".
+       P6.
+           DISPLAY "P6 AFTER RELATIVE WRITE".
+           CLOSE R.
+           OPEN INPUT R.
+           READ R
+               INVALID KEY DISPLAY "RELATIVE READ INVALID"
+               NOT INVALID KEY GO TO P7.
+           DISPLAY "RELATIVE READ FELL THROUGH".
+       P6-B.
+           DISPLAY "P6-B REACHED".
+       P7.
+           DISPLAY "P7 AFTER RELATIVE READ " R-R.
+           CLOSE R.
            STOP RUN.
