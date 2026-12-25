@@ -5,5 +5,5 @@
   {"id": "initial-state", "text": "placed in the initial state at each activation", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-13_6_4-1", "test-digest": "e9772f00f059adb9", "shows": ["value", "initial-state"], "how": "read", "reader": "opus"},
-  {"test": "pb1215_method_local_storage_options_initialize", "test-digest": "c45a7049744044b3", "shows": ["options", "value"], "how": "read", "reader": "opus"},
-  {"test": "pb6336_method_ls_address_of_options_initialize", "test-digest": "f87e49904fee826c", "shows": ["options", "value", "initial-state"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1215_method_local_storage_options_initialize", "test-digest": "08c5913a7c3ceefa", "shows": ["options", "value"], "how": "read", "reader": "opus"},
+  {"test": "pb6336_method_ls_address_of_options_initialize", "test-digest": "0543bec2eebab1e8", "shows": ["options", "value", "initial-state"], "how": "read", "reader": "opus"}]}

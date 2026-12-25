@@ -41,6 +41,7 @@
   {"test": "g2mov15_table17_admitted_cells", "test-digest": "ea6e0f3a00e95801", "shows": ["national-conversion", "editing", "de-editing", "space-fill", "space-fill-national", "usage-conversion", "boolean", "integer-item", "integer-national"], "how": "read", "reader": "opus"},
   {"test": "l1_move_numeric_sign_rules", "test-digest": "329329e780bde7c4", "shows": ["signed-receiver", "unsigned-sender", "unsigned-receiver"], "how": "read", "reader": "opus"},
   {"test": "move_dynamic_length_item_to_itself", "test-digest": "ba7dcd3cf635afa5", "shows": ["same-item"], "how": "read", "reader": "opus"},
+  {"test": "move_national_literal_integer_and_edited_space_fill", "test-digest": "c965f67843ffecba", "shows": ["editing", "space-fill-edited", "space-fill-national-edited", "integer-national-literal"], "how": "read", "reader": "opus"},
   {"test": "move_unchanged_transfer_sign_and_integer_senders", "test-digest": "9b4ca3484f64492a", "shows": ["space-fill", "sign-combined", "same-usage", "integer-item", "item-over-31", "integer-literal", "literal-over-31", "underflow-usage"], "how": "read", "reader": "opus"},
   {"test": "pb4537_numeric_to_justified_keeps_low_digits", "test-digest": "a427948210e0abc1", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5351_all_literal_integer_sender", "test-digest": "1781925cad9cf94a", "shows": ["integer-figurative"], "how": "read", "reader": "opus"},
