@@ -272,8 +272,8 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
             if (clause.GetChild(i) is ITerminalNode { Symbol.Type: var type } word)
             {
                 if (type is Core.PLUS or Core.PLUSWORD) return ScreenPositionKind.Plus;
-                if (type is Core.MINUS || type == Core.IDENTIFIER && word.GetText().Equals("MINUS", StringComparison.OrdinalIgnoreCase))
-                    return ScreenPositionKind.Minus;
+                // The one word the clause itself has as an IDENTIFIER token is MINUS (CobolScreen.g4, screenLineClause).
+                if (type is Core.MINUS or Core.IDENTIFIER) return ScreenPositionKind.Minus;
             }
         return ScreenPositionKind.Absolute;
     }
@@ -534,14 +534,6 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
     {
         if (clause is null) return default;
         using var at = Edition.At(clause);
-        bool isLine = clause is Core.ScreenLineClauseContext;
-        if (!color)
-            for (int i = 0; i < clause.ChildCount; i++)
-                if (clause.GetChild(i) is ITerminalNode { Symbol.Type: Core.IDENTIFIER } word && !word.GetText().Equals("MINUS", StringComparison.OrdinalIgnoreCase))
-                    Edition.Error(DiagnosticCatalog.ScreenPositionSign, $"{where}: the {(isLine ? "LINE" : "COLUMN")} clause writes "
-                        + $"'{word.GetText()}' before its operand, where the format has PLUS, +, MINUS or - ("
-                        + (isLine ? Rule("§2002:13.16.33.1", "§2014:13.18.35.1", "§2023:13.18.35.2")
-                                  : Rule("§2002:13.16.14.1", "§2014:13.18.14.1", "§2023:13.18.14.2")) + ", format 2)");
         if (reference is not null)
         {
             int index = _pending.Record.Items.Sum(i => scope.EntryOf(i).Operands.Count) + _pending.Operands.Count;

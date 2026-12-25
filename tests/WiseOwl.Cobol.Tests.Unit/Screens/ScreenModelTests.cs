@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Screens;
 /// <summary>
 /// What the binder makes of a screen record (docs/rearchitecture/DESIGN-screen-facility.md sections 2.2 to 2.6, 3.1 to 3.3): the
 /// entry tree, each entry's layout row with the clause hierarchy resolved, the transfers of each elementary item, and the items a
-/// qualified-screen-name names. The construction switch is on.
+/// qualified-screen-name names.
 /// </summary>
 public sealed class ScreenModelTests
 {
