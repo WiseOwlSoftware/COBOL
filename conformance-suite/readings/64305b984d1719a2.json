@@ -1,0 +1,7 @@
+{"rule-digest": "64305b984d1719a2",
+ "parts": [
+  {"id": "ascending", "text": "the printable items must be defined in ascending column number order", "observable": "yes", "restricts": "yes"},
+  {"id": "unique", "text": "each printable item defined occupies a unique sequence of contiguous character positions", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb1222-column-out-of-order", "test-digest": "49c64a46380871f2", "shows": ["ascending"], "how": "read", "reader": "opus"},
+  {"test": "pb1222-column-overlap", "test-digest": "bf5a35f3bd76d1ab", "shows": ["unique"], "how": "read", "reader": "opus"}]}

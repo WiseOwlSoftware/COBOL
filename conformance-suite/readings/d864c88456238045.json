@@ -1,0 +1,9 @@
+{"rule-digest": "d864c88456238045",
+ "parts": [
+  {"id": "justified", "text": "JUSTIFIED", "observable": "yes", "restricts": "yes"},
+  {"id": "synchronized", "text": "SYNCHRONIZED", "observable": "yes", "restricts": "yes"},
+  {"id": "usage", "text": "USAGE (other than USAGE IS DISPLAY)", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13n2-group-value-synchronized", "test-digest": "92a620bd7dfabbb9", "shows": ["synchronized"], "how": "read", "reader": "opus"},
+  {"test": "pb184-group-value-justified", "test-digest": "5cb10cab22478f04", "shows": ["justified"], "how": "read", "reader": "opus"},
+  {"test": "pb184-group-value-non-display", "test-digest": "72ecb6b1d372478a", "shows": ["usage"], "how": "read", "reader": "opus"}]}

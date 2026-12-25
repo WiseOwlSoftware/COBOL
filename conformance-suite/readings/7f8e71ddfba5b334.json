@@ -1,0 +1,6 @@
+{"rule-digest": "7f8e71ddfba5b334",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-13_16_40_2-1", "test-digest": "21fa93a045189cdd", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1273-property-in-method-storage", "test-digest": "b1f3ca446e49dba0", "shows": ["rule"], "how": "read", "reader": "opus"}]}

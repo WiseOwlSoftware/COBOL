@@ -1,0 +1,7 @@
+{"rule-digest": "5c83be528dcdd72a",
+ "parts": [
+  {"id": "integer", "text": "integer", "observable": "yes", "restricts": "yes"},
+  {"id": "literal", "text": "numeric literals", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13n2-value-subscript-data-name", "test-digest": "a6ef8b211332db98", "shows": ["literal"], "how": "read", "reader": "opus"},
+  {"test": "g2-value-sr15-decimal-ws", "test-digest": "0ccc80f9e49e6d39", "shows": ["integer"], "how": "read", "reader": "opus"}]}

@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: 2002-SR-13_14_2-12
-      *> rules: [2002-SR-13.14.2-12, 2014-SR-13.16.2-12]
+      *> rules: [2002-SR-13.14.2-12, 2014-SR-13.16.2-12, SR-13.16.3-12]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2002-SR-13_14_2-12-ok
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.14.2 SR12 (Data description entry). A refusal: the
       *> rule forbids line 6 of the program below, and WiseOwl refuses
@@ -14,7 +15,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-A PIC X(5).
-       01 WS-B SAME AS WS-A VALUE "HELLO".
+<<     01 WS-B SAME AS WS-A VALUE "HELLO".
        PROCEDURE DIVISION.
            MOVE "HELLO" TO WS-B
            DISPLAY WS-B

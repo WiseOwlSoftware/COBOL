@@ -1,0 +1,7 @@
+{"rule-digest": "2c602139a36b8ee7",
+ "parts": [
+  {"id": "nonnumeric", "text": "Literal-1 must be a nonnumeric literal.", "observable": "yes", "restricts": "yes"},
+  {"id": "two-characters", "text": "Literal-1 must be a two-character literal.", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13d-code-literal-numeric", "test-digest": "7d8c3dbf2ad95847", "shows": ["nonnumeric"], "how": "read", "reader": "opus"},
+  {"test": "c13d-code-one-character", "test-digest": "3491938e27ea660f", "shows": ["two-characters"], "how": "read", "reader": "opus"}]}

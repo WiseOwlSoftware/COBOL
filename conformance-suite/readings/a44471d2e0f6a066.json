@@ -1,0 +1,5 @@
+{"rule-digest": "a44471d2e0f6a066",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13r-picture-two-currency-floating-flagged", "test-digest": "a2c04e795348cdbc", "shows": ["rule"], "how": "read", "reader": "opus"}]}

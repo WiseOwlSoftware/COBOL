@@ -1,0 +1,7 @@
+{"rule-digest": "ebd7e5dc7a4931ae",
+ "parts": [
+  {"id": "integer-4", "text": "Integer-4 shall be nonnegative", "observable": "yes", "restricts": "yes"},
+  {"id": "integer-5", "text": "integer-5, if both are present, shall be greater than integer-4", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13d-occurs-dynamic-from-negative", "test-digest": "77f2d4f1d38e0b0b", "shows": ["integer-4"], "how": "read", "reader": "opus"},
+  {"test": "c13d-occurs-dynamic-to-not-greater", "test-digest": "1446161be7fb93b9", "shows": ["integer-5"], "how": "read", "reader": "opus"}]}

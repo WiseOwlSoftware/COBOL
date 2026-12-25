@@ -1,9 +1,10 @@
       *>--- conformance-case
       *> id: g2-sd-open
-      *> rules: [2002-SR-13.3.5.2-3, SR-9.1.19-p2, 2014-SR-13.4.5.2-3,
-      *>    2014-SR-9.1.16-p2, 2014-SR-9.1.17-p2]
+      *> rules: [2002-SR-13.3.5.2-3, 2014-SR-13.4.5.2-3, SR-13.4.6.3-3,
+      *>    SR-9.1.19-p2, 2014-SR-9.1.16-p2, 2014-SR-9.1.17-p2]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: g2-sd-open-ok
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.3.5.2 SR3 - "File-name-1 shall not be specified in an
       *> input-output statement." S is the file-name of an SD entry;
@@ -24,7 +25,7 @@
            05 S-KEY PIC X(4).
        PROCEDURE DIVISION.
        MAIN.
-           OPEN INPUT S.
+<<         OPEN INPUT S.
            DISPLAY "COMPILED".
            STOP RUN.
        END PROGRAM G2SD02.

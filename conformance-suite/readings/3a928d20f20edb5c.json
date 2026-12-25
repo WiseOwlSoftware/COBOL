@@ -1,0 +1,5 @@
+{"rule-digest": "3a928d20f20edb5c",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb3567-value-plus-literal-unsigned-subject", "test-digest": "75b43f26dff0f53a", "shows": ["rule"], "how": "read", "reader": "opus"}]}

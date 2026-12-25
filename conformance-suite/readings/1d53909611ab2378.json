@@ -1,0 +1,5 @@
+{"rule-digest": "1d53909611ab2378",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb1280-redefines-character-over-mid-byte-bits", "test-digest": "73de5af55f1148fa", "shows": ["rule"], "how": "read", "reader": "opus"}]}
