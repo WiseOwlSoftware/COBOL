@@ -1,0 +1,7 @@
+{"rule-digest": "a29533eb9fce117f",
+ "parts": [
+  {"id": "beginning", "text": "The beginning of the area described by data-name-3 must not be to the left of the beginning of the area described by data-name-2", "observable": "yes", "restricts": "yes"},
+  {"id": "end", "text": "The end of the area described by data-name-3 must be to the right of the end of the area described by data-name-2", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb1283-renames-thru-precedes", "test-digest": "9e981cc739fed8bf", "shows": ["beginning"], "how": "read", "reader": "opus"},
+  {"test": "pb1283-renames-thru-subordinate", "test-digest": "67b88d0b5182bb7a", "shows": ["end"], "how": "read", "reader": "opus"}]}

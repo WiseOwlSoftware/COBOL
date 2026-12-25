@@ -2,8 +2,10 @@
       *> id: pb1285-report-in-two-clauses
       *> rules: [SR-13.14.3-1, SR-13.18.46.3-2, 2014-SR-13.14.2-1,
       *>    2014-SR-13.18.46.2-2]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb1285-report-in-two-clauses-ok
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1285. ISO/IEC 1989:2023 13.18.46.3 SR2: "Each report-name-1 may appear in only one REPORT
       *> clause." (cite.py OK), and 13.14.3 SR1: "There shall be one and only one REPORT clause specifying
@@ -19,7 +21,7 @@
        DATA DIVISION.
        FILE SECTION.
        FD RPT REPORT IS R-A.
-       FD RPT2 REPORT IS R-A.
+<<     FD RPT2 REPORT IS R-A.
        REPORT SECTION.
        RD R-A.
        01 DET-A TYPE DE LINE PLUS 1.

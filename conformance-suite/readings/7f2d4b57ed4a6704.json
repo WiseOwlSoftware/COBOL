@@ -1,0 +1,11 @@
+{"rule-digest": "7f2d4b57ed4a6704",
+ "parts": [
+  {"id": "object", "text": "a data item of class object", "observable": "yes", "restricts": "yes"},
+  {"id": "message-tag", "text": "of class message-tag", "observable": "yes", "restricts": "yes"},
+  {"id": "pointer", "text": "or pointer", "observable": "yes", "restricts": "yes"},
+  {"id": "strongly-typed", "text": "or a strongly-typed group item", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "message-tag-refused-redefines-subject", "test-digest": "16b0dfc8983ef147", "shows": ["message-tag"], "how": "read", "reader": "opus"},
+  {"test": "redefines-object-subject", "test-digest": "4ed12588b26d555d", "shows": ["object"], "how": "read", "reader": "opus"},
+  {"test": "redefines-pointer-subject", "test-digest": "ab2fb257cc5c629d", "shows": ["pointer"], "how": "read", "reader": "opus"},
+  {"test": "redefines-strongly-typed-group-subject", "test-digest": "1c4f522440cf9d45", "shows": ["strongly-typed"], "how": "read", "reader": "opus"}]}

@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: pb183-usage-progptr-in-group
-*> rules: [SR-13.18.60.3-14, 2014-SR-13.18.60.2-14]
+*> rules: [SR-13.18.60.3-14, 2014-SR-13.18.60.2-14,
+*>    2002-SR-13.16.58.2-13]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: usage_program_pointer_level_01
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO 13.18.60.3 SR14 - the PROGRAM-POINTER category, the third of the three the model can express
 *> today. (FUNCTION-POINTER is staged loud at ParseUsage - the P13 prototype band - and MESSAGE-TAG
@@ -12,7 +14,7 @@ PROGRAM-ID. NEGPB183C.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
 01 G.
-   05 PP USAGE PROGRAM-POINTER.
+   05 PP USAGE PROGRAM-POINTER. *> <<
    05 F PIC X(4).
 PROCEDURE DIVISION.
 MAIN.

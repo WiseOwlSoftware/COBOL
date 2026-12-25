@@ -1,0 +1,7 @@
+{"rule-digest": "aeca2e90d1c544c6",
+ "parts": [
+  {"id": "conform", "text": "the class of the literal shall conform to that of the data item", "observable": "yes", "restricts": "yes"},
+  {"id": "undefined", "text": "if the class is otherwise undefined, then the class of the data item shall be that of the literal", "observable": "no", "restricts": "no", "clause": "§2023:13.18.60.3 SR13", "quote": "otherwise, a USAGE DISPLAY clause is implied"}],
+ "pairs": [
+  {"test": "pb646-national-numeric-edited-value-class", "test-digest": "0c1642925abaa6c7", "shows": ["conform"], "how": "read", "reader": "opus"},
+  {"test": "pb646-numeric-edited-value-national-class", "test-digest": "423213369a18e5d8", "shows": ["conform"], "how": "read", "reader": "opus"}]}

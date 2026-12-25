@@ -1,0 +1,7 @@
+{"rule-digest": "178174606152214c",
+ "parts": [
+  {"id": "a", "text": "a) If the current report group is a report heading, the minimum last line number of the report group plus integer-2 shall be less than the FIRST DETAIL integer.", "observable": "yes", "restricts": "yes"},
+  {"id": "b", "text": "b) If the current report group is a page footing, the minimum last line number of the report group plus integer-2 shall not exceed the page limit.", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13d-next-group-footing-relative-range", "test-digest": "5dcc936afa0d8241", "shows": ["b"], "how": "read", "reader": "opus"},
+  {"test": "c13d-next-group-heading-relative-range", "test-digest": "24bafdf253526081", "shows": ["a"], "how": "read", "reader": "opus"}]}

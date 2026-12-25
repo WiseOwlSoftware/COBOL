@@ -1,0 +1,7 @@
+{"rule-digest": "dcf6716afa4c5503",
+ "parts": [
+  {"id": "integer-1", "text": "integer-1 shall be greater than or equal to zero", "observable": "yes", "restricts": "yes"},
+  {"id": "integer-2", "text": "integer-2 shall be greater than integer-1", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13d-occurs-integer-1-negative", "test-digest": "f5aa3958d6b5f80f", "shows": ["integer-1"], "how": "read", "reader": "opus"},
+  {"test": "c13d-occurs-integer-2-not-greater", "test-digest": "512e6ef26a867506", "shows": ["integer-2"], "how": "read", "reader": "opus"}]}

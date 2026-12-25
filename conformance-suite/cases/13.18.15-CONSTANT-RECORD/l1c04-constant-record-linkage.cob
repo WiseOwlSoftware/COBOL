@@ -1,33 +1,21 @@
       *>--- conformance-case
       *> id: l1c04-constant-record-linkage
       *> rules: [SR-13.18.15.3-1, 2014-SR-13.18.15.2-1]
+      *> flag: {kind: syntax, at: {from: 2014}}
+      *> control: l1c04-constant-record-linkage-ok
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> ISO §2023:13.18.15.3 SR1 — a CONSTANT RECORD entry in the LINKAGE
-      *>   SECTION is rejected.
-      *>   "The CONSTANT RECORD clause may be specified only in the
-      *>     local-storage or
-      *>    working-storage sections."
-      *>   cite.py --check 13.18.15.3 "The CONSTANT RECORD clause may be
-      *>     specified only in
-      *>     the local-storage or working-storage sections" -> OK
-      *>       §2023:13.18.15.3 SR1 (Syntax rules)
-      *> The linkage section is neither of the two sections SR1 admits,
-      *>   so the entry below
-      *> violates SR1 and nothing else (level 01, no REDEFINES/BASED/ANY
-      *>   LENGTH/BWZ/SYNC,
-      *> never stored into). COBOL1549 = constant-record-rule, "WS/LS
-      *>   sections only (SR1)".
-      *> Not rejected below 2014 by THIS rule: CONSTANT RECORD is itself a
-      *>   2014 construct there (COBOL0900).
+      *> §2023:13.18.15.3 SR1: "The CONSTANT RECORD clause may be specified
+      *> only in the local-storage or working-storage sections."
+      *> (§2014:13.18.15.2 SR1 says the same.)
+      *> This leg: a record of the linkage section.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1C04A.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 W-X PIC X VALUE "A".
        LINKAGE SECTION.
-       01 LK-CFG CONSTANT RECORD.
+<<     01 LK-CFG CONSTANT RECORD.
           05 LK-TAG PIC X(4) VALUE "COBL".
        PROCEDURE DIVISION.
        MAIN.

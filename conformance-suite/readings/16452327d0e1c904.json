@@ -1,0 +1,8 @@
+{"rule-digest": "16452327d0e1c904",
+ "parts": [
+  {"id": "other-class", "text": "when literal-2 is of a class other than alphanumeric or national, the value of literal-2 shall be less than the value of literal-3", "observable": "yes", "restricts": "yes"},
+  {"id": "alphanumeric-national", "text": "when literal-2 is of class alphanumeric or national, and the runtime collating sequence is known, the value of literal-2 shall be less than the value of literal-3", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13n2-value-thru-alnum-descending", "test-digest": "d21aac4e0160bbfc", "shows": ["alphanumeric-national"], "how": "read", "reader": "opus"},
+  {"test": "c13n2-value-thru-numeric-descending", "test-digest": "7946b3c10e994c56", "shows": ["other-class"], "how": "read", "reader": "opus"},
+  {"test": "pb7980-range-31-digits-descending", "test-digest": "45338886abdc9db6", "shows": ["other-class"], "how": "read", "reader": "opus"}]}

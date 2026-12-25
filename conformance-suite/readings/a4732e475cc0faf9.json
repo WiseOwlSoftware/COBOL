@@ -1,0 +1,5 @@
+{"rule-digest": "a4732e475cc0faf9",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb883-sum-rounded-without-column", "test-digest": "9a7574c3a996792e", "shows": ["rule"], "how": "read", "reader": "opus"}]}

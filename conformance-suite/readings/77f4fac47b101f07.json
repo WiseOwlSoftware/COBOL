@@ -1,0 +1,17 @@
+{"rule-digest": "77f4fac47b101f07",
+ "parts": [
+  {"id": "nonzero", "text": "shall be greater than zero", "observable": "yes", "restricts": "yes"},
+  {"id": "ascending", "text": "they shall be in ascending order, with equality allowed", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13r-page-first-detail-before-heading-flagged", "test-digest": "917b899ea891d594", "shows": ["ascending"], "how": "read", "reader": "opus"},
+  {"test": "c13r-page-first-detail-zero-flagged", "test-digest": "771bf98151dd0143", "shows": ["nonzero"], "how": "read", "reader": "opus"},
+  {"test": "c13r-page-footing-before-last-detail-flagged", "test-digest": "c983d4bfe836e354", "shows": ["ascending"], "how": "read", "reader": "opus"},
+  {"test": "c13r-page-footing-over-limit-flagged", "test-digest": "25a14f6865070b4f", "shows": ["ascending"], "how": "read", "reader": "opus"},
+  {"test": "c13r-page-footing-zero-flagged", "test-digest": "618c0d9244700cde", "shows": ["nonzero"], "how": "read", "reader": "opus"},
+  {"test": "c13r-page-heading-zero-flagged", "test-digest": "25271d5830630bb9", "shows": ["nonzero"], "how": "read", "reader": "opus"},
+  {"test": "c13r-page-last-detail-before-first-detail-flagged", "test-digest": "99b8fbc92655f0ff", "shows": ["ascending"], "how": "read", "reader": "opus"},
+  {"test": "c13r-page-last-detail-before-last-heading-flagged", "test-digest": "056b4b9b6c0b2a3c", "shows": ["ascending"], "how": "read", "reader": "opus"},
+  {"test": "c13r-page-last-detail-zero-flagged", "test-digest": "1a382dbbdf98aa07", "shows": ["nonzero"], "how": "read", "reader": "opus"},
+  {"test": "c13r-page-last-heading-before-first-detail-flagged", "test-digest": "41e96bb069d0c52c", "shows": ["ascending"], "how": "read", "reader": "opus"},
+  {"test": "c13r-page-last-heading-zero-flagged", "test-digest": "9385452d84c19de0", "shows": ["nonzero"], "how": "read", "reader": "opus"},
+  {"test": "c13r-page-limit-zero-flagged", "test-digest": "39d62d7ad2aa6fd2", "shows": ["nonzero"], "how": "read", "reader": "opus"}]}
