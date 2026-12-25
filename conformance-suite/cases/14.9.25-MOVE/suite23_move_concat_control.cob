@@ -15,9 +15,11 @@
 *> numeric, whose arguments are alphabetic.
 *> CONCAT(A1 X1), an alphabetic argument beside one that is not, is
 *> alphanumeric too, so the same move is legal; its letters are no
-*> boolean characters, so it is compiled and not executed.
+*> boolean characters, so it is compiled and not executed. So is
+*> CONCAT(A1 A2 X1), whose last argument alone is not alphabetic.
 *> Fails if CONCAT of alphanumeric arguments gives a value of another
-*> class, or if a character is lost.
+*> class, if only the first two arguments are looked at, or if a
+*> character is lost.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. MOVCAT23.
 DATA DIVISION.
@@ -34,6 +36,7 @@ MAIN-P.
     MOVE FUNCTION CONCAT(X1 X2) TO BO
     IF BO = B"1011" DISPLAY "BOOLEAN 1011" ELSE DISPLAY "WRONG" END-IF
     IF X1 = "ZZ" MOVE FUNCTION CONCAT(A1 X1) TO BO END-IF
+    IF X1 = "ZZ" MOVE FUNCTION CONCAT(A1 A2 X1) TO BO END-IF
     MOVE FUNCTION CONCAT(X1 X2) TO NU
     MOVE NU TO E
     DISPLAY "NUMERIC " E
