@@ -253,6 +253,34 @@ public sealed class ScreenPlacementTests
         Assert.Equal(ScreenConditions.StartingColumn, log.All);
     }
 
+    /// <summary>An identifier of 18 digits can hold a number far beyond the terminal; the sums of such numbers stay numbers
+    /// beyond the terminal (§2023:13.18.14.4 GR19, §2023:13.18.35.4 GR14) and never come back into it.</summary>
+    [Fact]
+    public void NumbersFarBeyondTheTerminal_StayBeyondIt()
+    {
+        // 01 S.  05 A PIC X COLUMN WS-HUGE.  05 B PIC X COLUMN PLUS WS-HUGE.  05 C PIC X LINE PLUS WS-HUGE.
+        // 05 D PIC X LINE PLUS WS-HUGE.  05 E PIC X LINE 2 COLUMN 2.
+        ScreenOperand Huge(ScreenPositionKind kind) => new(kind, 0, 0);
+        ScreenFieldSpec[] layout =
+        [
+            Group(-1),
+            Item(0, 1, column: Huge(ScreenPositionKind.Absolute)),
+            Item(0, 1, column: Huge(ScreenPositionKind.Plus)),
+            Item(0, 1, Huge(ScreenPositionKind.Plus)),
+            Item(0, 1, Huge(ScreenPositionKind.Plus)),
+            Item(0, 1, At(2), At(2)),
+        ];
+        ScreenConditionLog log = default;
+
+        PlacedField[] fields = ScreenPlacement.Place(layout, long.MaxValue, 1, _ => long.MaxValue, Size, ref log);
+
+        Assert.Equal([false, false, false, false, false], fields.Select(f => f.Participates));
+        Assert.Equal(
+            [ScreenConditions.LineNumber | ScreenConditions.StartingColumn, ScreenConditions.LineNumber | ScreenConditions.StartingColumn,
+             ScreenConditions.LineNumber, ScreenConditions.LineNumber, ScreenConditions.LineNumber],
+            fields.Select(f => f.Conditions));
+    }
+
     /// <summary>§2023:13.18.14.4 GR19, second paragraph: "if the starting column and length of a screen item are such that the
     /// field would extend outside the end of the terminal line, the EC-SCREEN-ITEM-TRUNCATED exception condition is set to exist
     /// and the field is truncated at the end of the line". Columns 78 to 80 hold 3 of A's 10 positions; A is an input item, and
