@@ -350,6 +350,34 @@ compilation group" (§2023:4.2.12: "to indicate use of an archaic language eleme
 reporting such use once per group would give control and test the same diagnostic. So the generator refuses such a
 line at an edition where its control holds another element of that kind; a diagnostic per use is a WiseOwl pin. A site
 in a declared library text is found at that file's line or at the COPY statement's.
+*As built:* a test marks its line with `<<` alone, spelled for the reference format in effect at the line, as SOURCE FORMAT, PUSH and POP directives
+leave it. No runner takes a mark out of the program, so in free form `<<` in columns 1-6 would be program text that every compiler refuses, and the
+test would pass without its rule: the generator refuses it. **A site of several lines** is for a rule about entries that disagree, such as a prototype
+and its definition: the text says that they shall agree and not which of them is wrong, so a compiler reports at the one it reads last, or at
+the other. The test marks one line of each entry in conflict, and no other line, and its `flag` says in `conflict` which entries they are and
+why each is one. A diagnostic at any one of the marked lines is the flag. The generator refuses several marks without `conflict`, a
+`conflict` on a test of another kind than `syntax`, and two marks in one entry or statement; that each marked entry is in the conflict is the
+reader's to judge (§6.1.1).
+
+**A site that holds an archaic or obsolete element.** Where a flagged test of kind `syntax` marks a clause of the VALIDATE facility, a compiler that
+indicates the use of an obsolete element (§2023:4.2.13) reports at the marked line whether or not it sees the violation. So the control marks
+the same place, which holds the same elements, and **what the compiler reports there of the control is no flag of the test**. Both are compiled
+with the warning mechanism invoked, because it can be what the report of the element needs. The judge reads no message (decision 2). It tells
+two diagnostics apart by their severity and code, where the adapter's `diagnostic` pattern reads them (its groups `severity` and `code`), and
+by nothing else:
+
+- It decides that a violation was reported when a marked line draws a diagnostic of a severity or code that the control's place does not: an
+  error where the control draws a warning, or a warning of another code.
+- It cannot decide when every diagnostic at the marked lines has a severity and code that the control draws too: a second report of the
+  element, or a report of the violation that a compiler without codes gives as one more warning. The number does not settle it, since a test
+  that writes two obsolete clauses where its control writes one draws two reports of the element. The verdict is then FAIL: such a test never
+  passes on the report of the element alone, and an adapter whose compiler prints a code reads it.
+
+`harness/marked_elements.py` holds what each entry of the four editions' lists is written with (§1985:C.1; §2002:G.1, G.2; §2014:F.1, F.2; §2023:F.1,
+F.2), its self-test holds the table to those lists, and it reads the whole entry or statement of a marked line. The generator refuses a control that
+marks another number of lines than its test, or a place that holds other elements at an edition of the flag. Where the place of a
+flagged test holds such an element and its control marks no line, `generate.py --check` names the test in a NOTE: until its control marks the
+place, or the flag leaves out the edition, a report of the element alone passes it.
 
 **Which rows may be `syntax` flags.** FMT rows, and SR rows `identified-as` syntax rules by the heading they sit under:
 1,310 SR rows sit under "Syntax rules" and 65 under other headings (`review-fidelity/sr_headings.py`). For those 65, as
@@ -370,19 +398,22 @@ its lines flag.
 **The verdict of a flagged test**, judged in order:
 1. the control's solo program did not compile: NOT APPLICABLE (a compiler lacking the feature gets no vacuous PASS);
 2. the control's solo program, under the same mechanism (flag-mode, the `conformance` command, or the directive's option
-   off or the POP successful), reports a diagnostic at its site: NOT DISCRIMINATING. Not a FAIL, because §2023:4.2.2, unlike §2023:4.2.10, has no "shall flag only",
+   off or the POP successful), reports a diagnostic at its site, and the test reports there none of another severity or code: NOT DISCRIMINATING. Not a FAIL, because §2023:4.2.2, unlike §2023:4.2.10, has no "shall flag only",
    and the harness cannot tell an informational message from a flag;
 3. the test's legs report a diagnostic at a line of its site: PASS;
 4. its flag compile reports a diagnostic the control's does not, elsewhere or unlocated: UNLOCATED;
 5. otherwise: FAIL.
 
+*As built*, step 2 is judged where the control marks its site, and the runners have no verdict NOT DISCRIMINATING or UNLOCATED: the outcome of steps
+2 and 4 is FAIL, whose reason names the lines of the diagnostics reported.
+
 *As built, kinds `directive` and `repository`:* the test names the editions in `accept` and in `flag: {kind: directive, at: ...}`, marks one line, and names its
 `control`, an accepted test that marks the same place and in which the flagged text or the enabled option is missing: the directive is
-not there, or it says OFF. The manifest entry is that of an accepted test with `flag`, `control` and `line` beside its output, and the entry of
-the control carries its own `line`. Both runners judge the control first (steps 1 and 2 above), then the test's ordinary compile, then the marked line,
-then the output. The compile must report more diagnostics at the marked line than the control draws at its own, and a test that does
+not there, or it says OFF. The manifest entry is that of an accepted test with `flag`, `control` and `lines` beside its output, and the entry of
+the control carries its own `lines`. Both runners judge the control first (steps 1 and 2 above), then the test's ordinary compile, then the marked line,
+then the output. The compile must report at the marked line a diagnostic of a severity or code that the control does not draw at its own, and a test that does
 not is a FAIL (`no diagnostic at the marked line`, bucket `accepted-must-reject`). So a compiler that ignores the directive fails whatever else it
-says of the line, one that has a remark of its own there passes when the flag comes beside it, and a pair whose control says OFF, or has
+says of the line, one that has a remark of its own there passes when a flag of another severity or code comes beside it, and a pair whose control says OFF, or has
 no directive, shows the rules of OFF and of the default too: "If OFF is specified, flagging for the selected option or options is disabled"
 (§2023:7.3.14.4 GR3, §2023:7.3.15.4 GR3). A test has one marked line, so a rule that flags two statements has two tests. A test of this kind also has its
 file in `wiseowl/diagnostics/`, with `warn-at`. The tests of FLAG-85 and FLAG-NATIVE-ARITHMETIC (2002 and 2014) are still plain accepted tests
@@ -1257,7 +1288,7 @@ tests/nist/crosswalk/<program>.json    each NIST-85 program's units and disposit
   A sibling's cases are a case file under `harness/selftests/` (scripts/selftest_layout.py); `generate.py --self-test`
   runs its own cases and then every case file, and the Unit assembly's `HarnessSelfTestDriftTests` runs it, so CI and
   build-local hold every sibling to its cases (kb/Work PB7497).
-- **A program is read once.** What the text of one test states (its words, its word stream, its marked line, the lint's
+- **A program is read once.** What the text of one test states (its words, its word stream, its marked lines with the archaic and obsolete elements they hold, the lint's
   refusals) is `harness/program_reading.py`'s `read`, a function of one value, `Program`, and of the readers' code: it opens no
   file and reads no inventory. `Store` keeps each reading in one file of the user's cache directory, under the digest of that value
   and of the readers' source, so an unchanged test costs a lookup in every worktree and test process of the host, and a changed test,
