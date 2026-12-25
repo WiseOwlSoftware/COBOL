@@ -1,10 +1,12 @@
 # DESIGN - screen handling (the SCREEN SECTION, ACCEPT and DISPLAY of a screen, SET ATTRIBUTE)
 
-> **Status: DESIGN, not built. The facility is declined** (`docs/conformance/4/SCREEN.md`): `CobolScreen.g4` parses it and the one funnel
-> `src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs` refuses it by name (COBOL1560, COBOL1707). The owner has put screen support on the
-> roadmap for after the open edition work (kb/Work PB9099). Section 9 lists the decisions that are the owner's; every other choice here is
-> the codebase's (CLAUDE.md, Ownership). Every quotation of a standard in this document passed `python scripts/spec/cite.py --check`.
-> Section 11 separates what was measured from what is not.
+> **Status: BUILT and CLAIMED.** The module is claimed whole at 2002, 2014 and 2023 (`docs/conformance/5/A.4.2.md`; section 11, row
+> 2002-DOC-B.3-1, and section 14 of the conformance statement). The choices of section 2.14 are the determinations of
+> `docs/conformance/7/` (rows I1 to I11, I13) and `docs/conformance/3/` and `3.1/` (`D-SCREEN-…`, rows I12 and U1 to U10), and the
+> user manual's chapter is `docs/manual/user-guide/screens.md`. Sections 7 and 8 say what the claim obliged and the order the
+> module was built in. Section 9 lists the decisions that are the owner's; every other choice here is the codebase's (CLAUDE.md,
+> Ownership). Every quotation of a standard in this document passed `python scripts/spec/cite.py --check`. Section 11 separates
+> what was measured from what is not.
 
 ## 1. Scope and authority
 
