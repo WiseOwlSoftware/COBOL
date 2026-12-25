@@ -51,6 +51,11 @@ public static class ScreenStatement
         return text.Length == size ? text : text.Length > size ? text[..size] : text.PadRight(size);
     }
 
+    /// <summary>The occurrence number the program's subscripts take for the one the engine passes: an item in a table of one occurrence
+    /// has number 0 in the layout and is occurrence 1 of its table.</summary>
+    [GeneratedCodeCallable]
+    public static long Occurrence(int number) => number < 1 ? 1 : number;
+
     /// <summary>Whether the cursor locator is stored (§2023:14.9.1.4 GR23; rows U5 and U6).</summary>
     [GeneratedCodeCallable]
     public static bool StoresCursor(ScreenOutcome outcome)

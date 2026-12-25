@@ -27,7 +27,7 @@ using static WiseOwl.Cobol.Lowering.ProgramClassRefs;
 /// (<see cref="EmitMethodUseMachinery"/>).</para>
 /// </summary>
 internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchState, ProgramClassRefs classRefs, DebugRunnerEmitter debugRunner, EcState ecState,
-    ReportSectionEmitter reportSection, SequentialIoEmitter seqIo, KeyedIoEmitter keyedIo,
+    ReportSectionEmitter reportSection, ScreenSectionEmitter screenSection, SequentialIoEmitter seqIo, KeyedIoEmitter keyedIo,
     EcEmitter ec, IStatementSink statements, TransactionEmitter transactions, CommunicationEmitter communication)
 {
     private static readonly ArrayType Flags = new(Bool);
@@ -50,6 +50,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
         members.AddRange(AlterSwitchEmitter.SegmentState(bound, b, self, out bool segmentEntry));   // an independent segment's initial state (§1985:XVI.1.4.3)
         dispatchState.SegmentEntry = segmentEntry;
         members.AddRange(reportSection.EmitReportMembers());   // per-report engine fields, presence probes and line compose methods (Verbs/ReportSectionEmitter.cs)
+        members.AddRange(screenSection.EmitScreenMembers());   // per screen record its engine field and the methods the engine calls back (Verbs/ScreenSectionEmitter.cs)
         if (ctx.Element.DebugActive) members.AddRange(debugRunner.Fields(bound, b));
         members.Add(Activate());
         // The machinery also emits for a declarative-FREE program whose statements carry enabled EC-I-O checking
@@ -107,6 +108,15 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
                     construct.AddRange(reportSection.EmitReportConstruction());
                     body.Add(b.If(b.Unary(UnaryOp.Not, b.Load(constructed)), b.Block([.. construct])));
                 }
+            }
+            // The screen engines of an instance are constructed once: a fresh instance (the first CALL, after a CANCEL, an INITIAL program) is the initial state, in
+            // which "the attributes of screen items are set as specified in the screen description entry" (§2023:14.6.2.3.2).
+            if (ctx.Data.Screens.Declared.Count > 0)
+            {
+                var constructed = Field(b, self, "__screensConstructed", Bool);
+                var construct = new List<EmitStmt> { Set(b, constructed, b.Constant(Bool, true)) };
+                construct.AddRange(screenSection.EmitScreenConstruction());
+                body.Add(b.If(b.Unary(UnaryOp.Not, b.Load(constructed)), b.Block([.. construct])));
             }
             // The APPLY COMMIT clause becomes active with its element (ISO §2023:12.4.6.3.4 GR5) — after the
             // registration, because commit control sets the connector's registered posture (FileRegistry.RegisterCommitControl).
