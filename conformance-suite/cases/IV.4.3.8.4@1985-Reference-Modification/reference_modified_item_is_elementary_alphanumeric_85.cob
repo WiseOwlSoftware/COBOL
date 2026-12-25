@@ -14,6 +14,8 @@
       *> AE: the four letters fill the whole of XXBXX without its B.
       *> ED: 12 stands at the left of ZZ9, where an edited 12 is at
       *> the right.
+      *> GP: the three characters 005 of a group are an elementary
+      *> item, so the MOVE to ZZ9 edits them; a group move copies 005.
       *> Fails if the modified item keeps the JUSTIFIED clause or the
       *> PICTURE of the item it is part of.
        IDENTIFICATION DIVISION.
@@ -23,6 +25,9 @@
        01  J PIC X(5) JUSTIFIED RIGHT.
        01  AE PIC XXBXX.
        01  ED PIC ZZ9.
+       01  GP.
+           05  GA PIC X VALUE "0".
+           05  GB PIC X(3) VALUE "057".
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE SPACES TO J.
@@ -32,4 +37,6 @@
            DISPLAY "AE=[" AE "]".
            MOVE "12" TO ED (1:3).
            DISPLAY "ED=[" ED "]".
+           MOVE GP (1:3) TO ED.
+           DISPLAY "GP=[" ED "]".
            STOP RUN.
