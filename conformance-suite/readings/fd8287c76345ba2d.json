@@ -1,0 +1,9 @@
+{"rule-digest": "fd8287c76345ba2d",
+ "parts": [
+  {"id": "terminal", "text": "a terminal provides I-O by a screen and a keyboard", "observable": "no", "restricts": "no", "clause": "§2002:9.2.1", "quote": "A terminal provides I-O via a screen and a keyboard", "reason": "a definition of the word terminal"},
+  {"id": "grid", "text": "a screen is a grid of rows and columns, a column one alphanumeric character position wide", "observable": "yes", "restricts": "no"},
+  {"id": "one-to-one", "text": "one column corresponds to one character of the alphanumeric character set", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "the correspondence between a column and a national character", "observable": "implementor", "restricts": "no", "clause": "§2002:9.2.1", "quote": "There is a fixed correspondence, specified by the implementor, between a column and a character in the computer's national coded character set", "reason": "the implementor states it"},
+  {"id": "note", "text": "NOTE 1: a proportional font is not specified", "observable": "no", "restricts": "no", "clause": "§2002:9.2.1", "quote": "does not specify the manner of presenting data on a screen in a proportional font", "reason": "a note that says what the standard leaves out"}],
+ "pairs": [
+  {"test": "2002-GR-9_2_1-p1", "test-digest": "20f685089d0cdf6d", "shows": ["grid", "one-to-one"], "how": "read", "reader": "opus-screen-2"}]}

@@ -1,0 +1,20 @@
+{"rule-digest": "0ed8527eeb8e2016",
+ "parts": [
+  {"id": "rendition", "text": "how the terminal renders the attributes", "observable": "implementor", "restricts": "no", "clause": "§2002:B.3", "quote": "The rendition of the monochromatic, polychromatic or other attributes specified by the following clauses is dependent upon a terminal device capable of supporting them", "reason": "The effect is on the terminal alone and depends on the device."},
+  {"id": "background-color", "text": "only the rendition depends on the device: an entry with BACKGROUND-COLOR is accepted and its item takes the input", "observable": "yes", "restricts": "no"},
+  {"id": "bell", "text": "only the rendition depends on the device: an entry with BELL is accepted and its item takes the input", "observable": "yes", "restricts": "no"},
+  {"id": "blink", "text": "only the rendition depends on the device: an entry with BLINK is accepted and its item takes the input", "observable": "yes", "restricts": "no"},
+  {"id": "foreground-color", "text": "only the rendition depends on the device: an entry with FOREGROUND-COLOR is accepted and its item takes the input", "observable": "yes", "restricts": "no"},
+  {"id": "highlight", "text": "only the rendition depends on the device: an entry with HIGHLIGHT is accepted and its item takes the input", "observable": "yes", "restricts": "no"},
+  {"id": "lowlight", "text": "only the rendition depends on the device: an entry with LOWLIGHT is accepted and its item takes the input", "observable": "yes", "restricts": "no"},
+  {"id": "reverse-video", "text": "only the rendition depends on the device: an entry with REVERSE-VIDEO is accepted and its item takes the input", "observable": "yes", "restricts": "no"},
+  {"id": "underline", "text": "only the rendition depends on the device: an entry with UNDERLINE is accepted and its item takes the input", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "scr-fmt-background-color", "test-digest": "36838f6a050cf650", "shows": ["background-color"], "how": "read", "reader": "opus-screen-5"},
+  {"test": "scr-fmt-foreground-color", "test-digest": "340077e91caf1943", "shows": ["foreground-color"], "how": "read", "reader": "opus-screen-5"},
+  {"test": "scr-show-word-bell", "test-digest": "385bc71045321ef2", "shows": ["bell"], "how": "read", "reader": "opus-screen-5"},
+  {"test": "scr-show-word-blink", "test-digest": "dabf54acb9b8ca7e", "shows": ["blink"], "how": "read", "reader": "opus-screen-5"},
+  {"test": "scr-show-word-highlight", "test-digest": "0f70d0ef13f00803", "shows": ["highlight"], "how": "read", "reader": "opus-screen-5"},
+  {"test": "scr-show-word-lowlight", "test-digest": "cc4597b88b07e9dd", "shows": ["lowlight"], "how": "read", "reader": "opus-screen-5"},
+  {"test": "scr-show-word-reverse-video", "test-digest": "39bc81adfcc11770", "shows": ["reverse-video"], "how": "read", "reader": "opus-screen-5"},
+  {"test": "scr-show-word-underline", "test-digest": "fa9901d2f19a854c", "shows": ["underline"], "how": "read", "reader": "opus-screen-5"}]}

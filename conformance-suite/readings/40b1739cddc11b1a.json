@@ -1,0 +1,6 @@
+{"rule-digest": "40b1739cddc11b1a",
+ "parts": [
+  {"id": "syntax", "text": "an implementation that claims the element accepts the syntax of the HIGHLIGHT clause", "observable": "yes", "restricts": "no"},
+  {"id": "function", "text": "an implementation that claims the element provides the functionality of the HIGHLIGHT clause", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.30.3 GR2", "quote": "the characters that constitute the screen item will be displayed in the foreground color at the highest intensity", "reason": "the effect is on the terminal alone"}],
+ "pairs": [
+  {"test": "scr-show-word-highlight", "test-digest": "0f70d0ef13f00803", "shows": ["syntax"], "how": "read", "reader": "opus-screen-8"}]}

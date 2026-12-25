@@ -1,0 +1,13 @@
+{"rule-digest": "3774f1eb426ed0b8",
+ "parts": [
+  {"id": "zero", "text": "the value 0, the low end of the range, is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "seven", "text": "the value 7, the high end of the range, is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "above", "text": "a value above 7 is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-13_16_21_2-2", "test-digest": "df8850813c2c04d8", "shows": ["zero", "seven"], "how": "read", "reader": "opus-screen-4"},
+  {"test": "2002-SR-13_16_4_2-2", "test-digest": "66153c2684707bea", "shows": ["zero", "seven"], "how": "read", "reader": "opus-screen-4"},
+  {"test": "scr-legal-color-numbers-0-and-7", "test-digest": "f15e75e85d024241", "shows": ["zero", "seven"], "how": "read", "reader": "opus-screen-4", "places": 2},
+  {"test": "scr-sr-background-color-8", "test-digest": "baec37bda30d58af", "shows": ["above"], "how": "read", "reader": "opus-screen-4"},
+  {"test": "scr-sr-background-color-8-control", "test-digest": "a5cdfd8ff75b731e", "shows": ["seven"], "how": "read", "reader": "opus-screen-4"},
+  {"test": "scr-sr-foreground-color-8", "test-digest": "08a247de77e98449", "shows": ["above"], "how": "read", "reader": "opus-screen-4"},
+  {"test": "scr-sr-foreground-color-8-control", "test-digest": "ddd3a5a8ed1c9fd5", "shows": ["seven"], "how": "read", "reader": "opus-screen-4"}]}

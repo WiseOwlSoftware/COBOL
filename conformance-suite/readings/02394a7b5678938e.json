@@ -1,0 +1,6 @@
+{"rule-digest": "02394a7b5678938e",
+ "parts": [
+  {"id": "accepted", "text": "the ERASE clause takes the word EOL, as it takes END OF LINE", "observable": "yes", "restricts": "no"},
+  {"id": "same-effect", "text": "EOL clears what END OF LINE clears", "observable": "implementor", "restricts": "no", "clause": "§2002:13.16.19.3 GR1", "quote": "a portion of the screen is cleared during the execution of a DISPLAY screen statement", "reason": "the effect is on the terminal alone; no data item receives it"}],
+ "pairs": [
+  {"test": "2002-SR-13_16_19_2-1", "test-digest": "35136da3932eb124", "shows": ["accepted"], "how": "read", "reader": "opus-screen-4"}]}

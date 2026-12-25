@@ -1,0 +1,7 @@
+{"rule-digest": "63539d64a9067b87",
+ "parts": [
+  {"id": "no-effect-in-display", "text": "TO has no effect during a DISPLAY", "observable": "yes", "restricts": "no"},
+  {"id": "effect-in-accept", "text": "TO has its effect during an ACCEPT that references the item", "observable": "yes", "restricts": "no"},
+  {"id": "no-effect-in-other-accept", "text": "it has none during an ACCEPT that references other items alone", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_54_3-2", "test-digest": "92e2a57de05e1df9", "shows": ["no-effect-in-display"], "how": "read", "reader": "opus-screen-1"}]}

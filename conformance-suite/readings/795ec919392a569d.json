@@ -1,0 +1,9 @@
+{"rule-digest": "795ec919392a569d",
+ "parts": [
+  {"id": "name", "text": "EC-SCREEN-LINE-NUMBER is an exception-name a program can write", "observable": "yes", "restricts": "no"},
+  {"id": "nonfatal", "text": "the condition is nonfatal (NF): execution goes on after it", "observable": "yes", "restricts": "no"},
+  {"id": "condition", "text": "the condition is set to exist by an item whose line number exceeds the terminal size", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_12_1_5-T14_96", "test-digest": "899e7033b0ec1799", "shows": ["name", "nonfatal"], "how": "read", "reader": "opus-screen-2"},
+  {"test": "scr-show-ec-screen-in-raising-and-raise", "test-digest": "f7631277c899aa9d", "shows": ["name", "nonfatal"], "how": "read", "reader": "opus-screen-2"},
+  {"test": "scr-show-line-beyond-the-last", "test-digest": "c349e51d74638c15", "shows": ["name", "nonfatal", "condition"], "how": "read", "reader": "opus-screen-2"}]}

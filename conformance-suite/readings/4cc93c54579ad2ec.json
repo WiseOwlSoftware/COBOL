@@ -1,0 +1,5 @@
+{"rule-digest": "4cc93c54579ad2ec",
+ "parts": [
+  {"id": "rule", "text": "the screen format of the DISPLAY statement is a language element an implementation may support: its syntax is accepted and it works", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_10_3-14", "test-digest": "1d78df0f56e110cd", "shows": ["rule"], "how": "read", "reader": "opus-screen-2"}]}

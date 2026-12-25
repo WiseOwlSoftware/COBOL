@@ -4,4 +4,5 @@
   {"id": "record", "text": "a data-name identifies a record of a record description entry", "observable": "yes", "restricts": "no"},
   {"id": "screen", "text": "a data-name identifies a screen item of a screen description entry", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb1403_letterless_words_by_type", "test-digest": "2f65700860da5778", "shows": ["item", "record"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1403_letterless_words_by_type", "test-digest": "2f65700860da5778", "shows": ["item", "record"], "how": "read", "reader": "opus"},
+  {"test": "scr-show-accept-names-an-item-of-the-record", "test-digest": "e0a305bdaf830139", "shows": ["item", "screen"], "how": "read", "reader": "opus-screen-7"}]}

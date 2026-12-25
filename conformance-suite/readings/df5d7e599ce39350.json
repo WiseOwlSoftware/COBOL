@@ -6,4 +6,5 @@
  "pairs": [
   {"test": "2002-SR-8_10-T1_44", "test-digest": "09ee246de046462f", "shows": ["elsewhere"], "how": "read", "reader": "opus"},
   {"test": "SR-8_10-all-words", "test-digest": "2cdd7cec431248ff", "shows": ["elsewhere"], "how": "read", "reader": "opus"},
+  {"test": "scr-show-word-reverse-video", "test-digest": "39bc81adfcc11770", "shows": ["screen", "set-attribute", "elsewhere"], "how": "read", "reader": "opus-screen-8"},
   {"test": "suite14_context_sensitive_words_as_names", "test-digest": "22cd8d4d842f8aae", "shows": ["elsewhere"], "how": "read", "reader": "opus"}]}

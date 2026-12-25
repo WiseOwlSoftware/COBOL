@@ -1,0 +1,14 @@
+{"rule-digest": "6a0ffcb9af3eb3c7",
+ "parts": [
+  {"id": "value-refused", "text": "a group with VALUE items and no TO or USING item is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "from-refused", "text": "a group with FROM items and no TO or USING item is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "other-group", "text": "a TO or USING item outside the group named in the ACCEPT does not count: the group is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "value-to", "text": "a group with VALUE and TO items is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "value-using", "text": "a group with VALUE and USING items is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "from-to", "text": "a group with FROM and TO items is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "from-using", "text": "a group with FROM and USING items is accepted", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-14_8_1_2-4", "test-digest": "e0fa815cde899b03", "shows": ["value-to"], "how": "read", "reader": "opus-screen-5"},
+  {"test": "scr-legal-accept-group-with-output-and-input-items", "test-digest": "4f1e2f6a8e5a5a3a", "shows": ["value-to", "value-using", "from-to", "from-using"], "how": "read", "reader": "opus-screen-5"},
+  {"test": "scr-sr-accept-group-of-value-items", "test-digest": "2620e86857a00185", "shows": ["value-refused"], "how": "read", "reader": "opus-screen-5"},
+  {"test": "scr-sr-accept-group-of-value-items-control", "test-digest": "00d83c7eae62370c", "shows": ["value-using"], "how": "read", "reader": "opus-screen-5"}]}

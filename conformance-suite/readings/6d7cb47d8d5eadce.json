@@ -1,0 +1,12 @@
+{"rule-digest": "6d7cb47d8d5eadce",
+ "parts": [
+  {"id": "behavior", "text": "the entry specifies the behavior of the item", "observable": "yes", "restricts": "no"},
+  {"id": "size", "text": "the entry specifies the size of the item", "observable": "yes", "restricts": "no"},
+  {"id": "location", "text": "the entry specifies the location of the item", "observable": "yes", "restricts": "no"},
+  {"id": "attributes", "text": "the entry specifies the attributes of the item", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.1.4 GR19", "quote": "each screen item is displayed on the terminal screen in accordance with any attributes specified in its screen description entry", "reason": "seen on the terminal alone; no program reads it back"},
+  {"id": "accept", "text": "an ACCEPT screen statement can reference the item", "observable": "yes", "restricts": "no"},
+  {"id": "display", "text": "a DISPLAY screen statement can reference the item", "observable": "yes", "restricts": "no"},
+  {"id": "contents-to-item", "text": "the contents of the associated data item become the contents of the screen item", "observable": "yes", "restricts": "no"},
+  {"id": "keyed-to-data", "text": "the value the operator keys into the item is placed in the associated data item", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_15-p1", "test-digest": "dd1e456b3444454d", "shows": ["behavior", "size", "location", "accept", "keyed-to-data"], "how": "read", "reader": "opus-screen-1"}]}

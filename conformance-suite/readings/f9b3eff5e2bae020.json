@@ -1,0 +1,7 @@
+{"rule-digest": "f9b3eff5e2bae020",
+ "parts": [
+  {"id": "accepted", "text": "an INITIALIZE clause that names the SCREEN section is accepted, and the program runs with its screen items", "observable": "yes", "restricts": "no"},
+  {"id": "fill", "text": "the data items of the screen section hold the fill character in the initial state", "observable": "no", "restricts": "no", "clause": "§2023:14.9.1.4 GR13", "quote": "For elementary screen items that have no FROM, USING, or VALUE clause, the initial value is as if a MOVE statement were executed with the screen item as the receiving field.", "reason": "No statement reads a screen item that has no FROM, USING or VALUE clause but the ACCEPT, which gives the item its value first; a FROM, USING or VALUE clause gives it another."}],
+ "pairs": [
+  {"test": "pb152_options_initialize_sections", "test-digest": "83120b51c3da7d66", "shows": [], "how": "read", "reader": "opus-screen-5"},
+  {"test": "scr-show-options-initialize-screen", "test-digest": "e8d36110ebc801f8", "shows": ["accepted"], "how": "read", "reader": "opus-screen-5"}]}

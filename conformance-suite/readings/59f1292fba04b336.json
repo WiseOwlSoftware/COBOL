@@ -27,6 +27,7 @@
   {"id": "repeated-category", "text": "format 11: several locale categories", "observable": "yes", "restricts": "no"},
   {"id": "infinity-positive", "text": "format 15: FLOAT-INFINITY SIGN POSITIVE", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "GR-14_9_39_4-10", "test-digest": "6a46b4f5da48cd11", "shows": ["object"], "how": "read", "reader": "opus-screen-5"},
   {"test": "GR-14_9_39_4-26", "test-digest": "c4506c95df1a7dbe", "shows": ["save-locale"], "how": "read", "reader": "opus"},
   {"test": "GR-14_9_39_4-27", "test-digest": "ac40a00bd02c4f89", "shows": ["save-user-default"], "how": "read", "reader": "opus"},
   {"test": "GR-14_9_39_4-28", "test-digest": "f2724419a8f17265", "shows": ["exception"], "how": "read", "reader": "opus"},
@@ -49,6 +50,7 @@
   {"test": "pb8120_set_pointer_order", "test-digest": "5224412a24c8c503", "shows": ["data-pointer", "repeated-pointer"], "how": "read", "reader": "opus"},
   {"test": "pb8120_set_program_pointer_order", "test-digest": "1534995dbd8d79e6", "shows": ["program-pointer"], "how": "read", "reader": "opus"},
   {"test": "pointer_arith", "test-digest": "2465b7adff187d67", "shows": ["data-pointer"], "how": "read", "reader": "opus"},
+  {"test": "scr-fmt-set-attribute-word-lists", "test-digest": "65d91c00f64d63d4", "shows": ["attribute"], "how": "read", "reader": "opus-screen-5"},
   {"test": "set-message-tag", "test-digest": "7b30cc8970ecfb9c", "shows": ["message-tag"], "how": "read", "reader": "opus"},
   {"test": "set-size-to-a-fraction-below-one-half", "test-digest": "08a6c305ed6f2bfa", "shows": ["size-expression"], "how": "read", "reader": "opus"},
   {"test": "set_attribute_each_other_word", "test-digest": "1812fb6ebb31785e", "shows": ["attribute"], "how": "read", "reader": "opus"},

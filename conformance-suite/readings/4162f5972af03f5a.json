@@ -1,0 +1,9 @@
+{"rule-digest": "4162f5972af03f5a",
+ "parts": [
+  {"id": "full-alone", "text": "FULL without JUSTIFIED is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "justified-alone", "text": "JUSTIFIED without FULL is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "both", "text": "FULL with JUSTIFIED is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-13_15_2-8", "test-digest": "504cf67f47bae6ac", "shows": ["full-alone"], "how": "read", "reader": "opus-screen-3"},
+  {"test": "scr-sr-full-with-justified", "test-digest": "90a91e3f693dcade", "shows": ["both"], "how": "read", "reader": "opus-screen-3"},
+  {"test": "scr-sr-full-with-justified-control", "test-digest": "975a62c88605bc45", "shows": ["full-alone"], "how": "read", "reader": "opus-screen-3"}]}

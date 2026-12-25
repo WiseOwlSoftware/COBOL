@@ -1,0 +1,8 @@
+{"rule-digest": "751c2908d7ecd9f7",
+ "parts": [
+  {"id": "empty", "text": "with FULL and REQUIRED the normal termination key has no effect while the field is empty", "observable": "yes", "restricts": "no"},
+  {"id": "part-filled", "text": "it has no effect while a part of the field is filled", "observable": "yes", "restricts": "no"},
+  {"id": "filled", "text": "it takes effect once the field is filled", "observable": "yes", "restricts": "no"},
+  {"id": "numeric", "text": "a numeric field of value zero is not filled either, though FULL alone would take it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_24_2-6", "test-digest": "9cf6738ca4710b09", "shows": ["empty", "part-filled", "filled"], "how": "read", "reader": "opus-screen-1"}]}

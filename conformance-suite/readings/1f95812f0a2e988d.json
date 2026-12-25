@@ -31,6 +31,8 @@
   {"test": "l1c30_thru_through_equivalent", "test-digest": "a3200cb9f8b6cfbb", "shows": ["through"], "how": "read", "reader": "opus"},
   {"test": "national_alphabets_of_10646_agree", "test-digest": "f933eaf04e885c74", "shows": ["alphabet", "symbolic"], "how": "read", "reader": "opus"},
   {"test": "pb7482-special-names-sequence-2002", "test-digest": "d6d3f7ea029f35a1", "shows": ["decimal-point"], "how": "read", "reader": "opus"},
+  {"test": "scr-fmt-crt-status-without-is", "test-digest": "143539d1b1d6e7fc", "shows": [], "how": "read", "reader": "opus-screen-6"},
+  {"test": "scr-fmt-cursor-without-is", "test-digest": "3361199ad7d435a3", "shows": [], "how": "read", "reader": "opus-screen-6"},
   {"test": "suite02_code_set_forms", "test-digest": "92b6cb796c8fbe31", "shows": ["code-name"], "how": "read", "reader": "opus"},
   {"test": "suite02_locale_clause_after_symbolic_characters", "test-digest": "5c62fe8b6b80bfb2", "shows": ["locale", "symbolic-short"], "how": "read", "reader": "opus"},
   {"test": "suite02_locale_clause_without_is", "test-digest": "4273ae675d2a3abb", "shows": ["locale", "alphabet-locale"], "how": "read", "reader": "opus"},

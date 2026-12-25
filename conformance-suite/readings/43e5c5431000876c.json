@@ -1,0 +1,18 @@
+{"rule-digest": "43e5c5431000876c",
+ "parts": [
+  {"id": "working-storage", "text": "an alphanumeric item of 4 characters of the working-storage section is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "local-storage", "text": "an alphanumeric item of 4 characters of the local-storage section is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "file-section", "text": "an item of the file section is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "linkage-section", "text": "an item of the linkage section is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "alphanumeric", "text": "an item of 4 character positions that is not alphanumeric is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "fewer-characters", "text": "an item of fewer than 4 characters is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "more-characters", "text": "an item of more than 4 characters is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-12_2_6_2-26", "test-digest": "9fe1de538a19d286", "shows": ["working-storage"], "how": "read", "reader": "opus-screen-3"},
+  {"test": "scr-legal-crt-status-item-of-each-section", "test-digest": "6bb636cbf3cfbd70", "shows": ["working-storage", "local-storage"], "how": "read", "reader": "opus-screen-3"},
+  {"test": "scr-sr-crt-status-in-the-file-section", "test-digest": "46b82faca8afb4f7", "shows": ["file-section"], "how": "read", "reader": "opus-screen-3"},
+  {"test": "scr-sr-crt-status-in-the-file-section-control", "test-digest": "6e96e3972613acde", "shows": ["working-storage"], "how": "read", "reader": "opus-screen-3"},
+  {"test": "scr-sr-crt-status-in-the-linkage-section", "test-digest": "21aa8d0517ba9910", "shows": ["linkage-section"], "how": "read", "reader": "opus-screen-3"},
+  {"test": "scr-sr-crt-status-in-the-linkage-section-control", "test-digest": "e3088554608f67f4", "shows": ["working-storage"], "how": "read", "reader": "opus-screen-3"},
+  {"test": "scr-sr-crt-status-of-5-characters", "test-digest": "80209d1ccf88d233", "shows": ["more-characters"], "how": "read", "reader": "opus-screen-3"},
+  {"test": "scr-sr-crt-status-of-5-characters-control", "test-digest": "d09bc0c1852e64a0", "shows": ["working-storage"], "how": "read", "reader": "opus-screen-3"}]}

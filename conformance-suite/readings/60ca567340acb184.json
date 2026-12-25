@@ -1,0 +1,5 @@
+{"rule-digest": "60ca567340acb184",
+ "parts": [
+  {"id": "rule", "text": "the subject of a TO clause is an input screen item", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_54_3-1", "test-digest": "37b2feb99554b6d8", "shows": ["rule"], "how": "read", "reader": "opus-screen-1"}]}

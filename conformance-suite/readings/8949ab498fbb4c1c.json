@@ -1,0 +1,10 @@
+{"rule-digest": "8949ab498fbb4c1c",
+ "parts": [
+  {"id": "exit", "text": "an EC-SCREEN condition in the RAISING phrase of EXIT", "observable": "yes", "restricts": "no"},
+  {"id": "goback", "text": "an EC-SCREEN condition in the RAISING phrase of GOBACK", "observable": "yes", "restricts": "no"},
+  {"id": "header", "text": "an EC-SCREEN condition in the RAISING phrase of the procedure division header", "observable": "no", "restricts": "no", "clause": "§2014:14.2.2 SR7", "quote": "Exception-name-1 shall be a level-3 exception-name for EC-USER.", "reason": "The header admits no EC-SCREEN name, so no legal program writes one there."},
+  {"id": "use", "text": "an EC-SCREEN condition in the USE statement", "observable": "yes", "restricts": "no"},
+  {"id": "raise", "text": "an EC-SCREEN condition in the RAISE statement", "observable": "yes", "restricts": "no"},
+  {"id": "turn", "text": "an EC-SCREEN condition in the TURN directive", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "scr-show-ec-screen-in-raising-and-raise", "test-digest": "f7631277c899aa9d", "shows": ["exit", "goback", "use", "raise", "turn"], "how": "read", "reader": "opus-screen-7"}]}

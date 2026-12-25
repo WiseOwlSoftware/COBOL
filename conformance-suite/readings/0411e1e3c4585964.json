@@ -1,0 +1,11 @@
+{"rule-digest": "0411e1e3c4585964",
+ "parts": [
+  {"id": "picture", "text": "data consistent with the PICTURE of the item is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "numeric-numval", "text": "a numeric item accepts what NUMVAL accepts as its argument", "observable": "yes", "restricts": "no"},
+  {"id": "edited-numval-c", "text": "a numeric-edited item accepts what NUMVAL-C accepts as its argument", "observable": "yes", "restricts": "no"},
+  {"id": "when-verified", "text": "when the entered data is verified", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.1.4 GR20", "quote": "It is implementor-defined when the entered data is verified", "reason": "the text leaves the time to the implementor"},
+  {"id": "inconsistent-data", "text": "what inconsistent data causes: the exception condition, or an error until it is corrected", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.1.4 GR20", "quote": "It is implementor-defined whether inconsistent data causes the EC-DATA-INCOMPATIBLE exception condition to exist", "reason": "either reaction conforms, so no program shows a refusal"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_1_3-20", "test-digest": "724a725a4bb32f1f", "shows": ["picture", "edited-numval-c"], "how": "read", "reader": "opus-screen-2"},
+  {"test": "GR-14_9_1_4-20", "test-digest": "b83a169589c7b000", "shows": ["picture", "edited-numval-c"], "how": "read", "reader": "opus-screen-2"},
+  {"test": "scr-show-accept-keyed-numeric-data", "test-digest": "5fde46abd3544713", "shows": ["numeric-numval", "edited-numval-c"], "how": "read", "reader": "opus-screen-2"}]}

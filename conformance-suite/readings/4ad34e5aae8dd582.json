@@ -1,0 +1,8 @@
+{"rule-digest": "4ad34e5aae8dd582",
+ "parts": [
+  {"id": "not-displayed", "text": "data of a screen item with the SECURE clause is not displayed on the screen", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.50.3 GR3", "quote": "prevent data corresponding to a screen item that has been specified with the SECURE clause from being displayed on the screen", "reason": "the effect is on the terminal alone"},
+  {"id": "cursor", "text": "the cursor appears at the screen location of the input screen item during the ACCEPT", "observable": "yes", "restricts": "no"},
+  {"id": "keyed-not-displayed", "text": "data keyed by the operator into the item is not displayed", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.50.3 GR3", "quote": "any data keyed by the terminal operator will not be displayed", "reason": "the effect is on the terminal alone"},
+  {"id": "both-unchanged", "text": "an item both input and output: the contents of its screen location stay as before the ACCEPT, and the operator cannot change them", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.50.3 GR3", "quote": "the contents of the screen location of the screen item prior to the execution of the ACCEPT screen statement remain unchanged and are unchangeable by the terminal operator", "reason": "the rule speaks of the contents of the screen location, which the terminal alone shows"}],
+ "pairs": [
+  {"test": "scr-show-secure-cursor-at-the-input-item", "test-digest": "80dbc9be300f6588", "shows": ["cursor"], "how": "read", "reader": "opus-screen-8"}]}

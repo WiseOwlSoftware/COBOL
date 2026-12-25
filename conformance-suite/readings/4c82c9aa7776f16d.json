@@ -11,5 +11,6 @@
   {"test": "GR-13_18_35_4-9", "test-digest": "e4341052eea184d9", "shows": ["repeat"], "how": "read", "reader": "sonnet"},
   {"test": "pb1221_report_keyword_prefixes", "test-digest": "6da50448a3bdcfa8", "shows": ["words"], "how": "read", "reader": "sonnet"},
   {"test": "pb7608-report-synonym-spellings", "test-digest": "253c706a8a1b31bb", "shows": ["words"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "scr-fmt-screen-description-entry", "test-digest": "983f09fa63a2d24d", "shows": ["screen"], "how": "read", "reader": "opus-screen-6"},
   {"test": "suite02_line_of_each_report_group", "test-digest": "3f4f0c6955a0c5c3", "shows": ["integer", "relative", "next-page"], "how": "read", "reader": "opus"},
   {"test": "suite23_page_fit_test_every_form", "test-digest": "10d67414ea9d55e0", "shows": ["integer"], "how": "read", "reader": "sonnet"}]}

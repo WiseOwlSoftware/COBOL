@@ -1,0 +1,7 @@
+{"rule-digest": "8310c641a673aae9",
+ "parts": [
+  {"id": "blank-screen", "text": "BLANK SCREEN loses no contents of a screen item during an ACCEPT, when the items are shown or when the cursor enters", "observable": "yes", "restricts": "no"},
+  {"id": "blank-line", "text": "BLANK LINE loses no contents of a screen item during an ACCEPT", "observable": "yes", "restricts": "no"},
+  {"id": "picture", "text": "nothing is cleared on the terminal during an ACCEPT", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.7.3 GR1", "quote": "is cleared during the execution of a DISPLAY screen statement before data is transferred to the screen item", "reason": "seen on the terminal alone; no program reads it back"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_7_2-5", "test-digest": "d96b263c9c7b6d42", "shows": ["blank-screen", "blank-line"], "how": "read", "reader": "opus-screen-1"}]}

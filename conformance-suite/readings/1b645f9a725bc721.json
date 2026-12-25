@@ -1,0 +1,14 @@
+{"rule-digest": "1b645f9a725bc721",
+ "parts": [
+  {"id": "start-display", "text": "a DISPLAY of an item whose explicit column exceeds the columns of the terminal sets EC-SCREEN-STARTING-COLUMN", "observable": "yes", "restricts": "no"},
+  {"id": "start-accept", "text": "an ACCEPT of such an item sets EC-SCREEN-STARTING-COLUMN", "observable": "yes", "restricts": "no"},
+  {"id": "start-implicit", "text": "the same for an implicit column number: relative, or taken from the preceding item", "observable": "yes", "restricts": "no"},
+  {"id": "out-display", "text": "the item takes no part in the DISPLAY", "observable": "yes", "restricts": "no"},
+  {"id": "out-accept", "text": "the item takes no part in the ACCEPT, and the other items do", "observable": "yes", "restricts": "no"},
+  {"id": "truncated-display", "text": "a DISPLAY of an item that starts on the line and extends beyond its end sets EC-SCREEN-ITEM-TRUNCATED, not the other condition", "observable": "yes", "restricts": "no"},
+  {"id": "truncated-accept", "text": "an ACCEPT of such an item sets EC-SCREEN-ITEM-TRUNCATED", "observable": "yes", "restricts": "no"},
+  {"id": "fits", "text": "an item that ends inside the line sets neither condition", "observable": "yes", "restricts": "no"},
+  {"id": "bound", "text": "the last column of the terminal is the bound of both conditions", "observable": "implementor", "restricts": "no", "clause": "§2002:13.16.14.3 GR19", "quote": "exceeds the number of columns available for a terminal", "reason": "How many columns there are is the terminal's; no portable program names the last one."},
+  {"id": "truncated-field", "text": "the field is truncated at the end of the line", "observable": "implementor", "restricts": "no", "clause": "§2002:13.16.14.3 GR19", "quote": "the field is truncated at the end of the line", "reason": "Which characters stand on the terminal is seen on the terminal alone, and the length of its line is the terminal's."}],
+ "pairs": [
+  {"test": "scr-show-item-longer-than-the-line", "test-digest": "7a6b83b1536e8df5", "shows": ["start-display", "start-accept", "out-accept", "truncated-display", "fits"], "how": "read", "reader": "opus-screen-7"}]}

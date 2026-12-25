@@ -1,0 +1,7 @@
+{"rule-digest": "c4128d401f9296ef",
+ "parts": [
+  {"id": "value", "text": "a successful completion with normal termination gives 0000, and the input statement was executed", "observable": "yes", "restricts": "no"},
+  {"id": "enter-key", "text": "the enter key is a normal termination", "observable": "yes", "restricts": "no"},
+  {"id": "auto-last-character", "text": "so is the last character of an AUTO item that no field follows", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-9_2_3-1", "test-digest": "ba6e4d4b35978961", "shows": ["value", "enter-key"], "how": "read", "reader": "opus-screen-2"}]}

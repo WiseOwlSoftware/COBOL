@@ -1,0 +1,17 @@
+{"rule-digest": "b36ca633302bbd19",
+ "parts": [
+  {"id": "unsuccessful", "text": "an unsuccessful completion of the ACCEPT is enough for a) to c), with no exception condition", "observable": "yes", "restricts": "no"},
+  {"id": "function-key", "text": "an ACCEPT ended by a function key goes through a) to c) although it is successful", "observable": "implementor", "restricts": "no", "clause": "§2002:9.2.2", "quote": "The implementor shall specify the method, if one exists, for enabling and disabling function keys and context-dependent function keys.", "reason": "whether a function key can be pressed, and how, is the implementor's"},
+  {"id": "ec-screen", "text": "an EC-SCREEN condition is enough for a) to c) when the ACCEPT otherwise gets its data", "observable": "yes", "restricts": "no"},
+  {"id": "normal-termination", "text": "an ACCEPT that ends normally with no EC-SCREEN condition does not go through a) to c)", "observable": "yes", "restricts": "no"},
+  {"id": "on-exception", "text": "a) with the ON EXCEPTION phrase, imperative-statement-1 is executed", "observable": "yes", "restricts": "no"},
+  {"id": "explicit-transfer", "text": "a) a statement of imperative-statement-1 that transfers control does so by its own rules", "observable": "yes", "restricts": "no"},
+  {"id": "after-phrase", "text": "a) after imperative-statement-1 control goes to the end of the ACCEPT and NOT ON EXCEPTION is ignored", "observable": "yes", "restricts": "no"},
+  {"id": "declarative", "text": "b) with no ON EXCEPTION phrase and an applicable declarative, the declarative is executed", "observable": "yes", "restricts": "no"},
+  {"id": "after-declarative", "text": "b) after the return from the declarative control goes to the end of the ACCEPT and NOT ON EXCEPTION is ignored", "observable": "yes", "restricts": "no"},
+  {"id": "no-declarative-incompatible", "text": "c) 1 with neither, EC-DATA-INCOMPATIBLE is handled as a fatal exception condition", "observable": "implementor", "restricts": "no", "clause": "§2002:14.8.1.3 GR20", "quote": "It is implementor-defined whether inconsistent data causes the EC-DATA-INCOMPATIBLE exception condition to exist or whether the system indicates an error until consistent data is entered or until execution of the ACCEPT statement is terminated.", "reason": "whether the condition can exist at all is the implementor's"},
+  {"id": "no-declarative", "text": "c) 2 with neither, and no EC-DATA-INCOMPATIBLE, control goes to the end of the ACCEPT and NOT ON EXCEPTION is ignored", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-9_2_3-3", "test-digest": "33bbc9165c671e34", "shows": ["normal-termination", "on-exception", "after-phrase"], "how": "read", "reader": "opus-screen-3"},
+  {"test": "scr-show-screen-condition-declarative", "test-digest": "a07990732e303bb5", "shows": ["declarative", "after-declarative"], "how": "read", "reader": "opus-screen-3"},
+  {"test": "scr-show-screen-conditions-not-checked", "test-digest": "c6ed5fade25821d3", "shows": ["unsuccessful", "on-exception", "after-phrase"], "how": "read", "reader": "opus-screen-3"}]}

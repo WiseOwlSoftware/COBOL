@@ -1,0 +1,8 @@
+{"rule-digest": "4e818a4e671511de",
+ "parts": [
+  {"id": "through-cursor-clause", "text": "the item of the CURSOR clause gives the program the cursor locator", "observable": "yes", "restricts": "no"},
+  {"id": "line", "text": "the first three characters are the line, the topmost line being 001", "observable": "yes", "restricts": "no"},
+  {"id": "column", "text": "the second three characters are the column, the first column being 001", "observable": "yes", "restricts": "no"},
+  {"id": "beyond-999", "text": "for a line or column greater than 999 the locator is undefined", "observable": "no", "restricts": "no", "clause": "§2002:9.2.5 p3", "quote": "If the position of the visible cursor is at a line or column number that is greater than 999, the value of the cursor locator is undefined.", "reason": "any value conforms"}],
+ "pairs": [
+  {"test": "2002-GR-9_2_5-p3", "test-digest": "2f4a2b42cc8a8473", "shows": ["through-cursor-clause", "line", "column"], "how": "read", "reader": "opus-screen-3"}]}

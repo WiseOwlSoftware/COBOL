@@ -11,9 +11,11 @@
   {"test": "2014-SR-14_9_47_2-7", "test-digest": "7fa917e68d09dc00", "shows": ["sending"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_47_2-7-2", "test-digest": "25397f5f3296212f", "shows": ["figurative"], "how": "read", "reader": "opus"},
   {"test": "format_entry_selected_for_each_file", "test-digest": "85d450dbfa5ad816", "shows": ["alphanumeric", "boolean", "national"], "how": "read", "reader": "opus"},
+  {"test": "g2rw07_from_move_then_rewrite", "test-digest": "5449da858d9cfa8d", "shows": [], "how": "read", "reader": "opus-screen-5"},
   {"test": "pb5579-rewrite-file-no-from", "test-digest": "fb76d3d6e55ff9bd", "shows": ["from"], "how": "read", "reader": "opus"},
   {"test": "pb5579-rewrite-file-no-from-control", "test-digest": "9529fcaa7b0f8345", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5579-write-file-numeric-literal", "test-digest": "7207654db0949417", "shows": ["literal-class"], "how": "read", "reader": "opus"},
+  {"test": "pb5579_rewrite_file", "test-digest": "4a0b88363c1c1642", "shows": ["alphanumeric"], "how": "read", "reader": "opus-screen-5"},
   {"test": "pb5579_rewrite_file_2002", "test-digest": "769ac4992de29a67", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5579_write_file_indexed_relative", "test-digest": "55210023f9e665e1", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "pb5579_write_file_sequential", "test-digest": "9a2dbcefee50efb2", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
@@ -24,4 +26,6 @@
   {"test": "rewrite-file-from-index-data-item-control", "test-digest": "06fad1633f84dd61", "shows": [], "how": "read", "reader": "opus"},
   {"test": "rewrite-file-from-numeric-literal", "test-digest": "d1b1f0d34cdc5124", "shows": ["literal-class"], "how": "read", "reader": "opus"},
   {"test": "rewrite-file-from-numeric-literal-control", "test-digest": "47f76582d7799040", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "rewrite_from_boolean_and_national", "test-digest": "b7c2e0921e3d0775", "shows": ["boolean", "national"], "how": "read", "reader": "opus-screen-5"},
+  {"test": "rewrite_from_edits_the_value", "test-digest": "d346a7d5ee9b78bd", "shows": [], "how": "read", "reader": "opus-screen-5"},
   {"test": "w-file-without-from", "test-digest": "7cc5df75d5f1e72a", "shows": ["from"], "how": "read", "reader": "opus"}]}

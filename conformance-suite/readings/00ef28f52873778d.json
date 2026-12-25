@@ -1,0 +1,7 @@
+{"rule-digest": "00ef28f52873778d",
+ "parts": [
+  {"id": "group", "text": "format 1, the group entry, with its clauses other than OCCURS", "observable": "yes", "restricts": "no"},
+  {"id": "elementary", "text": "format 2, the elementary entry, with its clauses other than OCCURS", "observable": "yes", "restricts": "no"},
+  {"id": "occurs", "text": "the OCCURS clause of the two formats", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "scr-fmt-screen-description-entry", "test-digest": "983f09fa63a2d24d", "shows": ["group", "elementary"], "how": "read", "reader": "opus-screen-6"}]}

@@ -1,0 +1,13 @@
+{"rule-digest": "00a9f51f5d3e25e4",
+ "parts": [
+  {"id": "cursor", "text": "an implementation on a capable processor supports the CURSOR clause", "observable": "yes", "restricts": "no"},
+  {"id": "crt-status", "text": "it supports the CRT STATUS clause", "observable": "yes", "restricts": "no"},
+  {"id": "screen-section", "text": "it supports the screen section", "observable": "yes", "restricts": "no"},
+  {"id": "accept", "text": "it supports the screen format of ACCEPT", "observable": "yes", "restricts": "no"},
+  {"id": "display", "text": "it supports the screen format of DISPLAY", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-12_2_6_3-15", "test-digest": "cfadbb13fe71699a", "shows": ["cursor", "screen-section", "accept"], "how": "read", "reader": "opus-screen-1"},
+  {"test": "2002-GR-12_2_6_3-16", "test-digest": "dc8d4d1bf6bd2802", "shows": ["crt-status", "screen-section", "accept"], "how": "read", "reader": "opus-screen-1"},
+  {"test": "2002-GR-14_8_10_3-14", "test-digest": "1d78df0f56e110cd", "shows": ["screen-section", "display"], "how": "read", "reader": "opus-screen-1"},
+  {"test": "scr-fmt-screen-section", "test-digest": "2c6c6b03222a94a0", "shows": ["screen-section", "accept"], "how": "read", "reader": "opus-screen-1"},
+  {"test": "scr-show-accept-names-an-item-of-the-record", "test-digest": "e0a305bdaf830139", "shows": ["screen-section", "accept"], "how": "read", "reader": "opus-screen-1"}]}

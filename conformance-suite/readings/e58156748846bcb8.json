@@ -1,0 +1,22 @@
+{"rule-digest": "e58156748846bcb8",
+ "parts": [
+  {"id": "item-alphabetic", "text": "an identifier of the category alphabetic is accepted where MOVE allows it", "observable": "yes", "restricts": "no"},
+  {"id": "item-alphanumeric", "text": "an identifier of the category alphanumeric is accepted where MOVE allows it", "observable": "yes", "restricts": "no"},
+  {"id": "item-alphanumeric-edited", "text": "an identifier of the category alphanumeric-edited is accepted where MOVE allows it", "observable": "yes", "restricts": "no"},
+  {"id": "item-boolean", "text": "an identifier of the category boolean is accepted where MOVE allows it", "observable": "yes", "restricts": "no"},
+  {"id": "item-numeric-integer", "text": "an identifier of the category numeric integer is accepted where MOVE allows it", "observable": "yes", "restricts": "no"},
+  {"id": "item-numeric-noninteger", "text": "an identifier of the category numeric noninteger is accepted where MOVE allows it", "observable": "yes", "restricts": "no"},
+  {"id": "item-numeric-edited", "text": "an identifier of the category numeric-edited is accepted where MOVE allows it", "observable": "yes", "restricts": "no"},
+  {"id": "item-national", "text": "an identifier of the category national is accepted where MOVE allows it", "observable": "yes", "restricts": "no"},
+  {"id": "item-national-edited", "text": "an identifier of the category national-edited is accepted where MOVE allows it", "observable": "yes", "restricts": "no"},
+  {"id": "literal-alphanumeric", "text": "a literal of the category alphanumeric is accepted where MOVE allows it", "observable": "yes", "restricts": "no"},
+  {"id": "literal-numeric", "text": "a literal of the category numeric is accepted where MOVE allows it", "observable": "yes", "restricts": "no"},
+  {"id": "literal-boolean", "text": "a literal of the category boolean is accepted where MOVE allows it", "observable": "yes", "restricts": "no"},
+  {"id": "literal-national", "text": "a literal of the category national is accepted where MOVE allows it", "observable": "yes", "restricts": "no"},
+  {"id": "item-refused", "text": "an identifier of a category MOVE does not allow to the PICTURE of the subject is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "literal-refused", "text": "a literal of a category MOVE does not allow to the PICTURE of the subject is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-13_16_23_2-2", "test-digest": "53d2edb2b3caf516", "shows": ["item-numeric-integer", "literal-alphanumeric"], "how": "read", "reader": "opus-screen-4"},
+  {"test": "scr-legal-from-each-category-move-allows", "test-digest": "1cced9059ac5a09c", "shows": ["item-alphabetic", "item-alphanumeric", "item-alphanumeric-edited", "item-boolean", "item-numeric-integer", "item-numeric-noninteger", "item-numeric-edited", "item-national", "item-national-edited", "literal-alphanumeric", "literal-numeric", "literal-boolean", "literal-national"], "how": "read", "reader": "opus-screen-4"},
+  {"test": "scr-sr-from-a-literal-move-does-not-allow", "test-digest": "8608acb928840926", "shows": ["literal-refused"], "how": "read", "reader": "opus-screen-4"},
+  {"test": "scr-sr-from-a-literal-move-does-not-allow-control", "test-digest": "96a1d33f8afffdc6", "shows": ["literal-alphanumeric"], "how": "read", "reader": "opus-screen-4"}]}

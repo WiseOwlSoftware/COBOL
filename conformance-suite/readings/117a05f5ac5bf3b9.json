@@ -1,0 +1,6 @@
+{"rule-digest": "117a05f5ac5bf3b9",
+ "parts": [
+  {"id": "accepted", "text": "the BLANK clause is accepted in a screen description entry", "observable": "yes", "restricts": "no"},
+  {"id": "effect", "text": "the clause clears the line or the screen", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.7.1", "quote": "clears a screen line or clears the whole screen during the execution of a DISPLAY screen statement", "reason": "The effect is on the terminal alone; no data item of the program shows it."}],
+ "pairs": [
+  {"test": "scr-fmt-blank", "test-digest": "c059857070e8e4c3", "shows": ["accepted"], "how": "read", "reader": "opus-screen-6"}]}

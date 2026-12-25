@@ -11,5 +11,6 @@
   {"test": "multiple_line_clause_and_page_fit", "test-digest": "fab022e95bf7cc55", "shows": ["integer", "relative", "repeat"], "how": "read", "reader": "opus"},
   {"test": "pb1221_report_keyword_prefixes", "test-digest": "6da50448a3bdcfa8", "shows": ["words"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb7608-report-synonym-spellings-2002", "test-digest": "5788fd89fd357695", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "scr-fmt-screen-description-entry", "test-digest": "983f09fa63a2d24d", "shows": ["screen"], "how": "read", "reader": "opus-screen-6"},
   {"test": "suite02_line_of_each_report_group", "test-digest": "3f4f0c6955a0c5c3", "shows": ["integer", "relative", "next-page"], "how": "read", "reader": "opus"},
   {"test": "suite23_page_fit_test_every_form", "test-digest": "10d67414ea9d55e0", "shows": ["integer"], "how": "read", "reader": "sonnet"}]}

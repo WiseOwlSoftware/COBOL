@@ -28,6 +28,7 @@
   {"test": "columns-relative-only-past-the-page-width-control", "test-digest": "f9e356f00d7bff7e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1222-column-overlap", "test-digest": "bf5a35f3bd76d1ab", "shows": ["overlap"], "how": "read", "reader": "opus"},
   {"test": "pb1222-column-overlap-ok", "test-digest": "6c5620320998fe07", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1222-column-past-page-width", "test-digest": "03ae39ddbb658e0f", "shows": ["absolute-width", "absolute-second"], "how": "read", "reader": "opus-screen-5"},
   {"test": "pb1222-column-past-page-width-ok", "test-digest": "14c10ad7ea171be0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1222-relative-tail-past-page-width", "test-digest": "1db7f4f1429bf46d", "shows": ["relative-width"], "how": "read", "reader": "opus"},
   {"test": "pb1222-relative-tail-past-page-width-ok", "test-digest": "a8f614f46e1bb1db", "shows": [], "how": "read", "reader": "opus"},

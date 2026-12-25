@@ -1,0 +1,6 @@
+{"rule-digest": "4ad6b335b9615d30",
+ "parts": [
+  {"id": "both-accepted", "text": "HIGHLIGHT and LOWLIGHT may both stand in the hierarchy of one item, at different levels", "observable": "yes", "restricts": "no"},
+  {"id": "lowest-effect", "text": "the clause at the lowest level gives the intensity", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.30.3 GR2", "quote": "the characters that constitute the screen item will be displayed in the foreground color at the highest intensity", "reason": "seen on the terminal alone; no program reads it back"}],
+ "pairs": [
+  {"test": "2002-GR-13_15_3-2", "test-digest": "25f68de9c13046de", "shows": ["both-accepted"], "how": "read", "reader": "opus-screen-1"}]}

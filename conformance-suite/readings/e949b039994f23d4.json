@@ -3,4 +3,5 @@
   {"id": "placed", "text": "the reference is placed into each data item referenced by identifier-3", "observable": "yes", "restricts": "no"},
   {"id": "order", "text": "in the order specified", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-GR-14_9_35_3-9", "test-digest": "99b31e17a731c1ee", "shows": ["order"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-GR-14_9_35_3-9", "test-digest": "99b31e17a731c1ee", "shows": ["order"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_39_4-10", "test-digest": "6a46b4f5da48cd11", "shows": ["placed"], "how": "read", "reader": "opus-screen-5"}]}

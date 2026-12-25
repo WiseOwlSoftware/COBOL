@@ -1,0 +1,13 @@
+{"rule-digest": "d97ced71ff112e6a",
+ "parts": [
+  {"id": "fields-each-operation", "text": "a screen contains one or more fields during an input or output operation", "observable": "no", "restricts": "no", "clause": "§2023:9.2.1", "quote": "A screen contains one or more fields during each input or output operation", "reason": "it defines what a screen holds"},
+  {"id": "size-one", "text": "a field may be of one character", "observable": "yes", "restricts": "no"},
+  {"id": "size-maximum", "text": "a field may be as large as the screen permits", "observable": "implementor", "restricts": "no", "clause": "§2023:9.2.1", "quote": "the maximum number of characters permitted on the screen", "reason": "that number belongs to the terminal"},
+  {"id": "elementary", "text": "a field represents an elementary screen item", "observable": "no", "restricts": "no", "clause": "§2023:9.2.1", "quote": "Each field represents an elementary screen item", "reason": "it defines the word field"},
+  {"id": "group", "text": "fields may be grouped in a group screen item, and need not be contiguous", "observable": "yes", "restricts": "no"},
+  {"id": "nested-group", "text": "a group screen item may contain another", "observable": "yes", "restricts": "no"},
+  {"id": "order", "text": "the order of the fields is that of their declaration, and gives the next field", "observable": "yes", "restricts": "no"},
+  {"id": "previous-field", "text": "that order also gives the previous field", "observable": "implementor", "restricts": "no", "clause": "§2023:9.2.4", "quote": "The implementor shall specify any keys that change the position of the cursor and the associated cursor movement", "reason": "which key goes back is the implementor's choice"},
+  {"id": "note", "text": "NOTE 2: a group screen item is no contiguous string of characters", "observable": "no", "restricts": "no", "clause": "§2023:9.2.1", "quote": "is never treated as a single contiguous string of characters of a particular category", "reason": "a note on the words group screen item"}],
+ "pairs": [
+  {"test": "2002-GR-9_2_1-p2", "test-digest": "0bbac76576919e72", "shows": ["group", "nested-group", "order"], "how": "read", "reader": "opus-screen-2"}]}

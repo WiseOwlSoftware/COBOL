@@ -1,0 +1,7 @@
+{"rule-digest": "c448cb761159a5bc",
+ "parts": [
+  {"id": "from-record-start", "text": "a LINE clause without PLUS or MINUS counts from the start of the record, not from the preceding item", "observable": "yes", "restricts": "no"},
+  {"id": "one-is-first", "text": "line number 1 is the first line of the record", "observable": "yes", "restricts": "no"},
+  {"id": "record-elsewhere", "text": "the number is relative to the record also when the record does not start on line 1 of the screen", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_33_3-11", "test-digest": "684efaf65c71093f", "shows": ["from-record-start"], "how": "read", "reader": "opus-screen-1"}]}

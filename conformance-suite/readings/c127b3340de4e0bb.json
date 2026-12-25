@@ -32,6 +32,7 @@
   {"test": "pb485-level-77-file-section", "test-digest": "26fa3267ce7ed87a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb485-level-77-file-section-ok", "test-digest": "ff8ce22a46b29b80", "shows": ["file"], "how": "read", "reader": "opus"},
   {"test": "pb5253_sum_counter_of_another_report", "test-digest": "2d30ddcf403dcb24", "shows": ["working", "report"], "how": "read", "reader": "opus"},
+  {"test": "scr-fmt-screen-section", "test-digest": "2c6c6b03222a94a0", "shows": ["working", "linkage", "screen", "screen-constant", "empty-screen"], "how": "read", "reader": "opus-screen-6"},
   {"test": "sections_without_entries", "test-digest": "4968b829b5bd1058", "shows": ["linkage", "empty-file-working-linkage"], "how": "read", "reader": "opus"},
   {"test": "suite02-data-records-control", "test-digest": "ade1839d0f2e3c63", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite02_local_storage_section_without_entries", "test-digest": "9bde11826ff1160e", "shows": ["empty-local"], "how": "read", "reader": "opus"},

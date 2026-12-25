@@ -1,0 +1,22 @@
+{"rule-digest": "05664a9c5e5438fb",
+ "parts": [
+  {"id": "cause-unsuccessful", "text": "the rule applies to an unsuccessful completion", "observable": "yes", "restricts": "no"},
+  {"id": "cause-function-key", "text": "it applies to a termination by a function key", "observable": "implementor", "restricts": "no", "clause": "§2023:9.2.2", "quote": "The implementor shall specify the method, if one exists, for enabling and disabling function keys and context-dependent function keys", "reason": "a program can count on no function key"},
+  {"id": "cause-ec-screen", "text": "it applies when the ACCEPT causes an EC-SCREEN condition, though the input itself ends normally", "observable": "yes", "restricts": "no"},
+  {"id": "on-exception", "text": "a) with ON EXCEPTION control goes to imperative-statement-1", "observable": "yes", "restricts": "no"},
+  {"id": "on-exception-end", "text": "a) and from there to the end of the ACCEPT", "observable": "yes", "restricts": "no"},
+  {"id": "phrase-before-others", "text": "b) the WHEN phrase is for an ACCEPT without ON EXCEPTION alone", "observable": "yes", "restricts": "no"},
+  {"id": "when-phrase", "text": "b) 1. an applicable WHEN phrase of an exception-checking PERFORM is executed", "observable": "yes", "restricts": "no"},
+  {"id": "when-phrase-end", "text": "b) 1. and control returns to the end of the ACCEPT", "observable": "yes", "restricts": "no"},
+  {"id": "when-before-declarative", "text": "b) 2. a declarative is executed only when no WHEN phrase applies", "observable": "yes", "restricts": "no"},
+  {"id": "declarative", "text": "b) 2. an applicable declarative is executed", "observable": "yes", "restricts": "no"},
+  {"id": "declarative-end", "text": "b) 2. and control returns to the end of the ACCEPT", "observable": "yes", "restricts": "no"},
+  {"id": "data-incompatible", "text": "c) 1. with EC-DATA-INCOMPATIBLE execution continues as for a fatal condition", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.1.4 GR20", "quote": "It is implementor-defined whether inconsistent data causes the EC-DATA-INCOMPATIBLE exception condition to exist", "reason": "no program can make the condition exist"},
+  {"id": "no-handler-end", "text": "c) 2. otherwise control goes to the end of the ACCEPT", "observable": "yes", "restricts": "no"},
+  {"id": "no-handler-not-on", "text": "c) 2. and the NOT ON EXCEPTION phrase is ignored", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-9_2_3-3", "test-digest": "33bbc9165c671e34", "shows": ["on-exception", "on-exception-end"], "how": "read", "reader": "opus-screen-2"},
+  {"test": "scr-show-screen-condition-declarative", "test-digest": "a07990732e303bb5", "shows": ["declarative", "declarative-end"], "how": "read", "reader": "opus-screen-2"},
+  {"test": "scr-show-screen-condition-perform-when", "test-digest": "a3a76452b497d435", "shows": ["when-phrase", "when-phrase-end"], "how": "read", "reader": "opus-screen-2"},
+  {"test": "scr-show-screen-condition-phrase-before-when", "test-digest": "10023bb482555780", "shows": ["on-exception", "on-exception-end", "phrase-before-others"], "how": "read", "reader": "opus-screen-2"},
+  {"test": "scr-show-screen-conditions-not-checked", "test-digest": "c6ed5fade25821d3", "shows": ["cause-unsuccessful", "on-exception", "on-exception-end"], "how": "read", "reader": "opus-screen-2"}]}

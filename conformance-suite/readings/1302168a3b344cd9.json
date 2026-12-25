@@ -1,0 +1,8 @@
+{"rule-digest": "1302168a3b344cd9",
+ "parts": [
+  {"id": "is", "text": "the word IS written", "observable": "yes", "restricts": "no"},
+  {"id": "is-omitted", "text": "the word IS left out", "observable": "yes", "restricts": "no"},
+  {"id": "identifier", "text": "identifier-1 as the operand", "observable": "yes", "restricts": "no"},
+  {"id": "integer", "text": "integer-1 as the operand", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "scr-fmt-background-color", "test-digest": "36838f6a050cf650", "shows": ["is", "is-omitted", "identifier", "integer"], "how": "read", "reader": "opus-screen-5"}]}

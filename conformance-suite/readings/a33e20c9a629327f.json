@@ -1,0 +1,8 @@
+{"rule-digest": "a33e20c9a629327f",
+ "parts": [
+  {"id": "using", "text": "the contents of the identifier of USING may satisfy the FULL clause", "observable": "yes", "restricts": "no"},
+  {"id": "from-literal", "text": "the literal of FROM may satisfy the FULL clause", "observable": "yes", "restricts": "no"},
+  {"id": "from-identifier", "text": "the contents of the identifier of FROM may satisfy the FULL clause", "observable": "yes", "restricts": "no"},
+  {"id": "keyed", "text": "data the operator keys into an input and output field satisfies the FULL clause where the initial contents do not", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_24_2-4", "test-digest": "dda786ea71677001", "shows": ["using", "from-literal", "keyed"], "how": "read", "reader": "opus-screen-1"}]}

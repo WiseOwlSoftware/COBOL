@@ -1,0 +1,6 @@
+{"rule-digest": "4796f79f2a61fedd",
+ "parts": [
+  {"id": "accepted", "text": "the ERASE clause takes the word EOS, as it takes END OF SCREEN", "observable": "yes", "restricts": "no"},
+  {"id": "same-effect", "text": "EOS clears what END OF SCREEN clears", "observable": "implementor", "restricts": "no", "clause": "§2002:13.16.19.3 GR1", "quote": "a portion of the screen is cleared during the execution of a DISPLAY screen statement", "reason": "the effect is on the terminal alone; no data item receives it"}],
+ "pairs": [
+  {"test": "2002-SR-13_16_19_2-2", "test-digest": "f02c2719be794310", "shows": ["accepted"], "how": "read", "reader": "opus-screen-4"}]}

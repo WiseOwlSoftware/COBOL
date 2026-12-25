@@ -1,0 +1,12 @@
+{"rule-digest": "c41252057bf09f16",
+ "parts": [
+  {"id": "omit-alphanumeric", "text": "the PICTURE clause may be omitted beside an alphanumeric literal in the VALUE clause", "observable": "yes", "restricts": "no"},
+  {"id": "omit-national", "text": "the PICTURE clause may be omitted beside a national literal in the VALUE clause", "observable": "yes", "restricts": "no"},
+  {"id": "omit-boolean", "text": "the PICTURE clause may be omitted beside a boolean literal in the VALUE clause", "observable": "no", "restricts": "no", "clause": "§2002:13.16.61.2 SR13", "quote": "literal-1 shall be an alphanumeric literal if usage display is specified or a national literal if usage national is specified", "reason": "the VALUE clause of a screen item takes no boolean literal, so no valid program writes the case"},
+  {"id": "other-literal", "text": "beside a literal of another class (a numeric literal) the PICTURE clause may not be omitted", "observable": "yes", "restricts": "yes"},
+  {"id": "picture-x", "text": "a) the PICTURE clause implied for an alphanumeric literal is X(length)", "observable": "yes", "restricts": "no"},
+  {"id": "picture-1", "text": "b) the PICTURE clause implied for a boolean literal is 1(length)", "observable": "no", "restricts": "no", "clause": "§2002:13.16.61.2 SR13", "quote": "literal-1 shall be an alphanumeric literal if usage display is specified or a national literal if usage national is specified", "reason": "the VALUE clause of a screen item takes no boolean literal, so no valid program writes the case"},
+  {"id": "picture-n", "text": "c) the PICTURE clause implied for a national literal is N(length)", "observable": "yes", "restricts": "no"},
+  {"id": "length-of-value", "text": "the length is that of the literal's value, not of the characters written (a doubled quotation symbol, a hexadecimal literal)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "scr-show-value-implies-picture-x", "test-digest": "0d12307b8fa894e8", "shows": ["omit-alphanumeric", "omit-national", "picture-x"], "how": "read", "reader": "opus-screen-8"}]}

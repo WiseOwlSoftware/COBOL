@@ -1,0 +1,6 @@
+{"rule-digest": "8a0305c1a59292bb",
+ "parts": [
+  {"id": "accepted", "text": "the BACKGROUND-COLOR clause is accepted in a screen description entry", "observable": "yes", "restricts": "no"},
+  {"id": "effect", "text": "the clause gives the screen item its background color", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.4.4 GR2", "quote": "specifies the color number of the background color to be used for displaying the screen item", "reason": "The effect is on the terminal alone; no data item of the program shows it."}],
+ "pairs": [
+  {"test": "scr-fmt-background-color", "test-digest": "36838f6a050cf650", "shows": ["accepted"], "how": "read", "reader": "opus-screen-6"}]}

@@ -1,0 +1,11 @@
+{"rule-digest": "6a9ba0922d00b831",
+ "parts": [
+  {"id": "two-groups", "text": "an attribute named twice, each time with a setting of its own, is refused (shown for one of the attributes)", "observable": "yes", "restricts": "yes"},
+  {"id": "other-attributes", "text": "the same for each of the other attributes (BELL, HIGHLIGHT, LOWLIGHT, REVERSE-VIDEO, UNDERLINE)", "observable": "yes", "restricts": "yes"},
+  {"id": "one-group", "text": "an attribute named twice before one ON or OFF is refused", "observable": "no", "restricts": "yes", "clause": "§2023:5.2.6.4", "quote": "any single alternative shall be specified only once", "reason": "The choice indicators of the general format already refuse the word twice within one group, so no program shows the part alone."},
+  {"id": "once", "text": "different attributes, each named once, are accepted in one statement", "observable": "yes", "restricts": "no"},
+  {"id": "two-statements", "text": "the same attribute in two SET statements is accepted", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-14_8_35_2-15", "test-digest": "7fc8b9290d8a654a", "shows": ["once"], "how": "read", "reader": "opus-screen-5"},
+  {"test": "set-attribute-named-twice", "test-digest": "dc05afe2b0947557", "shows": ["two-groups"], "how": "read", "reader": "opus-screen-5"},
+  {"test": "set-attribute-named-twice-control", "test-digest": "47ba921c8c077fb6", "shows": ["once"], "how": "read", "reader": "opus-screen-5"}]}

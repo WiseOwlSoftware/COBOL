@@ -1,0 +1,15 @@
+{"rule-digest": "b44ef8a1db5b7008",
+ "parts": [
+  {"id": "initial-values", "text": "specified or default initial values are moved to the input fields", "observable": "yes", "restricts": "no"},
+  {"id": "display", "text": "the screen is displayed with the specified attributes at the specified or default location", "observable": "implementor", "restricts": "no", "clause": "§2014:14.9.1.3 GR19", "quote": "each screen item is displayed on the terminal screen in accordance with any attributes specified in its screen description entry", "reason": "seen on the terminal alone; no result line of a program changes with it"},
+  {"id": "cursor-default", "text": "with no position specified the cursor starts at the default input field", "observable": "yes", "restricts": "no"},
+  {"id": "cursor-specified", "text": "the cursor starts at the specified input field", "observable": "yes", "restricts": "no"},
+  {"id": "operator-modifies", "text": "the operator may modify the elementary input screen items", "observable": "yes", "restricts": "no"},
+  {"id": "inconsistent-data", "text": "inconsistent data: a prompt for a correction, or an exception condition", "observable": "implementor", "restricts": "no", "clause": "§2014:14.9.1.3 GR20", "quote": "It is implementor-defined whether inconsistent data causes the EC-DATA-INCOMPATIBLE exception condition to exist", "reason": "either reaction conforms"},
+  {"id": "transfer", "text": "the contents of the consistent screen items are moved to the destination fields", "observable": "yes", "restricts": "no"},
+  {"id": "cursor-item", "text": "line and column of the cursor at the end of input are placed in the item of the CURSOR clause", "observable": "yes", "restricts": "no"},
+  {"id": "not-on-exception", "text": "the statements of NOT ON EXCEPTION are executed when they are the appropriate ones", "observable": "yes", "restricts": "no"},
+  {"id": "on-exception", "text": "the statements of ON EXCEPTION are executed when they are the appropriate ones", "observable": "yes", "restricts": "no"},
+  {"id": "sequence", "text": "the events come in the order listed: initial values before the input, transfer and cursor item before the phrase", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_1-p2", "test-digest": "87e540448614f291", "shows": ["initial-values", "cursor-default", "operator-modifies", "transfer", "cursor-item", "not-on-exception", "sequence"], "how": "read", "reader": "opus-screen-2"}]}
