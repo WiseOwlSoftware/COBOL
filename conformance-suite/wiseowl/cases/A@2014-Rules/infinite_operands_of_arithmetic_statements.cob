@@ -1,11 +1,15 @@
 *>--- conformance-case
 *> id: infinite_operands_of_arithmetic_statements
-*> rules: [GR-8.8.1.5.3-p1, GR-8.8.1.5.1-p3, 2014-GR-8.8.1.5.2-p1, 2014-GR-8.8.1.5-p3]
+*> rules: [2014-DOC-A.1-63, DOC-A.1-70]
 *> accept: {from: 2014}
 *> requires: [A.3-3, A.3-17, A.3-46, A.4.12]
 *> source-format: free
 *>---
-*> kb/Work PB9790. §2023:8.8.1.5.3 (§2014:8.8.1.5.2): addition, subtraction, multiplication and division are ISO/IEC 60559's, whose Clause 6 is
+*> kb/Work PB9790. NOT PORTABLE: an infinity in an item of a standard floating-point usage is the fatal EC-DATA-NOT-FINITE wherever it is sent
+*> outside a class or a sign condition (§2023:14.6.13.2 GR3, §2014:14.6.12.2 GR3), and with checking for it off what follows is the implementor's
+*> (§2023:14.6.13.1.3 GR8, §2014:14.6.12.1.2 GR5). docs/conformance section 3, D-FATAL-UNCHECKED, says that the infinity is the value sent,
+*> and D-FLOAT-TO-SDIDI what the statements do with it, which the lines below show; the portable forms of the same operations are in
+*> infinite_operands_in_sign_conditions. §2023:8.8.1.5.3 (§2014:8.8.1.5.2): addition, subtraction, multiplication and division are ISO/IEC 60559's, whose Clause 6 is
 *> the arithmetic of infinities, and an infinity is a value of the decimal128 format, so its conversion raises no condition.
 *> - infinity + 1, infinity - 1, infinity * 2 and infinity / 3 are infinity and 3 / infinity is zero: no condition, and the statement
 *>   stores. An implementation that calls the operand too large names EC-SIZE-OVERFLOW here, or takes the SIZE ERROR phrase.

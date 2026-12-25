@@ -16,6 +16,9 @@
       *> its remainder are NaN, a finite dividend is its own remainder, the exponential of minus infinity is 0 and the
       *> arctangent of an infinity is half of pi. An infinity is no integer, so MOD of one has the value 0 of an argument in
       *> error (A.1 item 90). A fixed-point receiver of an infinity or of a NaN holds 0 (A.1 item 70).
+      *> At COBOL-2023 INTEGER, INTEGER-PART, FRACTION-PART, SIN and REM have no value for the infinity, which is EC-ARGUMENT-FUNCTION
+      *> (15.3, "an incorrect value for that argument or for the returned value"; kb/Work PB9757): unchecked, their result is 0 (A.1
+      *> item 90), which the fixed-point R holds with no size error.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB8253USES.
        DATA DIVISION.

@@ -318,7 +318,8 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// row with a §15.x.3 value domain (<see cref="IntrinsicSig.Domain"/>: ACOS, ASIN, SQRT, LOG, LOG10, ANNUITY, PRESENT-VALUE)
     /// returns NaN exactly when its screen rejected argument-1 (§2023:15.3 AR14; a NaN argument satisfies no bound the rule
     /// states, so it is rejected too), and <c>CobolIntrinsics.RealResult</c> turns that NaN into the §2023:15.3 default. Any
-    /// other row's NaN is a NaN ARGUMENT carried through (FUNCTION MAX (X Y), FUNCTION ABS (X), X a NaN FLOAT-LONG item):
+    /// other row's NaN is a NaN ARGUMENT carried through (FUNCTION MAX (X Y), FUNCTION EXP (X), X a NaN FLOAT-LONG item; a body with no value for one
+    /// asks <c>CobolIntrinsics.NoReturnedValue</c> itself):
     /// §2023:14.6.13.2 GR3 makes its reference EC-DATA-NOT-FINITE, raised at the argument (<c>CobolFloat.Sending</c>), and
     /// with that checking off the value transfers unchanged (DOC-A.1-70), so its result is the body's own. Reading every
     /// NaN as a domain breach raised EC-ARGUMENT-FUNCTION for those and replaced the NaN by 0.</summary>

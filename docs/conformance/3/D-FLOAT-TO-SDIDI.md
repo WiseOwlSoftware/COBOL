@@ -68,15 +68,22 @@
   for it off the operation gives a quiet NaN. An infinity over zero is a division by zero. A floating-point receiver holds an infinite result;
   a fixed-point or numeric-edited one has too few integer digits for it, the size error condition with EC-SIZE-TRUNCATION, and with neither
   that checking nor a phrase it stores zero (A.1 item 70, §7) or, floating-point numeric-edited, the image farthest from zero
-  (D-FLOAT-EDITED-RECEIVER). SIN, COS and TAN of an infinity have no equivalent expression, and are operations of Clause 9 of ISO/IEC 60559, which
-  §2023:8.8.1.5.1 does not name: their value is a quiet NaN and no condition exists. An infinity of native arithmetic (`CobolDec.OfNative`)
+  (D-FLOAT-EDITED-RECEIVER). SIN, COS, TAN and INTEGER have no value for an infinity, nor for a NaN: no sine lies in −1 to +1 (§2023:15.82.4 RV1), and
+  no integer is the greatest one not above it (§2023:15.44.4 RV1). INTEGER-PART, FRACTION-PART and REM name INTEGER in their equivalent expressions;
+  ATAN, ABS and SIGN have a value for an infinity and none for a NaN. At COBOL-2023 "an incorrect value for that argument or for the returned value"
+  is EC-ARGUMENT-FUNCTION (§2023:15.3), in every arithmetic mode, and the unchecked result is 0 (A.1 item 90, §7). At COBOL-2002 and COBOL-2014 the rule
+  speaks of the argument alone (§2002:15.2, §2014:15.3), and no argument rule is broken: INTEGER and INTEGER-PART return the infinity or the NaN, SIN, COS
+  and TAN a quiet NaN with no condition (they are operations of Clause 9 of ISO/IEC 60559, which §2014:8.8.1.5 does not name), and FRACTION-PART and REM
+  the value of their expressions (`CobolIntrinsics.NoReturnedValue`, the one place). An infinity of native arithmetic (`CobolDec.OfNative`)
   has the same results, and an invalid operation over it sets no condition, because §2023:8.8.1.5.1 is a rule of standard-decimal arithmetic. The
   standard intermediate data item of COBOL 2002 and 2014 (ARITHMETIC IS STANDARD) is no decimal128 item and holds no infinity: a standard
   floating-point item's is EC-SIZE-OVERFLOW there (§2014:8.8.1.3.1 GR2, `CobolDec.ToSidi`). Witnesses:
   `conformance:cases/8.8.1.5.1-General/combination_of_infinities_in_sign_condition`,
-  `conformance:cases/8.8.1.5.3-Standard-decimal-arithmetic/infinite_operands_of_arithmetic_statements`,
+  `conformance:cases/8.8.1.5.3-Standard-decimal-arithmetic/infinite_operands_in_sign_conditions`,
   `conformance:cases/8.8.1.5.4-Exponentiation-in-standard-decimal-arithmetic/infinite_base_of_a_power`,
-  `conformance:cases/15.4.1-Numeric-and-integer-functions/infinite_arguments_under_standard_decimal`,
+  `conformance:wiseowl/cases/A@2014-Rules/infinite_operands_of_arithmetic_statements`,
+  `conformance:wiseowl/cases/A@2014-Rules/infinite_arguments_under_standard_decimal`,
+  `conformance:wiseowl/cases/15.3-Arguments/function_without_a_value_for_its_argument`,
   `conformance:wiseowl/cases/A@2014-Rules/2014-DOC-A_1-63-unchecked-infinite-operand`.
   **A NaN.** A quiet NaN enters as decimal128's quiet NaN (`CobolDec.NaN`): each operation over it gives
   a quiet NaN and no exception, a floating-point resultant stores a NaN, a fixed-point or numeric-edited one stores zero

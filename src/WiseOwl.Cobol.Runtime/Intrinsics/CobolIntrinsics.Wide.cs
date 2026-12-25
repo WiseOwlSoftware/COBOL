@@ -89,19 +89,20 @@ public static partial class CobolIntrinsics
 
     /// <summary>ABS (§2023:15.7.4) of an exact value: its magnitude, the same precision.</summary>
     [GeneratedCodeCallable]
-    public static CobolExact AbsExact(CobolExact v) => v.Sign < 0 ? CobolExact.Negate(v) : v;
+    public static CobolExact AbsExact(CobolExact v) =>
+        NoReturnedValue(v.IsNotANumber, "ABS", "§2023:15.7.4 RV1") ? CobolExact.From(0, 0) : v.Sign < 0 ? CobolExact.Negate(v) : v;
 
     /// <summary>SIGN (§2023:15.81.4) of an exact value: −1, 0 or +1.</summary>
     [GeneratedCodeCallable]
-    public static long SignExact(CobolExact v) => v.Sign;
+    public static long SignExact(CobolExact v) => NoReturnedValue(v.IsNotANumber, "SIGN", "§2023:15.81.4 RV1") ? 0 : v.Sign;
 
     /// <summary>INTEGER (§2023:15.44.4) of an exact value: the greatest integer not greater than it, held at precision 0.</summary>
     [GeneratedCodeCallable]
-    public static CobolExact FloorExact(CobolExact v) => IntegerOfExact(v, floor: true);
+    public static CobolExact FloorExact(CobolExact v) => Returned(IntegerOfExact(v, floor: true), "INTEGER", "§2023:15.44.4 RV1");
 
     /// <summary>INTEGER-PART (§2023:15.49.4) of an exact value: its integer part (truncation toward zero), held at precision 0.</summary>
     [GeneratedCodeCallable]
-    public static CobolExact TruncateExact(CobolExact v) => IntegerOfExact(v, floor: false);
+    public static CobolExact TruncateExact(CobolExact v) => Returned(IntegerOfExact(v, floor: false), "INTEGER-PART", "§2023:15.49.4 RV1");
 
     /// <summary>FRACTION-PART (§2023:15.42.4) of an exact value: <c>argument − FUNCTION INTEGER-PART (argument)</c>, at its own scale.</summary>
     [GeneratedCodeCallable]
@@ -116,7 +117,7 @@ public static partial class CobolIntrinsics
         : v.TryWide(out CobolWide wide, out int scale)
             ? CobolExact.FromWide(floor ? FloorWide(wide, scale) : TruncateWide(wide, scale), 0)
             : v.IsBig ? v.IntegerPartBig(floor, out _)
-            : CobolExact.FromDec(floor ? FloorDec(v.Image) : v.Image.TruncateToInteger(), 0);
+            : CobolExact.FromDec(floor ? v.Image.FloorToInteger() : v.Image.TruncateToInteger(), 0);
 
     /// <summary>ABS (§2023:15.7.4): the magnitude, at the argument's own scale. Unlike the <see cref="Int128"/> body there is no
     /// unrepresentable magnitude: the wide form is sign and magnitude.</summary>

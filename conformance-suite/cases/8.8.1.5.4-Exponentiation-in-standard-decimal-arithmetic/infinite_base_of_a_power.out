@@ -1,17 +1,16 @@
-F ** 0
-  ONE
-M ** 1
-  MINUS INFINITY
+F ** 0 - 1
+  ZERO
+(- F) ** 1
+  NEGATIVE
 F ** 2
-  INFINITY
-M ** 2
-  INFINITY
-M ** 3
-  MINUS INFINITY
-M ** 4
-  INFINITY
+  POSITIVE
+(- F) ** 2
+  POSITIVE
+(- F) ** 3
+  NEGATIVE
+(- F) ** 4
+  POSITIVE
 F ** -2
   ZERO
 F ** 2 - F ** 3
   EC-DATA-INCOMPATIBLE
-  UNCHANGED
