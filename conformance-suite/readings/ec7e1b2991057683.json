@@ -11,6 +11,7 @@
  "pairs": [
   {"test": "g2002-pic-float-edited-bounds-accepted", "test-digest": "e21ede1197281b64", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb528_picture_composition_legal_85", "test-digest": "121f37dadde6f63a", "shows": ["fixed"], "how": "read", "reader": "opus"},
+  {"test": "picture_numeric_edited_compositions", "test-digest": "4ee84187698cc1b4", "shows": ["fixed", "pairs", "insertion", "float"], "how": "read", "reader": "opus"},
   {"test": "suite14-picture-floating-significand", "test-digest": "4a8bdef8e94f571d", "shows": ["significand"], "how": "read", "reader": "opus"},
   {"test": "suite14-picture-zero-suppressed-significand", "test-digest": "6c72ccc4d62b1254", "shows": ["significand"], "how": "read", "reader": "opus"},
-  {"test": "suite14_picture_floating_exponent_forms", "test-digest": "0bd3f7ab3f816185", "shows": ["exponent-repeat"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_picture_floating_exponent_forms", "test-digest": "2f1ba46269beb8fa", "shows": ["exponent", "exponent-repeat"], "how": "read", "reader": "opus"}]}

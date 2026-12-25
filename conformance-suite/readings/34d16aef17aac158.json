@@ -6,4 +6,5 @@
   {"test": "2002-SR-13_16_52_2-5", "test-digest": "cac5a91278a2e493", "shows": ["report"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-13_16_52_2-5-control", "test-digest": "94aee1bdfc206e16", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_54_3-6", "test-digest": "f565663d5cedb8d0", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "g2sum04_sum_cd_identifier_expression", "test-digest": "5defbad7e3db4739", "shows": ["elsewhere"], "how": "read", "reader": "opus"}]}
+  {"test": "g2sum04_sum_cd_identifier_expression", "test-digest": "5defbad7e3db4739", "shows": ["elsewhere"], "how": "read", "reader": "opus"},
+  {"test": "sum_of_items_of_every_other_section", "test-digest": "3b1b95711d93c295", "shows": ["elsewhere"], "how": "read", "reader": "opus"}]}
