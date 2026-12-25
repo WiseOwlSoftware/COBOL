@@ -7,9 +7,12 @@
       *>---
       *> §1985:VII.4.3.4 GR4, table 2: REWRITE is permitted in the I-O
       *> mode alone. In the output mode (S1) and in the extend mode
-      *> (S2) it is unsuccessful with the I-O status 49, "The execution
-      *> of a REWRITE statement is attempted on a file not open in the
-      *> I-O mode" (§1985:VII.1.3.5). Each status is shown in the USE
+      *> (S2) it is unsuccessful. Two I-O statuses apply, 49 (the file
+      *> is not open in the I-O mode) and 43 (the last statement for
+      *> the file was not a READ), and "If more than one value applies,
+      *> the implementor determines which of the applicable values to
+      *> place in the I-O status" (§1985:VII.1.3.5): either is accepted
+      *> and any other status is shown. Each result is shown in the USE
       *> procedure of its file; that of S1 goes on with S2 and that of
       *> S2 ends the run, so what the implementor does after a critical
       *> status decides nothing.
@@ -36,7 +39,10 @@
        D1 SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON S1.
        D1-P.
-           DISPLAY "OUTPUT MODE " ST1.
+           IF ST1 = "43" OR "49"
+               DISPLAY "OUTPUT MODE REFUSED"
+           ELSE
+               DISPLAY "OUTPUT MODE " ST1.
            OPEN EXTEND S2.
            MOVE "NEW2" TO R2.
            REWRITE R2.
@@ -45,7 +51,10 @@
        D2 SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON S2.
        D2-P.
-           DISPLAY "EXTEND MODE " ST2.
+           IF ST2 = "43" OR "49"
+               DISPLAY "EXTEND MODE REFUSED"
+           ELSE
+               DISPLAY "EXTEND MODE " ST2.
            STOP RUN.
        END DECLARATIVES.
        MAIN SECTION.

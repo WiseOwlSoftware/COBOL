@@ -245,7 +245,7 @@ AFTER END: 13
 ## Proven by
 
 <!-- generated:proven-by -->
-55 conformance-suite test(s) name a rule of this entry in their header:
+56 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.32-JUSTIFIED/pb339_into_current_record_85`
 - `conformance-suite/cases/13.18.43-RECORD/c13r-record-above-maximum-flagged`
@@ -274,6 +274,7 @@ AFTER END: 13
 - `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/1985-SR-VII_3_8_3-4`
 - `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/e85-record-contains-too-few`
 - `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/e85-record-contains-too-few-control`
+- `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/e85-varying-size-from-table`
 - `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/g85_bf22_07`
 - `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/g85_bf23_01`
 - `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/g85_bf23_01-use-85`

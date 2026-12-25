@@ -8851,6 +8851,14 @@
    "VCR-7.63": {
     "reached": false,
     "why": "Its RECORD clause is Format 2 (RECORD IS VARYING IN SIZE ...), not RECORD CONTAINS integer-4 TO integer-5, so the Format 3 range cannot be exceeded."
+   },
+   "F.1-2": {
+    "reached": false,
+    "why": "The statuses shown are 00 and 44 (a record larger than the largest); none is a new cause of 23 or 42, a 48, or a 5x or 6x value."
+   },
+   "R:1985-GR-VII.1.3.5-L2.4": {
+    "reached": false,
+    "why": "One SELECT, VF, and one OPEN; the status shown is 44, whose cause a 2002 keeps."
    }
   },
   "pb1190_varying_advancing_bounds-min-use-85": {
@@ -8865,6 +8873,14 @@
    "VCR-7.63": {
     "reached": false,
     "why": "Its RECORD clause is Format 2 (RECORD IS VARYING IN SIZE ...), not RECORD CONTAINS integer-4 TO integer-5, so the Format 3 range cannot be exceeded."
+   },
+   "F.1-2": {
+    "reached": false,
+    "why": "The statuses shown are 00 and 44 (a record smaller than the smallest); none is a new cause of 23 or 42, a 48, or a 5x or 6x value."
+   },
+   "R:1985-GR-VII.1.3.5-L2.4": {
+    "reached": false,
+    "why": "One SELECT, VF, and one OPEN; the status shown is 44, whose cause a 2002 keeps."
    }
   },
   "pb1190_varying_advancing_bounds-use-85": {

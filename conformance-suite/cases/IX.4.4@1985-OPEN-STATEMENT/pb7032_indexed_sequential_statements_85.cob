@@ -5,7 +5,7 @@
       *>     1985-SR-IX.4.5.3-5, 1985-SR-IX.4.6.3-1, 1985-SR-IX.4.9.3-1,
       *>     1985-GR-IX.4.9.4-2, 1985-GR-IX.1.3.4-L2.2,
       *>     1985-FMT-IX.2.3.2, 1985-GR-IX.4.5.4-10, 1985-GR-IX.4.5.4-4,
-      *>     1985-GR-IX.4.5.4-7]
+      *>     1985-GR-IX.4.5.4-7, 1985-GR-IX.4.4.4-1]
       *> accept: [85]
       *> requires: [A.3-31, A.3-32, A.3-34, A.3-35, intrinsic-function-module]
       *> source-format: fixed

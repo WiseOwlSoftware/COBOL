@@ -227,7 +227,7 @@ NO REGION D OR LATER, STATUS 23
 ## Proven by
 
 <!-- generated:proven-by -->
-31 conformance-suite test(s) name a rule of this entry in their header:
+32 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.30-READ/pb810_read_46_takes_no_at_end`
 - `conformance-suite/cases/14.9.41-START/pb358_start_no_key_phrase`
@@ -240,6 +240,7 @@ NO REGION D OR LATER, STATUS 23
 - `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/1985-SR-IX_4_7_3-2`
 - `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/1985-SR-IX_4_7_3-3`
 - `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/e85-start-no-key-after-alternate`
+- `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/e85-start-on-part-of-alternate-key`
 - `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/g85_bf10_11`
 - `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/g85_f15_04`
 - `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/g85_f20_08`

@@ -13,11 +13,13 @@
       *> condition is invoked". Each of three programs opens EXTEND a
       *> report file that is not present, status 35: E85A20, E85A20I,
       *> which it contains, and the separately compiled E85A20S. The
-      *> USE procedure of E85A20 is ON EXTEND, so it would qualify for
-      *> the files of the others; each program shows its own procedure
-      *> and no other. The procedures call the next program and the
-      *> last one ends the run, so what the implementor does after a
-      *> critical status decides nothing.
+      *> USE procedures of E85A20 and of E85A20S are both ON EXTEND, so
+      *> each would qualify for the file of the other: each program
+      *> shows its own procedure and no other. A compiler that keeps
+      *> the declaratives of a mode for the run unit runs that of
+      *> E85A20 in E85A20S. The procedures call the next program and
+      *> the last one ends the run, so what the implementor does after
+      *> a critical status decides nothing.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. E85A20.
        ENVIRONMENT DIVISION.
@@ -101,7 +103,7 @@
        PROCEDURE DIVISION.
        DECLARATIVES.
        D3 SECTION.
-           USE AFTER STANDARD ERROR PROCEDURE ON P3.
+           USE AFTER STANDARD ERROR PROCEDURE ON EXTEND.
        D3-P.
            DISPLAY "USE OF E85A20S " ST.
            STOP RUN.
