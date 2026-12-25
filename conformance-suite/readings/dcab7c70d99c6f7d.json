@@ -3,5 +3,5 @@
   {"id": "least", "text": "neither records that contain a lesser number of bytes than integer-2", "observable": "yes", "restricts": "yes"},
   {"id": "greatest", "text": "nor records that contain a greater number of bytes than integer-3", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "c13r-record-above-maximum-flagged", "test-digest": "aede9e4b3f2f153e", "shows": ["greatest"], "how": "read", "reader": "opus"},
-  {"test": "c13r-record-below-minimum-flagged", "test-digest": "1dfaacd8b2c6e685", "shows": ["least"], "how": "read", "reader": "opus"}]}
+  {"test": "c13r-record-above-maximum-flagged", "test-digest": "103544e922ab788e", "shows": ["greatest"], "how": "read", "reader": "opus"},
+  {"test": "c13r-record-below-minimum-flagged", "test-digest": "5f0dad79377fbe78", "shows": ["least"], "how": "read", "reader": "opus"}]}

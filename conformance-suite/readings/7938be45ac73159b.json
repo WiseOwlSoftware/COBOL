@@ -1,0 +1,10 @@
+{"rule-digest": "7938be45ac73159b",
+ "parts": [
+  {"id": "accepted", "text": "an allowable combination is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "other", "text": "a character that is no picture symbol is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "order", "text": "a combination that the precedence rules do not allow is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13r-picture-z-after-digit-flagged", "test-digest": "b68989fc329915fb", "shows": ["order"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "g2002u-pic-cd-case-length-currency", "test-digest": "032c3237ffd406a4", "shows": ["accepted"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb8167-semicolon-in-picture", "test-digest": "c83e9294b2ca020a", "shows": ["other"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb8167_semicolon_separator_after_picture", "test-digest": "767bcdbe4149ebc7", "shows": ["accepted"], "how": "read", "reader": "claude-opus-5-6"}]}

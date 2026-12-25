@@ -1,0 +1,4 @@
+{"rule-digest": "2596898f1f9aa4a2",
+ "parts": [
+  {"id": "rule", "text": "says what the formats are for", "observable": "no", "restricts": "no", "clause": "§2014:15.3.1", "quote": "are arguments to intrinsic functions that provide international date and time support in COBOL"}],
+ "pairs": []}

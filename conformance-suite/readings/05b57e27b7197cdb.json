@@ -1,0 +1,7 @@
+{"rule-digest": "05b57e27b7197cdb",
+ "parts": [
+  {"id": "inside", "text": "values from -1 to +1 are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "outside", "text": "a value outside the range makes the result undefined", "observable": "no", "restricts": "no", "clause": "§1989:A.2.2", "quote": "then the result of such a reference is undefined"}],
+ "pairs": [
+  {"test": "g85_bf38_01", "test-digest": "5e687aeb65bdfeb0", "shows": ["inside"], "how": "read", "reader": "opus"},
+  {"test": "l1_acos_domain_accept", "test-digest": "a264da6e6a863c83", "shows": ["inside"], "how": "read", "reader": "opus"}]}

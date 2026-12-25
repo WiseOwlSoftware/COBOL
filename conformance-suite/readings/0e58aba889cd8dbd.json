@@ -1,0 +1,6 @@
+{"rule-digest": "0e58aba889cd8dbd",
+ "parts": [
+  {"id": "signed", "text": "A numeric item whose picture character-string contains the symbol S, and to which no SIGN clause applies, has an operational sign", "observable": "yes", "restricts": "no"},
+  {"id": "position", "text": "The implementor shall specify the position and representation of the operational sign", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.52.4 GR4", "quote": "The implementor shall specify the position and representation of the operational sign"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_50_3-4", "test-digest": "00f904a1ab6ee2f2", "shows": ["signed"], "how": "read", "reader": "opus"}]}

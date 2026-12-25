@@ -1,0 +1,9 @@
+{"rule-digest": "913de6f357ab1cb5",
+ "parts": [
+  {"id": "associate", "text": "the file is the one on the medium that the ASSIGN operand names", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VIII_2_3_4-4", "test-digest": "66779915ebb89270", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VII_2_3_4-3", "test-digest": "0966cf7299cb9f73", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-XI_2_3_4-1", "test-digest": "77a74b84e6bf3853", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g85_bf19_05", "test-digest": "4ca8f4703977cd59", "shows": ["associate"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_bf29_01", "test-digest": "a1753a0773ce74b6", "shows": ["associate"], "how": "read", "reader": "sonnet"}]}

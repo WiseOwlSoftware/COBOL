@@ -1,0 +1,4 @@
+{"rule-digest": "0bcc2335b9f561b7",
+ "parts": [
+  {"id": "equivalent", "text": "a file of a MULTIPLE FILE TAPE clause is treated as any other sequential file", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

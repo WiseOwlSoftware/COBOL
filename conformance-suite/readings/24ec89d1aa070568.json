@@ -1,0 +1,11 @@
+{"rule-digest": "24ec89d1aa070568",
+ "parts": [
+  {"id": "exit", "text": "the RAISING phrase of the EXIT and GOBACK statements", "observable": "yes", "restricts": "no"},
+  {"id": "header", "text": "the RAISING phrase of the procedure division header", "observable": "yes", "restricts": "no"},
+  {"id": "use", "text": "the USE statement", "observable": "yes", "restricts": "no"},
+  {"id": "raise", "text": "the RAISE statement", "observable": "yes", "restricts": "no"},
+  {"id": "turn", "text": "the TURN compiler directive", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_12_1_5-T14_21", "test-digest": "6f73ca1e921a2c44", "shows": ["use", "turn"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_5_12_1_5-T14_88", "test-digest": "f628a1b1ac579d23", "shows": ["use", "raise", "turn"], "how": "read", "reader": "opus"},
+  {"test": "2014-DOC-A_4_10-25", "test-digest": "8d70e66a647446c6", "shows": ["exit"], "how": "read", "reader": "claude-sonnet-5-6"}]}

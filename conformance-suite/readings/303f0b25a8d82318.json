@@ -1,0 +1,8 @@
+{"rule-digest": "303f0b25a8d82318",
+ "parts": [
+  {"id": "each", "text": "the function address is placed in each receiver", "observable": "yes", "restricts": "no"},
+  {"id": "identified", "text": "Item identification of the receiver is done immediately before its value is changed", "observable": "yes", "restricts": "no"},
+  {"id": "invalid", "text": "a function that is not available: the exception condition and the unchanged receiver", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb452_function_address_runtime", "test-digest": "42fec5bab09ad17f", "shows": ["invalid"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb452_set_function_pointer", "test-digest": "4418f0528a3ba651", "shows": ["each"], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -1,0 +1,11 @@
+{"rule-digest": "ce9778a1ee313c8f",
+ "parts": [
+  {"id": "suspends", "text": "execution is suspended for the number of seconds", "observable": "yes", "restricts": "no"},
+  {"id": "negative-checked", "text": "a negative value raises EC-CONTINUE-LESS-THAN-ZERO when checking is on", "observable": "yes", "restricts": "no"},
+  {"id": "negative-unchecked", "text": "and goes on without it when checking is off", "observable": "yes", "restricts": "no"},
+  {"id": "precision", "text": "the picture of the temporary item and the maximum value", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.9.4 GR1", "quote": "The implementor shall specify the maximum meaningful value of arithmetic-expression-1"}],
+ "pairs": [
+  {"test": "continue_after", "test-digest": "d59ad300f6f8d74b", "shows": ["negative-checked"], "how": "read", "reader": "opus"},
+  {"test": "continue_after_negative_unchecked", "test-digest": "cbc803613dbf9310", "shows": ["negative-unchecked"], "how": "read", "reader": "sonnet"},
+  {"test": "pb138_continue_after", "test-digest": "bc076f4feda07999", "shows": ["negative-checked"], "how": "read", "reader": "sonnet"},
+  {"test": "seconds_past_midnight_advances", "test-digest": "4d55a96ec0b3bd00", "shows": ["suspends"], "how": "read", "reader": "sonnet"}]}

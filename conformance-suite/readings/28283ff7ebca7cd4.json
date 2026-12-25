@@ -1,0 +1,4 @@
+{"rule-digest": "28283ff7ebca7cd4",
+ "parts": [
+  {"id": "delimiter", "text": "literal-1 or identifier-2 is the delimiter", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

@@ -1,0 +1,10 @@
+{"rule-digest": "f7d465610e4088b1",
+ "parts": [
+  {"id": "parameters", "text": "an argument that does not conform is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "returning", "text": "a returning item that does not conform is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-14_8_4_2-22", "test-digest": "ef4e7058895fda98", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "call-nested-returning-shorter-item", "test-digest": "f129b190ccef8411", "shows": ["returning"], "how": "read", "reader": "sonnet"},
+  {"test": "call_nested_returning_same_length", "test-digest": "fbae9045faf71e7f", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb133-arg-conformance", "test-digest": "c2de33719e44aa23", "shows": ["parameters"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_call_nested_conformance", "test-digest": "10dd360d7c626026", "shows": [], "how": "read", "reader": "opus"}]}

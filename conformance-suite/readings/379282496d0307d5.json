@@ -1,0 +1,7 @@
+{"rule-digest": "379282496d0307d5",
+ "parts": [
+  {"id": "rule", "text": "OPEN of an open file connector is unsuccessful and the I-O status is 41", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "format_file_open_statement_rules", "test-digest": "ed7a1f9354ef0f62", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "open_of_open_file_status_41", "test-digest": "59327bafa539da23", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1515_io_status_07_open_close_only_2023", "test-digest": "da4745433eda66f4", "shows": ["rule"], "how": "read", "reader": "opus"}]}

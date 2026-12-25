@@ -1,0 +1,15 @@
+{"rule-digest": "06727d9fc3165edb",
+ "parts": [
+  {"id": "crossfoot", "text": "a sum counter of the same group is crossfooted when the group is processed", "observable": "yes", "restricts": "no"},
+  {"id": "order", "text": "crossfooting follows the order of definition", "observable": "yes", "restricts": "no"},
+  {"id": "self", "text": "a sum counter that is its own addend uses its initial value", "observable": "yes", "restricts": "no"},
+  {"id": "roll", "text": "a sum counter of a lower group is rolled forward", "observable": "yes", "restricts": "no"},
+  {"id": "subtotal", "text": "another addend is added at each GENERATE", "observable": "yes", "restricts": "no"},
+  {"id": "upon", "text": "with UPON it is added only at a GENERATE of the named group", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-XIII_3_19_4-9", "test-digest": "e1e45f17f4920ece", "shows": ["crossfoot", "roll", "subtotal"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_bf09_09", "test-digest": "9aae915ea31ebd07", "shows": ["upon"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5789_generate_report_name_no_detail_85", "test-digest": "2861e0879792d93d", "shows": ["roll"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5789_generate_report_name_one_detail_85", "test-digest": "bf0f0ac9a981e0ae", "shows": ["roll"], "how": "read", "reader": "opus"},
+  {"test": "pb5894_crossfoot_in_definition_order_85", "test-digest": "1801676f03f89479", "shows": ["crossfoot", "order", "roll"], "how": "read", "reader": "opus"},
+  {"test": "pb5895_sum_counter_its_own_addend_85", "test-digest": "28ba7bdf38f426e0", "shows": ["crossfoot", "self", "roll"], "how": "read", "reader": "opus"}]}

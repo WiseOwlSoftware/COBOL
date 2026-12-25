@@ -1,0 +1,6 @@
+{"rule-digest": "62a3536257f1e500",
+ "parts": [
+  {"id": "convert", "text": "integer date form to YYYYMMDD", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the type is integer", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1989-GR-A_2_12_1-p1", "test-digest": "09f8b60c40041d62", "shows": ["convert", "type"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "9c7a081b86cfcddd",
+ "parts": [
+  {"id": "equivalent", "text": "MOVE identifier-1 or literal-1 TO record-name-1, then the same REWRITE statement without the FROM phrase", "observable": "yes", "restricts": "no"},
+  {"id": "move-rules", "text": "according to the rules specified for the MOVE statement", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb348_from_into_move_rules_2023", "test-digest": "5bc55f8c6ea086d3", "shows": ["equivalent"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5077_from_into_outside_the_record_area", "test-digest": "586da96d0ae56da2", "shows": ["equivalent"], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -1,0 +1,8 @@
+{"rule-digest": "9cc0d51246401fad",
+ "parts": [
+  {"id": "low", "text": "argument-1 is positive", "observable": "yes", "restricts": "no"},
+  {"id": "high", "text": "argument-1 is below 100,000", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-AR-15_20_2-1", "test-digest": "0c410c4bf3c334eb", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "2002-AR-15_20_2-1-2", "test-digest": "b974087d55fc311a", "shows": ["low", "high"], "how": "read", "reader": "sonnet"},
+  {"test": "AR-15_25_3-1", "test-digest": "e60eff84bbe07d61", "shows": [], "how": "read", "reader": "sonnet"}]}

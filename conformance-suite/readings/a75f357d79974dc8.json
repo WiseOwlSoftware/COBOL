@@ -1,0 +1,9 @@
+{"rule-digest": "a75f357d79974dc8",
+ "parts": [
+  {"id": "based", "text": "BASED", "observable": "yes", "restricts": "yes"},
+  {"id": "constant-record", "text": "CONSTANT RECORD", "observable": "yes", "restricts": "yes"},
+  {"id": "typedef", "text": "TYPEDEF", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "based-redefines-conflict", "test-digest": "17438f831258de65", "shows": ["based"], "how": "read", "reader": "opus"},
+  {"test": "g2-dde-redefines-typedef", "test-digest": "43720acfca0f7aac", "shows": ["typedef"], "how": "read", "reader": "opus"},
+  {"test": "pb7726-constant-record-redefines", "test-digest": "e10a95e3604de663", "shows": ["constant-record"], "how": "read", "reader": "opus"}]}

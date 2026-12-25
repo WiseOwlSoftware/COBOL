@@ -1,0 +1,7 @@
+{"rule-digest": "1381e7a51958f21d",
+ "parts": [
+  {"id": "rule", "text": "the level-2 exception-name covers the level-3 names under it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_12_1_5-T14_52", "test-digest": "beb8b9cddbc5d928", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_level_2_names_select_declaratives", "test-digest": "f555533f4b07eb5e", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

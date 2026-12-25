@@ -1,0 +1,8 @@
+{"rule-digest": "bdf91193885db9a6",
+ "parts": [
+  {"id": "raise", "text": "RAISE exception-name-1 raises the condition", "observable": "yes", "restricts": "no"},
+  {"id": "null", "text": "EXCEPTION-OBJECT is set to null", "observable": "yes", "restricts": "no"},
+  {"id": "next", "text": "with no declarative and a nonfatal condition processing goes on with the next statement", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2rai01_raise_object_and_name", "test-digest": "73c3549cda8f814d", "shows": ["raise", "null", "next"], "how": "read", "reader": "sonnet"},
+  {"test": "pb867_raise_checking_not_enabled", "test-digest": "6883204472e099e1", "shows": ["raise", "null"], "how": "read", "reader": "sonnet"}]}

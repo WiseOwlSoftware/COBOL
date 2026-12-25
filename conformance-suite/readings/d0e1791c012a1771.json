@@ -1,0 +1,7 @@
+{"rule-digest": "d0e1791c012a1771",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1221_report_keyword_prefixes", "test-digest": "6da50448a3bdcfa8", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb7608-report-synonym-spellings", "test-digest": "253c706a8a1b31bb", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb7608-report-synonym-spellings-2002", "test-digest": "5788fd89fd357695", "shows": ["rule"], "how": "read", "reader": "opus"}]}

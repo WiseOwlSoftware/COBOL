@@ -1,0 +1,9 @@
+{"rule-digest": "5b66c640c8ae54d6",
+ "parts": [
+  {"id": "arithmetic", "text": "the value of an arithmetic expression, one or more items", "observable": "yes", "restricts": "no"},
+  {"id": "boolean", "text": "the value of a boolean expression", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_7-p1", "test-digest": "c3acb489b0ff71b6", "shows": ["arithmetic"], "how": "read", "reader": "opus"},
+  {"test": "boolean_ops", "test-digest": "9245c640e261d16b", "shows": ["boolean"], "how": "read", "reader": "opus"},
+  {"test": "compute_assigns_each_receiver", "test-digest": "0123cc8e84ede6e7", "shows": ["arithmetic"], "how": "read", "reader": "opus"},
+  {"test": "pb157_compute_bit_group", "test-digest": "64453a1c45fe24bb", "shows": ["boolean"], "how": "read", "reader": "opus"}]}

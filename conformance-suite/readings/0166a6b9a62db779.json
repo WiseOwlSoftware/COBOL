@@ -1,0 +1,5 @@
+{"rule-digest": "0166a6b9a62db779",
+ "parts": [
+  {"id": "ext", "text": "extended date, T, extended time", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "suite14_datetime_formats", "test-digest": "2be637bdf770e4e2", "shows": ["ext"], "how": "read", "reader": "sonnet"}]}

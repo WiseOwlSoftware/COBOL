@@ -1,0 +1,9 @@
+{"rule-digest": "66bc6b7b0beaed03",
+ "parts": [
+  {"id": "no-rewind", "text": "CLOSE WITH NO REWIND of a non-unit file closes it with status 07", "observable": "yes", "restricts": "no"},
+  {"id": "unit", "text": "CLOSE UNIT of a non-unit file leaves it open, status 07", "observable": "yes", "restricts": "no"},
+  {"id": "close-ops", "text": "the closing operations", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.6.4 GR3", "quote": "Closing operations specified by the implementor are executed"}],
+ "pairs": [
+  {"test": "current_volume_pointer_2023", "test-digest": "a029df1ba2c84e20", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1515_io_status_07_open_close_only_2023", "test-digest": "da4745433eda66f4", "shows": ["no-rewind", "unit"], "how": "read", "reader": "opus"},
+  {"test": "pb1515_io_warning_07_raises_ec", "test-digest": "be0f08a370406a70", "shows": ["no-rewind", "unit"], "how": "read", "reader": "opus"}]}

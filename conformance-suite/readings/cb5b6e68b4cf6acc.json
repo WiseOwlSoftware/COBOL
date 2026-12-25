@@ -1,0 +1,5 @@
+{"rule-digest": "cb5b6e68b4cf6acc",
+ "parts": [
+  {"id": "packed", "text": "without ALIGNED a bit item follows the previous bit item in the same byte", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_1_3-3", "test-digest": "9d3876912e939ec7", "shows": ["packed"], "how": "read", "reader": "opus"}]}

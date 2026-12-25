@@ -1,0 +1,6 @@
+{"rule-digest": "73a11b9693467ba4",
+ "parts": [
+  {"id": "edited", "text": "a floating-point numeric-edited resultant: a result nearer to zero than permitted is a size error", "observable": "yes", "restricts": "no"},
+  {"id": "usage", "text": "a standard floating-point usage resultant: the same", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb7711_standard_float_underflow", "test-digest": "8d07c38a4bebb84d", "shows": ["edited", "usage"], "how": "read", "reader": "sonnet"}]}

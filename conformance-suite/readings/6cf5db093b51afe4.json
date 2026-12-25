@@ -1,0 +1,10 @@
+{"rule-digest": "6cf5db093b51afe4",
+ "parts": [
+  {"id": "else-nearest", "text": "an ELSE is matched with the nearest preceding IF not yet matched", "observable": "yes", "restricts": "no"},
+  {"id": "else-matched", "text": "an IF already matched with an ELSE is passed over", "observable": "yes", "restricts": "no"},
+  {"id": "else-terminated", "text": "an IF already terminated is passed over", "observable": "yes", "restricts": "no"},
+  {"id": "end-if", "text": "an END-IF is matched with the nearest preceding IF not terminated", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_if_nested_else_endif_match", "test-digest": "ddb33503f063d87d", "shows": ["else-nearest", "else-terminated", "end-if"], "how": "read", "reader": "sonnet"},
+  {"test": "l1c31_scope_termination", "test-digest": "c8ec2193835195cf", "shows": ["else-nearest", "else-matched"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14_if_statement_2_forms", "test-digest": "eb999ee0e0b9d7fc", "shows": ["else-nearest", "end-if"], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -1,0 +1,12 @@
+{"rule-digest": "7472d3729be0d899",
+ "parts": [
+  {"id": "several", "text": "several identifier-1", "observable": "yes", "restricts": "no"},
+  {"id": "rounded", "text": "the rounded phrase", "observable": "yes", "restricts": "no"},
+  {"id": "size-error", "text": "the SIZE ERROR phrases, END-COMPUTE", "observable": "yes", "restricts": "no"},
+  {"id": "boolean", "text": "format 2 with several identifier-2", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "SR-8_8_2-4", "test-digest": "575e2c971e952ad3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb157_compute_bit_group", "test-digest": "64453a1c45fe24bb", "shows": ["boolean"], "how": "read", "reader": "opus"},
+  {"test": "pb157_compute_multi_sizeerr", "test-digest": "b77ea526f4ade4dc", "shows": ["several", "size-error"], "how": "read", "reader": "opus"},
+  {"test": "pb3830_compute_zero_size_error", "test-digest": "de7178470053db8a", "shows": ["size-error"], "how": "read", "reader": "opus"},
+  {"test": "pb7030_compute_receivers_85", "test-digest": "10f73a5c96e69491", "shows": ["several", "rounded", "size-error"], "how": "read", "reader": "opus"}]}

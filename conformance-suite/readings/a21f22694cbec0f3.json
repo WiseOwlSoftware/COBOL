@@ -1,0 +1,5 @@
+{"rule-digest": "a21f22694cbec0f3",
+ "parts": [
+  {"id": "statements", "text": "the statements of imperative-statement-1 are executed as the set of the PERFORM, in order", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_28_4-15", "test-digest": "65547432b4f70d2d", "shows": ["statements"], "how": "read", "reader": "opus"}]}

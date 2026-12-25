@@ -1,0 +1,9 @@
+{"rule-digest": "ebfa1823fbad6f12",
+ "parts": [
+  {"id": "effect", "text": "absent like PRESENT WHEN after the first GENERATE", "observable": "yes", "restricts": "no"},
+  {"id": "initiate", "text": "present again after INITIATE", "observable": "yes", "restricts": "no"},
+  {"id": "page", "text": "present again after a page advance", "observable": "yes", "restricts": "no"},
+  {"id": "break", "text": "present again after a control break", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2014-GR-13_18_28_3-1", "test-digest": "2403f7a6f05e3303", "shows": ["effect", "initiate", "page", "break"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "group_indicate_after_each_event", "test-digest": "acd63f07f4eceb52", "shows": ["effect", "page", "break"], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -5,9 +5,10 @@
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---
-      *> The legal twin of the refused USE statements of
-      *> §1985:XIII.4.9.3: each follows the header of a section of the
-      *> declaratives, in a sentence by itself.
+      *> §1985:XIII.4.9.3 SR1: a USE BEFORE REPORTING statement follows
+      *> the header of a section of the declaratives, in a sentence by
+      *> itself, and the rest of the section consists of zero, one or
+      *> more paragraphs: section D1 has one and section D2 none.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. C5U4.
        ENVIRONMENT DIVISION.
@@ -32,8 +33,6 @@
            CONTINUE.
        D2 SECTION.
            USE BEFORE REPORTING D-B.
-       DP2.
-           CONTINUE.
        END DECLARATIVES.
        MAIN SECTION.
        M1.

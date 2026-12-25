@@ -1,0 +1,6 @@
+{"rule-digest": "e4e1698cced85f7f",
+ "parts": [
+  {"id": "each", "text": "ALIGNED of a multiple-occurrence item applies to each occurrence", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_1_3-2", "test-digest": "0d53f10229ee7ef1", "shows": ["each"], "how": "read", "reader": "opus"},
+  {"test": "g2-aligned-cd-record-bit-items", "test-digest": "01da861215ee3c6d", "shows": ["each"], "how": "read", "reader": "opus"}]}

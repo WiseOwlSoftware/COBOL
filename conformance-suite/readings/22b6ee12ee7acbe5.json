@@ -1,0 +1,11 @@
+{"rule-digest": "22b6ee12ee7acbe5",
+ "parts": [
+  {"id": "same-page", "text": "the last line is FIRST DETAIL minus one", "observable": "yes", "restricts": "no"},
+  {"id": "own-page", "text": "with NEXT GROUP NEXT PAGE the last line is the page limit", "observable": "yes", "restricts": "no"},
+  {"id": "below", "text": "a line after the last one is not allowed", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb5981_report_heading_lower_limit_first_detail_85", "test-digest": "5e27163f58548d99", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "rw85-report-heading-before-first-detail-ok", "test-digest": "9a24544b02984a43", "shows": ["same-page"], "how": "read", "reader": "sonnet"},
+  {"test": "rw85-report-heading-on-first-detail", "test-digest": "0913e808b6328d60", "shows": ["below"], "how": "read", "reader": "sonnet"},
+  {"test": "rw85-report-heading-on-its-own-page-ok", "test-digest": "88142df8ebe44277", "shows": ["own-page"], "how": "read", "reader": "sonnet"},
+  {"test": "rw85-report-heading-past-the-page", "test-digest": "7eefddd2afcf0a7d", "shows": ["below"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,12 @@
+{"rule-digest": "88d7b9fedacbc56d",
+ "parts": [
+  {"id": "empty", "text": "a section may hold no paragraph", "observable": "yes", "restricts": "no"},
+  {"id": "next", "text": "it ends before the next section", "observable": "yes", "restricts": "no"},
+  {"id": "enddecl", "text": "in the declaratives it ends at END DECLARATIVES", "observable": "yes", "restricts": "no"},
+  {"id": "endpd", "text": "the last section ends at the end of the procedure division (a PERFORM of it returns)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_3_1-p1", "test-digest": "672c6a7ded218cc0", "shows": ["empty", "next"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-SR-14_2-p1", "test-digest": "0c9fe8a0614fb79b", "shows": ["enddecl"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-SR-14_3-p1", "test-digest": "58bb82860b960127", "shows": ["next"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_transfer_of_control_implicit", "test-digest": "ee633291738e7ad0", "shows": ["empty", "next"], "how": "read", "reader": "sonnet"},
+  {"test": "strong14_section_and_paragraph_ends", "test-digest": "84a6db3c459a8fe0", "shows": ["enddecl", "endpd"], "how": "read", "reader": "sonnet"}]}

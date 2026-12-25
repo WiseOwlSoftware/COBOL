@@ -1,0 +1,17 @@
+{"rule-digest": "a3799a973b5f6ec5",
+ "parts": [
+  {"id": "universal", "text": "b) with none of the optional phrases, a reference to any object, or null", "observable": "yes", "restricts": "no"},
+  {"id": "interface", "text": "c) interface-name-1: the object shall implement the interface", "observable": "yes", "restricts": "yes"},
+  {"id": "class", "text": "d) 1. class name without ONLY: an object of the class or of a subclass, and no other", "observable": "yes", "restricts": "yes"},
+  {"id": "only", "text": "d) 2. with ONLY: an object of the class and not of a subclass", "observable": "yes", "restricts": "yes"},
+  {"id": "factory", "text": "d) with FACTORY: the factory object, without FACTORY an instance object", "observable": "yes", "restricts": "yes"},
+  {"id": "active", "text": "e) ACTIVE-CLASS: the class of the object with which the method was invoked", "observable": "yes", "restricts": "yes"},
+  {"id": "storage", "text": "a) The amount of storage allocated is implementor-defined", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.60.4 GR22", "quote": "The amount of storage allocated for an object reference data item is implementor-defined"}],
+ "pairs": [
+  {"test": "l1-set-sr12a2-superclass-sender", "test-digest": "47aab733ff8324d6", "shows": ["class"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "oo_inherit", "test-digest": "30f037e7840735fa", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb389-only-receiver-subclass-sender", "test-digest": "51a7e961cbdb622e", "shows": ["only"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "pb451-active-class-factory-receiver-in-instance-method", "test-digest": "cbcae0d7ab99384b", "shows": ["factory", "active"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "pb451-active-class-receiver-in-factory-method", "test-digest": "9c68c742a9e98e5a", "shows": ["active"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "pb6969_class_reference_holds_subclass_object", "test-digest": "8e42e1707e6fd732", "shows": ["universal"], "how": "read", "reader": "opus"},
+  {"test": "pb929-set-sr10-class-sender-not-implementing", "test-digest": "05b9403af6410e14", "shows": ["interface"], "how": "read", "reader": "claude-sonnet-5-6"}]}

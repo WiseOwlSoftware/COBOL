@@ -1,0 +1,7 @@
+{"rule-digest": "7ee82c258955c472",
+ "parts": [
+  {"id": "fail", "text": "without RETRY, or with a zero or negative count, a conflict makes the statement unsuccessful with the I-O status", "observable": "yes", "restricts": "no"},
+  {"id": "succeed", "text": "with RETRY a later permitted attempt succeeds as if no conflict had occurred", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_6_8_2-4", "test-digest": "087540100d201972", "shows": ["fail"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-14_8_26_3-23-2", "test-digest": "c9095c54aec19127", "shows": ["fail", "succeed"], "how": "read", "reader": "sonnet"}]}

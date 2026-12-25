@@ -1,0 +1,8 @@
+{"rule-digest": "b922c628de56becc",
+ "parts": [
+  {"id": "sidi", "text": "returned value held as a standard intermediate data item", "observable": "yes", "restricts": "no"},
+  {"id": "same", "text": "same value for the same arguments within an execution", "observable": "yes", "restricts": "no"},
+  {"id": "except", "text": "the excepted uses need not repeat", "observable": "no", "restricts": "no", "clause": "§2002:15.3.1", "quote": "With the exception of the DATE-TO-YYYYMMDD function"}],
+ "pairs": [
+  {"test": "2002-RV-15_3_1-p3", "test-digest": "16b343e4e16ceb5c", "shows": ["same"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_3_1-p3-2", "test-digest": "96865ceb6b6540f2", "shows": ["sidi", "same"], "how": "read", "reader": "sonnet"}]}

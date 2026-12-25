@@ -1,0 +1,9 @@
+{"rule-digest": "ab41e6f2c850682b",
+ "parts": [
+  {"id": "raise", "text": "a boolean sending item that is not boolean in content raises EC-DATA-INCOMPATIBLE when referenced", "observable": "yes", "restricts": "no"},
+  {"id": "class", "text": "not when referenced in a class condition", "observable": "yes", "restricts": "no"},
+  {"id": "validate", "text": "not when processed in a VALIDATE statement", "observable": "yes", "restricts": "no"},
+  {"id": "ident", "text": "set for a class condition or VALIDATE when invalid data is met during item identification", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "strong14_incompatible_content_in_validate_and_class_condition", "test-digest": "de7cb28d698cde9e", "shows": ["validate", "ident"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_boolean_content_sent", "test-digest": "ff3549b7f63e1823", "shows": ["raise", "class"], "how": "read", "reader": "sonnet"}]}

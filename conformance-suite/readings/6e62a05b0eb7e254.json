@@ -1,0 +1,7 @@
+{"rule-digest": "6e62a05b0eb7e254",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-8_2_1-T1_2", "test-digest": "15cc79307f4dee38", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "case_functions_follow_the_locale_classes", "test-digest": "f8e67f242cc3fa4e", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_classification_of_a_named_locale", "test-digest": "681aba18be62ca56", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

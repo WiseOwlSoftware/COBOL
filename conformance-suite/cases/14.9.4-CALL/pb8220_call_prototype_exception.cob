@@ -3,7 +3,6 @@
 *> rules: [2002-FMT-14.8.4.1, 2014-FMT-14.9.4.1, FMT-14.9.4.2]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB8220. The control of the refusals beside it: the program-prototype format in each of its spellings with the phrases
 *> it prints (§2002:14.8.4.1 and §2014:14.9.4.1 Format 3, §2023:14.9.4.2 Format 2). P8220JS is in the run unit; P8220JX has a

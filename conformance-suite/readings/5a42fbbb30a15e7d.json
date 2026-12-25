@@ -1,0 +1,8 @@
+{"rule-digest": "5a42fbbb30a15e7d",
+ "parts": [
+  {"id": "stop", "text": "the program operates as if executing a STOP statement without optional phrases", "observable": "yes", "restricts": "no"},
+  {"id": "raising-ignored", "text": "a RAISING phrase is ignored", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_17_3-2", "test-digest": "f3c56a8ba29209b6", "shows": ["stop"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "goback_raising_in_main_ignored", "test-digest": "33af4d48c0b92fe4", "shows": ["stop", "raising-ignored"], "how": "read", "reader": "sonnet"},
+  {"test": "goback_raising_main", "test-digest": "dd876d7389fbb3f7", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

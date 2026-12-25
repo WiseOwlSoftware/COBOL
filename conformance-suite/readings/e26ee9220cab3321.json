@@ -1,0 +1,5 @@
+{"rule-digest": "e26ee9220cab3321",
+ "parts": [
+  {"id": "pi", "text": "the value approximates pi", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_pi_format_native", "test-digest": "8b4d3291ed9a67b2", "shows": ["pi"], "how": "read", "reader": "sonnet"}]}

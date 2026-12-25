@@ -1,0 +1,11 @@
+{"rule-digest": "536d03f574101af8",
+ "parts": [
+  {"id": "code-set", "text": "translation required by a CODE-SET clause, both directions", "observable": "yes", "restricts": "no"},
+  {"id": "format-out", "text": "translation required by a FORMAT clause to the physical unit", "observable": "yes", "restricts": "no"},
+  {"id": "format-in", "text": "translation required by a FORMAT clause from the physical unit", "observable": "yes", "restricts": "no"},
+  {"id": "padding", "text": "Padding characters are added or deleted as necessary", "observable": "implementor", "restricts": "no", "clause": "§2014:9.1.1", "quote": "Padding characters are added or deleted as necessary"}],
+ "pairs": [
+  {"test": "2002-GR-9_1_1-p6", "test-digest": "8db29821c9e01d1c", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "format_presents_the_sign_ahead", "test-digest": "aad7d5cdfca2191a", "shows": ["format-out"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb8241_format_restores_signed_values", "test-digest": "c42b2c13d3b8678d", "shows": ["format-in"], "how": "read", "reader": "sonnet"},
+  {"test": "suite23_code_set_every_item_both_ways", "test-digest": "63598bdbc46a9095", "shows": ["code-set"], "how": "read", "reader": "claude-opus-5-6"}]}

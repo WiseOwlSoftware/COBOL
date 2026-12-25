@@ -1,0 +1,5 @@
+{"rule-digest": "76fb395d3673cda1",
+ "parts": [
+  {"id": "rule", "text": "notation of the tables, or a reference to other rules", "observable": "no", "restricts": "no", "clause": "§1985:XIII.3.10.2", "quote": "The next group rules relate to the proper use of the NEXT GROUP clause"}],
+ "pairs": [
+  {"test": "pb957_next_group_control_85", "test-digest": "38509749d19f8533", "shows": [], "how": "read", "reader": "opus"}]}

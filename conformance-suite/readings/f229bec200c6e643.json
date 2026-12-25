@@ -1,0 +1,7 @@
+{"rule-digest": "f229bec200c6e643",
+ "parts": [
+  {"id": "same-class", "text": "Two operands connected by a THROUGH phrase must be of the same class", "observable": "yes", "restricts": "yes"},
+  {"id": "single-object", "text": "The two operands thus connected constitute a single selection object", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "evaluate-range-of-two-classes", "test-digest": "a904782113a4a203", "shows": ["same-class"], "how": "read", "reader": "opus"},
+  {"test": "evaluate-range-of-two-classes-ok", "test-digest": "097d145c6deea402", "shows": ["single-object"], "how": "read", "reader": "opus"}]}

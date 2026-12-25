@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: group_usage_implied_for_subordinate_groups
-      *> rules: [GR-13.16.4-1, GR-13.16.4-2]
+      *> rules: [GR-13.16.4-1, GR-13.16.4-2, FMT-13.16.2]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

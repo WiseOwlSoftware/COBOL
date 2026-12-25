@@ -1,0 +1,5 @@
+{"rule-digest": "b0e20aa7b5024d69",
+ "parts": [
+  {"id": "term", "text": "says what the entry furnishes", "observable": "no", "restricts": "no", "clause": "§1985:IX.3.2.1 p1", "quote": "The file description entry furnishes information concerning the physical structure"}],
+ "pairs": [
+  {"test": "1985-GR-IX_1_1-p1", "test-digest": "0c4e271036f9ebcb", "shows": [], "how": "read", "reader": "opus"}]}

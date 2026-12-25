@@ -1,0 +1,7 @@
+{"rule-digest": "438f44d46046101b",
+ "parts": [
+  {"id": "rule", "text": "approximation of the natural logarithm", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "AR-15_55_3-1", "test-digest": "00f9218cf27dfab8", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_f36_04", "test-digest": "9fdf6d746228ca79", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1041_trig_log_arc_exact_argument", "test-digest": "9e3ec0e8e62953e7", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

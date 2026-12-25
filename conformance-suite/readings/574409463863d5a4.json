@@ -1,0 +1,5 @@
+{"rule-digest": "574409463863d5a4",
+ "parts": [
+  {"id": "one", "text": "data-name-1 is described in one record description only", "observable": "yes", "restricts": "no"},
+  {"id": "implicit", "text": "the same positions of the other record descriptions are the key", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

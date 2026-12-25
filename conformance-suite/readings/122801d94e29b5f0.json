@@ -1,0 +1,4 @@
+{"rule-digest": "122801d94e29b5f0",
+ "parts": [
+  {"id": "same", "text": "the LABEL RECORDS clauses of the run unit agree", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:I.1.5.2.5.2", "quote": "This warning mechanism is required to flag only extensions that are syntactically distinguishable"}],
+ "pairs": []}

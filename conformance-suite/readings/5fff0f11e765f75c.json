@@ -1,0 +1,14 @@
+{"rule-digest": "5fff0f11e765f75c",
+ "parts": [
+  {"id": "status", "text": "AT END is ignored and the status is updated", "observable": "yes", "restricts": "no"},
+  {"id": "use", "text": "another exception runs the USE procedure", "observable": "yes", "restricts": "no"},
+  {"id": "available", "text": "the record is available and INTO is done", "observable": "yes", "restricts": "no"},
+  {"id": "not-phrase", "text": "control goes to the end or to the NOT AT END statement", "observable": "yes", "restricts": "no"},
+  {"id": "branch", "text": "an explicit transfer of control in the NOT AT END statement is followed", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-FMT-VII_4_4_2", "test-digest": "3eab04076b17472b", "shows": ["available", "not-phrase"], "how": "read", "reader": "sonnet"},
+  {"test": "1985-GR-VII_4_4_4-11", "test-digest": "65fdaac33c5833bd", "shows": ["available"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VII_4_4_4-12-use-85", "test-digest": "f370c6969bf6b6f8", "shows": ["use", "available", "not-phrase"], "how": "read", "reader": "sonnet"},
+  {"test": "e85-not-phrase-branches-away", "test-digest": "696a18fc03a13ec9", "shows": ["not-phrase", "branch"], "how": "read", "reader": "sonnet"},
+  {"test": "e85-read-updates-status", "test-digest": "11ff4598c63396b8", "shows": ["status"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_f21_01", "test-digest": "3c47a9b9cc0eba18", "shows": ["available", "not-phrase"], "how": "read", "reader": "sonnet"}]}

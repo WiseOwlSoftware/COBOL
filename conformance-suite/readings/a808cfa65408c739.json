@@ -1,0 +1,6 @@
+{"rule-digest": "a808cfa65408c739",
+ "parts": [
+  {"id": "distinct", "text": "the seeds from 0 through 32767 yield distinct sequences", "observable": "yes", "restricts": "no"},
+  {"id": "subset", "text": "the subset of the domain that yields distinct sequences", "observable": "implementor", "restricts": "no", "clause": "§1989:A.2.35.4", "quote": "The implementor will specify the subset of the domain of argument-1 values that will yield distinct sequences"}],
+ "pairs": [
+  {"test": "g85_f39_01", "test-digest": "1655e128f404ef26", "shows": ["distinct"], "how": "read", "reader": "opus"}]}

@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: 2014-SR-13_18_40_2-9-4
-      *> rules: [2014-SR-13.18.40.2-9]
+      *> rules: [2014-SR-13.18.40.2-9, 2002-SR-13.16.38.2-10,
+      *>    SR-13.18.40.3-12]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: g2002u-pic-cd-sign-currency-forms-ws
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:13.18.40.2 SR9 (PICTURE clause). A refusal: the rule
       *> forbids line 5 of the program below, and WiseOwl refuses it at
@@ -13,7 +15,7 @@
        PROGRAM-ID. R104.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01  A PIC S9S9.
+<<     01  A PIC S9S9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            STOP RUN.

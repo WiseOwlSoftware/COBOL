@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "output: 14.9.44@2014-UNSTRING-statement", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.44.3 GR8", "defects": ["PB3897"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.44@2014-UNSTRING-statement"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.44@2014-UNSTRING-statement"}}}

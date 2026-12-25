@@ -1,0 +1,10 @@
+{"rule-digest": "1b9af4caaf27620b",
+ "parts": [
+  {"id": "int", "text": "an integer argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the function has the type the row states", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "0 for a valid standard date, else the sub-field in error", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "RV-15_90_4-1", "test-digest": "456ad93d44c7e7ec", "shows": ["int", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "integer_functions_in_integer_positions", "test-digest": "f1a1d3cec01e9147", "shows": ["int", "type", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "intrinsics_test_validators", "test-digest": "d0f9303068bf2d5d", "shows": ["int", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "table_integer_functions_from_2002", "test-digest": "f6429cd5f93ce6b7", "shows": ["int", "type", "value"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "955a0d6bbb3fdb42",
+ "parts": [
+  {"id": "rule", "text": "a numeric value that approximates the cosine of an angle in radians", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1989-GR-A_2_10_1-p1", "test-digest": "954dac08ee305e43", "shows": ["rule"], "how": "read", "reader": "opus"}]}

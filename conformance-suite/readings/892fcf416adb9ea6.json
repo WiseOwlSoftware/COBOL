@@ -1,0 +1,7 @@
+{"rule-digest": "892fcf416adb9ea6",
+ "parts": [
+  {"id": "rule", "text": "greatest integer less than or equal to argument-1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_integer_family_notes", "test-digest": "e810e8cf732b41fc", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_integer_floor_85", "test-digest": "70ac24e0aa7471e3", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb2_float_argument_exact_family", "test-digest": "1cc7c34261c1a4d4", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

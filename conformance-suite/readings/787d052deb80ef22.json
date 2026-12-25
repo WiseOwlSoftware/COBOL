@@ -1,0 +1,9 @@
+{"rule-digest": "787d052deb80ef22",
+ "parts": [
+  {"id": "type", "text": "the type of the function is numeric", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_46-T1_1", "test-digest": "11a04ffc6965f309", "shows": ["type"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_46-T1_3", "test-digest": "8b5054b0f75f8d99", "shows": ["type"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_54-p2", "test-digest": "d2ee56f805d9bf7d", "shows": ["type"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_6-T1_2", "test-digest": "c1322fedd943e46d", "shows": ["type"], "how": "read", "reader": "sonnet"},
+  {"test": "numval_argument_formats", "test-digest": "bce629615605223f", "shows": ["type"], "how": "read", "reader": "sonnet"}]}

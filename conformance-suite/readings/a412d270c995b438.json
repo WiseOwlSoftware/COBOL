@@ -1,0 +1,5 @@
+{"rule-digest": "a412d270c995b438",
+ "parts": [
+  {"id": "exact", "text": "standard-decimal: exactly 3.141592653589793238462643383279503", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pi_exact_under_standard_decimal", "test-digest": "5787f006dfcef6fd", "shows": ["exact"], "how": "read", "reader": "sonnet"}]}

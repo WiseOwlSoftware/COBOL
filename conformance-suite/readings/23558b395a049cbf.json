@@ -1,0 +1,4 @@
+{"rule-digest": "23558b395a049cbf",
+ "parts": [
+  {"id": "form", "text": "WRITE with FROM, INVALID KEY, NOT INVALID KEY and END-WRITE", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

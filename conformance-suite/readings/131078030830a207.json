@@ -1,0 +1,10 @@
+{"rule-digest": "131078030830a207",
+ "parts": [
+  {"id": "int", "text": "an integer argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the function has the type the row states", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the character at the position in the national program collating sequence", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-15_16_2", "test-digest": "9dbc837a9b30262f", "shows": ["int"], "how": "read", "reader": "sonnet"},
+  {"test": "RV-15_16_4-1", "test-digest": "41b98112e55bbb0c", "shows": ["int", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "table21_10_arg_control", "test-digest": "f52d9b906f81503c", "shows": ["int"], "how": "read", "reader": "sonnet"},
+  {"test": "table_ordering_functions_by_class", "test-digest": "4a3ee89050e1c42e", "shows": ["int", "type", "value"], "how": "read", "reader": "sonnet"}]}

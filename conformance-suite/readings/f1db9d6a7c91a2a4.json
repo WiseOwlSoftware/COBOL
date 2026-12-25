@@ -1,0 +1,13 @@
+{"rule-digest": "f1db9d6a7c91a2a4",
+ "parts": [
+  {"id": "category", "text": "the argument or the formal parameter shall be an alphanumeric group item or an elementary item of category alphanumeric", "observable": "no", "restricts": "no", "clause": "§2023:14.8.2.2", "quote": "If either the formal parameter or the argument is an alphanumeric group item and neither of them is strongly typed"},
+  {"id": "length", "text": "the formal parameter shall be described with the same number or a smaller number of bytes as the argument", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-14_7_1_1-1", "test-digest": "01c33f58ce560eae", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb165_dynamic_call_description_check", "test-digest": "eed1d89bde141315", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5335_alias_group_argument_length", "test-digest": "eb21c361002e8bbf", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7491_typed_group_argument_no_match", "test-digest": "9446f0d80328c1a4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14-group-formal-longer-than-argument", "test-digest": "27a1089a2742c38c", "shows": ["length"], "how": "read", "reader": "opus"},
+  {"test": "suite14-odo-formal-longer-than-argument", "test-digest": "efa3788157684fa6", "shows": ["length"], "how": "read", "reader": "opus"},
+  {"test": "suite14_group_formal_shorter_than_argument", "test-digest": "a766a7e89d7286c4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "w61b_pb1166_picture_identity", "test-digest": "5974288d5f71795e", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "538877fc6331b033",
+ "parts": [
+  {"id": "refuse", "text": "argument-1 not of class numeric is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "fraction-part-of-an-alphanumeric-item", "test-digest": "f1c0fae7a50f558e", "shows": ["refuse"], "how": "read", "reader": "sonnet"},
+  {"test": "g2-fraction-part-class-numeric-operands", "test-digest": "b6c8380760844809", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "l1_integer_family_notes", "test-digest": "e810e8cf732b41fc", "shows": [], "how": "read", "reader": "sonnet"}]}

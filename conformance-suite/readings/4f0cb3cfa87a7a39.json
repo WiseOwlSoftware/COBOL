@@ -1,0 +1,5 @@
+{"rule-digest": "4f0cb3cfa87a7a39",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-15_22_2", "test-digest": "371214f02d39a251", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

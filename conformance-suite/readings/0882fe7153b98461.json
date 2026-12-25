@@ -1,0 +1,10 @@
+{"rule-digest": "0882fe7153b98461",
+ "parts": [
+  {"id": "modes", "text": "INPUT, OUTPUT, I-O, EXTEND, several files and several modes in one statement", "observable": "yes", "restricts": "no"},
+  {"id": "sharing", "text": "SHARING WITH ALL OTHER, NO OTHER, READ ONLY", "observable": "yes", "restricts": "no"},
+  {"id": "retry", "text": "the retry-phrase", "observable": "yes", "restricts": "no"},
+  {"id": "rewind", "text": "WITH NO REWIND", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_26_3-23", "test-digest": "bb07798c3668dccd", "shows": ["sharing", "retry"], "how": "read", "reader": "sonnet"},
+  {"test": "g2002_open_norewind_input_output", "test-digest": "12bba945d59d0c06", "shows": ["rewind"], "how": "read", "reader": "sonnet"},
+  {"test": "g2opn-format-io-extend-sharing", "test-digest": "bccc4edb64ce31ce", "shows": ["modes"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,9 @@
+{"rule-digest": "6e74244b8cae725e",
+ "parts": [
+  {"id": "sort-input", "text": "the input procedure of a file SORT statement", "observable": "yes", "restricts": "yes"},
+  {"id": "sort-output", "text": "the output procedure of a file SORT statement", "observable": "yes", "restricts": "yes"},
+  {"id": "merge-output", "text": "the output procedure of a MERGE statement", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb137-commit-in-sort-proc", "test-digest": "58be7761e895b3b7", "shows": ["sort-input"], "how": "read", "reader": "opus"},
+  {"test": "strong14-commit-merge-output", "test-digest": "e4d5b4d17b2fb167", "shows": ["merge-output"], "how": "read", "reader": "opus"},
+  {"test": "strong14-commit-sort-output", "test-digest": "0017cac16fb463cb", "shows": ["sort-output"], "how": "read", "reader": "opus"}]}

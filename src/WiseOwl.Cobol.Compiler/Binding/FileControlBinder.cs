@@ -95,7 +95,6 @@ public sealed partial class FileControlBinder
             // The entry's OWN position: §2023:12.4.5.1's required members and §2023:12.4.5.2 SR10 are violated by the
             // ABSENCE of a clause, so there is nothing else to point at.
             file.EntryAt = Edition.Cursor;
-            Core.AccessModeClauseContext? accessAt = null;   // the ACCESS MODE clause cursor for §2023:12.4.5.5.2 SR2, below
             Core.FileReserveClauseContext? reserveAt = null;   // the RESERVE clause cursor for §2023:12.4.5.2 SR12, below
             if (file.Optional) file.BeyondAssign.Add(("OPTIONAL", file.EntryAt));
             foreach (var clauses in grp.fileControlClauses())
@@ -135,7 +134,7 @@ public sealed partial class FileControlBinder
                     file.OrganizationWritten = true;
                     file.RecordSequentialPhraseWritten = org.organizationType()?.RECORD() is not null;
                 }
-                else if (clauses.accessModeClause() is { } acc) { file.AccessMode = MapAccessMode(acc); file.AccessModeWritten = true; accessAt = acc; }
+                else if (clauses.accessModeClause() is { } acc) { using var at = Edition.At(acc); file.AccessMode = MapAccessMode(acc); file.AccessModeWritten = true; file.AccessModeAt = Edition.Cursor; }
                 // The base word PLUS its IN/OF qualifiers (`SQ-FS4-STATUS OF STATUS-GROUP`, SQ133A): a raw
                 // GetText() would glue the qualifier into the lookup key, and keeping the base word ALONE
                 // would resolve the first same-named declaration in order.
@@ -271,45 +270,6 @@ public sealed partial class FileControlBinder
                 }
             }
             ApplyRecordDelimiter(file, name);
-            // §2023:12.4.5.5.2 SR2 — "The DYNAMIC and RANDOM phrases shall not be specified for a sequential file."
-            // A FILE CONTROL ENTRY rule, so it belongs HERE, beside the clauses it relates, and not on any verb:
-            // it constrains the ENTRY whether or not the file is ever read, written or started.
-            // The general format says the same thing structurally — Format 3 (sequential) admits only
-            // `[ ACCESS MODE IS SEQUENTIAL ]` — but a format is not a check, and nothing screened this.
-            // ⛔ THE ORGANIZATION MAY BE UNWRITTEN. §2023:12.4.5.10.3 GR6: "When the ORGANIZATION clause is not
-            // specified, sequential organization with the RECORD SEQUENTIAL phrase is implied" (§1985:VII.2.6.3 GR3: "When the
-            // ORGANIZATION clause is not specified, sequential organization is implied"), so the bare
-            // `SELECT F ASSIGN … ACCESS MODE IS RANDOM.` is under this rule too and is the shape a screen keyed
-            // on a written clause would miss; `FileModel.Organization` already defaults to Sequential, so
-            // `IsSequential` covers the omitted clause, RECORD SEQUENTIAL and LINE SEQUENTIAL in one predicate.
-            // That LINE SEQUENTIAL is under "a sequential file" is DERIVED, not assumed: §2023:12.4.5.10.3 GR2/GR3
-            // put both sequential phrases in the ORGANIZATION clause, that clause is written only in the
-            // Format-3 file control entry, and §2023:12.4.5.2 SR11 says "Format 3 shall be specified only for a
-            // sequential file or a report file".
-            // Edition-invariant (all four): no `docs/VERSION_CHANGE_REFERENCE.md` row touches §2023:12.4.5.5, and the
-            // 1985 sequential-I-O file control entry likewise offered no ACCESS MODE but SEQUENTIAL.
-            // WHY THIS MATTERS DOWNSTREAM: without it, `IsSequential && AccessMode != Sequential` is a REACHABLE
-            // state, and the verbs then read a file that has no keys through their keyed rules — §2023:14.9.30.3
-            // SR8/SR9 imply no NEXT under RANDOM, so §2023:14.9.30.4 GR19 turns the READ into a Format-2 random read
-            // on a keyless connector. Every statement-level screen that tests `AccessMode == Random` on a
-            // SEQUENTIAL-organization file is defence-in-depth from here on, never the only guard.
-            // The predicate NAMES THE TWO PHRASES the rule names, rather than negating SEQUENTIAL: the rule is
-            // "DYNAMIC and RANDOM shall not be specified", not "only SEQUENTIAL may be", and a mode the standard
-            // adds later would then be screened by a rule that does not mention it.
-            if (file.IsSequential && file.AccessMode is FileAccessMode.Random or FileAccessMode.Dynamic)
-            {
-                file.KindUndecided = true;   // the clause belongs to another organization's entry
-                using var acc2 = Edition.At(accessAt);   // the ACCESS MODE clause itself (null ⇒ the entry cursor)
-                Edition.Error(DiagnosticCatalog.AccessModeNotSequentialOnSequentialFile,
-                    $"file '{name}': ACCESS MODE IS {file.AccessMode.ToString().ToUpperInvariant()} may not be "
-                    + $"specified for a sequential file — this entry's organization is "
-                    + file.OrganizationFace(Edition.Edition)
-                    + " (" + Edition.Edition.CiteRule(
-                        "§1985:VII.2.4.2, whose ACCESS MODE clause for a sequential file prints SEQUENTIAL alone",
-                        "§2023:12.4.5.5.2 SR2",
-                        y2002: "§2002:12.3.4.4.2 SR2",
-                        y2014: "§2014:12.4.4.4.2 SR2") + ")");
-            }
             // §2023:12.4.5.2 SR12 — "If the LINE SEQUENTIAL phrase of the ORGANIZATION clause is specified, the RESERVE
             // clause shall not be specified". A clause-pair exclusion decidable from the entry alone,
             // so it sits here beside its two siblings and not in FileControlKeyRules (FILES_DESIGN D19).
@@ -328,7 +288,7 @@ public sealed partial class FileControlBinder
             // §2023:12.4.5.9.3 SR2: WITH LOCK ON MULTIPLE RECORDS shall not be specified for a sequentially-accessed
             // or sequential-organization file. The organization half is `FileModel.IsSequential` — the ONE
             // spelling of "this file has sequential organization" (§2023:12.4.5.10.3 GR2/GR3/GR6), shared with the
-            // §2023:12.4.5.5.2 SR2 screen above and with every verb-side reroute, rather than a second open-coded
+            // §2023:12.4.5.5.2 SR2 screen (FileControlKeyScreen) and with every verb-side reroute, rather than a second open-coded
             // copy of the enum pair that a future organization would have to be added to twice.
             if (file.LockMode is { Multiple: true }
                 && (file.AccessMode is FileAccessMode.Sequential || file.IsSequential))

@@ -1,0 +1,5 @@
+{"rule-digest": "7ce0e5106abe478a",
+ "parts": [
+  {"id": "term", "text": "says what the entry declares", "observable": "no", "restricts": "no", "clause": "§1985:IX.2.3.1 p1", "quote": "The file control entry declares the relevant physical attributes of an indexed file"}],
+ "pairs": [
+  {"test": "1985-GR-IX_1_1-p1", "test-digest": "0c4e271036f9ebcb", "shows": [], "how": "read", "reader": "opus"}]}

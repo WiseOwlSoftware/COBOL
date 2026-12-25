@@ -1,0 +1,12 @@
+{"rule-digest": "85b77304e6e25fa0",
+ "parts": [
+  {"id": "anum", "text": "alphabetic or alphanumeric arguments are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "nat", "text": "a national argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "ind", "text": "an index argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "num", "text": "a numeric argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the function has the type the row states", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the ordinal position of the minimum argument", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "AR-15_72_3-2", "test-digest": "2bd84c21e5d845e3", "shows": ["anum", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "table_integer_functions_from_2002", "test-digest": "f6429cd5f93ce6b7", "shows": ["num", "type", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "table_ordering_functions_by_class", "test-digest": "4a3ee89050e1c42e", "shows": ["anum", "nat", "ind", "num", "value"], "how": "read", "reader": "sonnet"}]}

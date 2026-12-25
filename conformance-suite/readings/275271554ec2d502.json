@@ -1,0 +1,14 @@
+{"rule-digest": "275271554ec2d502",
+ "parts": [
+  {"id": "exit", "text": "the RAISING phrase of EXIT", "observable": "yes", "restricts": "no"},
+  {"id": "goback", "text": "the RAISING phrase of GOBACK", "observable": "yes", "restricts": "no"},
+  {"id": "header", "text": "the RAISING phrase of the procedure division header", "observable": "no", "restricts": "no", "clause": "§2023:14.2.2", "quote": "Exception-name-1 shall be a level-3 exception-name for EC-USER."},
+  {"id": "use", "text": "the USE statement", "observable": "yes", "restricts": "no"},
+  {"id": "when", "text": "the WHEN phrase of PERFORM", "observable": "yes", "restricts": "no"},
+  {"id": "raise", "text": "the RAISE statement", "observable": "yes", "restricts": "no"},
+  {"id": "turn", "text": "the TURN directive", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "ec_report_names_every_position", "test-digest": "2c09e0a4004960e8", "shows": ["exit", "goback", "use", "when", "raise", "turn"], "how": "read", "reader": "sonnet"},
+  {"test": "l1c33_terminate_single_in_exc_perform", "test-digest": "c6098d4c5d95cca8", "shows": ["when"], "how": "read", "reader": "sonnet"},
+  {"test": "pb326_ec_flow_report", "test-digest": "84107e1ade58a5fe", "shows": ["use", "turn"], "how": "read", "reader": "sonnet"},
+  {"test": "pb326_ec_report_active_inactive", "test-digest": "41fb4221a7bab408", "shows": ["use", "turn"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "af734ff48f1c36cf",
+ "parts": [
+  {"id": "item", "text": "the item is a numeric item that holds its value", "observable": "yes", "restricts": "no"},
+  {"id": "effect", "text": "a radix and format, alignment and range of values specified by the implementor", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.60.4 GR6", "quote": "a radix and format specified by the implementor is used to represent a numeric item"}],
+ "pairs": [
+  {"test": "binary_packed_and_computational_values", "test-digest": "2d86e948c5afb872", "shows": ["item"], "how": "read", "reader": "opus"}]}

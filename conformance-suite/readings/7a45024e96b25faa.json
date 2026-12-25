@@ -1,0 +1,8 @@
+{"rule-digest": "7a45024e96b25faa",
+ "parts": [
+  {"id": "introduces", "text": "physical and logical subdivisions, described in the two subclauses that follow", "observable": "no", "restricts": "no", "clause": "§2023:13.8.6.1", "quote": "A report has physical and logical subdivisions that interact to determine what is printed on a page"}],
+ "pairs": [
+  {"test": "2002-GR-13_7_5-p1", "test-digest": "35382e721fe6dbed", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-13_7_5_2-p1", "test-digest": "0d0993cffbb857cb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-13_18_16_4-2", "test-digest": "e6fbfa1f8880534e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5128_footing_page_groups_control_values", "test-digest": "bf47222014870d2e", "shows": [], "how": "read", "reader": "opus"}]}

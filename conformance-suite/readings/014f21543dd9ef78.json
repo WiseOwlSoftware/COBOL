@@ -1,0 +1,5 @@
+{"rule-digest": "014f21543dd9ef78",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "s14-call-prototype-not-in-repository", "test-digest": "09148d3677f5a348", "shows": ["rule"], "how": "read", "reader": "opus"}]}

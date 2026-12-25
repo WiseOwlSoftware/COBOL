@@ -1,0 +1,16 @@
+{"rule-digest": "e0a921b301e63f3d",
+ "parts": [
+  {"id": "error", "text": "ERROR", "observable": "yes", "restricts": "no"},
+  {"id": "exception", "text": "EXCEPTION", "observable": "yes", "restricts": "no"},
+  {"id": "file", "text": "ON file-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "files", "text": "a series of file-names", "observable": "yes", "restricts": "no"},
+  {"id": "modes", "text": "ON INPUT, OUTPUT, I-O", "observable": "yes", "restricts": "no"},
+  {"id": "extend", "text": "ON EXTEND", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-FMT-IX_4_8_2", "test-digest": "ab8095c52f59ec15", "shows": ["error", "file"], "how": "read", "reader": "opus"},
+  {"test": "1985-FMT-VIII_4_8_2", "test-digest": "4e45984375bab448", "shows": ["error", "file"], "how": "read", "reader": "opus"},
+  {"test": "1985-FMT-VII_4_6_2", "test-digest": "85b761d2ba19acd2", "shows": ["error", "file"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf28_01", "test-digest": "e84aa11ab0c7ee36", "shows": ["error", "exception", "file", "files", "modes", "extend"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_bf28_02", "test-digest": "d26627a90eae1b9f", "shows": ["error", "exception", "file", "files", "modes", "extend"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_bf28_03", "test-digest": "d87d107635f46025", "shows": ["error", "exception", "file", "files", "modes", "extend"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7031_statement_optional_words_omitted_85", "test-digest": "57550973ac1626c4", "shows": ["exception", "file"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "bb5472a23e133fa1",
+ "parts": [
+  {"id": "conflict", "text": "a file attribute conflict makes the OPEN unsuccessful; which attributes are validated is the implementor's", "observable": "implementor", "restricts": "no", "clause": "§1985:VIII.4.4.4", "quote": "The implementor defines which of the fixed file attributes are validated during the execution of the OPEN statement."}],
+ "pairs": [
+  {"test": "pb7032_relative_sequential_statements_85", "test-digest": "b1f507d8601e5d29", "shows": [], "how": "read", "reader": "opus"}]}

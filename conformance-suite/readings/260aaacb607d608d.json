@@ -1,0 +1,5 @@
+{"rule-digest": "260aaacb607d608d",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "no", "clause": "§2014:9.1.12.9", "quote": "An implementor-defined condition exists"}],
+ "pairs": [
+  {"test": "suite14_linage_exception_name", "test-digest": "0f3d688a9e7d4a20", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

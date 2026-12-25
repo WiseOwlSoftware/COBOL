@@ -1,0 +1,10 @@
+{"rule-digest": "b4cba545156889fb",
+ "parts": [
+  {"id": "close", "text": "the file is closed", "observable": "yes", "restricts": "no"},
+  {"id": "lock", "text": "a locked file can not be opened again", "observable": "yes", "restricts": "no"},
+  {"id": "reel", "text": "CLOSE REEL or UNIT leaves a file that has no reels open", "observable": "yes", "restricts": "no"},
+  {"id": "ignored", "text": "the optional phrases are ignored when they do not apply", "observable": "yes", "restricts": "no"},
+  {"id": "labels", "text": "labels and closing operations", "observable": "implementor", "restricts": "no", "clause": "§1985:XIII.4.2.4", "quote": "the labels are processed according to the implementor's standard label convention"}],
+ "pairs": [
+  {"test": "1985-GR-XIII_4_2_1-p1-use-85", "test-digest": "8e5f782b996db454", "shows": ["lock", "reel"], "how": "read", "reader": "sonnet"},
+  {"test": "1985-GR-XIII_4_2_4-3", "test-digest": "59944920fa73b0f1", "shows": ["close", "ignored"], "how": "read", "reader": "opus"}]}

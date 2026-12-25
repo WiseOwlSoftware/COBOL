@@ -2,8 +2,8 @@
 *> id: pb5847_cancel_implicit_close_status
 *> rules: [GR-14.9.5.4-9, GR-14.9.5.4-4, GR-14.9.6.4-4, GR-9.1.4-p2,
 *>    2014-GR-8.6.3-p6, 2014-GR-14.9.5.3-4, 2014-GR-14.9.5.3-9,
-*>    2014-GR-9.1.4-p2]
-*> accept: {from: 2014}
+*>    2014-GR-9.1.4-p2, 2002-GR-9.1.4-p2]
+*> accept: {from: 2002}
 *> requires: [A.4.12]
 *> source-format: free
 *>---

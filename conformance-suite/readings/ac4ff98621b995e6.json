@@ -1,0 +1,21 @@
+{"rule-digest": "ac4ff98621b995e6",
+ "parts": [
+  {"id": "file", "text": "WRITE FILE file-name FROM an identifier or literal", "observable": "yes", "restricts": "no"},
+  {"id": "from", "text": "WRITE record-name FROM an identifier or literal", "observable": "yes", "restricts": "no"},
+  {"id": "advancing", "text": "BEFORE and AFTER ADVANCING with an integer or identifier, LINE or LINES, and PAGE", "observable": "yes", "restricts": "no"},
+  {"id": "mnemonic", "text": "ADVANCING with a mnemonic-name", "observable": "yes", "restricts": "no"},
+  {"id": "eop", "text": "AT END-OF-PAGE, the NOT phrase and END-WRITE", "observable": "yes", "restricts": "no"},
+  {"id": "eop-spelling", "text": "the phrase spelled EOP", "observable": "yes", "restricts": "no"},
+  {"id": "f1-retry-lock", "text": "format 1 with the RETRY phrase and WITH LOCK or NO LOCK", "observable": "yes", "restricts": "no"},
+  {"id": "f2", "text": "format 2 with INVALID KEY and NOT INVALID KEY", "observable": "yes", "restricts": "no"},
+  {"id": "both", "text": "BEFORE ADVANCING and AFTER ADVANCING written in one statement", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2014-FMT-14_9_47_1-2", "test-digest": "012bbac83d9d6988", "shows": ["f1-retry-lock"], "how": "read", "reader": "sonnet"},
+  {"test": "l1c37_write_eop_spelling", "test-digest": "a9c15a9a9fe3e4a9", "shows": ["eop", "eop-spelling"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5158_io_phrases_reversed", "test-digest": "f095b0ebec3ba042", "shows": ["f2"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5579_write_file_indexed_relative", "test-digest": "55210023f9e665e1", "shows": ["file", "f2"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5579_write_file_sequential", "test-digest": "9a2dbcefee50efb2", "shows": ["file", "from"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_feature_mnemonic_in_write", "test-digest": "9a87a04f1e825acf", "shows": ["mnemonic"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_linage_end_of_page", "test-digest": "9a97d6b83a595f7b", "shows": ["eop"], "how": "read", "reader": "sonnet"},
+  {"test": "write_before_after_line_counter", "test-digest": "f8cc8585fe1d228c", "shows": ["advancing"], "how": "read", "reader": "sonnet"},
+  {"test": "write_before_and_after", "test-digest": "e0d7aa3a96947a68", "shows": ["both"], "how": "read", "reader": "sonnet"}]}

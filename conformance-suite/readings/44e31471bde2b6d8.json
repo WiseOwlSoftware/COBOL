@@ -1,0 +1,8 @@
+{"rule-digest": "44e31471bde2b6d8",
+ "parts": [
+  {"id": "nat", "text": "arguments of class national are taken", "observable": "yes", "restricts": "no"},
+  {"id": "other", "text": "any other class is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "boolean_and_national_functions", "test-digest": "59c9c5c9646aad63", "shows": ["nat"], "how": "read", "reader": "sonnet"},
+  {"test": "display-of-an-alphanumeric-item", "test-digest": "32ab9f76158536da", "shows": ["other"], "how": "read", "reader": "sonnet"},
+  {"test": "g2dof01-argument-class-national", "test-digest": "af99662d58509d97", "shows": ["nat"], "how": "read", "reader": "sonnet"}]}

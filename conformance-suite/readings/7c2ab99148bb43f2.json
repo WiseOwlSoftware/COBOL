@@ -1,0 +1,6 @@
+{"rule-digest": "7c2ab99148bb43f2",
+ "parts": [
+  {"id": "successful", "text": "the search is successful and the search index is one of the settings that satisfy the WHEN phrase", "observable": "yes", "restricts": "no"},
+  {"id": "which", "text": "which one", "observable": "no", "restricts": "no", "clause": "§2002:14.8.34.3", "quote": "but it is undefined which one"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_34_3-7", "test-digest": "629141b3b2af6975", "shows": ["successful"], "how": "read", "reader": "opus"}]}

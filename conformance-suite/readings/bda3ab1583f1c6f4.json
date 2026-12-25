@@ -1,0 +1,6 @@
+{"rule-digest": "bda3ab1583f1c6f4",
+ "parts": [
+  {"id": "initiate", "text": "INITIATE sets LINE-COUNTER to zero", "observable": "yes", "restricts": "no"},
+  {"id": "advance", "text": "a page advance sets LINE-COUNTER to zero", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf36_06", "test-digest": "79526d49e972d999", "shows": ["initiate", "advance"], "how": "read", "reader": "opus"}]}

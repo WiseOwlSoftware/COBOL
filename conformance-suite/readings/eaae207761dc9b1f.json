@@ -1,0 +1,5 @@
+{"rule-digest": "eaae207761dc9b1f",
+ "parts": [
+  {"id": "rule", "text": "the data is in the standard data format", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf13_06", "test-digest": "1d08c7bb229a9a52", "shows": ["rule"], "how": "read", "reader": "opus"}]}

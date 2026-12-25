@@ -1,0 +1,7 @@
+{"rule-digest": "ee4ee3a3952792ab",
+ "parts": [
+  {"id": "class", "text": "class and category index", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-15_1-6", "test-digest": "abf24f72d92e2281", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb124_index_function", "test-digest": "101e87fc6a9efd67", "shows": ["class"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7916_max_min_nested_index_function", "test-digest": "89ca0f53e62581d8", "shows": ["class"], "how": "read", "reader": "sonnet"}]}

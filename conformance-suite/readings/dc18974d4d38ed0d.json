@@ -1,0 +1,7 @@
+{"rule-digest": "dc18974d4d38ed0d",
+ "parts": [
+  {"id": "working-storage", "text": "working-storage section", "observable": "yes", "restricts": "yes"},
+  {"id": "linkage", "text": "linkage section", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "level-50-in-working-storage", "test-digest": "8a849f9db0c6359b", "shows": ["working-storage"], "how": "read", "reader": "opus"},
+  {"test": "pb485-level-50-linkage", "test-digest": "687c650ebebbf690", "shows": ["linkage"], "how": "read", "reader": "opus"}]}

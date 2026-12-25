@@ -1,0 +1,13 @@
+{"rule-digest": "70b0f93e08f7a29d",
+ "parts": [
+  {"id": "condition", "text": "If the records in the file referenced by file-name-2 and file-name-3 are not ordered as described in the ASCENDING or DESCENDING KEY clauses, the EC-SORT-MERGE-SEQUENCE exception condition is set to exist", "observable": "yes", "restricts": "no"},
+  {"id": "collating", "text": "not ordered as described in the collating sequence associated with the MERGE statement", "observable": "yes", "restricts": "no"},
+  {"id": "closed", "text": "all files associated with the MERGE statement are closed", "observable": "yes", "restricts": "no"},
+  {"id": "undefined", "text": "the results of the merge operation are undefined", "observable": "no", "restricts": "no", "clause": "§2023:14.9.24.4", "quote": "the results of the merge operation are undefined"}],
+ "pairs": [
+  {"test": "2014-GR-14_9_23_3-6", "test-digest": "7715f83143cb955c", "shows": ["condition"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-14_9_23_3-6-2", "test-digest": "befb0f5321361252", "shows": ["condition"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-14_9_23_3-6-3", "test-digest": "133cbb8de58ec1dd", "shows": ["condition"], "how": "read", "reader": "opus"},
+  {"test": "g2mrgs6-merge-sequence-closes", "test-digest": "3a18e7a75836a822", "shows": ["condition", "closed"], "how": "read", "reader": "opus"},
+  {"test": "g2mrgs6-merge-sequence-closes-2023", "test-digest": "c693836169da0c88", "shows": ["condition", "closed"], "how": "read", "reader": "opus"},
+  {"test": "pb5612_merge_sequence_normal_completion_2002", "test-digest": "b6f48613e5f183f5", "shows": ["condition"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "db154e52862fbb4b",
+ "parts": [
+  {"id": "arg", "text": "argument-1", "observable": "yes", "restricts": "no"},
+  {"id": "locale", "text": "optional locale-name-1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "AR-15_52_3-3", "test-digest": "332f0018be341847", "shows": ["arg", "locale"], "how": "read", "reader": "sonnet"},
+  {"test": "FMT-15_52_2", "test-digest": "d10c456af16d0f12", "shows": ["arg"], "how": "read", "reader": "sonnet"}]}

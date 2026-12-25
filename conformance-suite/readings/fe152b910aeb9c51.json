@@ -1,0 +1,5 @@
+{"rule-digest": "fe152b910aeb9c51",
+ "parts": [
+  {"id": "rule", "text": "a numeric value that is the mean of the minimum and the maximum", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1989-GR-A_2_26_1-p1", "test-digest": "799597bd57fe9dee", "shows": ["rule"], "how": "read", "reader": "opus"}]}

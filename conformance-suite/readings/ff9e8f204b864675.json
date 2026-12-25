@@ -1,0 +1,5 @@
+{"rule-digest": "ff9e8f204b864675",
+ "parts": [
+  {"id": "rule", "text": "the date equivalent of the integer", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "w85_l1_date_of_integer_standard_form", "test-digest": "d6c5081a8ad9f7fe", "shows": ["rule"], "how": "read", "reader": "opus"}]}

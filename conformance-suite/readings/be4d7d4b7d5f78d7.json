@@ -1,0 +1,6 @@
+{"rule-digest": "be4d7d4b7d5f78d7",
+ "parts": [
+  {"id": "format", "text": "RANGE ( {argument-1} ... ): one or more arguments", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-15_63_1", "test-digest": "c5f0a6f2bec1390f", "shows": ["format"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_bf05_08", "test-digest": "e20b488d7dd0f419", "shows": ["format"], "how": "read", "reader": "sonnet"}]}

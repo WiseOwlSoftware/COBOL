@@ -1,0 +1,15 @@
+{"rule-digest": "4e9e8b692cf642ef",
+ "parts": [
+  {"id": "modes", "text": "INPUT, OUTPUT, I-O and EXTEND", "observable": "yes", "restricts": "no"},
+  {"id": "repetition", "text": "several mode groups and several files", "observable": "yes", "restricts": "no"},
+  {"id": "no-rewind", "text": "WITH NO REWIND", "observable": "yes", "restricts": "no"},
+  {"id": "sharing-no", "text": "SHARING WITH NO OTHER", "observable": "yes", "restricts": "no"},
+  {"id": "sharing-read-only", "text": "SHARING WITH READ ONLY", "observable": "yes", "restricts": "no"},
+  {"id": "sharing-all", "text": "SHARING WITH ALL OTHER", "observable": "yes", "restricts": "no"},
+  {"id": "retry", "text": "the retry-phrase", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2014-FMT-14_9_26_1", "test-digest": "3e76d77f1fddb5bb", "shows": ["modes", "sharing-no", "sharing-read-only", "sharing-all"], "how": "read", "reader": "sonnet"},
+  {"test": "g2002_open_norewind_input_output", "test-digest": "12bba945d59d0c06", "shows": ["modes", "no-rewind"], "how": "read", "reader": "sonnet"},
+  {"test": "g2opn-format-io-extend-sharing", "test-digest": "bccc4edb64ce31ce", "shows": ["modes", "repetition", "sharing-no", "sharing-read-only"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb142_retry_open_sharing", "test-digest": "134435acfbe45570", "shows": ["sharing-no", "retry"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7031_statement_optional_words_omitted_85", "test-digest": "57550973ac1626c4", "shows": ["no-rewind"], "how": "read", "reader": "claude-opus-5-6"}]}

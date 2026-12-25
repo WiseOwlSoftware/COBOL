@@ -1,0 +1,6 @@
+{"rule-digest": "59c4701a8069d5bd",
+ "parts": [
+  {"id": "rule", "text": "the level-2 exception-name covers the level-3 names under it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_6_13_1_6-T13_15", "test-digest": "44898921accfb8b5", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "table13-nonfatal", "test-digest": "5dde1127075aebc0", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

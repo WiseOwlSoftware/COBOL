@@ -1,0 +1,5 @@
+{"rule-digest": "cdb848d0c8f10306",
+ "parts": [
+  {"id": "rule", "text": "FUNCTION INTEGER-OF-DATE ( argument-1 )", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_integer_date_form_returned", "test-digest": "0fbb6012c0507178", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

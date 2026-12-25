@@ -1,0 +1,10 @@
+{"rule-digest": "4e5bcc901ea494ff",
+ "parts": [
+  {"id": "collating", "text": "The comparison for equality for record keys is based on the collating sequence for the file", "observable": "yes", "restricts": "no"},
+  {"id": "sequential", "text": "sequential access and a prime record key not equal to that of the last record read: '21'", "observable": "yes", "restricts": "no"},
+  {"id": "random", "text": "dynamic or random access and no record with the prime record key: '23'", "observable": "yes", "restricts": "no"},
+  {"id": "duplicate", "text": "an alternate record key without duplicates equal to that of another record: '22'", "observable": "yes", "restricts": "no"},
+  {"id": "unsuccessful", "text": "the updating operation does not take place and the content of the record area is unaffected", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb5579_indexed_write_rewrite_keys_2002", "test-digest": "79b98cb06eeed84c", "shows": ["sequential", "random", "duplicate", "unsuccessful"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "write_indexed_collating_and_suppress_2023", "test-digest": "3af8ec19c8d80ce7", "shows": ["collating", "random", "duplicate"], "how": "read", "reader": "claude-opus-5-6"}]}

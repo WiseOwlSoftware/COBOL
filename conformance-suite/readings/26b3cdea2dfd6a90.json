@@ -1,0 +1,12 @@
+{"rule-digest": "26b3cdea2dfd6a90",
+ "parts": [
+  {"id": "literal", "text": "as if literal-1 were written where constant-name-1 is written", "observable": "yes", "restricts": "no"},
+  {"id": "variable", "text": "as if the text represented by compilation-variable-name-1 were written there", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_9_3-1", "test-digest": "478be3f7a6799c49", "shows": ["literal"], "how": "read", "reader": "opus"},
+  {"test": "constant_entry", "test-digest": "c9d561758cee1e01", "shows": ["literal"], "how": "read", "reader": "opus"},
+  {"test": "g2-constant-cd-as-if-written", "test-digest": "3270afb64666dff6", "shows": ["literal", "variable"], "how": "read", "reader": "opus"},
+  {"test": "pb1368_constant_from_compilation_variable", "test-digest": "a5d6fff875fb8ea9", "shows": ["variable"], "how": "read", "reader": "opus"},
+  {"test": "pb8021_index_subscript_constant_integer", "test-digest": "867d28f05ffff851", "shows": ["literal"], "how": "read", "reader": "opus"},
+  {"test": "pb8023_flag14_status_literal_forms", "test-digest": "0f32fdb387c30d2f", "shows": ["literal"], "how": "read", "reader": "opus"},
+  {"test": "pb8024_flag14_value_constant_name", "test-digest": "824a36194656aae2", "shows": ["literal"], "how": "read", "reader": "opus"}]}

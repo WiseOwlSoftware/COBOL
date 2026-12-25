@@ -1,0 +1,7 @@
+{"rule-digest": "02b74800aa2136e6",
+ "parts": [
+  {"id": "defines", "text": "The returned value rules for certain integer and numeric intrinsic functions contain one or more equivalent arithmetic expressions. An equivalent arithmetic expression is a formal definition that defines the relationship among a function, its arguments, and its returned value. In the presentation of the equivalent arithmetic expressions where there is a variable number of occurrences of an argument, the rules may contain an equivalent arithmetic expression for one, two, and n occurrences.", "observable": "no", "restricts": "no", "clause": "§2023:15.4.1", "quote": "An equivalent arithmetic expression is a formal definition"}],
+ "pairs": [
+  {"test": "2002-GR-15_3_1-p1", "test-digest": "4f238295b027b8ba", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "l1_factorial_eae_branches", "test-digest": "3cdcef348986db19", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb125_factorial_standard_decimal", "test-digest": "ed386bb2bdad5a66", "shows": [], "how": "read", "reader": "sonnet"}]}

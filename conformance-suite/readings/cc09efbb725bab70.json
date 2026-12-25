@@ -1,0 +1,14 @@
+{"rule-digest": "cc09efbb725bab70",
+ "parts": [
+  {"id": "limit", "text": "with no excluded operand the composite of operands is at most 31 digits", "observable": "yes", "restricts": "yes"},
+  {"id": "limit-others", "text": "with an excluded operand the composite of the others is at most 31 digits", "observable": "yes", "restricts": "yes"},
+  {"id": "binary", "text": "binary-char/short/long/double operands are left out of the composite", "observable": "yes", "restricts": "no"},
+  {"id": "float", "text": "floating-point usages, functions and floating-point literals are left out of it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "ca6_binary_operand_composite", "test-digest": "f6952875d7103a3a", "shows": ["binary"], "how": "read", "reader": "sonnet"},
+  {"test": "s14-composite-add", "test-digest": "a05d5d187f3766b8", "shows": ["limit"], "how": "read", "reader": "sonnet"},
+  {"test": "s14-composite-beside-binary", "test-digest": "697a468e5db9a999", "shows": ["limit-others"], "how": "read", "reader": "sonnet"},
+  {"test": "s14-composite-divide", "test-digest": "2b6e3588c555feea", "shows": ["limit"], "how": "read", "reader": "sonnet"},
+  {"test": "s14-composite-multiply", "test-digest": "c9739d7e1279cf7b", "shows": ["limit"], "how": "read", "reader": "sonnet"},
+  {"test": "s14-composite-subtract", "test-digest": "6cbe353bc2f36248", "shows": ["limit"], "how": "read", "reader": "sonnet"},
+  {"test": "strong14_composite_leaves_out_floating_point", "test-digest": "3db316c9768122f0", "shows": ["float"], "how": "read", "reader": "sonnet"}]}

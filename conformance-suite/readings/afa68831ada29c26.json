@@ -1,0 +1,5 @@
+{"rule-digest": "afa68831ada29c26",
+ "parts": [
+  {"id": "rule", "text": "FUNCTION INTEGER-OF-BOOLEAN ( argument-1 )", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb8050_boolean_argument_in_numeric_operand", "test-digest": "476c59af416dca09", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,8 @@
+{"rule-digest": "1e4f5f29c35650e1",
+ "parts": [
+  {"id": "input-io", "text": "INPUT and I-O position at the first reel or unit", "observable": "yes", "restricts": "no"},
+  {"id": "extend", "text": "EXTEND positions at the reel or unit that contains the last record", "observable": "yes", "restricts": "no"},
+  {"id": "created", "text": "for an unavailable file that is created, the newly created reel or unit", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_26_3-17", "test-digest": "31d45609144f39c7", "shows": ["input-io", "extend", "created"], "how": "read", "reader": "opus"},
+  {"test": "current_volume_pointer_2023", "test-digest": "a029df1ba2c84e20", "shows": ["input-io", "extend", "created"], "how": "read", "reader": "opus"}]}

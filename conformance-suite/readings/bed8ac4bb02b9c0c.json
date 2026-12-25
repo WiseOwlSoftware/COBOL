@@ -1,0 +1,8 @@
+{"rule-digest": "bed8ac4bb02b9c0c",
+ "parts": [
+  {"id": "describes", "text": "The data division describes the data", "observable": "no", "restricts": "no", "clause": "§2023:13.1", "quote": "The data division describes the data that the runtime module is to accept as input"},
+  {"id": "optional", "text": "The data division is optional.", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-11_6-p1", "test-digest": "2767fb7ace4690e8", "shows": ["optional"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-13-p1", "test-digest": "d4207ec8d0bceb84", "shows": ["optional"], "how": "read", "reader": "opus"},
+  {"test": "GR-13_5_4-1", "test-digest": "68d1b28fd62dbee8", "shows": ["optional"], "how": "read", "reader": "opus"}]}

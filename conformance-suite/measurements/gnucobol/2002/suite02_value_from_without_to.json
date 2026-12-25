@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected FROM", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.61.3 GR14", "defects": ["PB3932"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: syntax error, unexpected FROM"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: syntax error, unexpected FROM"}}}

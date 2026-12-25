@@ -1,0 +1,4 @@
+{"rule-digest": "12561e5c90c62770",
+ "parts": [
+  {"id": "before", "text": "the record is available in the NOT AT END statement and in the statement after READ", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

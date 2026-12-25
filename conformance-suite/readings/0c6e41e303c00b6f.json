@@ -1,0 +1,5 @@
+{"rule-digest": "0c6e41e303c00b6f",
+ "parts": [
+  {"id": "rule", "text": "a numeric value that approximates the standard deviation", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1989-RV-A_2_41_1-p1", "test-digest": "5b0d05ebb4b4401f", "shows": ["rule"], "how": "read", "reader": "opus"}]}

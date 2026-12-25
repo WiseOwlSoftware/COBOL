@@ -1,0 +1,14 @@
+{"rule-digest": "f1123d5e7227ab00",
+ "parts": [
+  {"id": "format", "text": "a) an item not compatible with its PICTURE, USAGE and SIGN is invalid on format", "observable": "yes", "restricts": "no"},
+  {"id": "distribution", "text": "b) DESTINATION: the values are moved according to the MOVE statement", "observable": "yes", "restricts": "no"},
+  {"id": "content", "text": "c) CLASS and the VALID and INVALID level 88 entries: invalid on content", "observable": "yes", "restricts": "no"},
+  {"id": "relation", "text": "d) INVALID clauses: invalid on relation, several joined by OR", "observable": "yes", "restricts": "no"},
+  {"id": "conditions", "text": "e) EC-VALIDATE-FORMAT, EC-VALIDATE-CONTENT, EC-VALIDATE-RELATION are set to exist", "observable": "yes", "restricts": "no"},
+  {"id": "status", "text": "e) the VALIDATE-STATUS items are updated", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_11_3-1", "test-digest": "34db0b1ac7bb8644", "shows": ["content", "status"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-13_16_29_3-2-2", "test-digest": "5b5841d06bb21c44", "shows": ["format", "relation", "status"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-14_8_46_3-4", "test-digest": "097bb82e60aa4114", "shows": ["format", "status"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-14_8_46_3-6", "test-digest": "a0108d9e82be3b4e", "shows": ["distribution"], "how": "read", "reader": "sonnet"},
+  {"test": "validate_condition_of_each_invalidity", "test-digest": "baa1c9184f25c971", "shows": ["format", "content", "relation", "conditions"], "how": "read", "reader": "sonnet"}]}

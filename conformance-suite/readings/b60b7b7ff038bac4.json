@@ -1,0 +1,6 @@
+{"rule-digest": "b60b7b7ff038bac4",
+ "parts": [
+  {"id": "rule", "text": "the syntax of the element is accepted (the item only says that support is optional; what the element does belongs to its own rules)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-13_18_57_4-6", "test-digest": "6cde6f01a7adaf99", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5128_footing_page_groups_control_values", "test-digest": "bf47222014870d2e", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "69a924a4fef6732f",
+ "parts": [
+  {"id": "rule", "text": "a reference to another page", "observable": "no", "restricts": "no", "clause": "§1985:XIII.3.2.4", "quote": "The REPORT clause is presented on page XIII-9"}],
+ "pairs": [
+  {"test": "1985-GR-XIII_3_2_4-4", "test-digest": "33c022812bfa2dfd", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "3aaf5dd2ecf30e9c",
+ "parts": [
+  {"id": "organization", "text": "the files need not have the same organization", "observable": "yes", "restricts": "no"},
+  {"id": "access", "text": "nor the same access mode", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf07_09", "test-digest": "3141c08cd468eb19", "shows": ["organization", "access"], "how": "read", "reader": "sonnet"},
+  {"test": "l1c28_same_area_mixed_org", "test-digest": "aa4f8d34bb830aed", "shows": [], "how": "read", "reader": "opus"}]}

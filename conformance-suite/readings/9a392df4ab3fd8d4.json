@@ -1,0 +1,10 @@
+{"rule-digest": "9a392df4ab3fd8d4",
+ "parts": [
+  {"id": "single-literal", "text": "one subtrahend, a literal minuend", "observable": "yes", "restricts": "no"},
+  {"id": "sum", "text": "several subtrahends are added first", "observable": "yes", "restricts": "no"},
+  {"id": "stored", "text": "the result is stored in each GIVING item", "observable": "yes", "restricts": "no"},
+  {"id": "standard", "text": "with standard arithmetic the arithmetic expression decides the result", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_40_3-2", "test-digest": "e539b97921d778f3", "shows": ["standard"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2002-GR-14_8_40_3-2-2", "test-digest": "cdd70d836cd91a3e", "shows": ["single-literal", "sum", "stored"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb228_subtract_standard_decimal_order", "test-digest": "bdbef4d8a4b5fd64", "shows": ["standard"], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -1,0 +1,9 @@
+{"rule-digest": "147432a3cc6ddd39",
+ "parts": [
+  {"id": "s22", "text": "22, a WRITE that would create a duplicate key", "observable": "yes", "restricts": "no"},
+  {"id": "s23-absent", "text": "23, random access of a record that does not exist", "observable": "yes", "restricts": "no"},
+  {"id": "s23-optional", "text": "23, START or random READ on an optional input file that is not present", "observable": "yes", "restricts": "no"},
+  {"id": "s24-bounds", "text": "24, beyond the externally defined boundaries", "observable": "implementor", "restricts": "no", "clause": "§1985:VIII.1.3.4", "quote": "The implementor specifies the manner in which these boundaries are defined."},
+  {"id": "s24-digits", "text": "24, a sequential WRITE whose relative record number has more digits than the relative key data item", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VIII_1_3_4-L2_3", "test-digest": "7c31900c779bf41f", "shows": ["s22", "s23-absent", "s23-optional", "s24-digits"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "1fbbb5364f73f0ac",
+ "parts": [
+  {"id": "position", "text": "the position is that of the first or last record", "observable": "yes", "restricts": "no"},
+  {"id": "empty", "text": "no record: the invalid key condition and the START unsuccessful", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_start_first_last_relative", "test-digest": "3b2b1275cc400b19", "shows": ["position", "empty"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb870_start_first_last_relative_exceptions", "test-digest": "e8c1beacd8a3bdf7", "shows": ["position", "empty"], "how": "read", "reader": "claude-opus-5-6"}]}

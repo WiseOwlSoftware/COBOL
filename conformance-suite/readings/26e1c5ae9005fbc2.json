@@ -1,0 +1,9 @@
+{"rule-digest": "26e1c5ae9005fbc2",
+ "parts": [
+  {"id": "anum", "text": "an alphanumeric format argument gives an alphanumeric result", "observable": "yes", "restricts": "no"},
+  {"id": "nat", "text": "a national format argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "nattype", "text": "the result of a national format is national", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the current date and time in the format of argument-1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_datetime_general_formats", "test-digest": "21ccf6488103d733", "shows": ["anum", "nat", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "table_national_functions_from_2014", "test-digest": "c78ff52c15131633", "shows": ["nat", "nattype", "value"], "how": "read", "reader": "sonnet"}]}

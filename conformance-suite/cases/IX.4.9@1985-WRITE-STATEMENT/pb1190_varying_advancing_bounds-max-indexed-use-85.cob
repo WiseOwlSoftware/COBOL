@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb1190_varying_advancing_bounds-max-indexed-use-85
-      *> rules: [1985-GR-IX.4.9.4-8]
+      *> rules: [1985-GR-IX.4.9.4-8, 1985-GR-IX.1.3.4-L2.5,
+      *>     1985-GR-IX.1.3.4-5]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---

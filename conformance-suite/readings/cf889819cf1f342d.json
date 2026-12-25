@@ -1,0 +1,5 @@
+{"rule-digest": "cf889819cf1f342d",
+ "parts": [
+  {"id": "rule", "text": "FUNCTION MEDIAN ( { argument-1 } ... )", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "repeated_arguments_of_statistic_functions", "test-digest": "ac76bf89ebf66302", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

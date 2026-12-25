@@ -1,0 +1,7 @@
+{"rule-digest": "21c64d3478ac1092",
+ "parts": [
+  {"id": "first", "text": "execution begins at the first statement, declaratives excluded", "observable": "yes", "restricts": "no"},
+  {"id": "order", "text": "statements run in source order unless a rule says otherwise", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_1_3-1", "test-digest": "73ec258e8c6aa0a3", "shows": ["first", "order"], "how": "read", "reader": "sonnet"},
+  {"test": "GR-14_2_3-1", "test-digest": "0b2579bdbeba9db9", "shows": ["first", "order"], "how": "read", "reader": "sonnet"}]}

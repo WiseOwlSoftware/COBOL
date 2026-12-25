@@ -1,0 +1,11 @@
+{"rule-digest": "14d4c764adc98478",
+ "parts": [
+  {"id": "connector", "text": "A file description entry associates file-name-1 with a file connector", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "fd_two_formats_each_its_own_file", "test-digest": "f9692ba4c50d4b98", "shows": ["connector"], "how": "read", "reader": "opus"},
+  {"test": "g85_f17_02", "test-digest": "b0462511a7a7455b", "shows": ["connector"], "how": "read", "reader": "opus"},
+  {"test": "g85_f17_05", "test-digest": "a146c955f67c0f1c", "shows": ["connector"], "how": "read", "reader": "opus"},
+  {"test": "g85_f17_08", "test-digest": "cd8698384b05e286", "shows": ["connector"], "how": "read", "reader": "opus"},
+  {"test": "g85_f17_09", "test-digest": "accf6af949ff542c", "shows": ["connector"], "how": "read", "reader": "opus"},
+  {"test": "l1_fd_clauses_any_order", "test-digest": "9130b84dc42d7966", "shows": ["connector"], "how": "read", "reader": "opus"},
+  {"test": "pb345_record_less_fd_area_2023", "test-digest": "b6dd3679cf5ad709", "shows": ["connector"], "how": "read", "reader": "opus"}]}

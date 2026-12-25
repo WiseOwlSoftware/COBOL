@@ -1,0 +1,5 @@
+{"rule-digest": "51ab1bd5e1bf264b",
+ "parts": [
+  {"id": "rule", "text": "a reference to the presentation rules", "observable": "no", "restricts": "no", "clause": "§1985:XIII.3.8.4", "quote": "The presentation rules for each type of report group are specified in the appropriate paragraph"}],
+ "pairs": [
+  {"test": "pb1270_report_page_region_boundaries", "test-digest": "edcc4194edf6578f", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

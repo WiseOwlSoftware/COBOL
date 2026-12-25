@@ -1,0 +1,5 @@
+{"rule-digest": "6bf246552ba2bbba",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2002:D", "quote": "This annex shows the mapping of uppercase letters to lowercase letters"}],
+ "pairs": [
+  {"test": "2002-GR-D-p1", "test-digest": "b580ff567490176d", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

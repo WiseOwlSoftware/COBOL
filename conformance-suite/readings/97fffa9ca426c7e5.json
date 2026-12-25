@@ -1,0 +1,5 @@
+{"rule-digest": "97fffa9ca426c7e5",
+ "parts": [
+  {"id": "rule", "text": "MIN returns the content of the argument with the minimum value", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "w85_pb7024_max_min_alpha", "test-digest": "cdc0d7801b065f61", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

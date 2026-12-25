@@ -1,0 +1,5 @@
+{"rule-digest": "182467f1f9ef677b",
+ "parts": [
+  {"id": "rule", "text": "the clauses available depend on the level of the module", "observable": "no", "restricts": "no", "clause": "§1985:XIII.2.3.3", "quote": "The availability of specific clauses in the file control entry for a report file is dependent on the level of Sequential I-O module"}],
+ "pairs": [
+  {"test": "pb773_legal_file_control_entries_85", "test-digest": "8739cbb7688a5216", "shows": [], "how": "read", "reader": "opus"}]}

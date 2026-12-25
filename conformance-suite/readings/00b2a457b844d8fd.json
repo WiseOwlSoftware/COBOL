@@ -1,0 +1,5 @@
+{"rule-digest": "00b2a457b844d8fd",
+ "parts": [
+  {"id": "rule", "text": "FUNCTION LOG ( argument-1 )", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-15_55_2", "test-digest": "d9fbe68d929245c7", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

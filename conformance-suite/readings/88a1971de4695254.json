@@ -1,0 +1,8 @@
+{"rule-digest": "88a1971de4695254",
+ "parts": [
+  {"id": "falloff", "text": "after the last statement of a source element not under another statement's control, an implicit GOBACK (returns to the caller)", "observable": "yes", "restricts": "no"},
+  {"id": "empty", "text": "a program, function or method without procedure statements does an implicit GOBACK", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_transfer_of_control_implicit", "test-digest": "ee633291738e7ad0", "shows": ["falloff", "empty"], "how": "read", "reader": "sonnet"},
+  {"test": "pb3511_implicit_goback_called_program", "test-digest": "174df70e3d03b3fd", "shows": ["falloff"], "how": "read", "reader": "sonnet"},
+  {"test": "pb3511_implicit_goback_go_to_out_of_perform", "test-digest": "ff8ece08b0084d41", "shows": ["falloff"], "how": "read", "reader": "sonnet"}]}

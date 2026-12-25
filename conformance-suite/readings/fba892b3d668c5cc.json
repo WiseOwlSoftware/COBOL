@@ -1,0 +1,6 @@
+{"rule-digest": "fba892b3d668c5cc",
+ "parts": [
+  {"id": "rule", "text": "argument-1 - (argument-2 * FUNCTION INTEGER-PART (argument-1 / argument-2))", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_f37_07", "test-digest": "2a7c6b386140ec69", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g85_f39_02", "test-digest": "19cefdd23bdeaaa3", "shows": ["rule"], "how": "read", "reader": "opus"}]}

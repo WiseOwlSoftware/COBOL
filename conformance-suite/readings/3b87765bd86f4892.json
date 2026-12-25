@@ -1,0 +1,8 @@
+{"rule-digest": "3b87765bd86f4892",
+ "parts": [
+  {"id": "rule", "text": "odd count: the middle value of the sorted arguments", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_49_3-1", "test-digest": "43fc92cd78c36f94", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_61-p2", "test-digest": "05e098d25311d067", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "g2-median-odd-standard-arithmetic", "test-digest": "e64b63a8843b5c13", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb4827_median_of_a_dynamic_capacity_table_all", "test-digest": "9a4d6ab9207c7336", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

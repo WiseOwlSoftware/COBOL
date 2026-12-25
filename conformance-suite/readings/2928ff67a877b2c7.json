@@ -1,0 +1,8 @@
+{"rule-digest": "2928ff67a877b2c7",
+ "parts": [
+  {"id": "noarg", "text": "the function is written without arguments", "observable": "yes", "restricts": "no"},
+  {"id": "count", "text": "an argument is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "RV-15_80_3-1", "test-digest": "6f91c4bc1211699a", "shows": ["noarg"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14-seconds-past-midnight-one-argument", "test-digest": "c6e3cdf3a0198029", "shows": ["count"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_format_argument_counts", "test-digest": "3f18af12b1ae5e74", "shows": ["noarg"], "how": "read", "reader": "sonnet"}]}

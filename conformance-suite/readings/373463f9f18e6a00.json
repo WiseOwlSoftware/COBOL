@@ -1,0 +1,7 @@
+{"rule-digest": "373463f9f18e6a00",
+ "parts": [
+  {"id": "format", "text": "ORD-MIN ( {argument-1} ... ) is accepted", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2-ord-min-class-and-position", "test-digest": "0bb6a5414b0fa99c", "shows": ["format"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_bf42_02", "test-digest": "f52e77ad21e913df", "shows": ["format"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1_intrinsic_formats", "test-digest": "e16ea0714c8d633c", "shows": ["format"], "how": "read", "reader": "sonnet"}]}

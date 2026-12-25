@@ -1,0 +1,6 @@
+{"rule-digest": "c056db4a51b194c5",
+ "parts": [
+  {"id": "rule", "text": "the syntax of the element is accepted (the item only says that support is optional; what the element does belongs to its own rules)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_27_4-22", "test-digest": "023d1c12534c0ad5", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb683_open_sharing_no_other", "test-digest": "3db803d77dff2d79", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,8 @@
+{"rule-digest": "9646e5194be9ba52",
+ "parts": [
+  {"id": "table", "text": "comparison is by the ordering table, not by character codes", "observable": "yes", "restricts": "no"},
+  {"id": "level", "text": "comparison is at the ordering level being used", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "AR-15_85_3-6", "test-digest": "9d03a0dea8e21df0", "shows": ["table", "level"], "how": "read", "reader": "sonnet"},
+  {"test": "RV-15_85_4-5", "test-digest": "26d9f72921d04530", "shows": ["table"], "how": "read", "reader": "sonnet"},
+  {"test": "standard_compare_by_the_level_of_the_table", "test-digest": "1d785c2ff79c10e1", "shows": ["table", "level"], "how": "read", "reader": "sonnet"}]}

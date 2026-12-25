@@ -1,0 +1,7 @@
+{"rule-digest": "10c65a3141cedfb5",
+ "parts": [
+  {"id": "open-first", "text": "no input-output statement before a successful OPEN", "observable": "yes", "restricts": "no"},
+  {"id": "table", "text": "a statement not permitted in the open mode is unsuccessful, a permitted one succeeds", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-IX_4_5_4-11-use-85", "test-digest": "8a6a108d12b7e5ec", "shows": ["open-first"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_bf24_09", "test-digest": "844483c68b0b214c", "shows": ["table"], "how": "read", "reader": "opus"}]}

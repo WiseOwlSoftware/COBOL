@@ -1,0 +1,5 @@
+{"rule-digest": "d8aa73925302d19e",
+ "parts": [
+  {"id": "order", "text": "records are read in the order in which they were written", "observable": "yes", "restricts": "no"},
+  {"id": "extend", "text": "added records come after the last one and the others keep their order", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

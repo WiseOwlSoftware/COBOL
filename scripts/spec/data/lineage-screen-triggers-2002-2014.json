@@ -355,13 +355,6 @@
    "why": "§2002:9.3.5 and the INVOKE statement's method lookup",
    "source": "VCR-7.134"
   },
-  "move-sign-is-the-values-sign": {
-   "sections": [
-    "14.8.24.3"
-   ],
-   "why": "§2002:14.8.24.3 GR4b",
-   "source": "VCR-7.85"
-  },
   "move-to-boolean-content-unchecked": {
    "sections": [
     "14.8.24.3"

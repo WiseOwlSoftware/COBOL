@@ -1,0 +1,34 @@
+*>--- conformance-case
+*> id: packed_decimal_digits_have_less_than_a_byte
+*> rules: [2002-GR-13.16.58.3-10, 2014-GR-13.18.60.3-10, GR-13.18.60.4-11]
+*> accept: {from: 2002}
+*> requires: [A.3-23]
+*> source-format: free
+*>---
+*> §2023:13.18.60.4 GR11: "The USAGE PACKED-DECIMAL clause specifies that a
+*> radix of 10 is used to represent a numeric item in the storage of the
+*> computer. Furthermore, this clause specifies that each digit position
+*> shall occupy the minimum possible configuration in computer storage."
+*> "Sufficient computer storage shall be allocated". The rule is GR10 of
+*> §2014:13.18.60.3 and §2002:13.16.58.3.
+*> A digit of radix 10 needs four bits and not a byte: the item of 15
+*> digits has fewer bytes than the item of usage display with the same
+*> picture. It keeps all its digits.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. PACKEDSZ.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  P PIC S9(15) USAGE PACKED-DECIMAL.
+01  D PIC S9(15) USAGE DISPLAY.
+01  E PIC -(15)9.
+PROCEDURE DIVISION.
+MAIN-P.
+    IF FUNCTION BYTE-LENGTH (P) < FUNCTION BYTE-LENGTH (D)
+        DISPLAY "FEWER BYTES THAN DIGITS"
+    ELSE
+        DISPLAY "A BYTE FOR EACH DIGIT"
+    END-IF
+    MOVE -999999999999999 TO P
+    MOVE P TO E
+    DISPLAY "[" E "]"
+    STOP RUN.

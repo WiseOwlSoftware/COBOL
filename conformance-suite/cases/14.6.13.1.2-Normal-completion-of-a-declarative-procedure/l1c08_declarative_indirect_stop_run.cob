@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: l1c08_declarative_indirect_stop_run
-      *> rules: [GR-14.6.13.1.2-2, 2014-GR-14.6.12.1.1-2]
+      *> rules: [GR-14.6.13.1.2-2, 2014-GR-14.6.12.1.1-2,
+      *>    2002-GR-14.5.12.1.1-2]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

@@ -1,0 +1,7 @@
+{"rule-digest": "4ef252bf22abe999",
+ "parts": [
+  {"id": "kind", "text": "the content is a signaling not-a-number", "observable": "yes", "restricts": "no"},
+  {"id": "sign", "text": "positive, or the sign the SIGN phrase gives", "observable": "yes", "restricts": "no"},
+  {"id": "payload", "text": "the payload", "observable": "implementor", "restricts": "no", "clause": "§2014:14.9.35.3", "quote": "payload set to an implementor-defined value"}],
+ "pairs": [
+  {"test": "set_float_nan_quiet_and_signaling", "test-digest": "7a00660486322572", "shows": ["kind"], "how": "read", "reader": "claude-opus-5-6"}]}

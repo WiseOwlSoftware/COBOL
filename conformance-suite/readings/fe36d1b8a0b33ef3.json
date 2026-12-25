@@ -1,0 +1,6 @@
+{"rule-digest": "fe36d1b8a0b33ef3",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_50_3-3", "test-digest": "eca789f0125f34e7", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1_sign_elementary_overrides_group", "test-digest": "b0e253981bb5aa09", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "ba13030606ad971e",
+ "parts": [
+  {"id": "prime", "text": "the clause gives the prime record key", "observable": "yes", "restricts": "no"},
+  {"id": "unique", "text": "its values are unique in the file", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

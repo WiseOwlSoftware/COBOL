@@ -1,0 +1,7 @@
+{"rule-digest": "4108dc4349d0dbc6",
+ "parts": [
+  {"id": "rule", "text": "the syntax of the element is accepted (the item only says that support is optional; what the element does belongs to its own rules)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-14_9_46_2", "test-digest": "e96c4bb9f7c3795f", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "GR-13_18_16_4-2", "test-digest": "e6fbfa1f8880534e", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "GR-14_9_46_4-2", "test-digest": "e5b2da4a956ecbca", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

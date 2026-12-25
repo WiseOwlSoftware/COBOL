@@ -1,0 +1,10 @@
+{"rule-digest": "bf4482c7e8659dda",
+ "parts": [
+  {"id": "date", "text": "a date format accepted", "observable": "yes", "restricts": "no"},
+  {"id": "comb", "text": "a combined date and time format accepted", "observable": "yes", "restricts": "no"},
+  {"id": "ref", "text": "any other content refused", "observable": "implementor", "restricts": "yes", "clause": "§2023:4.2.2", "quote": "it is left to the implementor's discretion to determine what is syntactically distinguishable"}],
+ "pairs": [
+  {"test": "2014-AR-15_44_2-4", "test-digest": "1d56c000be832abc", "shows": ["date"], "how": "read", "reader": "opus"},
+  {"test": "2014-AR-15_44_2-5", "test-digest": "cd200ef8abe4e519", "shows": ["comb"], "how": "read", "reader": "opus"},
+  {"test": "AR-15_48_3-1", "test-digest": "4a4f905ab6e81943", "shows": ["date"], "how": "read", "reader": "opus"},
+  {"test": "pb23_week_date_beyond_integer_date_form", "test-digest": "62c9364852e013a9", "shows": ["date", "comb"], "how": "read", "reader": "opus"}]}

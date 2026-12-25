@@ -1,0 +1,15 @@
+{"rule-digest": "c4984a8143a888f8",
+ "parts": [
+  {"id": "decimal", "text": "the comma is the decimal separator", "observable": "yes", "restricts": "no"},
+  {"id": "grouping", "text": "the period is the grouping separator", "observable": "yes", "restricts": "no"},
+  {"id": "rules", "text": "each has the rules of the other: the period more than once, the comma once", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VI_5_9_5-5", "test-digest": "3a64d8771af776ed", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g85_bf08_01", "test-digest": "f324379d99148464", "shows": ["decimal", "grouping"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g85_f08_02", "test-digest": "49bca458e2f28381", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g85_f08_03", "test-digest": "96d736a24627600a", "shows": ["decimal", "grouping"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb528_picture_composition_comma_85", "test-digest": "fd1dc70a3419ed7b", "shows": ["rules"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb66_float_edited_comma_mode", "test-digest": "22a6d506cadd613d", "shows": ["decimal", "grouping"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb8165_decimal_point_ends_editing_strings_comma", "test-digest": "8b6bf22917ed582d", "shows": ["decimal", "grouping"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb8166_comma_mode_trailing_periods", "test-digest": "6011e9d66d92b731", "shows": ["rules"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "rc09_decimal_comma_literals_and_deediting", "test-digest": "743e6f57ad67a8ff", "shows": ["decimal", "grouping"], "how": "read", "reader": "claude-opus-5-6"}]}

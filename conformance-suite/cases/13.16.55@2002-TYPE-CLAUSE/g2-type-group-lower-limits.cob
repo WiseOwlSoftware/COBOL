@@ -1,12 +1,11 @@
       *>--- conformance-case
       *> id: g2-type-group-lower-limits
-      *> rules: [2002-GR-13.16.55.3-8,
-      *>    2002-GR-13.16.55.3-7, 2014-GR-13.18.39.3-2,
-      *>    2014-GR-13.18.39.3-4, 2014-GR-13.18.57.3-8]
-      *> accept: [2002, 2014]
+      *> rules: [2002-GR-13.16.55.3-8, 2002-GR-13.16.55.3-7,
+      *>    2014-GR-13.18.39.3-2, 2014-GR-13.18.39.3-4,
+      *>    2014-GR-13.18.57.3-8, GR-13.18.57.4-8]
+      *> accept: {from: 2002}
       *> requires: [A.1-159, A.1-159-page, A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.55.3 GR8 - "The lower limit is defined to be the
       *> lowermost permitted line on the page that may be occupied by the
@@ -72,6 +71,8 @@
        01  WS-I    PIC 99    VALUE 0.
        01  WS-LN   PIC 99    VALUE 0.
        01  WS-PG   PIC 9     VALUE 1.
+       01  WS-PX   PIC X.
+       01  WS-LX   PIC X(2).
        01  WS-LINE PIC X(40) VALUE SPACES.
        REPORT SECTION.
        RD  R CONTROL IS CK
@@ -172,7 +173,9 @@
        SHOW-LINE.
            ADD 1 TO WS-LN.
            IF WS-LINE NOT = SPACES
-               DISPLAY "P" WS-PG " LINE " WS-LN " [" WS-LINE(1:2) "]"
+               MOVE WS-PG TO WS-PX
+               MOVE WS-LN TO WS-LX
+               DISPLAY "P" WS-PX " LINE " WS-LX " [" WS-LINE(1:2) "]"
            END-IF.
            MOVE SPACES TO WS-LINE.
            MOVE 0 TO WS-I.

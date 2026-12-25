@@ -1,0 +1,9 @@
+{"rule-digest": "f5bfa2cfa4160e9c",
+ "parts": [
+  {"id": "name", "text": "EC-FUNCTION-PTR-INVALID is an exception-name of the table", "observable": "yes", "restricts": "no"},
+  {"id": "fatality", "text": "the condition is fatal", "observable": "yes", "restricts": "no"},
+  {"id": "meaning", "text": "the condition exists in the situation the description states", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb452_function_address_runtime", "test-digest": "42fec5bab09ad17f", "shows": ["meaning"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_ec_function_ptr_invalid_is_fatal", "test-digest": "d472badb60a21429", "shows": ["name", "fatality"], "how": "read", "reader": "sonnet"},
+  {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": ["name", "fatality"], "how": "read", "reader": "sonnet"}]}

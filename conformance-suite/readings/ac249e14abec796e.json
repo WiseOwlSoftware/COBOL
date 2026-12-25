@@ -1,0 +1,6 @@
+{"rule-digest": "ac249e14abec796e",
+ "parts": [
+  {"id": "labels", "text": "a to c, the processing of the existing labels", "observable": "no", "restricts": "no", "clause": "§1985:VIII.4.4.4", "quote": "The beginning file labels are processed only in the case of a single reel/unit file."},
+  {"id": "output", "text": "d, processing then proceeds as though the file had been opened with the OUTPUT phrase", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VIII_4_4_4-12", "test-digest": "8260ca7c3a7a5fca", "shows": ["output"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "edf5dda918fb7d38",
+ "parts": [
+  {"id": "form", "text": "FUNCTION EXP (argument-1)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-15_29_1", "test-digest": "1151ec7412978a80", "shows": ["form"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_exp_standard_decimal", "test-digest": "7330fb67df6db0aa", "shows": ["form"], "how": "read", "reader": "sonnet"}]}

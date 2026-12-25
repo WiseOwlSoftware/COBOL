@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: dynamic_table_disagrees_with_clause
-      *> rules: [GR-14.6.13.2-6, 2014-GR-14.6.12.2-6]
+      *> rules: [GR-14.6.13.2-6, 2014-GR-14.6.12.2-6,
+      *>    GR-14.6.13.1.6-T13.21]
       *> accept: {from: 2014}
       *> requires: [A.3-46, A.4.4, A.4.12]
       *> source-format: fixed

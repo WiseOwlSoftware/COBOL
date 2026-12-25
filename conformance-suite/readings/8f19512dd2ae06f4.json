@@ -1,0 +1,5 @@
+{"rule-digest": "8f19512dd2ae06f4",
+ "parts": [
+  {"id": "rule", "text": "the phrases of PAGE are in any order", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf37_01", "test-digest": "cec5f45aee9c51f6", "shows": ["rule"], "how": "read", "reader": "opus"}]}

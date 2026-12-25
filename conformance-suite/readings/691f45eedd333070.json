@@ -1,0 +1,8 @@
+{"rule-digest": "691f45eedd333070",
+ "parts": [
+  {"id": "ends", "text": "the first and last character of every range of the row, in words", "observable": "yes", "restricts": "no"},
+  {"id": "inside", "text": "the characters inside the ranges", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2014-GR-B_3_1-T1_4", "test-digest": "c47c40908b1047c5", "shows": ["ends"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2014-GR-C_2-p1", "test-digest": "6474379f54315f5b", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "user_words_of_the_armenian_row", "test-digest": "7e1fb24d6b9e6075", "shows": ["ends", "inside"], "how": "read", "reader": "sonnet"}]}

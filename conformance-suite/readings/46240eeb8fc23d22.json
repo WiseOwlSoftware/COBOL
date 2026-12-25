@@ -1,0 +1,13 @@
+{"rule-digest": "46240eeb8fc23d22",
+ "parts": [
+  {"id": "collating", "text": "the records of an indexed file are compared in the collating sequence of the file", "observable": "yes", "restricts": "no"},
+  {"id": "invalid", "text": "without a valid record position the READ is unsuccessful", "observable": "yes", "restricts": "no"},
+  {"id": "optional", "text": "an absent optional file gives status 10 and the at end condition", "observable": "yes", "restricts": "no"},
+  {"id": "open-start", "text": "after OPEN or START the first record at or after the indicator, or with PREVIOUS at or before it", "observable": "yes", "restricts": "no"},
+  {"id": "after-read", "text": "after READ the next record, or with PREVIOUS the one before", "observable": "yes", "restricts": "no"},
+  {"id": "duplicates", "text": "with duplicates the next, or the one before, in the set, then the neighbouring key", "observable": "yes", "restricts": "no"},
+  {"id": "key-size", "text": "a relative record number too large for the relative key gives status 14 and at end", "observable": "yes", "restricts": "no"},
+  {"id": "none", "text": "when no record is found, status 10 and the at end condition", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-12_4_5_7_4-1", "test-digest": "39ab079aaef912fe", "shows": ["collating", "none"], "how": "read", "reader": "opus"},
+  {"test": "read_next_after_failure_46", "test-digest": "b7bd739afb97261f", "shows": ["invalid", "none"], "how": "read", "reader": "opus"}]}

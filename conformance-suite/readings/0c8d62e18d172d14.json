@@ -1,0 +1,7 @@
+{"rule-digest": "0c8d62e18d172d14",
+ "parts": [
+  {"id": "function", "text": "only in a program definition (not in a function definition)", "observable": "yes", "restricts": "yes"},
+  {"id": "method", "text": "only in a program definition (not in a method definition)", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "s14-call-nested-in-function", "test-digest": "bbaf8f91a52e661c", "shows": ["function"], "how": "read", "reader": "opus"},
+  {"test": "s14-call-nested-in-method", "test-digest": "da07b0ef74d2a338", "shows": ["method"], "how": "read", "reader": "opus"}]}

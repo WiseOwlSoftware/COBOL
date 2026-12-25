@@ -1,0 +1,13 @@
+{"rule-digest": "98901160ac180ac3",
+ "parts": [
+  {"id": "inside", "text": "-1, +1 and the values between are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "outside", "text": "a value outside the range is an incorrect argument", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "AR-15_10_3-1", "test-digest": "204548ad5f22f346", "shows": ["inside"], "how": "read", "reader": "sonnet"},
+  {"test": "AR-15_8_3-1", "test-digest": "94b3a3279bf81ea9", "shows": ["inside"], "how": "read", "reader": "sonnet"},
+  {"test": "argument_values_excluded_from_2002", "test-digest": "08e14c3e89777d40", "shows": ["inside", "outside"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_bf38_01", "test-digest": "5e687aeb65bdfeb0", "shows": ["inside"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_acos_argument_domain", "test-digest": "286cc2f662accffe", "shows": ["inside", "outside"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_acos_domain_accept", "test-digest": "a264da6e6a863c83", "shows": ["inside"], "how": "read", "reader": "sonnet"},
+  {"test": "pb115_asin_scaled_argument", "test-digest": "12e88c02ddb2f303", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb56_dec_carrier_intrinsics", "test-digest": "db790f70491a93f0", "shows": [], "how": "read", "reader": "sonnet"}]}

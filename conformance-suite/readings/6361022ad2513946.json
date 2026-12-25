@@ -1,0 +1,7 @@
+{"rule-digest": "6361022ad2513946",
+ "parts": [
+  {"id": "rule", "text": "no record description may specify more character positions than integer-1", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "e85-record-contains-too-few", "test-digest": "8e6a084721348024", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "e85-record-contains-too-few-control", "test-digest": "44663d873c6bdbe6", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "g85_bf22_07", "test-digest": "3e51f94d875b39b2", "shows": [], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,15 @@
+{"rule-digest": "7579f7b92fba1a46",
+ "parts": [
+  {"id": "sending", "text": "the content of identifier-1 is used and the item is not changed", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-14_8_13_2-4", "test-digest": "12d9cd9a50688d2f", "shows": ["sending"], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_14_3-4", "test-digest": "d77ca8ee83676311", "shows": ["sending"], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_18_3-3", "test-digest": "2b87647949f762cf", "shows": ["sending"], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_29_3-3", "test-digest": "af54b25ded7ca59a", "shows": ["sending"], "how": "read", "reader": "opus"},
+  {"test": "g85_f13_03", "test-digest": "f7f99ba00b576b60", "shows": ["sending"], "how": "read", "reader": "opus"},
+  {"test": "l1_exit_raising_object_sending", "test-digest": "452b088627cb00ed", "shows": ["sending"], "how": "read", "reader": "opus"},
+  {"test": "l1c23_raise_identifier_sending", "test-digest": "17f2c0dd81509a37", "shows": ["sending"], "how": "read", "reader": "opus"},
+  {"test": "oo_ec_goback_raising", "test-digest": "f26441b9ee4208d8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb3665_inspect_omitted_keyword_function_controls", "test-digest": "75bc915afc7db5d0", "shows": ["sending"], "how": "read", "reader": "opus"},
+  {"test": "pb5604-output-cd-pointer-records", "test-digest": "5fafef2c6cd07a91", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb881_constant_record_sending_roles", "test-digest": "32025b14657b5a85", "shows": ["sending"], "how": "read", "reader": "opus"}]}

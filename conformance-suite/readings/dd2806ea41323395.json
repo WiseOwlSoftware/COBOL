@@ -1,0 +1,9 @@
+{"rule-digest": "dd2806ea41323395",
+ "parts": [
+  {"id": "done", "text": "locale identification is a step of item identification", "observable": "yes", "restricts": "no"},
+  {"id": "order", "text": "it is the first step, before the arguments are evaluated", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_4-1", "test-digest": "cf556bde791e5cc5", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb7609-locale-identified-before-arguments", "test-digest": "15592f134a9bb196", "shows": ["done", "order"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7990-numval-c-locale-identified-before-argument", "test-digest": "a4ba0a9371f9f018", "shows": ["done", "order"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7993_locale_function_left_of_locale_switch", "test-digest": "2b3e9eb508c67c55", "shows": ["done"], "how": "read", "reader": "sonnet"}]}

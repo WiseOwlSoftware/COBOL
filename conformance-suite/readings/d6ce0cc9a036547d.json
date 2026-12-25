@@ -1,0 +1,9 @@
+{"rule-digest": "d6ce0cc9a036547d",
+ "parts": [
+  {"id": "value", "text": "the time of argument-1 in a locale format", "observable": "yes", "restricts": "no"},
+  {"id": "locale", "text": "argument-2 names the locale", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "a national argument-1 is accepted", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_5-T22_37-legal", "test-digest": "b160b84cd71c5e85", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_5-T22_37-value", "test-digest": "9c2fce1ff9249629", "shows": ["value"], "how": "read", "reader": "sonnet"},
+  {"test": "locale_time_in_every_locale", "test-digest": "ea6148dc75fdd535", "shows": ["value", "locale", "national"], "how": "read", "reader": "sonnet"}]}

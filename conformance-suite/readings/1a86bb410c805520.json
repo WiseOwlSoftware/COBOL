@@ -1,0 +1,6 @@
+{"rule-digest": "1a86bb410c805520",
+ "parts": [
+  {"id": "five", "text": "sign, hh, mm: five characters", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_formatted_time_offset_normalization", "test-digest": "c4b2607f706b367a", "shows": ["five"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_datetime_formats", "test-digest": "2be637bdf770e4e2", "shows": ["five"], "how": "read", "reader": "sonnet"}]}

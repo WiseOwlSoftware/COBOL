@@ -1,0 +1,7 @@
+{"rule-digest": "c1b3bd8e78988584",
+ "parts": [
+  {"id": "footing", "text": "without RESET the counter is zero after its control footing", "observable": "yes", "restricts": "no"},
+  {"id": "reset", "text": "with RESET it is zero after the named level", "observable": "yes", "restricts": "no"},
+  {"id": "initiate", "text": "INITIATE sets it to zero", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf09_09", "test-digest": "9aae915ea31ebd07", "shows": ["footing", "reset", "initiate"], "how": "read", "reader": "opus"}]}

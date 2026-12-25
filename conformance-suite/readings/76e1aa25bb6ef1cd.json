@@ -1,0 +1,11 @@
+{"rule-digest": "76e1aa25bb6ef1cd",
+ "parts": [
+  {"id": "currency", "text": "argument-2 is the currency string that may appear in argument-1, embedded spaces included", "observable": "yes", "restricts": "no"},
+  {"id": "trim", "text": "leading and trailing spaces of argument-2 are ignored", "observable": "yes", "restricts": "no"},
+  {"id": "class", "text": "argument-2 of another class than argument-1 is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "nonspace", "text": "a run-time argument-2 with no non-space character raises EC-ARGUMENT-FUNCTION", "observable": "yes", "restricts": "no"},
+  {"id": "chars", "text": "a run-time argument-2 holding a digit, * + - , . or CR/DB raises EC-ARGUMENT-FUNCTION", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-AR-15_55_2-2", "test-digest": "2ebccfce358bbae8", "shows": ["currency", "trim"], "how": "read", "reader": "sonnet"},
+  {"test": "numval-c-argument-2-of-another-class", "test-digest": "2a702e25a8425889", "shows": ["class"], "how": "read", "reader": "sonnet"},
+  {"test": "numval_separators_and_currency_string", "test-digest": "071f3c01936aa52e", "shows": ["currency", "trim", "nonspace", "chars"], "how": "read", "reader": "sonnet"}]}

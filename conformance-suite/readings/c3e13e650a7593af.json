@@ -4,4 +4,8 @@
   {"id": "justified", "text": "If JUSTIFIED is specified, a COLUMN clause shall also be specified.", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "c13d-rgd-blank-zero-without-column", "test-digest": "b06b2372db9c1d7c", "shows": ["blank-when-zero"], "how": "read", "reader": "opus"},
-  {"test": "c13d-rgd-justified-without-column", "test-digest": "ada0e818d68c5260", "shows": ["justified"], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-rgd-justified-without-column", "test-digest": "ada0e818d68c5260", "shows": ["justified"], "how": "read", "reader": "opus"},
+  {"test": "suite02-blank-when-zero-without-column", "test-digest": "ae7e7d3ed634944a", "shows": ["blank-when-zero"], "how": "read", "reader": "sonnet"},
+  {"test": "suite02-justified-without-column-control", "test-digest": "4bc5ba5fbfbd3b9a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite02-justified-without-column-flagged", "test-digest": "d85e78a0e32f8a0a", "shows": ["justified"], "how": "read", "reader": "opus"},
+  {"test": "suite02_blank_when_zero_with_column", "test-digest": "8ca7bdb14132bea0", "shows": [], "how": "read", "reader": "sonnet"}]}

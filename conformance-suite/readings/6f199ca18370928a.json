@@ -1,0 +1,9 @@
+{"rule-digest": "6f199ca18370928a",
+ "parts": [
+  {"id": "program", "text": "a program's procedure division contains its procedures", "observable": "yes", "restricts": "no"},
+  {"id": "function", "text": "a function's does", "observable": "yes", "restricts": "no"},
+  {"id": "method", "text": "a method's does", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-11_4_3-1", "test-digest": "60b4053e28d6059d", "shows": ["function"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-14-p1", "test-digest": "6b0f960c794213c1", "shows": ["program"], "how": "read", "reader": "sonnet"},
+  {"test": "g2-pd-format3-oo-elements", "test-digest": "1d86da90bc0b886d", "shows": ["method"], "how": "read", "reader": "sonnet"}]}

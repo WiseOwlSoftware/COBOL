@@ -1,0 +1,7 @@
+{"rule-digest": "deffcee18d57b95c",
+ "parts": [
+  {"id": "limit", "text": "integer-1 is the maximum number of characters", "observable": "yes", "restricts": "no"},
+  {"id": "no-limit", "text": "the maximum without LIMIT", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.19.4", "quote": "the maximum number of characters that can be contained by the subject of the entry is implementor-defined"}],
+ "pairs": [
+  {"test": "GR-13_18_19_4-2", "test-digest": "94bb656ecdf18ff9", "shows": ["limit"], "how": "read", "reader": "opus"},
+  {"test": "dynamic_length_limit", "test-digest": "728cfd75bcf2cc60", "shows": ["limit"], "how": "read", "reader": "opus"}]}

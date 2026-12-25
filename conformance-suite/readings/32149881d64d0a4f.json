@@ -1,0 +1,7 @@
+{"rule-digest": "32149881d64d0a4f",
+ "parts": [
+  {"id": "characters", "text": "an alphanumeric coded character set is used, one character to a position, aligned on a character boundary", "observable": "yes", "restricts": "no"},
+  {"id": "size", "text": "of uniform size equal to or less than the size of characters in the national character set", "observable": "yes", "restricts": "no"},
+  {"id": "effect", "text": "Each implementor shall specify the size and representation of characters", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.60.4 GR7", "quote": "Each implementor shall specify the size and representation of characters stored for usage DISPLAY"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_58_3-7", "test-digest": "85027007ecc7fa19", "shows": ["characters", "size"], "how": "read", "reader": "opus"}]}

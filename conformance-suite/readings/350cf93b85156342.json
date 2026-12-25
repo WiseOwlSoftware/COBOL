@@ -1,0 +1,5 @@
+{"rule-digest": "350cf93b85156342",
+ "parts": [
+  {"id": "format", "text": "FUNCTION ORD-MIN ( {argument-1} ... ) is accepted", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1_intrinsic_formats", "test-digest": "e16ea0714c8d633c", "shows": ["format"], "how": "read", "reader": "sonnet"}]}

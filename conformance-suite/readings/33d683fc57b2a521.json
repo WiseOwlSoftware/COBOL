@@ -1,0 +1,7 @@
+{"rule-digest": "33d683fc57b2a521",
+ "parts": [
+  {"id": "match", "text": "Period picture symbols match if DECIMAL-POINT IS COMMA is in effect for both runtime elements or for neither", "observable": "yes", "restricts": "no"},
+  {"id": "no-match", "text": "and only if it is in effect for both or for neither", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "GR-14_8_3_3-L2_2", "test-digest": "f716b5fd2b4aebf7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "w61b_pb1166_picture_identity", "test-digest": "5974288d5f71795e", "shows": [], "how": "read", "reader": "sonnet"}]}

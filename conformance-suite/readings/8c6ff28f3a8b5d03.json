@@ -1,0 +1,7 @@
+{"rule-digest": "8c6ff28f3a8b5d03",
+ "parts": [
+  {"id": "close", "text": "CLOSE of an optional input file that is not present does no end-of-file processing and is successful", "observable": "yes", "restricts": "no"},
+  {"id": "position", "text": "the file position indicator is unchanged; the file is then closed and nothing reads the indicator", "observable": "no", "restricts": "no", "clause": "§1985:VIII.4.2.4", "quote": "the file position indicator is unchanged"}],
+ "pairs": [
+  {"test": "pb140_close_status-indexed-use-85", "test-digest": "107acf4d10c30379", "shows": ["close"], "how": "read", "reader": "opus"},
+  {"test": "pb140_close_status-relative-use-85", "test-digest": "48603d2fefe0c717", "shows": ["close"], "how": "read", "reader": "opus"}]}

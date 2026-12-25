@@ -1,0 +1,5 @@
+{"rule-digest": "137710025432bd81",
+ "parts": [
+  {"id": "rule", "text": "the approximation of the standard deviation of the series", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1565_variadic_exact_argument_list", "test-digest": "0b4c5630ee1a3883", "shows": ["rule"], "how": "read", "reader": "opus"}]}

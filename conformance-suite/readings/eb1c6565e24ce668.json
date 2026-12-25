@@ -1,0 +1,5 @@
+{"rule-digest": "eb1c6565e24ce668",
+ "parts": [
+  {"id": "same", "text": "OPTIONAL, RESERVE, organization, access mode, key and other clauses agree in every entry of the run unit", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:I.1.5.2.5.2", "quote": "This warning mechanism is required to flag only extensions that are syntactically distinguishable"},
+  {"id": "assign", "text": "the ASSIGN operands are consistent", "observable": "implementor", "restricts": "no", "clause": "§1985:IX.2.3.4 GR1", "quote": "The implementor will specify the consistency rules for implementor-name-1 or literal-1"}],
+ "pairs": []}

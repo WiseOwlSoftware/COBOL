@@ -1,0 +1,7 @@
+{"rule-digest": "a3c3c13641e92836",
+ "parts": [
+  {"id": "recursive", "text": "executed under the control of a recursive element: EC-FLOW-ROLLBACK", "observable": "yes", "restricts": "no"},
+  {"id": "sort", "text": "executed under the control of a file sort or merge: EC-FLOW-ROLLBACK", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb3338_commit_rollback_under_recursive_element", "test-digest": "9f702bfb391b869b", "shows": ["recursive"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb3540_commit_rollback_under_method", "test-digest": "ea695510c818e2d0", "shows": ["recursive"], "how": "read", "reader": "claude-opus-5-6"}]}

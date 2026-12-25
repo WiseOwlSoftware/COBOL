@@ -2,6 +2,7 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "usage-data-pointer-allocated", "test-digest": "a6763e9924e1fd2f", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "usage-data-pointer-record-rewritten", "test-digest": "8770434af5a0b32f", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "usage-data-pointer-record-written", "test-digest": "74e30c74f1e3b2e4", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "usage-data-pointer-table-searched", "test-digest": "777fd3138224ab39", "shows": ["rule"], "how": "read", "reader": "opus"}]}

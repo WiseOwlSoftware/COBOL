@@ -1,0 +1,6 @@
+{"rule-digest": "89c56c7d0b58d355",
+ "parts": [
+  {"id": "rule", "text": "FUNCTION ORD ( argument-1 )", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf03_08", "test-digest": "44c5b4279109c840", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "w85_pb7024_char_ord", "test-digest": "36fd650854257093", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

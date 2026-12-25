@@ -1,0 +1,5 @@
+{"rule-digest": "69e9d1fc9832665d",
+ "parts": [
+  {"id": "format", "text": "INITIATE { report-name-1 } …", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-14_9_21_2", "test-digest": "3d4879e2d7211cf8", "shows": ["format"], "how": "read", "reader": "opus"}]}

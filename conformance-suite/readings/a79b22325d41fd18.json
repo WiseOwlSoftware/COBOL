@@ -1,0 +1,11 @@
+{"rule-digest": "a79b22325d41fd18",
+ "parts": [
+  {"id": "type", "text": "the function has the type the row states", "observable": "yes", "restricts": "no"},
+  {"id": "date", "text": "the current date and time", "observable": "yes", "restricts": "no"},
+  {"id": "diff", "text": "the local time differential", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_5-T22_11", "test-digest": "1b37e672626d3017", "shows": ["type"], "how": "read", "reader": "sonnet"},
+  {"test": "current_date_between_two_accepts", "test-digest": "f7b6c0ea931e99a3", "shows": ["type", "date", "diff"], "how": "read", "reader": "sonnet"},
+  {"test": "current_date_is_the_clock_of_formatted_current_date", "test-digest": "2eb72425112233a9", "shows": ["type", "date", "diff"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_datetime_general_formats", "test-digest": "21ccf6488103d733", "shows": ["type", "date"], "how": "read", "reader": "sonnet"},
+  {"test": "table21_current_date_type_control", "test-digest": "3a0b056fd2d53ada", "shows": ["type"], "how": "read", "reader": "sonnet"}]}

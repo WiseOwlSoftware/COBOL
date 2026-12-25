@@ -1,0 +1,4 @@
+{"rule-digest": "f9c58c34d7342065",
+ "parts": [
+  {"id": "status", "text": "a WRITE gives the I-O status its value", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

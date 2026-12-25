@@ -1,0 +1,15 @@
+{"rule-digest": "051ab32faca21283",
+ "parts": [
+  {"id": "transferred", "text": "All the records in the files referenced by file-name-2 and file-name-3 are transferred to the file referenced by file-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "open", "text": "shall not be in the open mode, otherwise the EC-SORT-MERGE-FILE-OPEN exception condition is set to exist and the execution of the MERGE statement terminates", "observable": "yes", "restricts": "no"},
+  {"id": "initiation", "text": "a) If the file-control entry for the file has a SHARING clause with the ALL phrase, the initiation is performed as if an OPEN statement with the INPUT phrase and the SHARING WITH READ ONLY phrase had been executed; and the effect of a nonfatal exception condition of that OPEN", "observable": "yes", "restricts": "no"},
+  {"id": "record-size", "text": "b) the size of any record written to file-name-1 is the size of that record when it was read from file-name-2 or file-name-3", "observable": "yes", "restricts": "no"},
+  {"id": "release", "text": "b) If the size of the record read is larger than the largest or smaller than the smallest record allowed for file-name-1, the EC-SORT-MERGE-RELEASE exception condition is set to exist and the execution of the MERGE statement is terminated", "observable": "implementor", "restricts": "no", "clause": "§2002:14.8.26.3 GR8", "quote": "The implementor defines which of the fixed-file attributes are validated"},
+  {"id": "termination", "text": "c) as if a CLOSE statement without optional phrases had been executed; if an output procedure is specified, not until after control passes the last statement in the output procedure; and the effect of a nonfatal exception condition of that CLOSE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1c18_merge_key_order_ties", "test-digest": "40387ecf77baa63b", "shows": ["transferred"], "how": "read", "reader": "sonnet"},
+  {"test": "merge_closes_its_using_files", "test-digest": "a90e4ef5e6d8cc47", "shows": ["transferred", "termination"], "how": "read", "reader": "sonnet"},
+  {"test": "merge_keeps_each_record_size", "test-digest": "c49abb355556653c", "shows": ["transferred", "record-size"], "how": "read", "reader": "sonnet"},
+  {"test": "merge_of_an_open_using_file", "test-digest": "a1a8a66e1b063430", "shows": ["open"], "how": "read", "reader": "sonnet"},
+  {"test": "merge_opens_its_using_files_shared_read_only", "test-digest": "14aa44ac7c80e8c4", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "sort-using-giving-record-with-managed-slots", "test-digest": "d55bb7a4d9fcf593", "shows": ["transferred"], "how": "read", "reader": "sonnet"}]}

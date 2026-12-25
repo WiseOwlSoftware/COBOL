@@ -1,0 +1,9 @@
+{"rule-digest": "90326d664252910e",
+ "parts": [
+  {"id": "input", "text": "INPUT, with REVERSED and with NO REWIND", "observable": "yes", "restricts": "no"},
+  {"id": "output", "text": "OUTPUT, with NO REWIND", "observable": "yes", "restricts": "no"},
+  {"id": "io", "text": "I-O", "observable": "yes", "restricts": "no"},
+  {"id": "extend", "text": "EXTEND", "observable": "yes", "restricts": "no"},
+  {"id": "several", "text": "several file-names and several phrases", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb7031_statement_optional_words_omitted_85", "test-digest": "57550973ac1626c4", "shows": ["output"], "how": "read", "reader": "opus"}]}

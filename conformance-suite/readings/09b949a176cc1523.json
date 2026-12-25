@@ -1,0 +1,8 @@
+{"rule-digest": "09b949a176cc1523",
+ "parts": [
+  {"id": "defines", "text": "a runtime element is what compiling a function, method or program results in", "observable": "no", "restricts": "no", "clause": "§2023:14.6.1", "quote": "A runtime element results from the compilation of a function, method, or program."},
+  {"id": "params", "text": "activating it may pass parameters", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_1-p3", "test-digest": "dce8c6b335cd9600", "shows": ["params"], "how": "read", "reader": "sonnet"},
+  {"test": "call_by_reference_formal_passed_on", "test-digest": "9028b9b1fed196d1", "shows": ["params"], "how": "read", "reader": "sonnet"},
+  {"test": "l1c22_positional_formals_oo_func", "test-digest": "cbed4c8281a3fc4f", "shows": ["params"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "082a9fedbd446586",
+ "parts": [
+  {"id": "value", "text": "the length in character positions", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the type is integer", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1989-GR-A_2_19_1-p1", "test-digest": "a7de4da7037b975d", "shows": ["value", "type"], "how": "read", "reader": "opus"}]}

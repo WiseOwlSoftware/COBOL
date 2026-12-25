@@ -1,0 +1,5 @@
+{"rule-digest": "0556a2905f247c13",
+ "parts": [
+  {"id": "rule", "text": "the result of CANCEL of an active program with the exception not enabled is the implementor's, documented", "observable": "implementor", "restricts": "no", "clause": "§2014:A.1", "quote": "CANCEL statement (result of canceling an active program when EC-PROGRAM-CANCEL-ACTIVE is not enabled)"}],
+ "pairs": [
+  {"test": "pb154_cancel_active", "test-digest": "81e3ac8637897f5f", "shows": [], "how": "read", "reader": "sonnet"}]}

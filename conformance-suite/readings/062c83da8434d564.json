@@ -1,0 +1,7 @@
+{"rule-digest": "062c83da8434d564",
+ "parts": [
+  {"id": "position", "text": "the sign is a character of its own, not a digit position", "observable": "yes", "restricts": "no"},
+  {"id": "size", "text": "S counts in the size of the item", "observable": "yes", "restricts": "no"},
+  {"id": "characters", "text": "the signs are + and -", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_f08_09", "test-digest": "da0126aa8eb7f435", "shows": ["position", "size", "characters"], "how": "read", "reader": "opus"}]}

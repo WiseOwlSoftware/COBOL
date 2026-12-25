@@ -1,0 +1,8 @@
+{"rule-digest": "9ce33fb57bf9f997",
+ "parts": [
+  {"id": "holds", "text": "a restricted program-pointer contains NULL or the address of a program with the signature of the prototype", "observable": "yes", "restricts": "no"},
+  {"id": "only", "text": "and only those", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_58_3-17", "test-digest": "f9307ffbcaf10b62", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb817-set-program-pointer-signature", "test-digest": "6611a3a724f0acba", "shows": ["only"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "pb817_restricted_program_pointer", "test-digest": "3db1980605d2bab6", "shows": ["holds"], "how": "read", "reader": "opus"}]}

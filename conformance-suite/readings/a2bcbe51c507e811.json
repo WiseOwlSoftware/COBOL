@@ -1,0 +1,5 @@
+{"rule-digest": "a2bcbe51c507e811",
+ "parts": [
+  {"id": "retry", "text": "with the RETRY phrase a conflicting OPEN is retried and ends with the I-O status of 14.7.9", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb142_retry_conflict_class_ec", "test-digest": "dd919857b2410bc5", "shows": [], "how": "read", "reader": "opus"}]}

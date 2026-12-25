@@ -1,0 +1,11 @@
+{"rule-digest": "6f170f0965897660",
+ "parts": [
+  {"id": "first", "text": "the first activation in a run unit places the data in the initial state", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-X_2_4_2-1", "test-digest": "ccbf1543be06b3e9", "shows": ["first"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-14_5_2_1_2_1-1", "test-digest": "2ba4f2c016ba4347", "shows": ["first"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_f02_02", "test-digest": "b879cdd9125573e9", "shows": ["first"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_f02_03", "test-digest": "bafffec3b55c54e3", "shows": ["first"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_f02_05", "test-digest": "5d4b34f353bca376", "shows": ["first"], "how": "read", "reader": "sonnet"},
+  {"test": "initial_container_resets_contained", "test-digest": "2581c19b0037a88f", "shows": ["first"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1133_recursive_container_static_ws", "test-digest": "172c186ed1e0540a", "shows": ["first"], "how": "read", "reader": "sonnet"}]}

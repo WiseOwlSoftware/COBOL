@@ -1,0 +1,5 @@
+{"rule-digest": "79c0feae64d88342",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "standard_decimal_values_of_e_exp10_and_numval_f", "test-digest": "8c86ea4e3cb49f4f", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

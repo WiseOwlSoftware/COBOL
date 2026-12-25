@@ -1,0 +1,10 @@
+{"rule-digest": "e6c70d7679c0c2e9",
+ "parts": [
+  {"id": "write", "text": "execution of a WRITE statement is unsuccessful", "observable": "yes", "restricts": "no"},
+  {"id": "rewrite", "text": "execution of the REWRITE statement is unsuccessful", "observable": "yes", "restricts": "no"},
+  {"id": "logic-error", "text": "the EC-I-O-LOGIC-ERROR exception condition is set to exist", "observable": "yes", "restricts": "no"},
+  {"id": "release", "text": "If a RELEASE statement is being executed, the EC-SORT-MERGE-RELEASE exception condition is set to exist", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_41_3-19", "test-digest": "77fd02084f71e29a", "shows": ["write"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-13_18_43_3-19", "test-digest": "1398ef5a56130639", "shows": ["rewrite", "logic-error", "release"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "2014-GR-13_18_43_3-19-2", "test-digest": "01ed85b636982fcf", "shows": ["rewrite", "logic-error", "release"], "how": "read", "reader": "claude-sonnet-5-6"}]}

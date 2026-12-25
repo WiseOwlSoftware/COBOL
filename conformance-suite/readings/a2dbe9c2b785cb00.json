@@ -1,0 +1,9 @@
+{"rule-digest": "a2dbe9c2b785cb00",
+ "parts": [
+  {"id": "next", "text": "NEXT RECORD", "observable": "yes", "restricts": "no"},
+  {"id": "into", "text": "INTO identifier-1", "observable": "yes", "restricts": "no"},
+  {"id": "phrases", "text": "AT END, NOT AT END and END-READ", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-FMT-VII_4_4_2", "test-digest": "3eab04076b17472b", "shows": ["into", "phrases"], "how": "read", "reader": "opus"},
+  {"test": "g85_f21_01", "test-digest": "3c47a9b9cc0eba18", "shows": ["next"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7031_statement_optional_words_omitted_85", "test-digest": "57550973ac1626c4", "shows": ["phrases"], "how": "read", "reader": "opus"}]}

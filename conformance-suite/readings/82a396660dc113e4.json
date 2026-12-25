@@ -1,0 +1,5 @@
+{"rule-digest": "82a396660dc113e4",
+ "parts": [
+  {"id": "rule", "text": "input files that are not ordered give an undefined result", "observable": "no", "restricts": "no", "clause": "§1985:XI.4.1.4", "quote": "The results of the merge operation are undefined unless the records"}],
+ "pairs": [
+  {"test": "1985-GR-XI_4_1_4-6", "test-digest": "6e6bf8f4bca03185", "shows": [], "how": "read", "reader": "opus"}]}

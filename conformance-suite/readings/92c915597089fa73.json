@@ -1,0 +1,4 @@
+{"rule-digest": "92c915597089fa73",
+ "parts": [
+  {"id": "entries", "text": "FILE-CONTROL with one and with several entries", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

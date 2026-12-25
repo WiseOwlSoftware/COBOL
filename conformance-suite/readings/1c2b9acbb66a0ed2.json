@@ -1,0 +1,7 @@
+{"rule-digest": "1c2b9acbb66a0ed2",
+ "parts": [
+  {"id": "scheduled", "text": "the terminal name when the MCS schedules the program", "observable": "implementor", "restricts": "no", "clause": "§2002:A.1.2.3 GR28", "quote": "Whenever a program is scheduled by the MCS to process a message"},
+  {"id": "spaces", "text": "in all other cases data-name-3 is initialized to spaces before the first statement", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-A_1_2_3-28", "test-digest": "539988821066bacf", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2002-GR-A_1_2_3-28-value", "test-digest": "0cad4a8ca51cd9ff", "shows": ["spaces"], "how": "read", "reader": "claude-opus-5-6"}]}

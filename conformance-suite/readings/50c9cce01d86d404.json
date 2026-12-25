@@ -1,0 +1,9 @@
+{"rule-digest": "50c9cce01d86d404",
+ "parts": [
+  {"id": "column", "text": "a) relative COLUMN", "observable": "yes", "restricts": "no"},
+  {"id": "columns", "text": "b) a group of relative COLUMNs", "observable": "yes", "restricts": "no"},
+  {"id": "line", "text": "c) relative LINE", "observable": "yes", "restricts": "no"},
+  {"id": "lines", "text": "d) a group of relative LINEs", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2014-GR-13_18_38_3-10", "test-digest": "ad4d369beacc5fed", "shows": ["column", "columns", "line", "lines"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "report_occurs_intervals", "test-digest": "a53dd7e1e6975494", "shows": ["column", "columns", "line", "lines"], "how": "read", "reader": "claude-opus-5-6"}]}

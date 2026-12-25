@@ -1,0 +1,9 @@
+{"rule-digest": "a5f87a1866ad9458",
+ "parts": [
+  {"id": "group", "text": "a named report group is referred to by GENERATE or USE", "observable": "yes", "restricts": "no"},
+  {"id": "sum", "text": "a named sum counter is referred to", "observable": "yes", "restricts": "no"},
+  {"id": "upon", "text": "a named detail group is in UPON", "observable": "yes", "restricts": "no"},
+  {"id": "qualifier", "text": "a data-name qualifies a sum counter", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-XIII_3_12_4-1", "test-digest": "0b328a530e14bd5a", "shows": ["group", "sum"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf09_06", "test-digest": "233ef326ea25b4fa", "shows": ["group", "sum", "upon", "qualifier"], "how": "read", "reader": "opus"}]}

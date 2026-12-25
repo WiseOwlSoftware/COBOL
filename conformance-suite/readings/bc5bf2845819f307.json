@@ -1,0 +1,12 @@
+{"rule-digest": "bc5bf2845819f307",
+ "parts": [
+  {"id": "data-name-1", "text": "data-name-1", "observable": "yes", "restricts": "yes"},
+  {"id": "data-name-2", "text": "data-name-2", "observable": "yes", "restricts": "yes"},
+  {"id": "data-name-3", "text": "data-name-3", "observable": "yes", "restricts": "yes"},
+  {"id": "data-name-4", "text": "data-name-4", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "suite14-linage-bottom-subscripted", "test-digest": "0d3a0be179805c2f", "shows": ["data-name-4"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14-linage-footing-subscripted", "test-digest": "ee965c90270c1ffe", "shows": ["data-name-2"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14-linage-subscripted-page-size", "test-digest": "013d0f963137cf37", "shows": ["data-name-1"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14-linage-top-subscripted", "test-digest": "190650079e2398fe", "shows": ["data-name-3"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14_linage_four_data_names", "test-digest": "d2da5b5c6ba32cb2", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

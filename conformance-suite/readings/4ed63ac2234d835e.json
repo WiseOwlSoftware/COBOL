@@ -1,0 +1,6 @@
+{"rule-digest": "4ed63ac2234d835e",
+ "parts": [
+  {"id": "condition", "text": "a LINAGE data item out of range sets EC-I-O-LINAGE", "observable": "yes", "restricts": "no"},
+  {"id": "fatal", "text": "the condition is fatal", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "suite14_linage_exception_name", "test-digest": "0f3d688a9e7d4a20", "shows": ["condition"], "how": "read", "reader": "claude-opus-5-6"}]}

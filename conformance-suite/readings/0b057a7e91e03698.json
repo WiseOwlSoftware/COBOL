@@ -1,0 +1,8 @@
+{"rule-digest": "0b057a7e91e03698",
+ "parts": [
+  {"id": "literal", "text": "literal-1 is a sending operand", "observable": "yes", "restricts": "no"},
+  {"id": "identifier", "text": "identifier-1 is a sending operand", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-14_8_24_2-3", "test-digest": "26f82cc83b139672", "shows": ["identifier"], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_25_3-3", "test-digest": "978d693b8ac7a27e", "shows": ["literal", "identifier"], "how": "read", "reader": "opus"},
+  {"test": "g2mov01_cd_move_operands", "test-digest": "88c03964bb600684", "shows": ["literal", "identifier"], "how": "read", "reader": "opus"}]}

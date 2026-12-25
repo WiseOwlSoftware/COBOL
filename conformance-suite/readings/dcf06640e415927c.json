@@ -1,0 +1,6 @@
+{"rule-digest": "dcf06640e415927c",
+ "parts": [
+  {"id": "same-length", "text": "length equals argument-1 where the correspondence is one to one", "observable": "yes", "restricts": "no"},
+  {"id": "differs", "text": "may differ where not one to one", "observable": "implementor", "restricts": "no", "clause": "§2002:15.45.3", "quote": "depends on the content of argument-1 and the locale specification"}],
+ "pairs": [
+  {"test": "lower_case_of_basic_letters_keeps_the_length", "test-digest": "dbf9cea9efdb7f83", "shows": ["same-length"], "how": "read", "reader": "sonnet"}]}

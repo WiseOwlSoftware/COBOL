@@ -1,0 +1,6 @@
+{"rule-digest": "16eb78a5072f77a7",
+ "parts": [
+  {"id": "value", "text": "the greatest integer not greater than the argument", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the type is integer", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1989-GR-A_2_15_1-p1", "test-digest": "3b241289ffc4f59f", "shows": ["value", "type"], "how": "read", "reader": "opus"}]}

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: group_usage_reaches_the_items_only
-      *> rules: [2002-GR-13.16.58.3-1]
-      *> accept: [2002]
+      *> rules: [2002-GR-13.16.58.3-1, GR-13.18.60.4-1,
+      *>    2014-GR-13.18.60.3-1]
+      *> accept: {from: 2002}
       *> requires: [A.3-15]
       *> source-format: fixed
       *>---

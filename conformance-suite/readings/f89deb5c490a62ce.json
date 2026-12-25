@@ -1,0 +1,7 @@
+{"rule-digest": "f89deb5c490a62ce",
+ "parts": [
+  {"id": "store", "text": "different occurrences are stored in different occurrences of a destination data item", "observable": "yes", "restricts": "no"},
+  {"id": "compare", "text": "different occurrences are compared during content or relation validation", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb5577-validate-varying", "test-digest": "9d1b4ebcb0ebbcda", "shows": ["store", "compare"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-varying-contained", "test-digest": "60a4772f87091f8f", "shows": ["store"], "how": "read", "reader": "opus"}]}

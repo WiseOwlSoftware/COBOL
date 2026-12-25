@@ -1,0 +1,6 @@
+{"rule-digest": "5aa4dbeb5de1d182",
+ "parts": [
+  {"id": "imp2", "text": "after the record is made available and after any implicit INTO move, control is transferred to imperative-statement-2", "observable": "yes", "restricts": "no"},
+  {"id": "end", "text": "otherwise, control is transferred to the end of the RETURN statement", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb722_return_into_unsuccessful", "test-digest": "b636eb4c61aa18cd", "shows": ["imp2"], "how": "read", "reader": "claude-opus-5-6"}]}

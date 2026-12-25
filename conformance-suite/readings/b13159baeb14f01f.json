@@ -1,0 +1,12 @@
+{"rule-digest": "b13159baeb14f01f",
+ "parts": [
+  {"id": "clauses", "text": "items with REDEFINES or OCCURS are ignored", "observable": "yes", "restricts": "no"},
+  {"id": "renames", "text": "items with RENAMES are ignored", "observable": "yes", "restricts": "no"},
+  {"id": "subordinates", "text": "items subordinate to a REDEFINES or OCCURS item are ignored too", "observable": "yes", "restricts": "no"},
+  {"id": "index", "text": "USAGE IS INDEX items are ignored: the move and numeric conditions exclude them already", "observable": "no", "restricts": "no", "clause": "§2023:14.7.6", "quote": "the resulting move is valid according to the rules for the MOVE statement"},
+  {"id": "refmod", "text": "neither D1 nor D2 may be reference modified", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-GR-VI_6_4_3-4", "test-digest": "f03264f0ac5e4c48", "shows": ["clauses", "subordinates"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_bf04_05", "test-digest": "7f31b96cb37b5815", "shows": ["clauses", "renames", "subordinates"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_corresponding_ignores_renames", "test-digest": "ffb415f74af894a0", "shows": ["renames"], "how": "read", "reader": "sonnet"},
+  {"test": "suite85-corresponding-reference-modified", "test-digest": "a97808fd05c567bc", "shows": ["refmod"], "how": "read", "reader": "sonnet"}]}

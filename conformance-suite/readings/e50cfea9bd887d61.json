@@ -1,0 +1,6 @@
+{"rule-digest": "e50cfea9bd887d61",
+ "parts": [
+  {"id": "after", "text": "EC-DATA-INCOMPATIBLE is set only after all implied statements are completed", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_6_5-p6", "test-digest": "d098c68eb3324af5", "shows": ["after"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_corresponding_incompatible_after_all", "test-digest": "c7b915d7d4cb0022", "shows": ["after"], "how": "read", "reader": "sonnet"}]}

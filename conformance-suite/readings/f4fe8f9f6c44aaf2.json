@@ -1,0 +1,4 @@
+{"rule-digest": "f4fe8f9f6c44aaf2",
+ "parts": [
+  {"id": "next", "text": "READ NEXT in dynamic access takes the next record", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

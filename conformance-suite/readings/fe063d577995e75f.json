@@ -1,0 +1,6 @@
+{"rule-digest": "fe063d577995e75f",
+ "parts": [
+  {"id": "rule", "text": "the character at the ordinal position argument-1 of the alphanumeric program collating sequence", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_13_3-1", "test-digest": "d0fec65432ab9cf4", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "RV-15_15_4-1", "test-digest": "8f75643f43453bb8", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

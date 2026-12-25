@@ -1,0 +1,10 @@
+{"rule-digest": "d53cc42fccddb024",
+ "parts": [
+  {"id": "operator", "text": "the relational operator gives the kind of comparison", "observable": "yes", "restricts": "no"},
+  {"id": "truncation", "text": "operands of unequal size are compared by the length of the shorter", "observable": "yes", "restricts": "no"},
+  {"id": "a", "text": "the indicator is set to the first record that satisfies the comparison", "observable": "yes", "restricts": "no"},
+  {"id": "b", "text": "no such record gives the invalid key condition", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "e85-start-on-part-of-alternate-key", "test-digest": "4f362fcb9e50079c", "shows": ["truncation", "a"], "how": "read", "reader": "sonnet"},
+  {"test": "pb358_start_no_key_phrase", "test-digest": "95e76ccbe7e9ba27", "shows": ["operator", "a", "b"], "how": "read", "reader": "opus"},
+  {"test": "pb7032_indexed_invalid_key_and_use_85", "test-digest": "5ea3910b1c2b36b9", "shows": ["operator", "truncation", "a", "b"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "4665a76bd6671f40",
+ "parts": [
+  {"id": "raise", "text": "an object raised by RAISE is an exception object", "observable": "yes", "restricts": "no"},
+  {"id": "raising", "text": "so is one named in a RAISING phrase", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_12_1_4-1-2", "test-digest": "6008a52952e675e9", "shows": ["raising"], "how": "read", "reader": "sonnet"},
+  {"test": "GR-14_6_13_1_5-2", "test-digest": "3450a151bec9c8be", "shows": ["raise"], "how": "read", "reader": "sonnet"}]}

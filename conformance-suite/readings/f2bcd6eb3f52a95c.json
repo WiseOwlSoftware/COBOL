@@ -1,0 +1,6 @@
+{"rule-digest": "f2bcd6eb3f52a95c",
+ "parts": [
+  {"id": "value", "text": "national characters representing the value", "observable": "yes", "restricts": "no"},
+  {"id": "invalid", "text": "an invalid national character is replaced and EC-DATA-CONVERSION set", "observable": "implementor", "restricts": "no", "clause": "§2023:8.1.2", "quote": "but can be any coded character set"}],
+ "pairs": [
+  {"test": "RV-15_19_4-3", "test-digest": "ad6ec98e8391151f", "shows": ["value"], "how": "read", "reader": "opus"}]}

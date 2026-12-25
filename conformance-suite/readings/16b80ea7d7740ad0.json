@@ -1,0 +1,8 @@
+{"rule-digest": "16b80ea7d7740ad0",
+ "parts": [
+  {"id": "convert", "text": "each alphanumeric character is converted to its corresponding national character", "observable": "yes", "restricts": "no"},
+  {"id": "correspondence", "text": "the implementor defines the correspondence", "observable": "implementor", "restricts": "no", "clause": "§2023:15.66.4", "quote": "The implementor defines the correspondence of characters."}],
+ "pairs": [
+  {"test": "2002-RV-15_53_3-1", "test-digest": "ad30ddf3062d3c06", "shows": ["convert"], "how": "read", "reader": "sonnet"},
+  {"test": "RV-15_66_4-1", "test-digest": "921fd801fd1ea711", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_display_of_national_of", "test-digest": "bff69b71da909d8b", "shows": ["convert"], "how": "read", "reader": "sonnet"}]}

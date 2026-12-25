@@ -1,0 +1,16 @@
+{"rule-digest": "f7f396a6ada57a48",
+ "parts": [
+  {"id": "which-locale", "text": "a) locale-name-1 or else the current locale, category LC_MONETARY", "observable": "yes", "restricts": "no"},
+  {"id": "missing", "text": "a) an unavailable locale sets EC-LOCALE-MISSING", "observable": "yes", "restricts": "no"},
+  {"id": "anycase", "text": "b1/b3) currency matching ignores case only with ANYCASE, folded by the LOWER-CASE rules of the locale", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "b2) a national argument is matched in national representation", "observable": "yes", "restricts": "no"},
+  {"id": "currency-sign", "text": "b3/b4) currency symbol or int_curr_symbol and positive/negative sign per the locale fields", "observable": "yes", "restricts": "no"},
+  {"id": "separators", "text": "b5/b6) decimal and grouping separators per the locale", "observable": "yes", "restricts": "no"},
+  {"id": "digit", "text": "b7) at least one digit, leading or trailing spaces allowed", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "AR-15_68_3-5", "test-digest": "eef3e5a647e8a449", "shows": ["national", "digit"], "how": "read", "reader": "sonnet"},
+  {"test": "anycase_finds_the_currency_code_of_a_locale", "test-digest": "56eed3288dc36386", "shows": ["anycase"], "how": "read", "reader": "sonnet"},
+  {"test": "numval_c_anycase_and_the_currency_code_of_a_locale", "test-digest": "086b8325cdc11e28", "shows": ["anycase", "currency-sign"], "how": "read", "reader": "sonnet"},
+  {"test": "numval_c_reads_what_the_locale_edits", "test-digest": "2b99a52af69670dc", "shows": ["which-locale", "missing", "national", "currency-sign", "separators"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7990-numval-c-locale-identified-before-argument", "test-digest": "a4ba0a9371f9f018", "shows": ["which-locale", "separators"], "how": "read", "reader": "sonnet"},
+  {"test": "test_numval_c_of_a_missing_locale", "test-digest": "eb830b6f18078a2a", "shows": ["missing"], "how": "read", "reader": "sonnet"}]}

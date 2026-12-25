@@ -1,0 +1,11 @@
+{"rule-digest": "e50938b401644afa",
+ "parts": [
+  {"id": "access", "text": "every file control entry associated with that file connector must specify the same access mode", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:VIII.2.4.4", "quote": "every file control entry in the run unit which is associated with that file connector"},
+  {"id": "external", "text": "data-name-1 must reference an external data item", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:VIII.2.4.4", "quote": "every file control entry in the run unit which is associated with that file connector"},
+  {"id": "same-item", "text": "the RELATIVE KEY phrase in each associated entry must reference that same external data item", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:VIII.2.4.4", "quote": "every file control entry in the run unit which is associated with that file connector"}],
+ "pairs": [
+  {"test": "pb5857-external-relative-key-same-positions-85", "test-digest": "419e0bf1baead436", "shows": ["access", "external", "same-item"], "how": "read", "reader": "opus"},
+  {"test": "pb5888-external-relative-key-groups-differ-85", "test-digest": "b5be812acfa5c3d9", "shows": ["access", "external", "same-item"], "how": "read", "reader": "opus"},
+  {"test": "pb6741-external-relative-key-under-redefines-85", "test-digest": "88ac157406aacaf9", "shows": ["external"], "how": "read", "reader": "opus"},
+  {"test": "pb6771-external-relative-key-other-name-85", "test-digest": "b938970c0cbd0b30", "shows": ["access", "external", "same-item"], "how": "read", "reader": "opus"},
+  {"test": "pb6771-external-relative-key-redefines-85", "test-digest": "584989ea49fc812f", "shows": ["access", "external", "same-item"], "how": "read", "reader": "opus"}]}

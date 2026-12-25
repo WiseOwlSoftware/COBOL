@@ -1,0 +1,4 @@
+{"rule-digest": "7a953c106378d15d",
+ "parts": [
+  {"id": "first", "text": "the USE statement is chosen by the first exception condition that occurs in the order of evaluation", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

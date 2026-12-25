@@ -1,0 +1,15 @@
+{"rule-digest": "d0fb1bc4e7baf3b7",
+ "parts": [
+  {"id": "literal-class", "text": "Each literal shall be an alphanumeric, boolean, or national literal", "observable": "yes", "restricts": "yes"},
+  {"id": "all-figurative", "text": "Literal-1, literal-2, literal-3, and literal-4 shall not be a figurative constant that begins with the word ALL", "observable": "yes", "restricts": "yes"},
+  {"id": "one-character", "text": "If literal-1, literal-2, or literal-4 is a figurative constant, it refers to an implicit one character data item", "observable": "yes", "restricts": "no"},
+  {"id": "figurative-national", "text": "When identifier-1 is of class national, the class of the figurative constant is national", "observable": "yes", "restricts": "no"},
+  {"id": "only-zero", "text": "when identifier-1 is of class boolean, the figurative constant is of class boolean and only the figurative constant ZERO may be specified", "observable": "yes", "restricts": "yes"},
+  {"id": "figurative-boolean", "text": "when identifier-1 is of class boolean, the figurative constant ZERO is of class boolean", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2ins41-sr3-cd-figurative-class", "test-digest": "6b4629eff80f9941", "shows": ["one-character", "figurative-national", "figurative-boolean"], "how": "read", "reader": "opus"},
+  {"test": "suite14-inspect-all-figurative-after", "test-digest": "9281f573c36f7f4b", "shows": ["all-figurative"], "how": "read", "reader": "opus"},
+  {"test": "suite14-inspect-all-figurative-converting", "test-digest": "c2b9c35ee6618484", "shows": ["all-figurative"], "how": "read", "reader": "opus"},
+  {"test": "suite14-inspect-all-figurative-replacement", "test-digest": "e3f00010c30452f1", "shows": ["all-figurative"], "how": "read", "reader": "opus"},
+  {"test": "suite14-inspect-all-figurative-tallied", "test-digest": "4dcc1d31a8a79494", "shows": ["all-figurative"], "how": "read", "reader": "opus"},
+  {"test": "suite14_inspect_all_figurative_control", "test-digest": "f725fb39c5f1548d", "shows": [], "how": "read", "reader": "opus"}]}

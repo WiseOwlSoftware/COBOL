@@ -1,0 +1,9 @@
+{"rule-digest": "bc14bcb30a19cfec",
+ "parts": [
+  {"id": "shared", "text": "the files share the current record and may be open together", "observable": "yes", "restricts": "no"},
+  {"id": "output", "text": "the record is a record of each file open in the output mode", "observable": "yes", "restricts": "no"},
+  {"id": "input", "text": "the record is that of the file read last", "observable": "yes", "restricts": "no"},
+  {"id": "leftmost", "text": "the records are aligned on the leftmost character", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-XI_2_5_4-1", "test-digest": "57df46e02d40117d", "shows": ["shared", "output", "leftmost"], "how": "read", "reader": "opus"},
+  {"test": "e85-same-record-area-sort-and-input", "test-digest": "0a6dd38a7324aba1", "shows": ["input"], "how": "read", "reader": "sonnet"}]}

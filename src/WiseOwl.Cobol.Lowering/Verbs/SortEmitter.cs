@@ -320,7 +320,7 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
         // ONLY phrase had been executed; otherwise, the initiation is performed as if an OPEN statement with the
         // INPUT phrase and WITHOUT a SHARING phrase is executed." The condition is a compile-time fact, so it is
         // decided HERE and never re-derived in the runtime.
-        transfer.AddRange(EmitImplicitOpen(input, BoundOpenMode.Input,
+        transfer.AddRange(EmitImplicitOpen(sdFile, input, BoundOpenMode.Input,
             input.Sharing == SharingMode.AllOther ? SharingMode.ReadOnly : null,
             "implicit OPEN INPUT (ISO §2023:14.9.40.4 GR12a / §2023:14.9.24.4 GR7a)", TransferIo.UsingOpen, tx));
         // §2023:14.9.40.4 GR12b / §2023:14.9.24.4 GR7b: "Each record is obtained as if a READ statement with the NEXT
@@ -423,10 +423,10 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
     }
 
     /// <summary>Whether the short-record fill of a SORT/MERGE transfer INTO <paramref name="file"/> is national (§2023:14.9.40.4 GR7, GR16; §2023:14.9.24.4 GR2, GR13): a constant
-    /// where the file's one record description decides it (<c>FileModel.ShortRecordFillNational</c>), and the run-time answer where several record description entries carry
+    /// where the file's one record description decides it (arm a; <c>FileModel.ShortRecordFillNational</c>), and the run-time answer where its several entries (arm b) carry
     /// SELECT WHEN clauses and "the rules of the SELECT WHEN clause are applied to the record to select its description" (<c>CobolFile.SelectedRecordIsNational</c>).</summary>
     private EmitExpr ShortRecordFillNational(FileModel file, EmitExpr image) =>
-        file.TranslatesByRecord && file.HasSelectWhen && file.Records.Count > 1
+        file.SelectsRecordEntry && file.WrittenRecords.Count() > 1
             ? B.Call(RuntimeRefs.CobolFile.SelectedRecordIsNational, null, Key(file), image)
             : B.Constant(Flag, file.ShortRecordFillNational);
 
@@ -459,7 +459,7 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
         // skips THIS file's WRITE loop and CLOSE and goes on to the next file-name-4.
         tx.BypassLabel = b.NewLabel(ctx.Names.Next(NameStems.SortBypass));
         tx.Bypassed = false;
-        transfer.AddRange(EmitImplicitOpen(output, BoundOpenMode.Output, SharingMode.NoOther,
+        transfer.AddRange(EmitImplicitOpen(sdFile, output, BoundOpenMode.Output, SharingMode.NoOther,
             "implicit OPEN OUTPUT (ISO §2023:14.9.40.4 GR15a / §2023:14.9.24.4 GR12a)", TransferIo.GivingOpen, tx));
         // ⛔ A RELATIVE GIVING FILE'S KEY SEQUENCE IS 1..n (§2023:14.9.40.4 GR15b / §2023:14.9.24.4 GR12b): "the relative key data
         // item for the first record returned has the value 1; for the second record returned, the value 2; etc." Under
@@ -506,7 +506,8 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
             record.Add(b.Commented(b.LocalDecl(ws, b.Call(write, null, Key(output), b.Load(b.LocalAt(tmp)), b.Constant(types[2], -1),
                     FileOperands.EnumArg(b, write, 3, FileRecordLock.None), FileOperands.EnumArg(b, write, 4, FileRetryKind.None), b.Constant(types[5], 0L),
                     seqIo.Registration.LinageArg(b, output), b.Omitted(write, 7), Extents(),
-                    output.RecordAreaIsNational ? b.Constant(types[9], true) : b.Omitted(write, 9), b.Omitted(write, 10), b.Omitted(write, 11))),
+                    output.RecordAreaIsNational ? b.Constant(types[9], true) : b.Omitted(write, 9),
+                    seqIo.Registration.TransferRecordEntry(output) is { } entry ? b.Constant(types[10], entry) : b.Omitted(write, 10), b.Omitted(write, 11))),
                 "implicit WRITE without optional phrases (GR15b); no record-name-1 exists, so the GIVING area's own category (§2023:14.9.30.4 GR15; kb/Work PB1191)"));
             // ⛔ EACH as-if WRITE owes its OWN status store and its OWN hook (the GIVING twin of the
             // USING retrieval): GR15's closing paragraph performs the implicit functions "such that any
@@ -575,7 +576,7 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
     /// value visible after the whole statement is still the implicit CLOSE's, which overwrites it.</para>
     /// <para>No RETRY and no NO REWIND: none of the four rules names either phrase, and §2023:14.7.9.3 GR4a makes
     /// the absent RETRY phrase "no further attempt".</para></summary>
-    private ImmutableArray<EmitStmt> EmitImplicitOpen(FileModel file, BoundOpenMode mode, SharingMode? sharing, string ruleComment, TransferIo io, Transfer tx)
+    private ImmutableArray<EmitStmt> EmitImplicitOpen(FileModel sdFile, FileModel file, BoundOpenMode mode, SharingMode? sharing, string ruleComment, TransferIo io, Transfer tx)
     {
         var b = B;
         // §2023:12.4.5.3 GR3 names SORT and MERGE beside OPEN, so the implicit open associates with the file the
@@ -601,6 +602,9 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
                 opened.Add(b.Commented(b.Do(b.Call(open, null, Key(file), assign, b.Constant(Flag, dynamic), seqIo.Registration.LinageArg(b, file))), ruleComment));
             }
             if (seqIo.EmitStoreFileStatus(file) is { } statusStore) opened.Add(statusStore);   // §2023:9.1.13.1 / §2023:12.4.5.8.4 GR1 — before the declarative, not after it
+            // §2023:14.9.40.4 GR9 a), c): a USING or GIVING file "is not in an open mode" when its phase terminates, so the SORT ends by closing one a
+            // terminated transfer left open (CobolSort.Close). The MERGE rules have no such sentence (docs/conformance/3/D-SORT-IMPLICIT-TRANSFERS.md (d)).
+            if (!tx.Merge) opened.Add(b.Do(b.Call(RuntimeRefs.CobolSort.TransferOpened, null, Key(sdFile), Key(file))));
             // A failed implicit OPEN reaches a USE declarative (GR12a / GR15a); one that does not complete normally
             // terminates the SORT/MERGE (§2023:14.9.40.4 GR17). A FATAL status nothing covers then ends the run unit exactly
             // as the explicit OPEN's does (DOC-A.1-103 — a missing non-OPTIONAL USING file), and

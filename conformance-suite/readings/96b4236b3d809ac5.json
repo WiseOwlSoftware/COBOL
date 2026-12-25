@@ -1,0 +1,12 @@
+{"rule-digest": "96b4236b3d809ac5",
+ "parts": [
+  {"id": "sequential", "text": "for a sequential file OPEN INPUT and I-O position at the first record", "observable": "yes", "restricts": "no"},
+  {"id": "relative", "text": "for a relative file the same", "observable": "yes", "restricts": "no"},
+  {"id": "indexed", "text": "for an indexed file at the lowest key, with the prime record key as the key of reference", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf24_10", "test-digest": "8d8c0c49a81b0cbe", "shows": ["sequential"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf24_11", "test-digest": "d635252df35180f7", "shows": ["relative"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf24_12", "test-digest": "95cb4ef9f40d5c11", "shows": ["indexed"], "how": "read", "reader": "opus"},
+  {"test": "l1_open_position_input_io", "test-digest": "4db7bc1e2f133cbb", "shows": ["sequential", "relative", "indexed"], "how": "read", "reader": "opus"},
+  {"test": "open_no_rewind_positions_at_beginning", "test-digest": "fc475717eb01d6e5", "shows": ["sequential"], "how": "read", "reader": "opus"},
+  {"test": "suite23_volume_pointer_after_open_and_close", "test-digest": "fcb12011ee8ac487", "shows": ["sequential"], "how": "read", "reader": "opus"}]}

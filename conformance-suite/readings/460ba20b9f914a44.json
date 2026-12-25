@@ -1,0 +1,10 @@
+{"rule-digest": "460ba20b9f914a44",
+ "parts": [
+  {"id": "redefinition", "text": "Record description entries subordinate to an output CD entry implicitly redefine the record area established by the output CD entry", "observable": "yes", "restricts": "no"},
+  {"id": "multiple", "text": "Multiple redefinitions of this record are permitted", "observable": "yes", "restricts": "no"},
+  {"id": "first-value", "text": "only the first redefinition may contain VALUE clauses", "observable": "yes", "restricts": "yes"},
+  {"id": "mcs", "text": "The MCS always references the record according to the data description defined in general rule 16", "observable": "implementor", "restricts": "no", "clause": "§1985:XIV.3.5.4 GR5", "quote": "The conditions under which data is not made available are defined by the implementor"}],
+ "pairs": [
+  {"test": "cd-entry-refusal-control", "test-digest": "61179076ffc56c79", "shows": ["multiple"], "how": "read", "reader": "opus"},
+  {"test": "cd-output-second-value", "test-digest": "b02e83f3f6b96cb5", "shows": ["first-value"], "how": "read", "reader": "opus"},
+  {"test": "cd-record-area-redefinition", "test-digest": "5910ef8db264219b", "shows": ["redefinition"], "how": "read", "reader": "opus"}]}

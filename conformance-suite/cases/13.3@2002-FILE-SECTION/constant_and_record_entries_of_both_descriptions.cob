@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: constant_and_record_entries_of_both_descriptions
-      *> rules: [2002-FMT-13.3.1]
+      *> rules: [2002-FMT-13.3.1, 2002-FMT-13.1.1]
       *> accept: [2002]
       *> source-format: fixed
       *>---

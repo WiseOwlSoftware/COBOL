@@ -1,0 +1,5 @@
+{"rule-digest": "e7da89f33560e26f",
+ "parts": [
+  {"id": "rule", "text": "refers to the table of conditional phrases", "observable": "no", "restricts": "no", "clause": "§2023:14.5.2", "quote": "The conditional phrases are specified in Table 12, Procedural statements."}],
+ "pairs": [
+  {"test": "GR-14_5_3_3-1", "test-digest": "0e1aa6182838550b", "shows": [], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,8 @@
+{"rule-digest": "56ed3f061222b30f",
+ "parts": [
+  {"id": "generate", "text": "Report groups of type DETAIL are accessed by the GENERATE statement", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-13_7_5_1_3-2", "test-digest": "31daf2e1850bde7d", "shows": ["generate"], "how": "read", "reader": "opus"},
+  {"test": "g85_f29_04", "test-digest": "f5dec3a37dafe88c", "shows": ["generate"], "how": "read", "reader": "opus"},
+  {"test": "pb1046_report_sum_counter_in_contained_program", "test-digest": "96d216c58c17478e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "report_group_definition_order", "test-digest": "8b8c2c89232f1718", "shows": ["generate"], "how": "read", "reader": "sonnet"}]}

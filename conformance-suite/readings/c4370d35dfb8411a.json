@@ -1,0 +1,5 @@
+{"rule-digest": "c4370d35dfb8411a",
+ "parts": [
+  {"id": "labels", "text": "the labels written at OPEN OUTPUT", "observable": "implementor", "restricts": "no", "clause": "§1985:XIII.4.5.4", "quote": "in accordance with the implementor's specified conventions for output label writing"}],
+ "pairs": [
+  {"test": "1985-GR-XIII_4_5_4-5", "test-digest": "184c0d3759d83167", "shows": [], "how": "read", "reader": "opus"}]}

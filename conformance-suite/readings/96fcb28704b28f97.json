@@ -1,0 +1,5 @@
+{"rule-digest": "96fcb28704b28f97",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2002:14.8.23.3", "quote": "no statement may be executed manipulating the file referenced by or accessing the record area associated with file-name-2"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_23_3-10", "test-digest": "6af8297e9ca9bbed", "shows": [], "how": "read", "reader": "opus"}]}

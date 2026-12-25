@@ -1,0 +1,7 @@
+{"rule-digest": "919d9009f03b2fe3",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-XIII_4_8_4-1", "test-digest": "a3da5a75e9b8819b", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb362_declaratives_reference_boundary", "test-digest": "9369135e7971f01a", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb365_report_group_qualified_85", "test-digest": "cc7c20e673ac81ec", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

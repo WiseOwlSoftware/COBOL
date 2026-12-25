@@ -1,0 +1,9 @@
+{"rule-digest": "f1573e33ac2fb42d",
+ "parts": [
+  {"id": "literal", "text": "MOVE literal-1 TO identifier-2", "observable": "yes", "restricts": "no"},
+  {"id": "identifier", "text": "MOVE identifier-1 TO identifier-2", "observable": "yes", "restricts": "no"},
+  {"id": "several", "text": "identifier-2 repeated", "observable": "yes", "restricts": "no"},
+  {"id": "corresponding", "text": "MOVE CORRESPONDING identifier-3 TO identifier-4", "observable": "yes", "restricts": "no"},
+  {"id": "corr", "text": "MOVE CORR identifier-3 TO identifier-4", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-14_9_25_2", "test-digest": "8f46d00c9083a5ec", "shows": ["literal", "identifier", "several", "corresponding", "corr"], "how": "read", "reader": "opus"}]}

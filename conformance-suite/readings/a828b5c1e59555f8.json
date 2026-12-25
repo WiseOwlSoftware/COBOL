@@ -1,0 +1,11 @@
+{"rule-digest": "a828b5c1e59555f8",
+ "parts": [
+  {"id": "class", "text": "the exception object is an instance object or the factory object of the class or of a subclass", "observable": "yes", "restricts": "no"},
+  {"id": "order", "text": "the first such USE in the order of the source, and no other", "observable": "yes", "restricts": "no"},
+  {"id": "interface", "text": "otherwise a USE with an interface that the object implements", "observable": "yes", "restricts": "no"},
+  {"id": "none", "text": "otherwise no declarative", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_45_3-13", "test-digest": "372c9fabb18be9c6", "shows": ["order"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb365_use_eo_interface_two_pass", "test-digest": "bbcf2e63f9880c5f", "shows": ["interface"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb366_use_exception_object_factory", "test-digest": "efe5f2cb8ae3d5b1", "shows": ["class", "order", "none"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb6909_use_exception_object_base", "test-digest": "ad9ed077507a36f4", "shows": ["class", "none"], "how": "read", "reader": "claude-opus-5-6"}]}

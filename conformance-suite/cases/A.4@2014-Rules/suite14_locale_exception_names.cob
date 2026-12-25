@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: suite14_locale_exception_names
-      *> rules: [2014-DOC-A.4.8-1]
-      *> accept: [2014]
+      *> rules: [2014-DOC-A.4.8-1, GR-14.6.13.1.6-T13.66,
+      *>    2014-GR-14.6.12.1.5-T14.50, 2002-GR-14.5.12.1.5-T14.40]
+      *> accept: {from: 2002}
       *> requires: [A.3-25, A.4.9, A.4.12]
       *> source-format: fixed
       *>---

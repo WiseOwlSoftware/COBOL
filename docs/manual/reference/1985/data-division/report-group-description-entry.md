@@ -346,7 +346,7 @@ TOTAL  400
 ## Proven by
 
 <!-- generated:proven-by -->
-75 conformance-suite test(s) name a rule of this entry in their header:
+78 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.15-Report-group-description/c13d-rgd-column-without-content`
 - `conformance-suite/cases/13.15-Report-group-description/c13d-rgd-column-without-content-control`
@@ -379,10 +379,13 @@ TOTAL  400
 - `conformance-suite/cases/13.15-Report-group-description/c13d-rgd-value-without-column`
 - `conformance-suite/cases/13.15-Report-group-description/c13d-rgd-value-without-column-control`
 - `conformance-suite/cases/XIII.3.17@1985-SIGN-CLAUSE/pb5790-report-sign-separate-blank-when-zero-85`
+- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/pb7034_report_group_types_85`
+- `conformance-suite/cases/XIII.3.5@1985-REPORT-DESCRIPTION-ENTRY/g85_bf35_07`
 - `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/1985-FMT-XIII_3_9_2`
 - `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/1985-SR-XIII_3_9_3-10`
 - `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/1985-SR-XIII_3_9_3-11`
 - `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/1985-SR-XIII_3_9_3-3`
+- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/1985-SR-XIII_3_9_3-3-control`
 - `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/1985-SR-XIII_3_9_3-4`
 - `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/1985-SR-XIII_3_9_3-5`
 - `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/1985-SR-XIII_3_9_3-6`

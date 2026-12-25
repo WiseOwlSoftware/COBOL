@@ -1,0 +1,7 @@
+{"rule-digest": "e9bae07e3a4b6b20",
+ "parts": [
+  {"id": "found", "text": "the record with the number of the relative key is made available", "observable": "yes", "restricts": "no"},
+  {"id": "position", "text": "the file position indicator is set to that number: a sequential READ goes on from there", "observable": "yes", "restricts": "no"},
+  {"id": "none", "text": "without such a record the invalid key condition exists", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb3212-external-fd-key-invalid-key", "test-digest": "989875037dd61b15", "shows": ["found", "none"], "how": "read", "reader": "opus"}]}

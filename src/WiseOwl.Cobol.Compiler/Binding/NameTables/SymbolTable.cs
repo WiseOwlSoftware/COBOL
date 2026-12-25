@@ -758,17 +758,19 @@ public sealed class SymbolTable
     /// §2023:14.9.23.4 GR9), elsewhere the program's or function's (<c>LinkageBinder.Formals</c>). The formals are the source
     /// element's USING operands, so the condition's word is matched against their data-names here, where every comparison of
     /// names is the table's (section 6.7.1, rule (5)).</summary>
-    internal OmittedProbe? FormalSpelled(Antlr4.Runtime.ParserRuleContext written, IReadOnlyList<OoFormal>? methodFormals)
+    internal OmittedProbe? FormalSpelled(Antlr4.Runtime.ParserRuleContext written, IReadOnlyList<OoFormal>? methodFormals,
+        out DataItem? item)
     {
+        item = null;
         var key = NameKeys.Key(written.GetText().Trim());
         if (methodFormals is not null)
         {
             foreach (var f in methodFormals)
-                if (f.Item.CobolName is { } name && NameKeys.Key(name) == key) return f.Probe;
+                if (f.Item.CobolName is { } name && NameKeys.Key(name) == key) { item = f.Item; return f.Probe; }
             return null;
         }
         foreach (var f in _data.Linkage.Formals)
-            if (f.Item.CobolName is { } name && NameKeys.Key(name) == key) return f.Probe;
+            if (f.Item.CobolName is { } name && NameKeys.Key(name) == key) { item = f.Item; return f.Probe; }
         return null;
     }
 

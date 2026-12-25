@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: suite23_page_clause_every_word
       *> rules: [FMT-13.18.39.2, SR-13.18.39.3-1,
-      *>    2002-FMT-13.16.37.1, 2014-FMT-13.18.39.1]
+      *>    2002-FMT-13.16.37.1, 2014-FMT-13.18.39.1, 2002-FMT-13.12.1]
       *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed

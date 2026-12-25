@@ -1,0 +1,9 @@
+{"rule-digest": "60925ed7515632f5",
+ "parts": [
+  {"id": "beginning", "text": "Declarative sections shall be grouped at the beginning of the procedure division", "observable": "yes", "restricts": "yes"},
+  {"id": "header", "text": "preceded by the keyword DECLARATIVES", "observable": "yes", "restricts": "yes"},
+  {"id": "end", "text": "followed by the keywords END DECLARATIVES", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-14_3-p1", "test-digest": "3bb863a34704aa02", "shows": ["end"], "how": "read", "reader": "opus"},
+  {"test": "declaratives-header-missing", "test-digest": "007666d0c49db420", "shows": ["header"], "how": "read", "reader": "opus"},
+  {"test": "pb5987-declaratives-after-section", "test-digest": "541ea3311794aa38", "shows": ["beginning"], "how": "read", "reader": "opus"}]}

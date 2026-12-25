@@ -1,0 +1,5 @@
+{"rule-digest": "dc4ffe34cfd0a591",
+ "parts": [
+  {"id": "initiated", "text": "an INITIATE statement was executed before, and no TERMINATE since", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:XIII.4.7.4", "quote": "unless the TERMINATE statement was chronologically preceded by an INITIATE statement for that report"}],
+ "pairs": [
+  {"test": "1985-GR-XIII_4_7_4-4", "test-digest": "55f2fe7819c83d82", "shows": ["initiated"], "how": "read", "reader": "opus"}]}

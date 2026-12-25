@@ -1,0 +1,5 @@
+{"rule-digest": "a495d7bc9cfc690d",
+ "parts": [
+  {"id": "rule", "text": "INITIATE sets PAGE-COUNTER to one", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf35_07", "test-digest": "76e712e61b69a423", "shows": ["rule"], "how": "read", "reader": "opus"}]}

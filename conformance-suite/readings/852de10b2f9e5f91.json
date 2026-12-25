@@ -1,0 +1,6 @@
+{"rule-digest": "852de10b2f9e5f91",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "no", "clause": "§2014:A.1", "quote": "This item shall be documented in the implementor's user documentation"}],
+ "pairs": [
+  {"test": "2002-DOC-B_1-112", "test-digest": "65173a511235c939", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb636_random_total_seed", "test-digest": "e2cd6971678046a5", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

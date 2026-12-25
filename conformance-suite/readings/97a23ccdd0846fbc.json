@@ -1,0 +1,14 @@
+{"rule-digest": "97a23ccdd0846fbc",
+ "parts": [
+  {"id": "move", "text": "the current record is moved with the conversions of MOVE", "observable": "yes", "restricts": "no"},
+  {"id": "size", "text": "the size of the current record is what the RECORD clause gives", "observable": "yes", "restricts": "no"},
+  {"id": "group", "text": "with RECORD IS VARYING it is an alphanumeric group move", "observable": "yes", "restricts": "no"},
+  {"id": "identify", "text": "identifier-1 is identified after the record is read", "observable": "yes", "restricts": "no"},
+  {"id": "both", "text": "the record is then in the record area and in identifier-1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_30_4-4-varying-numeric-record", "test-digest": "49b6e300544c251c", "shows": ["size", "group"], "how": "read", "reader": "opus"},
+  {"test": "l1_read_into_unsuccessful", "test-digest": "c1b27fc8a3dd16d0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb339_into_current_record_2023", "test-digest": "0f42e698756e4b23", "shows": ["size", "group"], "how": "read", "reader": "opus"},
+  {"test": "pb5077_from_into_outside_the_record_area", "test-digest": "586da96d0ae56da2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5386_read_into_subscript_after_read", "test-digest": "c25cc9d269121beb", "shows": ["identify"], "how": "read", "reader": "opus"},
+  {"test": "suite14_read_into_converts", "test-digest": "d8cea5549954ea95", "shows": ["move"], "how": "read", "reader": "opus"}]}

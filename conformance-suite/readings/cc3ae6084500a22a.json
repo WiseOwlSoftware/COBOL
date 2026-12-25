@@ -1,0 +1,9 @@
+{"rule-digest": "cc3ae6084500a22a",
+ "parts": [
+  {"id": "int", "text": "argument-1 is an integer", "observable": "yes", "restricts": "yes"},
+  {"id": "value", "text": "argument-1 is nonnegative and less than 100", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-AR-15_81_2-1", "test-digest": "c57475509cea7b85", "shows": ["value"], "how": "read", "reader": "sonnet"},
+  {"test": "AR-15_100_3-1", "test-digest": "f1cd173c5c78987d", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb248_year_to_yyyy_arg1_domain", "test-digest": "63cac5bf60d5c6af", "shows": ["value"], "how": "read", "reader": "sonnet"},
+  {"test": "year-to-yyyy-argument-1-with-decimals", "test-digest": "28aa32c749cfef46", "shows": ["int"], "how": "read", "reader": "sonnet"}]}

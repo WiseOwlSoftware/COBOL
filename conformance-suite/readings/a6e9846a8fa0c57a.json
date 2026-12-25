@@ -1,0 +1,7 @@
+{"rule-digest": "a6e9846a8fa0c57a",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2002-cd-typedef-no-storage", "test-digest": "7fe74d28cab16811", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "suite14_typedef_of_typedefs", "test-digest": "d76a573a93c4d49f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "typedef_in_a_file_description_adds_no_bytes", "test-digest": "5a8a7141a82fdfd2", "shows": ["rule"], "how": "read", "reader": "claude-sonnet-5-6"}]}

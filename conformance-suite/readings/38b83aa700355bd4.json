@@ -1,0 +1,8 @@
+{"rule-digest": "38b83aa700355bd4",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "format_odo_table_count_outside_record_2002", "test-digest": "e5d36a7a0352d4f4", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "format_odo_table_roundtrip_2002", "test-digest": "86fb527e3bf351e6", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "format_roundtrip_character_numeric_2002", "test-digest": "1e4e6f4cd149c73d", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb8241_format_restores_signed_values", "test-digest": "c42b2c13d3b8678d", "shows": ["rule"], "how": "mutation", "reader": "claude-opus-5-6"}]}

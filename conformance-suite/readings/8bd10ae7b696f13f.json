@@ -1,0 +1,9 @@
+{"rule-digest": "8bd10ae7b696f13f",
+ "parts": [
+  {"id": "stop", "text": "the program operates as if executing a STOP statement", "observable": "yes", "restricts": "no"},
+  {"id": "status", "text": "with the status phrase, if any", "observable": "yes", "restricts": "no"},
+  {"id": "raising-ignored", "text": "a RAISING phrase is ignored", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_18_4-3", "test-digest": "17342768a91bc451", "shows": ["stop"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "goback_raising_in_main_ignored", "test-digest": "33af4d48c0b92fe4", "shows": ["stop", "raising-ignored"], "how": "read", "reader": "sonnet"},
+  {"test": "goback_with_error", "test-digest": "158eb4bccd6be50a", "shows": ["stop", "status"], "how": "read", "reader": "sonnet"}]}

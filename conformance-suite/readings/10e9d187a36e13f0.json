@@ -1,0 +1,8 @@
+{"rule-digest": "10e9d187a36e13f0",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "AR-15_34_3-1", "test-digest": "98789621c73deaaa", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5575-std-arith-function-values", "test-digest": "0909750a49742d04", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb56_dec_carrier_intrinsics", "test-digest": "db790f70491a93f0", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_exp_standard_decimal", "test-digest": "7330fb67df6db0aa", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

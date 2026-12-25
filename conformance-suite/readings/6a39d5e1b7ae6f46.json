@@ -1,0 +1,5 @@
+{"rule-digest": "6a39d5e1b7ae6f46",
+ "parts": [
+  {"id": "value", "text": "the padding character is taken at the OPEN that creates the file, on a device to which the clause applies", "observable": "implementor", "restricts": "no", "clause": "§1985:VII.2.7.4 GR2", "quote": "If the PADDING CHARACTER clause is not applicable to the device type to which the file is assigned, the creation or recognition of padding characters does not occur"}],
+ "pairs": [
+  {"test": "1985-GR-VII_2_7_4-3", "test-digest": "0c3944d3ed63495f", "shows": [], "how": "read", "reader": "opus"}]}

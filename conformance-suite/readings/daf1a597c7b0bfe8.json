@@ -1,0 +1,9 @@
+{"rule-digest": "daf1a597c7b0bfe8",
+ "parts": [
+  {"id": "int", "text": "an integer argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "num", "text": "a numeric argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "follows", "text": "the type is integer or numeric as the argument is", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the absolute value", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "AR-15_7_3-1", "test-digest": "f03b34da88b76c89", "shows": ["int", "num", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "table_integer_functions_from_2002", "test-digest": "f6429cd5f93ce6b7", "shows": ["int", "follows", "value"], "how": "read", "reader": "sonnet"}]}

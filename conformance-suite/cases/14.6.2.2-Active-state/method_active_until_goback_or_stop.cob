@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: method_active_until_goback_or_stop
-      *> rules: [GR-14.6.2.2-p3]
-      *> accept: {from: 2023}
+      *> rules: [GR-14.6.2.2-p3, 2014-GR-14.6.2.1.1-p3,
+      *>    2002-GR-14.5.2.1.1-p3]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2023:14.6.2.2: "An instance of a method is placed in an

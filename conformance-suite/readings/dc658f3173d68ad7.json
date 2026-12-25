@@ -1,0 +1,5 @@
+{"rule-digest": "dc658f3173d68ad7",
+ "parts": [
+  {"id": "range", "text": "arguments outside the permissible range make the result undefined", "observable": "no", "restricts": "no", "clause": "§1989:A.2.2", "quote": "then the result of such a reference is undefined"}],
+ "pairs": [
+  {"test": "1989-AR-A_2_2-p3", "test-digest": "827f838907d210e3", "shows": [], "how": "read", "reader": "opus"}]}

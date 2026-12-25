@@ -1,0 +1,6 @@
+{"rule-digest": "56cc2d678c456e43",
+ "parts": [
+  {"id": "close", "text": "CLOSE closes the file", "observable": "yes", "restricts": "no"},
+  {"id": "lock", "text": "after CLOSE WITH LOCK the file cannot be opened again in the run unit", "observable": "yes", "restricts": "no"},
+  {"id": "labels", "text": "label processing and closing operations", "observable": "implementor", "restricts": "no", "clause": "§1985:IX.4.2.4 GR2", "quote": "Closing operations specified by the implementor are executed"}],
+ "pairs": []}

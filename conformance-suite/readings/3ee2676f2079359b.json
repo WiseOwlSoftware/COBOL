@@ -1,0 +1,7 @@
+{"rule-digest": "3ee2676f2079359b",
+ "parts": [
+  {"id": "rule", "text": "the general format is written: FUNCTION ANNUITY with its argument(s)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-15_8_1-legal", "test-digest": "177138140156ddef", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "g2-annuity-argument-classes", "test-digest": "96390491537816ba", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_f34_05", "test-digest": "0c910c8523866408", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,12 @@
+{"rule-digest": "c681c3b9faebd2e4",
+ "parts": [
+  {"id": "class", "text": "a USE statement of the activating element naming the class is executed", "observable": "yes", "restricts": "no"},
+  {"id": "interface", "text": "or naming an interface the object implements", "observable": "yes", "restricts": "no"},
+  {"id": "cont", "text": "on completion execution continues as the activating statement specifies", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_12_1_4-L2_2", "test-digest": "8f55779eca3f59dd", "shows": ["class", "cont"], "how": "read", "reader": "sonnet"},
+  {"test": "GR-14_6_13_1_5-L2_2", "test-digest": "d8e9181975621a3d", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "object_procedure_statement_finishes", "test-digest": "aefa9f8ad85e6a30", "shows": ["class", "cont"], "how": "read", "reader": "sonnet"},
+  {"test": "oo_ec_goback_raising", "test-digest": "f26441b9ee4208d8", "shows": ["class", "cont"], "how": "read", "reader": "sonnet"},
+  {"test": "pb815_raising_factory_interface", "test-digest": "2737000fb77589ea", "shows": ["interface"], "how": "read", "reader": "sonnet"},
+  {"test": "pb8201_exception_object_in_item_identification", "test-digest": "9ab5deece599cb83", "shows": ["class", "cont"], "how": "read", "reader": "sonnet"}]}

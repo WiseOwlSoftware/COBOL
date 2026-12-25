@@ -1,0 +1,7 @@
+{"rule-digest": "ffdf0cd362d97381",
+ "parts": [
+  {"id": "approx", "text": "the approximation of the arctangent", "observable": "yes", "restricts": "no"},
+  {"id": "range", "text": "the value lies strictly between -pi/2 and +pi/2", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "AR-15_11_3-1", "test-digest": "94becbd67bfa9098", "shows": ["approx", "range"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_bf38_02", "test-digest": "9599d11f5ef9bc6c", "shows": ["approx", "range"], "how": "read", "reader": "sonnet"}]}

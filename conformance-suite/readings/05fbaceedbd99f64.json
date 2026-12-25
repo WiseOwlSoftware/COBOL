@@ -1,0 +1,6 @@
+{"rule-digest": "05fbaceedbd99f64",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "intrinsics_boolean_conv", "test-digest": "c70115a92fc4c70a", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb8050_boolean_argument_in_numeric_operand", "test-digest": "476c59af416dca09", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "f45747fe75d833fd",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb403-exit-perform-outside-perform", "test-digest": "712fca941d615d55", "shows": ["rule"], "how": "read", "reader": "opus"}]}

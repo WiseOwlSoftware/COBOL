@@ -1,0 +1,6 @@
+{"rule-digest": "ec20772e2494671c",
+ "parts": [
+  {"id": "element", "text": "an entry in a list of optional elements that points to the statement", "observable": "no", "restricts": "no", "clause": "§2014:A.4.12", "quote": "WRITE FILE file-name-1"}],
+ "pairs": [
+  {"test": "pb5579_write_file_indexed_relative", "test-digest": "55210023f9e665e1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5579_write_file_sequential", "test-digest": "9a2dbcefee50efb2", "shows": [], "how": "read", "reader": "opus"}]}

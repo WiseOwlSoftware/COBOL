@@ -1,0 +1,6 @@
+{"rule-digest": "0950f7aef9925f9f",
+ "parts": [
+  {"id": "rule", "text": "FUNCTION INTEGER ( argument-1 )", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_integer_floor_85", "test-digest": "70ac24e0aa7471e3", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "w85_l1_integer_floor_85", "test-digest": "6258b2a073ade514", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

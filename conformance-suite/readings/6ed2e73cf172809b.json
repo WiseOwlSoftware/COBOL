@@ -1,0 +1,15 @@
+{"rule-digest": "6ed2e73cf172809b",
+ "parts": [
+  {"id": "arithmetic", "text": "the function is numeric: an operand of arithmetic, not alphanumeric", "observable": "yes", "restricts": "no"},
+  {"id": "fraction", "text": "numeric and not integer: the fraction of the value is returned", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_15-p2", "test-digest": "ccf7178232ba66f4", "shows": ["arithmetic", "fraction"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_22-p2", "test-digest": "56919f03b45b9638", "shows": ["arithmetic", "fraction"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_29-p2", "test-digest": "f6e388b7bae7c1b9", "shows": ["arithmetic", "fraction"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_30-p1", "test-digest": "1708b6e3dbeeb8c1", "shows": ["arithmetic", "fraction"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_32_3-1", "test-digest": "2693ca2eaa18337b", "shows": ["arithmetic", "fraction"], "how": "read", "reader": "sonnet"},
+  {"test": "FMT-15_79_2", "test-digest": "b466f7f8761a5da1", "shows": ["arithmetic"], "how": "read", "reader": "sonnet"},
+  {"test": "g2-fraction-part-standard-arithmetic", "test-digest": "d44692f844d32fbc", "shows": ["arithmetic", "fraction"], "how": "read", "reader": "sonnet"},
+  {"test": "numeric_type_functions_return_fractions", "test-digest": "56e280ffded88205", "shows": ["arithmetic", "fraction"], "how": "read", "reader": "sonnet", "places": 4},
+  {"test": "seconds_from_formatted_time_literal_formats", "test-digest": "4022edf8395dd55c", "shows": ["arithmetic"], "how": "read", "reader": "sonnet"},
+  {"test": "seconds_from_formatted_time_with_a_fraction", "test-digest": "6846eec6d03195ef", "shows": ["arithmetic", "fraction"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,9 @@
+{"rule-digest": "4252700f1a6e6a3b",
+ "parts": [
+  {"id": "order", "text": "the same as if a separate INITIALIZE statement had been written for each identifier-1 in the same order as specified", "observable": "yes", "restricts": "no"},
+  {"id": "resume", "text": "processing resumes at the next implicit INITIALIZE statement, if any", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_20_4-3", "test-digest": "45665ddd7202700e", "shows": ["order"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf13_04", "test-digest": "dc1e2f2aa10d790e", "shows": ["order"], "how": "read", "reader": "opus"},
+  {"test": "pb419_initialize_resume_boundary", "test-digest": "39e653a272508f18", "shows": ["order", "resume"], "how": "read", "reader": "opus"},
+  {"test": "pb6230_initialize_receiver_identified_at_store_85", "test-digest": "e436d00c86c1336c", "shows": ["order"], "how": "read", "reader": "opus"}]}

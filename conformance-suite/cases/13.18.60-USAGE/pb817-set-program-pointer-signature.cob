@@ -1,9 +1,12 @@
 *>--- conformance-case
 *> id: pb817-set-program-pointer-signature
 *> rules: [GR-13.18.60.4-25, SR-14.9.39.3-22, 2014-GR-13.18.60.3-24,
-*>    2014-SR-14.9.35.2-22]
+*>    2014-SR-14.9.35.2-22, 2002-GR-13.16.58.3-17]
+*> flag: {kind: syntax, at: {from: 2002}, why: "§2023:14.9.39.3 SR22: the
+*>    sender shall be NULL or a program-pointer restricted to a prototype with
+*>    the same signature"}
+*> control: pb817_restricted_program_pointer
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO 1989:2023 14.9.39.3 SR22 - "If identifier-7 references a restricted program-pointer, identifier-8
 *> shall be the predefined address NULL or shall reference a program-pointer and the program-prototypes
@@ -36,7 +39,7 @@ WORKING-STORAGE SECTION.
 01 PPU USAGE PROGRAM-POINTER.
 PROCEDURE DIVISION.
 MAIN.
-    SET PPR TO PPU
+    SET PPR TO PPU *> <<
     STOP RUN.
 END PROGRAM NEGPP06.
 IDENTIFICATION DIVISION.

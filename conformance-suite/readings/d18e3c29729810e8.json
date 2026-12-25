@@ -1,0 +1,15 @@
+{"rule-digest": "d18e3c29729810e8",
+ "parts": [
+  {"id": "subscript", "text": "subscripting in identifier-2 consists of only fixed-point numeric literals or arithmetic expressions in which all operands are fixed-point numeric literals", "observable": "yes", "restricts": "yes"},
+  {"id": "position", "text": "the leftmost position of the reference modification in identifier-2 consists of only literals or arithmetic expressions of literals", "observable": "yes", "restricts": "yes"},
+  {"id": "length", "text": "the length of the reference modification in identifier-2 consists of only literals or arithmetic expressions of literals", "observable": "yes", "restricts": "yes"},
+  {"id": "fixed-point", "text": "all operands are fixed-point numeric literals", "observable": "yes", "restricts": "yes"},
+  {"id": "exponent", "text": "the exponentiation operator is not specified", "observable": "yes", "restricts": "yes"},
+  {"id": "aligned", "text": "it is aligned on a byte boundary", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "s14-bit-use-exponent", "test-digest": "9a50a982229d75b7", "shows": ["exponent"], "how": "read", "reader": "opus"},
+  {"test": "s14-bit-use-float", "test-digest": "d7314a944a548ef8", "shows": ["fixed-point"], "how": "read", "reader": "opus"},
+  {"test": "s14-bit-use-length", "test-digest": "ad82f445f4d6c546", "shows": ["length"], "how": "read", "reader": "opus"},
+  {"test": "s14-bit-use-position", "test-digest": "f0a2c53a6bea8144", "shows": ["position"], "how": "read", "reader": "opus"},
+  {"test": "s14-bit-use-subscript", "test-digest": "9fa9b64efa66f23d", "shows": ["subscript"], "how": "read", "reader": "opus"},
+  {"test": "s14-bit-use-unaligned", "test-digest": "6a0e2cdfe9740988", "shows": ["aligned"], "how": "read", "reader": "opus"}]}

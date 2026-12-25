@@ -1,0 +1,5 @@
+{"rule-digest": "7827cf1e1844f82f",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "level-77-in-a-report-group", "test-digest": "91887a1862a32236", "shows": ["rule"], "how": "read", "reader": "opus"}]}

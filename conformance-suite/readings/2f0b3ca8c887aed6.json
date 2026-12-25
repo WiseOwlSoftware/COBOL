@@ -1,0 +1,5 @@
+{"rule-digest": "2f0b3ca8c887aed6",
+ "parts": [
+  {"id": "rule", "text": "a reference to another page", "observable": "no", "restricts": "no", "clause": "§1985:XIII.2.4.4", "quote": "The SAME clause is presented on page VII-19 in the Sequential I-O module"}],
+ "pairs": [
+  {"test": "l1c28_same_area_mixed_org", "test-digest": "aa4f8d34bb830aed", "shows": [], "how": "read", "reader": "opus"}]}

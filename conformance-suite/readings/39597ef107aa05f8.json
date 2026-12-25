@@ -1,0 +1,5 @@
+{"rule-digest": "39597ef107aa05f8",
+ "parts": [
+  {"id": "unchanged", "text": "a size error during the arithmetic operations leaves all resultants unchanged", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "size_error_zero_divide_2023", "test-digest": "05f34874ff5be035", "shows": ["unchanged"], "how": "read", "reader": "sonnet"}]}

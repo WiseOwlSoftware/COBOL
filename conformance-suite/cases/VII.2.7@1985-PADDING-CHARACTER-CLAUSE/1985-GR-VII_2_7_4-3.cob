@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 1985-GR-VII_2_7_4-3
-      *> rules: [1985-GR-VII.2.7.4-3]
+      *> rules: [1985-GR-VII.2.7.4-3, 1985-FMT-VII.2.7.2]
       *> accept: [85]
       *> requires: [padding-character-removed-2014]
       *> source-format: fixed

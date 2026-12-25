@@ -1,0 +1,6 @@
+{"rule-digest": "6262e608f93fc7cb",
+ "parts": [
+  {"id": "format", "text": "FUNCTION NUMVAL-F ( argument-1 ) is accepted", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-15_56_1", "test-digest": "0082d1f4e8788bf7", "shows": ["format"], "how": "read", "reader": "sonnet"},
+  {"test": "numvalf_decimal_comma_and_spaces", "test-digest": "b803f94df89d30f2", "shows": ["format"], "how": "read", "reader": "sonnet"}]}

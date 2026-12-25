@@ -1,0 +1,11 @@
+{"rule-digest": "f520aea1016bd649",
+ "parts": [
+  {"id": "anum", "text": "an alphanumeric argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "nat", "text": "a national argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the function has the type the row states", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the value of the floating-point string", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_5-T22_51", "test-digest": "60d3bf0d53f86b42", "shows": ["anum", "type", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "numvalf_decimal_comma_and_spaces", "test-digest": "b803f94df89d30f2", "shows": ["anum", "type", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "rv_national_argument_functions", "test-digest": "b47952f1e7897a4a", "shows": ["nat", "type", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_numval_f_national_and_exponent_digits", "test-digest": "0fba83e6f913abd1", "shows": ["anum", "nat", "type", "value"], "how": "read", "reader": "sonnet"}]}

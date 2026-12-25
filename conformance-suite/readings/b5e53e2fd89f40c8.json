@@ -1,0 +1,4 @@
+{"rule-digest": "b5e53e2fd89f40c8",
+ "parts": [
+  {"id": "key-set", "text": "the record is written under the value that the program put in the prime key", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

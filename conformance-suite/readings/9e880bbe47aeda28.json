@@ -1,0 +1,6 @@
+{"rule-digest": "9e880bbe47aeda28",
+ "parts": [
+  {"id": "only-receive", "text": "no other statement updates the item", "observable": "yes", "restricts": "no"},
+  {"id": "date", "text": "the date as YYMMDD of a completed message", "observable": "implementor", "restricts": "no", "clause": "§2002:A.2.5.3 GR5", "quote": "The conditions under which data is not made available are defined by the implementor"}],
+ "pairs": [
+  {"test": "2002-GR-A_1_2_3-26", "test-digest": "529d61a5fb9d5b50", "shows": ["only-receive"], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -1,0 +1,9 @@
+{"rule-digest": "fefd88cac2c1003b",
+ "parts": [
+  {"id": "acc", "text": "a combined date and time format accepted", "observable": "yes", "restricts": "no"},
+  {"id": "ref", "text": "any other content refused", "observable": "implementor", "restricts": "yes", "clause": "§2023:4.2.2", "quote": "it is left to the implementor's discretion to determine what is syntactically distinguishable"}],
+ "pairs": [
+  {"test": "AR-15_38_3-2", "test-digest": "c0f2faa8581d4a7f", "shows": ["acc"], "how": "read", "reader": "opus"},
+  {"test": "formatted_current_date_combined_format", "test-digest": "99d11d9289ec5e45", "shows": ["acc"], "how": "read", "reader": "opus"},
+  {"test": "formatted_datetime_combined_format_types", "test-digest": "fb4b13429ca279c9", "shows": ["acc"], "how": "read", "reader": "opus"},
+  {"test": "suite14_datetime_formats", "test-digest": "2be637bdf770e4e2", "shows": ["acc"], "how": "read", "reader": "opus"}]}

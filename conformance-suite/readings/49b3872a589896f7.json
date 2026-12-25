@@ -1,0 +1,9 @@
+{"rule-digest": "49b3872a589896f7",
+ "parts": [
+  {"id": "last-paragraph", "text": "the last paragraph of the range: control goes back to the controlling statement", "observable": "yes", "restricts": "no"},
+  {"id": "iteration", "text": "the first paragraph of the range again, when the PERFORM repeats", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_3-3", "test-digest": "8fcff058aa6de082", "shows": ["last-paragraph"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2prf21_varying_sequence", "test-digest": "19b435d640b41ced", "shows": ["iteration"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1148_perform_exit_paragraph_go_to_next", "test-digest": "ed32c48a69a119f4", "shows": ["last-paragraph"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb3511_sort_merge_procedure_ends_at_last_paragraph", "test-digest": "e27cd386a22940b6", "shows": ["last-paragraph"], "how": "read", "reader": "claude-opus-5-6"}]}

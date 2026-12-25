@@ -1,0 +1,6 @@
+{"rule-digest": "47b3f31b18478571",
+ "parts": [
+  {"id": "substitute-raise", "text": "a character with no correspondence (argument-2 unspecified) is replaced by the substitution character and EC-DATA-CONVERSION is set, never silently", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_53_3-3", "test-digest": "eaed38edd90579be", "shows": ["substitute-raise"], "how": "read", "reader": "sonnet"},
+  {"test": "national_of_with_or_without_correspondence", "test-digest": "474cccae11f89fb3", "shows": ["substitute-raise"], "how": "read", "reader": "sonnet"}]}

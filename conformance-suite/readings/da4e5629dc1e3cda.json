@@ -1,0 +1,5 @@
+{"rule-digest": "da4e5629dc1e3cda",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb7032_relative_access_modes_85", "test-digest": "ae5024236fdc4682", "shows": ["rule"], "how": "read", "reader": "opus"}]}

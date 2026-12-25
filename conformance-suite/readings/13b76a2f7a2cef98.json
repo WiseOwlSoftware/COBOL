@@ -1,0 +1,9 @@
+{"rule-digest": "13b76a2f7a2cef98",
+ "parts": [
+  {"id": "mode", "text": "a successful OPEN sets the open mode, which decides the statements that may refer to the file connector", "observable": "yes", "restricts": "no"},
+  {"id": "unavailable", "text": "for an unavailable file OPEN fails, or creates it, as table 18 shows", "observable": "yes", "restricts": "no"},
+  {"id": "sharing-no-other", "text": "an open request fails when the file is open with no sharing, or asks for none itself (table 19)", "observable": "yes", "restricts": "no"},
+  {"id": "sharing-read-only", "text": "an open request against, or with, sharing with read only succeeds for INPUT alone (table 19)", "observable": "yes", "restricts": "no"},
+  {"id": "sharing-all-other", "text": "open requests that share with all other succeed, except OUTPUT (table 19)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb740_clauseless_share_2023", "test-digest": "144b01fdb952cab2", "shows": ["sharing-no-other", "sharing-all-other"], "how": "read", "reader": "opus"}]}

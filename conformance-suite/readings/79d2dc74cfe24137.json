@@ -1,0 +1,5 @@
+{"rule-digest": "79d2dc74cfe24137",
+ "parts": [
+  {"id": "rule", "text": "what the entry is for", "observable": "no", "restricts": "no", "clause": "§1985:XIII.3.2.1", "quote": "The file description entry furnishes information concerning the physical structure, identification, and report-names pertaining to a report file"}],
+ "pairs": [
+  {"test": "1985-GR-XIII_1_1-p1", "test-digest": "f7ad31e552c9b07c", "shows": [], "how": "read", "reader": "opus"}]}

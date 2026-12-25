@@ -1,0 +1,7 @@
+{"rule-digest": "926100ba7cb25594",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "s14-compute-boolean-into-alphanumeric", "test-digest": "c8da1ce04eb1e987", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "s14-compute-boolean-into-group", "test-digest": "cf82975c30527956", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "s14-compute-boolean-into-numeric", "test-digest": "2a4ca20259c48bc4", "shows": ["rule"], "how": "read", "reader": "opus"}]}

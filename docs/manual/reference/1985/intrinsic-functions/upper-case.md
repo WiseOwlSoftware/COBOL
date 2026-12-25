@@ -103,8 +103,9 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-6 conformance-suite test(s) name a rule of this entry in their header:
+7 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/8.4.3.2-Function-identifier/upper-case-numeric-argument`
 - `conformance-suite/cases/A.2.38@1985-REVERSE-FUNCTION/w85_1989-AR-A_2_38_3-1`
 - `conformance-suite/cases/A.2.44@1985-UPPER-CASE-FUNCTION/1989-AR-A_2_44_3-1`
 - `conformance-suite/cases/A.2.44@1985-UPPER-CASE-FUNCTION/1989-FMT-A_2_44_2`

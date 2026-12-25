@@ -2,4 +2,5 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "pb205-control-operand-subscripted", "test-digest": "abd08044c6f24cc8", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "same-as-data-name-1-subject-to-occurs", "test-digest": "ce7464fa17b13f22", "shows": ["rule"], "how": "read", "reader": "opus"}]}

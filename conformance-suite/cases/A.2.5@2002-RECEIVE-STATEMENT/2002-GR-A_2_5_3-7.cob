@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 2002-GR-A_2_5_3-7
-      *> rules: [2002-GR-A.2.5.3-7]
+      *> rules: [2002-GR-A.2.5.3-7, 2002-FMT-A.2.5.1]
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed

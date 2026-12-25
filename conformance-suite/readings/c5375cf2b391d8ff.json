@@ -1,0 +1,7 @@
+{"rule-digest": "c5375cf2b391d8ff",
+ "parts": [
+  {"id": "sums", "text": "the sum counters are zero", "observable": "yes", "restricts": "no"},
+  {"id": "line-counter", "text": "LINE-COUNTER is zero", "observable": "yes", "restricts": "no"},
+  {"id": "page-counter", "text": "PAGE-COUNTER is one", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_f29_08", "test-digest": "e530a5f7804f009a", "shows": ["sums", "line-counter", "page-counter"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,8 @@
+{"rule-digest": "399e8fcb957fd471",
+ "parts": [
+  {"id": "a", "text": "the subject of the entry is a group whose subordinate elements have the same names, descriptions, and hierarchy", "observable": "yes", "restricts": "no"},
+  {"id": "b", "text": "the level-numbers of items subordinate to that group are adjusted, if necessary, to preserve the hierarchy", "observable": "yes", "restricts": "no"},
+  {"id": "c", "text": "level-numbers in the resulting hierarchy may exceed 49", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_47_3-2", "test-digest": "e8a1a0f5eb567843", "shows": ["a", "b"], "how": "read", "reader": "opus"},
+  {"test": "l1c27_same_as_group_hierarchy_past_49", "test-digest": "55bfc79427d2883e", "shows": ["a", "b", "c"], "how": "read", "reader": "opus"}]}

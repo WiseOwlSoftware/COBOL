@@ -1,0 +1,8 @@
+{"rule-digest": "d4b01158f18b2325",
+ "parts": [
+  {"id": "sort", "text": "SAME SORT AREA", "observable": "yes", "restricts": "no"},
+  {"id": "sort-merge", "text": "SAME SORT-MERGE AREA", "observable": "yes", "restricts": "no"},
+  {"id": "record", "text": "SAME RECORD AREA", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf07_10", "test-digest": "5de049382c0de1ac", "shows": ["record"], "how": "read", "reader": "sonnet"},
+  {"test": "w85_l1c28_same_sort_merge_area", "test-digest": "5510f6f0cc03ea41", "shows": ["sort", "sort-merge"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,10 @@
+{"rule-digest": "91a7d5941dd40cd3",
+ "parts": [
+  {"id": "data", "text": "two data-pointers are compared", "observable": "yes", "restricts": "no"},
+  {"id": "other", "text": "two operands of another category of class pointer are compared", "observable": "yes", "restricts": "no"},
+  {"id": "same", "text": "each operand is of the same category", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-8_8_4_1_1-10", "test-digest": "92be4dfc64979501", "shows": ["data"], "how": "read", "reader": "opus"},
+  {"test": "GR-13_18_60_4-26", "test-digest": "c3f15c49f86369c8", "shows": ["other"], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_39_3-21", "test-digest": "79111941e3b7df44", "shows": ["other"], "how": "read", "reader": "opus"},
+  {"test": "program_pointer", "test-digest": "279307545a1476e3", "shows": ["other"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "5e8f2f038cdcfd65",
+ "parts": [
+  {"id": "rule", "text": "FUNCTION FRACTION-PART ( argument-1 )", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_integer_family_notes", "test-digest": "e810e8cf732b41fc", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb2_float_argument_exact_family", "test-digest": "1cc7c34261c1a4d4", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

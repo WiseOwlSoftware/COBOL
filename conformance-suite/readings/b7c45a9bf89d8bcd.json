@@ -1,0 +1,12 @@
+{"rule-digest": "b7c45a9bf89d8bcd",
+ "parts": [
+  {"id": "first", "text": "+ is accepted as the first symbol", "observable": "yes", "restricts": "no"},
+  {"id": "after", "text": "no symbol may precede it", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-13_16_38_5-T12_4-legal", "test-digest": "90a1bb84a45db950", "shows": ["first"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "c13r-picture-locale-plus-right-flagged", "test-digest": "725f10d81512c5ba", "shows": ["after"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "suite23_locale_picture_every_pair", "test-digest": "5f287f2a07716d83", "shows": ["first"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "table11_4_accepted_neighbour", "test-digest": "93de3ef2d53a2d9f", "shows": [], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "table11_plus_9_refused", "test-digest": "2f7bbbf41c17dcfd", "shows": ["after"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "table11_plus_cs_refused", "test-digest": "4e03dde574864ffd", "shows": ["after"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "table11_plus_z_refused", "test-digest": "d2791e10a96d7bc3", "shows": ["after"], "how": "read", "reader": "claude-sonnet-5-6"}]}

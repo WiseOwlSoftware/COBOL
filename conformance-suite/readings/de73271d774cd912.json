@@ -1,0 +1,15 @@
+{"rule-digest": "de73271d774cd912",
+ "parts": [
+  {"id": "working-local", "text": "the initial value of working-storage and local-storage items", "observable": "yes", "restricts": "no"},
+  {"id": "initialize", "text": "the value of explicit and implicit INITIALIZE", "observable": "yes", "restricts": "no"},
+  {"id": "condition", "text": "the values of condition-names", "observable": "yes", "restricts": "no"},
+  {"id": "report", "text": "the value of report section items", "observable": "yes", "restricts": "no"},
+  {"id": "screen", "text": "the value of screen section items", "observable": "yes", "restricts": "no"},
+  {"id": "validate", "text": "the values of VALIDATE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_15_3-1", "test-digest": "8f59fd7cbb0f214b", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-13_16_61-p1", "test-digest": "e6984a8cdf5ecfc7", "shows": ["working-local", "initialize", "condition"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-13_16_61_3-24", "test-digest": "d1bab37a4a8f813b", "shows": ["validate"], "how": "read", "reader": "opus"},
+  {"test": "GR-13_6_4-1", "test-digest": "e9772f00f059adb9", "shows": ["working-local"], "how": "read", "reader": "opus"},
+  {"test": "allocate_initialized", "test-digest": "040251075ce6e81e", "shows": ["initialize"], "how": "read", "reader": "opus"},
+  {"test": "pb1050_reports_share_file", "test-digest": "68a96e0f22e6f53b", "shows": ["report"], "how": "read", "reader": "sonnet"}]}

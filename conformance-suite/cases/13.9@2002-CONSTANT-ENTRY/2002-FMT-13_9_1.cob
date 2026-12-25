@@ -1,8 +1,7 @@
       *>--- conformance-case
       *> id: 2002-FMT-13_9_1
-      *> rules: [2002-FMT-13.9.1,
-      *>    2014-FMT-13.10.1]
-      *> accept: [2002, 2014]
+      *> rules: [2002-FMT-13.9.1, 2014-FMT-13.10.1, FMT-13.10.2]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:13.9.1 (Constant entry). An output test: the program must

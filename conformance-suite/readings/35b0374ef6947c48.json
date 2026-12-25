@@ -1,0 +1,7 @@
+{"rule-digest": "35b0374ef6947c48",
+ "parts": [
+  {"id": "lock", "text": "the LOCK MODE clause", "observable": "yes", "restricts": "no"},
+  {"id": "sharing", "text": "the SHARING clause", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-12_4_5_15_3-1", "test-digest": "3343ba1517c5933f", "shows": ["sharing"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_read_lock_mode_governs", "test-digest": "6a70688dc2a8bb8a", "shows": ["lock", "sharing"], "how": "read", "reader": "sonnet"}]}

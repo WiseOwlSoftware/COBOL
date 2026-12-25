@@ -1,0 +1,6 @@
+{"rule-digest": "7f927d9426bb6488",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "abnormal_termination_after_declarative", "test-digest": "9db782921a0fde69", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_abnormal_end_by_subscript", "test-digest": "30f7b41cdfdef48d", "shows": [], "how": "read", "reader": "sonnet"}]}

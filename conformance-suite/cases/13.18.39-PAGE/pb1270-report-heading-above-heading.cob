@@ -1,9 +1,13 @@
 *>--- conformance-case
 *> id: pb1270-report-heading-above-heading
 *> rules: [GR-13.18.39.4-2, GR-13.18.39.4-4, GR-13.18.57.4-7,
-*>    2014-GR-13.18.39.3-2, 2014-GR-13.18.39.3-4, 2014-GR-13.18.57.3-7]
+*>    2014-GR-13.18.39.3-2, 2014-GR-13.18.39.3-4, 2014-GR-13.18.57.3-7,
+*>    SR-13.18.35.3-6, 2014-SR-13.18.35.2-6]
+*> flag: {kind: syntax, at: {from: 2002}, why: "the LINE clause of the
+*>    report heading and the PAGE clause show it"}
+*> control: pb1270_report_page_region_boundaries
+*> requires: [A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1270 - ISO 13.18.35.3 SR6 c) with 13.18.57.4 GR7 a): "The upper limit for a report heading or a page heading
       *> where no report heading appears on the same page is the line given by the HEADING integer."
@@ -27,7 +31,7 @@
        REPORT SECTION.
        RD  R1 PAGE LIMIT IS 20 LINES HEADING 2
            FIRST DETAIL 5 LAST DETAIL 10 FOOTING 12.
-       01  RH1 TYPE RH LINE 1.
+       01  RH1 TYPE RH LINE 1. *> <<
            03  COLUMN 1 PIC X VALUE "R".
        01  D1 TYPE DE LINE PLUS 1.
            03  COLUMN 1 PIC X VALUE "A".

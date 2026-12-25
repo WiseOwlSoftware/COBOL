@@ -1,0 +1,5 @@
+{"rule-digest": "dc52658376771129",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "s14-go-to-not-last", "test-digest": "a0874580b2dfbc28", "shows": ["rule"], "how": "read", "reader": "opus"}]}

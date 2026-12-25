@@ -1,0 +1,4 @@
+{"rule-digest": "bca6335f01540a61",
+ "parts": [
+  {"id": "form", "text": "UNLOCK file-name with RECORD, RECORDS or neither", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

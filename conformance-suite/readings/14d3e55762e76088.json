@@ -1,0 +1,11 @@
+{"rule-digest": "14d3e55762e76088",
+ "parts": [
+  {"id": "source", "text": "the sum counter acts as a source data item and is moved to the printable item", "observable": "yes", "restricts": "no"},
+  {"id": "rounded", "text": "If the ROUNDED phrase is specified, the content of the sum counter is computed according to the general rules for the COMPUTE statement with the ROUNDED phrase", "observable": "yes", "restricts": "no"},
+  {"id": "exception", "text": "an EC-REPORT-SUM-SIZE exception condition is set to exist", "observable": "yes", "restricts": "no"},
+  {"id": "spaces", "text": "the printable item is filled with spaces", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1296_sum_counter_digits_85", "test-digest": "2b181cdbe2a7256c", "shows": ["source"], "how": "read", "reader": "opus"},
+  {"test": "pb5248_sum_size_error_presentation", "test-digest": "e465d37e17c24cb9", "shows": ["spaces"], "how": "read", "reader": "opus"},
+  {"test": "sum_counter_printed_rounded", "test-digest": "a721ebdb53214273", "shows": ["rounded", "exception"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "sum_counter_size_error_raised_when_printed", "test-digest": "56d14548a57adff6", "shows": ["rounded", "exception"], "how": "read", "reader": "claude-sonnet-5-6"}]}

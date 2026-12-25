@@ -2,4 +2,5 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "g2-generate-non-detail-group", "test-digest": "5afa42453a841928", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "g85_f31_01", "test-digest": "66ca3435df46b2a1", "shows": [], "how": "read", "reader": "calibration: fable, opus and sonnet agree"}]}

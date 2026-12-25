@@ -1,0 +1,8 @@
+{"rule-digest": "477aa87edb43bad9",
+ "parts": [
+  {"id": "signed", "text": "the minimum ranges of the four signed usages, both ends", "observable": "yes", "restricts": "no"},
+  {"id": "unsigned", "text": "the minimum ranges of the four unsigned usages, both ends", "observable": "yes", "restricts": "no"},
+  {"id": "nested", "text": "for signed items, any number of the smaller usage is also expressible in the next larger one", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-13_18_60_4-12", "test-digest": "feb969915468afce", "shows": ["unsigned"], "how": "read", "reader": "opus"},
+  {"test": "g2002_cd_record_binary_ranges-ws", "test-digest": "6efe076b330efef4", "shows": ["signed", "nested"], "how": "read", "reader": "claude-sonnet-5-6"}]}

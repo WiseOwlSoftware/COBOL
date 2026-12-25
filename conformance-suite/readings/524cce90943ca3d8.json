@@ -1,0 +1,8 @@
+{"rule-digest": "524cce90943ca3d8",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1168_rs_rewrite_size_gr16_2023", "test-digest": "e37f478d7a9fa8d0", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb6070_rewrite_record_relative_past_description", "test-digest": "b58492aee5b74236", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7263_rewrite_file_runtime_length", "test-digest": "761819033ef82b50", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "sequential_rewrite_other_size_44", "test-digest": "5c834775c30ee6df", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

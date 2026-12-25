@@ -1,0 +1,5 @@
+{"rule-digest": "192913aff5d9c3a3",
+ "parts": [
+  {"id": "ref", "text": "the forbidden argument is refused", "observable": "implementor", "restricts": "yes", "clause": "§2023:4.2.2", "quote": "it is left to the implementor's discretion to determine what is syntactically distinguishable"}],
+ "pairs": [
+  {"test": "l1_algebraic_standard_binary_usage_mode_bar", "test-digest": "453d22d0628fc4ef", "shows": [], "how": "read", "reader": "opus"}]}

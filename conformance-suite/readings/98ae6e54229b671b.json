@@ -1,0 +1,7 @@
+{"rule-digest": "98ae6e54229b671b",
+ "parts": [
+  {"id": "only-perform", "text": "statements appearing within a given debugging section may reference procedure-names defined within a different USE procedure only with a PERFORM statement", "observable": "yes", "restricts": "yes"},
+  {"id": "perform", "text": "(they) may reference (them) with a PERFORM statement", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-SR-XV_3_2_3-4", "test-digest": "34cf6103a0225abe", "shows": ["only-perform"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XV_3_2_3-4-ok", "test-digest": "898b0eaa7996290b", "shows": ["perform"], "how": "read", "reader": "opus"}]}

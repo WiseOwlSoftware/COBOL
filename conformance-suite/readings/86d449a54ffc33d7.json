@@ -1,0 +1,6 @@
+{"rule-digest": "86d449a54ffc33d7",
+ "parts": [
+  {"id": "accepted", "text": "a value greater than -1, negative included, is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "rejected", "text": "a value of -1 or less is an incorrect argument", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "argument_values_the_numeric_functions_exclude", "test-digest": "ca2f016fab92f0f1", "shows": ["accepted", "rejected"], "how": "read", "reader": "sonnet"}]}

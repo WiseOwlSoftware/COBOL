@@ -1,0 +1,4 @@
+{"rule-digest": "f484b538a1876bf5",
+ "parts": [
+  {"id": "succession", "text": "a record is identified by its place after its predecessor", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

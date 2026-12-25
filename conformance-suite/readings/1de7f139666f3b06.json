@@ -1,0 +1,15 @@
+{"rule-digest": "1de7f139666f3b06",
+ "parts": [
+  {"id": "input", "text": "INPUT of an available file is a normal open", "observable": "yes", "restricts": "no"},
+  {"id": "input-absent", "text": "INPUT of an absent file is unsuccessful", "observable": "yes", "restricts": "no"},
+  {"id": "optional", "text": "INPUT of an absent optional file is a normal open and the first read gives at end", "observable": "yes", "restricts": "no"},
+  {"id": "output", "text": "OUTPUT gives a file with no records or creates it", "observable": "yes", "restricts": "no"},
+  {"id": "io", "text": "I-O of an available, an absent and an absent optional file", "observable": "yes", "restricts": "no"},
+  {"id": "extend", "text": "EXTEND of an available, an absent and an absent optional file", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VII_4_3_4-1", "test-digest": "8b22d86d736eb217", "shows": ["input", "output"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VII_4_3_4-26-use-85", "test-digest": "59ba8df80d83a430", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "e85-open-absent-file-i-o-extend", "test-digest": "e7356cfd16a87d19", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "g85_f19_01", "test-digest": "bf3d056a2d209ea5", "shows": ["input-absent", "io", "extend"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_f19_02", "test-digest": "dd7bc87cafd59e22", "shows": ["io", "extend"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7031_open_write_status_and_extend_85", "test-digest": "ebb4d08539c88716", "shows": ["optional", "extend"], "how": "read", "reader": "sonnet"}]}

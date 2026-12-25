@@ -1,0 +1,6 @@
+{"rule-digest": "7a03c0812c14fde2",
+ "parts": [
+  {"id": "trunc", "text": "excess fraction places are truncated relative to the size of the resultant", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-14_7_4_2", "test-digest": "13a7614577a37728", "shows": ["trunc"], "how": "read", "reader": "sonnet"},
+  {"test": "l1c04_arith_mixed_descriptions", "test-digest": "6be338e8a0659d07", "shows": ["trunc"], "how": "read", "reader": "sonnet"}]}

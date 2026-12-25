@@ -1,0 +1,7 @@
+{"rule-digest": "b5d3435544640c4b",
+ "parts": [
+  {"id": "national", "text": "a) if the picture character-string contains the symbol 'N', a USAGE NATIONAL clause is implied", "observable": "yes", "restricts": "no"},
+  {"id": "display", "text": "b) otherwise, a USAGE DISPLAY clause is implied", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-13_16_58_2-12", "test-digest": "e3bd34ba996e97fd", "shows": ["display"], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_60_3-13", "test-digest": "858cdd92e0590517", "shows": ["national"], "how": "read", "reader": "opus"}]}

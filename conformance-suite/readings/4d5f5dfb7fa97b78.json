@@ -1,0 +1,12 @@
+{"rule-digest": "4d5f5dfb7fa97b78",
+ "parts": [
+  {"id": "several", "text": "several identifier-1", "observable": "yes", "restricts": "no"},
+  {"id": "rounded", "text": "the rounded phrase", "observable": "yes", "restricts": "no"},
+  {"id": "size-error", "text": "the SIZE ERROR phrases in either order, END-COMPUTE", "observable": "yes", "restricts": "no"},
+  {"id": "boolean", "text": "format 2 with several identifier-2", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "boolean_shift", "test-digest": "a5cda7d1648168cb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "optional_on_size_error", "test-digest": "f7b22ac903614c3b", "shows": ["size-error"], "how": "read", "reader": "opus"},
+  {"test": "pb157_compute_bit_group", "test-digest": "64453a1c45fe24bb", "shows": ["boolean"], "how": "read", "reader": "opus"},
+  {"test": "pb51_compute_figurative_zero", "test-digest": "bf83ab3960185a21", "shows": ["several", "rounded"], "how": "read", "reader": "sonnet"},
+  {"test": "phrase_order_arithmetic", "test-digest": "8ee6647f6da91ecd", "shows": ["size-error"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,10 @@
+{"rule-digest": "7ab0f8606f9bdbef",
+ "parts": [
+  {"id": "furnishes", "text": "the information the SD entry furnishes", "observable": "no", "restricts": "no", "clause": "§2023:13.4.6.1", "quote": "The sort-merge file description entry furnishes information concerning the physical structure pertaining to a sort or merge file"},
+  {"id": "storage", "text": "storage allocation and record management", "observable": "no", "restricts": "no", "clause": "§2023:13.4.6.1", "quote": "Storage allocation and record management associated with the file are under control of the SORT/MERGE implementation"}],
+ "pairs": [
+  {"test": "2002-GR-13_3_5-p1", "test-digest": "ec7ff5889ac76d40", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-14_9_23_3-13", "test-digest": "c8805f73545716ca", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-13_4_6_4-1", "test-digest": "185854978a57b4d3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-13_4_6_3-2", "test-digest": "172ac892e7d3c126", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_release_shorter_record", "test-digest": "ea8a1b9ea5cff456", "shows": [], "how": "read", "reader": "opus"}]}

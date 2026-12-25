@@ -1,0 +1,5 @@
+{"rule-digest": "6e28e1e232ab855a",
+ "parts": [
+  {"id": "rule", "text": "PAGE-COUNTER is increased by one at each page advance", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf35_07", "test-digest": "76e712e61b69a423", "shows": ["rule"], "how": "read", "reader": "opus"}]}

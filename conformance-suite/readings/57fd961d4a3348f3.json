@@ -1,0 +1,6 @@
+{"rule-digest": "57fd961d4a3348f3",
+ "parts": [
+  {"id": "format", "text": "FUNCTION TEST-NUMVAL-F ( argument-1 ) is accepted", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-15_77_1", "test-digest": "d4f96ab734897ce8", "shows": ["format"], "how": "read", "reader": "sonnet"},
+  {"test": "pb60_numval_one_scan", "test-digest": "5d893a875e95830c", "shows": ["format"], "how": "read", "reader": "sonnet"}]}

@@ -2,7 +2,7 @@
 *> id: rw_present_when
 *> rules: [GR-13.18.14.4-12, GR-13.18.41.1-1, GR-13.18.41.4-1,
 *>    GR-13.18.41.4-2, FMT-13.18.41.2, DOC-A.4.11-14, GR-13.8.5-p1,
-*>    SR-13.8.5-p2]
+*>    SR-13.8.5-p2, GR-13.8.6.2.3-p1]
 *> accept: {from: 2023}
 *> requires: [A.1-159, A.4.11]
 *> source-format: free

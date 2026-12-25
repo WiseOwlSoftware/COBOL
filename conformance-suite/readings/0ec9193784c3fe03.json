@@ -1,0 +1,6 @@
+{"rule-digest": "0ec9193784c3fe03",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "by-value-formal-class", "test-digest": "e262f9bda135a7e3", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb3222-by-value-formal-index", "test-digest": "494a9049625e9fb3", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "23f90e5b84ee3ed9",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2023:14.9.6.4 GR2", "quote": "all files are divided into the following categories"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_6_3-2", "test-digest": "64c534ff256cdee7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_close_by_file_category", "test-digest": "338d197e934039df", "shows": [], "how": "read", "reader": "opus"}]}

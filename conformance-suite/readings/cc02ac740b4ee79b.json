@@ -1,0 +1,10 @@
+{"rule-digest": "cc02ac740b4ee79b",
+ "parts": [
+  {"id": "anum", "text": "an alphanumeric argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "nat", "text": "a national argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the function has the type the row states", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "0 or the character position in error", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb256_test_numval_leg_c_and_national", "test-digest": "68047b8db358c19b", "shows": ["anum", "nat", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "table_integer_functions_from_2002", "test-digest": "f6429cd5f93ce6b7", "shows": ["anum", "type", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "table_national_numeric_strings", "test-digest": "b8949218de337f6c", "shows": ["nat", "value"], "how": "read", "reader": "sonnet"}]}

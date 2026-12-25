@@ -1,0 +1,6 @@
+{"rule-digest": "ee596726870a367f",
+ "parts": [
+  {"id": "rule", "text": "a UTC format reflects the adjustment by argument-3", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "formatted_datetime", "test-digest": "e9776e94cfc2338b", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_formatted_time_offset_normalization", "test-digest": "c4b2607f706b367a", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

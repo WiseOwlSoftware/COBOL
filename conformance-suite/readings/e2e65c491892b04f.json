@@ -1,0 +1,11 @@
+{"rule-digest": "e2e65c491892b04f",
+ "parts": [
+  {"id": "num", "text": "a numeric or integer item is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "edited", "text": "an alphanumeric or national numeric-edited item is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the result is integer or numeric as the item is", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the greatest algebraic value of the argument", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_5-T22_28", "test-digest": "d70c3c8f5dfc0dae", "shows": ["num", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "algebraic_functions_of_edited_items", "test-digest": "688a87ff2ed68e91", "shows": ["num", "edited", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_integer_functions_as_integer_arguments", "test-digest": "005c64435c300fc0", "shows": ["num", "type", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "table_integer_functions_from_2002", "test-digest": "f6429cd5f93ce6b7", "shows": ["num", "type", "value"], "how": "read", "reader": "sonnet"}]}

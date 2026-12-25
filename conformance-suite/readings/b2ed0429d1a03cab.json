@@ -1,0 +1,6 @@
+{"rule-digest": "b2ed0429d1a03cab",
+ "parts": [
+  {"id": "currency", "text": "the currency string is ignored", "observable": "yes", "restricts": "no"},
+  {"id": "grouping", "text": "grouping separators before the decimal separator are ignored", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb60_numval_one_scan", "test-digest": "5d893a875e95830c", "shows": ["currency", "grouping"], "how": "read", "reader": "sonnet"}]}

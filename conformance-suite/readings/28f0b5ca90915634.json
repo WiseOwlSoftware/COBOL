@@ -1,0 +1,20 @@
+{"rule-digest": "28f0b5ca90915634",
+ "parts": [
+  {"id": "disp", "text": "argument-1 may be a usage display item or literal", "observable": "yes", "restricts": "no"},
+  {"id": "nat", "text": "argument-1 may be a national item or literal", "observable": "yes", "restricts": "no"},
+  {"id": "num", "text": "argument-1 may be an unsigned integer item or literal when argument-2 is less than 11", "observable": "yes", "restricts": "no"},
+  {"id": "bases", "text": "argument-2 and argument-3 may be integer literals or data items", "observable": "yes", "restricts": "no"},
+  {"id": "refuse-arg1", "text": "argument-1 of another usage, or not an unsigned integer when the base is below 11, is not permitted", "observable": "yes", "restricts": "yes"},
+  {"id": "refuse-bases", "text": "argument-2 and argument-3 that are not positive nonzero unequal integers from 2 to 16 are not permitted", "observable": "yes", "restricts": "yes"},
+  {"id": "excl", "text": "a base or digit value outside the rule is an incorrect argument at execution", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "baseconvert-argument-1-not-an-integer", "test-digest": "da8c825a257f8dec", "shows": ["refuse-arg1"], "how": "read", "reader": "opus"},
+  {"test": "baseconvert-argument-2-not-an-integer", "test-digest": "9fd21e3903d1de82", "shows": ["refuse-bases"], "how": "read", "reader": "opus"},
+  {"test": "baseconvert-argument-3-not-an-integer", "test-digest": "714a643c0d641255", "shows": ["refuse-bases"], "how": "read", "reader": "opus"},
+  {"test": "baseconvert_argument_1_not_an_integer_control", "test-digest": "8d052d85693f477c", "shows": ["num"], "how": "read", "reader": "opus"},
+  {"test": "baseconvert_argument_values_excluded", "test-digest": "a6fce3cfb5d897a9", "shows": ["disp", "num", "bases", "excl"], "how": "read", "reader": "opus"},
+  {"test": "pb4507_baseconvert_function_bases", "test-digest": "e7f705a75e584206", "shows": ["disp"], "how": "read", "reader": "opus"},
+  {"test": "pb4635_parenthesized_numeric_arguments", "test-digest": "0a2c1fb9a93027e2", "shows": ["disp", "bases"], "how": "read", "reader": "opus"},
+  {"test": "pb4766_counter_register_concat_baseconvert_argument", "test-digest": "a83140d31188bb5b", "shows": ["num", "bases"], "how": "read", "reader": "opus"},
+  {"test": "pb59_numeric_literal_argument", "test-digest": "07bfd4042a2e5639", "shows": ["num", "bases"], "how": "read", "reader": "opus"},
+  {"test": "rv_national_argument_functions", "test-digest": "b47952f1e7897a4a", "shows": ["nat"], "how": "read", "reader": "opus"}]}

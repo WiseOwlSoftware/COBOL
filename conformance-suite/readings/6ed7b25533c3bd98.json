@@ -1,0 +1,8 @@
+{"rule-digest": "6ed7b25533c3bd98",
+ "parts": [
+  {"id": "locale-name", "text": "the category from locale-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "identifier", "text": "the category from a saved locale", "observable": "yes", "restricts": "no"},
+  {"id": "user-default", "text": "the category from the user default", "observable": "yes", "restricts": "no"},
+  {"id": "system-default", "text": "the category from the system default", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "set_locale_user_default_and_category", "test-digest": "59b8427582dd7740", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

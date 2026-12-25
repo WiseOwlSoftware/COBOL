@@ -1,0 +1,5 @@
+{"rule-digest": "d5fbfd2b086b9854",
+ "parts": [
+  {"id": "legend", "text": "the letters of the Arguments column of the table", "observable": "no", "restricts": "no", "clause": "§1989:A.2.4", "quote": "The Arguments column defines the type and number of arguments as follows"}],
+ "pairs": [
+  {"test": "w85_pb7024_fn_table", "test-digest": "8d1dd551ddfefff9", "shows": [], "how": "read", "reader": "opus"}]}

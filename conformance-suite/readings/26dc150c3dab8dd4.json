@@ -1,0 +1,11 @@
+{"rule-digest": "26dc150c3dab8dd4",
+ "parts": [
+  {"id": "omitted", "text": "without the clause the default value is that of INITIALIZE without REPLACING and VALUE", "observable": "yes", "restricts": "no"},
+  {"id": "none", "text": "so it is with DEFAULT NONE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_16_3-3", "test-digest": "b12cec6cc48701d5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-13_16_16_3-3-2", "test-digest": "53919a95da00dd2c", "shows": ["omitted"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-13_18_17_3-3", "test-digest": "3ac968c2b52c572c", "shows": ["omitted", "none"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5577-validate-condition-reads-default", "test-digest": "d4c852fd80c83628", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7235-default-read-in-table-all", "test-digest": "60b047487d4c733b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7235-default-variable-length-group", "test-digest": "fe1191c44a2d379d", "shows": ["omitted"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "4577b1192e92d816",
+ "parts": [
+  {"id": "rule", "text": "a conditional phrase states the action for a truth value of the statement's condition", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-IV_6_4_2_1_1-p1", "test-digest": "e485b9fb604a3f78", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-14_4_1-p1", "test-digest": "9d74d5faa2171fa5", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "SR-12_4_3-1", "test-digest": "74b1c569ac975625", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

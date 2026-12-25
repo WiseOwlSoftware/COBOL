@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: c13r-picture-two-decimal-points-flagged
-      *> rules: [1985-GR-VI.5.9.4-8]
-      *> flag: {kind: syntax, at: [85], why: "The picture character-string shows the violation"}
+      *> rules: [1985-GR-VI.5.9.4-8, 2002-SR-13.16.38.2-10,
+      *>    2014-SR-13.18.40.2-9, SR-13.18.40.3-12]
+      *> flag: {kind: syntax, at: {from: 85}, why: "The picture
+      *>    character-string shows the violation"}
       *> control: c13r-picture-strings-legal
       *> source-format: fixed
       *>---

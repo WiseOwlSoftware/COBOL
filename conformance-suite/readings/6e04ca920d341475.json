@@ -1,0 +1,7 @@
+{"rule-digest": "6e04ca920d341475",
+ "parts": [
+  {"id": "num", "text": "a numeric argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the function has the type the row states", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the value returned is the one the synopsis states", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "AR-15_34_3-1", "test-digest": "98789621c73deaaa", "shows": ["num", "type", "value"], "how": "read", "reader": "sonnet"}]}

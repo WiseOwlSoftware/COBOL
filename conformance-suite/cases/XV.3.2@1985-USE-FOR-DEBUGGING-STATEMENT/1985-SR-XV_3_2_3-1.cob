@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: 1985-SR-XV_3_2_3-1
       *> rules: [1985-SR-XV.3.2.3-1]
-      *> flag: {kind: syntax, at: [85]}
+      *> flag: {kind: syntax, at: [85],
+      *>    conflict: "the debugging section and the declarative
+      *>    section that precedes it"}
       *> control: 1985-SR-XV_3_2_3-1-ok
       *> requires: [use-for-debugging-removed-2002]
       *> source-format: fixed
@@ -29,7 +31,7 @@
        S1-P.
            EXIT.
 <<     S2 SECTION.
-           USE FOR DEBUGGING ON MAIN-PARA.
+<<         USE FOR DEBUGGING ON MAIN-PARA.
        S2-P.
            EXIT.
        END DECLARATIVES.

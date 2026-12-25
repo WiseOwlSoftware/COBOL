@@ -1,0 +1,6 @@
+{"rule-digest": "d68a935b295212f6",
+ "parts": [
+  {"id": "sdidi", "text": "an intermediate value outside the standard-decimal intermediate range is a size error", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb74_sdidi_store_size_error", "test-digest": "cdc633f30c5394b8", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_standard_decimal_range_conditions", "test-digest": "f0e18309f942f778", "shows": ["sdidi"], "how": "read", "reader": "sonnet"}]}

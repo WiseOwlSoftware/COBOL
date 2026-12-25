@@ -1,0 +1,7 @@
+{"rule-digest": "c2ffa9bcb49627aa",
+ "parts": [
+  {"id": "values", "text": "format 3 contains the condition-name and its value, values or range of values", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_14_3-3", "test-digest": "dcd50df34c6cf553", "shows": ["values"], "how": "read", "reader": "opus"},
+  {"test": "GR-13_16_4-3", "test-digest": "091e9ea519686f55", "shows": ["values"], "how": "read", "reader": "opus"},
+  {"test": "pb501_condition_name_entry_format", "test-digest": "b01d76e3acfb14ab", "shows": ["values"], "how": "read", "reader": "opus"}]}

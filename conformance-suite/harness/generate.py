@@ -176,10 +176,11 @@ FLAG_KINDS = ("syntax", "obsolete", "archaic", "nonstandard", "processor-depende
 #: that runs and draws a diagnostic at its marked line, which its control, the program without what enables the mechanism or
 #: without what it flags, does not draw at its own.
 ACCEPTED_KINDS = ("directive", "repository")
-#: §3.2: the rows whose violation is a syntax violation, and those whose `flag: syntax` says in `why` what makes it one: a general rule,
-#: and an argument rule, whose "number, class, category, and type of argument-1" a syntax rule takes up (§2023:8.4.3.2.3 SR8).
+#: §3.2: the rows whose violation is a syntax violation, and those whose `flag: syntax` says in `why` what makes it one: a general rule;
+#: an argument rule, whose "number, class, category, and type of argument-1" a syntax rule takes up (§2023:8.4.3.2.3 SR8); and a
+#: returned-value rule that states the class or category of the value, which the syntax rules of the statement that takes it read.
 SYNTAX_RULE_KINDS = ("SR", "FMT")
-JUSTIFIED_KINDS = {"GR": "general rule", "AR": "argument rule"}
+JUSTIFIED_KINDS = {"GR": "general rule", "AR": "argument rule", "RV": "returned-value rule"}
 SOURCE_FORMATS = config.SOURCE_FORMATS
 #: The editions at which free form exists (ISO 6.4; free-form reference format is a 2002 introduction).
 FIRST_FREE_FORM = "2002"
@@ -619,6 +620,8 @@ class Reader:
         self.inputs = inputs
         self.refusals: list[Refusal] = []
         self.stale: list[Refusal] = []   # a record naming a test no longer held: reported, never a reason to write nothing
+        #: What the measurement of a second compiler owes: a count, never a fault of the tree (§5). A test of ours lands without it.
+        self.owed: list[Refusal] = []
         self.cases: list[Case] = []
         self.sources: dict[str, str] = {}
         #: The host's kept readings, for the repository's own suite; a planted tree is always read.
@@ -1507,7 +1510,7 @@ def _check_flag(reader: Reader, case: Case, known: list[str], windows: dict[str,
     flag = case.flag
     assert flag is not None
     rel = case.path
-    # §3.2: syntax rules and general formats carry flag: syntax; a general rule and an argument rule need its justification.
+    # §3.2: syntax rules and general formats carry flag: syntax; a general, argument or returned-value rule needs its justification.
     if flag.kind == "syntax":
         for r in known:
             kind = inputs.rows[r].get("kind")
@@ -1515,8 +1518,8 @@ def _check_flag(reader: Reader, case: Case, known: list[str], windows: dict[str,
                 reader.refuse(rel, 1, f"flag syntax witnessing the {JUSTIFIED_KINDS[kind]} {r}: state why its violation is "
                                       f"syntactically detectable (`why`, §3.2)")
             elif kind not in SYNTAX_RULE_KINDS and kind not in JUSTIFIED_KINDS:
-                reader.refuse(rel, 1, f"flag syntax witnessing {r}: only syntax rules and general formats, and general and argument "
-                                      f"rules with their `why`, are syntax violations (§3.2)")
+                reader.refuse(rel, 1, f"flag syntax witnessing {r}: only syntax rules and general formats, and general, argument and "
+                                      f"returned-value rules with their `why`, are syntax violations (§3.2)")
     # Each edition it is flagged at: inside the band of its rules (`Inputs.absent_at`), or outside a construct's window (the
     # construct does not exist there, so using it is the violation: f(case, V) = REJECT).
     for e, r in inputs.absent_at(known, [e for e in flag.at if all(e in w for w in windows.values())]):
@@ -2059,7 +2062,7 @@ def removed_corpus_files(repo: Path) -> list[str]:
 
 
 def generate(root: Path, inputs: Inputs, problems: list[Problem], out: Path | None,
-             echo: bool = True, report: bool = True) -> tuple[int, Reader]:
+             echo: bool = True, report: bool = True, list_owed: bool = False) -> tuple[int, Reader]:
     """Read and refuse; when nothing is refused and `out` is given, write the manifests there, and with `report` the
     completeness report beside them (it reads docs/CONFORMANCE.md's registers; the manifests do not, so a compiler test
     that generates them reads no Markdown: kb/Work PB4453)."""
@@ -2098,23 +2101,28 @@ def generate(root: Path, inputs: Inputs, problems: list[Problem], out: Path | No
     for rel, message in measurements.stale_records(measured, held_populations):
         reader.stale.append(Refusal(rel, 1, message))
     for rel, message in measurements.unrecorded_verdicts(measured, held_populations):
-        reader.stale.append(Refusal(rel, 1, message))
+        reader.owed.append(Refusal(rel, 1, message))
     for rel, message in measurements.over_ceiling(measured):
-        reader.stale.append(Refusal(rel, 1, message))
+        reader.owed.append(Refusal(rel, 1, message))
     # What a recorded verdict says of the test's applicability is what its text, the profile and the adapter say now (§5).
     profiles = {name: p for name in measured if (p := config.load_profile(root / "profiles" / f"{name}.json")[0]) is not None}
     adapters = {name: a for name in measured if (a := config.load_adapter(root / "adapters" / f"{name}.json")[0]) is not None}
     judged = {e: [applicability(c, e, inputs) for c in reader.cases if c.tree == "cases" and measurements.judged_at(c, e)]
               for e in held_populations}
     for rel, message in measurements.misapplied(measured, profiles, adapters, judged):
-        reader.stale.append(Refusal(rel, 1, message))
+        reader.owed.append(Refusal(rel, 1, message))
     for rel, message in measurements.failure_records(measured, reader.cases):
         reader.stale.append(Refusal(rel, 1, message))
     for rel, message in measurements.unbaselined_verdicts(measured, recorded, held_suites):
-        reader.stale.append(Refusal(rel, 1, message))
+        reader.owed.append(Refusal(rel, 1, message))
     if echo:
         for r in sorted(reader.refusals + reader.stale, key=lambda r: (r.path, r.line, r.message)):
             print(f"  REFUSED {r}")
+        for r in sorted(reader.owed, key=lambda r: (r.path, r.line, r.message)) if list_owed else ():
+            print(f"  OWED {r}")
+        if reader.owed:
+            print(f"  NOTE {len(reader.owed)} result(s) of a second compiler are owed (`generate.py --check --owed` names them): "
+                  f"`run.py --compiler` and `measurements.py record` settle them; no test of ours waits for them (§5)")
     if reader.refusals:
         print(f"{VERDICT}RED — {len(reader.refusals)} refusal(s) over {len(reader.cases)} test(s) ===")
         return 1, reader
@@ -2140,8 +2148,8 @@ def generate(root: Path, inputs: Inputs, problems: list[Problem], out: Path | No
               f"its control {case.control} marks no line, so a report of the element alone passes it (§3.2)")
     suites = sum(1 for c in reader.cases if c.in_suite)
     if reader.stale:
-        print(f"{VERDICT}RED — {len(reader.stale)} record(s) are out of date (a test no longer held, a test with no "
-              f"recorded verdict, or a failure with no cause or link), over {len(reader.cases)} test(s); "
+        print(f"{VERDICT}RED — {len(reader.stale)} record(s) are out of date (they name a test no longer held), "
+              f"over {len(reader.cases)} test(s); "
               f"{'the suites are written, ' if out is not None else ''}`run.py --record-baseline` and "
               f"`measurements.py record` bring them up to date ===")
         return 1, reader
@@ -2153,6 +2161,7 @@ def generate(root: Path, inputs: Inputs, problems: list[Problem], out: Path | No
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--check", action="store_true", help="the refusals only, writing nothing (the gate audit)")
+    ap.add_argument("--owed", action="store_true", help="also name every result a second compiler's measurement owes")
     ap.add_argument("--self-test", action="store_true",
                     help="prove every refusal and the manifests on planted trees, then run every case file of selftests/")
     ap.add_argument("--out", type=Path, metavar="DIR", help="write the manifests to DIR (default: suites/, with the report)")
@@ -2164,7 +2173,7 @@ def main(argv: list[str]) -> int:
         ap.error("--check writes nothing, so it takes no --out")
     inputs, problems = repository_inputs()
     rc, _ = generate(SUITE, inputs, problems, None if args.check else (args.out or OUT),
-                     report=args.report or args.out is None)
+                     report=args.report or args.out is None, list_owed=args.owed)
     return rc
 
 
@@ -2671,17 +2680,18 @@ def self_test() -> int:
               rc_np == 1 and np_paths == ["measurements/stub/85/accepted.json"],
               [str(r) for r in np_reader.refusals][:4])
         shutil.rmtree(root / "measurements")
-        # A second compiler's failure with no cause or no link beyond the edition's stored count leaves the tree RED, the suites
-        # written, and one within it is no fault (§5).
+        # A second compiler's failure with no cause or no link beyond the edition's stored count is owed, and one within it is not (§5).
         linkless = {"verdict": "FAIL", "bucket": "compile: x", "cause": "gnucobol-nonconformance", "citation": "§1985:I.1.5.1"}
         ceilings: dict[int, tuple[int, list[str]]] = {}
+        blocked = False
         for ceiling in (0, 1):
             _plant(root, {"measurements/stub/record.json": json.dumps({"version": "stub 1", "complete": [], "owed": {"85": ceiling}}),
                           "measurements/stub/85/unverified.json": json.dumps(linkless)})
             _, owed_reader = generate(root, inputs, [], None, echo=False)
-            ceilings[ceiling] = (len(owed_reader.refusals), [r.path for r in owed_reader.stale if "upstream note" in r.message])
-        check("arm: a failure linked to no upstream note beyond the edition's stored count is reported at the header, one within it is not",
-              ceilings == {0: (0, ["measurements/stub/record.json"]), 1: (0, [])}, str(ceilings))
+            ceilings[ceiling] = (len(owed_reader.refusals), [r.path for r in owed_reader.owed if "upstream note" in r.message])
+            blocked |= any("upstream note" in r.message for r in owed_reader.stale)
+        check("arm: a failure linked to no upstream note beyond the edition's stored count is owed at the header and no fault of the tree, one within it is not",
+              ceilings == {0: (0, ["measurements/stub/record.json"]), 1: (0, [])} and not blocked, str(ceilings))
         shutil.rmtree(root / "measurements")
         # WiseOwl's own recorded failure reaches the wiseowl manifest as `recorded-failure` on that test's entry at that edition, and
         # on no other entry: the one place a runner reads it (§5).
@@ -2726,18 +2736,18 @@ def self_test() -> int:
         check("arm: a cleared test measured with no baseline entry is an out-of-date record against the baseline file it lacks, "
               "and an uncleared measured test is not",
               rc_unb == 1 and not unb_reader.refusals
-              and [r.path for r in unb_reader.stale if r.path.startswith("baselines/")] == ["baselines/stub/85/accepted.json"],
-              [str(r) for r in unb_reader.refusals + unb_reader.stale][:4])
+              and [r.path for r in unb_reader.owed if r.path.startswith("baselines/")] == ["baselines/stub/85/accepted.json"],
+              [str(r) for r in unb_reader.refusals + unb_reader.owed][:4])
         _plant(root, {"baselines/stub/85/accepted.json": json.dumps({"verdict": "FAIL"})})
         _, unb_differs = generate(root, inputs, [], None, echo=False)
         check("arm: ... and so is a baseline entry that says another verdict",
-              [r.path for r in unb_differs.stale if r.path.startswith("baselines/")] == ["baselines/stub/85/accepted.json"]
-              and any("says FAIL" in r.message for r in unb_differs.stale), [str(r) for r in unb_differs.stale][:4])
+              [r.path for r in unb_differs.owed if r.path.startswith("baselines/")] == ["baselines/stub/85/accepted.json"]
+              and any("says FAIL" in r.message for r in unb_differs.owed), [str(r) for r in unb_differs.owed][:4])
         _plant(root, {"baselines/stub/85/accepted.json": json.dumps({"verdict": "PASS"})})
         _, carried_reader = generate(root, inputs, [], None, echo=False)
         check("arm: ... and a baseline that carries the verdict reports nothing against it (the fixture's catalog has no "
               "row for the test, so its measurement is a stale record of its own)",
-              not [r for r in carried_reader.stale if r.path.startswith("baselines/")], [str(r) for r in carried_reader.stale][:4])
+              not [r for r in carried_reader.owed if r.path.startswith("baselines/")], [str(r) for r in carried_reader.owed][:4])
         shutil.rmtree(root / "measurements")
         (root / "suites").mkdir()
         for stub in ("profiles", "adapters"):
@@ -3069,6 +3079,10 @@ def self_test() -> int:
                                              "control: ok", "source-format: fixed"],
                                             _PROGRAM[:9] + ["<<         MOVE 1 TO W-A"] + _PROGRAM[9:]),
                                      "witnessing the argument rule AR-1.1.1-1: state why"),
+        "flag syntax on an RV row": ("cases/1.1.1-Rule/rv-flag.cob",
+                                     _fixed(["id: rv-flag", "rules: [RV-1.1.1-1]", "flag: {kind: syntax, at: [85]}",
+                                             "control: ok", "source-format: fixed"], _PROGRAM[:9] + ["<<         MOVE 3 TO W-A"] + _PROGRAM[9:]),
+                                     "witnessing the returned-value rule RV-1.1.1-1: state why"),
         "flag syntax on a documentation row": ("cases/1.1.1-Rule/doc-flag.cob",
                                      _fixed(["id: doc-flag", "rules: [DOC-A.1-9]", "flag: {kind: syntax, at: [85], why: \"x\"}",
                                              "control: ok", "source-format: fixed"],
@@ -3381,7 +3395,11 @@ def self_test() -> int:
     base["cases/1.1.1-Rule/ar-why.cob"] = _fixed(
         ["id: ar-why", "rules: [AR-1.1.1-1]", "flag: {kind: syntax, at: [85], why: \"the class of argument-1 is a syntax rule's\"}",
          "control: ok", "source-format: fixed"], _PROGRAM[:9] + ["<<         MOVE 1 TO W-A"] + _PROGRAM[9:])
-    diagnostics = {t: {"refuse-at": ["85"], "expect": "X"} for t in ("ar-why", "doc-flag",
+    # A returned-value rule that states the class of the value, which a syntax rule reads, with its `why` (§3.2).
+    base["cases/1.1.1-Rule/rv-why.cob"] = _fixed(
+        ["id: rv-why", "rules: [RV-1.1.1-1]", "flag: {kind: syntax, at: [85], why: \"the class of the value is what a syntax rule reads\"}",
+         "control: ok", "source-format: fixed"], _PROGRAM[:9] + ["<<         MOVE 2 TO W-A"] + _PROGRAM[9:])
+    diagnostics = {t: {"refuse-at": ["85"], "expect": "X"} for t in ("ar-why", "rv-why", "rv-flag", "doc-flag",
         "no-control", "late-control", "gr-flag", "unmarked", "loud", "ar-flag", "early-flag", "weak-ctl", "refused-there")}
     diagnostics["ghost"] = {"refuse-at": ["85"], "expect": "X"}
     diagnostics["ok"] = {"refuse-at": ["85"], "expect": "X"}
@@ -3395,7 +3413,8 @@ def self_test() -> int:
         # A rule the newest text lacks (§3.5): its id is qualified with the edition whose text prints it, and its band ends there.
         qualified = {"rule-id": "GR-1.1.1-7@2002", "section": "1.1.1", "kind": "GR", "editions": "85,2002",
                      "verdict": "CONFORMS", "test-ref": "", "derivation": "", "code-location": "src/x.cs", "notes": "n"}
-        planted = replace(planted, rows={**planted.rows, qualified["rule-id"]: qualified})
+        returned = qualified | {"rule-id": "RV-1.1.1-1", "kind": "RV", "editions": "85,2002,2014,2023"}
+        planted = replace(planted, rows={**planted.rows, **{r["rule-id"]: r for r in (qualified, returned)}})
         rc_bad, reader = generate(root, planted, [("implementor-defined.json", "planted")], None, echo=False)
         refused = [str(r) for r in reader.refusals]
         check("arm: a tree with refused tests is RED", rc_bad == 1)
@@ -3403,8 +3422,9 @@ def self_test() -> int:
             # A refusal is filed against the planted file, or against the folder holding it.
             hit = [r for r in reader.refusals if (path == r.path or path.startswith(r.path + "/")) and want in r.message]
             check(f"arm: {name} is refused ({want})", bool(hit), [r for r in refused if r.startswith(path)][:6])
-        check("arm: flag syntax on an argument rule with its `why` is accepted", not any("/ar-why.cob" in r for r in refused),
-              [r for r in refused if "/ar-why.cob" in r])
+        for kind, name in (("an argument", "ar-why"), ("a returned-value", "rv-why")):
+            check(f"arm: flag syntax on {kind} rule with its `why` is accepted", not any(f"/{name}.cob" in r for r in refused),
+                  [r for r in refused if f"/{name}.cob" in r])
         check("arm: the marked line of a `directive` test's control is not refused", not any("/dir-ctl.cob" in r for r in refused),
               [r for r in refused if "dir-ctl" in r][:3])
         for ok in ("two-editions", "later-rule", "refused-there"):

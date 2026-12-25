@@ -1,0 +1,10 @@
+{"rule-digest": "7a3d633d99aadfbb",
+ "parts": [
+  {"id": "numeric", "text": "class numeric arguments are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "refuse", "text": "an argument of another class is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "AR-15_77_3-1", "test-digest": "bddcb6dfc26f214d", "shows": ["numeric"], "how": "read", "reader": "sonnet"},
+  {"test": "g2-rem-class-numeric-shapes", "test-digest": "82b9f7263388e6f2", "shows": ["numeric"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_f39_02", "test-digest": "19cefdd23bdeaaa3", "shows": ["numeric"], "how": "read", "reader": "sonnet"},
+  {"test": "rem-alphanumeric-argument-1", "test-digest": "11b6929ece89b9e7", "shows": ["refuse"], "how": "read", "reader": "sonnet"},
+  {"test": "rem-alphanumeric-argument-2", "test-digest": "527d6482030bd1cc", "shows": ["refuse"], "how": "read", "reader": "sonnet"}]}

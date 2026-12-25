@@ -530,7 +530,7 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
         // to remember to ask (ExplicitReferenceRules).
         // A statement bound to nothing is a gated one, whose gate is the whole answer.
         if (data.Edition.ErrorsRecorded == errorMark && core is not BoundNop)
-            ExplicitReferenceRules.Screen(s, data.State.ResolvedOperands, data.Edition);
+            ExplicitReferenceRules.Screen(s, data);
         bool drewError = data.Edition.ErrorsRecorded != errorMark;
         // ⛔ A STATEMENT AN EXPANSION OWNS: a site of this statement met a question only an expansion of
         // the parameterized definition being bound as itself can answer (EditionContext.NoteExpansionDeferred). Its own
@@ -732,7 +732,9 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
             switch (node)
             {
                 case Core.DataReferenceContext dref:
-                    if (Ctx.Refs.NamedItem(dref) is { } named
+                    // A data name is looked up without identifying the reference, so this screen records nothing: what the statement's
+                    // own binder records is what ExplicitReferenceRules reads at every edition.
+                    if ((Ctx.Refs.ProbeDeclaration(dref) ?? Ctx.Refs.NamedItem(dref)) is { } named
                         ? IsGatedMessageTag(named)
                         : dref.cobolWord() is { } word && Intrinsic.SignatureOf(word.Start) is { } keywordOmitted && NamesGatedMessageTag(keywordOmitted))
                         return true;

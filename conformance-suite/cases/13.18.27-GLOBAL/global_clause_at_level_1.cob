@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: global_clause_at_level_1
       *> rules: [SR-13.18.27.3-1, 2014-SR-13.18.27.2-1,
-      *>    2002-SR-13.16.25.2-1]
+      *>    2002-SR-13.16.25.2-1, FMT-13.16.2]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

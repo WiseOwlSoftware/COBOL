@@ -1,0 +1,8 @@
+{"rule-digest": "3b1f71b08f643d04",
+ "parts": [
+  {"id": "several", "text": "the clause defines one or more printable items", "observable": "yes", "restricts": "no"},
+  {"id": "omitted", "text": "an item without the clause is not printed", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_14_3-1", "test-digest": "c9bfdc096fc0c809", "shows": ["omitted"], "how": "read", "reader": "opus"},
+  {"test": "column_placement_every_operand", "test-digest": "2fdabca0dadf67a5", "shows": ["several"], "how": "read", "reader": "sonnet"},
+  {"test": "g2col01_multiple_column", "test-digest": "52f7f0e6d6860085", "shows": ["several"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "6a546e7ae058660f",
+ "parts": [
+  {"id": "rule", "text": "a declarative statement begins with USE and directs actions for conditions met while other statements run", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_4-p3", "test-digest": "d8c38c960c124655", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb367_use_procedure_is_the_section", "test-digest": "718025b8f9821f5e", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

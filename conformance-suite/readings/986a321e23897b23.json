@@ -1,0 +1,13 @@
+{"rule-digest": "986a321e23897b23",
+ "parts": [
+  {"id": "form", "text": "an integer YYYY * 1000 + DDD", "observable": "yes", "restricts": "no"},
+  {"id": "year", "text": "a year after 1600", "observable": "yes", "restricts": "no"},
+  {"id": "day", "text": "a day of the year valid for the year", "observable": "yes", "restricts": "no"},
+  {"id": "integer-only", "text": "an argument that is not an integer is not allowed", "observable": "yes", "restricts": "yes"},
+  {"id": "outside", "text": "a date that is not valid makes the result undefined", "observable": "no", "restricts": "no", "clause": "§1989:A.2.2", "quote": "then the result of such a reference is undefined"}],
+ "pairs": [
+  {"test": "1989-AR-A_2_17_3-1", "test-digest": "a0561a910f48d6e7", "shows": ["form", "year"], "how": "read", "reader": "opus"},
+  {"test": "fn85-integer-arguments-ok", "test-digest": "7471b767c43452b6", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "fn85-integer-of-day-argument-with-a-fraction", "test-digest": "5cfcd9f9346b31d1", "shows": ["integer-only"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_f36_02", "test-digest": "a3c838a1c687ee2d", "shows": ["form", "year", "day"], "how": "read", "reader": "opus"},
+  {"test": "pb5130_integer_date_year_10000_85", "test-digest": "144a897326d421af", "shows": ["form", "year", "day"], "how": "read", "reader": "opus"}]}

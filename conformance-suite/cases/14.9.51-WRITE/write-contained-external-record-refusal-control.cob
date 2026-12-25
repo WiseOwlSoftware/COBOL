@@ -7,8 +7,8 @@
       *> The legal twin of a contained WRITE of a record of an external
       *> file whose entry is not global (ISO 14.9.51.3 SR21): here the
       *> file description entry that holds the record has a GLOBAL
-      *> clause, so the contained program writes it without describing
-      *> the file again.
+      *> clause. The contained program also describes the external file
+      *> itself.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. C4WXOK.
        ENVIRONMENT DIVISION.
@@ -28,6 +28,14 @@
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. C4WXOKI.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT F1 ASSIGN TO "c4wext.dat".
+       DATA DIVISION.
+       FILE SECTION.
+       FD F1 IS EXTERNAL.
+       01 R2 PIC X(5).
        PROCEDURE DIVISION.
        M.
            MOVE "INNER" TO R1.

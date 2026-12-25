@@ -1,0 +1,5 @@
+{"rule-digest": "b5b96fdd585b6ba4",
+ "parts": [
+  {"id": "initiates", "text": "OPEN begins the processing of the file", "observable": "yes", "restricts": "no"},
+  {"id": "obsolete", "text": "REVERSED is an obsolete element", "observable": "no", "restricts": "no", "clause": "§1985:VII.4.3.1 p1", "quote": "The REVERSED phrase is an obsolete element in Standard COBOL"}],
+ "pairs": []}

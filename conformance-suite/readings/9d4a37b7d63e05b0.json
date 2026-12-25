@@ -1,0 +1,8 @@
+{"rule-digest": "9d4a37b7d63e05b0",
+ "parts": [
+  {"id": "select", "text": "only the corresponding items of the two groups take part", "observable": "yes", "restricts": "no"},
+  {"id": "separate", "text": "the results are those of one separate SUBTRACT for each pair", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_44_4-5", "test-digest": "7b369791e186af07", "shows": ["select"], "how": "read", "reader": "opus"},
+  {"test": "pb229_corresponding_size_error_per_pair", "test-digest": "074e06e77a39c6b3", "shows": ["separate"], "how": "read", "reader": "opus"},
+  {"test": "pb8042_corresponding_dynamic_table", "test-digest": "d9ca5783ee6f3221", "shows": ["select"], "how": "read", "reader": "opus"}]}

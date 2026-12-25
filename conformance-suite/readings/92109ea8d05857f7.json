@@ -1,0 +1,11 @@
+{"rule-digest": "92109ea8d05857f7",
+ "parts": [
+  {"id": "accepted", "text": "NEXT GROUP within the page limit", "observable": "yes", "restricts": "no"},
+  {"id": "absolute", "text": "the integer is greater than the last line of the footing and not greater than the page limit", "observable": "yes", "restricts": "yes"},
+  {"id": "relative", "text": "the sum is not greater than the page limit", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g85_f01_04", "test-digest": "fffedd56d1aca56d", "shows": ["accepted"], "how": "read", "reader": "opus"},
+  {"test": "rw85-body-and-footing-next-group-ok", "test-digest": "dfeba1e51baa1844", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "rw85-page-footing-next-group-not-greater", "test-digest": "6ddad1a90c8772d9", "shows": ["absolute"], "how": "read", "reader": "sonnet"},
+  {"test": "rw85-page-footing-next-group-past-the-page", "test-digest": "b565983aa3942587", "shows": ["absolute"], "how": "read", "reader": "sonnet"},
+  {"test": "rw85-page-footing-next-group-relative-sum", "test-digest": "2aaf44365cdcee35", "shows": ["relative"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,8 @@
+{"rule-digest": "88f7382ed4974586",
+ "parts": [
+  {"id": "nonfatal", "text": "a non-fatal condition lets execution continue", "observable": "yes", "restricts": "no"},
+  {"id": "fatal", "text": "a fatal one ends the run", "observable": "yes", "restricts": "no"},
+  {"id": "level", "text": "a level 1 or 2 name takes the category of the level 3 condition raised", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_12_1_5-p3", "test-digest": "ab86f21f2ea6c048", "shows": ["nonfatal"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-14_5_12_1_5-p3-2", "test-digest": "aeb1c80ed040fc9e", "shows": ["fatal", "level"], "how": "read", "reader": "sonnet"}]}

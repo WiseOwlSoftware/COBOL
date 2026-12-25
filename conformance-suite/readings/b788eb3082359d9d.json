@@ -1,0 +1,4 @@
+{"rule-digest": "b788eb3082359d9d",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "no", "clause": "§2023:A.3", "quote": "The BLOCK CONTAINS clause has no effect if the operating environment does not support the required features"}],
+ "pairs": []}

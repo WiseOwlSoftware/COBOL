@@ -1,0 +1,4 @@
+{"rule-digest": "4b751f0c3976c4bc",
+ "parts": [
+  {"id": "rule", "text": "gives the parts of a format a name", "observable": "no", "restricts": "no", "clause": "§2014:15.3.1", "quote": "The portions of the format are considered subfields of the format"}],
+ "pairs": []}

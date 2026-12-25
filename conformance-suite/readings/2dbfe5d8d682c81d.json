@@ -1,0 +1,8 @@
+{"rule-digest": "2dbfe5d8d682c81d",
+ "parts": [
+  {"id": "rule", "text": "value equals argument-1 minus INTEGER-PART(argument-1)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_32_3-1", "test-digest": "2693ca2eaa18337b", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "g2-fraction-part-standard-arithmetic", "test-digest": "d44692f844d32fbc", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_integer_family_notes", "test-digest": "e810e8cf732b41fc", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb4622_float_item_function_value_standard_decimal", "test-digest": "da4570040595a680", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,13 @@
+{"rule-digest": "9711b23bc7227d11",
+ "parts": [
+  {"id": "same", "text": "the same processing as for a GENERATE data-name statement (control breaks, sums, page and heading processing)", "observable": "yes", "restricts": "no"},
+  {"id": "no-detail", "text": "no detail is printed", "observable": "yes", "restricts": "no"},
+  {"id": "terms", "text": "the terms summary reporting and summary report", "observable": "no", "restricts": "no", "clause": "§2023:14.9.16.4 GR2", "quote": "This process is called summary reporting"}],
+ "pairs": [
+  {"test": "1985-GR-XIII_3_20_4-11", "test-digest": "74545a820ad599f9", "shows": ["same"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "FMT-14_9_16_2", "test-digest": "890680313d5cfa23", "shows": ["same"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g85_f29_04", "test-digest": "f5dec3a37dafe88c", "shows": ["same", "no-detail"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1c12_generate_detail_and_summary", "test-digest": "bfddcddb56ae2abc", "shows": ["same", "no-detail"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5249_generate_report_name_sum_upon", "test-digest": "2f048f00a6b5312c", "shows": ["same"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5337_generate_report_name_runs_detail_use", "test-digest": "18d3ef8967331df8", "shows": ["same"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5337_generate_report_name_sums_detail_entry", "test-digest": "fccc020ba46f4bfb", "shows": ["same"], "how": "read", "reader": "claude-opus-5-6"}]}

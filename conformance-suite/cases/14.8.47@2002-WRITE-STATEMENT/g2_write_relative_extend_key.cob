@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: g2_write_relative_extend_key
       *> rules: [2002-GR-14.8.47.3-26, 2014-GR-14.9.47.3-27,
-      *>    2014-GR-14.9.47.3-26]
-      *> accept: [2002, 2014]
+      *>    2014-GR-14.9.47.3-26, GR-14.9.51.4-30]
+      *> accept: {from: 2002}
       *> requires: [A.3-34, A.4.13]
       *> source-format: fixed
       *>---

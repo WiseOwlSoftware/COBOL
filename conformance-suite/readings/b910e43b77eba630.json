@@ -1,0 +1,5 @@
+{"rule-digest": "b910e43b77eba630",
+ "parts": [
+  {"id": "rule", "text": "a reference to other pages", "observable": "no", "restricts": "no", "clause": "§1985:XIII.3.5.4", "quote": "are presented in alphabetical order beginning on page XIII-14"}],
+ "pairs": [
+  {"test": "pb7034_report_clause_and_rd_forms_85", "test-digest": "713a2a49b84c2da3", "shows": [], "how": "read", "reader": "opus"}]}

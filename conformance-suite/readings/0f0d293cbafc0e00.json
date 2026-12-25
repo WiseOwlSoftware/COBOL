@@ -1,0 +1,10 @@
+{"rule-digest": "0f0d293cbafc0e00",
+ "parts": [
+  {"id": "rule", "text": "value equals SIGN(a) * INTEGER(ABS(a))", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_32-p2", "test-digest": "c6206ed6fb6a60cd", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_38_3-1", "test-digest": "17034aa66d8bc580", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "g2-integer-part-standard-arithmetic", "test-digest": "8523eeebac8bb08a", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_integer_family_notes", "test-digest": "e810e8cf732b41fc", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_integer_floor_85", "test-digest": "70ac24e0aa7471e3", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb2_float_argument_exact_family", "test-digest": "1cc7c34261c1a4d4", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

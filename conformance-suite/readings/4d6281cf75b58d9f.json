@@ -1,0 +1,14 @@
+{"rule-digest": "4d6281cf75b58d9f",
+ "parts": [
+  {"id": "first", "text": "a) absent LINE clauses at the start do not position the group", "observable": "yes", "restricts": "no"},
+  {"id": "lines", "text": "b) absent lines do not overlap", "observable": "yes", "restricts": "no"},
+  {"id": "limit", "text": "c) absent trailing lines do not exceed the lower limit", "observable": "yes", "restricts": "no"},
+  {"id": "fit", "text": "d) absent lines do not count in the page fit test", "observable": "yes", "restricts": "no"},
+  {"id": "items", "text": "e) absent items do not overlap", "observable": "yes", "restricts": "no"},
+  {"id": "width", "text": "f) absent trailing items do not exceed the page width", "observable": "yes", "restricts": "no"},
+  {"id": "sum", "text": "g) an absent sum is not printed and not reset", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_33_3-4-2", "test-digest": "5510428d94d59322", "shows": ["first", "lines", "limit", "fit", "items", "width"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "GR-13_18_41_4-3", "test-digest": "e7be5011b5867ec2", "shows": ["sum"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "present_when_absent_lines_and_items_do_not_count", "test-digest": "67c60c3774d729bd", "shows": ["first", "lines", "limit", "fit", "items", "width"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "present_when_items_lines_and_groups", "test-digest": "373436fddf2654dd", "shows": ["first", "lines", "limit", "fit", "items", "width"], "how": "read", "reader": "claude-sonnet-5-6"}]}

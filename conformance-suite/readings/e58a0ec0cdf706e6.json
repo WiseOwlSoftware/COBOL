@@ -1,0 +1,4 @@
+{"rule-digest": "e58a0ec0cdf706e6",
+ "parts": [
+  {"id": "size", "text": "without the clause the record description gives the size of the record", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

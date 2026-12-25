@@ -1,0 +1,7 @@
+{"rule-digest": "a4bf6470c4d38516",
+ "parts": [
+  {"id": "times", "text": "expression-1 is the number of retries after the first failure", "observable": "yes", "restricts": "no"},
+  {"id": "interval", "text": "the interval between attempts", "observable": "implementor", "restricts": "no", "clause": "§2002:14.6.8.2", "quote": "The implementor determines the interval between these attempts"},
+  {"id": "roundup", "text": "a non-integer value is rounded up to the next whole number", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_6_8_2-1", "test-digest": "f2a3aad4d007ce7b", "shows": [], "how": "read", "reader": "sonnet"}]}

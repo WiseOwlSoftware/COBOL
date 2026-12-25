@@ -1,0 +1,9 @@
+{"rule-digest": "bb579b3b4884b5c4",
+ "parts": [
+  {"id": "program", "text": "if and only if that source element is a factory definition, an instance definition, or an interface definition (not in a program definition)", "observable": "yes", "restricts": "yes"},
+  {"id": "function", "text": "if and only if that source element is a factory definition, an instance definition, or an interface definition (not in a function definition)", "observable": "yes", "restricts": "yes"},
+  {"id": "method", "text": "but not in a method definition", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-14_2_2-12", "test-digest": "ce53ffa7d9870e80", "shows": ["function"], "how": "read", "reader": "opus"},
+  {"test": "l1c22-format3-in-method", "test-digest": "541c3f4b958e8cb6", "shows": ["method"], "how": "read", "reader": "opus"},
+  {"test": "l1c22-format3-in-program", "test-digest": "fb296c3e0e3dd31a", "shows": ["program"], "how": "read", "reader": "opus"}]}

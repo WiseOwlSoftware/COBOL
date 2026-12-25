@@ -1,0 +1,7 @@
+{"rule-digest": "ff177585418f8f33",
+ "parts": [
+  {"id": "acc", "text": "a time format accepted", "observable": "yes", "restricts": "no"},
+  {"id": "ref", "text": "any other content refused", "observable": "implementor", "restricts": "yes", "clause": "§2023:4.2.2", "quote": "it is left to the implementor's discretion to determine what is syntactically distinguishable"}],
+ "pairs": [
+  {"test": "formatted_time_literal_types", "test-digest": "c3d66e4a6d75cd20", "shows": ["acc"], "how": "read", "reader": "opus"},
+  {"test": "suite14_datetime_formats", "test-digest": "2be637bdf770e4e2", "shows": ["acc"], "how": "read", "reader": "opus"}]}

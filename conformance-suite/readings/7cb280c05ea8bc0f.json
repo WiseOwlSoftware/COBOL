@@ -1,0 +1,4 @@
+{"rule-digest": "7cb280c05ea8bc0f",
+ "parts": [
+  {"id": "rule", "text": "the value for a runtime element that is not COBOL", "observable": "implementor", "restricts": "no", "clause": "§2023:15.65.4 RV3", "quote": "the implementor shall document what value is returned"}],
+ "pairs": []}

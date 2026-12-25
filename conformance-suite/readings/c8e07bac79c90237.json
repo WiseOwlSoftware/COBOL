@@ -1,0 +1,6 @@
+{"rule-digest": "c8e07bac79c90237",
+ "parts": [
+  {"id": "rule", "text": "names the contained statement (definition)", "observable": "no", "restricts": "no", "clause": "§2023:14.5.3.3", "quote": "A contained statement is also referred to as a nested statement."}],
+ "pairs": [
+  {"test": "2002-GR-14_4_2_2-p3", "test-digest": "228e75627c648e43", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb3830_phrase_association", "test-digest": "46279b0a8b0814b0", "shows": [], "how": "read", "reader": "sonnet"}]}

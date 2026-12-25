@@ -1,0 +1,6 @@
+{"rule-digest": "a9a6618e2f675a39",
+ "parts": [
+  {"id": "epoch", "text": "integer date 1 is 1601-01-01", "observable": "yes", "restricts": "no"},
+  {"id": "monday", "text": "it was a Monday, DAY-OF-WEEK 1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-15_4-p2", "test-digest": "bf11e7b0a17609d4", "shows": ["epoch", "monday"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,14 @@
+{"rule-digest": "24a55090bf0cfdf7",
+ "parts": [
+  {"id": "alph", "text": "class alphabetic is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "alnum", "text": "class alphanumeric is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "nat", "text": "class national is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "refuse", "text": "another class is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-AR-15_40_2-2", "test-digest": "670aa6cb932008b2", "shows": ["alph", "alnum"], "how": "read", "reader": "sonnet"},
+  {"test": "AR-15_51_3-2", "test-digest": "2bc81594396b3a5c", "shows": ["alph", "alnum"], "how": "read", "reader": "sonnet"},
+  {"test": "AR-15_85_3-2", "test-digest": "a1f5e8a2b7a90651", "shows": ["alnum"], "how": "read", "reader": "sonnet"},
+  {"test": "g2-stdcmp-argument-classes", "test-digest": "4238ea09bf0037d2", "shows": ["alph", "alnum", "nat"], "how": "read", "reader": "sonnet"},
+  {"test": "locale-compare-numeric-argument-2", "test-digest": "f7d36784cb3a825b", "shows": ["refuse"], "how": "read", "reader": "sonnet"},
+  {"test": "locale_compare_in_every_locale", "test-digest": "a81ae5d28101b06c", "shows": ["alph", "alnum", "nat"], "how": "read", "reader": "sonnet"},
+  {"test": "standard-compare-numeric-argument-2", "test-digest": "f6754c74e9a87f1d", "shows": ["refuse"], "how": "read", "reader": "sonnet"}]}

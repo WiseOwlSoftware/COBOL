@@ -1,0 +1,6 @@
+{"rule-digest": "e55b218d875c28b9",
+ "parts": [
+  {"id": "reach", "text": "the occurrences up to the count are handled and the next one is not", "observable": "yes", "restricts": "no"},
+  {"id": "activation", "text": "the logical path of a known destination is activated", "observable": "implementor", "restricts": "no", "clause": "§2002:A.1.2.3 GR4", "quote": "shall have been previously defined to the message control system (MCS)"}],
+ "pairs": [
+  {"test": "2002-GR-A_2_3_3-5", "test-digest": "a3031c7e517e6266", "shows": ["reach"], "how": "read", "reader": "claude-opus-5-6"}]}

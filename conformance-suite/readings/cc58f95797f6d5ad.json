@@ -1,0 +1,5 @@
+{"rule-digest": "cc58f95797f6d5ad",
+ "parts": [
+  {"id": "rule", "text": "a report is produced from the description of its appearance", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-XIII_1_1-p1", "test-digest": "f7ad31e552c9b07c", "shows": ["rule"], "how": "read", "reader": "opus"}]}

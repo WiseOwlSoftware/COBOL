@@ -1,0 +1,5 @@
+{"rule-digest": "62c01b68f6c3e935",
+ "parts": [
+  {"id": "rule", "text": "FUNCTION NATIONAL-OF ( argument-1 [ argument-2 ] )", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "boolean_and_national_functions", "test-digest": "59c9c5c9646aad63", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

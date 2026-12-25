@@ -1,0 +1,6 @@
+{"rule-digest": "1a3735993cac1586",
+ "parts": [
+  {"id": "rule", "text": "the syntax of the element is accepted (the item only says that support is processor-dependent; what the element does belongs to its own rules)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb116_sqrt_standard_decimal", "test-digest": "06ca4739c6c5f436", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1510_intermediate_rounding_nearest_even_tie", "test-digest": "e9ca156b34bdded8", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

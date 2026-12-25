@@ -1,0 +1,10 @@
+{"rule-digest": "0bc079f5a22c721f",
+ "parts": [
+  {"id": "align", "text": "the data is aligned on the decimal point", "observable": "yes", "restricts": "no"},
+  {"id": "larger", "text": "a) a larger item: right justified, space fill", "observable": "yes", "restricts": "no"},
+  {"id": "smaller", "text": "b) a smaller item: the leftmost characters are truncated, EC-LOCALE-SIZE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_38_4-14", "test-digest": "bdbf3e2d3f6a6c40", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "GR-13_18_40_5-14", "test-digest": "062bc4ea295f6f60", "shows": ["larger"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite02_locale_picture_smaller_than_the_result", "test-digest": "9f0c7aa8e261523d", "shows": ["align", "smaller"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_locale_picture_current", "test-digest": "61a105744ec435ac", "shows": ["align"], "how": "read", "reader": "sonnet"}]}

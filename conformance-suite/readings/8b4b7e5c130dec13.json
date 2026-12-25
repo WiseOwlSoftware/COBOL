@@ -1,0 +1,17 @@
+{"rule-digest": "8b4b7e5c130dec13",
+ "parts": [
+  {"id": "size", "text": "integer-1 is the number of lines of the page", "observable": "yes", "restricts": "no"},
+  {"id": "heading", "text": "the first line of a report or page heading", "observable": "yes", "restricts": "no"},
+  {"id": "first-detail", "text": "the first line of a body group", "observable": "yes", "restricts": "no"},
+  {"id": "last-detail", "text": "the last line of a control heading or detail", "observable": "yes", "restricts": "no"},
+  {"id": "footing", "text": "the last line of a control footing", "observable": "yes", "restricts": "no"},
+  {"id": "regions", "text": "a report or page heading is before FIRST DETAIL, and a page or report footing is after FOOTING", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-GR-XIII_3_10_8-3", "test-digest": "7e958cdeb68603ee", "shows": ["size"], "how": "read", "reader": "sonnet"},
+  {"test": "1985-GR-XIII_3_8_4-1", "test-digest": "6ffc5386df02672a", "shows": ["heading", "first-detail", "last-detail", "footing"], "how": "read", "reader": "opus"},
+  {"test": "rw85-page-footing-on-the-footing-line", "test-digest": "c7afe8bfb7b52d40", "shows": ["regions"], "how": "read", "reader": "sonnet"},
+  {"test": "rw85-page-heading-on-first-detail", "test-digest": "3598712785664bde", "shows": ["regions"], "how": "read", "reader": "sonnet"},
+  {"test": "rw85-report-footing-after-the-footing-line-ok", "test-digest": "f99f59623ad4a4ac", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "rw85-report-footing-on-the-footing-line", "test-digest": "67607ccac8471697", "shows": ["regions"], "how": "read", "reader": "sonnet"},
+  {"test": "rw85-report-heading-before-first-detail-ok", "test-digest": "9a24544b02984a43", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "rw85-report-heading-on-first-detail", "test-digest": "0913e808b6328d60", "shows": ["regions"], "how": "read", "reader": "sonnet"}]}

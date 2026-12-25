@@ -1,0 +1,7 @@
+{"rule-digest": "9dc9f4b5109dc17d",
+ "parts": [
+  {"id": "spaces", "text": "leading, trailing and embedded spaces are ignored in the value", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_56_3-1", "test-digest": "470774484d858fbf", "shows": ["spaces"], "how": "read", "reader": "sonnet"},
+  {"test": "numvalf_decimal_comma_and_spaces", "test-digest": "b803f94df89d30f2", "shows": ["spaces"], "how": "read", "reader": "sonnet"},
+  {"test": "pb60_numval_one_scan", "test-digest": "5d893a875e95830c", "shows": ["spaces"], "how": "read", "reader": "sonnet"}]}

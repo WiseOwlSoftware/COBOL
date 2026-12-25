@@ -1,0 +1,7 @@
+{"rule-digest": "121f92c128dea637",
+ "parts": [
+  {"id": "rule", "text": "an alphanumeric argument gives a numeric function", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_33-T1_1", "test-digest": "dc50c90fcc47f5e8", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "numeric_type_functions_return_fractions", "test-digest": "56e280ffded88205", "shows": ["rule"], "how": "read", "reader": "sonnet", "places": 2},
+  {"test": "suite14_lowest_algebraic_values", "test-digest": "979559aa94693902", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

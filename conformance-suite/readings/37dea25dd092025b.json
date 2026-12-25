@@ -1,0 +1,11 @@
+{"rule-digest": "37dea25dd092025b",
+ "parts": [
+  {"id": "alphanumeric", "text": "an alphanumeric group item to which data-name-1 is subordinate contains a SIGN clause", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "a national group item to which data-name-1 is subordinate contains a SIGN clause", "observable": "yes", "restricts": "no"},
+  {"id": "typed", "text": "a strongly-typed group item to which data-name-1 is subordinate contains a SIGN clause", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_47_3-5", "test-digest": "71064259e2d6394b", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-13_18_49_3-3", "test-digest": "a140471e787623a1", "shows": ["typed"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "g2-same-as-group-usage-sign", "test-digest": "3ae10cbeaddf4d8e", "shows": ["alphanumeric", "national", "typed"], "how": "read", "reader": "opus"},
+  {"test": "same_as_item_of_a_national_group_with_a_sign_clause", "test-digest": "1c082b9c3a384486", "shows": ["national", "typed"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "suite14_same_as_sign_of_group", "test-digest": "27dfc8ee81a32da5", "shows": ["alphanumeric"], "how": "read", "reader": "opus"}]}

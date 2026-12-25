@@ -1,0 +1,6 @@
+{"rule-digest": "d99c0ea688c2dd45",
+ "parts": [
+  {"id": "rule", "text": "the sequence begins at procedure-name-1 and ends with the execution of procedure-name-2, wherever they stand", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb440_perform_range_composition", "test-digest": "caaa5f1efe1f6aa1", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb440_perform_range_composition", "test-digest": "48ceaf204ef8f702", "shows": ["rule"], "how": "read", "reader": "opus"}]}

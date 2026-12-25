@@ -1,0 +1,6 @@
+{"rule-digest": "55bd5ab715d9892b",
+ "parts": [
+  {"id": "rule", "text": "integer-1 is the column of the leftmost character", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-XIII_3_11_4-2", "test-digest": "a768e8f563a31625", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g85_f30_01", "test-digest": "84e5c2377ffbfeb2", "shows": ["rule"], "how": "read", "reader": "opus"}]}

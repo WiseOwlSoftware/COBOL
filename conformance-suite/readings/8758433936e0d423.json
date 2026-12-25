@@ -1,0 +1,11 @@
+{"rule-digest": "8758433936e0d423",
+ "parts": [
+  {"id": "added", "text": "each addend is added to the sum counter during GENERATE and TERMINATE", "observable": "yes", "restricts": "no"},
+  {"id": "sign", "text": "with its algebraic sign", "observable": "yes", "restricts": "no"},
+  {"id": "expression", "text": "an arithmetic expression is added as COMPUTE does", "observable": "yes", "restricts": "no"},
+  {"id": "size-error", "text": "a size error of an addition sets the indicator", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_52_3-3", "test-digest": "0f7e9d2860fb3a8f", "shows": ["added", "sign"], "how": "read", "reader": "opus"},
+  {"test": "g2sum01_sum_cd_addends_timing", "test-digest": "abdce4fe149c9d46", "shows": ["added", "expression"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5643_sum_size_error_raise_time", "test-digest": "fd784c9743d0dbe2", "shows": ["size-error"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7713_standard_report_transfers_2002", "test-digest": "29b9344734854c60", "shows": ["added"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "009b1a32d5ebdfe2",
+ "parts": [
+  {"id": "rule", "text": "the implementor defines the accuracy of the time portion", "observable": "implementor", "restricts": "no", "clause": "§2014:15.34.3", "quote": "The implementor shall define the accuracy"}],
+ "pairs": [
+  {"test": "2014-RV-15_34_3-2", "test-digest": "fc8070bb0147182e", "shows": [], "how": "read", "reader": "sonnet"}]}

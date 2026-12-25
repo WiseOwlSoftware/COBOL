@@ -1,0 +1,7 @@
+{"rule-digest": "a147f1f303bf10bf",
+ "parts": [
+  {"id": "separate", "text": "characters that can be used for separating multiple reports written to the same file", "observable": "yes", "restricts": "no"},
+  {"id": "printer", "text": "or for specifying correct functioning of the printer device", "observable": "implementor", "restricts": "no", "clause": "§2023:A.1", "quote": "Report file (record structure). This item is required."}],
+ "pairs": [
+  {"test": "2002-GR-13_16_12-p1", "test-digest": "7a2b396864175671", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb1050_reports_share_file", "test-digest": "68a96e0f22e6f53b", "shows": ["separate"], "how": "read", "reader": "sonnet"}]}

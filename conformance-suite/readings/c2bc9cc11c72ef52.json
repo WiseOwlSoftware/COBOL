@@ -1,0 +1,10 @@
+{"rule-digest": "c2bc9cc11c72ef52",
+ "parts": [
+  {"id": "output", "text": "OPEN OUTPUT", "observable": "yes", "restricts": "no"},
+  {"id": "extend", "text": "OPEN EXTEND", "observable": "yes", "restricts": "no"},
+  {"id": "rewind", "text": "WITH NO REWIND", "observable": "yes", "restricts": "no"},
+  {"id": "several", "text": "several file-names, and both modes in one statement", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-FMT-XIII_4_5_2", "test-digest": "146c30614d80c022", "shows": ["output", "extend"], "how": "read", "reader": "opus"},
+  {"test": "g85_f19_05", "test-digest": "608ceacf6b4b26bd", "shows": ["output", "extend", "several"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7034_file_and_io_clause_forms_85", "test-digest": "36299b33cfb5d7a0", "shows": ["output", "rewind"], "how": "read", "reader": "sonnet"}]}

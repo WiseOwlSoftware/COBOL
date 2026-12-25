@@ -1,0 +1,14 @@
+{"rule-digest": "a21f028ee45753d2",
+ "parts": [
+  {"id": "value", "text": "the lowest algebraic value representable in argument-1", "observable": "yes", "restricts": "no"},
+  {"id": "anum1", "text": "argument type: alphanumeric (numeric-edited display) argument-1", "observable": "yes", "restricts": "no"},
+  {"id": "int1", "text": "argument type: integer argument-1", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "argument type: national argument-1", "observable": "yes", "restricts": "no"},
+  {"id": "num1", "text": "argument type: non-integer numeric argument-1", "observable": "yes", "restricts": "no"},
+  {"id": "int", "text": "an integer argument gives an integer function", "observable": "yes", "restricts": "no"},
+  {"id": "num", "text": "a non-integer argument gives a numeric function", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_46-T1_2", "test-digest": "fa96005a6484c898", "shows": ["value", "int1", "int"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_5-T22_41", "test-digest": "f223379d6bd41bad", "shows": ["value", "int1", "num1"], "how": "read", "reader": "sonnet"},
+  {"test": "algebraic_extremes_by_the_description", "test-digest": "c2651247205ad06e", "shows": ["value", "anum1", "int1", "national", "num1"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_lowest_algebraic_values", "test-digest": "979559aa94693902", "shows": ["value", "anum1", "int1", "num1", "num"], "how": "read", "reader": "sonnet"}]}

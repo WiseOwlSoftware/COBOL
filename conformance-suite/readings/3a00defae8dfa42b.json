@@ -1,0 +1,7 @@
+{"rule-digest": "3a00defae8dfa42b",
+ "parts": [
+  {"id": "partial", "text": "the number of characters used as a partial key", "observable": "yes", "restricts": "no"},
+  {"id": "alphanumeric", "text": "counted in alphanumeric positions", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "counted in national positions", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_41_4-13", "test-digest": "1d796c734ec0d3c6", "shows": ["partial", "alphanumeric"], "how": "read", "reader": "claude-opus-5-6"}]}

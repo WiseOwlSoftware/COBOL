@@ -1,0 +1,5 @@
+{"rule-digest": "754d4bed0e540331",
+ "parts": [
+  {"id": "term", "text": "says what the paragraph specifies", "observable": "no", "restricts": "no", "clause": "§1985:VII.2.10.1 p1", "quote": "The I-O-CONTROL paragraph specifies the points at which rerun is to be established"}],
+ "pairs": [
+  {"test": "1985-GR-VII_2_10_4-1", "test-digest": "e32c263ef9faf9c0", "shows": [], "how": "read", "reader": "opus"}]}

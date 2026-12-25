@@ -1,0 +1,8 @@
+{"rule-digest": "448169302fca3593",
+ "parts": [
+  {"id": "plain", "text": "without intrinsic or binary/float operands the composite of operands is at most 31 digits", "observable": "yes", "restricts": "yes"},
+  {"id": "excluded", "text": "with them, only the other operands' composite is limited", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "s14-composite-beside-binary", "test-digest": "697a468e5db9a999", "shows": ["excluded"], "how": "read", "reader": "sonnet"},
+  {"test": "suite02-composite-over-31-digits-control", "test-digest": "82387f340c45fd6f", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "suite02-composite-over-31-digits-flagged", "test-digest": "74c73c3887c68104", "shows": ["plain"], "how": "read", "reader": "sonnet"}]}

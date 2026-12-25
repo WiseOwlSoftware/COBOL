@@ -1,0 +1,5 @@
+{"rule-digest": "5578f9ae4abbb90a",
+ "parts": [
+  {"id": "open-only", "text": "only OPEN refers to a file that is not open", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:XIII.4.5.4", "quote": "no statement may be executed which references the file, either explicitly or implicitly, except for an OPEN statement"}],
+ "pairs": [
+  {"test": "1985-GR-XIII_4_5_4-2", "test-digest": "c056135d0b8689ea", "shows": ["open-only"], "how": "read", "reader": "opus"}]}

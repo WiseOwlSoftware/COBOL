@@ -1,0 +1,5 @@
+{"rule-digest": "6045066099b8a984",
+ "parts": [
+  {"id": "rule", "text": "integers give an integer", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf40_08", "test-digest": "c7174c10f8937c27", "shows": ["rule"], "how": "read", "reader": "opus"}]}

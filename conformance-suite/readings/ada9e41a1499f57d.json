@@ -4,4 +4,4 @@
   {"id": "subscript", "text": "every data-name: one in a subscript", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb5577-destination-global-subject", "test-digest": "92035d855b7f7551", "shows": ["data-name"], "how": "read", "reader": "opus"},
-  {"test": "pb5577-destination-global-subscript", "test-digest": "19263cded5955055", "shows": ["subscript"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5577-destination-global-subscript", "test-digest": "ade61448ac9daf1d", "shows": ["subscript"], "how": "read", "reader": "opus"}]}

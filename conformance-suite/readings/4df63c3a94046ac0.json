@@ -1,0 +1,6 @@
+{"rule-digest": "4df63c3a94046ac0",
+ "parts": [
+  {"id": "rule", "text": "mean of the greatest and the least argument", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "AR-15_62_3-1", "test-digest": "dcb89a14c5b9bd69", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_f37_04", "test-digest": "b2cbacce45d565dd", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

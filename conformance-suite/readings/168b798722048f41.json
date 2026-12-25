@@ -1,0 +1,8 @@
+{"rule-digest": "168b798722048f41",
+ "parts": [
+  {"id": "unknown-key", "text": "value 1 for an unknown symbolic destination after SEND, ENABLE OUTPUT and DISABLE OUTPUT", "observable": "yes", "restricts": "no"},
+  {"id": "unknown-purge", "text": "value 1 after PURGE", "observable": "yes", "restricts": "no"},
+  {"id": "known-keys", "text": "values 0, 2, 4, 5, 6 for destinations the MCS knows, and A-Z", "observable": "implementor", "restricts": "no", "clause": "§2002:A.1.2.3 GR4", "quote": "shall have been previously defined to the message control system (MCS)"}],
+ "pairs": [
+  {"test": "2002-GR-A_1_2_5-TA_2", "test-digest": "269667e1eccd9f9a", "shows": ["unknown-key"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "communication_status_and_error_keys_output", "test-digest": "17e52703e6369709", "shows": ["unknown-key", "unknown-purge"], "how": "read", "reader": "sonnet"}]}

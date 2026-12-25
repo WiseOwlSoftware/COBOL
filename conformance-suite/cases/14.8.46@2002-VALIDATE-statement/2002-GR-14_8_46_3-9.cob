@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 2002-GR-14_8_46_3-9
-      *> rules: [2002-GR-14.8.46.3-9]
+      *> rules: [2002-GR-14.8.46.3-9, 2002-GR-14.8.46.3-2]
       *> accept: [2002, 2014]
       *> requires: [A.4.14]
       *> source-format: fixed

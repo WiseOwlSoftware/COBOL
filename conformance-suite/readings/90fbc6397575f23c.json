@@ -1,0 +1,6 @@
+{"rule-digest": "90fbc6397575f23c",
+ "parts": [
+  {"id": "selected", "text": "selected according to the rules of the CORRESPONDING phrase", "observable": "yes", "restricts": "no"},
+  {"id": "separate", "text": "as if each pair of corresponding identifiers were in separate ADD statements", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_2_3-5", "test-digest": "8bb5319406aa96d0", "shows": ["selected", "separate"], "how": "read", "reader": "opus"}]}

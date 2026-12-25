@@ -1,0 +1,10 @@
+{"rule-digest": "c2eb2b92c65e7f40",
+ "parts": [
+  {"id": "raise", "text": "incorrect argument with no other exception sets EC-ARGUMENT-FUNCTION", "observable": "yes", "restricts": "no"},
+  {"id": "returned", "text": "an incorrect returned value also sets it", "observable": "yes", "restricts": "no"},
+  {"id": "other", "text": "an exception from item identification or expression evaluation is raised instead", "observable": "yes", "restricts": "no"},
+  {"id": "disabled", "text": "result when checking is not enabled", "observable": "implementor", "restricts": "no", "clause": "§2023:15.3", "quote": "the implementor defines the result of the function reference"}],
+ "pairs": [
+  {"test": "exception_of_an_argument_expression_is_the_one_raised", "test-digest": "3abf0739ca2bc016", "shows": ["raise", "other"], "how": "read", "reader": "sonnet"},
+  {"test": "operand_order_functions_before_operators", "test-digest": "c30af59938f368c1", "shows": ["raise"], "how": "read", "reader": "sonnet"},
+  {"test": "pb23_week_date_beyond_integer_date_form", "test-digest": "62c9364852e013a9", "shows": ["raise", "returned"], "how": "read", "reader": "sonnet"}]}

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7034_report_group_line_sum_forms_85
       *> rules: [1985-FMT-XIII.3.9.2, 1985-FMT-XIII.3.5.2,
-      *>     1985-FMT-XIII.3.8.2]
+      *>    1985-FMT-XIII.3.8.2, 1985-FMT-XIII.3.19.2]
       *> accept: [85]
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed

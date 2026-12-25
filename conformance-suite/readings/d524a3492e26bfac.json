@@ -1,0 +1,14 @@
+{"rule-digest": "d524a3492e26bfac",
+ "parts": [
+  {"id": "each", "text": "one counter for each report description entry", "observable": "yes", "restricts": "no"},
+  {"id": "range", "text": "it can hold 1 through 999999", "observable": "yes", "restricts": "no"},
+  {"id": "usage", "text": "the usage", "observable": "implementor", "restricts": "no", "clause": "§1985:XIII.1.2.2", "quote": "The usage is defined by the implementor"},
+  {"id": "maintained", "text": "the RWCS maintains it", "observable": "yes", "restricts": "no"},
+  {"id": "source", "text": "it is referenced in a SOURCE clause", "observable": "yes", "restricts": "no"},
+  {"id": "only", "text": "another reference in the Report Section is not allowed", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g85_bf35_07", "test-digest": "76e712e61b69a423", "shows": ["each", "source"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5924-page-counter-range-85", "test-digest": "6719983727779ed7", "shows": ["range", "maintained"], "how": "read", "reader": "opus"},
+  {"test": "rw85-page-counter-as-a-control", "test-digest": "a79e59638a8cd8c0", "shows": ["only"], "how": "read", "reader": "sonnet"},
+  {"test": "rw85-page-counter-as-an-addend", "test-digest": "522bffabebedc8ad", "shows": ["only"], "how": "read", "reader": "sonnet"},
+  {"test": "rw85-special-registers-ok", "test-digest": "a5e423b9aa688c53", "shows": [], "how": "read", "reader": "sonnet"}]}

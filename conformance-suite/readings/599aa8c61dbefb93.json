@@ -1,0 +1,8 @@
+{"rule-digest": "599aa8c61dbefb93",
+ "parts": [
+  {"id": "records", "text": "the size may be stated in records", "observable": "yes", "restricts": "no"},
+  {"id": "situations", "text": "the RECORDS phrase shall not be used when records extend across physical records or a physical record has padding", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.10.4", "quote": "In mass storage files, logical records may extend across physical records"}],
+ "pairs": [
+  {"test": "2002-SR-13_16_10_2-1", "test-digest": "43d7bcc740df0d8b", "shows": ["records"], "how": "read", "reader": "opus"},
+  {"test": "g85_f17_03", "test-digest": "6e2d9ae183b11c75", "shows": ["records"], "how": "read", "reader": "opus"},
+  {"test": "l1c02_block_contains_forms", "test-digest": "c198f058742d0736", "shows": ["records"], "how": "read", "reader": "opus"}]}

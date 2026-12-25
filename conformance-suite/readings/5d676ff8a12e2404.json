@@ -1,0 +1,6 @@
+{"rule-digest": "5d676ff8a12e2404",
+ "parts": [
+  {"id": "null", "text": "the implicit data-address pointer has an initial value of NULL", "observable": "yes", "restricts": "no"},
+  {"id": "setting", "text": "the rules for setting it", "observable": "no", "restricts": "no", "clause": "§2023:13.18.5.4", "quote": "The rules for setting the implicit address-pointer are described in 14.9.39, SET statement"}],
+ "pairs": [
+  {"test": "GR-13_18_5_4-2", "test-digest": "28b014694f20a268", "shows": ["null"], "how": "read", "reader": "opus"}]}

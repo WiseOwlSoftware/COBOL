@@ -1,0 +1,10 @@
+{"rule-digest": "6196721ad62550f1",
+ "parts": [
+  {"id": "same", "text": "SAME AREA FOR two files", "observable": "yes", "restricts": "no"},
+  {"id": "same-more", "text": "SAME AREA FOR three or more files", "observable": "yes", "restricts": "no"},
+  {"id": "multiple", "text": "MULTIPLE FILE TAPE CONTAINS one or more files", "observable": "yes", "restricts": "no"},
+  {"id": "position", "text": "POSITION integer-1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-FMT-XIII_2_4_2", "test-digest": "c4907b488e75724a", "shows": ["same", "multiple", "position"], "how": "read", "reader": "opus"},
+  {"test": "pb7034_file_and_io_clause_forms_85", "test-digest": "36299b33cfb5d7a0", "shows": ["same", "multiple", "position"], "how": "read", "reader": "sonnet"},
+  {"test": "rw85-same-area-of-three-files", "test-digest": "f50cc32530a12ef5", "shows": ["same", "same-more"], "how": "read", "reader": "sonnet"}]}

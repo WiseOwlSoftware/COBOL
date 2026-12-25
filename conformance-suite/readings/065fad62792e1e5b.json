@@ -1,0 +1,5 @@
+{"rule-digest": "065fad62792e1e5b",
+ "parts": [
+  {"id": "abbr", "text": "Alph means alphabetic Anum means alphanumeric Bool means boolean File means a file connector name Ind means index Int means integer Key means a keyword Loc means a locale Nat means national Num means numeric Obj means object Ord means an ordering table Ptr means pointer Type means a type declaration", "observable": "no", "restricts": "no", "clause": "§2023:15.6", "quote": "Alph means alphabetic Anum means alphanumeric"}],
+ "pairs": [
+  {"test": "find_string_argument1_classes", "test-digest": "ca4c0e8cec0bb1e7", "shows": [], "how": "read", "reader": "sonnet"}]}

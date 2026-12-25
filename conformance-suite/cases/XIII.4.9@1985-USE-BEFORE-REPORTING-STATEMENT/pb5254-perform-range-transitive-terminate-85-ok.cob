@@ -31,7 +31,7 @@
        PH-USE SECTION.
            USE BEFORE REPORTING PHG.
        PH-PARA.
-           PERFORM MID-PARA THRU MID-END.
+<<         PERFORM MID-PARA THRU MID-END.
        ERR-USE SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON RPT-FILE.
        MID-PARA.
@@ -39,7 +39,7 @@
        MID-END.
            EXIT.
        FIN-PARA.
-           CONTINUE.
+<<         CONTINUE.
        END DECLARATIVES.
        MAIN-LOGIC SECTION.
        MAIN-PARA.

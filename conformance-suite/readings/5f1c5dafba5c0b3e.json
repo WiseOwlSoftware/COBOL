@@ -1,0 +1,5 @@
+{"rule-digest": "5f1c5dafba5c0b3e",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "sd-without-a-record-description", "test-digest": "d1244f109bcc0b68", "shows": ["rule"], "how": "read", "reader": "opus"}]}

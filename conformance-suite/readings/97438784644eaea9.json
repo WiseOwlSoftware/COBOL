@@ -1,0 +1,9 @@
+{"rule-digest": "97438784644eaea9",
+ "parts": [
+  {"id": "alphanumeric", "text": "an alphanumeric group item to which data-name-1 is subordinate contains a USAGE clause", "observable": "yes", "restricts": "no"},
+  {"id": "typed", "text": "a strongly-typed group item to which data-name-1 is subordinate contains a USAGE clause", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_47_3-3", "test-digest": "bd79123d3b09eca9", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-13_18_49_3-3", "test-digest": "a140471e787623a1", "shows": ["typed"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "g2-same-as-group-usage-sign", "test-digest": "3ae10cbeaddf4d8e", "shows": ["alphanumeric", "typed"], "how": "read", "reader": "opus"},
+  {"test": "pb3682_same_as_leaf_under_group_usage", "test-digest": "44ff4b3a1d64be19", "shows": ["alphanumeric"], "how": "read", "reader": "opus"}]}

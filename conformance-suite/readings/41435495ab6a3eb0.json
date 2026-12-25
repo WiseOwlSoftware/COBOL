@@ -1,0 +1,8 @@
+{"rule-digest": "41435495ab6a3eb0",
+ "parts": [
+  {"id": "rule", "text": "the level-2 exception-name covers the level-3 names under it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_12_1_5-T14_106", "test-digest": "fa49863dcc7a7e0a", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb5760-release-resume-ends-sort", "test-digest": "c2b5a0f2393ec25e", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_level_2_names_select_declaratives", "test-digest": "f555533f4b07eb5e", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

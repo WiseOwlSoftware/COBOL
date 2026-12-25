@@ -1,0 +1,7 @@
+{"rule-digest": "7587784a3f73e277",
+ "parts": [
+  {"id": "redefines", "text": "REDEFINES", "observable": "yes", "restricts": "yes"},
+  {"id": "based", "text": "BASED", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-13_16_2-5", "test-digest": "b4a9c7a3ca700416", "shows": ["based"], "how": "read", "reader": "opus"},
+  {"test": "pb519-external-redefines", "test-digest": "c5bc0eea19131e2f", "shows": ["redefines"], "how": "read", "reader": "opus"}]}

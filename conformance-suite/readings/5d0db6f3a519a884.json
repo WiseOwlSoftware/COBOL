@@ -1,0 +1,10 @@
+{"rule-digest": "5d0db6f3a519a884",
+ "parts": [
+  {"id": "one-imperative", "text": "statement-1 is one or more imperative statements", "observable": "yes", "restricts": "no"},
+  {"id": "one-conditional", "text": "statement-1 is a conditional statement, preceded by imperative statements", "observable": "yes", "restricts": "no"},
+  {"id": "two-imperative", "text": "statement-2 is one or more imperative statements", "observable": "yes", "restricts": "no"},
+  {"id": "two-conditional", "text": "statement-2 is a conditional statement, preceded by imperative statements", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-14_8_18_2-1", "test-digest": "b065d6ad4d5d603e", "shows": ["one-conditional"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2_if_statement_operands_and_nesting", "test-digest": "0d5bb13e3c57d18b", "shows": ["one-imperative", "one-conditional", "two-imperative", "two-conditional"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14_if_statement_2_forms", "test-digest": "eb999ee0e0b9d7fc", "shows": ["one-imperative", "two-imperative", "two-conditional"], "how": "read", "reader": "claude-opus-5-6"}]}

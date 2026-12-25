@@ -1,0 +1,11 @@
+{"rule-digest": "15de3fa404bf6d8e",
+ "parts": [
+  {"id": "entry-global", "text": "any entry containing the clause GLOBAL", "observable": "yes", "restricts": "yes"},
+  {"id": "entry-external", "text": "any entry containing the clause EXTERNAL", "observable": "yes", "restricts": "yes"},
+  {"id": "file-external", "text": "record descriptions associated with a file description entry that contains the clause EXTERNAL", "observable": "yes", "restricts": "yes"},
+  {"id": "file-global", "text": "record descriptions associated with a file description entry that contains the clause GLOBAL", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g2-dde-fd-external-filler-record", "test-digest": "a2987be7929d7a68", "shows": ["file-external"], "how": "read", "reader": "opus"},
+  {"test": "g2-dde-fd-global-unnamed-record", "test-digest": "888e0955730117ec", "shows": ["file-global"], "how": "read", "reader": "opus"},
+  {"test": "g2-dde-ws-filler-external", "test-digest": "7e59393775dbc721", "shows": ["entry-external"], "how": "read", "reader": "opus"},
+  {"test": "g2-dde-ws-unnamed-global", "test-digest": "e1c284197a813aaf", "shows": ["entry-global"], "how": "read", "reader": "opus"}]}

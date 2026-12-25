@@ -1,0 +1,11 @@
+{"rule-digest": "6478ffb17e24de13",
+ "parts": [
+  {"id": "arg2", "text": "argument-2 written", "observable": "yes", "restricts": "no"},
+  {"id": "anycase", "text": "ANYCASE", "observable": "yes", "restricts": "no"},
+  {"id": "locale", "text": "LOCALE", "observable": "yes", "restricts": "no"},
+  {"id": "locale-name", "text": "LOCALE locale-name-1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb250_cobol_words_phrase_word_equate", "test-digest": "d5f0c4eefbdbe6c4", "shows": ["arg2", "anycase"], "how": "read", "reader": "sonnet"},
+  {"test": "pb250_cobol_words_phrase_word_undefine", "test-digest": "84b89e0f60323ff2", "shows": ["arg2"], "how": "read", "reader": "sonnet"},
+  {"test": "pb4359_numval_c_anycase_2002", "test-digest": "16ce26502f629c72", "shows": ["arg2", "anycase"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7990-numval-c-locale-identified-before-argument", "test-digest": "a4ba0a9371f9f018", "shows": ["locale", "locale-name"], "how": "read", "reader": "sonnet"}]}

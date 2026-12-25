@@ -1,0 +1,7 @@
+{"rule-digest": "37e34c8c1e7a3f58",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_12_2-p1", "test-digest": "201a301e7e52b2c4", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-14_5_12_2-p1-2", "test-digest": "962a6f34b972e025", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "GR-14_6_13_2-p1", "test-digest": "c53834f5a4681680", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

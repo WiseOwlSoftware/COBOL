@@ -1,33 +1,38 @@
       *>--- conformance-case
       *> id: 1985-GR-VII_1_3_7-p1
-      *> rules: [1985-GR-VII.1.3.7-p1]
+      *> rules: [1985-GR-VII.1.3.7-p1, 1985-GR-VII.3.7.4-9]
+      *> flag: {kind: syntax, at: [85], why: "the receiving item of the MOVE is named in the program"}
+      *> control: 1985-GR-VII_1_3_7-p1-control
+      *> requires: [A.3-37]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §1985:VII.1.3.7 p1 (LANGUAGE CONCEPTS). A refusal: the rule
-      *> forbids line 19 of the program below, and WiseOwl refuses it at
-      *> 85 with COBOL2026 there; a compiler that accepts it fails.
-      *> Placed from written and run by the PB5453 reader of
-      *> lineage-reads-1985/s-12.json by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> §1985:VII.1.3.7 p1 and §1985:VII.3.7.4 GR9b: "LINAGE-COUNTER
+      *> may be referenced only in Procedure Division statements;
+      *> however, only the input-output control system may change the
+      *> value of LINAGE-COUNTER." A MOVE statement has the register as
+      *> its receiving item. The line marked << is the violation; the
+      *> control 1985-GR-VII_1_3_7-p1-control has a legal one there.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. P09BLC.
-      * 1985 VII.1.3.7 p1: "only the input-output control system may
-      * change the value of LINAGE-COUNTER": a MOVE to it is refused.
-      * Control: p09_linage_counter_read (the same file, read only).
+       PROGRAM-ID. E85D3F.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT F ASSIGN TO "P09LC.DAT"
-               ORGANIZATION IS SEQUENTIAL.
+           SELECT P ASSIGN TO "E85D3F.PRT".
        DATA DIVISION.
        FILE SECTION.
-       FD  F
+       FD  P
            LINAGE IS 20 LINES.
-       01  R PIC X(10).
+       01  P-R PIC X(4).
+       WORKING-STORAGE SECTION.
+       01  N PIC 99 VALUE 5.
+       01  N-X PIC XX.
        PROCEDURE DIVISION.
        P1.
-           OPEN OUTPUT F.
-           MOVE 5 TO LINAGE-COUNTER.
-           CLOSE F.
+           OPEN OUTPUT P.
+           MOVE "BODY" TO P-R.
+           WRITE P-R BEFORE ADVANCING 2 LINES.
+<<         MOVE N TO LINAGE-COUNTER.
+           CLOSE P.
+           MOVE N TO N-X.
+           DISPLAY N-X.
            STOP RUN.

@@ -1,0 +1,9 @@
+{"rule-digest": "3b768eda5b60fd9c",
+ "parts": [
+  {"id": "eq", "text": "\"=\" when equal", "observable": "yes", "restricts": "no"},
+  {"id": "lt", "text": "\"<\" when argument-1 is less", "observable": "yes", "restricts": "no"},
+  {"id": "gt", "text": "\">\" when argument-1 is greater", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "RV-15_85_4-6", "test-digest": "2d90a4edcf9368cc", "shows": ["eq", "lt", "gt"], "how": "read", "reader": "sonnet"},
+  {"test": "pb101_standard_compare", "test-digest": "c98cfb2c270004a2", "shows": ["eq", "lt", "gt"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_standard_compare_order_table", "test-digest": "fe3c573f5e8df693", "shows": ["eq"], "how": "read", "reader": "sonnet"}]}

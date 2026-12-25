@@ -1,0 +1,4 @@
+{"rule-digest": "3ab3fba833de424d",
+ "parts": [
+  {"id": "instance", "text": "a later instance of the same report group is printed unless SUPPRESS is executed again", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

@@ -1,0 +1,9 @@
+{"rule-digest": "310118998d2b25b4",
+ "parts": [
+  {"id": "left", "text": "integer-1 is the leftmost column with LEFT or no word", "observable": "yes", "restricts": "no"},
+  {"id": "right", "text": "the rightmost with RIGHT", "observable": "yes", "restricts": "no"},
+  {"id": "center-odd", "text": "with CENTER the center column of an odd size", "observable": "yes", "restricts": "no"},
+  {"id": "center-even", "text": "and the left of the two middle columns of an even size", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "column_alignment_by_page_width", "test-digest": "e4552394ab44852a", "shows": ["left", "right", "center-odd", "center-even"], "how": "read", "reader": "opus"},
+  {"test": "column_placement_every_operand", "test-digest": "2fdabca0dadf67a5", "shows": ["left", "right", "center-odd", "center-even"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "865a04edd8f4bbd9",
+ "parts": [
+  {"id": "rule", "text": "where the clauses are presented", "observable": "no", "restricts": "no", "clause": "§1985:VIII.2.3.4", "quote": "The ACCESS MODE clause and the ORGANIZATION IS RELATIVE clause are presented on the following pages."}],
+ "pairs": [
+  {"test": "1985-GR-VIII_2_3_4-7", "test-digest": "c8dcceaa43e38d97", "shows": [], "how": "read", "reader": "opus"}]}

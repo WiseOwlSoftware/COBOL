@@ -1,0 +1,7 @@
+{"rule-digest": "2c1bb39f62a7de1a",
+ "parts": [
+  {"id": "end", "text": "control goes to the END-PERFORM", "observable": "yes", "restricts": "no"},
+  {"id": "finally", "text": "or to the FINALLY phrase", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "exit_leaves_when_from_any_nesting", "test-digest": "a17ebca7b7233f2d", "shows": ["finally"], "how": "read", "reader": "opus"},
+  {"test": "exit_perform_exception_checking_without_finally", "test-digest": "98e1f521eaa24561", "shows": ["end", "finally"], "how": "read", "reader": "sonnet"}]}

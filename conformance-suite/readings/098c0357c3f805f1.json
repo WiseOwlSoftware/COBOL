@@ -1,0 +1,12 @@
+{"rule-digest": "098c0357c3f805f1",
+ "parts": [
+  {"id": "plus-minus", "text": "+ and - for both signs", "observable": "yes", "restricts": "no"},
+  {"id": "cr-db", "text": "CR and DB for both signs", "observable": "yes", "restricts": "no"},
+  {"id": "currency", "text": "the currency symbol", "observable": "yes", "restricts": "no"},
+  {"id": "negative", "text": "character-1 with NEGATIVE: literal-2 or spaces", "observable": "yes", "restricts": "no"},
+  {"id": "positive", "text": "character-1 with POSITIVE: literal-3 or spaces", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_38_4-5", "test-digest": "448b4fe8b74c041f", "shows": ["plus-minus", "cr-db", "currency"], "how": "read", "reader": "sonnet"},
+  {"test": "pb3664_edited_sign_stored_value", "test-digest": "b24cbb1b363a7741", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb491_editing_variable_width", "test-digest": "509ce09e8d5026bc", "shows": ["negative"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite23_editing_phrase_for_positive", "test-digest": "b649c916f59761ad", "shows": ["negative", "positive"], "how": "read", "reader": "sonnet"}]}

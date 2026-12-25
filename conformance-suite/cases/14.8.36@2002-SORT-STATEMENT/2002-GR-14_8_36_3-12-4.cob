@@ -2,8 +2,8 @@
       *> id: 2002-GR-14_8_36_3-12-4
       *> rules: [2002-GR-14.8.36.3-12, 2014-GR-14.9.36.3-13]
       *> accept: [2002, 2014]
+      *> requires: [A.3-46]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.36.3 GR12: "If the range of the output procedure
       *> causes the execution of any MERGE, RELEASE, or format 1 SORT

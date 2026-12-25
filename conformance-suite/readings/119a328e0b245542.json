@@ -1,0 +1,4 @@
+{"rule-digest": "119a328e0b245542",
+ "parts": [
+  {"id": "greatest", "text": "without integer-3 the maximum is the size of the largest record description", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

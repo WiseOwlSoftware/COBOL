@@ -1,0 +1,5 @@
+{"rule-digest": "1ea2048ad25cb7cd",
+ "parts": [
+  {"id": "rule", "text": "the arithmetic mean of the series", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf40_02", "test-digest": "ec28b2be2dc3430c", "shows": ["rule"], "how": "read", "reader": "opus"}]}

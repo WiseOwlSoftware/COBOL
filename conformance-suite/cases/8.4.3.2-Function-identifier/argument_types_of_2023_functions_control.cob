@@ -2,7 +2,7 @@
 *> id: argument_types_of_2023_functions_control
 *> rules: [SR-8.4.3.2.3-8, AR-15.18.3-3, AR-15.19.3-3, AR-15.19.3-9,
 *>    AR-15.19.3-8, AR-15.19.3-7, AR-15.37.3-1, AR-15.37.3-2,
-*>    AR-15.37.3-3, AR-15.65.3-1]
+*>    AR-15.37.3-3, AR-15.65.3-1, AR-15.18.3-1]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

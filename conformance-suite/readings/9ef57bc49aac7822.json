@@ -2,4 +2,7 @@
  "parts": [
   {"id": "doubled", "text": "Two contiguous quotation symbol characters matching the quotation symbol used in the opening delimiter represent a single occurrence of that quotation symbol character in the content of the literal.", "observable": "yes", "restricts": "no"},
   {"id": "representation", "text": "shall be in the same coded character set representation as the opening quotation symbol", "observable": "implementor", "restricts": "no", "clause": "§2002:8.1.2.1 GR1", "quote": "The COBOL character repertoire may be represented in any encoding scheme chosen by the implementor"}],
- "pairs": []}
+ "pairs": [
+  {"test": "SR-8_3_3_5_3-3", "test-digest": "6f085b13c681ab45", "shows": ["doubled"], "how": "read", "reader": "sonnet"},
+  {"test": "quotation_symbols_and_class_of_national_literals", "test-digest": "284c0dad5d56355c", "shows": ["doubled"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_national_literal_doubled_quotation_symbol", "test-digest": "70946ece1ef71f22", "shows": ["doubled"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,11 @@
+{"rule-digest": "1cc3d2e868fad670",
+ "parts": [
+  {"id": "input", "text": "INPUT: normal open, or unsuccessful when the file is unavailable", "observable": "yes", "restricts": "no"},
+  {"id": "optional-at-end", "text": "INPUT, optional and unavailable: normal open; the first read causes the at end condition", "observable": "yes", "restricts": "no"},
+  {"id": "optional-invalid-key", "text": "or the invalid key condition", "observable": "yes", "restricts": "no"},
+  {"id": "i-o", "text": "I-O: normal open, unsuccessful, or (optional) the file is created", "observable": "yes", "restricts": "no"},
+  {"id": "output", "text": "OUTPUT: the file contains no records, or is created", "observable": "yes", "restricts": "no"},
+  {"id": "extend", "text": "EXTEND: normal open, unsuccessful, or (optional) the file is created", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VIII_4_4_4-1", "test-digest": "c8182d6e359307e4", "shows": ["input", "optional-at-end", "i-o", "output", "extend"], "how": "read", "reader": "opus"},
+  {"test": "pb344_use_mode_invalid_key_85", "test-digest": "fef210e7eea199df", "shows": ["optional-invalid-key"], "how": "read", "reader": "sonnet"}]}

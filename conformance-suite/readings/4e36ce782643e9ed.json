@@ -1,0 +1,7 @@
+{"rule-digest": "4e36ce782643e9ed",
+ "parts": [
+  {"id": "declared", "text": "a declared locale-name is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "unknown", "text": "another name is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "suite14-picture-locale-unknown", "test-digest": "26fa086095d6eb16", "shows": ["unknown"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14_picture_locale_declared", "test-digest": "2754859a3882bc44", "shows": ["declared"], "how": "read", "reader": "claude-opus-5-6"}]}

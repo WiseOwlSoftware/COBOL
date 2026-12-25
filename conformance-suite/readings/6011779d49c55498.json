@@ -1,0 +1,5 @@
+{"rule-digest": "6011779d49c55498",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2023:14.9.9.4 GR2", "quote": "shall be processed as if AFTER ZERO SECONDS were specified"}],
+ "pairs": [
+  {"test": "l1_implicit_continue_zero", "test-digest": "d7f7aeabb41d31d9", "shows": [], "how": "read", "reader": "opus"}]}

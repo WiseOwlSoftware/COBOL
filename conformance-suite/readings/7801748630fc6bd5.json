@@ -1,0 +1,7 @@
+{"rule-digest": "7801748630fc6bd5",
+ "parts": [
+  {"id": "rule", "text": "FUNCTION MIDRANGE ( { argument-1 } ... )", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_50-p2", "test-digest": "7c8c5aac5c9c5607", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_bf05_07", "test-digest": "4558d3fe1bcbd0a2", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_f37_04", "test-digest": "b2cbacce45d565dd", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

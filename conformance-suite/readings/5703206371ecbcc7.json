@@ -1,0 +1,7 @@
+{"rule-digest": "5703206371ecbcc7",
+ "parts": [
+  {"id": "literal", "text": "a single fixed-point numeric literal evaluates to its exact value", "observable": "yes", "restricts": "no"},
+  {"id": "item", "text": "a single fixed-point numeric data item evaluates to its exact value", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_7_3-1", "test-digest": "252a09128336db2f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2cmp06_single_operand_standard", "test-digest": "c6ea0b1e8ce84edd", "shows": ["literal", "item"], "how": "read", "reader": "opus"}]}

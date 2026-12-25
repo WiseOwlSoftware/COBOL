@@ -1,0 +1,5 @@
+{"rule-digest": "5fb1b435caf38a2c",
+ "parts": [
+  {"id": "rule", "text": "the VARYING phrase depends on the level of the Sequential I-O module", "observable": "implementor", "restricts": "no", "clause": "§1985:XI.3.2.3", "quote": "is dependent on the level of Sequential I-O module supported by the implementation"}],
+ "pairs": [
+  {"test": "1985-SR-XI_3_2_3-4", "test-digest": "ee6f2e984c79d91a", "shows": [], "how": "read", "reader": "opus"}]}

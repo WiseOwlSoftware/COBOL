@@ -1,0 +1,7 @@
+{"rule-digest": "0f9320c1466747fb",
+ "parts": [
+  {"id": "report", "text": "the report description entry in which data-name-1 is specified shall contain a GLOBAL clause", "observable": "yes", "restricts": "yes"},
+  {"id": "file", "text": "the file description entry associated with that report description entry shall contain a GLOBAL clause", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "generate-contained-detail-file-not-global", "test-digest": "534640f9b57d6fcf", "shows": ["file"], "how": "read", "reader": "opus"},
+  {"test": "generate-contained-detail-report-not-global", "test-digest": "d6ae31bba9df7472", "shows": ["report"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,12 @@
+{"rule-digest": "fd25168eedea6d16",
+ "parts": [
+  {"id": "records", "text": "all the merged records are written on each file referenced by file-name-4", "observable": "yes", "restricts": "no"},
+  {"id": "open", "text": "a file-name-4 already open sets EC-SORT-MERGE-FILE-OPEN and the MERGE terminates", "observable": "yes", "restricts": "no"},
+  {"id": "use-open", "text": "after a fatal exception of the implicit OPEN and a USE procedure that completes, the processing of that file is bypassed", "observable": "yes", "restricts": "no"},
+  {"id": "use-write", "text": "after an exception of the implicit WRITE and a USE procedure that completes, the MERGE continues", "observable": "yes", "restricts": "no"},
+  {"id": "size", "text": "each record written keeps the size it had when read, whatever the DEPENDING ON item holds", "observable": "yes", "restricts": "no"},
+  {"id": "relative-key", "text": "the relative key item gets 1, 2, ... and keeps the number of the last record", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb5612_merge_giving_open_fatal_2002", "test-digest": "dabb5927f77762e6", "shows": ["open"], "how": "read", "reader": "opus"},
+  {"test": "suite14_merge_giving_keeps_record_size", "test-digest": "9d32c08f83a459c2", "shows": ["size"], "how": "read", "reader": "opus"},
+  {"test": "suite14_merge_giving_open_terminates", "test-digest": "f72c993496c69a85", "shows": ["open"], "how": "read", "reader": "opus"}]}

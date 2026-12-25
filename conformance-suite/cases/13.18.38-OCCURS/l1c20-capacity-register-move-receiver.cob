@@ -1,9 +1,13 @@
       *>--- conformance-case
       *> id: l1c20-capacity-register-move-receiver
       *> rules: [SR-13.18.38.3-32, GR-13.18.38.4-15,
-      *>    2014-SR-13.18.38.2-32]
+      *>    2014-SR-13.18.38.2-32, 2014-GR-13.18.38.3-15]
+      *> flag: {kind: syntax, at: {from: 2014}, why: "the capacity
+      *>    data-name is the receiving operand of the MOVE statement,
+      *>    which the source text shows"}
+      *> control: c13d-occurs-capacity-received-control
+      *> requires: [A.4.4]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.18.38.3 SR32 / §2023:13.18.38.4 GR15 — the CAPACITY
       *> register data-name-3 used as a MOVE receiving operand.
@@ -27,5 +31,5 @@
                  FROM 2 TO 9.
        PROCEDURE DIVISION.
        MAIN.
-           MOVE 4 TO T-CAP.
+<<         MOVE 4 TO T-CAP.
            STOP RUN.

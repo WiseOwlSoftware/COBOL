@@ -1,0 +1,9 @@
+{"rule-digest": "f9729895f51a378d",
+ "parts": [
+  {"id": "refuse", "text": "argument-1 not of class boolean is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-AR-15_35_2-1", "test-digest": "b515c082b876208e", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "g2-arg-boolean", "test-digest": "e845ad3f5a6e0021", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "integer-of-boolean-of-an-alphanumeric-item", "test-digest": "3276253337d3f13c", "shows": ["refuse"], "how": "read", "reader": "sonnet"},
+  {"test": "intrinsics_boolean_conv", "test-digest": "c70115a92fc4c70a", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb4635_parenthesized_boolean_argument", "test-digest": "fae93a63b86a2c7f", "shows": [], "how": "read", "reader": "sonnet"}]}

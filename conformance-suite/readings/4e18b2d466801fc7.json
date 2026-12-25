@@ -1,0 +1,5 @@
+{"rule-digest": "4e18b2d466801fc7",
+ "parts": [
+  {"id": "format", "text": "CONSTANT RECORD", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "constant_record", "test-digest": "4af4340ea203af05", "shows": ["format"], "how": "read", "reader": "opus"}]}

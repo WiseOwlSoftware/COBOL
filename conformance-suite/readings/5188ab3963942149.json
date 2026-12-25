@@ -1,0 +1,5 @@
+{"rule-digest": "5188ab3963942149",
+ "parts": [
+  {"id": "refuse", "text": "a float numeric-edited description whose largest value fails IN-ARITHMETIC-RANGE is not allowed", "observable": "implementor", "restricts": "yes", "clause": "§2023:4.2.2", "quote": "it is left to the implementor's discretion to determine what is syntactically distinguishable"}],
+ "pairs": [
+  {"test": "pb66_float_edited_algebraic_and_checking", "test-digest": "b60276135d755b6f", "shows": [], "how": "read", "reader": "opus"}]}

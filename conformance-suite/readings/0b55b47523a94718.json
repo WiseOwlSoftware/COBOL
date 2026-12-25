@@ -1,0 +1,5 @@
+{"rule-digest": "0b55b47523a94718",
+ "parts": [
+  {"id": "rule", "text": "a function-identifier references a function in the Procedure Division", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1989-AR-A_2_2-p1", "test-digest": "d2de211fe7977b02", "shows": ["rule"], "how": "read", "reader": "opus"}]}

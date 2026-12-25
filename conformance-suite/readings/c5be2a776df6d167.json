@@ -1,0 +1,6 @@
+{"rule-digest": "c5be2a776df6d167",
+ "parts": [
+  {"id": "rule", "text": "with IGNORING LOCK a locked record is made available", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_29_3-11", "test-digest": "b0d18c180cbe4de3", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "file_sharing", "test-digest": "0eb3870565c9407a", "shows": ["rule"], "how": "read", "reader": "opus"}]}

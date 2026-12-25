@@ -1,0 +1,14 @@
+{"rule-digest": "fcbd0d57fcfc8b28",
+ "parts": [
+  {"id": "value", "text": "a numeric value of the string with its currency sign and commas", "observable": "yes", "restricts": "no"},
+  {"id": "anum1", "text": "argument-1 alphanumeric", "observable": "yes", "restricts": "no"},
+  {"id": "nat1", "text": "argument-1 national", "observable": "yes", "restricts": "no"},
+  {"id": "anum2", "text": "argument-2 alphanumeric", "observable": "yes", "restricts": "no"},
+  {"id": "nat2", "text": "argument-2 national", "observable": "yes", "restricts": "no"},
+  {"id": "locale", "text": "argument-2 is LOCALE", "observable": "yes", "restricts": "no"},
+  {"id": "loc2", "text": "argument-2 is LOCALE with a locale name", "observable": "yes", "restricts": "no"},
+  {"id": "anycase", "text": "argument-3, the case-insensitivity keyword, is accepted", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_5-T22_50", "test-digest": "4b98746ace194a70", "shows": ["value", "anum1", "anum2"], "how": "read", "reader": "sonnet"},
+  {"test": "AR-15_68_3-5", "test-digest": "eef3e5a647e8a449", "shows": ["value", "anum1", "nat1", "locale", "anycase"], "how": "read", "reader": "sonnet"},
+  {"test": "numval_c_reads_what_the_locale_edits", "test-digest": "2b99a52af69670dc", "shows": ["value", "nat1", "nat2", "locale", "loc2", "anycase"], "how": "read", "reader": "sonnet"}]}

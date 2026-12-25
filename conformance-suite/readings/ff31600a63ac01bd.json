@@ -1,0 +1,9 @@
+{"rule-digest": "ff31600a63ac01bd",
+ "parts": [
+  {"id": "absolute", "text": "integer-1", "observable": "yes", "restricts": "no"},
+  {"id": "plus", "text": "PLUS integer-2", "observable": "yes", "restricts": "no"},
+  {"id": "sign", "text": "+ integer-2", "observable": "yes", "restricts": "no"},
+  {"id": "next-page", "text": "NEXT PAGE", "observable": "yes", "restricts": "no"},
+  {"id": "reset", "text": "NEXT PAGE WITH RESET", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "suite23_next_group_every_form", "test-digest": "343a4822efc9c5ae", "shows": ["absolute", "plus", "sign", "next-page", "reset"], "how": "read", "reader": "claude-opus-5-6"}]}

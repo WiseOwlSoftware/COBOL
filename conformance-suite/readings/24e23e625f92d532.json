@@ -1,0 +1,6 @@
+{"rule-digest": "24e23e625f92d532",
+ "parts": [
+  {"id": "match", "text": "with matching attributes the OPEN statement is successful", "observable": "yes", "restricts": "no"},
+  {"id": "conflict", "text": "if the attributes don't match the OPEN is unsuccessful with I-O status 39", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.27.4", "quote": "The implementor defines which of the fixed-file attributes are validated during the execution of the OPEN statement"}],
+ "pairs": [
+  {"test": "open_attribute_comparison_outcomes", "test-digest": "a940c068082d2fd0", "shows": ["match"], "how": "read", "reader": "opus"}]}

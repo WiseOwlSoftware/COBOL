@@ -1,0 +1,9 @@
+{"rule-digest": "b0ef3fa600cb1fa0",
+ "parts": [
+  {"id": "order", "text": "in the order the record description entries are written, until the evaluation is true", "observable": "yes", "restricts": "no"},
+  {"id": "selected", "text": "the associated record description entry is selected for use with the CODE-SET and FORMAT clauses", "observable": "yes", "restricts": "no"},
+  {"id": "other", "text": "The evaluation is always true when the OTHER phrase is specified", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "select_when_evaluated_by_each_statement", "test-digest": "4d780a126a938750", "shows": ["other"], "how": "read", "reader": "opus"},
+  {"test": "select_when_first_true_condition", "test-digest": "c96efcaad29cd319", "shows": ["order", "selected"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "select_when_selects_record_2002", "test-digest": "b0534adf536635ea", "shows": ["order", "selected", "other"], "how": "read", "reader": "opus"}]}

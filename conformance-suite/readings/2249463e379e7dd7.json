@@ -1,0 +1,6 @@
+{"rule-digest": "2249463e379e7dd7",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb137_commit_inert", "test-digest": "0c683aa367df0f49", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "wave_h_facilities_inert", "test-digest": "408a7797cde7116a", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

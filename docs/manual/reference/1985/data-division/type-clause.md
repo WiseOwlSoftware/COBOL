@@ -316,7 +316,7 @@ the two details, then the page footing and, last, the report footing ([§1985:XI
 ## Proven by
 
 <!-- generated:proven-by -->
-45 conformance-suite test(s) name a rule of this entry in their header:
+68 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.57-TYPE/c13r-type-report-body-group-legal`
 - `conformance-suite/cases/13.18.57-TYPE/c13r-type-report-groups-legal`
@@ -338,11 +338,16 @@ the two details, then the page footing and, last, the report footing ([§1985:XI
 - `conformance-suite/cases/13.18.57-TYPE/pb1299_report_summary_control_footing_only`
 - `conformance-suite/cases/14.9.16-GENERATE/pb5078-generate-report-two-details`
 - `conformance-suite/cases/14.9.16-GENERATE/pb5078-generate-report-two-details-ok`
+- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/pb5789_page_heading_nonprintable_85`
+- `conformance-suite/cases/XIII.3.18@1985-SOURCE-CLAUSE/g85_bf09_08`
+- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/pb5789_generate_report_name_no_detail_85`
+- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/rw85-subtotal-before-the-detail`
 - `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/1985-GR-XIII_3_20_4-10`
 - `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/1985-GR-XIII_3_20_4-11`
 - `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/1985-GR-XIII_3_20_4-13`
 - `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/1985-GR-XIII_3_20_4-9`
 - `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/1985-SR-XIII_3_20_3-5`
+- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/1985-SR-XIII_3_20_3-5-ok`
 - `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/1985-SR-XIII_3_20_3-6`
 - `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/g85_bf35_04`
 - `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/g85_bf35_05`
@@ -362,5 +367,23 @@ the two details, then the page footing and, last, the report footing ([§1985:XI
 - `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/pb5910-type-operand-ref-mod-85`
 - `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/pb5910-type-operand-subscripted-85`
 - `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/pb7034_report_group_types_85`
+- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/rw85-reset-at-a-control-with-no-footing`
+- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/rw85-suppressed-footing-is-reset`
+- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/type-85-footing-source-group-holding-control`
+- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/type-85-footing-source-group-holding-control-ok`
+- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/type-85-footing-use-group-holding-control`
+- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/type-85-footing-use-group-holding-control-ok`
+- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/type-85-heading-source-redefines-control`
+- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/type-85-heading-source-redefines-control-ok`
+- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/type-85-heading-use-control-name`
+- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/type-85-heading-use-control-name-ok`
+- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/type-85-page-footing-source-control-name`
+- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/type-85-page-footing-source-control-name-ok`
+- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/type-85-page-footing-source-renames-control`
+- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/type-85-page-footing-source-renames-control-ok`
+- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/type-85-report-footing-source-part-of-control`
+- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/type-85-report-footing-source-part-of-control-ok`
 - `conformance-suite/cases/XIII.3.7@1985-CONTROL-CLAUSE/pb5573_qualified_control_name_85`
+- `conformance-suite/cases/XIII.4.3@1985-GENERATE-STATEMENT/g85_bf35_02`
+- `conformance-suite/cases/XIII.4.7@1985-TERMINATE-STATEMENT/g85_bf35_03`
 <!-- /generated:proven-by -->

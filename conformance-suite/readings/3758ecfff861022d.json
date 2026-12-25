@@ -1,0 +1,13 @@
+{"rule-digest": "3758ecfff861022d",
+ "parts": [
+  {"id": "exit", "text": "the RAISING phrase of EXIT", "observable": "yes", "restricts": "no"},
+  {"id": "goback", "text": "the RAISING phrase of GOBACK", "observable": "yes", "restricts": "no"},
+  {"id": "header", "text": "the RAISING phrase of the procedure division header", "observable": "no", "restricts": "no", "clause": "§2023:14.2.2", "quote": "Exception-name-1 shall be a level-3 exception-name for EC-USER."},
+  {"id": "use", "text": "the USE statement", "observable": "yes", "restricts": "no"},
+  {"id": "when", "text": "the WHEN phrase of PERFORM", "observable": "yes", "restricts": "no"},
+  {"id": "raise", "text": "the RAISE statement", "observable": "yes", "restricts": "no"},
+  {"id": "turn", "text": "the TURN directive", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_39_4-21", "test-digest": "405e421972bbd420", "shows": ["turn"], "how": "read", "reader": "sonnet"},
+  {"test": "RV-15_85_4-2", "test-digest": "7838cfba66a9ffae", "shows": ["use", "turn"], "how": "read", "reader": "sonnet"},
+  {"test": "ec_locale_names_every_position", "test-digest": "b0278c1dcc27df53", "shows": ["exit", "goback", "use", "when", "raise", "turn"], "how": "read", "reader": "sonnet"}]}

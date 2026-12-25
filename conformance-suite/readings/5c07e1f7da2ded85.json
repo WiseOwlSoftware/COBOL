@@ -1,0 +1,10 @@
+{"rule-digest": "5c07e1f7da2ded85",
+ "parts": [
+  {"id": "direct", "text": "first activation after CANCEL of the program itself gives the initial state", "observable": "yes", "restricts": "no"},
+  {"id": "containing", "text": "also after CANCEL of a program that contains it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2014-GR-14_6_2_1_2_1-3", "test-digest": "b56689496dae3c9d", "shows": ["containing"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_bf06_02", "test-digest": "8d7ca5ac8d2d5242", "shows": ["direct", "containing"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1133_recursive_container_file_section", "test-digest": "ee66dfe05fa63bba", "shows": ["direct"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1133_recursive_container_static_ws", "test-digest": "172c186ed1e0540a", "shows": ["direct", "containing"], "how": "read", "reader": "sonnet"},
+  {"test": "pb154_cancel_cascade", "test-digest": "4e65d268557fca71", "shows": ["direct"], "how": "read", "reader": "sonnet"}]}

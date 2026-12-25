@@ -1,0 +1,4 @@
+{"rule-digest": "02ff097f1924c7e5",
+ "parts": [
+  {"id": "flow-use", "text": "an exception that would activate again a USE procedure still active sets EC-FLOW-USE to exist", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

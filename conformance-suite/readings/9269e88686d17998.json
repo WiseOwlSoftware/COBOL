@@ -1,0 +1,6 @@
+{"rule-digest": "9269e88686d17998",
+ "parts": [
+  {"id": "format", "text": "FUNCTION UPPER-CASE ( argument-1 ) is accepted", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1989-FMT-A_2_44_2", "test-digest": "01bb104dd1afea54", "shows": ["format"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-FMT-15_78_1", "test-digest": "c58886b0067405a5", "shows": ["format"], "how": "read", "reader": "sonnet"}]}

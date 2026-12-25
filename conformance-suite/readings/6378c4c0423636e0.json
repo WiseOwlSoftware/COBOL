@@ -1,0 +1,7 @@
+{"rule-digest": "6378c4c0423636e0",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_21_3-4", "test-digest": "05ef26dec374ea04", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "boolean_and_national_functions", "test-digest": "59c9c5c9646aad63", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "g2-display-of-substitution-argument", "test-digest": "cf3b0bf1873394ed", "shows": [], "how": "read", "reader": "sonnet"}]}

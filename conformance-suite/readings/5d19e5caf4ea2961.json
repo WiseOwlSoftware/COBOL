@@ -1,0 +1,6 @@
+{"rule-digest": "5d19e5caf4ea2961",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "dyn_capacity_bounds", "test-digest": "2d3ebc90bf62fcd2", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1c20_capacity_register_set_and_read", "test-digest": "63a71f4bce9a0b2d", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

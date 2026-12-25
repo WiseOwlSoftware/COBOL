@@ -1,0 +1,7 @@
+{"rule-digest": "79e026a9ba570e24",
+ "parts": [
+  {"id": "truncate", "text": "excess decimal places are truncated relative to the resultant's size", "observable": "yes", "restricts": "no"},
+  {"id": "round", "text": "with rounding the absolute value is increased by one when the most significant excess digit is 5 or more", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VI_6_4_1-p1", "test-digest": "02899ffeff1ed01f", "shows": ["truncate", "round"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_f04_04", "test-digest": "702957184d80e4b2", "shows": ["truncate", "round"], "how": "read", "reader": "sonnet"}]}

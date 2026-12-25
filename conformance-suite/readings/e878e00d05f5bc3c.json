@@ -1,0 +1,7 @@
+{"rule-digest": "e878e00d05f5bc3c",
+ "parts": [
+  {"id": "with-message", "text": "ACCEPT cd-name MESSAGE COUNT", "observable": "yes", "restricts": "no"},
+  {"id": "without-message", "text": "ACCEPT cd-name COUNT", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-A_2_1_1-forms", "test-digest": "d053fa35cbe0d52b", "shows": ["with-message", "without-message"], "how": "read", "reader": "sonnet"},
+  {"test": "w85_pb7175_accept_message_count_forms", "test-digest": "4f2f314977ac1bbc", "shows": ["with-message"], "how": "read", "reader": "claude-opus-5-6"}]}

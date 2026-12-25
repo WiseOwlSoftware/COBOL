@@ -1,0 +1,12 @@
+{"rule-digest": "ed5242ca29005e45",
+ "parts": [
+  {"id": "lit", "text": "an alphanumeric or national literal is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "based", "text": "a based entry is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "a type-name is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "item", "text": "a data item of any class or category is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "refuse", "text": "any other argument (a numeric literal) is not permitted", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "byte-length-of-a-boolean-literal", "test-digest": "c7dab0c36f9a0a1e", "shows": ["refuse"], "how": "read", "reader": "sonnet"},
+  {"test": "g2-byte-length-argument-kinds", "test-digest": "05b3e22be73135ab", "shows": ["lit", "based", "type", "item"], "how": "read", "reader": "sonnet"},
+  {"test": "lengths_of_bits_and_of_a_type", "test-digest": "b11d59d483a9c000", "shows": ["type", "item"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_byte_length_arguments_and_groups", "test-digest": "f2c27dd9cea8f17d", "shows": ["lit", "based", "type", "item"], "how": "read", "reader": "sonnet"}]}

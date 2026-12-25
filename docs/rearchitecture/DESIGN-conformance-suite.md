@@ -399,6 +399,9 @@ place, or the flag leaves out the edition, a report of the element alone passes 
 of a syntax rule: "Specific rules governing the number, class, category, and type of argument-1 are given for intrinsic functions in the
 definition of that intrinsic function" (§2023:8.4.3.2.3 SR8, §2014:8.4.2.2.2 SR8, §2002:8.4.2.2.2 SR6; §1985:IV.4.3.8.3.3 SR1 names "number,
 class, and category"). An argument rule on the value, content, length or usage of an argument is no such condition and takes no flag.
+**So may a returned-value rule, with its `why`**, where it states the class or category of the value: the syntax rules of the statement that
+takes the value read it, and some rules show nowhere else (§2023:15.18.4 RV3, CONCAT of alphabetic arguments is alphabetic, shows only in a
+refused MOVE to a boolean item).
 
 **Which rows may be `syntax` flags.** FMT rows, and SR rows `identified-as` syntax rules by the heading they sit under:
 1,310 SR rows sit under "Syntax rules" and 65 under other headings (`review-fidelity/sr_headings.py`). For those 65, as
@@ -1551,21 +1554,20 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
   A population is wider than the edition's suite: a test clears into the suite only once its verdict is recorded (§8
   Stage 2). `run.py --population` runs every `cases/` test the wiseowl manifest holds at each chosen edition, cleared or
   not, and `record` keeps the population of what that run gives.
-  **No test is added unmeasured:** the first `record` that covers an edition's whole population names the edition in the
+  **A test lands before it is measured:** the first `record` that covers an edition's whole population names the edition in the
   record's `complete` list (`measurements/<compiler>/record.json`, beside the compiler's version line; `record` keeps it and
   nothing writes it by hand), and from then on
-  `generate.py --check` reports each test of the population with no recorded verdict (`measurements.unrecorded_verdicts`),
-  naming the test and the command: like a stale record it leaves the tree RED but the generator still writes the suites,
-  because `run.py` needs the new test's suite to measure it (a refusal would stop the suites and make the test unmeasurable). The verdict is therefore recorded by the one who adds the test, in the change that adds it,
-  at the same step as its golden (conformance-suite/README.md, 'Adding a test'); a host with no `cobc` records nothing and
-  its test is refused until a host that has one does (the Windows host runs `cobc` under WSL; CI only reads the record). Two
+  `generate.py --check` counts what the measurement owes, and `--owed` names it with its command: a test of the population with no recorded verdict (`measurements.unrecorded_verdicts`), a
+  verdict that no longer fits the test's applicability (`misapplied`), a failure with no cause or link beyond the stored count (`over_ceiling`) and a cleared test
+  the baseline lacks (`unbaselined_verdicts`). Another compiler's result says nothing about WiseOwl, so none of these is a fault of the tree and no test
+  waits for them: they are measured together, in a change of their own (the Windows host runs `cobc` under WSL; CI only reads the record). Two
   branches that record different tests merge with plain git; two that record one test differently conflict on its file,
   which the later one resolves by re-running that test (§8). `harness/measurements.py record` writes the tests' files
   from `run.py`'s `results.json` (a whole run is fine: `select` takes the edition's population out of it and counts the rest as set aside; keeping a cause already adjudicated for the same bucket) and the cleared tests' verdicts
-  into the baseline; `generate.py --check` reports a measurement naming a test of no population as stale (`measurements.stale_records`, as a baseline's), and a suite test whose recorded verdict its baseline does not carry (no entry, or another verdict: `measurements.unbaselined_verdicts`) as stale against the baseline file, and refuses a failure with no bucket
+  into the baseline; `generate.py --check` reports a measurement naming a test of no population as stale (`measurements.stale_records`, as a baseline's), and a suite test whose recorded verdict its baseline does not carry (no entry, or another verdict: `measurements.unbaselined_verdicts`) as owed, and refuses a failure with no bucket
   or cause, a cause outside the list above and a citation off its own edition's text. An edition's records may join runs over
   an unchanged tree: the 85 records hold one whole run's 1,624 tests and a run of the 138 tests the header repair added
-  to the population; a changed test's record is stale until `record` is run again. A run of some
+  to the population; a changed test's record is owed until `record` is run again. A run of some
   tests re-measures those and keeps every other recorded verdict (a test that left the population goes), so a clearing that
   rewrote a test re-measures it with a run of that test alone.
 - **WiseOwl's own failures are recorded the same way, failures only** (kb/Work PB7194): `measurements/wiseowl/<edition>/<test id>.json`

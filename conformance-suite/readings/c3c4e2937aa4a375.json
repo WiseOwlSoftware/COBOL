@@ -1,0 +1,7 @@
+{"rule-digest": "c3c4e2937aa4a375",
+ "parts": [
+  {"id": "a", "text": "The SYNCHRONIZED clause applies to each occurrence of the data item", "observable": "yes", "restricts": "no"},
+  {"id": "b", "text": "implicit FILLER generated for other data items within the table is generated for each occurrence", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_53_3-7", "test-digest": "0980b3e33432ea14", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "synchronized_bit_items_have_bytes_of_their_own", "test-digest": "6a7dbb0068569c83", "shows": ["a", "b"], "how": "read", "reader": "claude-sonnet-5-6"}]}

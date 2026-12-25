@@ -1,0 +1,14 @@
+{"rule-digest": "bcb908e0b7125df4",
+ "parts": [
+  {"id": "use", "text": "an applicable USE declarative is executed", "observable": "yes", "restricts": "no"},
+  {"id": "level", "text": "also one naming a higher level", "observable": "yes", "restricts": "no"},
+  {"id": "cont", "text": "when it completes execution continues normally", "observable": "yes", "restricts": "no"},
+  {"id": "not", "text": "a NOT phrase of the interrupted statement is not executed", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "nonfatal_condition_skips_every_not_phrase", "test-digest": "7fb04852b4ec0f9b", "shows": ["use", "cont", "not"], "how": "read", "reader": "sonnet"},
+  {"test": "nonfatal_use_procedure_ends_the_statement", "test-digest": "2710bdef24fbe446", "shows": ["use", "cont"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1120_handled_warning_by_use_declarative_skips_not_invalid_key", "test-digest": "4180a266e1097a75", "shows": ["use", "cont", "not"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1120_unhandled_warning_still_runs_not_invalid_key", "test-digest": "797950ed21c5fa7c", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb3237_delete_file_handled_warning_by_use_declarative_skips_not_on_exception", "test-digest": "1ff519e98ae2624a", "shows": ["use", "cont"], "how": "read", "reader": "sonnet"},
+  {"test": "table13-nonfatal", "test-digest": "5dde1127075aebc0", "shows": ["level"], "how": "read", "reader": "sonnet"},
+  {"test": "table_overflow_skips_the_not_phrase", "test-digest": "8ffb6d8abe08f9d5", "shows": ["use", "cont", "not"], "how": "read", "reader": "sonnet"}]}

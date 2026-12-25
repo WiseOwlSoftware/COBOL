@@ -1,0 +1,5 @@
+{"rule-digest": "02d8638f65ec6fb8",
+ "parts": [
+  {"id": "rule", "text": "FUNCTION MIDRANGE ( { argument-1 } ... )", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "repeated_arguments_of_statistic_functions", "test-digest": "ac76bf89ebf66302", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

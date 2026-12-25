@@ -1,0 +1,6 @@
+{"rule-digest": "912c73d18e993b9c",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_3_4-6", "test-digest": "ea1e2b7d8bb6367d", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "allocate_initialized", "test-digest": "040251075ce6e81e", "shows": ["rule"], "how": "read", "reader": "opus"}]}

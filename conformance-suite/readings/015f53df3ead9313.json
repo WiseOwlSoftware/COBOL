@@ -1,0 +1,11 @@
+{"rule-digest": "015f53df3ead9313",
+ "parts": [
+  {"id": "leave", "text": "an EXIT, GOBACK or RESUME statement in the declarative: not a normal completion", "observable": "yes", "restricts": "no"},
+  {"id": "stop", "text": "a STOP statement in the declarative", "observable": "yes", "restricts": "no"},
+  {"id": "fatal", "text": "a fatal exception within the declarative", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "declarative_with_resume_ends_the_merge", "test-digest": "1b5e456ec24ac6f9", "shows": ["leave"], "how": "read", "reader": "sonnet"},
+  {"test": "pb367b_sort_use_not_normal", "test-digest": "b5719d5f36ee5b65", "shows": ["leave"], "how": "read", "reader": "sonnet"},
+  {"test": "pb8080_declarative_completion_sort", "test-digest": "0dae6a007f064629", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "strong14_fatal_condition_in_a_declarative", "test-digest": "911a31803f34a0a9", "shows": ["fatal"], "how": "read", "reader": "sonnet"},
+  {"test": "strong14_stop_in_a_declarative", "test-digest": "79599f60f5719366", "shows": ["stop"], "how": "read", "reader": "sonnet"}]}

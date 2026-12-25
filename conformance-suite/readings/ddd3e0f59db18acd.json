@@ -1,0 +1,13 @@
+{"rule-digest": "ddd3e0f59db18acd",
+ "parts": [
+  {"id": "class", "text": "an object of a class in RAISING, or of a subclass of one, is propagated as the object", "observable": "yes", "restricts": "no"},
+  {"id": "factory", "text": "the FACTORY presence must also match", "observable": "yes", "restricts": "no"},
+  {"id": "interface", "text": "an object implementing an interface in RAISING is propagated as the object", "observable": "yes", "restricts": "no"},
+  {"id": "other", "text": "any other object is as EXCEPTION EC-OO-EXCEPTION", "observable": "yes", "restricts": "no"},
+  {"id": "fatal", "text": "and processing continues as for a fatal exception condition", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_12_1_4-L2_1-2", "test-digest": "710069225aa31ad7", "shows": ["other"], "how": "read", "reader": "sonnet"},
+  {"test": "GR-14_6_13_1_5-L2_1", "test-digest": "1dae1b5bde57e17e", "shows": ["class"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1121_object_propagation_boundary", "test-digest": "bd438331d820e101", "shows": ["factory", "interface", "other"], "how": "read", "reader": "sonnet"},
+  {"test": "pb815_raising_factory_interface", "test-digest": "2737000fb77589ea", "shows": ["interface"], "how": "read", "reader": "sonnet"},
+  {"test": "strong14_object_not_in_the_raising_phrase_is_fatal", "test-digest": "94da08875de6e9d1", "shows": ["fatal"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "43e173fe72c17880",
+ "parts": [
+  {"id": "rule", "text": "the whole rule: the conformance rules are applied at compile time to an explicit reference, also one in a statement that is never executed", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "argument-mismatch-in-a-statement-not-executed", "test-digest": "3ffdc559b17ce903", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "argument_match_in_a_statement_not_executed", "test-digest": "e91d7ed16aaad720", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "reference_arguments_of_classes_2023", "test-digest": "6cb386deea97109b", "shows": [], "how": "read", "reader": "opus"}]}

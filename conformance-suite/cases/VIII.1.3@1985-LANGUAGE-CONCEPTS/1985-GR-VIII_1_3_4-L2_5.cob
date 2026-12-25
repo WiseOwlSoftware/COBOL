@@ -1,6 +1,8 @@
       *>--- conformance-case
       *> id: 1985-GR-VIII_1_3_4-L2_5
-      *> rules: [1985-GR-VIII.1.3.4-L2.5, 2014-GR-14.9.33.3-4]
+      *> rules: [1985-GR-VIII.1.3.4-L2.5, 2014-GR-14.9.33.3-4,
+      *>     1985-GR-VIII.4.4.4-5, 1985-GR-VIII.4.4.4-4,
+      *>     1985-GR-VIII.4.6.4-2]
       *> accept: [85, 2014]
       *> requires: [A.3-31, A.3-32, A.3-35]
       *> source-format: fixed

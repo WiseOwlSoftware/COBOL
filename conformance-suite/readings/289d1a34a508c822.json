@@ -1,0 +1,7 @@
+{"rule-digest": "289d1a34a508c822",
+ "parts": [
+  {"id": "separate", "text": "without EC-I-O checking there is no link between an I-O status and an exception condition", "observable": "yes", "restricts": "no"},
+  {"id": "linked", "text": "with checking enabled the condition follows from the I-O status", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb3237_delete_file_handled_warning_by_use_declarative_skips_not_on_exception", "test-digest": "1ff519e98ae2624a", "shows": ["linked"], "how": "read", "reader": "sonnet"},
+  {"test": "suite23_io_status_without_checking", "test-digest": "d53272f191a90dcc", "shows": ["separate"], "how": "read", "reader": "sonnet"}]}

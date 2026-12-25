@@ -1,0 +1,5 @@
+{"rule-digest": "4744a38cf0bf4bd3",
+ "parts": [
+  {"id": "statement", "text": "the INITIATE statement is an element of the report writer that is provided", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb5128_footing_page_groups_control_values", "test-digest": "bf47222014870d2e", "shows": ["statement"], "how": "read", "reader": "opus"}]}

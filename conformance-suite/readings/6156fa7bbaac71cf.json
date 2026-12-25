@@ -1,0 +1,17 @@
+{"rule-digest": "6156fa7bbaac71cf",
+ "parts": [
+  {"id": "first", "text": "the first GENERATE saves the control items and gives no break", "observable": "yes", "restricts": "no"},
+  {"id": "test", "text": "each later GENERATE compares each control item with its prior control", "observable": "yes", "restricts": "no"},
+  {"id": "major", "text": "the test goes from major to minor", "observable": "yes", "restricts": "no"},
+  {"id": "lower", "text": "a break at a level gives the control break processing of that level and of the lower levels", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_15_3-3", "test-digest": "9b3e7d5f40362d15", "shows": ["first", "test"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-13_16_15_2-6", "test-digest": "cef55dc6fd1ac76c", "shows": ["major", "lower"], "how": "read", "reader": "sonnet"},
+  {"test": "g2-generate-first-and-later", "test-digest": "d372a635e3b4d3aa", "shows": ["first", "test"], "how": "read", "reader": "opus"},
+  {"test": "g2ctl01_hierarchy_order_cd_control", "test-digest": "9ff6b98bcf611487", "shows": ["first", "test", "major", "lower"], "how": "read", "reader": "opus"},
+  {"test": "l1c12_generate_detail_and_summary", "test-digest": "bfddcddb56ae2abc", "shows": ["first", "test"], "how": "read", "reader": "opus"},
+  {"test": "pb205_control_ref_mod", "test-digest": "e2715f0b3542b7a5", "shows": ["first", "test", "major", "lower"], "how": "read", "reader": "opus"},
+  {"test": "pb5602-control-subscripted-2002", "test-digest": "ccaedc3eed824f43", "shows": ["first", "test", "major", "lower"], "how": "read", "reader": "opus"},
+  {"test": "pb5782_numeric_control_signed_zero", "test-digest": "c6f5f184feccc994", "shows": ["first", "test"], "how": "read", "reader": "opus"},
+  {"test": "pb7522-control-held-bound-2002", "test-digest": "0e8733ed131bcc0e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "rw_suppress", "test-digest": "c2f173185400c97f", "shows": ["first", "test"], "how": "read", "reader": "opus"}]}

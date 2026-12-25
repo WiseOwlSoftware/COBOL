@@ -1,0 +1,8 @@
+{"rule-digest": "63c9c063a9c3aa72",
+ "parts": [
+  {"id": "value", "text": "applies to THROUGH in the VALUE clause", "observable": "yes", "restricts": "no"},
+  {"id": "evaluate", "text": "applies to THROUGH in EVALUATE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_6_7-p1", "test-digest": "61decfddfe72b334", "shows": ["value", "evaluate"], "how": "read", "reader": "sonnet"},
+  {"test": "pb401_range_invalid_by_class", "test-digest": "38b7255cadbac3c6", "shows": ["evaluate"], "how": "read", "reader": "sonnet"},
+  {"test": "through_ranges_2023", "test-digest": "663408569cfd5489", "shows": ["value", "evaluate"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,8 @@
+{"rule-digest": "c234e2702534deaa",
+ "parts": [
+  {"id": "no-op", "text": "execution goes on with the next executable statement", "observable": "yes", "restricts": "no"},
+  {"id": "after-phrase", "text": "a time period may be specified", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "continue_after", "test-digest": "d59ad300f6f8d74b", "shows": ["after-phrase"], "how": "read", "reader": "opus"},
+  {"test": "l1_implicit_continue_zero", "test-digest": "d7f7aeabb41d31d9", "shows": ["after-phrase"], "how": "read", "reader": "opus"},
+  {"test": "pb8563_continue_as_library_text", "test-digest": "ed6eefc4b4794ef1", "shows": ["no-op"], "how": "read", "reader": "opus"}]}

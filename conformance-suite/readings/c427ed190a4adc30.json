@@ -1,0 +1,8 @@
+{"rule-digest": "c427ed190a4adc30",
+ "parts": [
+  {"id": "name", "text": "EC-VALIDATE-IMP is an exception-name of the table", "observable": "yes", "restricts": "no"},
+  {"id": "fatality", "text": "the fatality is the implementor's", "observable": "implementor", "restricts": "no", "clause": "§2023:14.6.13.1.1", "quote": "the action to be taken, the fatality, and when any of these exceptions are raised"},
+  {"id": "meaning", "text": "when it is raised is the implementor's", "observable": "implementor", "restricts": "no", "clause": "§2023:14.6.13.1.1", "quote": "the action to be taken, the fatality, and when any of these exceptions are raised"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_12_1_5-T14_122", "test-digest": "55659345dbede2d4", "shows": ["name"], "how": "read", "reader": "sonnet"},
+  {"test": "table13-implementor-names", "test-digest": "9807f8b1dd4cdd52", "shows": ["name"], "how": "read", "reader": "sonnet"}]}

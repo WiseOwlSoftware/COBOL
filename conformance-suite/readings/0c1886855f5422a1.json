@@ -1,0 +1,5 @@
+{"rule-digest": "0c1886855f5422a1",
+ "parts": [
+  {"id": "rule", "text": "FUNCTION LOG10 ( argument-1 )", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_log10_format", "test-digest": "986e527bac5b0cb7", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

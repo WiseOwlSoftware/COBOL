@@ -1,0 +1,5 @@
+{"rule-digest": "387208e15d89d60c",
+ "parts": [
+  {"id": "rule", "text": "a random READ of an optional file that is not present gives the invalid key condition", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb344_use_mode_invalid_key_2023", "test-digest": "dd8fa4aa1a627692", "shows": ["rule"], "how": "read", "reader": "opus"}]}

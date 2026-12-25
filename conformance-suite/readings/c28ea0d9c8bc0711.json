@@ -1,0 +1,7 @@
+{"rule-digest": "c28ea0d9c8bc0711",
+ "parts": [
+  {"id": "initial", "text": "at activation data may be in the initial state", "observable": "yes", "restricts": "no"},
+  {"id": "last-used", "text": "or in the last-used state", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-13_5_4-1", "test-digest": "68d1b28fd62dbee8", "shows": ["last-used"], "how": "read", "reader": "sonnet"},
+  {"test": "GR-14_6_2_3_2-L2_2", "test-digest": "29cb4370f8963f72", "shows": ["initial"], "how": "read", "reader": "sonnet"}]}

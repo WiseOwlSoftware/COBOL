@@ -1,0 +1,12 @@
+{"rule-digest": "f6b72e85eb5736ed",
+ "parts": [
+  {"id": "named", "text": "LC_MONETARY of the locale named by locale-name-1 is used", "observable": "yes", "restricts": "no"},
+  {"id": "current", "text": "otherwise LC_MONETARY of the current locale", "observable": "yes", "restricts": "no"},
+  {"id": "missing", "text": "an unavailable locale sets EC-LOCALE-MISSING", "observable": "yes", "restricts": "no"},
+  {"id": "anycase", "text": "currency matching is case sensitive unless ANYCASE", "observable": "yes", "restricts": "no"},
+  {"id": "monetary", "text": "currency_symbol or int_curr_symbol, signs, decimal point and grouping of the locale", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-AR-15_55_2-6", "test-digest": "37d9e4b66c5a414d", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "anycase_finds_the_currency_code_of_a_locale", "test-digest": "56eed3288dc36386", "shows": ["anycase"], "how": "read", "reader": "sonnet"},
+  {"test": "numval_c_reads_the_amount_of_a_locale", "test-digest": "d4064190cebaa8d6", "shows": ["named", "current", "missing", "monetary"], "how": "read", "reader": "sonnet"},
+  {"test": "test_numval_c_of_a_missing_locale", "test-digest": "eb830b6f18078a2a", "shows": ["missing"], "how": "read", "reader": "sonnet"}]}

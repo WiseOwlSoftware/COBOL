@@ -1,0 +1,6 @@
+{"rule-digest": "4f4ee6b323332e1b",
+ "parts": [
+  {"id": "rule", "text": "a national argument gives a numeric function", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_33-T1_3", "test-digest": "ff22ebc4bd401b43", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "numeric_type_functions_return_fractions", "test-digest": "56e280ffded88205", "shows": ["rule"], "how": "read", "reader": "sonnet", "places": 2}]}

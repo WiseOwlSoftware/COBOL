@@ -1,0 +1,8 @@
+{"rule-digest": "c3e6a66a9a21f633",
+ "parts": [
+  {"id": "report", "text": "The file description entry associated with the write file shall not contain the REPORT clause", "observable": "yes", "restricts": "yes"},
+  {"id": "sort-merge", "text": "and shall not be a sort-merge file description entry", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb5579-write-file-report-file", "test-digest": "9ff038f9ed496f15", "shows": ["report"], "how": "read", "reader": "opus"},
+  {"test": "w-sort-file-by-file-phrase", "test-digest": "70e657c343722a02", "shows": ["sort-merge"], "how": "read", "reader": "opus"},
+  {"test": "w-sort-file-record", "test-digest": "8b338cff6f08bc84", "shows": ["sort-merge"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,11 @@
+{"rule-digest": "b0b534bdb1a39c1b",
+ "parts": [
+  {"id": "after-heading", "text": "after a report heading the first line is one after its final LINE-COUNTER", "observable": "yes", "restricts": "no"},
+  {"id": "otherwise", "text": "otherwise the first line is HEADING", "observable": "yes", "restricts": "no"},
+  {"id": "above", "text": "a line before the first one is not allowed", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-GR-XIII_3_10_2-p8", "test-digest": "c4f137a7412c610a", "shows": ["otherwise"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5789_page_heading_relative_after_rh_85", "test-digest": "18aceb153f76e26d", "shows": ["after-heading"], "how": "read", "reader": "opus"},
+  {"test": "pb7008_page_heading_after_report_heading_85", "test-digest": "5f9edf25dca3315c", "shows": ["after-heading"], "how": "read", "reader": "opus"},
+  {"test": "rw85-headings-within-the-limits-ok", "test-digest": "0d85f4b3272f9286", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "rw85-page-heading-on-the-report-heading", "test-digest": "19b212d4079c1be1", "shows": ["above"], "how": "read", "reader": "sonnet"}]}

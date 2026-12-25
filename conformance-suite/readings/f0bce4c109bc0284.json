@@ -1,0 +1,5 @@
+{"rule-digest": "f0bce4c109bc0284",
+ "parts": [
+  {"id": "trunc", "text": "a result farther from zero than permitted, with no SIZE ERROR phrase, sets EC-SIZE-TRUNCATION", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "suite14_size_truncation_raised", "test-digest": "796ecdf05e038f53", "shows": ["trunc"], "how": "read", "reader": "sonnet"}]}

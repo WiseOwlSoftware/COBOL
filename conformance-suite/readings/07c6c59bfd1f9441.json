@@ -1,0 +1,11 @@
+{"rule-digest": "07c6c59bfd1f9441",
+ "parts": [
+  {"id": "operand", "text": "{record-name-1 | FILE file-name-1} RECORD", "observable": "yes", "restricts": "no"},
+  {"id": "from", "text": "FROM {identifier-1 | literal-1}", "observable": "yes", "restricts": "no"},
+  {"id": "retry", "text": "retry-phrase", "observable": "yes", "restricts": "no"},
+  {"id": "lock", "text": "WITH LOCK | WITH NO LOCK", "observable": "yes", "restricts": "no"},
+  {"id": "invalid", "text": "INVALID KEY and NOT INVALID KEY, each alone, both, in any order", "observable": "yes", "restricts": "no"},
+  {"id": "end", "text": "END-REWRITE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1m8_rewrite_format_phrases", "test-digest": "af95edd0f1ccb6b4", "shows": ["from", "retry", "lock", "invalid", "end"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5579_rewrite_file", "test-digest": "e2b180e14c2f3233", "shows": ["operand", "from", "end"], "how": "read", "reader": "claude-opus-5-6"}]}

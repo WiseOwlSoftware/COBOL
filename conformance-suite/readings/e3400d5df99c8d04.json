@@ -1,0 +1,6 @@
+{"rule-digest": "e3400d5df99c8d04",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb5577-validate-content-stage", "test-digest": "5b4830bd670f0c0b", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "value_entry_valid_invalid_range_and_when", "test-digest": "9220628cc0b0918c", "shows": ["rule"], "how": "read", "reader": "opus"}]}

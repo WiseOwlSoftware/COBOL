@@ -1,0 +1,9 @@
+{"rule-digest": "4ec589b86095fe47",
+ "parts": [
+  {"id": "same-size-and-default", "text": "both specify the same SIZE phrase and the LOCALE phrase without a locale-name", "observable": "yes", "restricts": "no"},
+  {"id": "same-external", "text": "or the LOCALE phrase with the same external identification", "observable": "yes", "restricts": "no"},
+  {"id": "size-differs", "text": "only if both specify the same SIZE phrase", "observable": "yes", "restricts": "yes"},
+  {"id": "locale-differs", "text": "only if the locale is the same", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-14_7_2_2-L3_1", "test-digest": "2b4cc7f893c54bf8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "rc17_locale_picture_identity_other_name", "test-digest": "962cf20dc0ef916f", "shows": ["same-external"], "how": "read", "reader": "sonnet"}]}

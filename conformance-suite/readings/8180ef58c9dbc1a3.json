@@ -1,0 +1,6 @@
+{"rule-digest": "8180ef58c9dbc1a3",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "no", "clause": "§2014:A.1", "quote": "This item does not have to be documented in the implementor's documentation"}],
+ "pairs": [
+  {"test": "pb1144_dyn_move_recreate", "test-digest": "c5abca206a5aa3d6", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1267_dyn_initialized_seed", "test-digest": "c27852a79860e431", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

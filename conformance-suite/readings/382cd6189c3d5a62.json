@@ -1,0 +1,6 @@
+{"rule-digest": "382cd6189c3d5a62",
+ "parts": [
+  {"id": "value", "text": "the smallest algebraic difference representable in argument-1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "intrinsics_smallest_algebraic", "test-digest": "0005adcc19e8146f", "shows": ["value"], "how": "read", "reader": "sonnet"},
+  {"test": "smallest_algebraic", "test-digest": "d509f18a220c4b29", "shows": ["value"], "how": "read", "reader": "sonnet"}]}

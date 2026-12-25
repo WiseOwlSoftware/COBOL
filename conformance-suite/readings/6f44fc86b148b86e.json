@@ -1,0 +1,7 @@
+{"rule-digest": "6f44fc86b148b86e",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "GR-14_8_2_3_2-2", "test-digest": "b8d8891ad86b2b8a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "argument-of-an-inheriting-interface-by-reference", "test-digest": "c262a48dc93ab398", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "argument_of_the_same_class_and_interface", "test-digest": "5c9111ad4ce4b44d", "shows": [], "how": "read", "reader": "sonnet"}]}

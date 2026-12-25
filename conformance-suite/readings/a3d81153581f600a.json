@@ -1,0 +1,5 @@
+{"rule-digest": "a3d81153581f600a",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb163_global_local_storage", "test-digest": "ff993c862a3754ec", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

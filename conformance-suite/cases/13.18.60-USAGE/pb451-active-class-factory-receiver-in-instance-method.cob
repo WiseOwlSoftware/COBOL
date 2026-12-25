@@ -2,8 +2,11 @@
 *> id: pb451-active-class-factory-receiver-in-instance-method
 *> rules: [GR-13.18.60.4-22, SR-14.9.39.3-14, 2014-SR-14.9.35.2-14,
 *>    2014-GR-13.18.60.3-21]
+*> flag: {kind: syntax, at: {from: 2002}, why: "§2023:14.9.39.3 SR14 b):
+*>    SELF is sent from a method of the other definition than the FACTORY
+*>    phrase of the receiver asks for"}
+*> control: pb451_set_format5_self_sender
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.39.3 syntax rule 14 b)2.: with identifier-3 described with an ACTIVE-CLASS
       *> phrase and the sender "the predefined object SELF", "if the data item referenced by
@@ -59,7 +62,7 @@
        01 R USAGE OBJECT REFERENCE FACTORY OF ACTIVE-CLASS.
        PROCEDURE DIVISION.
        MAIN.
-           SET R TO SELF.
+           SET R TO SELF. *> <<
        END METHOD MK.
        END OBJECT.
        END CLASS PB451N8C.

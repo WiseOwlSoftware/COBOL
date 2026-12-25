@@ -1,0 +1,8 @@
+{"rule-digest": "90baf59a1cfdcf74",
+ "parts": [
+  {"id": "by", "text": "format 1: identifier and literal, several receivers, ROUNDED, both SIZE ERROR phrases, END-MULTIPLY", "observable": "yes", "restricts": "no"},
+  {"id": "giving", "text": "format 2: identifiers and literals, several receivers, both SIZE ERROR phrases, END-MULTIPLY", "observable": "yes", "restricts": "no"},
+  {"id": "giving-rounded", "text": "format 2: ROUNDED", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_26_4-3", "test-digest": "97e932d221be198c", "shows": ["giving-rounded"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf14_05", "test-digest": "2d146b7537ca3770", "shows": ["by", "giving"], "how": "read", "reader": "opus"}]}

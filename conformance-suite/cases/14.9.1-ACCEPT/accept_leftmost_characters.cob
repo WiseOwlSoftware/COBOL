@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: accept_leftmost_characters
       *> rules: [GR-14.9.1.4-4, 2014-GR-14.9.1.3-4,
-      *>    2002-GR-14.8.1.3-4, 1985-GR-VI.6.5.4-4]
+      *>    2002-GR-14.8.1.3-4, 1985-GR-VI.6.5.4-4, 2002-GR-14.8.1.3-1,
+      *>    GR-14.9.1.4-1, 2014-GR-14.9.1.3-1]
       *> accept: {from: 85}
       *> stdin: accept_leftmost_characters.in
       *> source-format: fixed

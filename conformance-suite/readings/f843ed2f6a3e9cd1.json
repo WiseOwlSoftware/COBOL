@@ -1,0 +1,7 @@
+{"rule-digest": "f843ed2f6a3e9cd1",
+ "parts": [
+  {"id": "one", "text": "a single argument-1", "observable": "yes", "restricts": "no"},
+  {"id": "many", "text": "argument-1 repeated", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf39_03", "test-digest": "e01da589bbcd3de0", "shows": ["one", "many"], "how": "read", "reader": "sonnet"},
+  {"test": "max_min_leftmost_tie", "test-digest": "fd0468bdcdcf1017", "shows": ["many"], "how": "read", "reader": "sonnet"}]}

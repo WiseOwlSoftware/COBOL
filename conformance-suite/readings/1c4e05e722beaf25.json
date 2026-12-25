@@ -1,0 +1,5 @@
+{"rule-digest": "1c4e05e722beaf25",
+ "parts": [
+  {"id": "describes", "text": "the arguments, if any", "observable": "no", "restricts": "no", "clause": "§2002:15", "quote": "Each intrinsic function definition specifies"}],
+ "pairs": [
+  {"test": "2002-GR-15-4", "test-digest": "9436fa7c4c4d80dd", "shows": [], "how": "read", "reader": "sonnet"}]}

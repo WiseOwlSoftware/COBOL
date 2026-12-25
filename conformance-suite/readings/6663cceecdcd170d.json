@@ -1,0 +1,13 @@
+{"rule-digest": "6663cceecdcd170d",
+ "parts": [
+  {"id": "part", "text": "Subordinate entries, condition-name entries and RENAMES clauses are part of the type declaration", "observable": "yes", "restricts": "no"},
+  {"id": "qualified", "text": "If there is more than one group defined using the type-name, qualification with the name of the group is necessary", "observable": "yes", "restricts": "no"},
+  {"id": "other", "text": "If there is no such group, a reference to the same name is a reference to another resource with that name", "observable": "yes", "restricts": "no"},
+  {"id": "only", "text": "the data-names may be referenced only as subordinate items of groups defined using the type-name; otherwise the reference is invalid", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "GR-13_18_58_4-1", "test-digest": "446fb4e171a9d1f0", "shows": ["qualified"], "how": "read", "reader": "opus"},
+  {"test": "g2002-cd-typedef-member-refs", "test-digest": "dff89630badb0153", "shows": ["part", "qualified", "other"], "how": "read", "reader": "opus"},
+  {"test": "pb1304_typedef_renames", "test-digest": "f56e6366a356a5ce", "shows": ["part"], "how": "read", "reader": "opus"},
+  {"test": "pb1906-typedef-member-without-group", "test-digest": "76290f0339f3450a", "shows": ["only"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "suite14_typedef_of_typedefs", "test-digest": "d76a573a93c4d49f", "shows": ["part", "other"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "typedef_88", "test-digest": "f18d850c58e0f1c1", "shows": ["part"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,10 @@
+{"rule-digest": "f44b8dc0227843f9",
+ "parts": [
+  {"id": "accept", "text": "ordering-name from SPECIAL-NAMES accepted", "observable": "yes", "restricts": "no"},
+  {"id": "restrict", "text": "shall be an ordering-name", "observable": "yes", "restricts": "yes"},
+  {"id": "table", "text": "the associated table is used", "observable": "implementor", "restricts": "no", "clause": "§2023:12.3.7.4 GR17", "quote": "The implementor specifies the allowable content of literal-9"}],
+ "pairs": [
+  {"test": "pb101_standard_compare", "test-digest": "c98cfb2c270004a2", "shows": ["accept"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_locale_clause_external_locale_name", "test-digest": "1ba48d540b92e53f", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_standard_compare_order_table", "test-digest": "fe3c573f5e8df693", "shows": ["accept"], "how": "read", "reader": "sonnet"},
+  {"test": "type-ordering-name-a-data-item", "test-digest": "e4e61706b8a4c1b1", "shows": ["restrict"], "how": "read", "reader": "sonnet"}]}

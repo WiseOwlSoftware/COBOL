@@ -1,0 +1,6 @@
+{"rule-digest": "718405d9a2593fb7",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_f14_02", "test-digest": "764cfad71be02b26", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb5814_subtract_corresponding_subscript_once_85", "test-digest": "57717be9bbbb8335", "shows": [], "how": "read", "reader": "opus"}]}

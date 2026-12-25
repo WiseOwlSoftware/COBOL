@@ -1,0 +1,9 @@
+{"rule-digest": "db6d63e915497b85",
+ "parts": [
+  {"id": "start", "text": "Storage allocation starts at data-name-2", "observable": "yes", "restricts": "no"},
+  {"id": "sufficient", "text": "continues over a storage area sufficient to contain the number of character positions in the data item referenced by data-name-1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb6888-redefines-record-size-85", "test-digest": "e548c3df1f9af97d", "shows": ["start"], "how": "read", "reader": "opus"},
+  {"test": "pb7029-redefines-nested-condition-name-85", "test-digest": "a73bc4c36f6846a5", "shows": ["start"], "how": "read", "reader": "opus"},
+  {"test": "pb8319_table_of_one_redefines", "test-digest": "d82b0a1ee1c8411c", "shows": ["start"], "how": "read", "reader": "opus"},
+  {"test": "redefines_item_larger_than_its_object_85", "test-digest": "d7b92803bc018cdb", "shows": ["sufficient"], "how": "read", "reader": "claude-sonnet-5-6"}]}

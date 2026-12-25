@@ -1,0 +1,11 @@
+{"rule-digest": "7ae45089f695b9f4",
+ "parts": [
+  {"id": "low-year", "text": "below 16 010 000 gives 1", "observable": "yes", "restricts": "no"},
+  {"id": "high-year", "text": "above 99 999 999 gives 1", "observable": "yes", "restricts": "no"},
+  {"id": "month", "text": "month outside 1 through 12 gives 2", "observable": "yes", "restricts": "no"},
+  {"id": "day", "text": "day invalid for month and year gives 3", "observable": "yes", "restricts": "no"},
+  {"id": "valid", "text": "otherwise 0", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "RV-15_90_4-1", "test-digest": "456ad93d44c7e7ec", "shows": ["low-year", "month", "day", "valid"], "how": "read", "reader": "sonnet"},
+  {"test": "intrinsics_test_validators", "test-digest": "d0f9303068bf2d5d", "shows": ["low-year", "month", "day", "valid"], "how": "read", "reader": "sonnet"},
+  {"test": "pb254_total_integer_arguments", "test-digest": "2650cc31d909451a", "shows": ["high-year", "month"], "how": "read", "reader": "sonnet"}]}

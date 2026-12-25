@@ -1,0 +1,10 @@
+{"rule-digest": "6a53409bd3c64f9e",
+ "parts": [
+  {"id": "zero", "text": "rate zero gives 1 / argument-2", "observable": "yes", "restricts": "no"},
+  {"id": "nonzero", "text": "a nonzero rate gives argument-1 / (1 - (1 + argument-1) ** (- argument-2))", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "AR-15_9_3-1", "test-digest": "dab14110c9879d8e", "shows": ["zero", "nonzero"], "how": "read", "reader": "sonnet"},
+  {"test": "arc_functions_and_annuity_values", "test-digest": "ef18e373400222ef", "shows": ["zero", "nonzero"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5575-std-arith-function-values", "test-digest": "0909750a49742d04", "shows": ["nonzero"], "how": "read", "reader": "sonnet"},
+  {"test": "pb56_dec_carrier_intrinsics", "test-digest": "db790f70491a93f0", "shows": ["zero"], "how": "read", "reader": "sonnet"},
+  {"test": "pb6266_unsigned_wide_scaled_float_arguments", "test-digest": "fc943d1e034bccf0", "shows": ["zero"], "how": "read", "reader": "sonnet"}]}

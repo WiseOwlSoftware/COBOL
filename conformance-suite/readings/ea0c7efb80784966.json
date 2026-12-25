@@ -1,0 +1,5 @@
+{"rule-digest": "ea0c7efb80784966",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2002:14.8.34.3", "quote": "with the ALL phrase specified, the following conditions shall be true"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_34_3-5", "test-digest": "6205733cda333f0b", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,11 @@
+{"rule-digest": "1566395e026a8e3c",
+ "parts": [
+  {"id": "through", "text": "out of line from the first statement of procedure-name-1 to the last of procedure-name-2", "observable": "yes", "restricts": "no"},
+  {"id": "single", "text": "without procedure-name-2 to the last statement of procedure-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "inline", "text": "inline the statements within the PERFORM statement", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_27_3-2", "test-digest": "46bb6b7b237221fa", "shows": ["through", "single", "inline"], "how": "read", "reader": "opus"},
+  {"test": "g2prf20_inline_outofline_set", "test-digest": "8c31d22f5ff71eed", "shows": ["through", "single", "inline"], "how": "read", "reader": "opus"},
+  {"test": "pb440_perform_empty_range_2023", "test-digest": "89d2804e195a3e87", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb440_perform_range_composition", "test-digest": "caaa5f1efe1f6aa1", "shows": ["through", "single"], "how": "read", "reader": "opus"},
+  {"test": "pb440_perform_test_after_empty", "test-digest": "19fbec79b17d2d65", "shows": ["single", "inline"], "how": "read", "reader": "opus"}]}

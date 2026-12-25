@@ -1,0 +1,11 @@
+{"rule-digest": "eb51fb1f8552127c",
+ "parts": [
+  {"id": "release", "text": "a, records are made available by RELEASE in the input procedure", "observable": "yes", "restricts": "no"},
+  {"id": "using", "text": "a, or by the implicit READ of file-name-2, which is closed afterwards", "observable": "yes", "restricts": "no"},
+  {"id": "order", "text": "b and c, the records are made available in sorted order", "observable": "yes", "restricts": "no"},
+  {"id": "giving", "text": "c, written to file-name-3, which is closed afterwards", "observable": "yes", "restricts": "no"},
+  {"id": "return", "text": "c, or made available by RETURN", "observable": "yes", "restricts": "no"},
+  {"id": "not-open", "text": "neither file is open when its phase starts", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:XI.4.4.4", "quote": "must not be in the open mode"}],
+ "pairs": [
+  {"test": "1985-GR-XI_4_4_4-10", "test-digest": "25a03fe0992c5986", "shows": ["release", "return"], "how": "read", "reader": "sonnet"},
+  {"test": "1985-GR-XI_4_4_4-6", "test-digest": "c75648b06775fa3d", "shows": ["using", "order", "giving", "not-open"], "how": "read", "reader": "opus"}]}

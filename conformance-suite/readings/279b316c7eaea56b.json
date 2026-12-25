@@ -1,0 +1,6 @@
+{"rule-digest": "279b316c7eaea56b",
+ "parts": [
+  {"id": "level", "text": "the highest level of organization in the file section", "observable": "no", "restricts": "no", "clause": "§2023:13.4.5.1", "quote": "represents the highest level of organization in the file section"}],
+ "pairs": [
+  {"test": "2002-GR-13_3_4-p1", "test-digest": "451cc4204f4791f8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-13_4_5_4-3", "test-digest": "0e051881da4da735", "shows": [], "how": "read", "reader": "opus"}]}

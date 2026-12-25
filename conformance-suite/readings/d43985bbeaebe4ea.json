@@ -1,0 +1,6 @@
+{"rule-digest": "d43985bbeaebe4ea",
+ "parts": [
+  {"id": "share", "text": "the records share the same record area", "observable": "yes", "restricts": "no"},
+  {"id": "beyond", "text": "data items beyond the range of the current record are undefined", "observable": "no", "restricts": "no", "clause": "§2002:14.8.29.3", "quote": "The contents of any data items that lie beyond the range of the current record are undefined"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_29_3-3", "test-digest": "6274d9496d255375", "shows": ["share"], "how": "read", "reader": "opus"}]}

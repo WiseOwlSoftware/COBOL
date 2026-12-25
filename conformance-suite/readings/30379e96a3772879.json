@@ -1,0 +1,10 @@
+{"rule-digest": "30379e96a3772879",
+ "parts": [
+  {"id": "skip", "text": "a record locked by another file connector is passed over, repeatedly", "observable": "yes", "restricts": "no"},
+  {"id": "no-conflict", "text": "there is no record operation conflict", "observable": "yes", "restricts": "no"},
+  {"id": "end", "text": "locked records up to the end give the at end condition", "observable": "yes", "restricts": "no"},
+  {"id": "previous", "text": "with PREVIOUS the search runs to the beginning of the file", "observable": "yes", "restricts": "no"},
+  {"id": "unshared", "text": "without file sharing the phrase is ignored", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_30_4-22", "test-digest": "b28fbf47f8722b40", "shows": ["skip", "no-conflict"], "how": "read", "reader": "opus"},
+  {"test": "read_lock_phrases_run_every_format", "test-digest": "0e8bacfc52914768", "shows": ["skip", "no-conflict"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "d8b5caf19cbfd0f5",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "write-invalid-key-sequential-org", "test-digest": "f3522db88177de82", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "write-not-invalid-key-sequential-org", "test-digest": "af8207842297898d", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: national_literal_forms_compared
-*> rules: [FMT-8.3.3.5.2]
-*> accept: {from: 2023}
+*> rules: [FMT-8.3.3.5.2, 2014-FMT-8.3.1.2.4.1]
+*> accept: {from: 2014}
 *> source-format: free
 *>---
 *> §2023:8.3.3.5.2. Format 1: N"..." and N'...', with one, several or no character, with the other quotation symbol inside and with

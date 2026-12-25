@@ -1,0 +1,9 @@
+{"rule-digest": "e4a28797521d39d3",
+ "parts": [
+  {"id": "table", "text": "b) the occurs-depending table is initialized as if at its maximum number of occurrences", "observable": "yes", "restricts": "no"},
+  {"id": "group", "text": "a) so is a group item that contains the table", "observable": "yes", "restricts": "no"},
+  {"id": "subordinate", "text": "c) so is an item subordinate to the table", "observable": "yes", "restricts": "no"},
+  {"id": "after", "text": "the value of the DEPENDING item is placed after the table is initialized", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-13_18_63_4-6", "test-digest": "43bc40a03900ebec", "shows": ["table"], "how": "read", "reader": "opus"},
+  {"test": "pb577_odo_value_initial_state", "test-digest": "82ab4402f56d62bb", "shows": ["group", "subordinate", "after"], "how": "read", "reader": "opus"}]}

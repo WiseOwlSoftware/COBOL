@@ -1,0 +1,5 @@
+{"rule-digest": "007d563908fdfad1",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "no", "clause": "§2002:A.1.2.3 GR4", "quote": "shall have been previously defined to the message control system (MCS)"}],
+ "pairs": [
+  {"test": "2002-GR-A_2_3_3-3", "test-digest": "d9917d1256030e87", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

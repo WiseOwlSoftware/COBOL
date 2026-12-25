@@ -1,0 +1,8 @@
+{"rule-digest": "04b126e18ca243cd",
+ "parts": [
+  {"id": "end", "text": "without NOT INVALID KEY control goes to the end of the statement", "observable": "yes", "restricts": "no"},
+  {"id": "phrase", "text": "the NOT INVALID KEY statement is executed and control goes to the end of the statement", "observable": "yes", "restricts": "no"},
+  {"id": "branch", "text": "an explicit transfer of control in the NOT INVALID KEY statement is followed", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "e85-not-phrase-branches-away", "test-digest": "696a18fc03a13ec9", "shows": ["phrase", "branch"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7032_indexed_invalid_key_and_use_85", "test-digest": "5ea3910b1c2b36b9", "shows": ["end", "phrase"], "how": "read", "reader": "opus"}]}

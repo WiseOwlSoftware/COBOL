@@ -1,0 +1,51 @@
+      *>--- conformance-case
+      *> id: rw85-page-footing-next-group-past-the-page
+      *> rules: [1985-GR-XIII.3.10.9-4]
+      *> flag: {kind: syntax, at: [85],
+      *>    why: "the integers of the PAGE clause, the LINE NUMBER
+      *>    clauses and the NEXT GROUP clauses are in the source"}
+      *> control: rw85-body-and-footing-next-group-ok
+      *> requires: [A.4.11]
+      *> source-format: fixed
+      *>---
+      *> §1985:XIII.3.10.9 GR4 a.: the NEXT GROUP integer of a page
+      *> footing "must be greater than the line number on which the
+      *> final print line of the page footing report group is
+      *> presented", and "must not be greater than the line number
+      *> specified by integer-1 of the PAGE clause." The page limit is
+      *> 20, and the integer is 21. Fails if the marked line is
+      *> accepted in silence.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SE85RC04.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT PRT ASSIGN TO "SE85RC04.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  PRT REPORT IS R1.
+       WORKING-STORAGE SECTION.
+       01  WS-LC   PIC 99.
+       01  WS-LC-X REDEFINES WS-LC PIC XX.
+       REPORT SECTION.
+       RD  R1 PAGE LIMIT 20 LINES HEADING 1 FIRST DETAIL 8
+           LAST DETAIL 12 FOOTING 14.
+       01  DE-1 TYPE DE LINE PLUS 1
+           NEXT GROUP 14.
+           02  COLUMN 1 PIC XX VALUE "DE".
+       01  DE-2 TYPE DE LINE PLUS 1
+           NEXT GROUP 8.
+           02  COLUMN 1 PIC XX VALUE "D2".
+       01  TYPE PF LINE 16
+<<         NEXT GROUP 21.
+           02  COLUMN 1 PIC XX VALUE "PF".
+       PROCEDURE DIVISION.
+       P-1.
+           OPEN OUTPUT PRT.
+           INITIATE R1.
+           GENERATE DE-1.
+           MOVE LINE-COUNTER TO WS-LC.
+           DISPLAY "LINE-COUNTER " WS-LC-X.
+           TERMINATE R1.
+           CLOSE PRT.
+           STOP RUN.

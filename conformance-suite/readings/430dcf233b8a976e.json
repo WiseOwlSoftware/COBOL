@@ -1,0 +1,12 @@
+{"rule-digest": "430dcf233b8a976e",
+ "parts": [
+  {"id": "none", "text": "a statement for a file that is not open is unsuccessful", "observable": "yes", "restricts": "no"},
+  {"id": "open", "text": "OPEN is allowed", "observable": "yes", "restricts": "no"},
+  {"id": "sort", "text": "SORT with USING or GIVING is allowed", "observable": "yes", "restricts": "no"},
+  {"id": "merge", "text": "MERGE with USING or GIVING is allowed", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-IX_4_4_4-3-use-85", "test-digest": "6398f4d0183215a7", "shows": ["none", "open"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-XI_4_1_4-11", "test-digest": "c6172743f01d614b", "shows": ["merge"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_bf24_07-use-85", "test-digest": "4f35212e281dd444", "shows": ["none", "open", "sort"], "how": "read", "reader": "opus"},
+  {"test": "pb7032_indexed_sort_using_85", "test-digest": "877be03cb3a78fd9", "shows": ["sort"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7033_merge_forms_85", "test-digest": "cbd5a66927f82170", "shows": ["merge"], "how": "read", "reader": "sonnet"}]}

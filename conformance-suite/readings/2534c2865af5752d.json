@@ -1,0 +1,7 @@
+{"rule-digest": "2534c2865af5752d",
+ "parts": [
+  {"id": "subject", "text": "a reference to the subject while its address is NULL sets EC-DATA-PTR-NULL to exist", "observable": "yes", "restricts": "no"},
+  {"id": "subordinate", "text": "so does a reference to an item subordinate to it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2014-GR-13_18_5_3-3", "test-digest": "1c9009f5664fe48e", "shows": ["subject", "subordinate"], "how": "read", "reader": "opus"},
+  {"test": "g2-based-null-reference", "test-digest": "8d9c3d4c96d2bc1d", "shows": ["subject", "subordinate"], "how": "read", "reader": "opus"}]}

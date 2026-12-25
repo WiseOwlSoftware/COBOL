@@ -1,0 +1,10 @@
+{"rule-digest": "0634192a1323aca9",
+ "parts": [
+  {"id": "exact", "text": "the exact square root to 34 digits, not an approximation", "observable": "yes", "restricts": "no"},
+  {"id": "rounding", "text": "rounded by the standard-decimal rules (the INTERMEDIATE ROUNDING in effect)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2014-RV-15_78_3-3", "test-digest": "ce4f037872867638", "shows": ["exact", "rounding"], "how": "read", "reader": "sonnet"},
+  {"test": "2014-RV-15_78_3-3-2", "test-digest": "652c7672f80e4322", "shows": ["exact", "rounding"], "how": "read", "reader": "sonnet"},
+  {"test": "2014-RV-15_78_3-3-3", "test-digest": "8a2a417a8e903fe4", "shows": ["rounding"], "how": "read", "reader": "sonnet"},
+  {"test": "pb116_sqrt_standard_decimal", "test-digest": "06ca4739c6c5f436", "shows": ["exact"], "how": "read", "reader": "sonnet"},
+  {"test": "pb2296_method_options_arithmetic_reaches_body", "test-digest": "285131388f69dc3d", "shows": ["exact"], "how": "read", "reader": "sonnet"}]}

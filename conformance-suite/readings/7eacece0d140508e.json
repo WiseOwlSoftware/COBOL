@@ -1,0 +1,5 @@
+{"rule-digest": "7eacece0d140508e",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb5847_initial_exit_implicit_close_status", "test-digest": "2246d0229b221df2", "shows": [], "how": "read", "reader": "opus"}]}

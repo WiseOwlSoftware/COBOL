@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.23.3-7]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.23.3 GR7: the processing of a USING file is
       *> initiated "as if an OPEN statement with the INPUT phrase"

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: l1c38_write_alt_key_dup_order
-      *> rules: [GR-14.9.51.4-40, 2014-GR-14.9.47.3-37]
+      *> rules: [GR-14.9.51.4-40, 2014-GR-14.9.47.3-37,
+      *>    2002-GR-14.8.47.3-36]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---

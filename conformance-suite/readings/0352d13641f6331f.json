@@ -1,0 +1,6 @@
+{"rule-digest": "0352d13641f6331f",
+ "parts": [
+  {"id": "specifies", "text": "the clause specifies relative organization as the structure of the file", "observable": "yes", "restricts": "no"},
+  {"id": "permanent", "text": "the organization established when the file is created cannot be changed; whether OPEN validates it", "observable": "implementor", "restricts": "no", "clause": "§1985:VIII.4.4.4", "quote": "The implementor defines which of the fixed file attributes are validated during the execution of the OPEN statement."}],
+ "pairs": [
+  {"test": "pb7032_relative_access_modes_85", "test-digest": "ae5024236fdc4682", "shows": ["specifies"], "how": "read", "reader": "opus"}]}

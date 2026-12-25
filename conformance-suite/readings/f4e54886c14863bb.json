@@ -1,0 +1,6 @@
+{"rule-digest": "f4e54886c14863bb",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-14_7_2_2-L3_4", "test-digest": "992e6889dd157414", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "returning-any-length-receiver-fixed-sender", "test-digest": "e831087492d58fe4", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "821e27654dfdc353",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb712-write-before-after-page", "test-digest": "b7228df0365ea92b", "shows": ["rule"], "how": "read", "reader": "opus"}]}

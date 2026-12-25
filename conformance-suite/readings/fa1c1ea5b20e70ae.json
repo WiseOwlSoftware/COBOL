@@ -1,0 +1,19 @@
+{"rule-digest": "fa1c1ea5b20e70ae",
+ "parts": [
+  {"id": "any-length", "text": "ANY LENGTH", "observable": "yes", "restricts": "yes"},
+  {"id": "based", "text": "BASED", "observable": "yes", "restricts": "yes"},
+  {"id": "blank", "text": "BLANK WHEN ZERO", "observable": "yes", "restricts": "yes"},
+  {"id": "dynamic-length", "text": "DYNAMIC LENGTH", "observable": "yes", "restricts": "yes"},
+  {"id": "select-when", "text": "select-when", "observable": "yes", "restricts": "yes"},
+  {"id": "synchronized", "text": "SYNCHRONIZED", "observable": "yes", "restricts": "yes"},
+  {"id": "typedef", "text": "TYPEDEF", "observable": "yes", "restricts": "yes"},
+  {"id": "validation-clauses", "text": "validation-clauses", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "dde-constant-record-any-length", "test-digest": "f2212d0852c8d892", "shows": ["any-length"], "how": "read", "reader": "opus"},
+  {"test": "dde-constant-record-based", "test-digest": "abfefadf3a27ba36", "shows": ["based"], "how": "read", "reader": "opus"},
+  {"test": "dde-constant-record-blank-when-zero", "test-digest": "b73175a6472c5c72", "shows": ["blank"], "how": "read", "reader": "opus"},
+  {"test": "dde-constant-record-select-when", "test-digest": "19abe03a0efb4685", "shows": ["select-when"], "how": "read", "reader": "opus"},
+  {"test": "dde-constant-record-synchronized", "test-digest": "503e2ebf9c47105d", "shows": ["synchronized"], "how": "read", "reader": "opus"},
+  {"test": "dde-constant-record-typedef", "test-digest": "bf97699a82cc73bb", "shows": ["typedef"], "how": "read", "reader": "opus"},
+  {"test": "pb1262-constant-record-subordinate-dynamic-length", "test-digest": "fc505d835811adf0", "shows": ["dynamic-length"], "how": "read", "reader": "opus"},
+  {"test": "pb7705-constant-record-class", "test-digest": "cf1cdcaeaa9dccac", "shows": ["validation-clauses"], "how": "read", "reader": "opus"}]}

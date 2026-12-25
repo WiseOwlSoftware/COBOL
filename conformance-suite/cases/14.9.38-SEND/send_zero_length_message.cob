@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: send_zero_length_message
-*> rules: [GR-14.9.38.4-1]
+*> rules: [GR-14.9.38.4-1, GR-14.6.13.1.6-T13.74]
 *> accept: {from: 2023}
 *> requires: [A.3-46, A.3-4]
 *> source-format: free

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g2-search-all-cd-keys
-      *> rules: [2002-SR-14.8.34.2-5, 2002-SR-14.8.34.2-9]
+      *> rules: [2002-SR-14.8.34.2-5, 2002-SR-14.8.34.2-9,
+      *>    2002-FMT-13.16.36.1]
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed

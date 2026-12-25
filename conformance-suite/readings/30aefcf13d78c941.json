@@ -1,0 +1,4 @@
+{"rule-digest": "30aefcf13d78c941",
+ "parts": [
+  {"id": "rule", "text": "the usages of argument-1 under native arithmetic", "observable": "implementor", "restricts": "no", "clause": "§2023:15.83.3 AR4", "quote": "the usage restrictions for argument-1 shall be implementor-defined"}],
+ "pairs": []}

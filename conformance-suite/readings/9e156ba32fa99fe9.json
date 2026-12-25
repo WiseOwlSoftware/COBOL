@@ -1,0 +1,5 @@
+{"rule-digest": "9e156ba32fa99fe9",
+ "parts": [
+  {"id": "documented", "text": "the implementor documents its rules for the format check of usages other than display and national", "observable": "implementor", "restricts": "no", "clause": "§2014:A.1", "quote": "Format validation (rules for checking items of usages other than display or national)"}],
+ "pairs": [
+  {"test": "pb5577-validate-format-stage", "test-digest": "2582ed780f3fa051", "shows": [], "how": "read", "reader": "opus"}]}

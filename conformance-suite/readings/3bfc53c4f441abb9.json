@@ -1,0 +1,4 @@
+{"rule-digest": "3bfc53c4f441abb9",
+ "parts": [
+  {"id": "file-open", "text": "the file of the report stays open after TERMINATE", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

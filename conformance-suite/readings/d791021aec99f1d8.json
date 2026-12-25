@@ -1,0 +1,8 @@
+{"rule-digest": "d791021aec99f1d8",
+ "parts": [
+  {"id": "self", "text": "a contained imperative statement ends at what would end an uncontained one", "observable": "yes", "restricts": "no"},
+  {"id": "container", "text": "or at the end of a containing statement", "observable": "yes", "restricts": "no"},
+  {"id": "phrase", "text": "or at the containing statement's next phrase", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_if_nested_else_endif_match", "test-digest": "ddb33503f063d87d", "shows": ["self", "container", "phrase"], "how": "read", "reader": "sonnet"},
+  {"test": "l1c31_scope_termination", "test-digest": "c8ec2193835195cf", "shows": ["self", "container", "phrase"], "how": "read", "reader": "sonnet"}]}

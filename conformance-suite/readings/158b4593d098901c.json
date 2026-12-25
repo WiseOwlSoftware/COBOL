@@ -1,0 +1,7 @@
+{"rule-digest": "158b4593d098901c",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-13_18_43_4-1", "test-digest": "644b92f2135c857b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "record_size_in_bytes_and_implicit_clause", "test-digest": "369d29f2362090cd", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "record_size_in_bytes_of_bit_items", "test-digest": "fc3a85f300fe3d8d", "shows": ["rule"], "how": "read", "reader": "claude-sonnet-5-6"}]}

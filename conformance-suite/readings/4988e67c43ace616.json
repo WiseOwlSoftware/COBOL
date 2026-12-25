@@ -1,0 +1,6 @@
+{"rule-digest": "4988e67c43ace616",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "RV-15_18_1-T1_4", "test-digest": "fe0cdf51f02fc06c", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "concat_result_by_argument_class_and_usage", "test-digest": "21f71e6944e516d0", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

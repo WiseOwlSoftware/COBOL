@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g85_bf18_08
-      *> rules: [1985-GR-IX.4.5.4-17]
+      *> rules: [1985-GR-IX.4.5.4-17, 1985-GR-IX.4.5.4-4]
       *> accept: [85, 2002]
       *> source-format: fixed
       *>---

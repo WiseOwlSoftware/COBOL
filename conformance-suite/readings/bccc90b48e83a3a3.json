@@ -1,0 +1,7 @@
+{"rule-digest": "bccc90b48e83a3a3",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g2-exit-function-in-global-declarative", "test-digest": "6c5175415b515766", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g2-exit-method-in-global-declarative", "test-digest": "b994339566ba2920", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb404-exit-program-in-global-declarative", "test-digest": "39e42aa208f4c396", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,4 @@
+{"rule-digest": "98358cc2e1f0ab60",
+ "parts": [
+  {"id": "success", "text": "a successful statement gives a status whose first digit is 0", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

@@ -1,0 +1,6 @@
+{"rule-digest": "a1f1e40401961e13",
+ "parts": [
+  {"id": "sequential", "text": "ACCESS MODE IS SEQUENTIAL for a sequential file", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-FMT-VII_2_3_2", "test-digest": "71e811bf64ad8a5b", "shows": ["sequential"], "how": "read", "reader": "sonnet"},
+  {"test": "pb4236_assign_clause_forms", "test-digest": "30755d3b0fc74ac7", "shows": [], "how": "read", "reader": "opus"}]}
