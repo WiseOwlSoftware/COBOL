@@ -1,8 +1,11 @@
 {"rule-digest": "524cce90943ca3d8",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "identifier-1", "text": "the data item of identifier-1 has another size than the record being replaced: '44'", "observable": "yes", "restricts": "no"},
+  {"id": "literal-1", "text": "literal-1 has another size than the record being replaced: '44'", "observable": "yes", "restricts": "no"},
+  {"id": "record-larger", "text": "the record of record-name-1 is larger than the one being replaced: '44'", "observable": "yes", "restricts": "no"},
+  {"id": "record-smaller", "text": "the record of record-name-1 is smaller than the one being replaced: '44'", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb1168_rs_rewrite_size_gr16_2023", "test-digest": "e37f478d7a9fa8d0", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb6070_rewrite_record_relative_past_description", "test-digest": "b58492aee5b74236", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb7263_rewrite_file_runtime_length", "test-digest": "761819033ef82b50", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "sequential_rewrite_other_size_44", "test-digest": "5c834775c30ee6df", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "pb1168_rs_rewrite_size_gr16_2023", "test-digest": "e37f478d7a9fa8d0", "shows": ["identifier-1", "record-smaller"], "how": "read", "reader": "opus"},
+  {"test": "pb6070_rewrite_record_relative_past_description", "test-digest": "b58492aee5b74236", "shows": ["record-smaller"], "how": "read", "reader": "opus"},
+  {"test": "pb7263_rewrite_file_runtime_length", "test-digest": "958a0bf0121850ec", "shows": ["identifier-1", "literal-1"], "how": "read", "reader": "opus"},
+  {"test": "sequential_rewrite_other_size_44", "test-digest": "5c834775c30ee6df", "shows": ["record-larger", "record-smaller"], "how": "read", "reader": "opus"}]}

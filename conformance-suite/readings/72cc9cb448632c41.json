@@ -1,6 +1,11 @@
 {"rule-digest": "72cc9cb448632c41",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "fd", "text": "the 01 entries of an FD share one area", "observable": "yes", "restricts": "no"},
+  {"id": "sd", "text": "those of an SD", "observable": "yes", "restricts": "no"},
+  {"id": "cd", "text": "those of a CD", "observable": "yes", "restricts": "no"},
+  {"id": "rd", "text": "those of an RD do not", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf10_01", "test-digest": "5e7bf588fb3b30fe", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "g85_bf10_02", "test-digest": "2e9dbd3a8586b5ff", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf10_01", "test-digest": "5e7bf588fb3b30fe", "shows": ["fd"], "how": "read", "reader": "opus", "places": 2},
+  {"test": "g85_bf10_02", "test-digest": "2e9dbd3a8586b5ff", "shows": ["sd"], "how": "read", "reader": "opus", "places": 2},
+  {"test": "pb5853_unpaged_first_line_zero_85", "test-digest": "e74002221a12aae3", "shows": ["rd"], "how": "read", "reader": "opus", "places": 2},
+  {"test": "w85_pb7035_cd_entry_legal_forms", "test-digest": "2e1b0d07e0bded62", "shows": ["cd"], "how": "read", "reader": "opus", "places": 2}]}

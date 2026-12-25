@@ -4,4 +4,4 @@
   {"id": "line-counter", "text": "LINE-COUNTER is zero", "observable": "yes", "restricts": "no"},
   {"id": "page-counter", "text": "PAGE-COUNTER is one", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_f29_08", "test-digest": "e530a5f7804f009a", "shows": ["sums", "line-counter", "page-counter"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_f29_08", "test-digest": "77cd30d91c577d28", "shows": ["sums", "line-counter", "page-counter"], "how": "read", "reader": "opus"}]}

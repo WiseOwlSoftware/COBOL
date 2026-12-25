@@ -6,7 +6,8 @@
       *>    1985-SR-XV.3.2.3-11, 1985-SR-XV.3.2.3-2,
       *>    1985-GR-XV.1.1-p1, 1985-GR-XV.1.1-p2, 1985-GR-XV.1.1-p3,
       *>    1985-GR-XV.1.2-p1, 1985-GR-XV.1.3.2-p1,
-      *>    1985-GR-IV.4.2.2.1.3.3.1-1, 1985-FMT-XV.3.2.2]
+      *>    1985-GR-IV.4.2.2.1.3.3.1-1, 1985-FMT-XV.3.2.2,
+      *>    1985-SR-IV.4.3.8.2.3-4]
       *> accept: [85]
       *> requires: [use-for-debugging-removed-2002]
       *> source-format: fixed

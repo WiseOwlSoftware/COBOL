@@ -1,8 +1,10 @@
 {"rule-digest": "820ef754dfb6d11c",
  "parts": [
   {"id": "until", "text": "performed until the condition is true, then control passes to the end", "observable": "yes", "restricts": "no"},
-  {"id": "entry", "text": "a condition true at the start prevents the execution, with TEST BEFORE or no TEST phrase", "observable": "yes", "restricts": "no"},
+  {"id": "entry-implied", "text": "a condition true at the start prevents the execution without a TEST phrase", "observable": "yes", "restricts": "no"},
+  {"id": "entry-before", "text": "a condition true at the start prevents the execution with the TEST BEFORE phrase", "observable": "yes", "restricts": "no"},
   {"id": "after", "text": "with TEST AFTER the condition is tested after the statements", "observable": "yes", "restricts": "no"},
   {"id": "identification", "text": "the operands of the condition are identified each time it is tested", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1_perform_until_semantics", "test-digest": "d0decef5d1607c8f", "shows": ["until", "entry", "after", "identification"], "how": "read", "reader": "opus"}]}
+  {"test": "l1_perform_test_before_default", "test-digest": "522e4bd6293cfea5", "shows": ["entry-implied", "entry-before", "after"], "how": "read", "reader": "opus"},
+  {"test": "l1_perform_until_semantics", "test-digest": "d0decef5d1607c8f", "shows": ["until", "entry-implied", "after", "identification"], "how": "read", "reader": "opus"}]}

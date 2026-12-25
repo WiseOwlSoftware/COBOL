@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: g2-day-to-yyyyddd-default-window
       *> rules: [2002-AR-15.20.2-3, 2014-AR-15.22.2-2,
-      *>    2014-AR-15.22.2-3, 2014-FMT-15.22.1]
-      *> accept: [2002, 2014]
+      *>    2014-AR-15.22.2-3, 2014-FMT-15.22.1, AR-15.25.3-3]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:15.20.2 AR3 - "If argument-2 is omitted, the function

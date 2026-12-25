@@ -6,7 +6,7 @@
 *> source-format: free
 *>---
 *> §2023:14.9.37.4 GR1: a) the index stays at the occurrence that satisfied WHEN; the subscripting of a WHEN phrase is evaluated
-*> at each test (E2 (N), N varied by the search); a GO TO in imperative-statement-2 leaves the statement; NEXT SENTENCE goes to the
+*> at each test (E2 (N), N varied by the search); a GO TO in imperative-statement-2 or in AT END leaves the statement; NEXT SENTENCE goes to the
 *> next separator period; b) 1. AT END is taken ahead of the declarative although the condition is raised; b) 2. without it,
 *> the declarative of EC-RANGE-SEARCH-NO-MATCH and of EC-RANGE-SEARCH-INDEX runs and control returns to the end of the SEARCH. Only
 *> the index of identifier-1 and the VARYING item move: J and the enclosing RI keep their values.
@@ -59,4 +59,10 @@ M.
     DISPLAY "BAD".
 OUT-P.
     SET D TO I. DISPLAY "OUT I=" D(1:1).
+    SET I TO 1.
+    SEARCH E AT END GO TO AE-P WHEN E(1 I) = 9 DISPLAY "BAD"
+    END-SEARCH.
+    DISPLAY "BAD".
+AE-P.
+    DISPLAY "AT END GONE".
     STOP RUN.

@@ -1,9 +1,16 @@
 {"rule-digest": "8fc7c378faa41773",
  "parts": [
-  {"id": "rule", "text": "argument-2 and argument-3 take the class of argument-1 (alphabetic/alphanumeric, or national)", "observable": "yes", "restricts": "yes"}],
+  {"id": "alph", "text": "alphabetic arguments", "observable": "yes", "restricts": "no"},
+  {"id": "alnum", "text": "alphanumeric arguments", "observable": "yes", "restricts": "no"},
+  {"id": "nat", "text": "national arguments", "observable": "yes", "restricts": "no"},
+  {"id": "nat-2", "text": "a national argument-2 of an alphanumeric argument-1 is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "nat-3", "text": "a national argument-3 of an alphanumeric argument-1 is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "alnum-2", "text": "an alphanumeric argument-2 of a national argument-1 is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "alnum-3", "text": "an alphanumeric argument-3 of a national argument-1 is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "argument_classes_of_character_functions", "test-digest": "ba759b48de141853", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "substitute-alphanumeric-argument-2", "test-digest": "249d63d8be778275", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "substitute-alphanumeric-argument-3", "test-digest": "b8e7a319a1cc9c16", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "substitute-national-argument-2", "test-digest": "11cb97012c3f4383", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "substitute-national-argument-3", "test-digest": "bb23c0819fedc541", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "argument_classes_of_character_functions", "test-digest": "8c5b1ab202d955e1", "shows": ["alph", "alnum", "nat"], "how": "read", "reader": "opus"},
+  {"test": "one_class_of_the_arguments_of_trim_and_substitute", "test-digest": "bcf0b4fd08287f86", "shows": ["alnum", "nat"], "how": "read", "reader": "opus"},
+  {"test": "substitute-alphanumeric-argument-2", "test-digest": "249d63d8be778275", "shows": ["alnum-2"], "how": "read", "reader": "opus"},
+  {"test": "substitute-alphanumeric-argument-3", "test-digest": "b8e7a319a1cc9c16", "shows": ["alnum-3"], "how": "read", "reader": "opus"},
+  {"test": "substitute-national-argument-2", "test-digest": "11cb97012c3f4383", "shows": ["nat-2"], "how": "read", "reader": "opus"},
+  {"test": "substitute-national-argument-3", "test-digest": "bb23c0819fedc541", "shows": ["nat-3"], "how": "read", "reader": "opus"}]}

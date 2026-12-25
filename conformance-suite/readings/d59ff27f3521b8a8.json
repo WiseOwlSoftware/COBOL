@@ -5,6 +5,15 @@
   {"id": "names-operand", "text": "referencing identifier-1", "observable": "yes", "restricts": "yes"},
   {"id": "names-subordinate", "text": "or an item subordinate to identifier-1", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-14_8_46_2-3", "test-digest": "6f37be8f5fe5f126", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_46_2-3-legal", "test-digest": "1df3092887529c90", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-content-stage", "test-digest": "5b4830bd670f0c0b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-format-stage", "test-digest": "2582ed780f3fa051", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "validate-operand-refusal-control", "test-digest": "735741253b07814a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "validate-operand-refusal-control-any-length", "test-digest": "422903ee8c4f20d9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "validate-operand-refusal-control-status-entry", "test-digest": "d3e64d1785e9a8a5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "validate-operand-refusal-control-status-inside", "test-digest": "c6c28bf073194a57", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "validate-operand-refusal-control-status-operand", "test-digest": "39d6d123ba7f190e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "validate-status-inside-operand", "test-digest": "44c1ae8a94314e12", "shows": ["subordinate-entry", "names-subordinate"], "how": "read", "reader": "opus"},
   {"test": "validate-status-of-operand-inside", "test-digest": "1376adc2065a3fca", "shows": ["subordinate-entry", "names-operand"], "how": "read", "reader": "opus"},
   {"test": "validate-status-of-the-operand-entry", "test-digest": "246f41962062193d", "shows": ["own-entry", "names-subordinate"], "how": "read", "reader": "opus"}]}

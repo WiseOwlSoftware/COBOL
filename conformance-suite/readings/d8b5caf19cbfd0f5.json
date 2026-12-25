@@ -2,5 +2,9 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-14_8_47_2-19", "test-digest": "0c7df8c1f36bada2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_51_3-2", "test-digest": "4844840acb028a31", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5620_write_eop_before_lock_2002", "test-digest": "72874e9c0bb914d3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "write-format-refusal-control", "test-digest": "012cb1cd085ed4d5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "write-invalid-key-sequential-org", "test-digest": "f3522db88177de82", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "write-not-invalid-key-sequential-org", "test-digest": "af8207842297898d", "shows": ["rule"], "how": "read", "reader": "opus"}]}

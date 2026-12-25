@@ -51,6 +51,12 @@
       *>                     setting or augmenting operation": 1, then
       *>                     +BV(2)=5 -> 6, then +5 -> 11 > 10. Identified
       *>                     once (BV(1)=1) it would give 01..10.
+      *>   F [11121323] A=3 B=3  B FROM FV, the set moves 3 to FV:
+      *>                     changes to "the variables associated with
+      *>                     the initialization value have immediate
+      *>                     effect": B starts at 1, and at 3 when it
+      *>                     is set again. A value taken once would
+      *>                     give 212223 for the second A.
       *> Each leg fails on the wrong test position (D0/B0), the wrong
       *>   final value (any J/A/B/S/I/G/X), a nested-variable order
       *>   error (E/CA), or a cached augment/subscript (G/X).
@@ -71,6 +77,7 @@
        01 STP PIC 99.
        01 X   PIC 99.
        01 N   PIC 9.
+       01 FV  PIC 9.
        01 BVT VALUE "0105".
           05 BV PIC 99 OCCURS 2.
        01  C-E PIC X.
@@ -152,6 +159,16 @@
            END-PERFORM
            MOVE X TO X-E
            DISPLAY "X [" T(1:P - 1) "] X=" X-E
+           PERFORM RST
+           MOVE 1 TO FV
+           PERFORM VARYING A FROM 1 BY 1 UNTIL A > 2
+                     AFTER B FROM FV BY 1 UNTIL B > 3
+               STRING A B DELIMITED BY SIZE INTO T WITH POINTER P
+               MOVE 3 TO FV
+           END-PERFORM
+           MOVE A TO A-E
+           MOVE B TO B-E
+           DISPLAY "F [" T(1:P - 1) "] A=" A-E " B=" B-E
            STOP RUN.
        RST.
            MOVE SPACES TO T

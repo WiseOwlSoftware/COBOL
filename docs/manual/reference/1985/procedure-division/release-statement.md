@@ -175,8 +175,10 @@ LAST RELEASED: BRAVO
 ## Proven by
 
 <!-- generated:proven-by -->
-38 conformance-suite test(s) name a rule of this entry in their header:
+40 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/14.9.32-RELEASE/release-record-of-an-fd-file`
+- `conformance-suite/cases/14.9.32-RELEASE/release-record-of-an-fd-file-control`
 - `conformance-suite/cases/14.9.32-RELEASE/suite14_release_from_converts`
 - `conformance-suite/cases/9.1@2002-Files/pb7681-release-of-merge-file-2002`
 - `conformance-suite/cases/9.1@2002-Files/pb7681-release-of-merge-file-2002-control`

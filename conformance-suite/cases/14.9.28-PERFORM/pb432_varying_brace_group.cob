@@ -3,8 +3,9 @@
       *> rules: [SR-14.9.28.3-3, SR-14.9.28.3-4, SR-14.9.28.3-5,
       *>    FMT-14.9.28.2, 1985-SR-VI.6.21.3-1, 1985-SR-VI.6.21.3-5,
       *>    1985-SR-VI.6.21.3-7, 1985-SR-VI.6.21.3-8,
-      *>    1985-GR-VI.6.21.4-3, 1985-FMT-VI.6.21.2]
-      *> accept: [85, 2002]
+      *>    1985-GR-VI.6.21.4-3, 1985-FMT-VI.6.21.2,
+      *>    2002-FMT-14.8.27.1, 2014-FMT-14.9.27.1]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB432 — the §2023:14.9.28.2 varying-phrase FROM/BY brace group, every alternative it prints,

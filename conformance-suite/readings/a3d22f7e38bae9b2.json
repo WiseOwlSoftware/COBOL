@@ -3,4 +3,4 @@
   {"id": "figurative", "text": "a figurative constant is one character", "observable": "yes", "restricts": "no"},
   {"id": "all", "text": "ALL: contiguous occurrences are one, and one is moved to the delimiter item", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf02_05", "test-digest": "873609659c047c00", "shows": ["figurative", "all"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf02_05", "test-digest": "bdd2984081a00b87", "shows": ["figurative", "all"], "how": "read", "reader": "opus"}]}

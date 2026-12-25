@@ -1,7 +1,10 @@
 {"rule-digest": "557f75d9273da2d9",
  "parts": [
   {"id": "formats", "text": "apply at runtime when it is detected that the external item formats do not match as required", "observable": "yes", "restricts": "no"},
-  {"id": "files", "text": "or that a linage, file status or relative key external data item does not refer to the same storage", "observable": "yes", "restricts": "no"}],
+  {"id": "linage", "text": "a linage item that does not refer to the same storage is detected at runtime", "observable": "yes", "restricts": "no"},
+  {"id": "status", "text": "a file status item that does not", "observable": "yes", "restricts": "no"},
+  {"id": "relative-key", "text": "a relative key item that does not", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "ec_external_data_mismatch", "test-digest": "cdccfc4ca410dd99", "shows": ["files"], "how": "read", "reader": "sonnet"},
-  {"test": "ec_external_format_conflict", "test-digest": "975fda74baa1ccab", "shows": ["formats"], "how": "read", "reader": "opus"}]}
+  {"test": "ec_external_data_mismatch", "test-digest": "cdccfc4ca410dd99", "shows": ["linage"], "how": "read", "reader": "opus"},
+  {"test": "ec_external_format_conflict", "test-digest": "975fda74baa1ccab", "shows": ["formats"], "how": "read", "reader": "opus"},
+  {"test": "external_file_control_entries_that_differ", "test-digest": "9bd2b528a899fce1", "shows": ["status", "relative-key"], "how": "read", "reader": "opus"}]}

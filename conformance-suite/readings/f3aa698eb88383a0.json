@@ -1,10 +1,13 @@
 {"rule-digest": "f3aa698eb88383a0",
  "parts": [
-  {"id": "sidi", "text": "a temporary standard data item of the intermediate form", "observable": "yes", "restricts": "no"},
-  {"id": "same", "text": "same value for all instances with unchanged arguments", "observable": "yes", "restricts": "no"}],
+  {"id": "standard-decimal", "text": "standard-decimal arithmetic: the value has its intermediate form", "observable": "yes", "restricts": "no"},
+  {"id": "standard-binary", "text": "standard-binary arithmetic: the value has its intermediate form", "observable": "yes", "restricts": "no"},
+  {"id": "same", "text": "the same value for all instances with the arguments unchanged", "observable": "yes", "restricts": "no"},
+  {"id": "except", "text": "the excepted uses need not repeat", "observable": "no", "restricts": "no", "clause": "§2023:15.4.1", "quote": "With the exception of the DATE-TO-YYYYMMDD function"}],
  "pairs": [
-  {"test": "RV-15_75_4-2", "test-digest": "2d1388aefde44928", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "pb56_dec_carrier_intrinsics", "test-digest": "db790f70491a93f0", "shows": ["sidi"], "how": "read", "reader": "sonnet"},
-  {"test": "pb5891_standard_decimal_identity", "test-digest": "a0cffd74987be022", "shows": ["same"], "how": "read", "reader": "sonnet"},
-  {"test": "pb62_standard_decimal_summing_family", "test-digest": "10a8b4ef4f1bbb79", "shows": ["sidi"], "how": "read", "reader": "sonnet"},
-  {"test": "seconds_past_midnight_advances", "test-digest": "4d55a96ec0b3bd00", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "RV-15_75_4-2", "test-digest": "2d1388aefde44928", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "function_value_in_standard_binary", "test-digest": "ac7f344940df6c98", "shows": ["standard-binary"], "how": "read", "reader": "opus"},
+  {"test": "pb56_dec_carrier_intrinsics", "test-digest": "db790f70491a93f0", "shows": ["standard-decimal"], "how": "read", "reader": "opus"},
+  {"test": "pb5891_standard_decimal_identity", "test-digest": "a0cffd74987be022", "shows": ["same"], "how": "read", "reader": "opus"},
+  {"test": "pb62_standard_decimal_summing_family", "test-digest": "10a8b4ef4f1bbb79", "shows": ["standard-decimal"], "how": "read", "reader": "opus"},
+  {"test": "seconds_past_midnight_advances", "test-digest": "4d55a96ec0b3bd00", "shows": [], "how": "read", "reader": "opus"}]}

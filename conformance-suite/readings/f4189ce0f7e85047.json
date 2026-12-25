@@ -1,6 +1,8 @@
 {"rule-digest": "f4189ce0f7e85047",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "turn", "text": "checking enabled by a TURN directive without LOCATION: one space if nothing is saved", "observable": "yes", "restricts": "no"},
+  {"id": "perform", "text": "checking enabled by a PERFORM statement without LOCATION: the same", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "exception_location_without_location", "test-digest": "5eaf4871d6fdd8b7", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "turn-location-unspecified", "test-digest": "3e660fb43b5acfed", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "exception_location_that_is_not_saved", "test-digest": "32163cf467a022a7", "shows": ["turn"], "how": "read", "reader": "opus"},
+  {"test": "exception_location_without_location", "test-digest": "f8180787299f3dfb", "shows": ["turn", "perform"], "how": "read", "reader": "opus"},
+  {"test": "turn-location-unspecified", "test-digest": "3e660fb43b5acfed", "shows": ["turn"], "how": "read", "reader": "opus"}]}

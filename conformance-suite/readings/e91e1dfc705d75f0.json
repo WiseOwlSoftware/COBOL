@@ -1,5 +1,7 @@
 {"rule-digest": "e91e1dfc705d75f0",
  "parts": [
-  {"id": "rule", "text": "a section may be empty in each division", "observable": "yes", "restricts": "no"}],
+  {"id": "environment", "text": "zero, one or more paragraphs in the Environment Division", "observable": "yes", "restricts": "no"},
+  {"id": "procedure", "text": "zero, one or more paragraphs in the Procedure Division", "observable": "yes", "restricts": "no"},
+  {"id": "data", "text": "zero, one or more entries in the Data Division", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-SR-IV_7_3_2-p2", "test-digest": "a11285d615000ab6", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-SR-IV_7_3_2-p2", "test-digest": "a11285d615000ab6", "shows": ["environment", "procedure", "data"], "how": "read", "reader": "opus"}]}

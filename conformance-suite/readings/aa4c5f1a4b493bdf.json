@@ -1,7 +1,23 @@
 {"rule-digest": "aa4c5f1a4b493bdf",
  "parts": [
-  {"id": "add", "text": "ADD", "observable": "yes", "restricts": "no"},
-  {"id": "others", "text": "COMPUTE, DIVIDE, MULTIPLY, SUBTRACT", "observable": "yes", "restricts": "no"}],
+  {"id": "add", "text": "the ADD statement with such a phrase is conditional: refused, without its explicit scope terminator, where an imperative statement is required", "observable": "yes", "restricts": "no"},
+  {"id": "compute", "text": "the COMPUTE statement with such a phrase is conditional: refused, without its explicit scope terminator, where an imperative statement is required", "observable": "yes", "restricts": "no"},
+  {"id": "divide", "text": "the DIVIDE statement with such a phrase is conditional: refused, without its explicit scope terminator, where an imperative statement is required", "observable": "yes", "restricts": "no"},
+  {"id": "multiply", "text": "the MULTIPLY statement with such a phrase is conditional: refused, without its explicit scope terminator, where an imperative statement is required", "observable": "yes", "restricts": "no"},
+  {"id": "subtract", "text": "the SUBTRACT statement with such a phrase is conditional: refused, without its explicit scope terminator, where an imperative statement is required", "observable": "yes", "restricts": "no"},
+  {"id": "size-error", "text": "a statement with the ON SIZE ERROR phrase is conditional: refused, without its explicit scope terminator, where an imperative statement is required", "observable": "yes", "restricts": "no"},
+  {"id": "not-size-error", "text": "a statement with the NOT ON SIZE ERROR phrase is conditional: refused, without its explicit scope terminator, where an imperative statement is required", "observable": "yes", "restricts": "no"},
+  {"id": "form", "text": "the statement ended by its explicit scope terminator is imperative and accepted there", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-IV_6_4_2_1_1-5", "test-digest": "6679339cf7ece245", "shows": ["add"], "how": "read", "reader": "opus"},
-  {"test": "g85_x40", "test-digest": "46ac63c5df92c5a8", "shows": ["add", "others"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-IV_6_4_2_1_1-5", "test-digest": "6679339cf7ece245", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g85_x22", "test-digest": "70dbf12739bfb16d", "shows": ["add", "size-error"], "how": "read", "reader": "opus"},
+  {"test": "g85_x23", "test-digest": "b8958093d7777e6a", "shows": ["add", "not-size-error"], "how": "read", "reader": "opus"},
+  {"test": "g85_x24", "test-digest": "5a6a839d4499ff8f", "shows": ["compute", "size-error"], "how": "read", "reader": "opus"},
+  {"test": "g85_x25", "test-digest": "f57504a24fac9129", "shows": ["compute", "not-size-error"], "how": "read", "reader": "opus"},
+  {"test": "g85_x26", "test-digest": "15cc52b349184e89", "shows": ["divide", "size-error"], "how": "read", "reader": "opus"},
+  {"test": "g85_x27", "test-digest": "3a32b640423699ee", "shows": ["divide", "not-size-error"], "how": "read", "reader": "opus"},
+  {"test": "g85_x28", "test-digest": "122e98b08f3d6ee3", "shows": ["multiply", "size-error"], "how": "read", "reader": "opus"},
+  {"test": "g85_x29", "test-digest": "5293313e4002c0a6", "shows": ["multiply", "not-size-error"], "how": "read", "reader": "opus"},
+  {"test": "g85_x30", "test-digest": "b834510851186b58", "shows": ["subtract", "size-error"], "how": "read", "reader": "opus"},
+  {"test": "g85_x31", "test-digest": "57944ddd01655d58", "shows": ["subtract", "not-size-error"], "how": "read", "reader": "opus"},
+  {"test": "g85_x40", "test-digest": "46ac63c5df92c5a8", "shows": ["form"], "how": "read", "reader": "opus"}]}

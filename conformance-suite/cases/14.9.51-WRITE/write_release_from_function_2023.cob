@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: write_release_from_function_2023
-*> rules: [SR-14.9.51.3-11, SR-14.9.32.3-2]
-*> accept: {from: 2023}
+*> rules: [SR-14.9.51.3-11, SR-14.9.32.3-2, SR-14.9.51.3-4, 2014-SR-14.9.30.2-2,
+*>    2014-SR-14.9.47.2-4, 2014-SR-14.9.47.2-11]
+*> accept: {from: 2014}
 *> source-format: free
 *>---
 *> §2023:14.9.51.3 SR11: "If identifier-1 references a function and the FILE phrase is not specified, identifier-1 shall

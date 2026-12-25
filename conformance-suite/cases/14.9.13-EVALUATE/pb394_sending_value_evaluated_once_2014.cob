@@ -4,7 +4,6 @@
 *>    2014-GR-14.9.12.3-3]
 *> accept: [2014]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB394 - THE SENDING VALUE IS EVALUATED ONCE. Two verbs, one rule, and every expected line
       *> below is derived from the rule text, never from a run.
@@ -100,6 +99,9 @@
        01 J1             PIC X(5) JUSTIFIED RIGHT.
        01 J2             PIC X(5) JUSTIFIED RIGHT.
        01 J3             PIC X(5) JUSTIFIED RIGHT.
+       01 SH1            PIC X.
+       01 SH3            PIC X(3).
+       01 SH5            PIC X(5).
        PROCEDURE DIVISION.
            MOVE 1 TO A(1)
            MOVE 2 TO A(2)
@@ -108,17 +110,22 @@
            MOVE 9 TO A(5)
            MOVE 3 TO B
            MOVE A(B) TO B, C(B)
-           DISPLAY "GR1-EX-B=" B
-           DISPLAY "GR1-EX-C5=" C(5)
+           MOVE B TO SH1
+           DISPLAY "GR1-EX-B=" SH1
+           MOVE C(5) TO SH5
+           DISPLAY "GR1-EX-C5=" SH5
 
            MOVE 1 TO K
            MOVE 3 TO K, T(K)
-           DISPLAY "GR1-RECV-K=" K
-           DISPLAY "GR1-RECV-T3=" T(3)
+           MOVE K TO SH1
+           DISPLAY "GR1-RECV-K=" SH1
+           MOVE T(3) TO SH3
+           DISPLAY "GR1-RECV-T3=" SH3
 
 
            MOVE W-S(W-P:2) TO W-P, W-RM2
-           DISPLAY "GR1-REFMOD-P=" W-P
+           MOVE W-P TO SH1
+           DISPLAY "GR1-REFMOD-P=" SH1
            DISPLAY "GR1-REFMOD-R=" W-RM2
 
            MOVE FUNCTION RANDOM(1) TO F0
@@ -143,7 +150,8 @@
 
            MOVE 3 TO N
            MOVE ODO-G TO N, J3
-           DISPLAY "GR1-ODO-N=" N
+           MOVE N TO SH1
+           DISPLAY "GR1-ODO-N=" SH1
            DISPLAY "GR1-ODO-J3=[" J3 "]"
 
            MOVE FUNCTION RANDOM(1) TO F0

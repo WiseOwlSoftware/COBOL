@@ -8,7 +8,9 @@
       *> offset-hours subfield of the data associated with a basic or
       *> extended offset time format shall contain a value from 00 to 23
       *> inclusive."
-      *> Offset hours 24 is rejected at its position and 23 accepted.
+      *> Offset hours 24 is rejected at its position and 23 accepted, in
+      *> a basic and in an extended format. The first position that
+      *> shows the error is the second digit of 24: 9 and 11.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. D.
        DATA DIVISION.
@@ -21,5 +23,11 @@
            DISPLAY R
            COMPUTE R = FUNCTION TEST-FORMATTED-DATETIME
                ("hhmmss+hhmm" "121500+2359")
+           DISPLAY R
+           COMPUTE R = FUNCTION TEST-FORMATTED-DATETIME
+               ("hh:mm:ss+hh:mm" "12:15:00+24:00")
+           DISPLAY R
+           COMPUTE R = FUNCTION TEST-FORMATTED-DATETIME
+               ("hh:mm:ss+hh:mm" "12:15:00+23:59")
            DISPLAY R
            STOP RUN.

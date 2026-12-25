@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: strong14-byref-universal-argument
       *> rules: [GR-14.8.2.3.2-1, 2014-SR-14.8.1.2.1-1,
-      *>    2002-SR-14.7.1.2.1-1]
+      *>    2002-SR-14.7.1.2.1-1, 2002-SR-14.7.1.2.1-3,
+      *>    2014-SR-14.8.1.2.1-3]
       *> flag: {kind: syntax, at: {from: 2002}, why: "The argument and the formal parameter are both described in the compilation group."}
       *> control: strong14-byref-legal
       *> source-format: fixed

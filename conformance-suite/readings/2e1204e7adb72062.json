@@ -2,6 +2,7 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "pb7033_release_return_paths_85", "test-digest": "f5dd9b63b187913e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "read-into-own-record-area", "test-digest": "5eeed1dde0b2fc8b", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "read-into-own-record-indexed", "test-digest": "7e306eda4a080891", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "read-into-own-record-relative", "test-digest": "51efd4058860bf04", "shows": ["rule"], "how": "read", "reader": "opus"},

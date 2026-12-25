@@ -1,5 +1,7 @@
 {"rule-digest": "4bd036962b3b1472",
  "parts": [
-  {"id": "format", "text": "ORD-MAX ( {argument-1} ... ) is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "many", "text": "argument-1 is repeated", "observable": "yes", "restricts": "no"},
+  {"id": "one", "text": "a single argument-1", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb1_intrinsic_formats", "test-digest": "e16ea0714c8d633c", "shows": ["format"], "how": "read", "reader": "sonnet"}]}
+  {"test": "AR-15_71_3-2", "test-digest": "17a1503858638350", "shows": ["many", "one"], "how": "read", "reader": "opus"},
+  {"test": "pb1_intrinsic_formats", "test-digest": "e16ea0714c8d633c", "shows": ["many"], "how": "read", "reader": "opus"}]}

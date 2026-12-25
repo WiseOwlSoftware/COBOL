@@ -5,4 +5,4 @@
   {"id": "filler", "text": "items not designated FILLER only", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb229_corresponding_filler_group_rule4", "test-digest": "5da5b2fc9abf1579", "shows": ["name", "filler"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_corresponding_qualifiers_and_no_name", "test-digest": "24e2c47dff025b31", "shows": ["name", "qualifiers", "filler"], "how": "read", "reader": "sonnet"}]}
+  {"test": "suite14_corresponding_qualifiers_and_no_name", "test-digest": "4696f6c7b605294c", "shows": ["name", "qualifiers", "filler"], "how": "read", "reader": "sonnet"}]}

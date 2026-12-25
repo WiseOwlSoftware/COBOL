@@ -100,7 +100,7 @@ No diagnostic's descriptor cites a rule of this entry.
 <!-- generated:proven-by -->
 8 conformance-suite test(s) name a rule of this entry in their header:
 
-- `conformance-suite/cases/8.4.3.2-Function-identifier/annuity-alphanumeric-argument`
+- `conformance-suite/cases/15.9-ANNUITY-function/annuity-alphanumeric-argument`
 - `conformance-suite/cases/A.2.10@1985-COS-FUNCTION/w85_pb1041_trig_log_arc_exact_argument`
 - `conformance-suite/cases/A.2.6@1985-ANNUITY-FUNCTION/1989-GR-A_2_6_1-p1`
 - `conformance-suite/cases/A.2.6@1985-ANNUITY-FUNCTION/g85_f32_03`

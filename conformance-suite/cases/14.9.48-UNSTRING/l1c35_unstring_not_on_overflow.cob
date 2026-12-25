@@ -44,7 +44,8 @@
       *>    condition -> NOT branch: "V2 NOT [AB][CD][**]", "V2 END".
       *> V3 ON OVERFLOW only, no overflow: the phrase is ignored,
       *>   control
-      *>    goes to the end: only "V3 END".
+      *>    goes to the end: only "V3 END [AB][CD]". The optional word
+      *>    BY is left out.
       *> V4 WITH POINTER 5 (= the size of S, so not GR15a): "D" is
       *>    examined into R1, P= 6, no overflow -> "V4 NOT [D ] P= 6".
       *> V5 INTO R1 only: "CD" unexamined -> overflow; ON branch only:
@@ -81,10 +82,10 @@
            END-UNSTRING
            DISPLAY "V2 END"
            PERFORM PRESET
-           UNSTRING S DELIMITED BY "," INTO R1 R2
+           UNSTRING S DELIMITED "," INTO R1 R2
                ON OVERFLOW DISPLAY "V3 OVF"
            END-UNSTRING
-           DISPLAY "V3 END"
+           DISPLAY "V3 END [" R1 "][" R2 "]"
            PERFORM PRESET
            MOVE 5 TO P
            UNSTRING S DELIMITED BY "," INTO R1 WITH POINTER P

@@ -1,9 +1,11 @@
 {"rule-digest": "56540e9676402fb4",
  "parts": [
+  {"id": "int", "text": "an argument-1 that is not an integer is refused", "observable": "yes", "restricts": "yes"},
   {"id": "low", "text": "argument-1 is positive", "observable": "yes", "restricts": "no"},
   {"id": "high", "text": "argument-1 is below 1,000,000", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-AR-15_18_2-1", "test-digest": "98ed7d67b370e99d", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "2014-AR-15_20_2-1", "test-digest": "d466271f29f2ce6a", "shows": ["low", "high"], "how": "read", "reader": "sonnet"},
-  {"test": "argument_values_the_numeric_functions_exclude", "test-digest": "ca2f016fab92f0f1", "shows": ["low", "high"], "how": "read", "reader": "sonnet"},
-  {"test": "g2-date-to-yyyymmdd-arguments", "test-digest": "d88501cb07475710", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-AR-15_18_2-1", "test-digest": "98ed7d67b370e99d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-AR-15_20_2-1", "test-digest": "d466271f29f2ce6a", "shows": ["low", "high"], "how": "read", "reader": "opus"},
+  {"test": "argument_values_the_numeric_functions_exclude", "test-digest": "ca2f016fab92f0f1", "shows": ["low", "high"], "how": "read", "reader": "opus"},
+  {"test": "date-to-yyyymmdd-argument-1-with-decimals", "test-digest": "9265f3f863601dd2", "shows": ["int"], "how": "read", "reader": "opus"},
+  {"test": "g2-date-to-yyyymmdd-arguments", "test-digest": "d88501cb07475710", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb344_use_mode_invalid_key_2023
       *> rules: [GR-9.1.13.5-2, GR-9.1.13.5-3, GR-14.9.30.4-28,
-      *>    GR-14.9.49.4-6]
+      *>    GR-14.9.49.4-6, GR-14.9.49.4-5]
       *> accept: {from: 85}
       *> requires: [A.3-32, A.3-36]
       *> source-format: fixed

@@ -2,7 +2,9 @@
  "parts": [
   {"id": "asterisk", "text": "an asterisk makes a comment line", "observable": "yes", "restricts": "no"},
   {"id": "slant", "text": "a slant does", "observable": "yes", "restricts": "no"},
+  {"id": "library", "text": "a comment line can stand in library text", "observable": "yes", "restricts": "no"},
   {"id": "any", "text": "any characters may stand in it, nothing is checked", "observable": "yes", "restricts": "no"},
   {"id": "listing", "text": "what the listing shows", "observable": "no", "restricts": "no", "clause": "§1985:IV.7.2.4", "quote": "will be produced on the listing but serve as documentation only"}],
  "pairs": [
-  {"test": "1985-GR-IV_7_1-p1", "test-digest": "fcaf1babf6afb763", "shows": ["asterisk", "slant", "any"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-IV_7_1-p1", "test-digest": "fcaf1babf6afb763", "shows": ["asterisk", "slant", "any"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-IV_7_2_3-p1", "test-digest": "7df7685de831e650", "shows": ["asterisk", "slant", "library", "any"], "how": "read", "reader": "opus"}]}

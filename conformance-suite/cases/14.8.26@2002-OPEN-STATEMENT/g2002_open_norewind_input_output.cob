@@ -56,7 +56,7 @@
            DISPLAY "W2=" ST
            CLOSE S
            DISPLAY "CLOSE1=" ST
-           OPEN INPUT S WITH NO REWIND
+           OPEN INPUT S NO REWIND
            DISPLAY "IN-NR=" ST
            READ S AT END DISPLAY "R1 AT END" END-READ
            DISPLAY "R1=" ST " " S-REC

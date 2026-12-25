@@ -1,7 +1,9 @@
 {"rule-digest": "5a998b6f393ea80a",
  "parts": [
   {"id": "approx", "text": "the approximation of the arcsine", "observable": "yes", "restricts": "no"},
-  {"id": "range", "text": "the value lies from -pi/2 to +pi/2", "observable": "yes", "restricts": "no"}],
+  {"id": "low-end", "text": "the least value is -pi/2, for the argument -1", "observable": "yes", "restricts": "no"},
+  {"id": "high-end", "text": "the greatest value is +pi/2, for the argument 1", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "AR-15_10_3-1", "test-digest": "204548ad5f22f346", "shows": ["approx", "range"], "how": "read", "reader": "sonnet"},
-  {"test": "w85_pb1041_trig_log_arc_exact_argument", "test-digest": "c7adb7c974deaf6d", "shows": ["approx", "range"], "how": "read", "reader": "sonnet"}]}
+  {"test": "AR-15_10_3-1", "test-digest": "204548ad5f22f346", "shows": ["approx"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf38_01", "test-digest": "5e687aeb65bdfeb0", "shows": ["low-end", "high-end"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb1041_trig_log_arc_exact_argument", "test-digest": "c7adb7c974deaf6d", "shows": ["approx", "low-end", "high-end"], "how": "read", "reader": "opus"}]}

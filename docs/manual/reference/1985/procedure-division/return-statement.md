@@ -195,9 +195,10 @@ RETURNED 3 RECORDS
 ## Proven by
 
 <!-- generated:proven-by -->
-34 conformance-suite test(s) name a rule of this entry in their header:
+35 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.5.3.2-Explicit-scope-termination/l1c31_scope_termination`
+- `conformance-suite/cases/14.9.30-READ/pb5077_from_into_outside_the_record_area`
 - `conformance-suite/cases/14.9.34-RETURN/pb350_return_at_end_required_85`
 - `conformance-suite/cases/14.9.34-RETURN/pb351_delimited_conditional_operand`
 - `conformance-suite/cases/IV.4.4@1985-EXPLICIT-AND-IMPLICIT-SPECIFICATIONS/w85_pb7024_scope_terminators`

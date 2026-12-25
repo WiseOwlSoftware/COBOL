@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5564_qualified_subscript_data_name_85
-      *> rules: [1985-FMT-IV.4.3.8.2.2]
+      *> rules: [1985-FMT-IV.4.3.8.2.2, 1985-SR-IV.4.3.8.2.3-5]
       *> accept: [85]
       *> source-format: fixed
       *>---

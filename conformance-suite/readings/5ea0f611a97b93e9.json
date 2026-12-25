@@ -1,5 +1,6 @@
 {"rule-digest": "5ea0f611a97b93e9",
  "parts": [
-  {"id": "rule", "text": "more than 31 significand digits is an incorrect argument", "observable": "yes", "restricts": "no"}],
+  {"id": "at-31", "text": "a significand of 31 digits is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "over", "text": "a significand of 32 digits is an incorrect argument", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb5718_numval_family_31_digits_standard", "test-digest": "b9b54f9cf41b3da4", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb5718_numval_family_31_digits_standard", "test-digest": "ed77514c7ddf8d21", "shows": ["at-31", "over"], "how": "read", "reader": "opus"}]}

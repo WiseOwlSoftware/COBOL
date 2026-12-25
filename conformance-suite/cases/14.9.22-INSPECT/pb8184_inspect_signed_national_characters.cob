@@ -5,7 +5,6 @@
       *>    2002-GR-14.8.21.3-16]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> A signed numeric item of usage national is inspected as an
       *> unsigned one "excluding any separate sign position", and that one

@@ -9,5 +9,6 @@
   {"test": "2002-GR-14_5_3-1", "test-digest": "e6eb4b588975e12c", "shows": ["perform", "iterate"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_5_3-3", "test-digest": "8fcff058aa6de082", "shows": ["use"], "how": "read", "reader": "opus"},
   {"test": "g2prf21_varying_sequence", "test-digest": "19b435d640b41ced", "shows": ["iterate"], "how": "read", "reader": "opus"},
+  {"test": "l1c09_sort_merge_procedure_transfer", "test-digest": "65a598f469da783b", "shows": ["sort", "merge"], "how": "read", "reader": "opus"},
   {"test": "pb1148_perform_exit_paragraph_go_to_next", "test-digest": "ed32c48a69a119f4", "shows": ["perform"], "how": "read", "reader": "opus"},
   {"test": "pb3511_sort_merge_procedure_ends_at_last_paragraph", "test-digest": "e27cd386a22940b6", "shows": ["perform", "sort", "merge"], "how": "read", "reader": "opus"}]}

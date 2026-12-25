@@ -1,9 +1,13 @@
 {"rule-digest": "abfd4ab56763b3ea",
  "parts": [
   {"id": "each", "text": "the result is that of a separate OPEN for each file-name in the order written, with the same phrases", "observable": "yes", "restricts": "no"},
+  {"id": "sharing", "text": "each separate OPEN has the sharing-phrase of the statement", "observable": "yes", "restricts": "no"},
+  {"id": "retry", "text": "each separate OPEN has the retry-phrase of the statement", "observable": "yes", "restricts": "no"},
+  {"id": "rewind", "text": "each separate OPEN has the REWIND phrase as specified", "observable": "yes", "restricts": "no"},
   {"id": "resume", "text": "after RESUME NEXT STATEMENT in a declarative the next implicit OPEN is executed", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_26_3-19", "test-digest": "da57230d5bb89999", "shows": ["each"], "how": "read", "reader": "opus"},
   {"test": "GR-14_9_27_4-20", "test-digest": "417d9fd814d836c4", "shows": ["each"], "how": "read", "reader": "opus"},
   {"test": "format_file_open_statement_rules", "test-digest": "ed7a1f9354ef0f62", "shows": ["each"], "how": "read", "reader": "opus"},
+  {"test": "open_several_files_each_with_the_phrases", "test-digest": "c1271cfdea1edf6c", "shows": ["each", "sharing", "retry", "rewind"], "how": "read", "reader": "opus"},
   {"test": "open_several_files_resume_opens_the_next", "test-digest": "2772bafdbf2e0b9d", "shows": ["resume"], "how": "read", "reader": "opus"}]}

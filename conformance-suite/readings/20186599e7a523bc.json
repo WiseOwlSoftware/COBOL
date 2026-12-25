@@ -1,13 +1,18 @@
 {"rule-digest": "20186599e7a523bc",
  "parts": [
-  {"id": "raised", "text": "the applicable statement is the one that raised the exception", "observable": "yes", "restricts": "no"},
-  {"id": "prop", "text": "for a propagated exception it is the CALL, INVOKE or function reference", "observable": "yes", "restricts": "no"},
-  {"id": "lowest", "text": "the lowest-level statement, not the containing one", "observable": "yes", "restricts": "no"},
-  {"id": "perform", "text": "after a PERFORM of the declarative control goes after its terminating procedure", "observable": "yes", "restricts": "no"}],
+  {"id": "raised", "text": "a) the applicable statement is the one that raised the exception", "observable": "yes", "restricts": "no"},
+  {"id": "prop-call", "text": "b) an exception propagated from a CALL: the CALL statement", "observable": "yes", "restricts": "no"},
+  {"id": "prop-invoke", "text": "b) an exception propagated from an INVOKE: the INVOKE statement", "observable": "yes", "restricts": "no"},
+  {"id": "prop-inline", "text": "b) an exception propagated from an inline invocation: the statement in which it is written", "observable": "yes", "restricts": "no"},
+  {"id": "prop-function", "text": "b) an exception propagated from a function: the statement in which it is written", "observable": "yes", "restricts": "no"},
+  {"id": "lowest", "text": "c) the lowest-level statement, not the containing one", "observable": "yes", "restricts": "no"},
+  {"id": "perform", "text": "after a PERFORM of the declarative control goes after its terminating procedure", "observable": "yes", "restricts": "no"},
+  {"id": "otherwise", "text": "the general rules of the applicable statement specify otherwise", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_31_3-2", "test-digest": "6d654cb6ecceefe0", "shows": ["raised", "lowest"], "how": "read", "reader": "sonnet"},
-  {"test": "pb7601_resume_next_before_reporting", "test-digest": "490917ef0d8f9561", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "pb7601_resume_next_before_reporting_method", "test-digest": "e284309b3a31a9ad", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "pb7601_terminate_series_resume", "test-digest": "abc539ee454eb7aa", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "pb9162_checked_statements_in_a_loop", "test-digest": "87daf91e27496a75", "shows": ["raised", "lowest"], "how": "read", "reader": "sonnet"},
-  {"test": "suite02_resume_next_after_a_call_and_after_a_perform", "test-digest": "a1dd5fa410f80629", "shows": ["prop", "perform"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-14_8_31_3-2", "test-digest": "6d654cb6ecceefe0", "shows": ["raised", "lowest"], "how": "read", "reader": "opus"},
+  {"test": "pb7601_resume_next_before_reporting", "test-digest": "490917ef0d8f9561", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7601_resume_next_before_reporting_method", "test-digest": "e284309b3a31a9ad", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7601_terminate_series_resume", "test-digest": "abc539ee454eb7aa", "shows": ["otherwise"], "how": "read", "reader": "opus"},
+  {"test": "pb9162_checked_statements_in_a_loop", "test-digest": "87daf91e27496a75", "shows": ["raised", "lowest"], "how": "read", "reader": "opus"},
+  {"test": "propagate_on_for_every_unit_that_follows", "test-digest": "88a5820bc8c315dd", "shows": ["prop-call", "prop-invoke", "prop-inline", "prop-function"], "how": "read", "reader": "opus"},
+  {"test": "suite02_resume_next_after_a_call_and_after_a_perform", "test-digest": "a1dd5fa410f80629", "shows": ["prop-call", "perform"], "how": "read", "reader": "opus"}]}

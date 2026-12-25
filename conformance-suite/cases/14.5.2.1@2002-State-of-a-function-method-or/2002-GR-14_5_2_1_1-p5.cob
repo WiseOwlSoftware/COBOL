@@ -2,21 +2,29 @@
       *> id: 2002-GR-14_5_2_1_1-p5
       *> rules: [2002-GR-14.5.2.1.1-p5, 2014-GR-14.9.27.3-10,
       *>    2014-GR-14.6.3-p7, 2014-GR-14.6.2.1.1-p5, GR-14.9.28.4-1,
-      *>    GR-14.6.2.2-p5]
+      *>    GR-14.6.2.2-p5, 2002-GR-14.8.27.3-10]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
-      *> §2002:14.5.2.1.1 p5 (State of a function, method, or program).
-      *> An output test: the program must translate and run at 2002 and
-      *> DISPLAY exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:14.5.2.1.1 p5, §2014:14.6.2.1.1 p5, §2023:14.6.2.2 p5
+      *> (state of a program), §2023:14.9.28.4 GR1: a GOBACK or EXIT
+      *> PROGRAM statement in the range of a PERFORM statement takes
+      *> control out of the range.
+      *> The first call of SUBP leaves the performed paragraph P1 by
+      *> GOBACK, that of SUBX leaves X1 by EXIT PROGRAM. The second call
+      *> of each reaches the paragraph from above: the PERFORM of the
+      *> first call is no longer active, so control goes on into the next
+      *> paragraph (P2, X2).
+      *> Fails with AFTER PERFORM if the end of the paragraph still
+      *> returns to the PERFORM of the first call.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAINP.
        PROCEDURE DIVISION.
        M-MAIN.
            CALL "SUBP"
            CALL "SUBP"
+           CALL "SUBX"
+           CALL "SUBX"
            DISPLAY "DONE"
            STOP RUN.
        IDENTIFICATION DIVISION.
@@ -42,4 +50,27 @@
            DISPLAY "P2"
            GOBACK.
        END PROGRAM SUBP.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUBX.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 CNT PIC 9 VALUE 0.
+       PROCEDURE DIVISION.
+       S-MAIN.
+           ADD 1 TO CNT
+           IF CNT = 1
+               PERFORM X1
+               DISPLAY "AFTER PERFORM"
+               EXIT PROGRAM
+           END-IF.
+       X1.
+           IF CNT = 1
+               DISPLAY "X1 FIRST"
+               EXIT PROGRAM
+           END-IF
+           DISPLAY "X1 SECOND".
+       X2.
+           DISPLAY "X2"
+           EXIT PROGRAM.
+       END PROGRAM SUBX.
        END PROGRAM MAINP.

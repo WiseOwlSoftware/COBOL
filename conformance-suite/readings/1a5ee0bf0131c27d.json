@@ -1,10 +1,11 @@
 {"rule-digest": "1a5ee0bf0131c27d",
  "parts": [
-  {"id": "count", "text": "the number of subscripts shall equal the number of OCCURS clauses in the description of the table element being referenced", "observable": "yes", "restricts": "yes"},
+  {"id": "too-many", "text": "more subscripts than OCCURS clauses are refused", "observable": "yes", "restricts": "yes"},
+  {"id": "too-few", "text": "fewer subscripts than OCCURS clauses are refused", "observable": "yes", "restricts": "yes"},
   {"id": "order", "text": "the subscripts are written in the order of successively less inclusive dimensions of the table", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "fewer-subscripts-than-occurs-clauses", "test-digest": "20bd7a445a4c8b0d", "shows": ["count"], "how": "read", "reader": "opus"},
+  {"test": "fewer-subscripts-than-occurs-clauses", "test-digest": "20bd7a445a4c8b0d", "shows": ["too-few"], "how": "read", "reader": "opus"},
   {"test": "fewer-subscripts-than-occurs-clauses-control", "test-digest": "7e7bff9792ac7d76", "shows": ["order"], "how": "read", "reader": "opus"},
-  {"test": "pb877-subscript-count-mismatch", "test-digest": "d8cee4aa1ef0b06f", "shows": ["count"], "how": "read", "reader": "opus"},
+  {"test": "pb877-subscript-count-mismatch", "test-digest": "d8cee4aa1ef0b06f", "shows": ["too-many"], "how": "read", "reader": "opus"},
   {"test": "pb877-subscript-count-mismatch-control", "test-digest": "2d3ed066ca8ef04a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "w85_1985-SR-IV_4_3_8_2_3", "test-digest": "a5414dee118cc758", "shows": ["order"], "how": "read", "reader": "opus"}]}

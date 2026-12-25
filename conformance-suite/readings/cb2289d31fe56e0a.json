@@ -2,9 +2,25 @@
  "parts": [
   {"id": "first-index", "text": "shall be subscripted by the first index-name associated with identifier-1", "observable": "yes", "restricts": "yes"},
   {"id": "in-key", "text": "shall be referenced in the KEY phrase in the OCCURS clause associated with identifier-1", "observable": "yes", "restricts": "yes"},
-  {"id": "no-increment", "text": "The index-name subscript shall not be followed by a '+' or a '", "observable": "yes", "restricts": "yes"}],
+  {"id": "no-increment", "text": "data-name-1: the index-name subscript shall not be followed by a '+'", "observable": "yes", "restricts": "yes"},
+  {"id": "no-decrement", "text": "the index-name subscript shall not be followed by a minus sign", "observable": "yes", "restricts": "yes"},
+  {"id": "next-first-index", "text": "a repetition of data-name-2 (after AND) shall be subscripted by the first index-name", "observable": "yes", "restricts": "yes"},
+  {"id": "next-in-key", "text": "a repetition of data-name-2 (after AND) shall be referenced in the KEY phrase", "observable": "yes", "restricts": "yes"},
+  {"id": "next-no-increment", "text": "the index-name subscript of a repetition of data-name-2 shall not be followed by a sign", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "pb1018_occurs_key_qualified", "test-digest": "f1e787ec96d40dc4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb445-search-all-when-index-plus", "test-digest": "cddf7377e552c536", "shows": ["no-increment"], "how": "read", "reader": "opus"},
+  {"test": "pb445-search-all-when-index-plus-control", "test-digest": "749fc8048493c8c0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb445-search-all-when-literal-subscript", "test-digest": "22ce6b97041bfcf3", "shows": ["first-index"], "how": "read", "reader": "opus"},
+  {"test": "pb445-search-all-when-literal-subscript-control", "test-digest": "36074d7690f2ca3c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb445-search-all-when-not-a-key", "test-digest": "ea9fe03a3e6d4778", "shows": ["in-key"], "how": "read", "reader": "opus"},
-  {"test": "search-all-key-second-index", "test-digest": "a77d6df99823cf8f", "shows": ["first-index"], "how": "read", "reader": "opus"}]}
+  {"test": "pb445-search-all-when-not-a-key-control", "test-digest": "8c8859363839688a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb445_search_all_format2_legal", "test-digest": "a56498a3136e8417", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "search-all-key-index-minus", "test-digest": "bea746613b7f9d23", "shows": ["no-decrement"], "how": "read", "reader": "opus"},
+  {"test": "search-all-key-second-index", "test-digest": "a77d6df99823cf8f", "shows": ["first-index"], "how": "read", "reader": "opus"},
+  {"test": "search-all-key-second-index-control", "test-digest": "bb3ba387d0d4c8d1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "search-all-second-key-index-plus", "test-digest": "62f4f61b85571dd2", "shows": ["next-no-increment"], "how": "read", "reader": "opus"},
+  {"test": "search-all-second-key-literal-subscript", "test-digest": "71b6aca45707c640", "shows": ["next-first-index"], "how": "read", "reader": "opus"},
+  {"test": "search-all-second-operand-not-a-key", "test-digest": "6ade7b19cfca33cf", "shows": ["next-in-key"], "how": "read", "reader": "opus"},
+  {"test": "search-all-two-conditions-control", "test-digest": "0f9bdc2fda73befb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "search-all-when-index-minus", "test-digest": "c6794842df1cedd6", "shows": ["no-increment"], "how": "read", "reader": "opus"}]}

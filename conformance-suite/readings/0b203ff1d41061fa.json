@@ -5,4 +5,4 @@
   {"id": "type", "text": "the function has the type the row states", "observable": "yes", "restricts": "no"},
   {"id": "value", "text": "the value returned is the one the synopsis states", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "exception_file_of_last_exception_and_of_named_file", "test-digest": "abac28e0cfc969b9", "shows": ["noarg", "file", "type", "value"], "how": "read", "reader": "sonnet"}]}
+  {"test": "exception_file_of_last_exception_and_of_named_file", "test-digest": "3d9b659a0388dbd5", "shows": ["noarg", "file", "type", "value"], "how": "read", "reader": "sonnet"}]}

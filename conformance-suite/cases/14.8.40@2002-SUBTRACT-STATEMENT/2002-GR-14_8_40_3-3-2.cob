@@ -10,6 +10,11 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> The pair K is 10**30 - .001, which has 33 digits. Standard
+      *> arithmetic keeps 32 of them (§2002:8.8.1.3.2) and rounds to 31
+      *> before the store (§2002:8.8.1.3.1.3): 10**30, so K keeps its
+      *> value. An exact subtraction, truncated into K, gives thirty
+      *> nines.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUBCORR.
        OPTIONS.
@@ -20,16 +25,20 @@
            05  X       PIC 99 VALUE 30.
            05  Y       PIC 99 VALUE 05.
            05  Z       PIC 99 VALUE 07.
+           05  K       PIC V999 VALUE .001.
        01  B.
            05  X       PIC 99 VALUE 50.
            05  Y       PIC 99 VALUE 12.
            05  W       PIC 99 VALUE 09.
+           05  K       PIC 9(31)
+                       VALUE 1000000000000000000000000000000.
        01  X-E1 PIC Z9.
        01  Y-E1 PIC Z9.
        01  W-E1 PIC Z9.
        01  X-E2 PIC Z9.
        01  Y-E2 PIC Z9.
        01  Z-E1 PIC Z9.
+       01  K-E1 PIC Z(30)9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            SUBTRACT CORRESPONDING A FROM B.
@@ -45,4 +54,6 @@
            DISPLAY "AY=" Y-E2.
            MOVE Z OF A TO Z-E1
            DISPLAY "AZ=" Z-E1.
+           MOVE K OF B TO K-E1
+           DISPLAY "BK=" K-E1.
            STOP RUN.

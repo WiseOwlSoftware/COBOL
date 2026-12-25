@@ -968,6 +968,11 @@ def case_ordering_reads_of_the_native_sequence_are_refused_unless_the_program_fi
                  [sort, "a MERGE on a nonnumeric key"])
     alphabets = ["       ENVIRONMENT DIVISION.", "       CONFIGURATION SECTION.", "       SPECIAL-NAMES.",
                  "           ALPHABET S1 IS STANDARD-1 ALPHABET AL IS 'C' 'B' 'A'."]
+    expect.equal("the word COLLATING is optional (§2002:14.8.36.1): SEQUENCE ends the list of keys",
+                 found("SORT F ON ASCENDING KEY RK SEQUENCE IS S1 USING F GIVING F.",
+                       "MERGE F ON ASCENDING KEY RK SEQUENCE S1 USING F GIVING F.",
+                       environment=alphabets[:4] + ["       INPUT-OUTPUT SECTION.", "       FILE-CONTROL.",
+                                                    "           SELECT F ASSIGN TO 'F'."], declared=file[4:]), [])
     expect.equal("a COLLATING SEQUENCE phrase naming STANDARD-1 fixes the key; one naming an alphabet of literals does not",
                  found("SORT F ON ASCENDING KEY RK COLLATING SEQUENCE IS S1 USING F GIVING F.",
                        "SORT F ON ASCENDING KEY RK COLLATING SEQUENCE IS AL USING F GIVING F.",

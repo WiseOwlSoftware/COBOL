@@ -2,4 +2,6 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "l1c13-initiate-multi-in-exception-perform", "test-digest": "d9c6380a0ff5d12b", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-14_9_21_3-3", "test-digest": "72c1269870b8632a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1c13-initiate-multi-in-exception-perform", "test-digest": "d9c6380a0ff5d12b", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1c13-initiate-multi-in-exception-perform-control", "test-digest": "8d26decd5de50d8d", "shows": [], "how": "read", "reader": "opus"}]}

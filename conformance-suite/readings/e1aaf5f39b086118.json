@@ -1,10 +1,14 @@
 {"rule-digest": "e1aaf5f39b086118",
  "parts": [
-  {"id": "anum", "text": "an alphabetic or alphanumeric argument-1 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "alph", "text": "an alphabetic argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "anum", "text": "an alphanumeric argument is accepted", "observable": "yes", "restricts": "no"},
   {"id": "nat", "text": "a national argument is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "num", "text": "a numeric argument-1 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "num", "text": "a numeric argument is accepted", "observable": "yes", "restricts": "no"},
   {"id": "typearg", "text": "a type-name as argument-1 (Type1) is accepted", "observable": "no", "restricts": "no", "clause": "§2023:15.19.1", "quote": "takes the value of an argument expressed in the specified source format"},
-  {"id": "type", "text": "the result is alphanumeric or national as the destination format is", "observable": "yes", "restricts": "no"},
+  {"id": "formats", "text": "Key-2 and Key-3, a source and a destination format, are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "hex", "text": "a destination format with Key4 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "t-anum", "text": "the result is alphanumeric", "observable": "yes", "restricts": "no"},
+  {"id": "t-nat", "text": "the result is national", "observable": "yes", "restricts": "no"},
   {"id": "value", "text": "the value expressed in the destination format", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "convert_formats_types_and_digits", "test-digest": "7c0993320f72064b", "shows": ["anum", "nat", "num", "type", "value"], "how": "read", "reader": "opus"}]}
+  {"test": "convert_formats_types_and_digits", "test-digest": "7c0993320f72064b", "shows": ["alph", "anum", "nat", "num", "formats", "hex", "t-anum", "t-nat", "value"], "how": "read", "reader": "opus"}]}

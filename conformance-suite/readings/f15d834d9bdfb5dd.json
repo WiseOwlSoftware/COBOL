@@ -1,8 +1,10 @@
 {"rule-digest": "f15d834d9bdfb5dd",
  "parts": [
-  {"id": "acc", "text": "alphabetic, alphanumeric and national accepted", "observable": "yes", "restricts": "no"},
-  {"id": "ref", "text": "other classes refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "alphabetic", "text": "a data item of class alphabetic is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "alphanumeric", "text": "a data item or literal of class alphanumeric is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "a data item or literal of class national is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "ref", "text": "an argument-1 of another class is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "argument_types_of_2023_functions_control", "test-digest": "0c5d8e267b6aed58", "shows": ["acc"], "how": "read", "reader": "sonnet"},
-  {"test": "find-string-in-a-numeric-item", "test-digest": "881498d16889ab09", "shows": ["ref"], "how": "read", "reader": "sonnet"},
-  {"test": "find_string_argument1_classes", "test-digest": "ca4c0e8cec0bb1e7", "shows": ["acc"], "how": "read", "reader": "sonnet"}]}
+  {"test": "argument_types_of_2023_functions_control", "test-digest": "0c5d8e267b6aed58", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "find-string-in-a-numeric-item", "test-digest": "881498d16889ab09", "shows": ["ref"], "how": "read", "reader": "opus"},
+  {"test": "find_string_argument1_classes", "test-digest": "ca4c0e8cec0bb1e7", "shows": ["alphabetic", "alphanumeric", "national"], "how": "read", "reader": "opus"}]}

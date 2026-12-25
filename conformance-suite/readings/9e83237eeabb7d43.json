@@ -3,5 +3,5 @@
   {"id": "move", "text": "storing the standard intermediate item follows the MOVE rules", "observable": "yes", "restricts": "no"},
   {"id": "rounded", "text": "ROUNDED applies only to that final move", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_6_6-3", "test-digest": "a0f4cc76636e50d7", "shows": ["move", "rounded"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-14_6_6-3", "test-digest": "05d06e0f884f7b20", "shows": ["move", "rounded"], "how": "read", "reader": "sonnet"},
   {"test": "2002-GR-14_6_6-3-2", "test-digest": "7a64271726e7ba10", "shows": ["move", "rounded"], "how": "read", "reader": "sonnet"}]}

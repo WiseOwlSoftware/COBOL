@@ -2,8 +2,12 @@
  "parts": [
   {"id": "key-required", "text": "an underlined uppercase word is required", "observable": "yes", "restricts": "yes"},
   {"id": "optional", "text": "a word not underlined need not be written", "observable": "yes", "restricts": "no"},
-  {"id": "spelled", "text": "uppercase words must be spelled correctly", "observable": "yes", "restricts": "yes"}],
+  {"id": "spelled-optional", "text": "an uppercase word not underlined must be spelled correctly", "observable": "yes", "restricts": "yes"},
+  {"id": "spelled-key", "text": "an underlined uppercase word must be spelled correctly", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "key-word-misspelled-85", "test-digest": "7c87eb5e5c3e97d1", "shows": ["spelled-key"], "how": "read", "reader": "opus"},
   {"test": "pb5924-keyword-required-refused-85", "test-digest": "474e35bac8114b28", "shows": ["key-required"], "how": "read", "reader": "opus"},
-  {"test": "pb5924-spelling-refused-85", "test-digest": "a1d0b8d47cbe8b5d", "shows": ["spelled"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-keyword-required-refused-85-control", "test-digest": "b883b58e9ae6abba", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5924-spelling-refused-85", "test-digest": "a1d0b8d47cbe8b5d", "shows": ["spelled-optional"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-spelling-refused-85-control", "test-digest": "211394ee244b3b0e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7028_general_format_words_85", "test-digest": "747f81a7e7cb48b1", "shows": ["optional"], "how": "read", "reader": "opus"}]}

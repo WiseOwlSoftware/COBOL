@@ -2,4 +2,5 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-14_8_31_2-1", "test-digest": "295468c9529df065", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-14_8_31_2-1", "test-digest": "295468c9529df065", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb4546_resume_next_statement", "test-digest": "19d368bc2124bba0", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,6 +1,8 @@
 {"rule-digest": "2a497107dbcd52b0",
  "parts": [
-  {"id": "rule", "text": "every phrase of the format: name alone, arguments, reference modifier", "observable": "yes", "restricts": "no"}],
+  {"id": "alone", "text": "FUNCTION function-name-1 without arguments", "observable": "yes", "restricts": "no"},
+  {"id": "arguments", "text": "one argument, and several arguments", "observable": "yes", "restricts": "no"},
+  {"id": "modifier", "text": "with a reference-modifier, and without one", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-FMT-IV_4_3_8_3_2", "test-digest": "eb4ce53fa1117008", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb7028_function_identifier_85", "test-digest": "15f334294207e962", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-FMT-IV_4_3_8_3_2", "test-digest": "eb4ce53fa1117008", "shows": ["alone", "arguments", "modifier"], "how": "read", "reader": "opus"},
+  {"test": "pb7028_function_identifier_85", "test-digest": "15f334294207e962", "shows": ["arguments"], "how": "read", "reader": "opus"}]}

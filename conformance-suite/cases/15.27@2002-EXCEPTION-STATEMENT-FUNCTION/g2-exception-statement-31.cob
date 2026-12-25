@@ -16,7 +16,8 @@
       *> LENGTH and a closing bracket after the function's value.
       *>   N-TL  before any exception       -> 31
       *>   A-TL  RV2, after the STRING overflow -> 31
-      *>   A-T   the name STRING, then spaces to column 31, then "]"
+      *>   A-T   the name STRING, then spaces to column 31, then "]":
+      *>         in uppercase letters, though the source writes string
        >>TURN EC-OVERFLOW-STRING CHECKING ON WITH LOCATION
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2-EXC-STMT-31.
@@ -30,7 +31,7 @@
            MOVE FUNCTION LENGTH (FUNCTION EXCEPTION-STATEMENT) TO
                FN-LENGTH-E1
            DISPLAY "N-TL=" FN-LENGTH-E1
-           STRING "ABCDEFG" DELIMITED BY SIZE INTO WS-DST
+           string "ABCDEFG" DELIMITED BY SIZE INTO WS-DST
                ON OVERFLOW CONTINUE
            END-STRING.
            MOVE FUNCTION LENGTH (FUNCTION EXCEPTION-STATEMENT) TO

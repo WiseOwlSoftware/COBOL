@@ -192,7 +192,7 @@ ABCD
 ## Proven by
 
 <!-- generated:proven-by -->
-39 conformance-suite test(s) name a rule of this entry in their header:
+44 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.39@2002-STRING-STATEMENT/2002-GR-14_8_39_3-6`
 - `conformance-suite/cases/14.8.39@2002-STRING-STATEMENT/g2str02-usage-packed`
@@ -217,6 +217,11 @@ ABCD
 - `conformance-suite/cases/14.9.43-STRING/pb88-string-pointer-not-integer-control`
 - `conformance-suite/cases/14.9.43-STRING/string-delimiter-all-literal`
 - `conformance-suite/cases/14.9.43-STRING/string-delimiter-all-literal-control`
+- `conformance-suite/cases/14.9.43-STRING/string-delimiter-with-p-symbol`
+- `conformance-suite/cases/14.9.43-STRING/string-non-integer-delimiter`
+- `conformance-suite/cases/14.9.43-STRING/string-non-integer-delimiter-control`
+- `conformance-suite/cases/14.9.43-STRING/string-pointer-a-group`
+- `conformance-suite/cases/14.9.43-STRING/string-pointer-alphanumeric`
 - `conformance-suite/cases/14.9.43-STRING/string-pointer-with-p-symbol`
 - `conformance-suite/cases/14.9.43-STRING/string-pointer-with-p-symbol-control`
 - `conformance-suite/cases/14.9.43-STRING/string-sender-with-p-symbol`

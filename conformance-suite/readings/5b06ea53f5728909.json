@@ -4,6 +4,7 @@
   {"id": "inline-end", "text": "the END-PERFORM phrase must be specified", "observable": "yes", "restricts": "yes"},
   {"id": "out-of-line", "text": "if procedure-name-1 is specified, imperative-statement-1 and the END-PERFORM phrase must not be specified", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "pb432_varying_brace_group", "test-digest": "eb6335baa62a0bca", "shows": [], "how": "read", "reader": "opus"},
   {"test": "perform-inline-without-end-perform", "test-digest": "815cad0f6d1d3e06", "shows": ["inline-end"], "how": "read", "reader": "opus"},
   {"test": "perform-inline-without-statement", "test-digest": "a992e9fcd66e62ea", "shows": ["inline-imperative"], "how": "read", "reader": "opus"},
   {"test": "perform-procedure-with-end-perform", "test-digest": "ca053442fd0921c9", "shows": ["out-of-line"], "how": "read", "reader": "opus"}]}

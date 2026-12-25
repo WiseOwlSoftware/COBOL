@@ -1,13 +1,16 @@
 {"rule-digest": "cdeee2fb3c2e9205",
  "parts": [
   {"id": "formats", "text": "a) both formats: leading sign before the currency, and trailing sign/CR/DB", "observable": "yes", "restricts": "no"},
+  {"id": "currency-default", "text": "a) without argument-2 the currency is the default currency sign", "observable": "yes", "restricts": "no"},
+  {"id": "currency-argument-2", "text": "a) the currency is the currency string in argument-2", "observable": "yes", "restricts": "no"},
   {"id": "crdb-alnum", "text": "b) alphanumeric CR/DB in any case", "observable": "yes", "restricts": "no"},
   {"id": "crdb-national", "text": "c) national CR/DB in any case", "observable": "yes", "restricts": "no"},
   {"id": "separators", "text": "d) period decimal and comma grouping", "observable": "yes", "restricts": "no"},
   {"id": "dp-comma", "text": "d) DECIMAL-POINT IS COMMA swaps them", "observable": "yes", "restricts": "no"},
   {"id": "spaces", "text": "e) leading and trailing spaces ignored", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-AR-15_55_2-5", "test-digest": "47f0236f4b03e10e", "shows": ["crdb-alnum", "crdb-national", "separators", "spaces"], "how": "read", "reader": "opus"},
-  {"test": "numval_c_letters_and_decimal_comma", "test-digest": "9b2d880b6390ba36", "shows": ["crdb-alnum", "crdb-national", "separators", "dp-comma", "spaces"], "how": "read", "reader": "sonnet"},
-  {"test": "numval_c_separators_of_the_two_formats", "test-digest": "4a6ca9682dd43ce2", "shows": ["formats", "crdb-alnum", "crdb-national", "separators", "dp-comma", "spaces"], "how": "read", "reader": "opus"},
-  {"test": "pb33_numval_c_format_validation", "test-digest": "42852b89b33ec517", "shows": ["formats", "separators"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-AR-15_55_2-2", "test-digest": "2ebccfce358bbae8", "shows": ["currency-argument-2", "spaces"], "how": "read", "reader": "opus"},
+  {"test": "2002-AR-15_55_2-5", "test-digest": "47f0236f4b03e10e", "shows": ["formats", "currency-default", "crdb-alnum", "separators", "spaces"], "how": "read", "reader": "opus"},
+  {"test": "numval_c_letters_and_decimal_comma", "test-digest": "9b2d880b6390ba36", "shows": ["currency-default", "crdb-alnum", "crdb-national", "separators", "dp-comma", "spaces"], "how": "read", "reader": "opus"},
+  {"test": "numval_c_separators_of_the_two_formats", "test-digest": "4a6ca9682dd43ce2", "shows": ["formats", "currency-default", "crdb-alnum", "crdb-national", "separators", "dp-comma", "spaces"], "how": "read", "reader": "opus"},
+  {"test": "pb33_numval_c_format_validation", "test-digest": "42852b89b33ec517", "shows": ["formats", "currency-default", "separators"], "how": "read", "reader": "opus"}]}

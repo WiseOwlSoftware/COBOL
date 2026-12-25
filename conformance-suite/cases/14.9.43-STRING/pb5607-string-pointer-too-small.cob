@@ -10,15 +10,15 @@
       *> "Identifier-4 shall be described as an elementary numeric
       *> integer data item of sufficient size to contain a value equal to
       *> 1 plus the size of the data item referenced by identifier-3."
-      *> R is 10 characters long, so identifier-4 has to hold 11; P1 is
-      *> PIC 9 and holds at most 9. Refused at bind (COBOL1651); it was
+      *> R is 9 characters long, so identifier-4 has to hold 10; P1 is
+      *> PIC 9 and holds at most 9, the size without the 1. Refused at bind (COBOL1651); it was
       *> accepted and the pointer truncated on store (kb/Work PB5607).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5607A.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 S1 PIC X(12) VALUE "ABCDEFGHIJKL".
-       01 R PIC X(10).
+       01 R PIC X(9).
        01 P1 PIC 9 VALUE 1.
        PROCEDURE DIVISION.
        MAIN-PARA.

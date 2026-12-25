@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: returning-superclass-to-a-subclass-item
-*> rules: [GR-14.8.3.3-1, 2014-SR-14.8.2.2-1, 2002-SR-14.7.2.2-1]
+*> rules: [GR-14.8.3.3-1, 2014-SR-14.8.2.2-1, 2002-SR-14.7.2.2-1, 2002-GR-14.7-p1,
+*>    2014-GR-14.8-p1]
 *> flag: {kind: syntax, at: {from: 2002}, why: "the 2023 text states the rule among its general rules of conformance"}
 *> control: pb1164_call_returning_set_rule
 *> source-format: free

@@ -2,9 +2,11 @@
  "parts": [
   {"id": "low-year", "text": "below 1 601 000 gives 1", "observable": "yes", "restricts": "no"},
   {"id": "high-year", "text": "above 9 999 999 gives 1", "observable": "yes", "restricts": "no"},
-  {"id": "day", "text": "day outside the year gives 2", "observable": "yes", "restricts": "no"},
+  {"id": "day-low", "text": "a day below 1 gives 2", "observable": "yes", "restricts": "no"},
+  {"id": "day-high", "text": "a day above the days of the year gives 2", "observable": "yes", "restricts": "no"},
   {"id": "valid", "text": "otherwise 0", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "RV-15_91_4-1", "test-digest": "e88f2958e6ed7bff", "shows": ["low-year", "day", "valid"], "how": "read", "reader": "sonnet"},
-  {"test": "intrinsics_test_validators", "test-digest": "d0f9303068bf2d5d", "shows": ["low-year", "day", "valid"], "how": "read", "reader": "sonnet"},
-  {"test": "pb254_total_integer_arguments", "test-digest": "2650cc31d909451a", "shows": ["high-year", "day"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2014-RV-15_84_3-1", "test-digest": "da97812be693d9ce", "shows": ["low-year", "high-year", "day-low", "day-high", "valid"], "how": "read", "reader": "opus"},
+  {"test": "RV-15_91_4-1", "test-digest": "e88f2958e6ed7bff", "shows": ["low-year", "day-low", "day-high", "valid"], "how": "read", "reader": "opus"},
+  {"test": "intrinsics_test_validators", "test-digest": "d0f9303068bf2d5d", "shows": ["low-year", "day-low", "day-high", "valid"], "how": "read", "reader": "opus"},
+  {"test": "pb254_total_integer_arguments", "test-digest": "2650cc31d909451a", "shows": ["high-year", "day-high"], "how": "read", "reader": "opus"}]}

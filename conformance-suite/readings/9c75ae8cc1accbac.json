@@ -6,5 +6,5 @@
   {"id": "type", "text": "the type follows the argument", "observable": "yes", "restricts": "no"},
   {"id": "value", "text": "lowercase letters set to uppercase", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "RV-15_97_4-5", "test-digest": "988bef3809b66365", "shows": ["arg-anum", "value"], "how": "read", "reader": "sonnet"},
-  {"test": "character_functions_by_the_class_of_the_argument", "test-digest": "913a09993de475ad", "shows": ["arg-alph", "arg-anum", "arg-nat", "type", "value"], "how": "read", "reader": "sonnet"}]}
+  {"test": "RV-15_97_4-5", "test-digest": "988bef3809b66365", "shows": ["arg-anum", "value"], "how": "read", "reader": "opus"},
+  {"test": "character_functions_by_the_class_of_the_argument", "test-digest": "913a09993de475ad", "shows": ["arg-alph", "arg-nat", "type", "value"], "how": "read", "reader": "opus"}]}

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: read-previous-after-open-indexed
-      *> rules: [GR-14.9.30.4-21]
+      *> rules: [GR-14.9.30.4-21, 2014-GR-14.9.29.3-19]
       *> accept: {from: 2002}
       *> constructs: [read-previous-2002]
       *> requires: [A.3-39]

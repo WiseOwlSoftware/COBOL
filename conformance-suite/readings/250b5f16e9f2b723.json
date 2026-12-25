@@ -1,5 +1,7 @@
 {"rule-digest": "250b5f16e9f2b723",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "arg2", "text": "argument-1 holds only the characters given as argument-2", "observable": "yes", "restricts": "no"},
+  {"id": "spaces", "text": "argument-1 holds only spaces and argument-2 is not specified", "observable": "yes", "restricts": "no"},
+  {"id": "zero", "text": "argument-1 is of length zero", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1_trim_zero_length_result", "test-digest": "61aa6d56c78d703f", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "l1_trim_zero_length_result", "test-digest": "61aa6d56c78d703f", "shows": ["arg2", "spaces", "zero"], "how": "read", "reader": "opus"}]}

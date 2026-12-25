@@ -1,12 +1,16 @@
 {"rule-digest": "ff5478d1b34b0b24",
  "parts": [
+  {"id": "int", "text": "an argument-1 that is not an integer is refused", "observable": "yes", "restricts": "yes"},
   {"id": "low", "text": "argument-1 is at least 1", "observable": "yes", "restricts": "no"},
   {"id": "high", "text": "argument-1 is at most 3,067,671", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-AR-15_17_2-1-2", "test-digest": "47ff3b1a00222822", "shows": ["low", "high"], "how": "read", "reader": "sonnet"},
-  {"test": "2002-AR-15_19_2-1-2", "test-digest": "d08ac189d7a0c786", "shows": ["low", "high"], "how": "read", "reader": "sonnet"},
-  {"test": "RV-15_24_4-1", "test-digest": "456388ce5193df03", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "argument_values_the_numeric_functions_exclude", "test-digest": "ca2f016fab92f0f1", "shows": ["low", "high"], "how": "read", "reader": "sonnet"},
-  {"test": "formats_of_functions_of_one_argument", "test-digest": "3ffe228b479aac13", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "l1_date_of_integer_standard_form", "test-digest": "100d3d1bf8769ff2", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_integer_date_form_limits", "test-digest": "ce648b281f38166d", "shows": [], "how": "read", "reader": "sonnet", "places": 2}]}
+  {"test": "2002-AR-15_17_2-1-2", "test-digest": "47ff3b1a00222822", "shows": ["low", "high"], "how": "read", "reader": "opus"},
+  {"test": "2002-AR-15_19_2-1-2", "test-digest": "d08ac189d7a0c786", "shows": ["low", "high"], "how": "read", "reader": "opus"},
+  {"test": "RV-15_24_4-1", "test-digest": "456388ce5193df03", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "argument_values_the_numeric_functions_exclude", "test-digest": "ca2f016fab92f0f1", "shows": ["low", "high"], "how": "read", "reader": "opus"},
+  {"test": "fn85-date-of-integer-argument-with-a-fraction", "test-digest": "7c0af47b05133fb5", "shows": ["int"], "how": "read", "reader": "opus"},
+  {"test": "fn85-day-of-integer-argument-with-a-fraction", "test-digest": "2f245dd1f44816d8", "shows": ["int"], "how": "read", "reader": "opus"},
+  {"test": "fn85-integer-arguments-ok", "test-digest": "7471b767c43452b6", "shows": [], "how": "read", "reader": "opus", "places": 2},
+  {"test": "formats_of_functions_of_one_argument", "test-digest": "3ffe228b479aac13", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1_date_of_integer_standard_form", "test-digest": "100d3d1bf8769ff2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_integer_date_form_limits", "test-digest": "ce648b281f38166d", "shows": [], "how": "read", "reader": "opus", "places": 2}]}

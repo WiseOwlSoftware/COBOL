@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: unstring_figurative_delimiter_of_a_national_item
-*> rules: [2002-GR-14.8.44.3-7, 2014-GR-14.9.44.3-7, GR-14.9.48.4-7]
+*> rules: [2002-GR-14.8.44.3-7, 2014-GR-14.9.44.3-7, GR-14.9.48.4-7,
+*>    2002-GR-14.8.44.3-11, GR-14.9.48.4-11]
 *> accept: {from: 2002}
 *> requires: [A.4.12]
 *> source-format: free

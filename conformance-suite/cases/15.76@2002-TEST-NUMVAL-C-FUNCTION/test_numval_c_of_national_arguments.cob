@@ -12,6 +12,7 @@
 *> than the length if characters are missing (§2002:15.76.3 RV1). The
 *> letter X is the character in error; F, the currency string of
 *> argument-2, is none, but where argument-2 is absent it is the first.
+*> G has no element, so it is zero-length: the length and one is 1.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. TNVCNAT.
 DATA DIVISION.
@@ -20,6 +21,9 @@ WORKING-STORAGE SECTION.
 01 X7 PIC X(7) VALUE "$12.5CR".
 01 R PIC 9.
 01 X REDEFINES R PIC X.
+01 N PIC 9 VALUE 0.
+01 G.
+  05 C PIC X OCCURS 0 TO 5 TIMES DEPENDING ON N.
 PROCEDURE DIVISION.
 MAIN-P.
     COMPUTE R = FUNCTION TEST-NUMVAL-C(X7)
@@ -38,4 +42,6 @@ MAIN-P.
     DISPLAY "7 " X
     COMPUTE R = FUNCTION TEST-NUMVAL-C("$ +")
     DISPLAY "8 " X
+    COMPUTE R = FUNCTION TEST-NUMVAL-C(G)
+    DISPLAY "9 " X
     STOP RUN.

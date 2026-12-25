@@ -1,16 +1,25 @@
       *>--- conformance-case
       *> id: 2014-RV-15_29_2-3-3
-      *> rules: [2014-RV-15.29.2-3]
-      *> accept: [2014]
-      *> requires: [A.4.7, A.4.11, A.4.12]
+      *> rules: [2002-RV-15.27.2-3, 2014-RV-15.29.2-3, RV-15.32.3-3]
+      *> accept: {from: 2002}
+      *> requires: [A.3-46, A.4.7, A.4.11, A.4.12, A.4.14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:15.29.2 RV3 (EXCEPTION-STATEMENT function). An output
-      *> test: the program must translate and run at 2014 and DISPLAY
-      *> exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from written and run by inventory-2014 r23 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:15.27.2 RV3 and §2014:15.29.2 RV3: "The names of the
+      *> statements are given in table 13, Procedural statements, in the
+      *> column labeled 'Statement name'." §2023:15.32.3 RV3 says it of
+      *> Table 12. The value has 31 characters before 2023 and 63 from
+      *> it, so the program shows its first 31.
+      *> ACCEPT, ALLOCATE, CANCEL, PERFORM, IF, RETURN, VALIDATE and STOP
+      *> evaluate a subscript of 7 in a table of three occurrences; the
+      *> implicit OPEN of a file that is not there belongs to SORT and
+      *> MERGE; RELEASE is outside the range of a SORT, GENERATE,
+      *> TERMINATE and INITIATE find an inactive report and a file that
+      *> is not open, UNLOCK a file that is not open, INVOKE a null
+      *> reference, FREE an address that no ALLOCATE statement gave. EXIT
+      *> and GOBACK raise a condition in the program that calls.
+      *> Fails if a name is not that of the table, or is that of another
+      *> statement.
        >>TURN EC-ALL CHECKING ON WITH LOCATION
        IDENTIFICATION DIVISION.
        PROGRAM-ID. T13C.
@@ -35,6 +44,7 @@
        01  F3-REC PIC 9.
        FD  RPF REPORT IS R-1.
        WORKING-STORAGE SECTION.
+       01 STM PIC X(31).
        01 WS-T.
           05 WS-E PIC 9 OCCURS 3 TIMES VALUE 1.
        01 WS-T2.
@@ -52,7 +62,8 @@
        H SECTION.
            USE AFTER EXCEPTION CONDITION EC-ALL.
        H-P.
-           DISPLAY "[" FUNCTION EXCEPTION-STATEMENT "]".
+           MOVE FUNCTION EXCEPTION-STATEMENT TO STM.
+           DISPLAY "[" STM "]".
            RESUME AT NEXT STATEMENT.
        END DECLARATIVES.
        MAIN SECTION.
@@ -81,17 +92,26 @@
            INITIATE R-1.
            UNLOCK F2 RECORDS.
            INVOKE WS-O "ABC".
+           SET WS-Q TO ADDRESS OF WS-T.
+           FREE WS-Q.
+           VALIDATE WS-E (WS-I).
            CALL "T13CSUB".
+           CALL "T13CBAK".
            STOP RUN WITH NORMAL STATUS WS-E (WS-I).
            DISPLAY "END".
            STOP RUN.
        O1.
            RETURN SF INTO WS-E (WS-I) AT END CONTINUE END-RETURN.
        END PROGRAM T13C.
-       >>PROPAGATE ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. T13CSUB.
        PROCEDURE DIVISION RAISING EC-USER-EP.
        B-P.
            EXIT PROGRAM RAISING EXCEPTION EC-USER-EP.
        END PROGRAM T13CSUB.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. T13CBAK.
+       PROCEDURE DIVISION RAISING EC-USER-EP.
+       B-P.
+           GOBACK RAISING EXCEPTION EC-USER-EP.
+       END PROGRAM T13CBAK.

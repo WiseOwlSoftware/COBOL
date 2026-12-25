@@ -5,4 +5,4 @@
   {"id": "empty", "text": "no record: status 23 and the invalid key condition", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb356_start_first_last_indexed", "test-digest": "506d5a9b6591676a", "shows": ["position", "reference", "empty"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb356_start_first_last_suppressed", "test-digest": "c622cb1eb5be792a", "shows": ["position", "reference"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "pb356_start_first_last_suppressed", "test-digest": "0a14f26ec000ad53", "shows": ["position", "reference"], "how": "read", "reader": "claude-opus-5-6"}]}

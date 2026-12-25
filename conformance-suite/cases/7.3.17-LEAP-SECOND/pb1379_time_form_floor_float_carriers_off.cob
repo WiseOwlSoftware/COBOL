@@ -17,6 +17,7 @@
       *>   asserted.  Zero is IN the form ("greater than or equal to zero"), as is a fractional value.
       *>   Derivations: 0 seconds = 00:00:00; 3661.5 = 1*3600 + 1*60 + 1.5 = 01:01:01(.5); the format
       *>   "hhmmss" shows whole seconds.
+      *>   "less than 86,400": LOCALE-TIME-FROM-SECONDS takes 86399.9 and not 86400.
       *>   cite.py --check 7.3.17.4 "a standard numeric time form value shall be greater than or equal
       *>     to zero and less than 86,400" -> OK 7.3.17.4 5)
        >>TURN EC-ARGUMENT-FUNCTION CHECKING ON
@@ -29,6 +30,8 @@
        01 NS   PIC S9V9(12) VALUE -0.0000000001.
        01 ZRO  FLOAT-LONG VALUE 0.
        01 FRC  FLOAT-LONG VALUE 3661.5.
+       01 LAST-S PIC 9(5)V9 VALUE 86399.9.
+       01 DAY-S PIC 9(5)V9 VALUE 86400.
        01 D    PIC 9(7) VALUE 143951.
        01 R    PIC X(40).
        01 N    PIC 9(7)V9(5).
@@ -61,4 +64,9 @@
            DISPLAY "8-A-FRACTIONAL-FLOAT-IS-IN-THE-FORM"
            MOVE FUNCTION FORMATTED-TIME("hhmmss" FRC) TO R
            DISPLAY "  " R
+           DISPLAY "9-LOCALE-TIME-FROM-SECONDS-86399.9"
+           MOVE FUNCTION LOCALE-TIME-FROM-SECONDS(LAST-S) TO R
+           DISPLAY "10-LOCALE-TIME-FROM-SECONDS-86400"
+           MOVE FUNCTION LOCALE-TIME-FROM-SECONDS(DAY-S) TO R
+           DISPLAY "END"
            STOP RUN.

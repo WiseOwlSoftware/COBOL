@@ -1,8 +1,18 @@
 {"rule-digest": "39fd9ca8ae3c0724",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "record", "text": "RECORD written", "observable": "yes", "restricts": "no"},
+  {"id": "no-record", "text": "RECORD left out", "observable": "yes", "restricts": "no"},
+  {"id": "into", "text": "INTO identifier-1 written", "observable": "yes", "restricts": "no"},
+  {"id": "no-into", "text": "the INTO phrase left out", "observable": "yes", "restricts": "no"},
+  {"id": "at", "text": "AT END and NOT AT END with the word AT", "observable": "yes", "restricts": "no"},
+  {"id": "at-omitted", "text": "END and NOT END without the word AT", "observable": "yes", "restricts": "no"},
+  {"id": "not", "text": "the NOT AT END phrase written", "observable": "yes", "restricts": "no"},
+  {"id": "no-not", "text": "the NOT AT END phrase left out", "observable": "yes", "restricts": "no"},
+  {"id": "end", "text": "END-RETURN written", "observable": "yes", "restricts": "no"},
+  {"id": "no-end", "text": "END-RETURN left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-FMT-XI_4_3_2", "test-digest": "139586d60a624dab", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "2002-FMT-14_8_32_1", "test-digest": "5ada108cac10d2ee", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "g2mrg-format-arms", "test-digest": "c0fd13fc01b8711e", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb7033_release_return_paths_85", "test-digest": "f5dd9b63b187913e", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "1985-FMT-XI_4_3_2", "test-digest": "139586d60a624dab", "shows": ["record", "into", "at", "not", "end"], "how": "read", "reader": "opus"},
+  {"test": "2002-FMT-14_8_32_1", "test-digest": "5ada108cac10d2ee", "shows": ["record", "into", "at", "not", "end"], "how": "read", "reader": "opus"},
+  {"test": "g2mrg-format-arms", "test-digest": "e44b638b440d7554", "shows": ["record", "no-record", "into", "no-into", "at-omitted", "not", "no-not", "end", "no-end"], "how": "read", "reader": "opus"},
+  {"test": "pb5077_from_into_outside_the_record_area", "test-digest": "586da96d0ae56da2", "shows": ["no-record", "into", "at", "no-not", "no-end"], "how": "read", "reader": "opus"},
+  {"test": "pb7033_release_return_paths_85", "test-digest": "f5dd9b63b187913e", "shows": ["record", "no-record", "into", "no-into", "at", "at-omitted", "not", "end"], "how": "read", "reader": "opus"}]}

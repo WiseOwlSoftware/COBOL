@@ -1,9 +1,11 @@
 {"rule-digest": "aded08a35fcaa0ba",
  "parts": [
-  {"id": "phrase-alphanumeric", "text": "a) First, the collating sequence established by the COLLATING SEQUENCE phrase, if specified, in this MERGE statement; that associated with alphabet-name-1 applies to key data items of class alphabetic and alphanumeric", "observable": "yes", "restricts": "no"},
+  {"id": "phrase-alphabetic", "text": "a) that associated with alphabet-name-1 applies to key data items of class alphabetic", "observable": "yes", "restricts": "no"},
+  {"id": "phrase-alphanumeric", "text": "a) that associated with alphabet-name-1 applies to key data items of class alphanumeric", "observable": "yes", "restricts": "no"},
   {"id": "phrase-national", "text": "a) the collating sequence associated with alphabet-name-2 applies to key data items of class national", "observable": "yes", "restricts": "no"},
   {"id": "program", "text": "b) Second, the collating sequences established as the program collating sequences", "observable": "yes", "restricts": "no"},
   {"id": "separately", "text": "are separately determined", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_4_4_4-8", "test-digest": "0c1cdda8ea3a75ff", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "sort_merge_collating_precedence", "test-digest": "e60d204c2d5f3d5d", "shows": ["phrase-alphanumeric", "phrase-national", "program", "separately"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "1985-GR-VI_4_4_4-8", "test-digest": "0c1cdda8ea3a75ff", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "merge_second_ascending_key_and_alphabetic_key", "test-digest": "875eb2c92bd47587", "shows": ["phrase-alphabetic"], "how": "read", "reader": "opus"},
+  {"test": "sort_merge_collating_precedence", "test-digest": "e60d204c2d5f3d5d", "shows": ["phrase-alphanumeric", "phrase-national", "program", "separately"], "how": "read", "reader": "opus"}]}

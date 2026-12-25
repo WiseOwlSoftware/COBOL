@@ -4,7 +4,7 @@
   {"id": "same-type", "text": "argument-2 is of the same type as argument-1", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "formatted_datetime", "test-digest": "e9776e94cfc2338b", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "pb255_test_formatted_datetime_bounds", "test-digest": "9ddd876b190fef4c", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb255_test_formatted_datetime_bounds", "test-digest": "b0fe58210900a1f2", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "suite14_test_formatted_datetime_same_type", "test-digest": "f5a64b61f3631636", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "test-formatted-datetime-alphanumeric-value", "test-digest": "d26c0cd36244ec1d", "shows": ["same-type"], "how": "read", "reader": "sonnet"},
   {"test": "test-formatted-datetime-national-value", "test-digest": "3724991294021dbd", "shows": ["same-type"], "how": "read", "reader": "sonnet"}]}

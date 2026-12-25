@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: GR-14_9_40_4-1
-      *> rules: [GR-14.9.40.4-1, 2014-GR-14.9.36.3-1]
-      *> accept: {from: 2014}
+      *> rules: [GR-14.9.40.4-1, 2014-GR-14.9.36.3-1,
+      *>    2002-FMT-14.8.36.1, 2014-FMT-14.9.36.1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2023:14.9.40.4 GR1: "The words ASCENDING and DESCENDING are

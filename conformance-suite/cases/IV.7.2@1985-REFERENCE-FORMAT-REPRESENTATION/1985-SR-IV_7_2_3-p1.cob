@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 1985-SR-IV_7_2_3-p1
-      *> rules: [1985-SR-IV.7.2.3-p1]
+      *> rules: [1985-SR-IV.7.2.3-p1, 1985-GR-IV.7.2.4-p1]
       *> accept: [85]
       *> files: [P12CPY]
       *> source-format: fixed
