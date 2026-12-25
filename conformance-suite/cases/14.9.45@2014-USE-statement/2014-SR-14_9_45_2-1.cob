@@ -1,36 +1,46 @@
       *>--- conformance-case
       *> id: 2014-SR-14_9_45_2-1
-      *> rules: [2014-SR-14.9.45.2-1]
+      *> rules: [SR-14.9.49.3-1, 2014-SR-14.9.45.2-1,
+      *>     2002-SR-14.8.45.2-1]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: use-declaratives-reference-refusal-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:14.9.45.2 SR1 (USE statement). A refusal: the rule
-      *> forbids line 15 of the program below, and WiseOwl refuses it at
-      *> 2014 with COBOL0897 there; a compiler that accepts it fails.
-      *> Placed from written and run by inventory-2014 r21 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> ISO 14.9.49.3 SR1: "A USE statement, when present, shall
+      *> immediately follow a section header in the declaratives
+      *> portion of the procedure division and shall appear in a
+      *> sentence by itself." The marked line breaks it: no separator
+      *> period ends the USE statement, so its sentence holds the
+      *> DISPLAY too.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. N1B.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT F1 ASSIGN TO "nofile-1.dat" FILE STATUS IS S1.
+           SELECT F1 ASSIGN TO "N1BF1.dat".
+           SELECT F2 ASSIGN TO "N1BF2.dat".
        DATA DIVISION.
        FILE SECTION.
        FD F1.
-       01 R1 PIC X(4).
-       WORKING-STORAGE SECTION.
-       01 S1 PIC XX.
+       01 F1-R PIC X(4).
+       FD F2.
+       01 F2-R PIC X(4).
        PROCEDURE DIVISION.
        DECLARATIVES.
-       D1 SECTION.
-           USE AFTER STANDARD ERROR PROCEDURE ON F1
-           DISPLAY "X".
+<<     D1 SECTION. USE AFTER STANDARD ERROR PROCEDURE ON F1
+           DISPLAY "D1".
        DP1.
-           DISPLAY "DECL".
+           CONTINUE.
+       D2 SECTION.
+           USE AFTER STANDARD ERROR PROCEDURE ON INPUT.
+       DP2.
+           PERFORM DP1.
        END DECLARATIVES.
        MAIN SECTION.
        M1.
-           OPEN INPUT F1
-           DISPLAY "S=" S1
+           PERFORM DP1.
+           CONTINUE.
+           DISPLAY "OK".
            STOP RUN.
+       M-END.
+           CONTINUE.

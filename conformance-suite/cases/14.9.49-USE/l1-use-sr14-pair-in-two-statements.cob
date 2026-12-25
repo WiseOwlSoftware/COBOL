@@ -1,45 +1,59 @@
-*>--- conformance-case
-*> id: l1-use-sr14-pair-in-two-statements
-*> rules: [SR-14.9.49.3-14, 2014-SR-14.9.45.2-14]
-*> source-format: free
-*> portable: unverified
-*>---
-      *> ISO §2023:14.9.49.3 SR14 - "The same pair of exception-name-2 and file-name-2 shall not be
-      *> specified in more than one USE statement within the same procedure division." Two
-      *> Format-3 USE statements in ONE procedure division each specify the pair
-      *> (EC-I-O-AT-END, F1), so the pair is specified in more than one USE statement and the
-      *> source shall be rejected. Format 3 arrives with the exception-condition model, so the
-      *> rule exists at 2002, 2014 and 2023 and not at 85.
-      *> (The accepting complements - the same pair twice inside ONE statement, and a repeated
-      *> BARE exception-name-1, which is exception-name-1 and outside this rule - are
-      *> conformance-suite/cases/14.9.49-USE/l1_use_sr14_pair_twice_one_statement and
-      *> conformance-suite/cases/14.9.49-USE/l1_use_sr14_bare_name_repeated.)
+      *>--- conformance-case
+      *> id: l1-use-sr14-pair-in-two-statements
+      *> rules: [SR-14.9.49.3-14, 2014-SR-14.9.45.2-14,
+      *>     2002-SR-14.8.45.2-14]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: use-file-and-exception-once-refusal-control
+      *> source-format: fixed
+      *>---
+      *> ISO 14.9.49.3 SR14: "The same pair of exception-name-2 and
+      *> file-name-2 shall not be specified in more than one USE
+      *> statement within the same procedure division." The marked line
+      *> breaks it: the pair EC-I-O-AT-END, F3 is specified a second
+      *> time.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1S14N.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT F1 ASSIGN TO "l1s14n-1.dat"
-               ORGANIZATION IS SEQUENTIAL
-               FILE STATUS IS ST1.
+           SELECT F1 ASSIGN TO "L1S14NF1.dat".
+           SELECT F2 ASSIGN TO "L1S14NF2.dat".
+           SELECT F3 ASSIGN TO "L1S14NF3.dat".
+           SELECT F4 ASSIGN TO "L1S14NF4.dat".
+           SELECT F5 ASSIGN TO "L1S14NF5.dat".
        DATA DIVISION.
        FILE SECTION.
        FD F1.
-       01 R1 PIC X(8).
-       WORKING-STORAGE SECTION.
-       01 ST1 PIC XX.
+       01 F1-R PIC X(4).
+       FD F2.
+       01 F2-R PIC X(4).
+       FD F3.
+       01 F3-R PIC X(4).
+       FD F4.
+       01 F4-R PIC X(4).
+       FD F5.
+       01 F5-R PIC X(4).
        PROCEDURE DIVISION.
        DECLARATIVES.
-       ONE-SECT SECTION.
-           USE AFTER EXCEPTION CONDITION EC-I-O-AT-END FILE F1.
-       ONE-PARA.
+       E1 SECTION.
+           USE AFTER STANDARD ERROR PROCEDURE ON F1.
+       E1P.
            CONTINUE.
-       TWO-SECT SECTION.
-           USE AFTER EXCEPTION CONDITION EC-I-O-AT-END FILE F1.
-       TWO-PARA.
+       E2 SECTION. USE AFTER STANDARD ERROR PROCEDURE ON F2.
+       E2P.
+           CONTINUE.
+       E3 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-I-O-AT-END FILE F3.
+       E3P.
+           CONTINUE.
+<<     E4 SECTION. USE AFTER EXCEPTION CONDITION EC-I-O-AT-END FILE F3.
+       E4P.
+           CONTINUE.
+       E5 SECTION. USE AFTER EXCEPTION CONDITION EC-I-O-EOP FILE F5.
+       E5P.
            CONTINUE.
        END DECLARATIVES.
-       MAIN-SECT SECTION.
-       MAIN.
-           DISPLAY "ST1=" ST1
+       MAIN SECTION.
+       M1.
+           DISPLAY "OK".
            STOP RUN.

@@ -1,43 +1,49 @@
-*>--- conformance-case
-*> id: l1-use-input-phrase-twice
-*> rules: [SR-14.9.49.3-7, 2014-SR-14.9.45.2-7]
-*> source-format: free
-*> portable: unverified
-*>---
-      *> ISO §2023:14.9.49.3 SR7 — "The INPUT, OUTPUT, I-O, and EXTEND phrases may each be specified
-      *> only once in the declaratives portion of a given procedure division." Two Format 1 USE
-      *> statements in ONE declaratives portion each specify the INPUT phrase, so the INPUT
-      *> phrase is specified twice and the source shall be rejected. SR7 is a FORMAT 1 rule and
-      *> Format 1 exists at every edition, so all four reject.
-      *> (The accepting complement — all four phrases, each written exactly once — is
-      *> conformance-suite/cases/14.9.49-USE/l1_use_four_mode_phrases.)
+      *>--- conformance-case
+      *> id: l1-use-input-phrase-twice
+      *> rules: [SR-14.9.49.3-7, 2014-SR-14.9.45.2-7,
+      *>     2002-SR-14.8.45.2-7]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: use-open-mode-once-refusal-control
+      *> requires: [A.3-36]
+      *> source-format: fixed
+      *>---
+      *> ISO 14.9.49.3 SR7: "The INPUT, OUTPUT, I-O, and EXTEND phrases
+      *> may each be specified only once in the declaratives portion of
+      *> a given procedure division." The marked line breaks it: INPUT
+      *> is specified a second time.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1USE7N.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT F1 ASSIGN TO "l1use7n-1.dat"
-               ORGANIZATION IS SEQUENTIAL
-               FILE STATUS IS ST1.
+           SELECT F2 ASSIGN TO "L1USE7NF2.dat".
        DATA DIVISION.
        FILE SECTION.
-       FD F1.
-       01 R1 PIC X(8).
-       WORKING-STORAGE SECTION.
-       01 ST1 PIC XX.
+       FD F2.
+       01 F2-R PIC X(4).
        PROCEDURE DIVISION.
        DECLARATIVES.
-       INPUT-ONE-SECT SECTION.
+       E1 SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON INPUT.
-       INPUT-ONE-PARA.
+       E1P.
            CONTINUE.
-       INPUT-TWO-SECT SECTION.
-           USE AFTER STANDARD ERROR PROCEDURE ON INPUT.
-       INPUT-TWO-PARA.
+       E2 SECTION.
+           USE AFTER STANDARD ERROR PROCEDURE ON OUTPUT.
+       E2P.
+           CONTINUE.
+       E3 SECTION.
+           USE AFTER STANDARD ERROR PROCEDURE ON I-O.
+       E3P.
+           CONTINUE.
+       E4 SECTION.
+           USE AFTER STANDARD ERROR PROCEDURE ON EXTEND.
+       E4P.
+           CONTINUE.
+<<     E5 SECTION. USE AFTER STANDARD ERROR PROCEDURE ON INPUT.
+       E5P.
            CONTINUE.
        END DECLARATIVES.
-       MAIN-SECT SECTION.
-       MAIN.
-           OPEN INPUT F1
-           DISPLAY "ST1=" ST1
+       MAIN SECTION.
+       M1.
+           DISPLAY "OK".
            STOP RUN.
