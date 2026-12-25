@@ -42,6 +42,10 @@ internal sealed class ScreenSpecialNameClauses
         if (crtStatus is not null) clauses._crtStatusClause ??= crtStatus;
     }
 
+    /// <summary>Drop the clauses <paramref name="unit"/> wrote: the outer level of a class definition may write neither
+    /// (§2023:12.3.7.3 SR1), so it names no item.</summary>
+    public static void Discard(DataBinder unit) => unit.State.Configuration.ScreenClauses = new();
+
     /// <summary>Name the two data items and judge them by the clause's syntax rules. Only the unit that writes the clauses does
     /// anything here; a unit that shares them reads what its container resolved.</summary>
     public static void Resolve(DataBinder unit)

@@ -140,6 +140,10 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
         if (!overCapacity && !IsConditionNameNumericOverNumericEdited(pic, raw, subject)
             && pic is { Category: PicCategory.Numeric, IsFloat: false } or { Category: PicCategory.NumericEdited })
             ValidateNumericValue(pic, raw, where, subject);
+        // The class of a numeric-edited item's character literal is read off the item's usage. A report entry's is settled here (its
+        // own USAGE clause or an enclosing entry's, DataBinder.DescribeReportItem). A data description entry's is not until its
+        // groups have handed theirs down, so CheckValueLiteralClassesPass asks the same screen for those.
+        if (subject.OfReportEntry) ScreenNumericEditedLiteralClass(pic, raw, where, subject);
         // (⛔ ALL of §2023:13.18.63.3 SR6 — the formats that admit a numeric literal, the literal-FORM rule AND the edition
         // on which a numeric literal became writable at all — is <see cref="ScreenNumericEditedNumericLiteral"/>'s, reached
         // from ValidateValueCategory above, which is the funnel EVERY format's literal passes through: the item VALUE
@@ -404,7 +408,7 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
             //    USAGE ("Numeric-edited (if usage is display)" under class alphanumeric, "Numeric-edited (if
             //    usage is national)" under class national) — a fact §2023:13.18.60.4 GR1 group inheritance can still
             //    change after this point. The verdict therefore belongs to
-            //    <see cref="CheckValueLiteralClasses"/>, which runs once the usage is resolved. Excluding the
+            //    <see cref="ScreenNumericEditedLiteralClass"/>, asked once the usage is settled. Excluding the
             //    category from the cross-category arm below is what keeps a CONFORMING `PIC ZZ9 USAGE NATIONAL
             //    VALUE N"  1"` from being refused here as "a national literal may seed only its own category".
             case not (PicCategory.National or PicCategory.Boolean)
@@ -507,7 +511,7 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
             //    the rule is read as 1985's too, as the unconditional alphanumeric arm already does. The size is the
             //    SUBJECT'S, so a CONDITION-NAME subject, which carries none, stays dark. A national
             //    literal on a USAGE NATIONAL numeric-edited item is SR7's class half AND SR5's size half, both asked
-    //    once the usage is resolved (CheckValueLiteralClassesPass.ScreenNumericEditedLiteralClass).
+    //    once the usage is resolved (ScreenNumericEditedLiteralClass).
             case PicCategory.NumericEdited when lit is LiteralClass.Alphanumeric
                     && subject.SizePositions is { } editedLimit && CobolLiteral.Decode(raw).Length > editedLimit:
                 Edition.Error(DiagnosticCatalog.ValueNumericEditedOversize, $"{where}: the VALUE literal "
@@ -516,6 +520,51 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
                 break;
         }
         return raw;
+    }
+
+    /// <summary>⛔ THE ONE §2023:13.18.63.3 SR7 SCREEN, for every format of the VALUE clause: <i>"If the item is of category
+    /// numeric-edited and the literal is of class alphanumeric or national, the class of the literal shall conform to that of the data
+    /// item, if the class is otherwise undefined, then the class of the data item shall be that of the literal."</i>
+    /// <para>It is the one VALUE-literal rule that reads the subject's CLASS instead of its category. §2023:8.5.2.1 Table 2 makes the
+    /// class of a numeric-edited item its USAGE, alphanumeric when it is display and national when it is national, so the caller asks
+    /// once the usage is settled: <c>CheckValueLiteralClassesPass</c> for the data description entry (formats 1, 2, 3 and 5), after
+    /// §2023:13.18.60.4 GR1 inheritance, and <see cref="ScreenValueLiteral"/> for the report group description entry (format 4), whose
+    /// usage is settled when it is read. COBOL-2002 and 2014 state the same through the rule of the item's class (SR4 or SR5).</para>
+    /// <para>A NUMERIC literal is SR2/SR6's business, and a figurative constant takes the receiver's class (§2023:8.3.3.6), so neither
+    /// reaches the test. SR7's third clause has no site in this model: §2023:13.18.60.3 SR13 implies a usage for every item given none,
+    /// so a numeric-edited item's class is always defined.</para>
+    /// <para>The SIZE of a national literal lives beside it: once the class conforms, §2023:13.18.63.3 SR5 sentence 2, "National
+    /// literals in the VALUE clause of an elementary item shall not exceed the size indicated by an explicit PICTURE clause", measures it
+    /// against the edited picture's positions, the editing characters counted. Its alphanumeric twin is the SR4 arm of
+    /// <see cref="ValidateValueCategory"/>, which needs no usage. <paramref name="subject"/> is the one the entry-bind screen builds, so
+    /// a CONDITION-NAME subject, which indicates no size, stays dark for this arm exactly as for that one.</para></summary>
+    internal void ScreenNumericEditedLiteralClass(PicInfo pic, string raw, string where, ValueSubject subject)
+    {
+        if (pic.Category is not PicCategory.NumericEdited) return;
+        // A literal whose format the edition lacks has no class to conform (kb/Work PB7431).
+        if (!LiteralScreen.EditionHasFormat(raw, Edition.Edition)) return;
+        LiteralClass? lit = CobolLiteral.ClassOf(raw);
+        LiteralClass? allLit = CobolLiteral.AllLiteralRaw(raw) is { } allRaw ? CobolLiteral.ClassOf(allRaw) : null;
+        bool isNatLit = lit is LiteralClass.National || allLit is LiteralClass.National;
+        bool isAlnumLit = lit is LiteralClass.Alphanumeric || allLit is LiteralClass.Alphanumeric;
+        if (!isNatLit && !isAlnumLit) return;   // a numeric literal, a boolean literal or a figurative — not SR7's
+        bool isNatItem = pic.Usage is Usage.National;
+        if (isNatLit == isNatItem)
+        {
+            if (lit is LiteralClass.National && subject.SizePositions is { } natLimit
+                && CobolLiteral.Decode(raw).Length > natLimit)
+                Edition.Error(DiagnosticCatalog.ValueNationalLiteralRule, $"{where}: the VALUE national literal "
+                    + $"exceeds the numeric-edited item's {natLimit} national positions ({Edition.Edition.CiteRule("§2023:13.18.63.3 SR5", "§2023:13.18.63.3 SR5", y2002: "§2002:13.16.61.2 SR5", y2014: "§2014:13.18.63.2 SR5")})");
+            return;
+        }
+        Edition.Error(DiagnosticCatalog.ValueLiteralClassNumericEdited, $"{where}: the VALUE literal {raw} is of class "
+            + $"{(isNatLit ? "national" : "alphanumeric")}, but the numeric-edited item is of usage "
+            + $"{(isNatItem ? "NATIONAL and therefore of class national" : "DISPLAY and therefore of class alphanumeric")}"
+            + " — the class of the literal shall conform to that of the data item ("
+            // COBOL-2002 and 2014 have no rule of their own for a numeric-edited item: the rule of the class its usage
+            // gives it (alphanumeric items SR4, national items SR5) and the table of categories to classes say it.
+            + $"{Edition.Edition.CiteRuleFrom2002($"§2002:13.16.61.2 {(isNatItem ? "SR5" : "SR4")}", "§2023:13.18.63.3 SR7", y2014: $"§2014:13.18.63.2 {(isNatItem ? "SR5" : "SR4")}")}; "
+            + $"{Edition.Edition.CiteFrom2002("§2002:8.5.2 Table 3", "§2023:8.5.2.1 Table 2", y2014: "§2014:8.5.2 Table 3")})");
     }
 
     /// <summary>ISO §2023:13.18.63.3 SR2/SR3: a numeric VALUE literal on a fixed-point numeric subject shall be a
@@ -733,7 +782,7 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
                         ? ScreenRangeLiterals(pic, low, high, condWhere, conditionSubject)
                         : (ScreenValueLiteral(pic, cond.Values[i].Low, condWhere, conditionSubject), null);
                 if (cond.FalseValue is { } falseValue)
-                    cond.FalseValue = ScreenValueLiteral(pic, falseValue, condWhere + " (WHEN SET TO FALSE)", conditionSubject);
+                    cond.FalseValue = ScreenValueLiteral(pic, falseValue, condWhere + Condition88.FalsePhraseSubject, conditionSubject);
             });
         }
 
