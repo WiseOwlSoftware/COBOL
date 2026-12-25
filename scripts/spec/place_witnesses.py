@@ -325,11 +325,8 @@ def refusal_code(run: harness.Run, edition: str, test: dict[str, Any]) -> str | 
     try:
         source, program = run.stage(test, work)
         step = run.operation("compile", edition, test, work, source, program)
-        for line in step.text().splitlines():
-            m = pattern.search(line)
-            if m and m.group("severity") == "error" and int(m.group("line")) in test["lines"]:
-                return m.group("code")
-        return None
+        site = harness.site_of(test)
+        return next((d.kind[1] for d in run.diagnostics(step, source, test) if d.kind[0] == "error" and (d.file, d.line) in site), None)
     finally:
         shutil.rmtree(work, ignore_errors=True)
 
