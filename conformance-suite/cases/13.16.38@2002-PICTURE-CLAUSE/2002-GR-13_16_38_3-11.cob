@@ -2,7 +2,8 @@
       *> id: 2002-GR-13_16_38_3-11
       *> rules: [2002-GR-13.16.38.3-11, 2002-SR-13.16.38.2-9,
       *>    2002-SR-13.16.38.2-6, 2014-GR-13.18.40.3-11,
-      *>    2014-SR-13.18.40.2-11, SR-13.18.40.3-14]
+      *>    2014-SR-13.18.40.2-11, SR-13.18.40.3-14,
+      *>    GR-13.18.40.4-11]
       *> flag: {kind: syntax, at: {from: 2002}, why: "the
       *>    character-string of the PICTURE clause has no symbol 9,
       *>    which the source text shows"}

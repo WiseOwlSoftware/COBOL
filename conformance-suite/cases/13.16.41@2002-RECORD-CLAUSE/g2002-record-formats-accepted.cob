@@ -17,8 +17,9 @@
       *>    GR13a) and the READ sets WL = 3 (GR15): "03 [CCC]".
       *> F6 fmt 2, no FROM, DEPENDING without ON: the minimum is the
       *>    least record described, R6A's 1 byte (GR9), so WL6 = 5 is
-      *>    in range -> "05 [FFFFF]". F5 fmt 2, "RECORD VARYING"
-      *>    alone: "EEE".
+      *>    in range -> "05 [FFFFF]". F5 fmt 2, CHARACTERS with
+      *>    neither FROM nor TO, each optional of its own: "EEE".
+      *>    Fails where CHARACTERS is taken only after an integer.
       *> F4 fmt 3, all words; F8 fmt 3, bare: the 2-byte records "DD"
       *>    and "HH" read back.
       *> S1 SD fmt 1 bare: "ZZZ", "YYY" sorted "YYY", "ZZZ". SV SD
@@ -56,7 +57,7 @@
        FD  F6 RECORD VARYING TO 6 DEPENDING WL6.
        01  R6A PIC X(1).
        01  R6 PIC X(6).
-       FD  F5 RECORD VARYING.
+       FD  F5 RECORD VARYING SIZE CHARACTERS.
        01  R5 PIC X(3).
        FD  F4 RECORD CONTAINS 2 TO 6 CHARACTERS.
        01  R4A PIC X(2).
