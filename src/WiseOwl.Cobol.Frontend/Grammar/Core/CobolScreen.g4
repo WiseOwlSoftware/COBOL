@@ -5,14 +5,11 @@
 // (ACCEPT format 3, DISPLAY format 2, SET format 6) — ISO/IEC 1989:2023 Annex A.4.2.
 // Imported by CobolParserCore.g4 — no options block.
 //
-// ⛔ THIS WHOLE FILE IS PARSE-SO-IT-CAN-BE-DIAGNOSED, NEVER PARSE-SO-IT-CAN-BE-USED. Screen handling is the
-// largest DECLINED optional module (docs/CONFORMANCE.md §5 "A.4.2 … Not claimed"); A.4.1 admits an optional
-// element's syntax only when support is claimed, so every construct here is refused at BIND with the named
-// COBOL1560 (data/environment surface) or COBOL1707 (procedure surface) — see ScreenFacility.cs. The
-// surface exists because "a named refusal that says WHICH facility" beats a generic COBOL0001 parse error, and
-// because without it the two statement formats do not fail at all: `DISPLAY screen-name-1` and
-// `ACCEPT screen-name-1` are token-identical to their DEVICE formats and were silently re-read as those, i.e.
-// a declined facility that compiled and transferred the wrong data (kb/Work PB260).
+// The module is claimed at COBOL-2002, 2014 and 2023 (docs/conformance/5/A.4.2.md): ScreenSectionBinder binds the
+// section, ScreenStatementBinder the three statements (docs/rearchitecture/DESIGN-screen-facility.md). The grammar
+// is a superset: it parses the section at every edition, and at COBOL-85 the construct catalogue refuses the
+// section and each statement format (COBOL0900). `DISPLAY screen-name-1` and `ACCEPT screen-name-1` are
+// token-identical to their DEVICE formats; the binder's screen-name test tells them apart (kb/Work PB260).
 
 parser grammar CobolScreen;
 
@@ -85,9 +82,8 @@ screenClause
 // alternatives the OCR'd list had, but this rule did not.
 // PLUSWORD = the reserved word PLUS; PLUS = the '+' symbol. ⚠ There is NO lexer token for the WORD MINUS (it is
 // §2023:8.9-reserved from 2002 and modelled in the reserved-word funnel, not the lexer), so it arrives as an
-// IDENTIFIER — which is why IDENTIFIER is an alternative here. That over-admits (`LINE FOO 5` parses), and that
-// is harmless in a DECLINED module: everything this rule matches is refused by name at bind, so a wider surface
-// only converts more COBOL0001 parse errors into the named COBOL1560.
+// IDENTIFIER — which is why IDENTIFIER is an alternative here. That over-admits (`LINE FOO 5` parses);
+// ScreenSectionBinder refuses a word that is not MINUS.
 screenLineClause
     : LINE NUMBER? IS? (IDENTIFIER | PLUS | PLUSWORD | MINUS)? (refDataReference1=dataReference | integerLiteral)
     ;
@@ -176,9 +172,8 @@ screenUsingClause
 // ⛔ THE EXCEPTION PHRASES ARE THE STATEMENT'S OWN `conditionalPhrases`, NOT A TAIL OF THIS PHRASE (kb/Work PB1528).
 // The printed formats (pages 607 and 640) put the AT group and the [| ON EXCEPTION | NOT ON EXCEPTION |] group in two
 // INDEPENDENT brackets, so `ACCEPT screen-name-1 ON EXCEPTION …` is the screen format too. The phrases used to be bound
-// to this phrase (a rule `screenTail`), which made that unpositioned spelling a parse error ("unexpected 'ON'") where
-// docs/CONFORMANCE.md §5 promises the named Annex A.4.2 refusal COBOL1707. The coupling existed to stop an inner
-// DISPLAY STEALING an enclosing statement's arm:
+// to this phrase (a rule `screenTail`), which made that unpositioned spelling a parse error ("unexpected 'ON'").
+// The coupling existed to stop an inner DISPLAY STEALING an enclosing statement's arm:
 //
 //     DELETE FILE F ON EXCEPTION DISPLAY X NOT ON EXCEPTION DISPLAY "NOEXC" END-DELETE
 //

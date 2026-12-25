@@ -784,9 +784,13 @@ no partial claim in either text, so phase 7 claims everything of section 2 or no
 `EcNameResolution`'s declined-family table (the names resolve like any standard name); `ScreenFacilityConstructDriftTests`. No shim keeps
 the codes.
 
-**Diagnostics that stay.** At `--std 85` every screen construct is still refused, by the version gate of the construct catalogue (one row
-per construct, accepted at its edition and refused below it) and no longer by a facility code. The §2023:8.10 context-sensitive words and the
-words reserved from 2002 stay legal user words where they are today (`pb301_screen_words_*`). `INITIALIZE … SCREEN` stays gated below 2023.
+**Diagnostics at `--std 85`.** The section and the three statement formats are refused by the version gate of the construct catalogue,
+COBOL0900: the rows `screen-section-2002`, `accept-screen-2002`, `display-screen-2002` and `set-screen-attribute-2002`, each accepted at
+2002 and refused below it. The binders stand down where a gate refuses (`EditionContext.GateRefuses`), so the section's one report answers
+for its entries and for every reference to a screen-name. The CURSOR and CRT STATUS clauses have no row: COBOL-85 reserves neither word,
+so `CURSOR IS name` is an implementor-name entry there and `CRT STATUS` is no clause of the paragraph (COBOL1970). The §2023:8.10
+context-sensitive words and the words reserved from 2002 are legal user words where the edition leaves them free
+(`pb301_screen_words_*`). `INITIALIZE … SCREEN` is gated below 2023 with its clause (`options-initialize-2023`).
 
 **Diagnostics that appear.** One per syntax rule of sections 2.2, 2.3, 2.6, 2.7, 2.8 and SET format 6, each citing the edition's own rule;
 the three warnings of section 2.13. The grammar's screen rules lose the over-admissions the declined status excused (the comments in
@@ -814,12 +818,8 @@ witnesses arrive with phase 4, one per syntax rule and edition.
 
 ## 8. Implementation phases
 
-Every phase lands alone with its tests, on its own chunk branch, and the module stays declined until phase 7. Phases 1 to 3 are runtime
-code no compiled program can reach. From phase 4 the compiler holds one **construction switch**: an internal member beside
-`CompilerDriver.Options`, reachable only through `InternalsVisibleTo` by the test projects, read in exactly one place, the funnel
-`ScreenFacility`. Off (every shipped build, the CLI, the conformance profile) the funnel refuses as today, before any new binder code
-runs. On, the funnel steps aside. Phase 7 deletes the switch with the funnel; it is never an option, an environment variable or a
-directive, because a user-reachable switch would be accepting the syntax of an unclaimed module.
+The module was built in these phases. Through phase 6 the compiler held one construction switch, an internal member read by the funnel
+that refused the module; phase 7 deleted both, and the compiler has no switch for the module.
 
 | Phase | Content | Lands with |
 |---|---|---|
@@ -844,7 +844,6 @@ The phases are built side by side against the types in `src/WiseOwl.Cobol.Runtim
 | `System.Console`'s key reading differs between .NET releases or platforms | phase 3, every .NET upgrade | Test 2 and 3 of 6.4 run on each platform at each upgrade; `ITerminal` confines the dependency to one class. |
 | The device form of a numeric item (row I4) differs from another compiler's, or its asterisks surprise users (section 11, L2) | phase 0, phase 5, user reports | The form is one row of the implementor-defined table and one derived PICTURE; changing it changes no other layer. The compile-time warning of 2.13; the manual. |
 | Row U1 (a group's LINE and COLUMN) is read differently by existing programs | phase 0, phase 1 | Measured before `ScreenPlacement` is written; the choice is one function. |
-| The construction switch leaks into a shipped surface | phases 4 to 6 | It is internal, has one reader, and a test asserts the CLI and the options section expose no member for it; phase 7 deletes it. |
 | The suite's implementor-only screen tests assert our choices as if they were rules | phase 6 | Each such case cites its row of 2.14 and is filed as implementor-only, never as a conformance rule's test. |
 
 ## 9. Decisions that are the owner's
