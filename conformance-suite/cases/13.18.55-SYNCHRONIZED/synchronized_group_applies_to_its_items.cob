@@ -11,7 +11,8 @@
 *> which this clause is permitted."
 *> A synchronized bit item has at least a byte of its own (GR2), so G has
 *> two bytes or more; P, the same group without the clause, has its two
-*> bits in one byte. E shows the clause of an elementary item.
+*> bits in one byte. The items of H stand in a group of their own, H1, and
+*> are subordinate to H too: two bytes or more. E shows the clause of an elementary item.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. SYNCGRP.
 DATA DIVISION.
@@ -25,9 +26,14 @@ WORKING-STORAGE SECTION.
 01  E.
     05  E1 PIC 1 USAGE BIT SYNCHRONIZED.
     05  E2 PIC 1 USAGE BIT SYNCHRONIZED.
+01  H SYNCHRONIZED.
+    05  H1.
+        10  H1A PIC 1 USAGE BIT.
+        10  H1B PIC 1 USAGE BIT.
 PROCEDURE DIVISION.
 MAIN-P.
     IF FUNCTION BYTE-LENGTH (P) < 2 DISPLAY "P: ONE BYTE" ELSE DISPLAY "P: MORE" END-IF
     IF FUNCTION BYTE-LENGTH (G) < 2 DISPLAY "G: ONE BYTE" ELSE DISPLAY "G: MORE" END-IF
     IF FUNCTION BYTE-LENGTH (E) = FUNCTION BYTE-LENGTH (G) DISPLAY "E AS G" ELSE DISPLAY "E NOT AS G" END-IF
+    IF FUNCTION BYTE-LENGTH (H) < 2 DISPLAY "H: ONE BYTE" ELSE DISPLAY "H: MORE" END-IF
     STOP RUN.

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb536_code_set_group_sign
-      *> rules: [SR-13.18.52.3-3, GR-13.18.52.4-1, 1985-SR-VI.5.12.3-3]
-      *> accept: [85, 2002]
+      *> rules: [SR-13.18.52.3-3, GR-13.18.52.4-1, 1985-SR-VI.5.12.3-3,
+      *>    2002-SR-13.16.50.2-3, 2014-SR-13.18.52.2-3]
+      *> accept: {from: 85}
       *> requires: [A.3-27]
       *> source-format: fixed
       *>---
