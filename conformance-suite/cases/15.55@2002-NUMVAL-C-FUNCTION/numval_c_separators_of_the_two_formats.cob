@@ -12,10 +12,14 @@
 *> combination", alphanumeric or national. The period is the decimal and the
 *> comma the grouping separator; under DECIMAL-POINT IS COMMA they change
 *> places. The second program has that clause.
+*> With argument-2 the currency string is the one it holds; the default
+*> currency sign counts "if argument-2 is not specified", so $5 beside "EUR"
+*> is of neither format and EUR 5 is 5.
 *> An argument with both signs, and one with the separators of the other
 *> program, set EC-ARGUMENT-FUNCTION to exist.
 *> Fails if CR or DB counts in capitals only, if a national amount is not
-*> read, or if the clause does not change the separators.
+*> read, if the clause does not change the separators, or if
+*> the default currency sign is taken beside argument-2.
 >>TURN EC-ARGUMENT-FUNCTION CHECKING ON
 IDENTIFICATION DIVISION.
 PROGRAM-ID. NVCSEP.
@@ -49,6 +53,13 @@ MAIN-P.
     DISPLAY "OTHER SEPARATORS"
     MOVE "$1.234,50" TO A
     MOVE FUNCTION NUMVAL-C(A) TO E
+    DISPLAY "ARGUMENT-2"
+    MOVE "EUR 5" TO A
+    MOVE FUNCTION NUMVAL-C(A "EUR") TO E
+    DISPLAY E
+    DISPLAY "DEFAULT SIGN BESIDE ARGUMENT-2"
+    MOVE "$5" TO A
+    MOVE FUNCTION NUMVAL-C(A "EUR") TO E
     CALL "NVCSEP2"
     DISPLAY "END"
     STOP RUN.

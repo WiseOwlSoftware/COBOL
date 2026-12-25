@@ -14,7 +14,8 @@
 *> has the greatest position of the three letters. By the usual order of
 *> the letters ALNUM-MAX gives 3, ALNUM-MIN 2, NAT-MAX 2 and NAT-MIN 3.
 *> EXTENDED: AB is less than A and a space, so a comparison of the common
-*> length gives 1. NUMERIC: by the digits alone 3 and 3. The least value
+*> length gives 1. MIN-EXTENDED: for the same reason AB, the second, is the
+*> least; the shorter one, or the first of two equal ones, is 1. NUMERIC: by the digits alone 3 and 3. The least value
 *> of MIN-TIE occurs twice: the leftmost is 2.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. ORDSEQ.
@@ -42,6 +43,8 @@ MAIN-P.
     DISPLAY "ALNUM-MIN   " X
     COMPUTE E = FUNCTION ORD-MAX("AB" "A")
     DISPLAY "EXTENDED    " X
+    COMPUTE E = FUNCTION ORD-MIN("A" "AB")
+    DISPLAY "MIN-EXTENDED " X
     COMPUTE E = FUNCTION ORD-MAX(N"B" N"C" N"A")
     DISPLAY "NAT-MAX     " X
     COMPUTE E = FUNCTION ORD-MIN(N"B" N"C" N"A")
