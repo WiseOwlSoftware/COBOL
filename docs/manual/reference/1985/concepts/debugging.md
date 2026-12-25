@@ -154,7 +154,7 @@ DONE
 ## Proven by
 
 <!-- generated:proven-by -->
-25 conformance-suite test(s) name a rule of this entry in their header:
+31 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5466-debugging-line-no-mode-parses-both-ways`
 - `conformance-suite/cases/VI.7@1985-DEBUGGING-IN-THE-NUCLEUS-MODULE/1985-GR-VI_7_2-p3`
@@ -162,7 +162,13 @@ DONE
 - `conformance-suite/cases/VI.7@1985-DEBUGGING-IN-THE-NUCLEUS-MODULE/1985-SR-VI_7_3-p4`
 - `conformance-suite/cases/VI.7@1985-DEBUGGING-IN-THE-NUCLEUS-MODULE/pb5924-debug-line-both-ways-runs-85`
 - `conformance-suite/cases/VI.7@1985-DEBUGGING-IN-THE-NUCLEUS-MODULE/pb5924-debug-line-not-source-syntax-85`
+- `conformance-suite/cases/VI.7@1985-DEBUGGING-IN-THE-NUCLEUS-MODULE/pb5924-debug-line-not-source-syntax-85-control`
 - `conformance-suite/cases/VI.7@1985-DEBUGGING-IN-THE-NUCLEUS-MODULE/pb7315-nucleus-debugging-not-obsolete-85`
+- `conformance-suite/cases/VI.7@1985-DEBUGGING-IN-THE-NUCLEUS-MODULE/r85-debugging-line-before-object-computer`
+- `conformance-suite/cases/VI.7@1985-DEBUGGING-IN-THE-NUCLEUS-MODULE/r85-debugging-line-before-object-computer-control`
+- `conformance-suite/cases/VI.7@1985-DEBUGGING-IN-THE-NUCLEUS-MODULE/r85-debugging-mode-from-a-library-text`
+- `conformance-suite/cases/VI.7@1985-DEBUGGING-IN-THE-NUCLEUS-MODULE/r85-program-incomplete-without-debugging-line`
+- `conformance-suite/cases/VI.7@1985-DEBUGGING-IN-THE-NUCLEUS-MODULE/r85-program-incomplete-without-debugging-line-control`
 - `conformance-suite/cases/XV.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-XV_1_3_2-p1`
 - `conformance-suite/cases/XV.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-XV_1_3_4-p2`
 - `conformance-suite/cases/XV.1.3@1985-LANGUAGE-CONCEPTS/debug-word-contents-85`

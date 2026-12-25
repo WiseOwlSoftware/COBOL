@@ -8,16 +8,16 @@
       *> "lines may be longer" than the 255 positions of a free-form
       *> line. §2023:6.5: "There is no restriction on the maximum line
       *> length of the free-format text resulting from logical
-      *> conversion." The literal goes over five lines; its logical line
-      *> has more than 255 positions.
-      *> The literal has 60 A, 180 B and END: positions 238 to 240 are
-      *> B, 241 to 243 are END. A logical line cut after 255 positions
-      *> loses END.
+      *> conversion." The literal goes over six lines; its logical line
+      *> has 315 positions: 4 spaces, the quotation mark, 60 A, 180 B,
+      *> 60 C, END, and the 7 of the end of the statement. Positions
+      *> 298 to 300 of the literal are C, 301 to 303 are END. A logical
+      *> line cut after 255 positions loses END.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. LONGLOG.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 X PIC X(300).
+       01 X PIC X(400).
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE
@@ -25,6 +25,7 @@
       -    "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
       -    "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
       -    "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+      -    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
       -    "END" TO X.
-           DISPLAY X (238:6).
+           DISPLAY X (298:6).
            STOP RUN.

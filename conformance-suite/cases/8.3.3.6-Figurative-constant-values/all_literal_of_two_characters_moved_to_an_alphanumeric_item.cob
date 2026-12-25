@@ -4,8 +4,8 @@
 *> accept: {from: 2002}
 *> source-format: free
 *>---
-*> The control of all-literal-of-two-characters-moved-to-a-numeric-item: the receiving item is alphanumeric, which the rule leaves
-*> free. A literal of the length 1 may be moved to a numeric item too.
+*> The control of all-literal-of-two-characters-moved-to-a-numeric-item: on the marked line the literal has the length 1, which
+*> the rule permits with a numeric item. A literal of the length 2 may be moved to an alphanumeric item.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. S24ALA.
 DATA DIVISION.
@@ -15,8 +15,8 @@ WORKING-STORAGE SECTION.
 01 E PIC 9(4)B.
 PROCEDURE DIVISION.
 MAIN-P.
-    MOVE ALL "12" TO A  *> <<
-    MOVE ALL "3" TO N
+    MOVE ALL "12" TO A
+    MOVE ALL "3" TO N  *> <<
     MOVE N TO E
     DISPLAY A " " E "."
     STOP RUN.

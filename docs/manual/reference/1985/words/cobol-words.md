@@ -195,9 +195,11 @@ PARAGRAPH 100
 ## Proven by
 
 <!-- generated:proven-by -->
-84 conformance-suite test(s) name a rule of this entry in their header:
+88 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.16-Data-description/pb501_condition_name_entry_format`
+- `conformance-suite/cases/8.1.3-COBOL-character-repertoire/pb4278-leading-hyphen-in-a-word`
+- `conformance-suite/cases/8.1.3-COBOL-character-repertoire/pb4278-trailing-hyphen-in-a-word`
 - `conformance-suite/cases/IV.4.2.2.1.1@1985-User-Defined-Words/1985-GR-IV_4_2_2_1_1_1-p3`
 - `conformance-suite/cases/IV.4.2.2.1.1@1985-User-Defined-Words/1985-GR-IV_4_2_2_1_1_2-p1`
 - `conformance-suite/cases/IV.4.2.2.1.1@1985-User-Defined-Words/1985-SR-IV_4_2_2_1_1_3-p1`
@@ -264,6 +266,8 @@ PARAGRAPH 100
 - `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/sum-as-a-data-name-85`
 - `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/sum-as-a-data-name-85-control`
 - `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/w85_pb7151_ddiv_cond_name`
+- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/word-with-a-number-sign`
+- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/word_with_an_inner_hyphen`
 - `conformance-suite/cases/IV.4.2.2@1985-Character-Strings/1985-SR-IV_4_2_2_1-1`
 - `conformance-suite/cases/IV.4.2.2@1985-Character-Strings/1985-SR-IV_4_2_2_1-p1`
 - `conformance-suite/cases/IV.4.2.2@1985-Character-Strings/1985-SR-IV_4_2_2_1-p2`

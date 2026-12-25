@@ -3,7 +3,8 @@
       *> rules: [1985-SR-XVI.3.3.1-p1, 1985-GR-VI.6.7.4-2]
       *> requires: [segment-numbers-removed-2002]
       *> source-format: fixed
-      *> flag: {kind: syntax, at: [85]}
+      *> flag: {kind: syntax, at: [85],
+      *>    why: "segment-numbers and the reference stand in the text"}
       *> control: 1985-SR-XVI_3_3_1-p1-control
       *>---
       *> §1985:XVI.3.3.1: "A GO TO statement in a section whose
