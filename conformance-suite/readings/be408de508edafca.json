@@ -1,0 +1,5 @@
+{"rule-digest": "be408de508edafca",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb8-refmod-numeric-function", "test-digest": "b17eea64c1cc6bec", "shows": ["rule"], "how": "read", "reader": "opus"}]}

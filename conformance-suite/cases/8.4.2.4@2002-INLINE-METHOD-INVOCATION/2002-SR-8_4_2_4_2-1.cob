@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: 2002-SR-8_4_2_4_2-1
-      *> rules: [2002-SR-8.4.2.4.2-1, 2014-SR-8.4.2.4.2-1]
+      *> rules: [2002-SR-8.4.2.4.2-1, 2014-SR-8.4.2.4.2-1,
+      *>    SR-8.4.3.4.3-1]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2002-SR-8_4_2_4_2-1-control
       *>---
       *> §2002:8.4.2.4.2 SR1 (Inline method invocation). A refusal: the
       *> rule forbids line 13 of the program below, and WiseOwl refuses
@@ -21,8 +23,8 @@
        01 X PIC 9 VALUE 0.
        PROCEDURE DIVISION.
            INVOKE C1 "SELFREF" RETURNING FREF.
-           MOVE 5 TO FREF :: "GETVAL".
-           DISPLAY X.
+<<         MOVE 5 TO FREF :: "GETVAL".
+           DISPLAY "OK".
            STOP RUN.
        END PROGRAM MAIN1.
        IDENTIFICATION DIVISION.

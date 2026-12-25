@@ -1,0 +1,6 @@
+{"rule-digest": "65b511f3b3aade4a",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb452-function-address-operand", "test-digest": "c3eaa75daa01e9bc", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "program-address-identifier-numeric-operand", "test-digest": "9db4cbbe984a2de2", "shows": ["rule"], "how": "read", "reader": "opus"}]}

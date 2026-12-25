@@ -1,0 +1,5 @@
+{"rule-digest": "225a4d8c1d1c419b",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "table-element-named-without-a-subscript", "test-digest": "ca147ba2db43eaa1", "shows": ["rule"], "how": "read", "reader": "opus"}]}

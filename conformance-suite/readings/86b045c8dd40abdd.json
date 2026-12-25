@@ -1,0 +1,7 @@
+{"rule-digest": "86b045c8dd40abdd",
+ "parts": [
+  {"id": "argument", "text": "The subscript ALL may be used only when the subscripted identifier is used as a function argument", "observable": "yes", "restricts": "yes"},
+  {"id": "condition-name", "text": "and may not be used when condition-name-1 is specified.", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "subscript-all-of-a-condition-name-85", "test-digest": "6f39ee92452e4a99", "shows": ["condition-name"], "how": "read", "reader": "opus"},
+  {"test": "subscript-all-outside-a-function-argument", "test-digest": "d9390d2e182ccd67", "shows": ["argument"], "how": "read", "reader": "opus"}]}

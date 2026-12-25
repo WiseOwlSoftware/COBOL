@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: pb8-refmod-numeric-function
-*> rules: [SR-8.4.3.3.3-2, 2014-SR-8.4.2.3.2-2]
+*> rules: [SR-8.4.3.3.3-2, 2014-SR-8.4.2.3.2-2,
+*>    2002-SR-8.4.2.3.2-2]
 *> source-format: free
-*> portable: unverified
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb8-refmod-numeric-function-control
 *>---
       *> ISO 8.4.3.3.3 SR2: "If identifier-1 is a function-identifier, it shall reference an alphanumeric,
       *> boolean, or national function." PI (15.73) is a NUMERIC function, so its result has no character
@@ -14,5 +16,5 @@
        WORKING-STORAGE SECTION.
        01 T PIC X(2).
        PROCEDURE DIVISION.
-           MOVE FUNCTION PI (1:2) TO T
+           MOVE FUNCTION PI (1:2) TO T  *> <<
            STOP RUN.

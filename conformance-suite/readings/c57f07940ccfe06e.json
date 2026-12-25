@@ -1,0 +1,7 @@
+{"rule-digest": "c57f07940ccfe06e",
+ "parts": [
+  {"id": "min", "text": "shall be greater than zero", "observable": "yes", "restricts": "yes"},
+  {"id": "max", "text": "less than or equal to 160", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g2002-alnum-literal-161-positions", "test-digest": "2b33dc7fc73a3b87", "shows": ["max"], "how": "read", "reader": "opus"},
+  {"test": "g2002-alnum-literal-zero-length-quote", "test-digest": "aa4174ff399e3a6f", "shows": ["min"], "how": "read", "reader": "opus"}]}

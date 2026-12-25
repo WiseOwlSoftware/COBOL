@@ -1,29 +1,42 @@
       *>--- conformance-case
       *> id: 2002-SR-8_4_5-p7-2
       *> rules: [2002-SR-8.4.5-p7]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: [2002]}
+      *> control: 2002-SR-8_4_5-p7-2-control
       *>---
-      *> §2002:8.4.5 p7 (References). A refusal: the rule forbids line
-      *> 15 of the program below, and WiseOwl refuses it at 2002 with
-      *> COBOL6170 there; a compiler that accepts it fails. Placed from
-      *> written and run by inventory-2002 w2 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:8.4.5 p7: "A cd-name (obsolete element) may be referenced
+      *> only by statements and entries in the source element that
+      *> contains the communication section in which it is declared".
+      *> CDX is declared in the containing program, and the marked line
+      *> stands in the contained one, which declares CDY. The control
+      *> marks the same place, because the statement is an obsolete
+      *> element there too.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. OUTERP.
+       PROGRAM-ID. CDOUT.
        DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 MCNT PIC 9(4).
        COMMUNICATION SECTION.
-       CD CDIN FOR INPUT
-           MESSAGE COUNT IS MCNT.
+       CD CDX FOR INPUT
+           SYMBOLIC QUEUE IS X-QUEUE.
        PROCEDURE DIVISION.
-           CALL "INNERP"
+       MAIN-PARA.
+           MOVE SPACES TO X-QUEUE.
+           CALL "CDINP".
            STOP RUN.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. INNERP.
+       PROGRAM-ID. CDINP.
+       DATA DIVISION.
+       COMMUNICATION SECTION.
+       CD CDY FOR INPUT
+           SYMBOLIC QUEUE IS Y-QUEUE.
        PROCEDURE DIVISION.
-           ACCEPT CDIN MESSAGE COUNT
+       MAIN-PARA.
+           MOVE SPACES TO Y-QUEUE.
+           IF Y-QUEUE = "Q"
+<<             ACCEPT CDX MESSAGE COUNT
+           END-IF.
+           DISPLAY "OK".
            EXIT PROGRAM.
-       END PROGRAM INNERP.
-       END PROGRAM OUTERP.
+       END PROGRAM CDINP.
+       END PROGRAM CDOUT.

@@ -1,8 +1,11 @@
 *>--- conformance-case
 *> id: pb1431-linage-counter-report-present-when
-*> rules: [SR-8.4.3.14.3-1, 2014-SR-8.4.2.14.2-1]
+*> rules: [SR-8.4.3.14.3-1, 2002-SR-8.4.2.13.2-1,
+*>    2014-SR-8.4.2.14.2-1]
+*> requires: [A.4.11]
 *> source-format: free
-*> portable: unverified
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb1431-linage-counter-report-present-when-control
 *>---
       *> kb/Work PB1431 - 8.4.3.14.3 SR1: "LINAGE-COUNTER may be referenced only in procedure division statements."
       *> A PRESENT WHEN condition (13.18.41, COBOL-2002 and later) is a data division entry, so
@@ -21,7 +24,7 @@
        FD  RPT-F REPORT IS R1.
        REPORT SECTION.
        RD  R1 PAGE LIMIT 20 LINES.
-       01  D1 TYPE DETAIL LINE 3 PRESENT WHEN LINAGE-COUNTER > 1.
+       01  D1 TYPE DETAIL LINE 3 PRESENT WHEN LINAGE-COUNTER > 1.  *> <<
            05  COLUMN 1 PIC X VALUE "A".
        PROCEDURE DIVISION.
            STOP RUN.

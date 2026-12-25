@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: g2-function-prototype-not-in-repository
-      *> rules: [2002-SR-8.4.2.2.2-3, 2014-SR-8.4.2.2.2-3]
+      *> rules: [2002-SR-8.4.2.2.2-3, 2014-SR-8.4.2.2.2-3,
+      *>    SR-8.4.3.2.3-3]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: g2-function-prototype-not-in-repository-control
       *>---
       *> §2002:8.4.2.2.2 SR3 - "Function-prototype-name-1 shall be the
       *> user-function-name of the containing function definition or a
@@ -28,7 +30,7 @@
        01  A   PIC 9(4) VALUE 21.
        01  W   PIC 9(4).
        PROCEDURE DIVISION.
-           COMPUTE W = FUNCTION G2NDBL (A).
-           DISPLAY W.
+<<         COMPUTE W = FUNCTION G2NDBL (A).
+           DISPLAY "OK".
            STOP RUN.
        END PROGRAM G2NRM.
