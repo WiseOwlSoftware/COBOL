@@ -1,6 +1,7 @@
 {"rule-digest": "35f8016043b48c62",
  "parts": [
-  {"id": "forbidden", "text": "identifier-1 may not contain or overlap an item named in a DEFAULT clause within it that is described after that clause", "observable": "yes", "restricts": "yes"},
+  {"id": "contain", "text": "identifier-1 may not contain an item named in a DEFAULT clause within it that is described after that clause", "observable": "yes", "restricts": "yes"},
+  {"id": "overlap", "text": "identifier-1 may not overlap an item named in a DEFAULT clause within it", "observable": "yes", "restricts": "yes"},
   {"id": "permitted", "text": "it may when the DEFAULT clause follows the item it names", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_46_3-10", "test-digest": "2b318376391f9f78", "shows": ["permitted"], "how": "read", "reader": "opus"},
@@ -8,5 +9,5 @@
   {"test": "pb5577-validate-format-stage", "test-digest": "2582ed780f3fa051", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-other-occurrence", "test-digest": "02f0fd0a68c875e6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb9189_validate_default_names_an_earlier_item", "test-digest": "d827be48beaa638a", "shows": ["permitted"], "how": "read", "reader": "opus"},
-  {"test": "validate_default_names_an_item_that_follows", "test-digest": "88609429f47058e3", "shows": ["forbidden"], "how": "read", "reader": "sonnet"},
-  {"test": "validate_default_names_an_item_that_follows_control", "test-digest": "eff7e0b1c21c58c3", "shows": ["permitted"], "how": "read", "reader": "sonnet"}]}
+  {"test": "validate_default_names_an_item_that_follows", "test-digest": "88609429f47058e3", "shows": ["contain"], "how": "read", "reader": "opus"},
+  {"test": "validate_default_names_an_item_that_follows_control", "test-digest": "eff7e0b1c21c58c3", "shows": ["permitted"], "how": "read", "reader": "opus"}]}

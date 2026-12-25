@@ -1,7 +1,8 @@
 {"rule-digest": "97c5b2d2086fd0a1",
  "parts": [
-  {"id": "value", "text": "the returned value is as the table describes", "observable": "yes", "restricts": "no"}],
+  {"id": "value", "text": "the returned value is as the table describes", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the function has the type the row states", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1989-GR-A_2_28_1-p1", "test-digest": "c5b6494f661b4c75", "shows": ["value"], "how": "read", "reader": "sonnet"},
-  {"test": "g85_bf41_01", "test-digest": "6dd087cb92e19321", "shows": ["value"], "how": "read", "reader": "sonnet"},
-  {"test": "g85_f33_07", "test-digest": "c994f6bc31bb4fc8", "shows": ["value"], "how": "read", "reader": "sonnet"}]}
+  {"test": "1989-GR-A_2_28_1-p1", "test-digest": "c5b6494f661b4c75", "shows": ["value", "type"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf41_01", "test-digest": "6dd087cb92e19321", "shows": ["value"], "how": "read", "reader": "opus"},
+  {"test": "g85_f33_07", "test-digest": "c994f6bc31bb4fc8", "shows": ["value"], "how": "read", "reader": "opus"}]}

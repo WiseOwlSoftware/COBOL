@@ -3,5 +3,10 @@
   {"id": "with-lock", "text": "If automatic locking has been specified for the write file, the WITH LOCK phrase shall not be specified", "observable": "yes", "restricts": "yes"},
   {"id": "with-no-lock", "text": "nor the WITH NO LOCK phrase", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2014-FMT-14_9_47_1-2", "test-digest": "012bbac83d9d6988", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_51_3-22", "test-digest": "376b121452b6f9c6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2_write_random_lock_phrase_manual", "test-digest": "bf29f57fb32135a8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2_write_sequential_lock_phrase_manual", "test-digest": "f3c52c59bcf5b4db", "shows": [], "how": "read", "reader": "opus"},
   {"test": "l1c37-write-auto-with-lock", "test-digest": "241201d80af5468b", "shows": ["with-lock"], "how": "read", "reader": "opus"},
-  {"test": "w-automatic-with-no-lock", "test-digest": "4bc5b403fd3beab8", "shows": ["with-no-lock"], "how": "read", "reader": "opus"}]}
+  {"test": "w-automatic-with-no-lock", "test-digest": "4bc5b403fd3beab8", "shows": ["with-no-lock"], "how": "read", "reader": "opus"},
+  {"test": "write-lock-phrase-refusal-control", "test-digest": "4c2c5776a77d17c8", "shows": [], "how": "read", "reader": "opus"}]}

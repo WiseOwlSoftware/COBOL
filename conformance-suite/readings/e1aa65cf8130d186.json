@@ -1,5 +1,6 @@
 {"rule-digest": "e1aa65cf8130d186",
  "parts": [
-  {"id": "form", "text": "the statement is written SUPPRESS PRINTING, the word PRINTING being optional", "observable": "yes", "restricts": "no"}],
+  {"id": "form", "text": "SUPPRESS PRINTING", "observable": "yes", "restricts": "no"},
+  {"id": "short", "text": "the optional word PRINTING is left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "rw_suppress", "test-digest": "c2f173185400c97f", "shows": ["form"], "how": "read", "reader": "opus"}]}

@@ -2,4 +2,11 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-14_8_46_2-4", "test-digest": "b151076fe8917886", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_50_3-4", "test-digest": "bd986c1f91778f3f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "validate-operand-refusal-control", "test-digest": "735741253b07814a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "validate-operand-refusal-control-any-length", "test-digest": "422903ee8c4f20d9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "validate-operand-refusal-control-status-entry", "test-digest": "d3e64d1785e9a8a5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "validate-operand-refusal-control-status-inside", "test-digest": "c6c28bf073194a57", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "validate-operand-refusal-control-status-operand", "test-digest": "39d6d123ba7f190e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "validate-renames-item", "test-digest": "97d88c898b972164", "shows": ["rule"], "how": "read", "reader": "opus"}]}

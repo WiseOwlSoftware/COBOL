@@ -1,12 +1,19 @@
 {"rule-digest": "ae30140482321871",
  "parts": [
-  {"id": "usage", "text": "Identifier-4 shall be described implicitly or explicitly as usage display ... or as usage national", "observable": "yes", "restricts": "yes"},
-  {"id": "category", "text": "category alphabetic, alphanumeric, or numeric; or ... category national or numeric", "observable": "yes", "restricts": "yes"},
-  {"id": "no-p", "text": "Numeric items shall not be specified with the symbol 'P' in their picture character-string", "observable": "yes", "restricts": "yes"}],
+  {"id": "usage", "text": "identifier-4 shall not have a usage other than display and national", "observable": "yes", "restricts": "yes"},
+  {"id": "category", "text": "identifier-4 shall not be alphanumeric-edited, numeric-edited, boolean or national-edited", "observable": "yes", "restricts": "yes"},
+  {"id": "no-p", "text": "a numeric identifier-4 shall not have the symbol P in its picture character-string", "observable": "yes", "restricts": "yes"},
+  {"id": "display", "text": "identifier-4 is of usage display and alphabetic, alphanumeric or numeric", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "identifier-4 is of usage national and category national", "observable": "yes", "restricts": "no"},
+  {"id": "numeric-national", "text": "identifier-4 is of usage national and numeric", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-SR-14_8_44_2-4", "test-digest": "6376fcf15bd623cd", "shows": ["display"], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_48_3-3", "test-digest": "e8051a8232f77253", "shows": ["national"], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_48_3-4", "test-digest": "756c283faff60508", "shows": ["display"], "how": "read", "reader": "opus"},
   {"test": "r02-unstring-into-alphanumeric-edited", "test-digest": "f1a0dba83b511ac6", "shows": ["category"], "how": "read", "reader": "opus"},
   {"test": "r02-unstring-into-binary", "test-digest": "2a09897bef5783f0", "shows": ["usage"], "how": "read", "reader": "opus"},
   {"test": "r02-unstring-into-numeric-edited", "test-digest": "7f496198666d6242", "shows": ["category"], "how": "read", "reader": "opus"},
   {"test": "r02-unstring-into-scaled", "test-digest": "b899da177141de35", "shows": ["no-p"], "how": "read", "reader": "opus"},
   {"test": "unstring-into-boolean", "test-digest": "b572f589eff49fd0", "shows": ["category"], "how": "read", "reader": "opus"},
-  {"test": "unstring-into-national-edited", "test-digest": "8368d970e4680dfa", "shows": ["category"], "how": "read", "reader": "opus"}]}
+  {"test": "unstring-into-national-edited", "test-digest": "8368d970e4680dfa", "shows": ["category"], "how": "read", "reader": "opus"},
+  {"test": "unstring-operand-refusal-control", "test-digest": "85f771a1a30e9fad", "shows": ["national"], "how": "read", "reader": "opus"}]}

@@ -1,11 +1,19 @@
 {"rule-digest": "b1e60cedb823e007",
  "parts": [
-  {"id": "alpha", "text": "an alphabetic argument is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "aonly", "text": "an alphanumeric argument is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "nat", "text": "a national argument gives a national result", "observable": "yes", "restricts": "no"},
-  {"id": "chars", "text": "argument-2 characters are deleted in place of spaces", "observable": "yes", "restricts": "no"},
-  {"id": "key", "text": "Key2 LEADING or TRAILING is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "value", "text": "argument-1 with the leading or trailing characters deleted", "observable": "yes", "restricts": "no"}],
+  {"id": "alph1", "text": "an alphabetic argument-1 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "anum1", "text": "an alphanumeric argument-1 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "nat1", "text": "a national argument-1 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "alph2", "text": "an alphabetic argument-2 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "anum2", "text": "an alphanumeric argument-2 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "nat2", "text": "a national argument-2 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "key", "text": "a keyword (LEADING, TRAILING) without argument-2 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "key-alph", "text": "a keyword with an alphabetic argument-2 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "key-anum", "text": "a keyword with an alphanumeric argument-2 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "key-nat", "text": "a keyword with a national argument-2 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "repeat", "text": "argument-2 may repeat", "observable": "yes", "restricts": "no"},
+  {"id": "t-anum", "text": "the result is alphanumeric", "observable": "yes", "restricts": "no"},
+  {"id": "t-nat", "text": "the result is national", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "argument-1 with the leading, trailing or both characters deleted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "intrinsics_trim", "test-digest": "570974370d8e279f", "shows": ["aonly", "chars", "key", "value"], "how": "read", "reader": "sonnet"},
-  {"test": "table_national_functions_from_2014", "test-digest": "c78ff52c15131633", "shows": ["alpha", "aonly", "nat", "value"], "how": "read", "reader": "sonnet"}]}
+  {"test": "intrinsics_trim", "test-digest": "570974370d8e279f", "shows": ["anum1", "key", "key-anum", "value"], "how": "read", "reader": "opus"},
+  {"test": "table_national_functions_from_2014", "test-digest": "c78ff52c15131633", "shows": ["alph1", "anum1", "nat1", "t-anum", "t-nat", "value"], "how": "read", "reader": "opus"}]}

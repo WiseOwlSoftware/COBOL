@@ -1,7 +1,14 @@
 {"rule-digest": "72c5abe4fc43ef22",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "refused", "text": "a function that is not alphanumeric or national is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "alphanumeric", "text": "an alphanumeric function is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "a national function is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "release-from-numeric-function", "test-digest": "c746bd2496acd410", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "w-from-boolean-function", "test-digest": "aa250bb4b1f616ad", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "w-from-numeric-function", "test-digest": "4ea4087a1cba3a13", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-14_8_30_2-2-legal", "test-digest": "778f32934efd1073", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_8_47_2-4-legal", "test-digest": "ec284fbb0d183446", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "pb3229-write-from-group-function", "test-digest": "f665cef07de89746", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "release-from-numeric-function", "test-digest": "c746bd2496acd410", "shows": ["refused"], "how": "read", "reader": "opus"},
+  {"test": "release-from-numeric-function-control", "test-digest": "9d39aab68c73093d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "w-from-boolean-function", "test-digest": "aa250bb4b1f616ad", "shows": ["refused"], "how": "read", "reader": "opus"},
+  {"test": "w-from-numeric-function", "test-digest": "4ea4087a1cba3a13", "shows": ["refused"], "how": "read", "reader": "opus"},
+  {"test": "write_release_from_function_2023", "test-digest": "ad035e811091c921", "shows": ["alphanumeric", "national"], "how": "read", "reader": "opus"}]}

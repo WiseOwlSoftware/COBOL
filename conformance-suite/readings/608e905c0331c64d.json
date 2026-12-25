@@ -2,9 +2,10 @@
  "parts": [
   {"id": "value", "text": "the returned value is as the table describes", "observable": "yes", "restricts": "no"},
   {"id": "national", "text": "a national argument is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "alphabetic", "text": "an alphabetic argument is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "alphabetic", "text": "an alphabetic argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the function has the type the row states", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-RV-15_5-T22_52", "test-digest": "94d73bd6f6f3f620", "shows": ["value"], "how": "read", "reader": "sonnet"},
-  {"test": "g85_bf03_08", "test-digest": "44c5b4279109c840", "shows": ["value", "alphabetic"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_ord_of_a_national_argument", "test-digest": "20fd07fdaaff0256", "shows": ["value", "national"], "how": "read", "reader": "sonnet"},
-  {"test": "table_ordering_functions_by_class", "test-digest": "4a3ee89050e1c42e", "shows": ["value", "national", "alphabetic"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-RV-15_5-T22_52", "test-digest": "94d73bd6f6f3f620", "shows": ["value"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf03_08", "test-digest": "44c5b4279109c840", "shows": ["value", "alphabetic"], "how": "read", "reader": "opus"},
+  {"test": "suite14_ord_of_a_national_argument", "test-digest": "20fd07fdaaff0256", "shows": ["value", "national"], "how": "read", "reader": "opus"},
+  {"test": "table_ordering_functions_by_class", "test-digest": "4a3ee89050e1c42e", "shows": ["value", "national", "alphabetic", "type"], "how": "read", "reader": "opus"}]}

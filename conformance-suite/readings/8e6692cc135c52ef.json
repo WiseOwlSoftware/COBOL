@@ -1,7 +1,9 @@
 {"rule-digest": "8e6692cc135c52ef",
  "parts": [
-  {"id": "value", "text": "the returned value is as the table describes", "observable": "yes", "restricts": "no"}],
+  {"id": "num", "text": "a numeric argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "t-num", "text": "the function is of type numeric", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the tangent of the argument", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1989-RV-A_2_43_1-p1", "test-digest": "85d7d3a97aff0a01", "shows": ["value"], "how": "read", "reader": "sonnet"},
-  {"test": "w85_l1_tan_format", "test-digest": "5a12038873fe9cf0", "shows": ["value"], "how": "read", "reader": "sonnet"},
-  {"test": "w85_pb1041_trig_log_arc_exact_argument", "test-digest": "c7adb7c974deaf6d", "shows": ["value"], "how": "read", "reader": "sonnet"}]}
+  {"test": "1989-RV-A_2_43_1-p1", "test-digest": "85d7d3a97aff0a01", "shows": ["num", "t-num", "value"], "how": "read", "reader": "opus"},
+  {"test": "w85_l1_tan_format", "test-digest": "5a12038873fe9cf0", "shows": ["num", "t-num", "value"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb1041_trig_log_arc_exact_argument", "test-digest": "c7adb7c974deaf6d", "shows": ["num", "t-num", "value"], "how": "read", "reader": "opus"}]}

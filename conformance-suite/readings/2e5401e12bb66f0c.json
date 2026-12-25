@@ -4,4 +4,5 @@
   {"id": "usage", "text": "implicit usage national", "observable": "yes", "restricts": "no"},
   {"id": "charset", "text": "represented in the national coded character set in effect at runtime", "observable": "implementor", "restricts": "no", "clause": "§2023:15.2", "quote": "represented in the national coded character set in effect when the function is referenced at runtime"}],
  "pairs": [
-  {"test": "boolean_and_national_functions", "test-digest": "59c9c5c9646aad63", "shows": ["class", "usage"], "how": "read", "reader": "sonnet"}]}
+  {"test": "boolean_and_national_functions", "test-digest": "59c9c5c9646aad63", "shows": ["class", "usage"], "how": "read", "reader": "opus"},
+  {"test": "usage_of_alphanumeric_and_national_functions", "test-digest": "03dc1bd94e2b4b23", "shows": ["class", "usage"], "how": "read", "reader": "opus"}]}

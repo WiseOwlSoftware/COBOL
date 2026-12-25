@@ -1,11 +1,15 @@
 {"rule-digest": "2523f3d27cdc48eb",
  "parts": [
-  {"id": "nat", "text": "a national argument-1 is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "cur", "text": "argument-2 as a currency string is used", "observable": "yes", "restricts": "no"},
-  {"id": "loc", "text": "LOCALE as argument-2 is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "any", "text": "ANYCASE as argument-3 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "anum1", "text": "an alphanumeric argument-1 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "nat1", "text": "a national argument-1 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "anum2", "text": "an alphanumeric argument-2 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "nat2", "text": "a national argument-2 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "loc", "text": "LOCALE with a locale-name (Key2 and Loc2) is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "any", "text": "the keyword ANYCASE as argument-3 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "t-num", "text": "the function is of type numeric", "observable": "yes", "restricts": "no"},
   {"id": "value", "text": "the numeric value of the string", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "AR-15_68_3-5", "test-digest": "eef3e5a647e8a449", "shows": ["nat", "loc", "any", "value"], "how": "read", "reader": "sonnet"},
-  {"test": "pb60_currency_sign_set", "test-digest": "f78c72afebb24e77", "shows": ["cur", "value"], "how": "read", "reader": "sonnet"},
-  {"test": "pb60_numval_one_scan", "test-digest": "5d893a875e95830c", "shows": ["cur", "value"], "how": "read", "reader": "sonnet"}]}
+  {"test": "AR-15_68_3-5", "test-digest": "eef3e5a647e8a449", "shows": ["anum1", "nat1", "any", "value"], "how": "read", "reader": "opus"},
+  {"test": "pb60_currency_sign_set", "test-digest": "f78c72afebb24e77", "shows": ["anum1", "anum2", "t-num", "value"], "how": "read", "reader": "opus"},
+  {"test": "pb60_numval_one_scan", "test-digest": "5d893a875e95830c", "shows": ["anum1", "anum2", "t-num", "value"], "how": "read", "reader": "opus"},
+  {"test": "table_national_numeric_strings", "test-digest": "b8949218de337f6c", "shows": ["anum1", "nat1", "anum2", "nat2", "any", "t-num", "value"], "how": "read", "reader": "opus"}]}

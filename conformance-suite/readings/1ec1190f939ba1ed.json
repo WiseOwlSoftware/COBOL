@@ -1,6 +1,8 @@
 {"rule-digest": "1ec1190f939ba1ed",
  "parts": [
-  {"id": "range", "text": "offset minutes 00 to 59", "observable": "yes", "restricts": "no"}],
+  {"id": "basic-last", "text": "a basic offset time format: 59 is a value of the subfield", "observable": "yes", "restricts": "no"},
+  {"id": "basic-beyond", "text": "a basic offset time format: 60 is rejected", "observable": "yes", "restricts": "no"},
+  {"id": "extended", "text": "an extended offset time format: 59 accepted, 60 rejected", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb255_test_formatted_datetime_bounds", "test-digest": "9ddd876b190fef4c", "shows": ["range"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_datetime_formats", "test-digest": "2be637bdf770e4e2", "shows": ["range"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb255_test_formatted_datetime_bounds", "test-digest": "9ddd876b190fef4c", "shows": ["basic-beyond"], "how": "read", "reader": "opus"},
+  {"test": "suite14_datetime_formats", "test-digest": "2be637bdf770e4e2", "shows": ["basic-last"], "how": "read", "reader": "opus"}]}

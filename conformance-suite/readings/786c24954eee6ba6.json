@@ -1,9 +1,10 @@
 {"rule-digest": "786c24954eee6ba6",
  "parts": [
-  {"id": "sort-merge", "text": "after a USE procedure invoked from a SORT or MERGE, the rules of that statement are followed", "observable": "yes", "restricts": "no"},
+  {"id": "sort", "text": "after a USE procedure invoked from a SORT statement the rules of the SORT statement are followed", "observable": "yes", "restricts": "no"},
+  {"id": "merge", "text": "after a USE procedure invoked from a MERGE statement the rules of the MERGE statement are followed", "observable": "yes", "restricts": "no"},
   {"id": "nonfatal", "text": "with a status that is not fatal, control returns to the point after the statement that raised the exception", "observable": "yes", "restricts": "no"},
   {"id": "fatal", "text": "with a fatal status the implementor determines the action", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.49.4", "quote": "the implementor determines what action is taken as described in 9.1.13, I-O status"}],
  "pairs": [
   {"test": "pb367_use_procedure_is_the_section_ec_io", "test-digest": "da30ba63b89eac40", "shows": ["nonfatal"], "how": "read", "reader": "opus"},
   {"test": "pb367b_sort_use_not_normal", "test-digest": "b5719d5f36ee5b65", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb994_sort_giving_indexed_io_warning", "test-digest": "f135303ca45df180", "shows": ["sort-merge"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb994_sort_giving_indexed_io_warning", "test-digest": "f135303ca45df180", "shows": ["sort"], "how": "read", "reader": "opus"}]}

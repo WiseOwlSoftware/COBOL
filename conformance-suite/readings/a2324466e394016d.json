@@ -1,12 +1,13 @@
 {"rule-digest": "a2324466e394016d",
  "parts": [
-  {"id": "each", "text": "as if each element were specified", "observable": "yes", "restricts": "no"},
-  {"id": "order", "text": "left to right, rightmost ALL subscript varying fastest", "observable": "yes", "restricts": "no"},
-  {"id": "odo", "text": "ODO range from the DEPENDING object", "observable": "yes", "restricts": "no"},
-  {"id": "atleastone", "text": "ALL must give at least one argument, else the result is undefined", "observable": "no", "restricts": "no", "clause": "§2002:15.2", "quote": "otherwise the result of the reference to the function-identifier is undefined"}],
+  {"id": "each", "text": "as if each table element of the subscript position were specified", "observable": "yes", "restricts": "no"},
+  {"id": "order", "text": "left to right, the rightmost ALL subscript varying fastest, the one to its left next", "observable": "yes", "restricts": "no"},
+  {"id": "additional", "text": "the process is repeated for each additional ALL subscript: three ALL subscripts", "observable": "yes", "restricts": "no"},
+  {"id": "odo", "text": "the range of an OCCURS DEPENDING ON table comes from its object", "observable": "yes", "restricts": "no"},
+  {"id": "atleastone", "text": "ALL must give at least one argument, else the result is undefined", "observable": "no", "restricts": "no", "clause": "§2023:15.3", "quote": "otherwise the result of the reference to the function-identifier is undefined"}],
  "pairs": [
-  {"test": "g2-subscript-all-function-and-sort", "test-digest": "7598cfc7af8bc749", "shows": ["each", "order"], "how": "read", "reader": "sonnet"},
-  {"test": "pb7934_all_subscript_run_time_count", "test-digest": "1dce17e57f7277f5", "shows": ["each", "order", "odo"], "how": "read", "reader": "sonnet"},
-  {"test": "pb7934_present_value_dynamic_table", "test-digest": "be87bc3543b07cc3", "shows": ["each", "order"], "how": "read", "reader": "sonnet"},
-  {"test": "pb7934_present_value_run_time_count", "test-digest": "2396e86b1d5f7c5e", "shows": ["each", "order", "odo"], "how": "read", "reader": "sonnet"},
-  {"test": "pb7935_all_subscript_argument_1", "test-digest": "265cabf6ecb04879", "shows": ["each", "order", "odo"], "how": "read", "reader": "sonnet"}]}
+  {"test": "g2-subscript-all-function-and-sort", "test-digest": "7598cfc7af8bc749", "shows": ["each", "order"], "how": "read", "reader": "opus"},
+  {"test": "pb7934_all_subscript_run_time_count", "test-digest": "1dce17e57f7277f5", "shows": ["each", "order", "odo"], "how": "read", "reader": "opus"},
+  {"test": "pb7934_present_value_dynamic_table", "test-digest": "be87bc3543b07cc3", "shows": ["each", "order"], "how": "read", "reader": "opus"},
+  {"test": "pb7934_present_value_run_time_count", "test-digest": "2396e86b1d5f7c5e", "shows": ["each", "order", "odo"], "how": "read", "reader": "opus"},
+  {"test": "pb7935_all_subscript_argument_1", "test-digest": "265cabf6ecb04879", "shows": ["each", "order", "odo"], "how": "read", "reader": "opus"}]}

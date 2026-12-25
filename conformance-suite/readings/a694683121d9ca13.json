@@ -2,5 +2,6 @@
  "parts": [
   {"id": "insert", "text": "in the I-O mode with random or dynamic access the record is inserted at the number that the program put in the relative key item", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2_write_relative_io_insert", "test-digest": "f2aa8041bc45529c", "shows": ["insert"], "how": "read", "reader": "sonnet"},
+  {"test": "g2_write_relative_io_insert", "test-digest": "f2aa8041bc45529c", "shows": ["insert"], "how": "read", "reader": "opus"},
+  {"test": "l1c37_relative_io_insert", "test-digest": "541ada6e1fa77798", "shows": ["insert"], "how": "read", "reader": "opus"},
   {"test": "pb4454_global_file_operand_under_unnamed_root", "test-digest": "c388ddeac9b427fc", "shows": [], "how": "read", "reader": "opus"}]}

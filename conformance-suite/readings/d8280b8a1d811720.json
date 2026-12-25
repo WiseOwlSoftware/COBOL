@@ -2,10 +2,12 @@
  "parts": [
   {"id": "national-format", "text": "in a national group each elementary item is checked for its own format", "observable": "yes", "restricts": "no"},
   {"id": "bit-format", "text": "in a bit group each elementary item is checked; whether the bits of an item can fail is defined by the implementor", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.40.4", "quote": "The rules for compatibility are implementor-defined"},
-  {"id": "clauses", "text": "DEFAULT, DESTINATION and VALUE act on the elementary or group item on which they are written", "observable": "yes", "restricts": "no"}],
+  {"id": "default", "text": "the DEFAULT clause acts on the elementary or group item on which it is written", "observable": "yes", "restricts": "no"},
+  {"id": "destination", "text": "the DESTINATION clause acts on the elementary or group item on which it is written", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the VALUE clause acts on the elementary or group item on which it is written", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_46_3-1", "test-digest": "ced74d48a8bf73ca", "shows": ["clauses"], "how": "read", "reader": "opus"},
-  {"test": "2014-GR-14_9_46_3-1", "test-digest": "4103d2964a0cc4f8", "shows": ["national-format"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-14_8_46_3-1", "test-digest": "ced74d48a8bf73ca", "shows": ["destination"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-14_9_46_3-1", "test-digest": "4103d2964a0cc4f8", "shows": ["national-format", "destination", "value"], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-content-stage", "test-digest": "5b4830bd670f0c0b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-format-stage", "test-digest": "2582ed780f3fa051", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "validate_default_and_destination_in_a_national_group", "test-digest": "6c1cfa8dc98654e5", "shows": ["national-format", "clauses"], "how": "read", "reader": "sonnet"}]}
+  {"test": "validate_default_and_destination_in_a_national_group", "test-digest": "6c1cfa8dc98654e5", "shows": ["national-format", "default", "destination"], "how": "read", "reader": "opus"}]}
