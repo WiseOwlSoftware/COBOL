@@ -1,20 +1,23 @@
       *>--- conformance-case
       *> id: 2014-SR-13_18_52_2-1
-      *> rules: [2014-SR-13.18.52.2-1]
+      *> rules: [2002-SR-13.16.50.2-1, 2014-SR-13.18.52.2-1,
+      *>    SR-13.18.52.3-1]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2014-SR-13_18_52_2-1-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:13.18.52.2 SR1 (SIGN clause). A refusal: the rule forbids
-      *> line 5 of the program below, and WiseOwl refuses it at 2014
-      *> with COBOL2422 there; a compiler that accepts it fails. Placed
-      *> from written and run by inventory-2014 r13 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:13.18.52.3 SR1 (§2014:13.18.52.2 SR1, §2002:13.16.50.2
+      *> SR1):
+      *> the SIGN clause may be specified for "an alphanumeric group
+      *> item, national group item, or strongly-typed group item".
+      *> G is a bit group.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. D52BIT.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01  G GROUP-USAGE IS BIT SIGN IS LEADING.
+<<     01  G GROUP-USAGE IS BIT SIGN IS LEADING.
            05  A PIC 1(4).
        PROCEDURE DIVISION.
-       MAIN.
+       MAIN-P.
+           DISPLAY "OK"
            STOP RUN.
