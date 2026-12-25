@@ -7,17 +7,18 @@
       *> source-format: fixed
       *>---
       *> Fails if the SORT writes to a GIVING file that its implicit
-      *> OPEN did not open, or if the USE procedure of the file is not
-      *> executed.
+      *> OPEN did not open, if the USE procedure of the file is not
+      *> executed, or if the SORT ends at the status 61.
       *> §2023:14.9.40.4 GR15 (§2014:14.9.36.3 GR15, §2002:14.8.36.3
       *> GR14): the file is opened "as if an OPEN statement with the
       *> OUTPUT and SHARING WITH NO OTHER phrases had been executed",
       *> and "any associated USE AFTER EXCEPTION/ERROR procedures are
       *> executed".
       *> H holds the physical file of G open: status 61, a nonfatal
-      *> condition, and the procedure completes normally. Any later
-      *> status of G is taken with RESUME. The file still has the record
-      *> KEPT.
+      *> condition, and the procedure completes normally, so that "the
+      *> SORT statement continues": its implicit WRITE finds the file
+      *> not open, status 48, and there the procedure ends with RESUME.
+      *> The file still has the record KEPT.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SGIVNOP.
        ENVIRONMENT DIVISION.
@@ -47,6 +48,7 @@
            IF SG = "61"
                DISPLAY "USE G 61"
            ELSE
+               DISPLAY "USE G " SG
                RESUME AT NEXT STATEMENT
            END-IF.
        END DECLARATIVES.
