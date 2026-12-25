@@ -4,5 +4,4 @@
   {"id": "others", "text": "other conditions are fatal or non-fatal as the table says", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_5_12_1-p9", "test-digest": "bb966d7ac26a13e1", "shows": ["others"], "how": "read", "reader": "sonnet"},
-  {"test": "2002-GR-14_5_12_1_4-p2", "test-digest": "c809602201a9441e", "shows": ["object"], "how": "read", "reader": "sonnet"},
-  {"test": "suite02_raised_object_factory_phrase_differs", "test-digest": "47bd37a9dbb279b2", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-14_5_12_1_4-p2", "test-digest": "c809602201a9441e", "shows": ["object"], "how": "read", "reader": "sonnet"}]}

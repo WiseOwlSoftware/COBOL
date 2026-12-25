@@ -1,11 +1,11 @@
       *>--- conformance-case
       *> id: strong14_composite_leaves_out_floating_point
-      *> rules: [2014-SR-14.7.6-2, SR-14.7.7-2]
-      *> accept: {from: 2014}
+      *> rules: [2014-SR-14.7.6-2]
+      *> accept: [2014]
       *> requires: [A.3-22]
       *> source-format: fixed
       *>---
-      *> §2014:14.7.6 rule 2 b (§2023:14.7.7 rule 2 b): when any of the
+      *> §2014:14.7.6 rule 2 b: when any of the
       *> operands is an intrinsic function, an item of a floating-point
       *> usage, or a floating-point literal, "the composite of all
       *> other operands shall not contain more than 31 digits". A alone

@@ -5,7 +5,7 @@
   {"id": "zero", "text": "a count of zero does not move the page", "observable": "yes", "restricts": "no"},
   {"id": "order", "text": "BEFORE presents the line and then advances, AFTER advances and then presents the line", "observable": "yes", "restricts": "no"},
   {"id": "page-linage", "text": "PAGE with LINAGE goes to the first line of the next logical page", "observable": "yes", "restricts": "no"},
-  {"id": "page-physical", "text": "PAGE without LINAGE goes to the next physical page", "observable": "yes", "restricts": "no"},
+  {"id": "page-physical", "text": "PAGE without LINAGE goes to the next physical page", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.51.4 GR25h", "quote": "If physical page has no meaning in conjunction with a specific device, advancing will be provided as if the user had specified BEFORE or AFTER (depending on the phrase used) ADVANCING 1 LINE"},
   {"id": "mnemonic", "text": "the advance for a mnemonic-name is defined by the implementor", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.51.4", "quote": "advanced according to the rules specified by the implementor for that hardware device"},
   {"id": "negative", "text": "the results of a negative count are not defined", "observable": "no", "restricts": "no", "clause": "§2023:14.9.51.4", "quote": "If the value of the data item referenced by identifier-2 is negative, the results are undefined"},
   {"id": "both-once", "text": "with BEFORE and AFTER together the page is advanced once", "observable": "yes", "restricts": "no"},
@@ -14,7 +14,6 @@
   {"test": "2002-GR-14_8_47_3-21", "test-digest": "0a5e1bf646ec5079", "shows": ["default", "count", "zero", "page-linage"], "how": "read", "reader": "sonnet"},
   {"test": "pb5570_external_advancing_in_class_object", "test-digest": "804b16403ad27c3c", "shows": ["default", "count"], "how": "read", "reader": "sonnet"},
   {"test": "pb7903_rollback_reopens_print_file", "test-digest": "f55ed43ddd6e9076", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "write_advancing_bytes_between_the_lines", "test-digest": "4ec8f5f5a0c88e73", "shows": ["count", "order", "page-physical"], "how": "read", "reader": "sonnet"},
   {"test": "write_before_after_line_counter", "test-digest": "f8cc8585fe1d228c", "shows": ["default", "count", "zero", "page-linage"], "how": "read", "reader": "sonnet"},
   {"test": "write_before_after_presents_the_line_first", "test-digest": "30f4d2968396d61f", "shows": ["count", "order", "both-once", "both-order"], "how": "read", "reader": "sonnet"},
   {"test": "write_before_and_after", "test-digest": "e0d7aa3a96947a68", "shows": ["both-once"], "how": "read", "reader": "sonnet"}]}

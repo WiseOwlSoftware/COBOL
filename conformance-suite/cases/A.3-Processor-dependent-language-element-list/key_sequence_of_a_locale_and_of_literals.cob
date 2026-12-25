@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: key_sequence_of_a_locale_and_of_literals
-      *> rules: [DOC-A.3-41, 2014-DOC-A.3-35]
+      *> rules: [DOC-A.3-41, 2014-DOC-A.3-35, DOC-A.3-42]
       *> accept: {from: 2014}
       *> requires: [A.3-32, A.3-41, A.4.9]
       *> source-format: fixed

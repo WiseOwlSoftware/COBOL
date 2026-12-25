@@ -6,5 +6,4 @@
   {"test": "pb489_linage_qualified_operands", "test-digest": "e7dc952f08503bb1", "shows": ["integer", "data-name"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb5658_linage_subscripted", "test-digest": "e130ec987032139d", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb7031_linage_data_names_next_page_85", "test-digest": "9a189e047fd40dcd", "shows": ["data-name"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb7862_capacity_register_linage", "test-digest": "08258b6d98123172", "shows": ["data-name"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_linage_end_of_page", "test-digest": "9a97d6b83a595f7b", "shows": ["integer"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "pb7862_capacity_register_linage", "test-digest": "08258b6d98123172", "shows": ["data-name"], "how": "read", "reader": "sonnet"}]}

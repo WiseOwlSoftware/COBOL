@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: locale_and_order_table_of_a_national_literal
       *> rules: [2002-SR-12.2.6.2-10, 2014-SR-12.3.6.2-10,
-      *>    SR-12.3.7.3-10]
+      *>    SR-12.3.7.3-10, GR-A.3-25]
       *> accept: {from: 2002}
       *> requires: [A.3-25, A.4.9]
       *> source-format: fixed
