@@ -10,8 +10,8 @@ columns: ["A.1 item", "Element", "Our determination", "Pinned by"]
 > (item 176, the SET NaN payload)**, of which **199 carry the obligation "This item shall be documented in the
 > implementor's user documentation"** and 23 explicitly do not. §2023:4.2.5 requires the implementor to *specify*
 > every element identified as required and to *document* every element identified as requiring documentation.
-> **MEASURED — this register discharges 188 of the 188 in scope, and 0 obligations remain**;
-> 211 items carry a determination, twenty-three of them (**35**, **60**, **61**, **63**, **69**, **81**, **90**, **92**,
+> **MEASURED — this register discharges 198 of the 198 in scope, and 0 obligations remain**;
+> 221 items carry a determination, twenty-three of them (**35**, **60**, **61**, **63**, **69**, **81**, **90**, **92**,
 > **104**, **113**, **118**, **119**, **123**, **125**, **138**, **144**, **169**, **170**, **186**, **194**, **200**,
 > **201**, **220**) documented voluntarily where A.1 does not require it. ⚙ The numbers and the item list are
 > `python scripts/spec/audit_annex_a1.py`'s output; the script prints the list (`--json`'s `filed`), so no
@@ -20,20 +20,18 @@ columns: ["A.1 item", "Element", "Our determination", "Pinned by"]
 > **storage-representation items 205–209, 211 and 215** that V59 pinned (BINARY · the BINARY-CHAR family ·
 > COMPUTATIONAL · INDEX · PACKED-DECIMAL: the byte width, the radix, the byte order and a worked example for
 > each, since a COBOL developer reading this needs to know what lands on disk).
-> ⛔ **ELEVEN OF THE 199 CANNOT ARISE, so the denominator is 188** — by owner decision R42, the ten items of the
-> declined screen-handling module: **3**, **4** (ACCEPT screen format), **11**
-> (BACKGROUND-COLOR), **27** (color number), **41** (CRT status), **45** (cursor), **83** (FOREGROUND-COLOR), **91**
-> (function keys), **172** (SECURE) and **199** (terminal screen) — and, by owner
+> ⛔ **ONE OF THE 199 CANNOT ARISE, so the denominator is 198** — by owner
 > decision R43, the one item of a declined PROCESSOR-DEPENDENT facility: **47** (default encoding for the
 > standard decimal floating-point usages, Annex A.3 items 13 and 19). (Item **212**, USAGE MESSAGE-TAG, belongs to the
 > asynchronous messaging facility of A.3 item 4 and is documented as §7's item 212; item **86**, format validation,
 > is documented since the VALIDATE facility of A.4.14 is implemented.) Annex A.1's own preamble is the licence, not an inference from the Annex A.4 modules' §2023:4.2.7 non-claim: *"Required: The
 > element shall be provided by the implementor. **When the element is part of a feature that is optional or
 > processor-dependent, the item is not required if the optional or processor-dependent feature is not
-> implemented.**"* A.4.2 is Not claimed (§5), and A.3 items 13 and 19 are Not claimed
-> (§2), so these obligations cannot be incurred;
-> §7 carries no row for them, and they carry DOCUMENTED-NON-SUPPORT in the traceability inventory, each on the
-> negative golden that diagnoses its declined construct. ⚠ The exclusion is **derived, not listed**:
+> implemented.**"* A.3 items 13 and 19 are Not claimed
+> (§2), so this obligation cannot be incurred;
+> §7 carries no row for it, and it carries DOCUMENTED-NON-SUPPORT in the traceability inventory, on the
+> negative golden that diagnoses its declined construct. The ten items of screen handling (**3**, **4**, **11**, **27**,
+> **41**, **45**, **83**, **91**, **172** and **199**) have rows: the module is claimed (§5, A.4.2). ⚠ The exclusion is **derived, not listed**:
 > `audit_annex_a1.py` reads the same `derived-verdicts` selectors the inventory batch and the C# drift test read,
 > so the next declined module is handled with no edit here, and this counter and the inventory give one answer
 > about each item.
@@ -83,7 +81,7 @@ columns: ["A.1 item", "Element", "Our determination", "Pinned by"]
 > ¶1, the clause that governs the A.1 list (*"The provisions of this clause apply to required normative elements … and
 > to optional language elements for which an implementor claims support"*), so stating the non-provision IS the
 > determination (§2023:4.2.7 is not this arm's ground: its first sentence scopes it to the Annex A.4 list) —
-> which is why the row stays here rather than being withdrawn the way the four items above are. The verdict is
+> which is why the row stays here rather than being withdrawn the way item 47 above is. The verdict is
 > applied by a predicate, not row by row: `inventory-schema.json` → `derived-verdicts.a1-optional-not-provided`
 > selects on the requirement class plus this cell's opening words. Items **7**, **64**, **106**, **127**, **143**, **150**, **193** and **196** today.
 >

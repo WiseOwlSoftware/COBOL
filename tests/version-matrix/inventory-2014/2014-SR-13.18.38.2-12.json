@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-SR-13.18.38.2-12",
  "rule-digest": "19d9676f7e8c",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.38-OCCURS/a42-screen-occurs",
- "notes": "§2014:A.4.1 makes the screen module optional and docs/conformance records it as not claimed at 2014 (2014-DOC-A.4.1-*); the two-dimension limit governs only a screen description entry, which is refused: a42-screen-occurs draws COBOL1560 naming the OCCURS clause of a screen description entry at --std 2014; it would compile if the refusal broke."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#DimensionsOf",
+ "test-ref": "conformance:cases/13.16.36@2002-OCCURS-CLAUSE/2002-SR-13_16_36_2-11; conformance:cases/13.16.36@2002-OCCURS-CLAUSE/scr-sr-occurs-three-dimensions",
+ "notes": "A third dimension is refused. The program 2002-SR-13_16_36_2-11 shows it through what it prints. The program scr-sr-occurs-three-dimensions, which breaks the rule, is refused. retired-witness: conformance:wiseowl/cases/13.18.38-OCCURS/a42-screen-occurs (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

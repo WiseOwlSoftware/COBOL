@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-SR-13.18.4.2-2",
  "rule-digest": "e8f92d13282a",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.4-BACKGROUND-COLOR/a42-screen-background-color",
- "notes": "Screen rule (§2014:13.18.4); screen handling is optional with all its rules (§2014:A.4 p2, §2014:A.4.1) and not claimed (docs/conformance/4/SCREEN.md, the 2014-DOC-A.4.1 entries). Refused at --std 2014 with COBOL1560 by the listed case(s), run here; a compiler that accepted the construct would fail their pinned diagnostic."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#Operand",
+ "test-ref": "conformance:cases/13.16.4@2002-BACKGROUND-COLOR-clause/scr-sr-background-color-8",
+ "notes": "An integer above 7 is refused. The program scr-sr-background-color-8, which breaks the rule, is refused. retired-witness: conformance:wiseowl/cases/13.18.4-BACKGROUND-COLOR/a42-screen-background-color (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

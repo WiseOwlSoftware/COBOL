@@ -3,6 +3,6 @@
  "rule-digest": "d59d4c8699f7",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/CobolParserCoreBase.cs#CobolParserCoreBase.setAttributeAhead; src/WiseOwl.Cobol.Editions/ContextSensitiveWords.cs#ContextSensitiveWords",
- "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_2; conformance:wiseowl/cases/14.9.39-SET/a42-set-attribute; conformance:cases/8.10-Context-sensitive-words/suite14_context_sensitive_words_as_names",
- "notes": "§2014:8.10. Reserving ATTRIBUTE everywhere would refuse T1_2; not recognizing it in SET would lose a42-set-attribute's COBOL1707. Arms: keyword in the SET statement: a42-set-attribute (the screen-attribute format is not claimed, so it is recognized and refused); user-defined word elsewhere: T1_2. Also suite14_context_sensitive_words_as_names."
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_2; conformance:cases/8.10-Context-sensitive-words/suite14_context_sensitive_words_as_names; conformance:cases/14.8.35@2002-SET-STATEMENT/scr-fmt-set-attribute-word-lists",
+ "notes": "§2014:8.10. Reserving ATTRIBUTE everywhere would refuse T1_2; not recognizing it in SET would refuse scr-fmt-set-attribute-word-lists. Arms: keyword in the SET statement: scr-fmt-set-attribute-word-lists; user-defined word elsewhere: T1_2. Also suite14_context_sensitive_words_as_names. retired-witness: conformance:wiseowl/cases/14.9.39-SET/a42-set-attribute (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

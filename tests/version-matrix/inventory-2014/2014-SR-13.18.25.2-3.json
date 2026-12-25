@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-SR-13.18.25.2-3",
  "rule-digest": "a4e394e0f63a",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.25-FROM/a42-screen-from",
- "notes": "The 2014 FROM clause exists only for screen items; SCREEN SECTION is not claimed (docs/conformance/4/SCREEN.md) and a42-screen-from is refused at 2014 with COBOL1560."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenTransferBinder.cs#Identifier",
+ "test-ref": "conformance:cases/13.16.23@2002-FROM-clause/scr-sr-from-subscripted-under-occurs",
+ "notes": "The operand of an item in a table is written without subscripts, and the binder gives it the occurrence numbers of the item; an operand with a subscript is refused. The program scr-sr-from-subscripted-under-occurs, which breaks the rule, is refused. retired-witness: conformance:wiseowl/cases/13.18.25-FROM/a42-screen-from (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

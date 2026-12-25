@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-SR-13.18.33.2-6",
  "rule-digest": "761aed7e40ae",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportSection",
- "test-ref": "conformance:wiseowl/cases/9.2.3-CRT-status/a42-screen-section",
- "notes": "Screen description entries belong to the screen module of §2014:A.4.1, declined in docs/conformance/4/SCREEN.md; the SCREEN SECTION is refused at 2014 with COBOL1560, so SR6 of §2014:13.18.33.2 governs no accepted program."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#ScreenEntryRules",
+ "test-ref": "conformance:cases/13.16.31@2002-LEVEL-NUMBER/2002-SR-13_16_31_2-6-2; conformance:cases/13.16.31@2002-LEVEL-NUMBER/2002-SR-13_16_31_2-6-3",
+ "notes": "A level-number outside 1 through 49 is refused, 66, 77 and 88 with it. The programs 2002-SR-13_16_31_2-6-2 and 2002-SR-13_16_31_2-6-3, which break the rule, are refused. retired-witness: conformance:wiseowl/cases/9.2.3-CRT-status/a42-screen-section (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportSection (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

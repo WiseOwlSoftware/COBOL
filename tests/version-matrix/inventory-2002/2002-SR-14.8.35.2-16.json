@@ -1,10 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.35.2-16",
  "rule-digest": "d64ec04ab965",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportSetAttribute",
- "test-ref": "conformance:wiseowl/cases/14.9.39-SET/a42-set-attribute",
- "notes": "§2002:14.8.35.2 SR16 \"HIGHLIGHT and LOWLIGHT shall not both be specified in the same SET statement.\" Screen handling (§2002:B.3 item 1) is not claimed: docs/conformance/11/2002-DOC-B.3-1.md. The screen section is refused by name (COBOL1560), so the statement can never reach the rule. Link right: SR-14.9.39.3-16 has the same words and effect.",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ScreenStatementBinder.cs#BindSetAttribute",
+ "test-ref": "conformance:cases/14.8.35@2002-SET-STATEMENT/2002-SR-14_8_35_2-16-2-control; conformance:cases/14.8.35@2002-SET-STATEMENT/2002-SR-14_8_35_2-16-2; conformance:cases/14.8.35@2002-SET-STATEMENT/2002-SR-14_8_35_2-16",
+ "notes": "A SET statement that names HIGHLIGHT and LOWLIGHT is refused with COBOL9819 (2002-SR-14_8_35_2-16-2); its control, which names one of them, compiles. retired-witness: conformance:wiseowl/cases/14.9.39-SET/a42-set-attribute (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportSetAttribute (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-GR-13.18.59.2-1",
  "rule-digest": "3094e9013546",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.59-UNDERLINE/a42-screen-underline",
- "notes": "Screen facility element WiseOwl does not claim at 2014; the case is its refusal COBOL1560, and accepting the clause would drop that diagnostic."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Screens/ScreenAppearance.cs#Attributes",
+ "test-ref": "conformance:wiseowl/cases/13.18.9-BLINK/scr-dump-attributes",
+ "notes": "The attributes of an item are those of its own entry and of the groups above it, so a clause of a group reaches each elementary item under it. The case scr-dump-attributes shows it on the screen or in the data after the statement. retired-witness: conformance:wiseowl/cases/13.18.59-UNDERLINE/a42-screen-underline (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

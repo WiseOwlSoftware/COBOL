@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-GR-12.3.6.3-15",
  "rule-digest": "aa3269084443",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportCursorClause",
- "test-ref": "conformance:wiseowl/cases/12.3.7-SPECIAL-NAMES/a42-special-names-cursor",
- "notes": "§2014:12.3.6.3 GR15 concerns ACCEPT screen. Screen handling is optional at 2014 (§2014:A.4.1 item 24 names the CURSOR clause) and not claimed (docs/conformance/4/SCREEN.md says so for 2014); the witness is the refusal COBOL1560 at 2014."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenSpecialNameClauses.cs#Resolve; src/WiseOwl.Cobol.Runtime/Screens/CobolScreen.cs#Accept; src/WiseOwl.Cobol.Runtime/Screens/FieldEditor.cs#PlaceCursor",
+ "test-ref": "conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/2002-GR-12_2_6_3-15",
+ "notes": "The ACCEPT reads the item of the CURSOR clause before it begins and places the cursor at the line of its first three digits and the column of its last three, when an input field is there. The program 2002-GR-12_2_6_3-15 shows it through what it prints. retired-witness: conformance:wiseowl/cases/12.3.7-SPECIAL-NAMES/a42-special-names-cursor (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportCursorClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

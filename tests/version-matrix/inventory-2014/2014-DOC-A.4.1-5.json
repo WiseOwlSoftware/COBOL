@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-DOC-A.4.1-5",
  "rule-digest": "6ec5790fea2c",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.1-5; src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.7-BLANK/a42-screen-blank",
- "notes": "§2014:A.4.1 item 5. Run at 2014: COBOL1560 names \"the BLANK clause\"; if the compiler accepted the clause that pinned line would disappear. Screen handling is not claimed (conformance statement section 5 row A.4.2 and section 4 item 4; the 2014 list is Annex A.4.1); no 2014 register row exists, so no register anchor is owed."
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.1-5; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolScreen.g4#screenBlankClause; src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#ReadClauses",
+ "test-ref": "conformance:cases/13.16.7@2002-BLANK-clause/scr-fmt-blank",
+ "notes": "WiseOwl COBOL claims and provides the BLANK clause (docs/CONFORMANCE.md, the item of the optional screen module). The program scr-fmt-blank shows it through what it prints. retired-witness: conformance:wiseowl/cases/13.18.7-BLANK/a42-screen-blank (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

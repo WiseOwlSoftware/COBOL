@@ -311,7 +311,7 @@ lets a constant-name stand "anywhere that a format specifies a literal of the cl
 so a clause that prints an `integer-n` writes `integerOperand : integerLiteral | cobolWord` (`CobolExpressions.g4`),
 never the bare `integerLiteral`. `IntegerOperandRules.LiteralOnlySlots` is the short list of rules that may still
 spell the bare one, each with the argument (an '85 element deleted at 2002, the edition constants first exist; a vendor
-extension; the declined SCREEN SECTION; a "data-name-1 or integer-1" format whose constant-name parses as the data-name
+extension; the SCREEN SECTION; a "data-name-1 or integer-1" format whose constant-name parses as the data-name
 arm), so the clause added next is either an `integerOperand` or argued. `IntegerOperandConstants.IntegerOperandValue`
 is the one reader (`IntegerOperandText` for the full-width DYNAMIC LENGTH LIMIT, which has no host limit): the literal as
 written, or the constant's integer asked what the written literal is asked — §2023:5.5 SR1's unsigned and nonzero default with
@@ -2175,8 +2175,8 @@ the item is thereafter indistinguishable from one whose source wrote the clause 
 written over the "explicit or IMPLICIT picture character-string", which is the standard licensing exactly that).
 The entry is then not picture-less, so the SR8 closing guard never sees it and carries NO carve-out. The
 standard states this rule once per entry kind: §2023:13.15.3 SR14 is the report group entry's copy and shares this
-classifier (`ImpliedReportPicture`, called from `ReportSectionBinder.cs`); §2023:13.17.3 SR10 is the screen entry's and
-needs no site, the SCREEN SECTION being the declined Annex A.4.2 module this doc already owns. Below COBOL-2002
+classifier (`ImpliedReportPicture`, called from `ReportSectionBinder.cs`); §2023:13.17.3 SR10 is the screen entry's copy
+and shares it too (`docs/rearchitecture/DESIGN-screen-facility.md` section 2.2). Below COBOL-2002
 the construct row `value-implied-picture-2002` refuses it by name (COBOL0900).
 
 ### D23. The initial-state BACKGROUND (§2023:11.9.10 OPTIONS INITIALIZE + §2023:14.6.2.3.2 action 1) is ONE choke point, `InitialStateBackground`, that all three consuming arms route through — the fill is a background laid UNDER the VALUE seed, never a substitute for a missing one.
@@ -2651,87 +2651,38 @@ Model an index-name as a C# `long` holding a 1-BASED OCCURRENCE NUMBER, not a di
 - REDEFINES of a table or by a table; REDEFINES chains (A redefines B redefines C): resolve the ultimate base; the whole chain is ONE redefines class with ONE canonical backing per the 4-tier verdict (A alias / B string canonical / C class-scoped byte canonical / D reject loud — `REDEFINES_DESIGN.md`); never independent stored fields per view.
 - Qualification of an index-name or a LINAGE-COUNTER by file/report name (grammar dataReference alts): index-name qualification is by table name (ISO §2023:8.4.2.2 rule 6) — resolve via the owning table; LINAGE-COUNTER/LINE-COUNTER/PAGE-COUNTER are special registers, not data items — they get dedicated Places.
 
-## The SCREEN SECTION — a DECLINED data-division section (Annex A.4.2)
+## The SCREEN SECTION — screen items are descriptions, not storage (Annex A.4.2)
 
-The data division has one section this model deliberately does **not** map: **`SCREEN SECTION` (ISO §2023:13.9)**.
-It is the root of Annex **A.4.2**, *ACCEPT and DISPLAY screen handling* — the largest optional module in the
-standard (27 listed elements) — which `docs/CONFORMANCE.md` §5 records as **Not claimed**. There is no
-`DataItem`, no `record struct` and no `Place` for a screen item, and there is not meant to be.
+The **`SCREEN SECTION` (ISO §2023:13.9)** is the root of Annex **A.4.2**, *ACCEPT and DISPLAY screen handling*, which
+`docs/CONFORMANCE.md` §5 records as **Claimed**. Its design is `docs/rearchitecture/DESIGN-screen-facility.md`; this
+document owns only where the section meets the data model.
 
-**The posture is REFUSAL, not accept-and-ignore, and the licence decides which.** Annex **A.4.1**: *"An
-implementation shall accept the syntax and provide the functionality for an optional element **only when**
-support for that language element is claimed by the implementor."* That is a prohibition on accepting, so an
-unclaimed A.4 module is a named **error** (`COBOL1560` / `COBOL1707`). Contrast the Annex **A.3
-processor-dependent** facilities — whose licence is §2023:4.2.6 and whose posture is
-accept-inert plus a mandatory compile-time **warning** (COMMIT/ROLLBACK, `COBOL1579`, and VALIDATE, `COBOL1580`, are not in this band
-since they are implemented). The severity is carried by the `DiagnosticDescriptor` and dispatched once in
-`EditionContext.Report(descriptor, message)` — never by a local test at an emit site.
+**A screen record is not storage.** "A group screen item, unlike a group data item, is never treated as a single contiguous
+string of characters of a particular category" (§2023:9.2.1). So a screen item has no `DataItem`, no `record struct` and no
+`Place`: the section binds to its own model (`Binding/ScreenSection/`: a `ScreenModel` per screen record and a
+`ScreenItemModel` per entry). `DataNames` declares the screen-names with the data-names, so qualification and GLOBAL scope are
+one rule for both; a screen-name is qualified by screen-names and is never subscripted (§2023:8.4.2.2.2 format 5).
 
-**One funnel: `src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs`.** It owns a table mapping every alternative of
-the grammar's `screenClause` rule to the clause's name and its ISO §, so the diagnostic says *which* construct
-the user wrote (`the AUTO clause (ISO §2023:13.18.3) …`) rather than "something screen-shaped". That precision is
-load-bearing for the witnesses: every screen **statement** program must declare a SCREEN SECTION to have a
-screen-name, so a single undiscriminated code would let a statement witness pass on the section's own
-diagnostic.
+**The data model serves the section in three places**, each the rule it already has:
 
-**Six source shapes, all now diagnosed** (each carries a descriptor
-and a `docs/DIAGNOSTICS.md` row):
+- **The item's description.** PICTURE, USAGE (DISPLAY or NATIONAL only, §2023:13.18.60.3 SR17), SIGN, JUSTIFIED and BLANK
+  WHEN ZERO describe a screen item as they describe a data item of the same PICTURE; the PICTURE that a VALUE literal
+  implies (§2023:13.17.3 SR10) is `DataBinder.ImpliedPicture`'s.
+- **The transfers.** FROM, TO and USING name data items of the file, working-storage, local-storage or linkage section.
+  Each transfer is a bound MOVE, or a COMPUTE over NUMVAL or NUMVAL-C, with the screen item's description as the other
+  operand (§2023:14.9.1.4 GR13, GR22; §2023:14.9.11.4 GR13), so the legality, conversion and editing rules are the MOVE's and
+  are written nowhere else.
+- **The operands.** A LINE, COLUMN or color identifier and the `CURSOR` and `CRT STATUS` items of the SPECIAL-NAMES
+  paragraph are ordinary data items with a `Place`.
 
-| Shape | ISO | Code | What it did before |
-|---|---|---|---|
-| `SCREEN SECTION` + each screen description entry clause | §2023:13.9 / §2023:13.17 / §2023:13.18.x | 1560 | a WARNING; the program compiled |
-| SPECIAL-NAMES `CURSOR` / `CRT STATUS` | §2023:12.3.7 (A.4.2 item 25) | 1560 | parsed, read by **no** binder — a clean compile, zero diagnostics |
-| `ACCEPT screen-name-1` (format 3) | §2023:14.9.1 (item 1) | 1707 | token-identical to the device format ⇒ bound as one, reading device input into a screen record |
-| `DISPLAY screen-name-1` (format 2) | §2023:14.9.11 (item 9) | 1707 | bound as a device DISPLAY and **printed** the screen record; `DISPLAY SG COLUMN 5` bound as a *three-operand* device DISPLAY |
-| `SET screen-name-1 ATTRIBUTE …` (format 6) | §2023:14.9.39 (item 24) | 1707 | no grammar alternative ⇒ a generic COBOL0001 parse error |
-| `EC-SCREEN-*` in the six item-10 contexts | §2023:14.6.13.1.1 (item 10) | 1707 | catalogued in `ExceptionCatalog` with no raise site and no reader ⇒ `>>TURN`/`RAISE` compiled against nothing |
+**The words.** §2023:8.10 makes fifteen screen words context-sensitive and §2023:8.9 reserves none of them at any edition;
+§2023:8.9 reserves `COL`, `COLS`, `COLUMNS`, `CRT`, `CURSOR` and `SCREEN` from 2002 and `COLUMN` at every edition. Each
+stays a legal user-defined word wherever §2023:8.3.2.1 SR3 leaves it one (`01 REVERSE-VIDEO PIC X.`): every one carries a
+`cobol-words.json` `nameSlot` row, and `specialNameEntry`'s CURSOR and CRT STATUS arms are gated on `reservedHere`, so a
+COBOL-85 `SPECIAL-NAMES. CURSOR IS FOO.` keeps its implementor-switch reading.
 
-The EC arm lives in `EcNameResolution.Advise`, the ONE resolution funnel, which is what makes it cover
-`>>TURN`, `USE`, the PERFORM `WHEN` phrase and `RAISE` together; the two RAISING sites that call `Advise`
-directly already refuse a non-`EC-USER` name with COBOL0858. §2023:14.6.13.1.1 licenses raising *no* condition for
-an optional element's level-3 name, but it does not license silently accepting the name.
-
-The OPTIONS paragraph's `INITIALIZE … SCREEN …` target (§2023:11.9.10.4 GR3) is a seventh shape and draws 1560 too;
-**only the explicit leg**, because GR1's `ALL` implies two supported sections as well and refusing it would
-reject legal source over a section the program does not have.
-
-**The grammar parses all of it on purpose** (`Grammar/Core/CobolScreen.g4`) — superset-parse, bind-narrow. A
-named refusal that says *which facility* is strictly better than a parse error, and for the two statement
-formats a surface is the only way to fail at all. Completing that surface from the rendered general formats
-added `MINUS`/`-` to the LINE and COLUMN clauses, the `END OF LINE` / `END OF SCREEN` spellings to ERASE, and
-`usageClause` to `screenClause`.
-
-⛔ **The ACCEPT/DISPLAY exception phrases are the statement's own `conditionalPhrases`, independent of the
-positioning phrase as the printed formats bracket them (§2023:14.9.1.2 Format 3, §2023:14.9.11.2 Format 2), and §2023:14.5.3.3
-decides which statement a phrase belongs to** (`docs/rearchitecture/DESIGN-frontend-grammar.md`
-§3.16). `ON EXCEPTION` / `NOT ON EXCEPTION` is spelled the same on a screen statement as on the statements that
-already own one, and ACCEPT and DISPLAY sit inside every one of their imperative-statement slots, so an inner
-device statement must never take the enclosing statement's arm: in
-`DELETE FILE F ON EXCEPTION DISPLAY X NOT ON EXCEPTION DISPLAY "NOEXC" END-DELETE` the NOT arm is DELETE's. The
-screen format's operand is a screen-name, a declaration fact the parser cannot see, so
-`ConditionalPhraseAssociation` reads it three ways: a literal, function-identifier, inline-invocation or second
-operand, UPON, NO ADVANCING or FROM rules the screen format out; the positioning phrase proves it; and with
-neither it is only PRESUMED, and the phrase joins the inner statement only when no enclosing open statement may
-take it. So the unpositioned `ACCEPT screen-name ON EXCEPTION …` reaches COBOL1707 (the one shape), and
-`NestedDeviceAcceptOrDisplayInAnExceptionArm_DoesNotStealTheEnclosingStatementsArm` covers the complement.
-
-**Declining the module must not cost the user the words.** §2023:8.10 makes fifteen screen words — `AUTO`,
-`BACKGROUND-COLOR`, `BELL`, `BLINK`, `EOL`, `EOS`, `ERASE`, `FOREGROUND-COLOR`, `FULL`, `HIGHLIGHT`, `LOWLIGHT`,
-`REQUIRED`, `REVERSE-VIDEO`, `SECURE`, `UNDERLINE` — **context-sensitive** (§2023:8.9 reserves none of them at any
-edition), and §2023:8.9 reserves `COL`, `COLS`, `COLUMNS`, `CRT`, `CURSOR` and `SCREEN` only from 2002, leaving
-`COLUMN` the one screen-surface word reserved at every edition. §2023:8.3.2.1 SR3 makes each of the other
-twenty-one a legal user-defined word wherever §2023:8.9 leaves it free — yet five were lexer tokens that `cobolWord`
-did not admit, so a legal `01 REVERSE-VIDEO PIC X.` was a parse error at every edition and `01 CURSOR PIC X.` at
-COBOL-85. All twenty-two now carry `nameSlot` rows in `tests/version-matrix/cobol-words.json` (the §2023:8.9 seven
-reservation-gated from `reserved-words.json`, never by hand), and `specialNameEntry`'s CURSOR / CRT STATUS arms
-are gated on `reservedHere` so a COBOL-85 `SPECIAL-NAMES. CURSOR IS FOO.` keeps its implementor-switch reading.
-The population is DERIVED from `CobolScreen.g4` + the two SPECIAL-NAMES screen clauses rather than listed, so the next word this module tokenizes cannot cost the user that word in silence.
-The complement — the same words still recognized in their own clause and refused BY NAME — is
-the `a42-screen-*` negative set.
-
-**At `--std 85` the refusal is the same one.** Screen handling does not exist in COBOL-85 at all, so there is no
-"introduction gate then decline" ladder to build: the construct is refused by name at every edition, and the
-message says the facility exists from COBOL-2002.
+**At `--std 85`** screen handling does not exist: each construct is refused by the version gate of its construct catalogue
+row, as language of a later edition.
 
 ## Per-edition gating (the G1 obligation)
 

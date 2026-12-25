@@ -1,9 +1,9 @@
 {
  "rule-id": "GR-9.2.5-p2",
  "rule-digest": "8500f149e605",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportAcceptScreen",
- "test-ref": "conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-minimal",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Screens/CobolScreen.cs#Accept; src/WiseOwl.Cobol.Lowering/Verbs/ScreenStatementEmitter.cs#Emit",
+ "test-ref": "conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/2002-GR-12_2_6_3-15; conformance:wiseowl/cases/9.2.4-Cursor/scr-dump-cursor-keys",
  "editions": "2002,2014,2023",
- "notes": "§2023:A.4.2 lists Screens (9.2) as optional; not claimed (docs/conformance/5/A.4.2.md). The row is the cursor locator after ACCEPT; the case's construct is refused at 2023 (COBOL1560/1707)."
+ "notes": "At the successful end of an ACCEPT the locator is the position of the cursor when the terminator was keyed. The program 2002-GR-12_2_6_3-15 shows it through what it prints. The case scr-dump-cursor-keys shows it on the screen or in the data after the statement. retired-witness: conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-minimal (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportAcceptScreen (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

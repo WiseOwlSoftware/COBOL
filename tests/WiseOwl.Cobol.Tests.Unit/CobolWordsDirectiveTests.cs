@@ -832,8 +832,8 @@ public sealed class CobolWordsDirectiveTests
 
     /// <summary>⛔ ISO §2023:7.3.10.4 GR4: the synonym stands wherever the original is "documented as required or
     /// optional" - a SPECIAL-NAMES clause the parser recognizes by <c>reservedHere</c> as much as an operand list the
-    /// reservation gate reads. <c>CRTX STATUS IS</c> after <c>SUBSTITUTE "CRT" BY "CRTX"</c> is the CRT STATUS clause (declined
-    /// as the optional screen module, COBOL1560, as the unsubstituted clause is), not an unknown clause (COBOL1970), and a
+    /// reservation gate reads. <c>CRTX STATUS IS</c> after <c>SUBSTITUTE "CRT" BY "CRTX"</c> is the CRT STATUS clause (its rule
+    /// §2023:12.3.7.3 SR30 refuses the numeric item, COBOL9817, as it does under the unsubstituted clause), not an unknown clause (COBOL1970), and a
     /// statement written with the synonym of COMMIT ends the DISPLAY before it instead of becoming its operand (the item
     /// COMMIT, which the retyped token's text named).</summary>
     [Fact]
@@ -843,7 +843,7 @@ public sealed class CobolWordsDirectiveTests
             + "       PROGRAM-ID. CWPB4589C.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SPECIAL-NAMES.\n"
             + "           CRTX STATUS IS ST.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 ST PIC 9(4).\n"
             + "       PROCEDURE DIVISION.\n       STOP RUN.\n");
-        Assert.Contains(clause, e => e.Contains("COBOL1560"));
+        Assert.Contains(clause, e => e.Contains("COBOL9817"));
         Assert.DoesNotContain(clause, e => e.Contains("COBOL1970"));
         var statement = Compile("       >>COBOL-WORDS SUBSTITUTE \"COMMIT\" BY \"CMT\"\n       IDENTIFICATION DIVISION.\n"
             + "       PROGRAM-ID. CWPB4589S.\n       PROCEDURE DIVISION.\n           DISPLAY \"A\" CMT.\n           STOP RUN.\n");

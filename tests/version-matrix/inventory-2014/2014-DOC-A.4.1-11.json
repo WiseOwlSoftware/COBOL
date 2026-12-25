@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-DOC-A.4.1-11",
  "rule-digest": "c9b9f53cf2de",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.1-11; src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportSection",
- "test-ref": "conformance:wiseowl/cases/9.2.3-CRT-status/a42-screen-section",
- "notes": "§2014:A.4.1 item 11. A screen-name entry (entry-name clause format 2) can only be written in a SCREEN SECTION; the case declares 01 SG and is refused at the section (COBOL1560), so accepting a screen-name entry would remove that line. drafts/own-018/scrname.cob (named entries with clauses) is refused the same way at 2014. Screen handling is not claimed (conformance statement section 5 row A.4.2 and section 4 item 4; the 2014 list is Annex A.4.1); no 2014 register row exists, so no register anchor is owed."
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.1-11; src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#BindRecord; src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenScope.cs#Resolve",
+ "test-ref": "conformance:cases/14.8.1@2002-ACCEPT-STATEMENT/scr-show-accept-names-an-item-of-the-record",
+ "notes": "WiseOwl COBOL claims and provides the screen-name format of the entry-name clause (docs/CONFORMANCE.md, the item of the optional screen module). The program scr-show-accept-names-an-item-of-the-record shows it through what it prints. retired-witness: conformance:wiseowl/cases/9.2.3-CRT-status/a42-screen-section (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportSection (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

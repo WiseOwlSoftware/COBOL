@@ -115,6 +115,16 @@ internal static class UsageCollectionPass
                 foreach (var para in prog.Paragraphs)
                     foreach (var s in para.Statements)
                         v.Walk(s);
+
+        // A screen record holds its transfers (the MOVEs of ISO §2023:14.9.1.4 GR13 and GR22) and the identifier operands of its
+        // LINE, COLUMN and color clauses once, for every ACCEPT and DISPLAY screen statement that names it: they are read here,
+        // per record, since a statement holds the record by reference and the generated walks do not enter it.
+        foreach (var record in data.State.Screens.Declared)
+        {
+            foreach (var operand in record.Operands) v.Operand(operand);
+            foreach (var item in record.Items)
+                foreach (var step in (item.Load?.Steps ?? []).Concat(item.Store?.Steps ?? []).Concat(item.Store?.Checked?.Steps ?? [])) v.Walk(step);
+        }
     }
 
     /// <summary>The bound-tree walk. <see cref="Walk"/> collects a statement's OWN whole-group operand positions
@@ -148,6 +158,11 @@ internal static class UsageCollectionPass
         public bool Visit(BoundExceptionPerform n) => false;   // no direct data operands; imp-1..5 walked via StatementChildren
         public bool Visit(BoundDisplay n) { foreach (var o in n.Operands) Op(o); return false; }
         public bool Visit(BoundAccept n) { P(n.Target); return false; }
+        // The screen statements' own operands are the AT phrase's and, for ACCEPT, the two SPECIAL-NAMES items; a screen record's
+        // transfers are the record's, bound once (ScreenItemModel).
+        public bool Visit(BoundAcceptScreen n) { Op(n.Line); Op(n.Column); P(n.SpecialNames.CrtStatus); P(n.SpecialNames.Cursor); return false; }
+        public bool Visit(BoundDisplayScreen n) { Op(n.Line); Op(n.Column); return false; }
+        public bool Visit(BoundSetScreenAttribute n) => false;
         public bool Visit(BoundCommunicationStatement n)   // the record-area image round trip
         {
             P(n.Area);
@@ -474,6 +489,9 @@ internal static class UsageCollectionPass
                 default: break;
             }
         }
+
+        /// <summary>An operand a declaration holds, outside every statement.</summary>
+        public void Operand(BoundOperand operand) => Op(operand);
 
         private void Op(BoundOperand? o)
         {

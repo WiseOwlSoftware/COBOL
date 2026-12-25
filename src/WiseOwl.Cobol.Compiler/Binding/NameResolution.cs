@@ -82,16 +82,17 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
         // ⛔ A NAME DECLARED AS SOMETHING OTHER THAN A DATA ITEM IS NOT UNDEFINED: the one query of
         // what it IS. "Not defined" would send the user hunting a declaration that is right there.
         var nonData = data.Symbols.Declared.OtherThanData(name, qualifiers, data.ActiveScope);
-        // ⛔ A NAME WHOSE DECLARATION WAS REFUSED IS THAT ONE REFUSAL'S CONSEQUENCE (kb/Work PB7440): a SCREEN SECTION name
-        // (the section is declined, COBOL1560) or a constant-name whose entry yielded no value (a cycle, a bad operand). The
+        // ⛔ A NAME WHOSE DECLARATION WAS REFUSED IS THAT ONE REFUSAL'S CONSEQUENCE (kb/Work PB7440): a screen-name of a SCREEN
+        // SECTION refused where it stands (the edition's gate, screen-section-2002; a method, §2023:13.9.3 SR1) or of an entry refused
+        // by its level-number (§2023:13.18.33.3 SR6), or a constant-name whose entry yielded no value (a cycle, a bad operand). The
         // declaration's own error is the one diagnostic; the reference answers for its statement through the refusal ledger
         // and reports nothing more. A refusal the ledger does not hold is left to the statement funnel's COBOL2362 net.
-        if (nonData is { Kind: DeclarationKind.ScreenEntry } || nonData is { Kind: DeclarationKind.ConstantName, DeclarationRefused: true })
+        // A screen-name of a bound section is no such consequence: it is reported below as a name that is no data item.
+        object? refusedScreen = nonData is { Kind: DeclarationKind.ScreenEntry } ? data.Symbols.DataNames.RefusedScreenDeclarationOf(name) : null;
+        if (refusedScreen is not null || nonData is { Kind: DeclarationKind.ConstantName, DeclarationRefused: true })
         {
             if (refs.ReportOnce(dref))
-                data.Edition.NoteCauseReportedAtEntry(nonData.Value.Kind is DeclarationKind.ScreenEntry
-                    ? data.Symbols.DataNames.DeclinedScreenSection is { } section ? [section] : []
-                    : data.Symbols.Constants.DeclaredEntriesOf(name));
+                data.Edition.NoteCauseReportedAtEntry(refusedScreen is not null ? [refusedScreen] : data.Symbols.Constants.DeclaredEntriesOf(name));
             return;
         }
         if (!refs.ReportOnce(dref)) return;

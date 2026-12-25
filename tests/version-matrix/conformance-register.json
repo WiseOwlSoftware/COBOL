@@ -10,6 +10,14 @@
    "lead": "The implementor default ACCEPT device is the process **standard "
   },
   {
+   "key": "DOC-A.1-3",
+   "lead": "Each field keeps its own content. Two input fields that share a "
+  },
+  {
+   "key": "DOC-A.1-4",
+   "lead": "When:** the entered data of a field is verified when the cursor "
+  },
+  {
    "key": "DOC-A.1-5",
    "lead": "One line of standard input** per transfer, for every input devic"
   },
@@ -32,6 +40,10 @@
   {
    "key": "DOC-A.1-10",
    "lead": "There are NONE.** §2023:12.4.5.3 GR4's second sentence asks for "
+  },
+  {
+   "key": "DOC-A.1-11",
+   "lead": "The screen's default background color: the one that the last `BL"
   },
   {
    "key": "DOC-A.1-12",
@@ -94,6 +106,10 @@
    "lead": "Provided, per FILE, by byte-order mark; there are no control fun"
   },
   {
+   "key": "DOC-A.1-27",
+   "lead": "Colors are omitted and mapped onto no other attribute: HIGHLIGHT"
+  },
+  {
    "key": "DOC-A.1-28",
    "lead": "Provided for every file §2023:9.1.18.2 admits** (§5, A.4.3: Clai"
   },
@@ -146,6 +162,10 @@
    "lead": "The default COBOL library is an ordered list of places, searched"
   },
   {
+   "key": "DOC-A.1-41",
+   "lead": "Two values. **9001**: the ACCEPT screen statement had no keyboar"
+  },
+  {
    "key": "DOC-A.1-42",
    "lead": "literal-9 (an alphanumeric or national literal, or a concatenati"
   },
@@ -156,6 +176,10 @@
   {
    "key": "DOC-A.1-44",
    "lead": "The compile-time coded character set is UTF-16, so it contains e"
+  },
+  {
+   "key": "DOC-A.1-45",
+   "lead": "Keys are defined. Left and Right move one position within the fi"
   },
   {
    "key": "DOC-A.1-46",
@@ -302,6 +326,10 @@
    "lead": "The FORM is the standard's (SR2/SR3: a 1–36-digit significand wi"
   },
   {
+   "key": "DOC-A.1-83",
+   "lead": "The screen's default foreground color: the one that the last `BL"
+  },
+  {
    "key": "DOC-A.1-84",
    "lead": "A selected item is text of a width its item fixes; the data item"
   },
@@ -328,6 +356,10 @@
   {
    "key": "DOC-A.1-90",
    "lead": "§2023:15.3 rule 14: “If the EC-ARGUMENT-FUNCTION exception condi"
+  },
+  {
+   "key": "DOC-A.1-91",
+   "lead": "Function keys:** F1 to F24 end the ACCEPT screen statement with "
   },
   {
    "key": "DOC-A.1-92",
@@ -367,7 +399,7 @@
   },
   {
    "key": "DOC-A.1-100",
-   "lead": "Provided: 21 of Table 13's 22 EC-level-2-IMP names are valid exc"
+   "lead": "Provided: Table 13's 22 EC-level-2-IMP names are valid exception"
   },
   {
    "key": "DOC-A.1-101",
@@ -654,6 +686,10 @@
    "lead": "100 nanoseconds — 7 fraction digits**, the .NET `DateTime` tick "
   },
   {
+   "key": "DOC-A.1-172",
+   "lead": "The cursor moves as it does in any other field, one position for"
+  },
+  {
    "key": "DOC-A.1-173",
    "lead": "Provided: it takes effect for none.** The SELECT WHEN clauses of"
   },
@@ -756,6 +792,10 @@
   {
    "key": "DOC-A.1-198",
    "lead": "Provided — one restriction.** A system-name is formed as any COB"
+  },
+  {
+   "key": "DOC-A.1-199",
+   "lead": "One character position of a screen item is one column, for usage"
   },
   {
    "key": "DOC-A.1-200",
@@ -870,14 +910,18 @@
   {
    "key": "2002-DOC-B.1-3",
    "section": "10",
-   "shares": [],
-   "lead": "Not claimed; does not arise.** This item belongs to the screen f"
+   "shares": [
+    "DOC-A.1-3"
+   ],
+   "lead": "Shared with A.1 item 3** (§7): that determination is WiseOwl COB"
   },
   {
    "key": "2002-DOC-B.1-4",
    "section": "10",
-   "shares": [],
-   "lead": "Not claimed; does not arise.** This item belongs to the screen f"
+   "shares": [
+    "DOC-A.1-4"
+   ],
+   "lead": "Shared with A.1 item 4** (§7): that determination is WiseOwl COB"
   },
   {
    "key": "2002-DOC-B.1-5",
@@ -923,8 +967,10 @@
   {
    "key": "2002-DOC-B.1-11",
    "section": "10",
-   "shares": [],
-   "lead": "Not claimed; does not arise.** This item belongs to the screen f"
+   "shares": [
+    "DOC-A.1-11"
+   ],
+   "lead": "Shared with A.1 item 11** (§7): that determination is WiseOwl CO"
   },
   {
    "key": "2002-DOC-B.1-12",
@@ -1025,8 +1071,10 @@
   {
    "key": "2002-DOC-B.1-25",
    "section": "10",
-   "shares": [],
-   "lead": "Not claimed; does not arise.** This item belongs to the screen f"
+   "shares": [
+    "DOC-A.1-27"
+   ],
+   "lead": "Shared with A.1 item 27** (§7): that determination is WiseOwl CO"
   },
   {
    "key": "2002-DOC-B.1-26",
@@ -1083,14 +1131,18 @@
   {
    "key": "2002-DOC-B.1-36",
    "section": "10",
-   "shares": [],
-   "lead": "Not claimed; does not arise.** This item belongs to the screen f"
+   "shares": [
+    "DOC-A.1-41"
+   ],
+   "lead": "Shared with A.1 item 41** (§7): that determination is WiseOwl CO"
   },
   {
    "key": "2002-DOC-B.1-37",
    "section": "10",
-   "shares": [],
-   "lead": "Not claimed; does not arise.** This item belongs to the screen f"
+   "shares": [
+    "DOC-A.1-45"
+   ],
+   "lead": "Shared with A.1 item 45** (§7): that determination is WiseOwl CO"
   },
   {
    "key": "2002-DOC-B.1-38",
@@ -1291,8 +1343,10 @@
   {
    "key": "2002-DOC-B.1-63",
    "section": "10",
-   "shares": [],
-   "lead": "Not claimed; does not arise.** This item belongs to the screen f"
+   "shares": [
+    "DOC-A.1-83"
+   ],
+   "lead": "Shared with A.1 item 83** (§7): that determination is WiseOwl CO"
   },
   {
    "key": "2002-DOC-B.1-64",
@@ -1337,8 +1391,10 @@
   {
    "key": "2002-DOC-B.1-70",
    "section": "10",
-   "shares": [],
-   "lead": "Not claimed; does not arise.** This item belongs to the screen f"
+   "shares": [
+    "DOC-A.1-91"
+   ],
+   "lead": "Shared with A.1 item 91** (§7): that determination is WiseOwl CO"
   },
   {
    "key": "2002-DOC-B.1-71",
@@ -1845,8 +1901,10 @@
   {
    "key": "2002-DOC-B.1-138",
    "section": "10",
-   "shares": [],
-   "lead": "Not claimed; does not arise.** This item belongs to the screen f"
+   "shares": [
+    "DOC-A.1-172"
+   ],
+   "lead": "Shared with A.1 item 172** (§7): that determination is WiseOwl C"
   },
   {
    "key": "2002-DOC-B.1-139",
@@ -2041,8 +2099,10 @@
   {
    "key": "2002-DOC-B.1-164",
    "section": "10",
-   "shares": [],
-   "lead": "Not claimed; does not arise.** This item belongs to the screen f"
+   "shares": [
+    "DOC-A.1-199"
+   ],
+   "lead": "Shared with A.1 item 199** (§7): that determination is WiseOwl C"
   },
   {
    "key": "2002-DOC-B.1-165",
@@ -2206,13 +2266,13 @@
    "key": "2002-DOC-B.3-1",
    "section": "11",
    "shares": [],
-   "lead": "Not claimed.** WiseOwl COBOL does not claim the 2002 screen faci"
+   "lead": "Claimed.** WiseOwl COBOL claims the 2002 screen facility at `--s"
   },
   {
    "key": "2002-DOC-B.3-2",
    "section": "11",
    "shares": [],
-   "lead": "N/A.** The clauses the item names are clauses of a screen descri"
+   "lead": "Claimed, with the facility of item 1.** Each clause is accepted "
   },
   {
    "key": "2002-DOC-B.3-3",
@@ -2441,14 +2501,18 @@
   {
    "key": "2014-DOC-A.1-3",
    "section": "12",
-   "shares": [],
-   "lead": "Not claimed; does not arise.** The item belongs to screen handli"
+   "shares": [
+    "DOC-A.1-3"
+   ],
+   "lead": "Shared with A.1 item 3** (§7): that determination is WiseOwl COB"
   },
   {
    "key": "2014-DOC-A.1-4",
    "section": "12",
-   "shares": [],
-   "lead": "Not claimed; does not arise.** The item belongs to screen handli"
+   "shares": [
+    "DOC-A.1-4"
+   ],
+   "lead": "Shared with A.1 item 4** (§7): that determination is WiseOwl COB"
   },
   {
    "key": "2014-DOC-A.1-5",
@@ -2502,8 +2566,10 @@
   {
    "key": "2014-DOC-A.1-11",
    "section": "12",
-   "shares": [],
-   "lead": "Not claimed; does not arise.** The item belongs to screen handli"
+   "shares": [
+    "DOC-A.1-11"
+   ],
+   "lead": "Shared with A.1 item 11** (§7): that determination is WiseOwl CO"
   },
   {
    "key": "2014-DOC-A.1-12",
@@ -2628,8 +2694,10 @@
   {
    "key": "2014-DOC-A.1-27",
    "section": "12",
-   "shares": [],
-   "lead": "Not claimed; does not arise.** The item belongs to screen handli"
+   "shares": [
+    "DOC-A.1-27"
+   ],
+   "lead": "Shared with A.1 item 27** (§7): that determination is WiseOwl CO"
   },
   {
    "key": "2014-DOC-A.1-28",
@@ -2714,8 +2782,10 @@
   {
    "key": "2014-DOC-A.1-38",
    "section": "12",
-   "shares": [],
-   "lead": "Not claimed; does not arise.** The item belongs to screen handli"
+   "shares": [
+    "DOC-A.1-41"
+   ],
+   "lead": "Shared with A.1 item 41** (§7): that determination is WiseOwl CO"
   },
   {
    "key": "2014-DOC-A.1-39",
@@ -2744,8 +2814,10 @@
   {
    "key": "2014-DOC-A.1-42",
    "section": "12",
-   "shares": [],
-   "lead": "Not claimed; does not arise.** The item belongs to screen handli"
+   "shares": [
+    "DOC-A.1-45"
+   ],
+   "lead": "Shared with A.1 item 45** (§7): that determination is WiseOwl CO"
   },
   {
    "key": "2014-DOC-A.1-43",
@@ -3008,8 +3080,10 @@
   {
    "key": "2014-DOC-A.1-76",
    "section": "12",
-   "shares": [],
-   "lead": "Not required. **The clause belongs to screen handling, an option"
+   "shares": [
+    "DOC-A.1-83"
+   ],
+   "lead": "Shared with A.1 item 83** (§7): that determination is WiseOwl CO"
   },
   {
    "key": "2014-DOC-A.1-77",
@@ -3070,8 +3144,10 @@
   {
    "key": "2014-DOC-A.1-84",
    "section": "12",
-   "shares": [],
-   "lead": "Not provided. **Function keys belong to screen handling, an opti"
+   "shares": [
+    "DOC-A.1-91"
+   ],
+   "lead": "Shared with A.1 item 91** (§7): that determination is WiseOwl CO"
   },
   {
    "key": "2014-DOC-A.1-85",
@@ -3620,8 +3696,10 @@
   {
    "key": "2014-DOC-A.1-153",
    "section": "12",
-   "shares": [],
-   "lead": "Not claimed; does not arise.** The item belongs to screen handli"
+   "shares": [
+    "DOC-A.1-172"
+   ],
+   "lead": "Shared with A.1 item 172** (§7): that determination is WiseOwl C"
   },
   {
    "key": "2014-DOC-A.1-154",
@@ -3840,8 +3918,10 @@
   {
    "key": "2014-DOC-A.1-181",
    "section": "12",
-   "shares": [],
-   "lead": "Not claimed; does not arise.** The item belongs to screen handli"
+   "shares": [
+    "DOC-A.1-199"
+   ],
+   "lead": "Shared with A.1 item 199** (§7): that determination is WiseOwl C"
   },
   {
    "key": "2014-DOC-A.1-182",
@@ -4341,7 +4421,7 @@
    "shares": [
     "A.4.2"
    ],
-   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+   "lead": "Claimed.** Shared with A.4.2 (§5): the item is accepted and prov"
   },
   {
    "key": "2014-DOC-A.4.1-2",
@@ -4349,7 +4429,7 @@
    "shares": [
     "A.4.2"
    ],
-   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+   "lead": "Claimed.** Shared with A.4.2 (§5): the item is accepted and prov"
   },
   {
    "key": "2014-DOC-A.4.1-3",
@@ -4357,7 +4437,7 @@
    "shares": [
     "A.4.2"
    ],
-   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+   "lead": "Claimed.** Shared with A.4.2 (§5): the item is accepted and prov"
   },
   {
    "key": "2014-DOC-A.4.1-4",
@@ -4365,7 +4445,7 @@
    "shares": [
     "A.4.2"
    ],
-   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+   "lead": "Claimed.** Shared with A.4.2 (§5): the item is accepted and prov"
   },
   {
    "key": "2014-DOC-A.4.1-5",
@@ -4373,7 +4453,7 @@
    "shares": [
     "A.4.2"
    ],
-   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+   "lead": "Claimed.** Shared with A.4.2 (§5): the item is accepted and prov"
   },
   {
    "key": "2014-DOC-A.4.1-6",
@@ -4381,7 +4461,7 @@
    "shares": [
     "A.4.2"
    ],
-   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+   "lead": "Claimed.** Shared with A.4.2 (§5): the item is accepted and prov"
   },
   {
    "key": "2014-DOC-A.4.1-7",
@@ -4389,7 +4469,7 @@
    "shares": [
     "A.4.2"
    ],
-   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+   "lead": "Claimed.** Shared with A.4.2 (§5): the item is accepted and prov"
   },
   {
    "key": "2014-DOC-A.4.1-8",
@@ -4397,7 +4477,7 @@
    "shares": [
     "A.4.2"
    ],
-   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+   "lead": "Claimed.** Shared with A.4.2 (§5): the item is accepted and prov"
   },
   {
    "key": "2014-DOC-A.4.1-9",
@@ -4405,7 +4485,7 @@
    "shares": [
     "A.4.2"
    ],
-   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+   "lead": "Claimed.** Shared with A.4.2 (§5): the item is accepted and prov"
   },
   {
    "key": "2014-DOC-A.4.1-10",
@@ -4413,7 +4493,7 @@
    "shares": [
     "A.4.2"
    ],
-   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+   "lead": "Claimed.** Shared with A.4.2 (§5): the item is accepted and prov"
   },
   {
    "key": "2014-DOC-A.4.1-11",
@@ -4421,7 +4501,7 @@
    "shares": [
     "A.4.2"
    ],
-   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+   "lead": "Claimed.** Shared with A.4.2 (§5): the item is accepted and prov"
   },
   {
    "key": "2014-DOC-A.4.1-12",
@@ -4429,7 +4509,7 @@
    "shares": [
     "A.4.2"
    ],
-   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+   "lead": "Claimed.** Shared with A.4.2 (§5): the item is accepted and prov"
   },
   {
    "key": "2014-DOC-A.4.1-13",
@@ -4437,7 +4517,7 @@
    "shares": [
     "A.4.2"
    ],
-   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+   "lead": "Claimed.** Shared with A.4.2 (§5): the item is accepted and prov"
   },
   {
    "key": "2014-DOC-A.4.1-14",
@@ -4445,7 +4525,7 @@
    "shares": [
     "A.4.2"
    ],
-   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+   "lead": "Claimed.** Shared with A.4.2 (§5): the item is accepted and prov"
   },
   {
    "key": "2014-DOC-A.4.1-15",
@@ -4453,7 +4533,7 @@
    "shares": [
     "A.4.2"
    ],
-   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+   "lead": "Claimed.** Shared with A.4.2 (§5): the item is accepted and prov"
   },
   {
    "key": "2014-DOC-A.4.1-16",
@@ -4461,7 +4541,7 @@
    "shares": [
     "A.4.2"
    ],
-   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+   "lead": "Claimed.** Shared with A.4.2 (§5): the item is accepted and prov"
   },
   {
    "key": "2014-DOC-A.4.1-17",
@@ -4469,7 +4549,7 @@
    "shares": [
     "A.4.2"
    ],
-   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+   "lead": "Claimed.** Shared with A.4.2 (§5): the item is accepted and prov"
   },
   {
    "key": "2014-DOC-A.4.1-18",
@@ -4477,7 +4557,7 @@
    "shares": [
     "A.4.2"
    ],
-   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+   "lead": "Claimed.** Shared with A.4.2 (§5): the item is accepted and prov"
   },
   {
    "key": "2014-DOC-A.4.1-19",
@@ -4485,7 +4565,7 @@
    "shares": [
     "A.4.2"
    ],
-   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+   "lead": "Claimed.** Shared with A.4.2 (§5): the item is accepted and prov"
   },
   {
    "key": "2014-DOC-A.4.1-20",
@@ -4493,7 +4573,7 @@
    "shares": [
     "A.4.2"
    ],
-   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+   "lead": "Claimed.** Shared with A.4.2 (§5): the item is accepted and prov"
   },
   {
    "key": "2014-DOC-A.4.1-21",
@@ -4501,7 +4581,7 @@
    "shares": [
     "A.4.2"
    ],
-   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+   "lead": "Claimed.** Shared with A.4.2 (§5): the item is accepted and prov"
   },
   {
    "key": "2014-DOC-A.4.1-22",
@@ -4509,7 +4589,7 @@
    "shares": [
     "A.4.2"
    ],
-   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+   "lead": "Claimed.** Shared with A.4.2 (§5): the item is accepted and prov"
   },
   {
    "key": "2014-DOC-A.4.1-23",
@@ -4517,7 +4597,7 @@
    "shares": [
     "A.4.2"
    ],
-   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+   "lead": "Claimed.** Shared with A.4.2 (§5): the item is accepted and prov"
   },
   {
    "key": "2014-DOC-A.4.1-24",
@@ -4525,7 +4605,7 @@
    "shares": [
     "A.4.2"
    ],
-   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+   "lead": "Claimed.** Shared with A.4.2 (§5): the item is accepted and prov"
   },
   {
    "key": "2014-DOC-A.4.1-25",
@@ -4533,7 +4613,7 @@
    "shares": [
     "A.4.2"
    ],
-   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+   "lead": "Claimed.** Shared with A.4.2 (§5): the item is accepted and prov"
   },
   {
    "key": "2014-DOC-A.4.1-26",
@@ -4541,7 +4621,7 @@
    "shares": [
     "A.4.2"
    ],
-   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+   "lead": "Claimed.** Shared with A.4.2 (§5): the item is accepted and prov"
   },
   {
    "key": "2014-DOC-A.4.2-1",
@@ -5343,6 +5423,18 @@
   "D-RW-PAGE-ADVANCE-CONTROLS",
   "D-RW-PERFORMED-CONTROL-STORE",
   "D-SAME-AS-GROUP-SIGN",
+  "D-SCREEN-CURSOR-LOCATOR-RANGE",
+  "D-SCREEN-CURSOR-LOCATOR-UNSUCCESSFUL",
+  "D-SCREEN-DISPLAY-CURSOR",
+  "D-SCREEN-FIRST-CONDITION",
+  "D-SCREEN-GROUP-POSITION",
+  "D-SCREEN-ITEM-CONTENT",
+  "D-SCREEN-LAST-POSITION",
+  "D-SCREEN-OBJECT-DEFINITION-NAME",
+  "D-SCREEN-RESIZE",
+  "D-SCREEN-SET-ATTRIBUTE-GROUP",
+  "D-SCREEN-TERMINAL-SIZE",
+  "D-SCREEN-TRUNCATED-INPUT",
   "D-SECONDS-PAST-MIDNIGHT",
   "D-SELECT-WHEN-USAGE",
   "D-SEQ",
@@ -9578,19 +9670,16 @@
   "A4": [
    "COBOL0822",
    "COBOL0840",
-   "COBOL0858",
    "COBOL0899",
    "COBOL0900",
    "COBOL0902",
    "COBOL1559",
-   "COBOL1560",
    "COBOL1561",
    "COBOL1563",
    "COBOL1581",
    "COBOL1630",
    "COBOL1690",
    "COBOL1692",
-   "COBOL1707",
    "COBOL1914",
    "COBOL2021",
    "COBOL2197",
