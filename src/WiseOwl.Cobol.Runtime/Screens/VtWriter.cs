@@ -88,7 +88,7 @@ internal sealed class VtWriter
             {
                 ScreenCell cell = Drawable(screen[line, c + 1]);
                 row[c] = cell;
-                uneven |= cell.Character >= '\u0300' && (char.IsSurrogate(cell.Character) || DeviceWidth.Of(cell.Character) != 1);
+                uneven |= cell.Character >= '\u0300' && (char.IsSurrogate(cell.Character) || ScreenCellWidth.Of((int)cell.Character) != 1);
             }
             Span<ScreenCell> shown = _shown.AsSpan((line - 1) * columns, columns);
             if (shown.SequenceEqual(row)) continue;
@@ -264,9 +264,9 @@ internal sealed class VtWriter
             }
             int width;
             bool pair = char.IsHighSurrogate(c) && position + 1 < end && char.IsLowSurrogate(row[position + 1].Character);
-            if (pair) width = DeviceWidth.OfPair(c, row[position + 1].Character);
+            if (pair) width = ScreenCellWidth.Of(char.ConvertToUtf32(c, row[position + 1].Character));
             else if (char.IsSurrogate(c)) { c = '\uFFFD'; width = 1; }
-            else width = DeviceWidth.Of(c);
+            else width = ScreenCellWidth.Of((int)c);
 
             if (width == 0)
             {

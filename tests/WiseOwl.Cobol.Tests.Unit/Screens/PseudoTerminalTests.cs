@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Screens;
 /// </summary>
 public sealed class PseudoTerminalTests
 {
-    private static readonly TimeSpan Limit = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan Limit = TimeSpan.FromMilliseconds(ObservationBudget.UnitMs);
     private static readonly TerminalSize Size = new(24, 80);
 
     private sealed class WindowsFactAttribute : FactAttribute
@@ -27,7 +27,7 @@ public sealed class PseudoTerminalTests
     }
 
     private static int CellsOf(int codePoint) =>
-        codePoint > 0xFFFF ? DeviceWidth.OfPair(char.ConvertFromUtf32(codePoint)[0], char.ConvertFromUtf32(codePoint)[1]) : DeviceWidth.Of((char)codePoint);
+        ScreenCellWidth.Of(codePoint);
 
     /// <summary>The driver in a pseudoconsole, with color: <c>NO_COLOR</c> and <c>TERM</c> of the test's own environment are
     /// taken away. <paramref name="standardInput"/> names a file the driver's standard input is redirected from.</summary>

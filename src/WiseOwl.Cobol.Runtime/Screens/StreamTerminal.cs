@@ -10,6 +10,8 @@ namespace WiseOwl.Cobol.Runtime.Screens;
 /// screen is the whole screen, and a device DISPLAY of the program keeps its own lines on standard output. With a writer it
 /// writes the control sequences that show the screen (<see cref="VtWriter"/>) to it.
 /// </summary>
+/// <remarks>A carriage return of the reader is Enter when it arrives, and the line feed after it is dropped at the terminal's
+/// next read of a key.</remarks>
 public sealed class StreamTerminal : ITerminal
 {
     private readonly KeyStreamDecoder? _keys;
@@ -56,6 +58,13 @@ public sealed class StreamTerminal : ITerminal
     {
         if (!_entered) return;
         _entered = false;
-        _writer?.End();
+        try
+        {
+            _writer?.End();
+        }
+        catch (Exception e) when (e is IOException or ObjectDisposedException)
+        {
+            // The writer's stream is closed (the reader of the pipe ended): there is no device to give back.
+        }
     }
 }

@@ -33,7 +33,7 @@ internal sealed class ConsoleTerminal : ITerminal
     private static readonly TimeSpan KeyPoll = TimeSpan.FromMilliseconds(15);
 
     private readonly Lock _gate = new();
-    private readonly KeyStreamDecoder? _keyStream = Console.IsInputRedirected ? new KeyStreamDecoder(Console.In) : null;
+    private readonly KeyStreamDecoder? _keyStream = Console.IsInputRedirected ? new KeyStreamDecoder(LineEndReader.OfStandardInput()) : null;
 
     private VirtualScreen? _screen;
     private VtWriter? _writer;
