@@ -1,18 +1,12 @@
       *>--- conformance-case
-      *> id: 2014-GR-9_3_5_2-6-7
-      *> rules: [2014-GR-9.3.5.2-6, 2014-GR-9.3.8.1.2-6,
+      *> id: 2014-GR-9_3_5_2-6-7-control
+      *> rules: [2014-GR-9.3.8.1.2-6,
       *>    2002-GR-9.3.7.1.2-6, GR-9.3.8.2.3-6]
-      *> flag: {kind: syntax, at: {from: 2002}, why: "The numbered items
-      *>    say what every method of the implementing interface shall
-      *>    satisfy, a requirement on the source text"}
-      *> control: 2014-GR-9_3_5_2-6-7-control
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
-      *> §2002:9.3.7.1.2 GR6: the "corresponding returning item has the
-      *> same ANY LENGTH, BLANK WHEN ZERO, JUSTIFIED, PICTURE, SIGN, and
-      *> USAGE clauses". The method that overrides, on whose paragraph
-      *> the mark stands, lacks the ANY LENGTH clause. The control has
-      *> the same description in both.
+      *> The control of 2014-GR-9_3_5_2-6-7: the same program without
+      *> the violation.
        IDENTIFICATION DIVISION.
        CLASS-ID. BA INHERITS FROM BASE.
        ENVIRONMENT DIVISION.
@@ -40,12 +34,18 @@
        IDENTIFICATION DIVISION.
        OBJECT.
        PROCEDURE DIVISION.
-<<     METHOD-ID. M OVERRIDE.
+       METHOD-ID. M OVERRIDE.
        DATA DIVISION.
        LINKAGE SECTION.
-       01 P PIC X.
+       01 P PIC X ANY LENGTH.
        PROCEDURE DIVISION RETURNING P.
            CONTINUE.
        END METHOD M.
        END OBJECT.
        END CLASS SB.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINP.
+       PROCEDURE DIVISION.
+           DISPLAY "OK"
+           STOP RUN.
+       END PROGRAM MAINP.

@@ -4,7 +4,8 @@
       *>    GR-14.9.39.4-27, 2014-GR-14.9.35.3-21, 2014-GR-14.9.35.3-23,
       *>    2014-GR-14.9.35.3-26, 2014-GR-14.9.35.3-27,
       *>    2002-GR-14.8.35.3-18, 2002-GR-14.8.35.3-20,
-      *>    2002-GR-14.8.35.3-23, 2002-GR-14.8.35.3-24, DOC-A.4.9-9]
+      *>    2002-GR-14.8.35.3-23, 2002-GR-14.8.35.3-24, DOC-A.4.9-9,
+      *>    2014-GR-8.2-p8]
       *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.9, A.4.12]
       *> source-format: fixed
@@ -18,6 +19,8 @@
       *> GR23): LC_ALL saves the current locale. GR23 (GR23, GR20): a
       *> category is set to that category in the saved locale, here
       *> LC_TIME alone; then LC_ALL sets both.
+      *> §2014:8.2 p8: the saved locale can "later be made current by
+      *> using another SET statement".
       *> GR27 (GR27, GR24): USER-DEFAULT saves the user default locale,
       *> which is L2 then and L1 when the pointer is used; the current
       *> locale is L1 both times, so saving that one shows.
