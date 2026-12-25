@@ -20,7 +20,10 @@
       *>   BB CC unique on both sides: BB=5 and CC=4 move.
       *>   G2 is BB DU FF CC = 5 0 0 4 -> 5004.
       *> The same shape on the receiving side (G2 twins) and under ADD
-      *>   CORRESPONDING follows: ADD sums only the unique names BB, CC.
+      *>   CORRESPONDING follows: CC of G1 is unique, but G3 has CC twice,
+      *>   so ADD sums BB alone and G3 is BB CC CC(1) CC(2) = 6 1 1 1.
+      *>   A compiler that asks for unique names in the sending group
+      *>   alone adds 4 to the first CC and displays 6511.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1111.
        DATA DIVISION.
@@ -49,4 +52,5 @@
            ADD CORRESPONDING G1 TO G3
            MOVE BB OF G3 TO BB-E1
            DISPLAY BB-E1
+           DISPLAY G3
            STOP RUN.

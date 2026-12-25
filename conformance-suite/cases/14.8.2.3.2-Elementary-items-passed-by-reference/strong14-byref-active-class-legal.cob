@@ -17,8 +17,10 @@
       *> invokes method M on a reference described with ONLY, passing
       *> an argument of the same class with ONLY: condition b). Method
       *> N invokes M on SELF, passing an ACTIVE-CLASS reference:
-      *> condition a). The control of the flagged tests. Fails if
-      *> either INVOKE is refused.
+      *> condition a). Method MF has a formal parameter with FACTORY OF
+      *> ACTIVE-CLASS and is invoked both ways with an argument that
+      *> has the FACTORY phrase. The control of the flagged tests.
+      *> Fails if an INVOKE is refused.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S14ACM.
        ENVIRONMENT DIVISION.
@@ -39,6 +41,7 @@
            SET X TO R
            INVOKE R "M" USING AO
            DISPLAY "ACTIVE-CLASS"
+           INVOKE R "MF" USING AF
            INVOKE R "N"
            GOBACK.
        END PROGRAM S14ACM.
@@ -58,6 +61,13 @@
        PROCEDURE DIVISION USING P.
            GOBACK.
        END METHOD M.
+       METHOD-ID. MF.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 P USAGE OBJECT REFERENCE FACTORY OF ACTIVE-CLASS.
+       PROCEDURE DIVISION USING P.
+           DISPLAY "FACTORY".
+       END METHOD MF.
        METHOD-ID. N.
        DATA DIVISION.
        LOCAL-STORAGE SECTION.
@@ -67,7 +77,8 @@
        PROCEDURE DIVISION.
            SET Q TO SELF
            INVOKE SELF "M" USING Y
-           DISPLAY "METHOD".
+           DISPLAY "METHOD"
+           INVOKE SELF "MF" USING YF.
        END METHOD N.
        END OBJECT.
        END CLASS S14ACC.

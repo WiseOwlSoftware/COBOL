@@ -16,7 +16,8 @@
       *> disagrees is not activated: EC-EXTERNAL-FORMAT-CONFLICT
       *> (14.8.4.1, 14.9.4.4 GR3 e).
       *> Every record below has the same name, type-name and size on
-      *> both sides, so only what the line names decides.
+      *> both sides, so only what the line names decides; the types of
+      *> TNAME differ in the type-name alone.
       *>   PIC   CONFLICT  the PICTURE clause
       *>   ITEMS CONFLICT  one elementary item against two
       *>   NAMES SAME      a data-name is no part of it
@@ -28,6 +29,8 @@
       *>   DYN   CONFLICT  a record of no fixed size
       *>   CONST CONFLICT  CONSTANT RECORD in one alone (14.8.4.3)
       *>   CSAME SAME      CONSTANT RECORD in both
+      *>   CCALL CONFLICT  CONSTANT RECORD in the caller alone
+      *>   TNAME CONFLICT  the type-name
       *>   FILE  CONFLICT  a record of an external file, by PICTURE
       *>   FSAME SAME      the same, equivalent
        >>TURN EC-EXTERNAL-FORMAT-CONFLICT CHECKING ON
@@ -79,6 +82,12 @@
        01  CSAME-T IS TYPEDEF STRONG EXTERNAL.
            05 A PIC X(3).
        01  CSAME-R TYPE CSAME-T EXTERNAL CONSTANT RECORD.
+       01  CCALL-T IS TYPEDEF STRONG EXTERNAL.
+           05 A PIC X(3).
+       01  CCALL-R TYPE CCALL-T EXTERNAL CONSTANT RECORD.
+       01  TNAME-T IS TYPEDEF STRONG EXTERNAL.
+           05 A PIC X(3).
+       01  TNAME-R TYPE TNAME-T EXTERNAL.
        01  F1-T IS TYPEDEF STRONG EXTERNAL.
            05 A PIC X(3).
        01  F2-T IS TYPEDEF STRONG EXTERNAL.
@@ -137,6 +146,16 @@
            END-CALL.
            DISPLAY "CSAME " WITH NO ADVANCING.
            CALL "PB7957CSAME"
+               ON EXCEPTION DISPLAY FUNCTION EXCEPTION-STATUS
+               NOT ON EXCEPTION DISPLAY "NO EXCEPTION"
+           END-CALL.
+           DISPLAY "CCALL " WITH NO ADVANCING.
+           CALL "PB7957CCALL"
+               ON EXCEPTION DISPLAY FUNCTION EXCEPTION-STATUS
+               NOT ON EXCEPTION DISPLAY "NO EXCEPTION"
+           END-CALL.
+           DISPLAY "TNAME " WITH NO ADVANCING.
+           CALL "PB7957TNAME"
                ON EXCEPTION DISPLAY FUNCTION EXCEPTION-STATUS
                NOT ON EXCEPTION DISPLAY "NO EXCEPTION"
            END-CALL.
@@ -287,6 +306,30 @@
            DISPLAY "RAN " WITH NO ADVANCING.
            GOBACK.
        END PROGRAM PB7957CSAME.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB7957CCALL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CCALL-T IS TYPEDEF STRONG EXTERNAL.
+           05 A PIC X(3).
+       01  CCALL-R TYPE CCALL-T EXTERNAL.
+       PROCEDURE DIVISION.
+       SUB-PARA.
+           DISPLAY "RAN " WITH NO ADVANCING.
+           GOBACK.
+       END PROGRAM PB7957CCALL.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB7957TNAME.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TNAME-U IS TYPEDEF STRONG EXTERNAL.
+           05 A PIC X(3).
+       01  TNAME-R TYPE TNAME-U EXTERNAL.
+       PROCEDURE DIVISION.
+       SUB-PARA.
+           DISPLAY "RAN " WITH NO ADVANCING.
+           GOBACK.
+       END PROGRAM PB7957TNAME.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7957FILE.
        ENVIRONMENT DIVISION.

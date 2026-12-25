@@ -1,0 +1,51 @@
+*>--- conformance-case
+*> id: factory-on-the-formal-alone
+*> rules: [GR-14.8.2.3.2-3, 2014-SR-14.8.1.2.1-3, 2002-SR-14.7.1.2.1-3]
+*> flag: {kind: syntax, at: {from: 2002}, why: "the descriptions of the argument and the formal parameter are in the text"}
+*> control: factory_and_only_on_argument_and_formal
+*> source-format: free
+*>---
+*> §2023:14.8.2.3.2 3) (§2014:14.8.1.2.1, §2002:14.7.1.2.1): the argument and the formal parameter are described with the
+*> same class "and the FACTORY and ONLY phrases shall be the same."
+*> The formal parameter of the first program has the FACTORY phrase, its argument has none. Fails if a compiler refuses only
+*> a phrase of the argument that the formal parameter lacks.
+IDENTIFICATION DIVISION.
+CLASS-ID. FOFACTC.
+END CLASS FOFACTC.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. FOFACTM.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS FOFACTC.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 W-PLAIN USAGE OBJECT REFERENCE FOFACTC.
+01 W-FACTORY USAGE OBJECT REFERENCE FACTORY OF FOFACTC.
+01 W-ONLY USAGE OBJECT REFERENCE FOFACTC ONLY.
+PROCEDURE DIVISION.
+MAIN-P.
+    CALL "FOFACTF" AS NESTED USING BY REFERENCE W-PLAIN *> <<
+    CALL "FOFACTO" AS NESTED USING BY REFERENCE W-ONLY
+    STOP RUN.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. FOFACTF.
+DATA DIVISION.
+LINKAGE SECTION.
+01 P USAGE OBJECT REFERENCE FACTORY OF FOFACTC.
+PROCEDURE DIVISION USING BY REFERENCE P.
+P1.
+    DISPLAY "FACTORY"
+    GOBACK.
+END PROGRAM FOFACTF.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. FOFACTO.
+DATA DIVISION.
+LINKAGE SECTION.
+01 P USAGE OBJECT REFERENCE FOFACTC ONLY.
+PROCEDURE DIVISION USING BY REFERENCE P.
+P1.
+    DISPLAY "ONLY"
+    GOBACK.
+END PROGRAM FOFACTO.
+END PROGRAM FOFACTM.

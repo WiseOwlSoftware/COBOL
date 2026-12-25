@@ -22,9 +22,14 @@
       *> LOWPROG2 implements. The object itself reaches MAINPROG each
       *> time, whose procedures for the class and for the interface
       *> complete, and the statement after the CALL runs.
-      *> Fails if the object is not propagated (a line CONTINUED of a
-      *> middle program) or if EC-OO-EXCEPTION is propagated in its
-      *> place.
+      *> MIDPROG3 is under PROPAGATE ON too, and has a USE statement
+      *> for the class of the object: the rule before this one executes
+      *> it, and "execution continues as specified in the activating
+      *> statement for normal execution", so MIDDLE 3 CONTINUED follows
+      *> and MAINPROG sees no object.
+      *> Fails if the object is not propagated (MIDDLE CONTINUED), if
+      *> EC-OO-EXCEPTION is propagated in its place, or if PROPAGATE ON
+      *> comes before the USE statement of the activating element.
        >>TURN EC-ALL CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAINPROG.
@@ -55,6 +60,8 @@
            DISPLAY "TOP CONTINUED"
            CALL "MIDPROG2"
            DISPLAY "TOP CONTINUED AGAIN"
+           CALL "MIDPROG3"
+           DISPLAY "TOP CONTINUED 3"
            STOP RUN.
        END PROGRAM MAINPROG.
        >>TURN EC-ALL CHECKING ON
@@ -112,6 +119,24 @@
            DISPLAY "MIDDLE CONTINUED"
            GOBACK.
        END PROGRAM MIDPROG2.
+       PROGRAM-ID. MIDPROG3.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS MYEXC2.
+       PROCEDURE DIVISION RAISING MYEXC2.
+       DECLARATIVES.
+       OWN-HANDLER SECTION.
+           USE AFTER EXCEPTION OBJECT MYEXC2.
+       OWN-PARA.
+           DISPLAY "OWN PROCEDURE".
+       END DECLARATIVES.
+       MID-SECTION SECTION.
+       MID-PARA.
+           CALL "LOWPROG2"
+           DISPLAY "MIDDLE 3 CONTINUED"
+           GOBACK.
+       END PROGRAM MIDPROG3.
        >>PROPAGATE OFF
        PROGRAM-ID. LOWPROG2.
        ENVIRONMENT DIVISION.

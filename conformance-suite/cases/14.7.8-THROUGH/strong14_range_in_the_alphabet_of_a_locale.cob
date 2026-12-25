@@ -16,6 +16,11 @@
       *> LOCALE-COMPARE of the two letters in the same locale says
       *> which. A range taken from any one collating sequence is the
       *> same for both alphabets, so one of the four lines is WRONG.
+      *> AL-C is associated with no locale-name: its range is
+      *> determined "if none, in the current locale". SET LOCALE makes
+      *> each of the two locales the current one in turn, and the same
+      *> two values are looked up. A compiler that uses the native
+      *> sequence for AL-C gives one answer for both.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S14RLOC.
        ENVIRONMENT DIVISION.
@@ -23,6 +28,7 @@
        SPECIAL-NAMES.
            ALPHABET AL-1 IS LOCALE L-1
            ALPHABET AL-2 IS LOCALE L-2
+           ALPHABET AL-C IS LOCALE
            LOCALE L-1 IS SUITE-LOCALE
            LOCALE L-2 IS SUITE-OTHER-LC-COLLATE.
        DATA DIVISION.
@@ -54,6 +60,26 @@
            PERFORM LOOK-2
            MOVE "I" TO C
            PERFORM LOOK-2
+           SET LOCALE LC_COLLATE TO L-1
+           IF FUNCTION LOCALE-COMPARE(C-LOW C-HIGH L-1) = ">"
+               MOVE "N" TO WANTED
+           ELSE
+               MOVE "Y" TO WANTED
+           END-IF
+           MOVE "i" TO C
+           PERFORM LOOK-C
+           MOVE "I" TO C
+           PERFORM LOOK-C
+           SET LOCALE LC_COLLATE TO L-2
+           IF FUNCTION LOCALE-COMPARE(C-LOW C-HIGH L-2) = ">"
+               MOVE "N" TO WANTED
+           ELSE
+               MOVE "Y" TO WANTED
+           END-IF
+           MOVE "i" TO C
+           PERFORM LOOK-C
+           MOVE "I" TO C
+           PERFORM LOOK-C
            MOVE N-HELD TO E
            DISPLAY "IN A RANGE " E
            STOP RUN.
@@ -66,6 +92,12 @@
        LOOK-2.
            EVALUATE C
                WHEN C-LOW THRU C-HIGH IN AL-2 MOVE "Y" TO HELD
+               WHEN OTHER MOVE "N" TO HELD
+           END-EVALUATE
+           PERFORM COMPARE-P.
+       LOOK-C.
+           EVALUATE C
+               WHEN C-LOW THRU C-HIGH IN AL-C MOVE "Y" TO HELD
                WHEN OTHER MOVE "N" TO HELD
            END-EVALUATE
            PERFORM COMPARE-P.

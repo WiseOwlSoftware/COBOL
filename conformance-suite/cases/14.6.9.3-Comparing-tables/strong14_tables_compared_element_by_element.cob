@@ -15,6 +15,12 @@
       *> later: in the second element, in the number of elements. The
       *> relation follows the first element. A comparison by capacity,
       *> or one the last difference decides, prints the other word.
+      *> At the end GA has three elements and GO-1 one, equal to the
+      *> first of GA: "comparison continues by comparing each
+      *> successive remaining element of the larger table with spaces".
+      *> The second element of GA is spaces and the third zz, which is
+      *> greater than spaces in STANDARD-1. A compiler that compares
+      *> only the first remaining element prints THIRD IGNORED.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S14TBC.
        ENVIRONMENT DIVISION.
@@ -55,4 +61,8 @@
            MOVE 1 TO K
            IF GO-1 > GA DISPLAY "SHORTER BUT GREATER"
            ELSE DISPLAY "SHORTER AND NOT GREATER" END-IF
+           MOVE "ac" TO TA (1)
+           MOVE SPACES TO TA (2)
+           IF GA > GO-1 DISPLAY "THIRD DECIDES"
+           ELSE DISPLAY "THIRD IGNORED" END-IF
            STOP RUN.

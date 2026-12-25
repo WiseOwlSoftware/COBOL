@@ -13,6 +13,12 @@
       *> contains an OCCURS DEPENDING ON clause, the maximum length of
       *> the record is allocated."; by scripts/spec/place_witnesses.py
       *> (kb/Work PB4995).
+      *> The amount is "the number of bytes required to hold an item as
+      *> described by data-name-1": NREC has 20 national characters,
+      *> which are more bytes than character positions. Two areas are
+      *> filled one after the other and each is read back whole. A
+      *> compiler that counts character positions gives half the
+      *> storage: the store fails or changes the other area.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ALLOCMAX.
        DATA DIVISION.
@@ -24,6 +30,8 @@
        01 REC    BASED.
           05 R-HDR PIC X(4).
           05 R-TAB PIC X(3) OCCURS 1 TO 10 DEPENDING ON WS-N.
+       01 NREC   BASED.
+          05 NT PIC N(20).
        PROCEDURE DIVISION.
        MAIN-PARA.
            ALLOCATE REC RETURNING P1
@@ -47,6 +55,18 @@
            SET ADDRESS OF REC TO P2
            DISPLAY R-HDR
            DISPLAY R-TAB (1) R-TAB (10)
+           FREE P1
+           FREE P2
+           ALLOCATE NREC RETURNING P1
+           ALLOCATE NREC RETURNING P2
+           SET ADDRESS OF NREC TO P1
+           MOVE ALL N"A" TO NT
+           SET ADDRESS OF NREC TO P2
+           MOVE ALL N"B" TO NT
+           SET ADDRESS OF NREC TO P1
+           IF NT = ALL N"A" DISPLAY "FIRST WHOLE" END-IF
+           SET ADDRESS OF NREC TO P2
+           IF NT = ALL N"B" DISPLAY "SECOND WHOLE" END-IF
            FREE P1
            FREE P2
            STOP RUN.
