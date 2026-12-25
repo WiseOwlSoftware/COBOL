@@ -1,7 +1,10 @@
       *>--- conformance-case
       *> id: g2-line-next-page-body-rf
-      *> rules: [2002-SR-13.16.33.2-8, 2002-GR-13.16.33.3-4]
-      *> accept: [2002]
+      *> rules: [2002-SR-13.16.33.2-8, 2002-GR-13.16.33.3-4,
+      *>    2014-SR-13.18.35.2-8, SR-13.18.35.3-8,
+      *>    2014-GR-13.18.35.3-4, GR-13.18.35.4-4]
+      *> accept: {from: 2002}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §2002:13.16.33.2 SR8 - "The NEXT PAGE phrase may appear only

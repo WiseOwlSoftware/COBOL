@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: 1985-FMT-VII_2_13_2
       *> rules: [1985-FMT-VII.2.13.2,
-      *>    2014-FMT-12.4.6.1, 1985-FMT-VII.2.10.2]
-      *> accept: [85, 2002, 2014]
+      *>    2014-FMT-12.4.6.1, 1985-FMT-VII.2.10.2, FMT-12.4.6.4.2]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> §1985:VII.2.13.2 (THE SAME CLAUSE), the general format
@@ -21,6 +21,8 @@
       *> to is F5's (aligned on the leftmost position): SHARED [ABC][DEF],
       *> and WRITE F5-REC writes ABCDEF. F3 and F4 (one SAME AREA) are
       *> never open together (GR1) and keep their own files.
+      *> §2023:12.4.6.4.2 keeps AREA and FOR optional in the file-area
+      *> and the record-area format.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SAMEFMT.
        ENVIRONMENT DIVISION.

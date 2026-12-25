@@ -4,5 +4,6 @@
   {"id": "each-level-1-entry", "text": "Each level 1 entry identifies a report group. The report group is defined by this entry and all its subordinate entries. [each level 1 entry]", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-13_15_4-1", "test-digest": "b49bda4cf93558ef", "shows": ["group"], "how": "read", "reader": "opus"},
+  {"test": "g2-rgd-elementary-clauses", "test-digest": "af1f63db37103d14", "shows": ["group", "each-level-1-entry"], "how": "read", "reader": "opus"},
   {"test": "l1c27_report_group_level1_extent", "test-digest": "96ffb042a06ad73a", "shows": ["group", "each-level-1-entry"], "how": "read", "reader": "opus"},
   {"test": "pb1246_level_hierarchy_legal", "test-digest": "e7037f455d224753", "shows": [], "how": "read", "reader": "opus"}]}

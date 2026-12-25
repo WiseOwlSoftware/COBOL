@@ -15,4 +15,5 @@
   {"test": "g85_bf28_04", "test-digest": "bcb0a682f90f4f26", "shows": [], "how": "read", "reader": "opus"},
   {"test": "l1-use-input-phrase-twice", "test-digest": "14fc74f91357d0ef", "shows": ["input"], "how": "read", "reader": "opus"},
   {"test": "l1_use_four_mode_phrases", "test-digest": "a8d1c89703ecbfad", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "use-open-mode-once-refusal-control", "test-digest": "a510eca69a94a77c", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "use-open-mode-once-refusal-control", "test-digest": "a510eca69a94a77c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "use_phrases_once_in_each_procedure_division", "test-digest": "03efada0819bf5cc", "shows": ["division"], "how": "read", "reader": "opus"}]}

@@ -5,4 +5,5 @@
   {"id": "no-initial", "text": "the item of an input-output CD without the INITIAL clause is left alone", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-A_1_2_3-28", "test-digest": "539988821066bacf", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-A_1_2_3-28-value", "test-digest": "0cad4a8ca51cd9ff", "shows": ["spaces"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-A_1_2_3-28-value", "test-digest": "0cad4a8ca51cd9ff", "shows": ["spaces"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-A_1_2_2-14-legal", "test-digest": "e04b7d154ecc2b37", "shows": ["no-initial"], "how": "read", "reader": "opus"}]}

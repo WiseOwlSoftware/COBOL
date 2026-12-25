@@ -15,7 +15,8 @@
       *> file-name-1 may appear in any order." The three files below
       *> write VALUE OF, CODE-SET and REPORT in the order the format prints
       *> them (the first three) and in the reverse order (the fourth);
-      *> SUITE-LABEL-ITEM stands for the implementor-name.
+      *> SUITE-LABEL-ITEM stands for the implementor-name, and the first
+      *> file has a second pair, of another one (SUITE-LABEL-ITEM-2).
       *> Derivation. Each of the four files is opened for output,
       *> its report initiated, one detail group generated, the report
       *> terminated, and the file closed. §1985:VII.1.3.5 GRL2.1a
@@ -46,6 +47,7 @@
        FILE SECTION.
        FD  PRT1
            VALUE OF SUITE-LABEL-ITEM IS "pb7198a.rpt"
+               SUITE-LABEL-ITEM-2 IS "01"
            CODE-SET IS ALPH
            REPORT IS R1.
        FD  PRT2

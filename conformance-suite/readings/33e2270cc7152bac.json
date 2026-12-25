@@ -3,6 +3,8 @@
   {"id": "rule", "text": "an absolute LINE clause after a relative first one is refused", "observable": "yes", "restricts": "yes"},
   {"id": "all", "text": "an absolute clause after a relative one that is not the first is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "1985-SR-XIII_3_15_3-3", "test-digest": "31232fb688b6c310", "shows": ["all"], "how": "read", "reader": "opus"},
+  {"test": "absolute-lines-ascending-then-relative-85", "test-digest": "139bf4d3887f489a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13r-line-clause-paged-legal", "test-digest": "fcfd4169519daa4e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13r-line-paged-absolute-after-relative-flagged", "test-digest": "511ffbdc48c71508", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb7034_line_and_next_group_forms_85", "test-digest": "41958fbcff1a001b", "shows": [], "how": "read", "reader": "opus"}]}

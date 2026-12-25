@@ -10,6 +10,6 @@
   {"test": "1985-GR-XII_3_4-11", "test-digest": "25f28862c5f16ee4", "shows": ["literal"], "how": "read", "reader": "opus"},
   {"test": "pb5382-replace-literal-on-debugging-line", "test-digest": "6cd6e735d3c17310", "shows": ["error"], "how": "read", "reader": "opus"},
   {"test": "pb5382-replace-literal-on-debugging-line-control", "test-digest": "896cf5534cd96ffb", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb5382-replace-match-crossing-debugging-lines", "test-digest": "91dde34272f94326", "shows": ["debug", "source"], "how": "read", "reader": "opus"},
+  {"test": "pb5382-replace-match-crossing-debugging-lines", "test-digest": "0d1d35f16edc4aea", "shows": ["debug", "source", "debug-next"], "how": "read", "reader": "opus"},
   {"test": "pb5503-replace-literal-tab-area-a", "test-digest": "eb1fd486ad9646bd", "shows": [], "how": "read", "reader": "opus"},
   {"test": "replace-on-a-continuation-line-85", "test-digest": "f85e229ecedd0392", "shows": ["hyphen"], "how": "read", "reader": "opus"}]}

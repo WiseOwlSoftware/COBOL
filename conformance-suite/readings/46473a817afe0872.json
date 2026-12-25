@@ -8,6 +8,7 @@
   {"id": "returning-omitted", "text": "without it", "observable": "yes", "restricts": "no"},
   {"id": "expression", "text": "arithmetic-expression-1 written as an expression with an operator", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-14_8_3_3-1", "test-digest": "1276dfb49ebd400b", "shows": ["characters", "initialized-omitted", "returning", "expression"], "how": "read", "reader": "opus"},
   {"test": "FMT-14_9_3_2", "test-digest": "5791d9b62fb4519e", "shows": ["name", "initialized", "returning"], "how": "read", "reader": "opus"},
   {"test": "GR-14_9_3_4-7", "test-digest": "34bfc0007bd75c55", "shows": ["name", "initialized", "returning-omitted"], "how": "read", "reader": "opus"},
   {"test": "allocate-chars-no-returning", "test-digest": "f1722993787c5b84", "shows": [], "how": "read", "reader": "opus"},

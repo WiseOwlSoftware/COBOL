@@ -7,4 +7,4 @@
   {"id": "unary", "text": "a unary operator before an operand", "observable": "yes", "restricts": "no"},
   {"id": "unary-expression", "text": "a unary operator before an expression in parentheses", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_6_2_2-T1_1", "test-digest": "8492d8ee19e07e54", "shows": ["zero", "combined", "unary"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VI_6_2_2-T1_1", "test-digest": "85f16d8dfca1aa2e", "shows": ["alone", "zero", "zeros-zeroes", "combined", "unary", "unary-expression"], "how": "read", "reader": "opus"}]}

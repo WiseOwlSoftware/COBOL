@@ -8,6 +8,8 @@
   {"id": "only-what-follows", "text": "for all text that follows until: text before the directive is not flagged, and text before the one that turns the option off is", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-7_2_11_3-2-follows", "test-digest": "31ac3f9f9b97a3c5", "shows": ["implicit", "group-end"], "how": "read", "reader": "opus"},
+  {"test": "flag_85_on_for_what_follows", "test-digest": "2078f4333f46da95", "shows": ["on", "only-what-follows"], "how": "read", "reader": "opus"},
+  {"test": "flag_85_on_for_what_follows_control", "test-digest": "11572463888906e4", "shows": ["only-what-follows"], "how": "read", "reader": "opus"},
   {"test": "flag_85_until_all_off_control", "test-digest": "4b264dfc2aeae79b", "shows": ["all-off"], "how": "read", "reader": "opus"},
   {"test": "flag_85_until_option_off", "test-digest": "3a9db447f848ee87", "shows": ["on"], "how": "read", "reader": "opus"},
   {"test": "flag_85_until_option_off_control", "test-digest": "053f131c62c61369", "shows": ["option-off"], "how": "read", "reader": "opus"}]}

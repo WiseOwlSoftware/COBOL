@@ -3,4 +3,5 @@
   {"id": "accepted", "text": "the CODE-SET clause is accepted, and the file is written and read", "observable": "yes", "restricts": "no"},
   {"id": "specified-code", "text": "the specified code: a code other than the native one is on the storage medium", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb110_code_set_identity", "test-digest": "db321f1a45cdda71", "shows": ["accepted"], "how": "read", "reader": "opus"}]}
+  {"test": "pb110_code_set_identity", "test-digest": "db321f1a45cdda71", "shows": ["accepted"], "how": "read", "reader": "opus"},
+  {"test": "suite23_code_set_translated_both_ways", "test-digest": "4ee3338c03cc656e", "shows": ["accepted", "specified-code"], "how": "read", "reader": "opus"}]}

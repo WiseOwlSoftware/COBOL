@@ -4,4 +4,6 @@
   {"id": "undelimited-conditional", "text": "a conditional statement without its explicit scope terminator is no imperative statement", "observable": "yes", "restricts": "yes"},
   {"id": "verb-table", "text": "the verbs of the table are imperative verbs (a regular sample)", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-IV_6_4_2_1_1-8", "test-digest": "c089f1084f3cd632", "shows": ["undelimited-conditional"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-IV_6_4_2_3_1-p2", "test-digest": "2081bccf352a4de4", "shows": ["verb-table"], "how": "read", "reader": "opus"},
   {"test": "pb7028_statements_and_sentences_85", "test-digest": "8a0675d6dcab03ca", "shows": ["rule"], "how": "read", "reader": "opus"}]}

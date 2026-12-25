@@ -7,6 +7,7 @@
  "pairs": [
   {"test": "SR-14_9_39_3-30", "test-digest": "ffe9869c9ffe6812", "shows": [], "how": "read", "reader": "opus"},
   {"test": "dyn_capacity_set", "test-digest": "9a104d964edab7a8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1_vldi_reduce_regrow", "test-digest": "a88e6957d2a4adfd", "shows": ["no-expected"], "how": "read", "reader": "opus"},
   {"test": "pb458-set-capacity-literal-below-minimum", "test-digest": "08687987de9c68fb", "shows": ["minimum"], "how": "read", "reader": "opus"},
   {"test": "pb458-set-capacity-literal-below-minimum-control", "test-digest": "c41f777c103aaa3c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb9186-negative-constant-as-set-capacity-up-by", "test-digest": "97d276e454f7adf0", "shows": ["nonnegative"], "how": "read", "reader": "opus"},

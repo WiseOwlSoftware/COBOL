@@ -4,4 +4,5 @@
   {"id": "returning", "text": "the conformance rules for returning items apply at runtime", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb133_arg_mismatch_checked", "test-digest": "9318fd934de807d2", "shows": ["parameters"], "how": "read", "reader": "opus"},
+  {"test": "pb7917_call_returning_one_side_checked", "test-digest": "7bf23cadfac07a76", "shows": ["returning"], "how": "read", "reader": "opus"},
   {"test": "w68r_pb1138_method_external_check", "test-digest": "5f9e65a2cc9fb674", "shows": [], "how": "read", "reader": "opus"}]}

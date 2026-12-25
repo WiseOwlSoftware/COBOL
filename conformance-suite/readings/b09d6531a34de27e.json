@@ -6,4 +6,5 @@
   {"id": "integer", "text": "integer values of both expressions set no exception condition while checking is enabled", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_62_3-6", "test-digest": "d7bc8138161399e9", "shows": ["from"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-varying", "test-digest": "9d1b4ebcb0ebbcda", "shows": ["integer"], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-varying-default-noninteger", "test-digest": "f9ea14560f258ec5", "shows": ["by"], "how": "read", "reader": "opus"}]}

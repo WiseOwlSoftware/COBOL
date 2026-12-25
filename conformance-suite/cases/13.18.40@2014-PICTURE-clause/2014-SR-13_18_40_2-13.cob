@@ -1,19 +1,27 @@
       *>--- conformance-case
       *> id: 2014-SR-13_18_40_2-13
-      *> rules: [2014-SR-13.18.40.2-13]
+      *> rules: [2014-SR-13.18.40.2-13, SR-13.18.40.3-16,
+      *>    2002-SR-13.16.38.2-12]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2014-SR-13_18_40_2-13-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:13.18.40.2 SR13 (PICTURE clause). A refusal: the rule
-      *> forbids line 5 of the program below, and WiseOwl refuses it at
-      *> 2014 with COBOL1934 there; a compiler that accepts it fails.
-      *> Placed from written and run by inventory-2014 r12 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:13.18.40.3 SR16: "The symbol 'P' may appear only as a
+      *> continuous string of 'P's in the leftmost or rightmost digit
+      *> positions in character-string-1" (§2014:13.18.40.2 SR13 and
+      *> §2002:13.16.38.2 SR12 the same). The marked character-string
+      *> has two strings of P, one at each end. A compiler that asks of
+      *> each P only whether it stands at an end takes it.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. R108.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01  A PIC PP9PP.
+<<     01  A PIC PP9PP.
+       01  B PIC 9PP.
        PROCEDURE DIVISION.
-       MAIN-PARA.
+       MAIN-P.
+           MOVE 500 TO B.
+           IF B = 500
+               DISPLAY "FIVE HUNDRED"
+           END-IF.
            STOP RUN.

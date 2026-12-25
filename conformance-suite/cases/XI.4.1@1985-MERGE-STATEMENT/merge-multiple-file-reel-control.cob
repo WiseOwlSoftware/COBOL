@@ -2,11 +2,13 @@
       *> id: merge-multiple-file-reel-control
       *> rules: [1985-SR-XI.4.1.3-6]
       *> accept: [85]
+      *> requires: [multiple-file-tape-removed-2002]
       *> source-format: fixed
       *>---
       *> The control of
       *> merge-multiple-file-reel:
-      *> the same program with the violation removed.
+      *> a reel holds one file of the MERGE statement, F1, and one
+      *> that is not in it, FX.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MRGREEL-C.
        ENVIRONMENT DIVISION.
@@ -16,6 +18,9 @@
            SELECT F1 ASSIGN TO "MRGREEL1.dat".
            SELECT F2 ASSIGN TO "MRGREEL2.dat".
            SELECT FG ASSIGN TO "MRGREELg.dat".
+           SELECT FX ASSIGN TO "MRGREELx.dat".
+       I-O-CONTROL.
+           MULTIPLE FILE TAPE CONTAINS F1 FX.
        DATA DIVISION.
        FILE SECTION.
        SD  SW.
@@ -28,11 +33,15 @@
        01 R2 PIC X(6).
        FD  FG.
        01 RG PIC X(6).
+       FD  FX.
+       01 RX PIC X(6).
        PROCEDURE DIVISION.
        MAIN SECTION.
        M1.
-           OPEN OUTPUT F1 F2.
-           CLOSE F1 F2.
+           OPEN OUTPUT F1.
+           CLOSE F1.
+           OPEN OUTPUT F2.
+           CLOSE F2.
            MERGE SW ASCENDING KEY SK USING F1 F2 GIVING FG.
            DISPLAY "DONE".
            STOP RUN.

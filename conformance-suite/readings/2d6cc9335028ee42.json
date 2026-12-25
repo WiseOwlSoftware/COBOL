@@ -3,5 +3,5 @@
   {"id": "stop", "text": "there is no next statement after a STOP RUN", "observable": "yes", "restricts": "no"},
   {"id": "exit", "text": "nor after an EXIT PROGRAM that leaves the program", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb7028_next_executable_statement_85", "test-digest": "1842ddeb1dfc8c30", "shows": ["stop"], "how": "read", "reader": "opus"},
+  {"test": "pb7028_next_executable_statement_85", "test-digest": "f435f1f5ca151d87", "shows": ["stop"], "how": "read", "reader": "opus"},
   {"test": "pb7033_scope_of_names_85", "test-digest": "5a06eba21aaa499b", "shows": ["exit"], "how": "read", "reader": "opus"}]}

@@ -1,8 +1,11 @@
       *>--- conformance-case
       *> id: g2-same-as-global-excluded
-      *> rules: [2002-GR-13.16.47.3-1, 2014-GR-13.18.49.3-1]
+      *> rules: [2002-GR-13.16.47.3-1, 2014-GR-13.18.49.3-1,
+      *>    GR-13.18.49.4-1]
+      *> flag: {kind: syntax, at: {from: 2002}, why: "The source text
+      *>    shows that the contained program has no item S3"}
+      *> control: g2-same-as-global-excluded-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.47.3 GR1 - the SAME AS description excludes "the
       *> EXTERNAL, GLOBAL, REDEFINES, and SELECT WHEN clauses specified for
@@ -24,7 +27,7 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2SAX2N.
        PROCEDURE DIVISION.
-           DISPLAY GLB1 S3
+<<         DISPLAY GLB1 S3
            GOBACK.
        END PROGRAM G2SAX2N.
        END PROGRAM G2SAX02.

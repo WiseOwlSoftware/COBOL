@@ -4,4 +4,5 @@
   {"id": "table-sort", "text": "and in a SORT of a table (ALL FORMATS)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-14_9_40_4-1", "test-digest": "5e4f998e1746cdf5", "shows": ["file-sort"], "how": "read", "reader": "opus"},
+  {"test": "g2-sort-key-significance", "test-digest": "083236c7127ed489", "shows": ["file-sort", "table-sort"], "how": "read", "reader": "opus"},
   {"test": "g85_f27_04", "test-digest": "c2d2081a53f4e175", "shows": ["file-sort"], "how": "read", "reader": "opus"}]}

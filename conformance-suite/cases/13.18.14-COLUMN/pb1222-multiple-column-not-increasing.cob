@@ -14,7 +14,7 @@
       *> occurrences of integer-1 shall be in increasing order of
       *> magnitude." (§2002:13.16.14.2 SR10 and §2014:13.18.14.2 SR10 say
       *> the same.)
-      *> This leg (b): the operands of integer-1 decrease. Operands out of
+      *> This leg (b): the third operand of integer-1 is less than the second. Operands out of
       *> order also break the rule that absolute items of a line ascend; no
       *> program can break one without the other.
        IDENTIFICATION DIVISION.
@@ -34,7 +34,7 @@
        REPORT SECTION.
        RD  R1 PAGE LIMIT IS 20 LINES.
        01  D1 TYPE DE LINE PLUS 1.
-           03  COLUMN 20 10 PIC X VALUE "A". *> <<
+           03  COLUMN 5 20 10 PIC X VALUE "A". *> <<
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT RPT.

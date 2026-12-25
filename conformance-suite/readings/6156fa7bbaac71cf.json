@@ -7,6 +7,7 @@
  "pairs": [
   {"test": "2002-GR-13_16_15_3-3", "test-digest": "9b3e7d5f40362d15", "shows": ["first", "test"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-13_16_15_2-6", "test-digest": "cef55dc6fd1ac76c", "shows": ["major"], "how": "read", "reader": "opus"},
+  {"test": "control_operands_set_the_hierarchy", "test-digest": "d0c519a14990b7d4", "shows": ["first", "test", "lower"], "how": "read", "reader": "opus"},
   {"test": "g2-generate-first-and-later", "test-digest": "d372a635e3b4d3aa", "shows": ["first", "test"], "how": "read", "reader": "opus"},
   {"test": "g2ctl01_hierarchy_order_cd_control", "test-digest": "9ff6b98bcf611487", "shows": ["first", "test", "major", "lower"], "how": "read", "reader": "opus"},
   {"test": "l1c12_generate_detail_and_summary", "test-digest": "bfddcddb56ae2abc", "shows": ["first", "test"], "how": "read", "reader": "opus"},

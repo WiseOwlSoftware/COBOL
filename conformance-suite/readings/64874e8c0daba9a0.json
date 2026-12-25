@@ -8,5 +8,6 @@
   {"id": "terminate", "text": "TERMINATE during the declarative raises it", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_5_12_1_5-T14_21", "test-digest": "6f73ca1e921a2c44", "shows": ["condition", "terminate"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-14_9_45_3-10", "test-digest": "972a1e20dfe7215f", "shows": ["name", "condition", "generate", "initiate", "terminate"], "how": "read", "reader": "opus"},
   {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": ["name", "category"], "how": "read", "reader": "opus"},
   {"test": "table14-fatal", "test-digest": "ce3d89e60ae3667b", "shows": ["name", "category"], "how": "read", "reader": "opus"}]}

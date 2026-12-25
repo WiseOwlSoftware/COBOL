@@ -3,5 +3,5 @@
   {"id": "locale", "text": "with a locale in effect for classification the lower/upper correspondence is that of its LC_CTYPE", "observable": "yes", "restricts": "no"},
   {"id": "no-locale", "text": "without a locale in effect for classification no locale decides the correspondence", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "upper_case_by_the_locale_of_the_classification", "test-digest": "9b5b2262a3193769", "shows": ["locale"], "how": "read", "reader": "opus"},
+  {"test": "upper_case_by_the_locale_of_the_classification", "test-digest": "f2cc82fa93b4e8b5", "shows": ["locale", "no-locale"], "how": "read", "reader": "opus"},
   {"test": "upper_case_changes_only_letters_of_the_locale", "test-digest": "c265dc0d57a25288", "shows": [], "how": "read", "reader": "opus"}]}

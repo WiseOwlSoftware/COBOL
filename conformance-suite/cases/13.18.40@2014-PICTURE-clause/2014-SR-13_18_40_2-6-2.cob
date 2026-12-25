@@ -1,14 +1,14 @@
       *>--- conformance-case
       *> id: 2014-SR-13_18_40_2-6-2
-      *> rules: [2014-SR-13.18.40.2-6]
-      *> accept: [2014]
+      *> rules: [2014-SR-13.18.40.2-6, SR-13.18.40.3-6]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
-      *> §2014:13.18.40.2 SR6 (PICTURE clause). An output test: the
-      *> program must translate and run at 2014 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by inventory-2014 r12 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> The control of 2014-SR-13_18_40_2-6-3: §2014:13.18.40.2 SR6 and
+      *> §2023:13.18.40.3 SR6 count the integer of a constant-name, not
+      *> the name: X(N) counts as X(333), and with 57 more X the string
+      *> has 63 characters, the maximum. The item has 333 + 57 = 390
+      *> positions.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RF3518.
        DATA DIVISION.

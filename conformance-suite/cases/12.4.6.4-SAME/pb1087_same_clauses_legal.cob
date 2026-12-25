@@ -5,8 +5,9 @@
       *>    SR-12.4.6.4.3-10, FMT-12.4.6.4.2, 2014-SR-12.4.6.2-1,
       *>    2014-SR-12.4.6.2-5, 2014-SR-12.4.6.2-7, 2014-SR-12.4.6.2-8,
       *>    2014-SR-12.4.6.2-9, 2014-SR-12.4.6.2-6, 2014-SR-12.4.6.2-10,
-      *>    2014-FMT-12.4.5.1, 2014-FMT-12.4.6.1, 2002-SR-12.3.6.2-7]
-      *> accept: [85, 2002, 2014]
+      *>    2014-FMT-12.4.5.1, 2014-FMT-12.4.6.1, 2002-SR-12.3.6.2-7,
+      *>    2002-SR-12.3.6.2-9, 2002-SR-12.3.6.2-10]
+      *> accept: {from: 85}
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---
@@ -18,8 +19,10 @@
       *>     and, by SR10, inside each sort-merge-area clause naming F1 or F2. SR8: both sort-merge-area clauses name a
       *>     sort file. F3 in a record-area clause AND a sort-merge-area clause is SR7's third permission.
       *>   GR2: the record-area clause makes F1, F2, F3 and S1 share ONE area, so a record moved into F1-REC is
-      *>     what F2-REC, F3-REC and S1-REC hold (implicit redefinition aligned on the leftmost byte).
-      *>     The area is available while one of the files is open, so F1 is.
+      *>     what F2-REC, F3-REC and S1-REC hold (implicit redefinition aligned on the leftmost byte). F1 is open
+      *>     meanwhile: "When none of the file connectors is open, the record area is not available".
+      *>   SR9 and SR10 bind only a file-area clause that shares a file-name with the other clause: SAME AREA FOR R1 F4
+      *>     has no file of the record-area clause and none of the sort-merge-area clauses.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1087OK.
        ENVIRONMENT DIVISION.

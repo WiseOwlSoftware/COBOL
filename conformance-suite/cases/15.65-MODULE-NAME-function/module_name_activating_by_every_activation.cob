@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: module_name_activating_by_every_activation
-*> rules: [RV-15.65.1-p2, RV-15.65.4-1, RV-15.65.4-5, RV-15.6-T21.59]
+*> rules: [RV-15.65.1-p2, RV-15.65.4-1, RV-15.65.4-5, RV-15.6-T21.59,
+*>    RV-15.65.4-9, RV-15.65.4-10]
 *> accept: {from: 2023}
 *> requires: [A.4.5]
 *> source-format: free
@@ -15,12 +16,18 @@
 *> that activated it, passed as an argument. MNSUB2 is activated by
 *> MNSUB, and itself activates the function and the method, so the main
 *> program is not the answer there (the SUB lines).
+*> In MNSUB2 the main program is neither the element itself nor the one
+*> that activated it: §2023:15.65.4 RV10, TOP-LEVEL is the name CURRENT
+*> gave in the main program, passed on to MNSUB2 (TOP-LEVEL Y). RV9:
+*> STACK is the list, separated by semicolons, of CURRENT, ACTIVATING,
+*> TOP-LEVEL and a single space for the operating environment (STACK Y).
 *> §2023:15.65.4 RV1: the value has no trailing spaces, so its last
 *> character is no space (NO TRAILING SPACE).
 *> §2023:15.65.1: the type is alphanumeric, so NATIONAL-OF takes the
 *> value.
-*> Fails if ACTIVATING gives the element itself or the main program, or
-*> if the value is padded.
+*> Fails if ACTIVATING gives the element itself or the main program, if
+*> TOP-LEVEL gives the activating element, if STACK leaves an element
+*> out or turns the order round, or if the value is padded.
 IDENTIFICATION DIVISION.
 FUNCTION-ID. MNFUN.
 DATA DIVISION.
@@ -83,7 +90,7 @@ MAIN-P.
     ELSE DISPLAY "CALL     N" END-IF
     MOVE FUNCTION MODULE-NAME(CURRENT) TO OWN
     IF OWN = NM DISPLAY "THE SAME NAME" END-IF
-    CALL "MNSUB2" USING OWN
+    CALL "MNSUB2" USING OWN NM
     GOBACK.
 END PROGRAM MNSUB.
 IDENTIFICATION DIVISION.
@@ -97,13 +104,24 @@ DATA DIVISION.
 WORKING-STORAGE SECTION.
 01 OWN PIC X(60).
 01 F PIC X.
+01 LST PIC X(200) VALUE SPACES.
 LINKAGE SECTION.
 01 NM PIC X(60).
-PROCEDURE DIVISION USING NM.
+01 TOPNM PIC X(60).
+PROCEDURE DIVISION USING NM TOPNM.
 MAIN-P.
     IF FUNCTION MODULE-NAME(ACTIVATING) = NM DISPLAY "CALL     Y"
     ELSE DISPLAY "CALL     N" END-IF
     MOVE FUNCTION MODULE-NAME(CURRENT) TO OWN
+    IF FUNCTION MODULE-NAME(TOP-LEVEL) = TOPNM
+        DISPLAY "TOP-LEVEL Y"
+    ELSE DISPLAY "TOP-LEVEL N" END-IF
+    STRING FUNCTION MODULE-NAME(CURRENT) ";"
+        FUNCTION MODULE-NAME(ACTIVATING) ";"
+        FUNCTION MODULE-NAME(TOP-LEVEL) "; "
+        DELIMITED BY SIZE INTO LST
+    IF FUNCTION MODULE-NAME(STACK) = LST DISPLAY "STACK     Y"
+    ELSE DISPLAY "STACK     N" END-IF
     MOVE FUNCTION MNFUN(OWN) TO F
     DISPLAY "SUB FUNCTION " F
     INVOKE MNCLS "MNMETH" USING OWN RETURNING F

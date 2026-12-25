@@ -8,4 +8,6 @@
   {"test": "2014-SR-13_18_32_2-3-2-ok", "test-digest": "e5121d82a561c79a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "justified-on-a-numeric-item", "test-digest": "ae17580ddd0f48e3", "shows": ["numeric"], "how": "read", "reader": "opus"},
   {"test": "justified-on-a-numeric-item-ok", "test-digest": "a5f187823d18ae11", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb518_clause_placement_legal", "test-digest": "961142361097bfed", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb518_clause_placement_legal", "test-digest": "961142361097bfed", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb9231-justified-alphanumeric-edited-85", "test-digest": "ca5a3663dfb48cc7", "shows": ["alphanumeric-edited"], "how": "read", "reader": "opus"},
+  {"test": "pb9231-justified-alphanumeric-edited-85-ok", "test-digest": "d5df54b70ba1d55b", "shows": [], "how": "read", "reader": "opus"}]}

@@ -4,5 +4,6 @@
   {"id": "retry-fails", "text": "with the RETRY phrase, too, when the file remains locked", "observable": "yes", "restricts": "no"},
   {"id": "attempts", "text": "with the RETRY phrase the file is deleted at a further attempt, when the lock has ended meanwhile", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "delete_file_retry_deletes_at_a_further_attempt", "test-digest": "181ad231c3c33391", "shows": ["conflict", "attempts"], "how": "read", "reader": "opus"},
   {"test": "pb142_retry_conflict_class_ec", "test-digest": "93b8775d9ee634d5", "shows": ["conflict", "retry-fails"], "how": "read", "reader": "opus"},
   {"test": "pb3492_keyed_file_replaced_or_removed", "test-digest": "09fac59ea3762a3b", "shows": [], "how": "read", "reader": "opus"}]}

@@ -3,4 +3,5 @@
   {"id": "order", "text": "duplicates come in the order in which WRITE and REWRITE released them", "observable": "yes", "restricts": "no"},
   {"id": "release-not-key", "text": "duplicates written in another order than that of their prime record keys come in the order of the WRITE statements", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g85_bf18_08", "test-digest": "6077fdb5dd9fc826", "shows": ["release-not-key"], "how": "read", "reader": "opus"},
   {"test": "pb7032_indexed_duplicate_keys_85", "test-digest": "d2a563a4c90a0638", "shows": ["order"], "how": "read", "reader": "opus"}]}

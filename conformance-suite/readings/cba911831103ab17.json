@@ -4,7 +4,9 @@
   {"id": "space-before", "text": "the operator must be preceded by a space", "observable": "yes", "restricts": "yes"},
   {"id": "space-after", "text": "and followed by a space", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "1985-GR-VI_6_2_2-T1_1", "test-digest": "8492d8ee19e07e54", "shows": ["operators"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_6_2_2-T1_1", "test-digest": "85f16d8dfca1aa2e", "shows": ["operators"], "how": "read", "reader": "opus"},
+  {"test": "arithmetic_operators_with_spaces_control", "test-digest": "5284627621aefc84", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "binary-operator-no-space-before", "test-digest": "3e791687adea92e2", "shows": ["space-before"], "how": "read", "reader": "opus"},
   {"test": "pb5924-arith-op-spaced-85", "test-digest": "97f61bea80ee8330", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5924-arith-op-unspaced-85", "test-digest": "2d58c7ecc9d8d252", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5924-arith-op-unspaced-85-control", "test-digest": "680676df25af1cd9", "shows": [], "how": "read", "reader": "opus"},

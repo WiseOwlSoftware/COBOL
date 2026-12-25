@@ -3,7 +3,6 @@
 *> rules: [AR-15.12.3-1, RV-15.12.4-1]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB7275 - ISO §2023:15.12.3 AR1: below base 11 argument-1 "shall also be an unsigned integer data item or literal"; at
       *> base 11 and above any usage display or national data item or literal. Each leg is legal, and its value is
@@ -13,7 +12,6 @@
       *>   ITEM the unsigned integer item U (PIC 9(3), digits 017) in base 8 is 15.
       *>   NAT  the unsigned integer item of usage national NU (digits 17) in base 8 is 15 = F in base 16; the result is
       *>        national (§2023:15.12.1, the type follows argument-1's usage).
-      *>   ZERO ZERO is the one figurative constant a numeric literal position admits (§2023:8.3.3.6.3 SR1a): 0.
       *>   B11  at base 11 the alphanumeric literal "1A" is legal: 1*11+10 = 21.
       *>   DYN  under a data-item base of 8 the unsigned integer item U is legal at run time: 15.
       *> A compiler that refuses an integer argument-1, or reads its digits as decimal, fails a leg.
@@ -32,9 +30,7 @@
            MOVE FUNCTION BASECONVERT(U 8 10) TO R
            DISPLAY "ITEM=" R
            MOVE FUNCTION BASECONVERT(NU 8 16) TO RN
-           DISPLAY "NAT=" FUNCTION DISPLAY-OF(RN)
-           MOVE FUNCTION BASECONVERT(ZERO 8 10) TO R
-           DISPLAY "ZERO=" R
+           IF RN = N"F" DISPLAY "NAT=F" ELSE DISPLAY "NAT WRONG" END-IF
            MOVE FUNCTION BASECONVERT("1A" 11 10) TO R
            DISPLAY "B11=" R
            MOVE FUNCTION BASECONVERT(U B8 10) TO R

@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: g85_bf17_02
       *> rules: [1985-SR-VI.6.21.3-12, 1985-FMT-VI.6.21.2,
-      *>    1985-GR-VI.6.21.4-10]
-      *> accept: [85, 2002]
+      *>    1985-GR-VI.6.21.4-10, 2002-SR-14.8.27.2-10,
+      *>    2014-SR-14.9.27.2-10, SR-14.9.28.3-9]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> §1985:VI.6.21.3 SR12 - at least six AFTER phrases are

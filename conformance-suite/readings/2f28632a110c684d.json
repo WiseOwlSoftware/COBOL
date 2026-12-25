@@ -7,5 +7,5 @@
   {"id": "no-step-line", "text": "without STEP the relative LINE numbers", "observable": "yes", "restricts": "no"},
   {"id": "no-step-column", "text": "without STEP the relative COLUMN numbers", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "report_occurs_intervals", "test-digest": "a53dd7e1e6975494", "shows": ["column", "group", "no-step-column"], "how": "read", "reader": "sonnet"},
+  {"test": "report_occurs_intervals", "test-digest": "193fe1b97649e1ab", "shows": ["column", "group", "line", "lines", "no-step-line", "no-step-column"], "how": "read", "reader": "opus"},
   {"test": "suite14_report_step_intervals", "test-digest": "c4afb019b89f7bfc", "shows": ["line", "lines", "no-step-line"], "how": "read", "reader": "claude-opus-5-6"}]}

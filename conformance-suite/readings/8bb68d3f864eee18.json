@@ -10,6 +10,7 @@
   {"test": "2002-SR-8_4_1_1-6", "test-digest": "52ae72a0616f7699", "shows": ["shall"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_4_1_1-6-control", "test-digest": "0c562beb9fcd888a", "shows": ["qualified"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_4_1_1-6-legal", "test-digest": "88667ca46e514bb1", "shows": ["qualified", "not-all"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-8_4_1_1_2-9", "test-digest": "8bb7fdc20161fa99", "shows": ["line-counter"], "how": "read", "reader": "opus"},
   {"test": "g2-qual-linage-counter-two-fds-unqualified", "test-digest": "581583860162945d", "shows": ["linage"], "how": "read", "reader": "opus"},
   {"test": "g2-qual-linage-counter-two-fds-unqualified-control", "test-digest": "5aaf9152deff40d8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1049-unqualified-counter-two-reports", "test-digest": "1b86c2ebe6e48647", "shows": ["report-counter"], "how": "read", "reader": "opus"}]}

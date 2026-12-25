@@ -8,13 +8,17 @@
   {"id": "numeric-literal", "text": "numeric literals with alphabet-name-1 are refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-14_9_12_2-3", "test-digest": "32c7a92b618f16dc", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
-  {"test": "2014-SR-14_9_12_2-3-legal", "test-digest": "c6ccb63975f414b3", "shows": ["alphabetic-identifier"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_12_2-3-legal", "test-digest": "3165fd135277446f", "shows": ["alphabetic-identifier"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_12_2-3-ok", "test-digest": "a433ff7f0c88f16c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_13_3-3", "test-digest": "7a50b6e69b33eac5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "evaluate-national-items-in-alphanumeric-alphabet", "test-digest": "4d2a7baf5101ce83", "shows": ["national-identifier"], "how": "read", "reader": "opus"},
+  {"test": "evaluate-national-items-in-alphanumeric-alphabet-ok", "test-digest": "9d816e419e31e3e2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "evaluate_range_in_alphabet", "test-digest": "fdd8fc8897bf6a6b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2eva03_cd_range_alphabet", "test-digest": "85366b96a9c62dae", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb398-range-alphabet-class-mismatch", "test-digest": "e3186ff386c335cc", "shows": ["national"], "how": "read", "reader": "opus"},
   {"test": "pb398-range-alphabet-class-mismatch-ok", "test-digest": "8ae1c7f82c915653", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb398-range-alphabet-numeric-operands", "test-digest": "aa66d1b25fb32ca7", "shows": ["numeric-literal"], "how": "read", "reader": "opus"},
+  {"test": "pb398-range-alphabet-numeric-operands-ok", "test-digest": "924626ad5d873e9e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb398_range_in_alphabet", "test-digest": "fd3d6824e5f9210f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb843-range-identifier-alphabet-numeric", "test-digest": "8dec9db36d8819fc", "shows": ["class"], "how": "read", "reader": "opus"},
   {"test": "pb843-range-identifier-alphabet-numeric-ok", "test-digest": "7a88efb19a6e243e", "shows": [], "how": "read", "reader": "opus"}]}

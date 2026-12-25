@@ -15,12 +15,13 @@
   {"id": "strong-type", "text": "g) A type declaration described with the STRONG phrase", "observable": "yes", "restricts": "yes"},
   {"id": "strong-group", "text": "g) or a group item subordinate to such a type declaration", "observable": "yes", "restricts": "yes"},
   {"id": "variable-length-group", "text": "h) A variable-length group", "observable": "yes", "restricts": "yes"},
-  {"id": "format-4", "text": "FORMATS 3 AND 4: the exceptions bind a condition-name of format 4 too", "observable": "yes", "restricts": "yes"}],
+  {"id": "format-4", "text": "FORMATS 3 AND 4: the exceptions bind a condition-name of format 4 too", "observable": "yes", "restricts": "yes"},
+  {"id": "format-4-accepted", "text": "format 4: a level 88 entry of the validation format may be associated with a data item that no exception names", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "message-tag-refused-condition-name", "test-digest": "af2a5f04e35904b0", "shows": ["class-message-tag"], "how": "read", "reader": "opus"},
   {"test": "message-tag-refused-condition-name-ok", "test-digest": "2e2847376a2145b9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb488-cond-var-alphanumeric-group-usage", "test-digest": "202f599d77823a93", "shows": ["group-usage"], "how": "read", "reader": "opus"},
-  {"test": "pb488-cond-var-alphanumeric-group-usage-ok", "test-digest": "b99781cae0c0c301", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb488-cond-var-alphanumeric-group-usage-ok", "test-digest": "e88fecea3a3a26bb", "shows": ["any-entry"], "how": "read", "reader": "opus"},
   {"test": "pb488-cond-var-any-length", "test-digest": "9c5021b7efb6c3e7", "shows": ["any-length"], "how": "read", "reader": "opus"},
   {"test": "pb488-cond-var-any-length-ok", "test-digest": "e1f82d9f2b82aee7", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb488-cond-var-class-index", "test-digest": "231e7d6f3044637f", "shows": ["class-index"], "how": "read", "reader": "opus"},
@@ -45,4 +46,6 @@
   {"test": "pb488-cond-var-variable-length-group-dynamic-capacity-ok", "test-digest": "c4bd52fa647357fb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb488_condition_name_associations_ok", "test-digest": "d9010df8d9be1c94", "shows": ["any-entry"], "how": "read", "reader": "opus"},
   {"test": "pb5713-condition-name-table-value", "test-digest": "4a4c6bb76cfbb0b2", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb5713-condition-name-table-value-ok", "test-digest": "1bf5d3aa85bd60b5", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb5713-condition-name-table-value-ok", "test-digest": "1bf5d3aa85bd60b5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "validation-condition-name-of-a-group-justified", "test-digest": "b61e9ac00be15fec", "shows": ["group-justified", "format-4"], "how": "read", "reader": "opus"},
+  {"test": "validation-condition-name-of-a-group-justified-ok", "test-digest": "20aeba1e248b1faf", "shows": ["format-4-accepted"], "how": "read", "reader": "opus"}]}

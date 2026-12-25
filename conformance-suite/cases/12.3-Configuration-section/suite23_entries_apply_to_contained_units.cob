@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: suite23_entries_apply_to_contained_units
-*> rules: [GR-12.3.4-1, GR-12.3.6.4-1]
-*> accept: {from: 2023}
+*> rules: [GR-12.3.4-1, GR-12.3.6.4-1, 2014-GR-12.3.3-1]
+*> accept: {from: 2014}
 *> source-format: free
 *>---
 *> §2023:12.3.4 GR1: "The entries explicitly or implicitly specified in the configuration section of a source unit that contains

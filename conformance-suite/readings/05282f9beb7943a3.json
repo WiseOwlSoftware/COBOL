@@ -5,8 +5,10 @@
   {"id": "one", "text": "with one report the unqualified reference is accepted", "observable": "yes", "restricts": "no"},
   {"id": "own", "text": "the implicit qualifier is the report of the entry, the first of the program or not", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb1456_other_report_counters_85", "test-digest": "e0599788ac95d02e", "shows": ["report-section"], "how": "read", "reader": "opus"},
-  {"test": "r85-page-counter-of-two-reports-not-qualified", "test-digest": "7ce6d9e5e21d31b0", "shows": ["procedure"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XIII_3_5_5-6", "test-digest": "4a9678eb786e316a", "shows": ["one"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf35_07", "test-digest": "76e712e61b69a423", "shows": ["own"], "how": "read", "reader": "opus"},
+  {"test": "pb1456_other_report_counters_85", "test-digest": "ff2139dddfcc0378", "shows": ["report-section", "own"], "how": "read", "reader": "opus"},
+  {"test": "r85-page-counter-of-two-reports-not-qualified", "test-digest": "24840b7aab8a4b13", "shows": ["procedure"], "how": "read", "reader": "opus"},
   {"test": "r85-page-counter-of-two-reports-not-qualified-control", "test-digest": "437353d8f2abdd45", "shows": [], "how": "read", "reader": "opus"},
   {"test": "rw85-counters-of-two-reports-ok", "test-digest": "d93edff2b6213f1b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "rw85-page-counter-of-no-report", "test-digest": "3c074a9e8ba2fed4", "shows": ["procedure"], "how": "read", "reader": "opus"}]}

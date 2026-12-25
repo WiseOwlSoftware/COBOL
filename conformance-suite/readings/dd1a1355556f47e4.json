@@ -3,5 +3,8 @@
   {"id": "data-name-1", "text": "data-name-1", "observable": "yes", "restricts": "yes"},
   {"id": "data-name-2", "text": "data-name-2", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2014-SR-12_4_4_5_2-5", "test-digest": "649c7281604e6052", "shows": ["data-name-2"], "how": "read", "reader": "opus"},
-  {"test": "pb1025-alternate-key-beyond-minimum", "test-digest": "faaa8e8fb909b781", "shows": ["data-name-1"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-12_3_4_5_2-5", "test-digest": "314fc37e68ff683f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-12_4_4_5_2-5", "test-digest": "a2d1faba893c2c4e", "shows": ["data-name-2"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-12_4_4_5_2-5-control", "test-digest": "650f7c8327aa11e2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1025-alternate-key-beyond-minimum", "test-digest": "52625e1562bf02d9", "shows": ["data-name-1"], "how": "read", "reader": "opus"},
+  {"test": "pb1025-alternate-key-beyond-minimum-control", "test-digest": "d0781c7bd2990ac0", "shows": [], "how": "read", "reader": "opus"}]}

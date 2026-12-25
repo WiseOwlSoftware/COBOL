@@ -1,11 +1,13 @@
       *>--- conformance-case
       *> id: perform-times-noninteger-identifier-control
-      *> rules: [2002-SR-14.8.27.2-2, 1985-SR-VI.6.21.3-4]
-      *> accept: [85, 2002]
+      *> rules: [2002-SR-14.8.27.2-2, 1985-SR-VI.6.21.3-4,
+      *>    2014-SR-14.9.27.2-2, SR-14.9.28.3-2]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> The control of
-      *> perform-times-noninteger-identifier:
+      *> perform-times-noninteger-identifier and
+      *> perform-times-alphanumeric-identifier:
       *> the same program with the violation removed.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PFTNI-C.

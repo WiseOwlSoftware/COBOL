@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: w67q_pb1500_universal_no_match
 *> rules: [GR-9.3.6-L2.6, GR-9.3.6-L3.1, GR-9.3.6-L3.3,
-*>    2014-GR-9.3.6-L2.6, 2014-GR-9.3.6-L3.3, 2014-GR-9.3.6-L3.1]
+*>    2014-GR-9.3.6-L2.6, 2014-GR-9.3.6-L3.3, 2014-GR-9.3.6-L3.1,
+*>    GR-9.3.5.3-6, 2014-GR-9.3.5.2-6]
 *> accept: {from: 2014}
 *> requires: [A.3-46, A.4.12]
 *> source-format: free
@@ -61,6 +62,10 @@
       *>   rule 3: the two arguments' descriptions swapped
            INVOKE U "T" USING X3 N3.
            DISPLAY "AFTER-DESCRIPTION".
+      *>   rule 3 for each parameter: the first argument complies, and
+      *>   the second is numeric where LX is alphanumeric
+           INVOKE U "T" USING N3 N3.
+           DISPLAY "AFTER-SECOND".
       *>   the matching invocation is bound and runs
            INVOKE U "T" USING N3 X3.
            DISPLAY "AFTER-MATCH".

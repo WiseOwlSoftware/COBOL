@@ -8,6 +8,7 @@
   {"id": "not-native", "text": "the limit holds only when native arithmetic is in effect", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "ca4_giving_composite", "test-digest": "1540bd805dde1b78", "shows": ["giving"], "how": "read", "reader": "opus"},
+  {"test": "pb228_subtract_standard_decimal_order", "test-digest": "bdbef4d8a4b5fd64", "shows": ["not-native"], "how": "read", "reader": "opus"},
   {"test": "sr_14_9_44_3_1_corresponding_composite_per_pair", "test-digest": "f9aecbbc4165b66e", "shows": ["corr"], "how": "read", "reader": "opus"},
   {"test": "subtract-composite-of-all-operands", "test-digest": "ca2671a02ed2a1bd", "shows": ["format-1"], "how": "read", "reader": "opus"},
   {"test": "subtract-corresponding-composite-of-a-pair", "test-digest": "072fe6689eeace79", "shows": ["corr-limit"], "how": "read", "reader": "opus"},

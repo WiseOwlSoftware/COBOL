@@ -5,5 +5,5 @@
   {"id": "excluded-item", "text": "a subordinate elementary item that itself has the REDEFINES clause is left out", "observable": "yes", "restricts": "no"},
   {"id": "excluded-beneath", "text": "an item subordinate to an item with the REDEFINES clause is left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf13_04", "test-digest": "dc1e2f2aa10d790e", "shows": ["itself", "excluded-beneath"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf13_04", "test-digest": "2b4c9bd1c5c148c7", "shows": ["itself", "excluded-item", "excluded-beneath"], "how": "read", "reader": "opus"},
   {"test": "r85-initialize-item-beneath-a-redefinition", "test-digest": "25a5514c0685e7e3", "shows": ["beneath"], "how": "read", "reader": "opus"}]}

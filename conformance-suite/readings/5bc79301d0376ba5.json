@@ -12,4 +12,6 @@
   {"test": "r85-report-file-without-description", "test-digest": "0c6e4da9717f3e1e", "shows": ["described"], "how": "read", "reader": "opus"},
   {"test": "r85-report-file-without-description-control", "test-digest": "7ed55522684f8e62", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-report-file-without-entry", "test-digest": "5ec7a8791df94e8d", "shows": ["specified"], "how": "read", "reader": "opus"},
-  {"test": "r85-report-file-without-entry-control", "test-digest": "8474db161605d261", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "r85-report-file-without-entry-control", "test-digest": "8474db161605d261", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "report-file-described-in-the-container-only-85", "test-digest": "5c1d19dc29490039", "shows": ["same-program"], "how": "read", "reader": "opus"},
+  {"test": "report-file-described-in-the-container-only-85-control", "test-digest": "754587858330f459", "shows": [], "how": "read", "reader": "opus"}]}

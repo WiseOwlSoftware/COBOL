@@ -5,4 +5,5 @@
   {"id": "format-1", "text": "ALL FORMATS: a record of 3 bits under RECORD CONTAINS n: one byte", "observable": "yes", "restricts": "no"},
   {"id": "format-3", "text": "ALL FORMATS: a record of 3 bits under RECORD CONTAINS n TO m: one byte", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb1277_record_size_bit_byte_max", "test-digest": "1b2d65b7d3a69b91", "shows": ["byte"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1277_record_size_bit_byte_max", "test-digest": "1b2d65b7d3a69b91", "shows": ["byte"], "how": "read", "reader": "opus"},
+  {"test": "record_size_in_bytes_of_bit_items", "test-digest": "0fd5ec2759a22e13", "shows": ["byte", "format-1", "format-3"], "how": "read", "reader": "opus"}]}

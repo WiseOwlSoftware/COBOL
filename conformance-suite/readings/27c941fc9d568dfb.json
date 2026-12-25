@@ -7,6 +7,7 @@
  "pairs": [
   {"test": "r85-alphabet-also-literal-of-two-characters", "test-digest": "61298faec1f9c5d2", "shows": ["one-character"], "how": "read", "reader": "opus"},
   {"test": "r85-alphabet-also-literal-of-two-characters-control", "test-digest": "51883eb532d166d8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-alphabet-duplicate-character-control", "test-digest": "d23d351e78a9b1c6", "shows": ["longer-literal"], "how": "read", "reader": "opus"},
   {"test": "r85-alphabet-literal-not-integer", "test-digest": "081621c298544545", "shows": ["integer"], "how": "read", "reader": "opus"},
   {"test": "r85-alphabet-literal-not-integer-control", "test-digest": "d406443dea7de69f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-alphabet-literal-signed", "test-digest": "668c364b1b63197a", "shows": ["integer"], "how": "read", "reader": "opus"},

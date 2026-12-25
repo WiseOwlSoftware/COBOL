@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: fd-linage-indexed-ok
-      *> rules: [2002-SR-13.3.4.2-6, 2014-SR-13.4.4.2-6, SR-13.4.5.3-7]
-      *> accept: {from: 2002}
+      *> rules: [2002-SR-13.3.4.2-6, 2014-SR-13.4.4.2-6, SR-13.4.5.3-7,
+      *>    1985-SR-X.4.2.3-1, 1985-SR-X.4.2.3-2]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> The control of fd-linage-indexed: the same program without the

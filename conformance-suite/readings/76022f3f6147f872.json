@@ -5,4 +5,4 @@
   {"id": "implicit", "text": "the same after an implicit CANCEL", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g85_bf06_03", "test-digest": "77883ab474e97957", "shows": ["relation", "initial"], "how": "read", "reader": "opus"},
-  {"test": "g85_f02_09", "test-digest": "3ded7a6d78858c63", "shows": ["implicit"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_f02_09", "test-digest": "47c42c33a86a86cd", "shows": ["implicit"], "how": "read", "reader": "opus"}]}

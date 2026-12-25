@@ -17,6 +17,9 @@
 *> UCIOTH, which implements the interface and has no declarative of its own, selects the declarative of the
 *> interface.
 *> A compiler that takes the first match in the source displays INTERFACE for the first object.
+*> An object of UCINON, of no class that a USE statement names and without an IMPLEMENTS clause, satisfies neither a) nor
+*> b): no declarative is executed and the next statement is. A compiler that gives the statement with the interface
+*> every object that no class took displays INTERFACE for it.
 >>TURN EC-OO-EXCEPTION CHECKING ON
 IDENTIFICATION DIVISION.
 INTERFACE-ID. UCIIF.
@@ -51,6 +54,13 @@ OBJECT. IMPLEMENTS UCIIF.
 END OBJECT.
 END CLASS UCIOTH.
 IDENTIFICATION DIVISION.
+CLASS-ID. UCINON INHERITS FROM BASE.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS BASE.
+END CLASS UCINON.
+IDENTIFICATION DIVISION.
 PROGRAM-ID. UCIMAIN.
 ENVIRONMENT DIVISION.
 CONFIGURATION SECTION.
@@ -58,6 +68,7 @@ REPOSITORY.
     CLASS UCICLS
     CLASS UCISUB
     CLASS UCIOTH
+    CLASS UCINON
     INTERFACE UCIIF.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
@@ -85,6 +96,9 @@ M-P.
     RAISE O
     DISPLAY "OBJECT OF THE OTHER CLASS"
     INVOKE UCIOTH "NEW" RETURNING O
+    RAISE O
+    DISPLAY "OBJECT WITHOUT THE INTERFACE"
+    INVOKE UCINON "NEW" RETURNING O
     RAISE O
     DISPLAY "END"
     STOP RUN.

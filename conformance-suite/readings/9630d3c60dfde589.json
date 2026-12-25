@@ -9,5 +9,6 @@
   {"id": "directive", "text": ">> is the compiler directive indicator", "observable": "yes", "restricts": "no"},
   {"id": "invocation", "text": ":: is the method invocation operator", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "GR-7_2_3_4-10", "test-digest": "a1a4abf98472b558", "shows": ["text-copy"], "how": "read", "reader": "opus"},
   {"test": "pb1493_floating_comment_fixed", "test-digest": "e28d13f168e106d2", "shows": ["text-replace", "comment"], "how": "read", "reader": "opus"},
   {"test": "special_character_words", "test-digest": "cf502b3201347274", "shows": ["arithmetic", "relational", "concatenation", "text-replace", "comment", "directive", "invocation"], "how": "read", "reader": "opus"}]}

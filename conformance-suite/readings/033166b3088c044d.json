@@ -6,9 +6,12 @@
   {"id": "extend", "text": "The EXTEND phrase may be specified only once in the declaratives portion of a given procedure division", "observable": "yes", "restricts": "yes"},
   {"id": "two-divisions", "text": "the same phrase in the declaratives of two Procedure Divisions is allowed", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-VIII_4_8_4-1", "test-digest": "434f587c3c6521a1", "shows": ["two-divisions"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_45_2-7", "test-digest": "ae19d161fd41bd95", "shows": ["output"], "how": "read", "reader": "opus", "places": 3},
   {"test": "2014-SR-14_9_45_2-7-2", "test-digest": "efdd6ab8bcdcdf53", "shows": ["i-o"], "how": "read", "reader": "opus", "places": 3},
   {"test": "2014-SR-14_9_45_2-7-3", "test-digest": "88bad7a12d60dd68", "shows": ["extend"], "how": "read", "reader": "opus", "places": 3},
+  {"test": "g85_bf10_08", "test-digest": "c694866d7ec9158d", "shows": ["two-divisions"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf10_12", "test-digest": "32a5bac6ccc809d8", "shows": ["two-divisions"], "how": "read", "reader": "opus"},
   {"test": "g85_bf28_01", "test-digest": "e84aa11ab0c7ee36", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g85_bf28_02", "test-digest": "d26627a90eae1b9f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g85_bf28_03", "test-digest": "d87d107635f46025", "shows": [], "how": "read", "reader": "opus"},

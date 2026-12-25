@@ -6,7 +6,7 @@
   {"id": "next-sentence", "text": "NEXT SENTENCE goes to the next separator period", "observable": "yes", "restricts": "no"},
   {"id": "no-at-end", "text": "without the AT END phrase control passes to the end of the SEARCH statement when no condition is satisfied", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_6_22_4-1", "test-digest": "46fddab38a2092fb", "shows": ["no-at-end"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_6_22_4-1", "test-digest": "dbd5db398f349401", "shows": ["no-at-end"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_6_22_4-10", "test-digest": "42495e18fed9911d", "shows": ["beyond", "order"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_6_22_4-2", "test-digest": "c1911ef21b34f4cf", "shows": ["serial"], "how": "read", "reader": "opus"},
   {"test": "r85-search-next-sentence-inside-a-sentence", "test-digest": "efa0d3b538a9b6f0", "shows": ["next-sentence"], "how": "read", "reader": "opus"}]}

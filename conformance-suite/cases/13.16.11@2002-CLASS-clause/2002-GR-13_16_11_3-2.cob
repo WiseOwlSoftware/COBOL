@@ -1,19 +1,21 @@
       *>--- conformance-case
       *> id: 2002-GR-13_16_11_3-2
-      *> rules: [2002-GR-13.16.11.3-2, 2014-GR-13.18.11.3-2]
-      *> accept: [2002, 2014]
+      *> rules: [2002-GR-13.16.11.3-2, 2014-GR-13.18.11.3-2,
+      *>    GR-13.18.11.4-2]
+      *> accept: {from: 2002}
       *> requires: [A.4.14]
       *> source-format: fixed
       *>---
-      *> §2002:13.16.11.3 GR2 (CLASS clause). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: GR2:
-      *> CLASS takes effect only if the indicator is still valid on
-      *> format. F3 is invalid on format, so no content error. The THRU
-      *> ranges, though, depend on the native set; by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:13.16.11.3 GR2 (§2014:13.18.11.3 GR2, §2023:13.18.11.4
+      *> GR2): "the CLASS clause takes effect only if the item's
+      *> associated internal indicator is still set to its initial valid
+      *> value, indicating that no errors occurred during the format
+      *> validation stage." F1 is valid on format, and its content is of
+      *> the class DIGS or not. F3 with A1Z is invalid on format, so
+      *> CLASS does not take effect: there is no content error, though 1
+      *> and Z are not in the class LETAM.
+      *> Fails if the CLASS clause is applied to an item that is already
+      *> invalid on format.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CLSVAL.
        ENVIRONMENT DIVISION.

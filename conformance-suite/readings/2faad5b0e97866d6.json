@@ -4,7 +4,7 @@
   {"id": "first", "text": "The FIRST phrase is transitive across the operands that follow it until another ALL, FIRST, or LEADING phrase is encountered", "observable": "yes", "restricts": "no"},
   {"id": "leading", "text": "The LEADING phrase is transitive across the operands that follow it until another ALL, FIRST, or LEADING phrase is encountered", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf16_01", "test-digest": "f74fa66786932b3b", "shows": ["all", "first", "leading"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g85_bf16_01", "test-digest": "b62f3e5e8d4a7e3e", "shows": ["all", "first", "leading"], "how": "read", "reader": "opus"},
   {"test": "inspect_replacing_first_repeated", "test-digest": "d4b95522c04446be", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "l1p5_inspect_general_rules", "test-digest": "30b792981fb1d31c", "shows": ["all", "first"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb1125_inspect_printed_format_shapes", "test-digest": "c205087933651fb6", "shows": ["first"], "how": "read", "reader": "claude-opus-5-6"}]}

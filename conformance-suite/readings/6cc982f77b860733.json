@@ -8,5 +8,6 @@
   {"id": "communication", "text": "communication section records are internal", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-8_6_2-p5-legal", "test-digest": "03817861e40c4f22", "shows": ["local-storage"], "how": "read", "reader": "opus"},
+  {"test": "cd-initial-clause-in-each-program", "test-digest": "d98bd6908a82a5be", "shows": ["communication"], "how": "read", "reader": "opus"},
   {"test": "local_report_name", "test-digest": "ba41013306442dc8", "shows": ["report"], "how": "read", "reader": "opus"},
   {"test": "suite14_local_and_linkage_records_internal", "test-digest": "b400127804f8bc95", "shows": ["local-storage", "linkage"], "how": "read", "reader": "opus"}]}

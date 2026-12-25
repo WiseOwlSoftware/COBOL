@@ -8,4 +8,6 @@
  "pairs": [
   {"test": "pb5579_write_file_sequential", "test-digest": "9a2dbcefee50efb2", "shows": ["write"], "how": "read", "reader": "opus"},
   {"test": "pb8135_write_file_operand_size_depending", "test-digest": "bc1b033a6794bf26", "shows": ["identifier-record", "literal-record"], "how": "read", "reader": "opus"},
-  {"test": "suite14_write_file_function_length", "test-digest": "f664adcc66b6fd08", "shows": ["function-record"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_write_file_function_length", "test-digest": "f664adcc66b6fd08", "shows": ["function-record"], "how": "read", "reader": "opus"},
+  {"test": "write_file_from_a_binary_item_and_a_national_literal", "test-digest": "9add8834a75b6bbe", "shows": ["write", "identifier-record", "literal-record"], "how": "read", "reader": "opus"},
+  {"test": "write_file_from_a_national_function", "test-digest": "2a844789dcc4aaf2", "shows": ["write", "function-national"], "how": "read", "reader": "opus"}]}

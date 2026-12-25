@@ -9,5 +9,5 @@
   {"test": "pb399-evaluate-more-objects-than-subjects", "test-digest": "f1eda012a4a557e6", "shows": ["more"], "how": "read", "reader": "opus"},
   {"test": "pb399-evaluate-more-objects-than-subjects-ok", "test-digest": "6021498e811f1086", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb399_evaluate_selection_set_shapes", "test-digest": "56d6bae341f71e01", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "r85-evaluate-fewer-objects-in-a-later-when", "test-digest": "ae95d0e08fe2fc10", "shows": ["fewer", "each-set"], "how": "read", "reader": "opus"},
+  {"test": "r85-evaluate-fewer-objects-in-a-later-when", "test-digest": "7e3f08e94caa65e0", "shows": ["fewer", "each-set"], "how": "read", "reader": "opus"},
   {"test": "r85-evaluate-fewer-objects-in-a-later-when-control", "test-digest": "6e1e92d40803b427", "shows": [], "how": "read", "reader": "opus"}]}

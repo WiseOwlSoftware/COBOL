@@ -5,4 +5,4 @@
   {"id": "neither", "text": "the header without a paragraph", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "FMT-12_4_2", "test-digest": "5515e383df5fb056", "shows": ["file-control"], "how": "read", "reader": "opus"},
-  {"test": "l1c16_io_section_paragraphs", "test-digest": "9356770d67db95eb", "shows": ["file-control", "i-o-control", "neither"], "how": "read", "reader": "opus"}]}
+  {"test": "l1c16_io_section_paragraphs", "test-digest": "f9bb782fd0c60a7c", "shows": ["file-control", "i-o-control", "neither"], "how": "read", "reader": "opus"}]}

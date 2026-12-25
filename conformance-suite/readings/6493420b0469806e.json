@@ -5,4 +5,4 @@
   {"id": "exit", "text": "cancelled by EXIT PROGRAM of an initial program", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-X_5_3_4-7", "test-digest": "0ecf2c6ad391d251", "shows": ["operand"], "how": "read", "reader": "opus"},
-  {"test": "g85_f02_09", "test-digest": "3ded7a6d78858c63", "shows": ["exit"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_f02_09", "test-digest": "47c42c33a86a86cd", "shows": ["exit"], "how": "read", "reader": "opus"}]}

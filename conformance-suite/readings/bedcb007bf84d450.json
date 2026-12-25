@@ -3,5 +3,7 @@
   {"id": "digits", "text": "with ROUNDED the item is rounded to the digits of the resultant-identifier", "observable": "yes", "restricts": "no"},
   {"id": "not-first-to-31", "text": "under the INTERMEDIATE ROUNDING phrase of the subclause it is not rounded to 31 digits before that", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-8_8_1_3_1_3-p2", "test-digest": "c8734ad265a97c4f", "shows": ["digits"], "how": "read", "reader": "opus", "places": 2},
+  {"test": "2002-GR-8_8_1_3_1_3-p2", "test-digest": "45bf96e25f543ebc", "shows": ["digits"], "how": "read", "reader": "opus", "places": 2},
+  {"test": "2014-GR-8_8_1_3_1_3_2-p2", "test-digest": "273ab59de2d4b9c5", "shows": ["digits", "not-first-to-31"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-8_8_1_3_1_3_4-p2", "test-digest": "ae4727617d6fdef4", "shows": ["digits", "not-first-to-31"], "how": "read", "reader": "opus"},
   {"test": "pb5575_standard_rounded_truncation_is_a_phrase", "test-digest": "89361d31f6314174", "shows": ["digits", "not-first-to-31"], "how": "read", "reader": "opus"}]}

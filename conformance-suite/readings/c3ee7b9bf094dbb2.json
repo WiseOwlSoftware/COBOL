@@ -7,5 +7,7 @@
   {"id": "a-other-existing-record", "text": "sequential access, the prime key is that of another record that exists", "observable": "yes", "restricts": "no"},
   {"id": "c-duplicates-allowed", "text": "an equal alternate key for which duplicates are allowed is no invalid key", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "e85-idx-rewrite-creates-duplicate", "test-digest": "f82a6e832a591fcb", "shows": ["c-duplicates-allowed"], "how": "read", "reader": "opus"},
   {"test": "g85_f16_07", "test-digest": "279c3cc7393e5fa4", "shows": ["a", "b-dynamic", "c"], "how": "read", "reader": "opus"},
+  {"test": "l1c26_rewrite_indexed_prime_key", "test-digest": "90e5a489526f4789", "shows": ["a", "b-dynamic", "a-other-existing-record"], "how": "read", "reader": "opus"},
   {"test": "l1c26_rewrite_relative_invalid_key-indexed-use-85", "test-digest": "495027a4f70af345", "shows": ["b-random"], "how": "read", "reader": "opus"}]}

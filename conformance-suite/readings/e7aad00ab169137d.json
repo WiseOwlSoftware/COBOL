@@ -11,5 +11,6 @@
   {"test": "2002-RV-15_70-p2", "test-digest": "778ace8891fa1767", "shows": ["num", "many", "type", "value"], "how": "read", "reader": "opus"},
   {"test": "AR-15_86_3-1", "test-digest": "e990a9f92a1753c2", "shows": ["num", "many", "value"], "how": "read", "reader": "opus"},
   {"test": "g85_f39_04", "test-digest": "86959f9b09d79662", "shows": ["num", "num-fraction", "many", "value"], "how": "read", "reader": "opus"},
+  {"test": "numeric_type_functions_return_fractions_2", "test-digest": "b1cdeeeaf16e724c", "shows": ["num", "many", "type", "value"], "how": "read", "reader": "opus"},
   {"test": "pb1565_variadic_exact_argument_list", "test-digest": "0b4c5630ee1a3883", "shows": ["num", "many", "type", "value"], "how": "read", "reader": "opus"},
   {"test": "pb257_variance_eae_native", "test-digest": "f3c852d606c09cda", "shows": ["num", "many", "value"], "how": "read", "reader": "opus"}]}

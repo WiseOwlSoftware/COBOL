@@ -14,4 +14,5 @@
   {"test": "pb367b_sort_use_not_normal", "test-digest": "b5719d5f36ee5b65", "shows": ["resume"], "how": "read", "reader": "opus"},
   {"test": "pb8080_declarative_completion_sort", "test-digest": "0dae6a007f064629", "shows": ["fatal", "none"], "how": "read", "reader": "opus"},
   {"test": "strong14_fatal_condition_in_a_declarative", "test-digest": "911a31803f34a0a9", "shows": ["fatal"], "how": "read", "reader": "opus"},
-  {"test": "strong14_stop_in_a_declarative", "test-digest": "79599f60f5719366", "shows": ["stop", "none"], "how": "read", "reader": "opus"}]}
+  {"test": "strong14_stop_in_a_declarative", "test-digest": "79599f60f5719366", "shows": ["stop", "none"], "how": "read", "reader": "opus"},
+  {"test": "table13-fatal-i-o-ends-the-sort", "test-digest": "3f2fc563ebfb88bd", "shows": ["none", "other-element"], "how": "read", "reader": "opus"}]}

@@ -1,15 +1,19 @@
       *>--- conformance-case
       *> id: 2014-GR-14_9_17_3-5
-      *> rules: [2014-GR-14.9.17.3-5]
-      *> accept: [2014]
+      *> rules: [2014-GR-14.9.17.3-5, 2002-GR-14.8.17.3-5,
+      *>    GR-14.9.18.4-6]
+      *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:14.9.17.3 GR5 (GOBACK statement). An output test: the
-      *> program must translate and run at 2014 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by inventory-2014 r17 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:14.9.17.3 GR5 (§2002:14.8.17.3 GR5, §2023:14.9.18.4
+      *> GR6): EC-FLOW-GLOBAL-GOBACK is set to exist by a GOBACK within
+      *> the range of a GLOBAL declarative where "that USE statement is
+      *> specified in the same program as the GOBACK statement".
+      *> The READ at the end of the empty file runs the GLOBAL
+      *> declarative, which calls GR5SUB. Its GOBACK stands in another
+      *> program, so it raises nothing, though checking is on there,
+      *> and returns into the declarative.
+      *> Fails if the run unit has one flag "in a GLOBAL declarative".
        >>TURN EC-FLOW-GLOBAL-GOBACK CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. GR5OP.

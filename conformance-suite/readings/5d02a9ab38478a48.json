@@ -9,5 +9,8 @@
   {"test": "SR-14_9_30_3-5", "test-digest": "f3668e281ce68b10", "shows": [], "how": "read", "reader": "opus"},
   {"test": "apply-commit-read-lock", "test-digest": "c0d0c7542decc2a8", "shows": ["with-lock"], "how": "read", "reader": "opus"},
   {"test": "apply-commit-read-lock-control", "test-digest": "7ee667d4b085bdb8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2rd-format-arms", "test-digest": "1459678166644d45", "shows": ["no-apply-commit-accepted"], "how": "read", "reader": "opus"},
   {"test": "read-apply-commit-ignoring-lock", "test-digest": "18c778990fa9c9ed", "shows": ["ignoring"], "how": "read", "reader": "opus"},
-  {"test": "read-apply-commit-with-no-lock", "test-digest": "01036954137fb69e", "shows": ["no-lock"], "how": "read", "reader": "opus"}]}
+  {"test": "read-apply-commit-with-no-lock", "test-digest": "01036954137fb69e", "shows": ["no-lock"], "how": "read", "reader": "opus"},
+  {"test": "read-random-apply-commit-with-lock", "test-digest": "cc55733e0fb90895", "shows": ["with-lock", "format-2"], "how": "read", "reader": "opus"},
+  {"test": "read-random-apply-commit-with-lock-control", "test-digest": "368f6f7621c2f502", "shows": [], "how": "read", "reader": "opus"}]}

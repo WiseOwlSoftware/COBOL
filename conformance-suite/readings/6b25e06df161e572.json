@@ -28,6 +28,7 @@
   {"test": "repository-type-of-another-name", "test-digest": "3618777b70c517d0", "shows": ["name"], "how": "read", "reader": "opus"},
   {"test": "type-aligned-clause-differs", "test-digest": "5e116b9f516cf7b7", "shows": ["aligned"], "how": "read", "reader": "opus"},
   {"test": "type-external-clause-differs", "test-digest": "ce525df48dfa09ab", "shows": ["external"], "how": "read", "reader": "opus"},
+  {"test": "type-item-position-differs", "test-digest": "8013f4a1078c8a9f", "shows": ["position"], "how": "read", "reader": "opus"},
   {"test": "type-one-item-against-two", "test-digest": "63cce2fa26e71156", "shows": ["length"], "how": "read", "reader": "opus"},
   {"test": "type-strong-phrase-differs", "test-digest": "6a1467a9627fa670", "shows": ["strong"], "how": "read", "reader": "opus"},
   {"test": "type-synchronized-clause-differs", "test-digest": "33a1d7c36d6640d8", "shows": ["synchronized"], "how": "read", "reader": "opus"},

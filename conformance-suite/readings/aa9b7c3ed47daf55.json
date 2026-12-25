@@ -7,5 +7,5 @@
   {"id": "zero", "text": "b) every position Z, value zero: spaces (positions right of the point among them)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-13_18_40_5-15", "test-digest": "ac835323f68ed3f3", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "locale_picture_symbols_and_their_order", "test-digest": "b1206ca43653b325", "shows": ["stop-digit", "stop-position", "stop-point"], "how": "read", "reader": "opus"},
-  {"test": "suite23_locale_picture_every_pair", "test-digest": "687fc1a03df812ef", "shows": ["stop-digit"], "how": "read", "reader": "opus"}]}
+  {"test": "locale_picture_symbols_and_their_order", "test-digest": "48dc9b20fb9dc85a", "shows": ["stop-digit", "stop-position", "stop-point", "nonzero", "zero"], "how": "read", "reader": "opus"},
+  {"test": "suite23_locale_picture_every_pair", "test-digest": "957f701a546c9f91", "shows": ["stop-digit"], "how": "read", "reader": "opus"}]}

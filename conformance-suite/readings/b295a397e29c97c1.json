@@ -4,5 +4,7 @@
   {"id": "contained", "text": "the word as a user-defined word in a contained program", "observable": "yes", "restricts": "yes"},
   {"id": "outside", "text": "outside the scope of the paragraph the word is free", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-SR-12_2_7_2-12", "test-digest": "3828a70217c42ca4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1083-alphabet-name-intrinsic", "test-digest": "c3781943c09901f8", "shows": ["own"], "how": "read", "reader": "opus"},
+  {"test": "pb1083-alphabet-name-intrinsic-control", "test-digest": "79fcf63c759d8c74", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite23_named_intrinsic_scope", "test-digest": "a96022f0d72351c7", "shows": ["outside"], "how": "read", "reader": "opus"}]}

@@ -4,4 +4,5 @@
   {"id": "b", "text": "a changed alternate key moves the record, last within its new duplicates", "observable": "yes", "restricts": "no"},
   {"id": "each-key-by-itself", "text": "when one alternate key changes, the order by another alternate key that does not change stays", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "e85-idx-rewrite-order-of-each-alternate-key", "test-digest": "0a880b394f7dec47", "shows": ["a", "b", "each-key-by-itself"], "how": "read", "reader": "opus"},
   {"test": "pb7032_indexed_duplicate_keys_85", "test-digest": "d2a563a4c90a0638", "shows": ["a", "b"], "how": "read", "reader": "opus"}]}

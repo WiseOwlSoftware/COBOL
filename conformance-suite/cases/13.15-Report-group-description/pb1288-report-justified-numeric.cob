@@ -1,8 +1,11 @@
 *>--- conformance-case
 *> id: pb1288-report-justified-numeric
-*> rules: [GR-13.15.4-2, 2014-GR-13.15.3-2]
+*> rules: [GR-13.15.4-2, 2014-GR-13.15.3-2, 2002-GR-13.13.3-2]
+*> flag: {kind: syntax, at: {from: 2002}, why: "a syntax rule of the clause,
+*>    which the general rule applies to the report group entry"}
+*> control: pb1288-report-justified-numeric-control
+*> requires: [A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1288 - ISO 13.15.4 GR2 imports the JUSTIFIED clause's rules into the report group entry.
       *> cite.py: OK  13.15.4 2)  (General rules)
@@ -27,7 +30,7 @@
        RD  R1 PAGE LIMIT IS 20 LINES.
        01  D1 TYPE DE.
            03  LINE 1.
-               05  COLUMN 1 PIC 99 JUSTIFIED SOURCE WN.
+               05  COLUMN 1 PIC 99 JUSTIFIED SOURCE WN.  *> <<
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT RPT.
@@ -35,4 +38,5 @@
            GENERATE D1.
            TERMINATE R1.
            CLOSE RPT.
+           DISPLAY "DONE".
            STOP RUN.

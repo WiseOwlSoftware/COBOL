@@ -8,4 +8,5 @@
   {"test": "pb145_pow_range", "test-digest": "290728635910c491", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb145_round_away", "test-digest": "649d3d0b42315737", "shows": ["decimal"], "how": "read", "reader": "opus"},
   {"test": "pb145_round_even", "test-digest": "7d261ddfad8eafd6", "shows": ["decimal"], "how": "read", "reader": "opus"},
-  {"test": "pb228_add_standard_decimal", "test-digest": "9ccec662f999baf5", "shows": ["decimal", "signed"], "how": "read", "reader": "opus"}]}
+  {"test": "pb228_add_standard_decimal", "test-digest": "9ccec662f999baf5", "shows": ["decimal", "signed"], "how": "read", "reader": "opus"},
+  {"test": "suite14_unary_operators_standard_decimal", "test-digest": "f62f24a76c0ea157", "shows": ["signed"], "how": "read", "reader": "opus"}]}

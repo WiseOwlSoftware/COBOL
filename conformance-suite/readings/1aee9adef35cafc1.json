@@ -8,4 +8,5 @@
   {"test": "pb8026_directives_pushed_and_popped_across_copy", "test-digest": "5e4a16cdb420629e", "shows": ["all"], "how": "read", "reader": "opus"},
   {"test": "pb8340_false_path_in_library_text_and_all", "test-digest": "877c16b9fd85ae37", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb941_push_pop_directive_state", "test-digest": "c8d427e33c54a94c", "shows": ["removed"], "how": "read", "reader": "opus"},
+  {"test": "push_all_saves_the_reference_format", "test-digest": "2ccb749f8cc097e1", "shows": ["format"], "how": "read", "reader": "opus"},
   {"test": "suite23_pushed_directives_remain_active", "test-digest": "967e6493c86973dd", "shows": ["all", "instances"], "how": "read", "reader": "opus"}]}

@@ -5,7 +5,7 @@
   {"id": "each-record", "text": "the data contained in all record description entries subordinate to that file description entry", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "oo_external_file_shared", "test-digest": "bc0286b6f827b966", "shows": ["connector"], "how": "read", "reader": "opus"},
-  {"test": "pb3212-external-fd-item-relative-key", "test-digest": "1d21b1c5b9f95420", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb3212-external-fd-key-invalid-key", "test-digest": "989875037dd61b15", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb3212-external-fd-item-relative-key", "test-digest": "8a5a7413ed6c3e40", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb3212-external-fd-key-invalid-key", "test-digest": "85e7004f7a504f41", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5003-external-fd-record-external-type", "test-digest": "46cae3f944faa053", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7730_external_record_two_data_names", "test-digest": "ae21e47b7edaf1bc", "shows": ["records"], "how": "read", "reader": "opus"}]}

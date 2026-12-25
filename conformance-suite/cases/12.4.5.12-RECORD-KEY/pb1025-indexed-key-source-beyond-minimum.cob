@@ -9,8 +9,8 @@
       *>---
       *> §2023:12.4.5.12.3 SR4 - "data-name-1 and each data-name-2 shall
       *> be contained within the first n bytes of the record": the
-      *> minimum record size is 10, and FK, an item of the SOURCE
-      *> phrase, is bytes 11 and 12.
+      *> minimum record size is 11, and FK, an item of the SOURCE
+      *> phrase, is bytes 11 and 12, so its last byte is outside.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1025NEGB.
        ENVIRONMENT DIVISION.
@@ -23,7 +23,7 @@
        DATA DIVISION.
        FILE SECTION.
        FD F
-           RECORD IS VARYING IN SIZE FROM 10 TO 50 CHARACTERS.
+           RECORD IS VARYING IN SIZE FROM 11 TO 50 CHARACTERS.
        01 FR.
           05 FH PIC X(10).
           05 FK PIC X(2).

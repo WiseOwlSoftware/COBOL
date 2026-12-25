@@ -4,6 +4,7 @@
   {"id": "class", "text": "the slice of the numeric display item is of class and category alphanumeric", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-8_4_2_3_3-2", "test-digest": "ea319e7b5c99fe9c", "shows": ["characters"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-8_4_2_3_3-6", "test-digest": "f10addc72eed5b20", "shows": ["class"], "how": "read", "reader": "opus"},
   {"test": "pb7952_content_slice_of_numeric", "test-digest": "191346fbdab4ebb6", "shows": ["characters"], "how": "read", "reader": "opus"},
   {"test": "pb7952_slice_of_a_native_item_every_activation", "test-digest": "d575dc26c7db0cf2", "shows": ["characters"], "how": "read", "reader": "opus"},
   {"test": "pb850_edited_refmod_program_name", "test-digest": "3250d7fc57cb7b0b", "shows": [], "how": "read", "reader": "opus"}]}

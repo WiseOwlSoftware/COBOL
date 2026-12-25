@@ -3,8 +3,16 @@
   {"id": "smallest", "text": "must not be less than the smallest record", "observable": "yes", "restricts": "yes"},
   {"id": "largest", "text": "nor larger than the largest record described for file-name-3", "observable": "yes", "restricts": "yes"},
   {"id": "fixed", "text": "must not be larger than the largest record described for the file referenced by file-name-3", "observable": "yes", "restricts": "yes"},
-  {"id": "fixed-shorter", "text": "fixed length records: only the largest size is limited, a shorter record of file-name-1 is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "fixed-shorter", "text": "fixed length records: only the largest size is limited, a shorter record of file-name-1 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "at-smallest", "text": "a record exactly as large as the smallest record of file-name-3 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "at-largest", "text": "a record exactly as large as the largest record of file-name-3 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "at-fixed", "text": "fixed length records: a record exactly as large as that of file-name-3 is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g85_bf33_01", "test-digest": "89699dc9975a8b1c", "shows": ["fixed-shorter"], "how": "read", "reader": "opus"},
+  {"test": "pb5731_sort_sd_format3_odo_sized_at_maximum", "test-digest": "f936c3662720ded3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "sort-giving-record-above-fixed", "test-digest": "67597e1ac871e243", "shows": ["fixed"], "how": "read", "reader": "opus"},
+  {"test": "sort-giving-record-above-fixed-control", "test-digest": "911d366289ed14a2", "shows": ["at-fixed"], "how": "read", "reader": "opus"},
   {"test": "sort-giving-record-above-largest", "test-digest": "9be1a269786d9d86", "shows": ["largest"], "how": "read", "reader": "opus"},
-  {"test": "sort-giving-record-below-smallest", "test-digest": "a8d0728e78ec8120", "shows": ["smallest"], "how": "read", "reader": "opus"}]}
+  {"test": "sort-giving-record-above-largest-control", "test-digest": "8dc739fc372ce6bf", "shows": ["at-smallest", "at-largest"], "how": "read", "reader": "opus"},
+  {"test": "sort-giving-record-below-smallest", "test-digest": "a8d0728e78ec8120", "shows": ["smallest"], "how": "read", "reader": "opus"},
+  {"test": "sort-giving-record-below-smallest-control", "test-digest": "f55300405fd0da62", "shows": ["at-smallest", "at-largest"], "how": "read", "reader": "opus"}]}

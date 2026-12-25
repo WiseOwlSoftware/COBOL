@@ -4,4 +4,4 @@
   {"id": "each", "text": "each report has its own register", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g85_bf35_07", "test-digest": "76e712e61b69a423", "shows": ["each"], "how": "read", "reader": "sonnet"},
-  {"test": "pb1456_other_report_counters_85", "test-digest": "e0599788ac95d02e", "shows": ["reference", "each"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb1456_other_report_counters_85", "test-digest": "ff2139dddfcc0378", "shows": ["reference", "each"], "how": "read", "reader": "opus"}]}

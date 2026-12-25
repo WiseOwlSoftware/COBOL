@@ -27,6 +27,8 @@
   {"test": "GR-13_18_60_4-21", "test-digest": "8ac6a04712de1883", "shows": ["signed", "unsigned"], "how": "read", "reader": "opus"},
   {"test": "GR-13_18_60_4-26", "test-digest": "c3f15c49f86369c8", "shows": ["function"], "how": "read", "reader": "opus"},
   {"test": "float_binary_byte_order_of_each_phrase", "test-digest": "f6a5d783d625f1bb", "shows": ["endianness"], "how": "read", "reader": "opus"},
+  {"test": "float_binary_default_high_order_left", "test-digest": "c1d8eca970bd2499", "shows": ["endianness-64"], "how": "read", "reader": "opus"},
+  {"test": "float_binary_default_high_order_right", "test-digest": "5a262d26897b347b", "shows": ["endianness-64"], "how": "read", "reader": "opus"},
   {"test": "g2-usage-every-2002-form", "test-digest": "59623c23504281cf", "shows": ["binary", "unsigned", "simple", "words", "object", "factory", "active", "pointer", "program"], "how": "read", "reader": "opus"},
   {"test": "message-tag-usage", "test-digest": "3e444fad672dfeef", "shows": ["message-tag"], "how": "read", "reader": "opus"},
   {"test": "pb7881_redefines_byte_order", "test-digest": "5fa4d80e244468a7", "shows": ["endianness"], "how": "read", "reader": "opus"},

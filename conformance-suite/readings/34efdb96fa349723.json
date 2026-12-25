@@ -4,4 +4,5 @@
   {"id": "before", "text": "the procedure is invoked just before the group is produced", "observable": "yes", "restricts": "no"},
   {"id": "named-only", "text": "the declarative is invoked for the group its USE statement names and for no other group", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_f06_08", "test-digest": "65184c05334c51ef", "shows": ["contained", "before"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_f06_08", "test-digest": "65184c05334c51ef", "shows": ["contained", "before"], "how": "read", "reader": "opus"},
+  {"test": "pb7034_use_before_reporting_and_suppress_85", "test-digest": "02c327040f861e51", "shows": ["before", "named-only"], "how": "read", "reader": "opus"}]}

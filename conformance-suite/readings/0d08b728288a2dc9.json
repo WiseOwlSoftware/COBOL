@@ -16,5 +16,6 @@
   {"test": "2002-GR-14_8_21_3-3-2", "test-digest": "8e9ab932d2b2e2e8", "shows": ["alphabetic", "boolean-national", "usage-national", "signed", "sign-kept", "operands"], "how": "read", "reader": "opus"},
   {"test": "inspect_national_and_boolean_items", "test-digest": "e36a753a82181618", "shows": ["boolean-national", "usage-national"], "how": "read", "reader": "opus"},
   {"test": "inspect_replacing_keeps_the_sign", "test-digest": "97d68842e0cef830", "shows": ["sign-kept"], "how": "read", "reader": "opus"},
+  {"test": "inspect_signed_and_edited_operands", "test-digest": "dc4d9e80123822b0", "shows": ["edited", "unsigned", "signed", "sign-kept", "operands", "format-3"], "how": "read", "reader": "opus"},
   {"test": "pb8184_inspect_signed_national_characters", "test-digest": "c2129226a7d6dc5f", "shows": ["usage-national", "signed", "sign-kept"], "how": "read", "reader": "opus"},
   {"test": "suite14_inspect_converting_signed_operand", "test-digest": "b7ec68038aa0e908", "shows": ["characters", "signed"], "how": "read", "reader": "opus"}]}

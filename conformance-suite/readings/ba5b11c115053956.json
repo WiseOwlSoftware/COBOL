@@ -8,6 +8,7 @@
   {"id": "no-digit-boolean", "text": "and in a hexadecimal-boolean literal", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-8_3_1_2-p3-legal", "test-digest": "608f8633add4a7bb", "shows": ["boolean"], "how": "read", "reader": "opus"},
+  {"test": "hexadecimal-boolean-literal-with-the-letter-g", "test-digest": "6d475859e75a66bd", "shows": ["no-digit-boolean"], "how": "read", "reader": "opus"},
   {"test": "hexadecimal-literal-with-the-letter-g", "test-digest": "5e3daa8220608d45", "shows": ["no-digit-alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "hexadecimal_literal_of_digits_control", "test-digest": "ddedd7d3353f2315", "shows": [], "how": "read", "reader": "opus"},
   {"test": "literals_of_every_opening_delimiter", "test-digest": "c1c164758e4e8bf8", "shows": ["boolean", "alphanumeric", "national"], "how": "read", "reader": "opus"},

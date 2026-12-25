@@ -2,5 +2,5 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2-copy-debugging-pseudo-text-mode", "test-digest": "70afa47140ddebe4", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "g2-copy-debugging-pseudo-text-no-mode", "test-digest": "2795f69de110b395", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g2-copy-debugging-pseudo-text-mode", "test-digest": "1a96c82c2fcd8e95", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g2-copy-debugging-pseudo-text-no-mode", "test-digest": "c368a44f832a96b7", "shows": ["rule"], "how": "read", "reader": "opus"}]}

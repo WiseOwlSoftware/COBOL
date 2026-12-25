@@ -7,5 +7,10 @@
   {"id": "format-4", "text": "ALL FORMATS: a national literal in a report section entry of a numeric-edited item of usage display is refused", "observable": "yes", "restricts": "yes"},
   {"id": "format-5", "text": "ALL FORMATS: a national literal in a content-validation entry of a numeric-edited item of usage display is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "pb4610_value_size_national_edited", "test-digest": "9eee0d247d4feda7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb4610_value_size_numeric_edited", "test-digest": "54e694b50a33e5f8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb560_condition_value_numeric_edited_2023", "test-digest": "9aa60fec3698bf43", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb646-national-numeric-edited-value-class", "test-digest": "0c1642925abaa6c7", "shows": ["conform"], "how": "read", "reader": "opus"},
-  {"test": "pb646-numeric-edited-value-national-class", "test-digest": "423213369a18e5d8", "shows": ["conform"], "how": "read", "reader": "opus"}]}
+  {"test": "pb646-national-numeric-edited-value-class-ok", "test-digest": "38d7b28d8f13c220", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb646-numeric-edited-value-national-class", "test-digest": "423213369a18e5d8", "shows": ["conform"], "how": "read", "reader": "opus"},
+  {"test": "pb646-numeric-edited-value-national-class-ok", "test-digest": "7376bb7bfd196282", "shows": [], "how": "read", "reader": "opus"}]}

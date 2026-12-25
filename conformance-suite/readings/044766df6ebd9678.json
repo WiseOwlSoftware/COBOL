@@ -7,4 +7,7 @@
   {"id": "format-5", "text": "ALL FORMATS: a content-validation entry of a strongly-typed group is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb184-group-value-strong-subject", "test-digest": "e9ea81a380e8981d", "shows": ["strong"], "how": "read", "reader": "opus"},
-  {"test": "pb184-group-value-variable-length-subject", "test-digest": "c3cb48b83eb3003e", "shows": ["variable-length"], "how": "read", "reader": "opus"}]}
+  {"test": "pb184-group-value-strong-subject-ok", "test-digest": "29d3ca472260283d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb184-group-value-variable-length-subject", "test-digest": "c3cb48b83eb3003e", "shows": ["variable-length"], "how": "read", "reader": "opus"},
+  {"test": "pb184-group-value-variable-length-subject-ok", "test-digest": "54b0e8b66b39ebf8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb574_typedef_dynamic_length_composes", "test-digest": "39edd4fa437bfae8", "shows": [], "how": "read", "reader": "opus"}]}

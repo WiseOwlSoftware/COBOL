@@ -3,6 +3,8 @@
   {"id": "positions", "text": "a record is measured by the character positions of its storage, whatever its items are", "observable": "yes", "restricts": "no"},
   {"id": "variable-maximum", "text": "a variable length item counts with its maximum number of characters", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "1985-GR-VII_3_8_4-15", "test-digest": "e2dde8ade1662fa0", "shows": ["variable-maximum"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VII_3_8_4-15-control", "test-digest": "d06acd697e3b2352", "shows": [], "how": "read", "reader": "opus"},
   {"test": "e85-record-contains-too-few", "test-digest": "8e6a084721348024", "shows": ["positions"], "how": "read", "reader": "opus"},
-  {"test": "e85-record-contains-too-few-control", "test-digest": "44663d873c6bdbe6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "e85-record-contains-too-few-control", "test-digest": "8dbb2481331f1f8f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7031_record_varying_sizes_85", "test-digest": "6db678caf34e1e98", "shows": [], "how": "read", "reader": "opus"}]}

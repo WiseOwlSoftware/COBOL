@@ -12,6 +12,7 @@
   {"id": "using-closed-after-phase", "text": "when phase a) ends the USING file is not in an open mode", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-GR-14_9_36_3-9", "test-digest": "78bd418c62c6701b", "shows": ["using-open"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-14_9_36_3-9-2", "test-digest": "f566d0cc27a7dea8", "shows": ["using", "using-closed", "returned", "using-closed-after-phase"], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_40_3-5", "test-digest": "1272bce50ed36ad7", "shows": ["using", "sequenced", "giving", "giving-closed"], "how": "read", "reader": "opus"},
   {"test": "pb5612_sort_file_open_fatal_2002", "test-digest": "1483898d178362ae", "shows": ["giving-open"], "how": "read", "reader": "opus"},
   {"test": "pb5612_sort_file_open_fatal_by_edition", "test-digest": "521ef0dd02aeda80", "shows": ["giving-open"], "how": "read", "reader": "opus"},

@@ -11,8 +11,10 @@
       *> header specifies; c) ACTIVE-CLASS in a class whose superclass
       *> the header specifies; d) not a universal object reference.
       *> (§2014:14.9.17.2 SR4 likewise.) Each GOBACK here meets them: a
-      *> subclass, a factory object, an interface, an ACTIVE-CLASS
-      *> reference. The control of the flagged tests. Fails if any of
+      *> subclass, a factory object, an interface, an interface that
+      *> inherits from the listed one, so conforms to it without being
+      *> it, and an ACTIVE-CLASS reference, without FACTORY in method M
+      *> and with it in method N. The control of the flagged tests. Fails if any of
       *> them is refused.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S14GOM.
@@ -40,6 +42,13 @@
        INTERFACE-ID. S14GIX.
        END INTERFACE S14GIX.
        IDENTIFICATION DIVISION.
+       INTERFACE-ID. S14GIB INHERITS FROM S14GIA.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           INTERFACE S14GIA.
+       END INTERFACE S14GIB.
+       IDENTIFICATION DIVISION.
        CLASS-ID. S14GCB INHERITS FROM S14GCA.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
@@ -55,6 +64,13 @@
        01 A USAGE OBJECT REFERENCE ACTIVE-CLASS.
        PROCEDURE DIVISION RAISING S14GCA. GOBACK RAISING A.
        END METHOD M.
+       METHOD-ID. N.
+       DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01 A USAGE OBJECT REFERENCE FACTORY OF ACTIVE-CLASS.
+       PROCEDURE DIVISION RAISING FACTORY OF S14GCA.
+           GOBACK RAISING A.
+       END METHOD N.
        END OBJECT.
        END CLASS S14GCB.
        IDENTIFICATION DIVISION.
@@ -67,6 +83,7 @@
            CLASS S14GCC
            CLASS S14GCF
            INTERFACE S14GIA
+           INTERFACE S14GIB
            INTERFACE S14GIX.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
@@ -76,6 +93,7 @@
        01 XCF USAGE OBJECT REFERENCE S14GCF.
        01 XFCF USAGE OBJECT REFERENCE FACTORY OF S14GCF.
        01 XIA USAGE OBJECT REFERENCE S14GIA.
+       01 XIB USAGE OBJECT REFERENCE S14GIB.
        01 XIX USAGE OBJECT REFERENCE S14GIX.
        01 XU USAGE OBJECT REFERENCE.
        01 XN PIC X(4).
@@ -86,4 +104,6 @@
            GOBACK RAISING XFCF.
        P3.
            GOBACK RAISING XIA.
+       P4.
+           GOBACK RAISING XIB.
        END PROGRAM S14GOS.

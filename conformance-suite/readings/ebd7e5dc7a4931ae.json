@@ -13,4 +13,5 @@
   {"test": "c13d-occurs-dynamic-from-negative", "test-digest": "77f2d4f1d38e0b0b", "shows": ["integer-4"], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-dynamic-from-negative-control", "test-digest": "f8aba842fa02a586", "shows": ["zero"], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-dynamic-to-not-greater", "test-digest": "1446161be7fb93b9", "shows": ["integer-5"], "how": "read", "reader": "opus"},
-  {"test": "c13d-occurs-dynamic-to-not-greater-control", "test-digest": "5c5f7727a60d8c3a", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-occurs-dynamic-to-not-greater-control", "test-digest": "5c5f7727a60d8c3a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "occurs_dynamic_initialized_nested", "test-digest": "407f201d3fd09231", "shows": ["integer-5-absent"], "how": "read", "reader": "opus"}]}

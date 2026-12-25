@@ -8,4 +8,8 @@
   {"test": "2002-SR-8_4_1_1_2-1", "test-digest": "8fdfd1d928b5b24e", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_4_1_1_2-1-control", "test-digest": "8722077ea2df7b5c", "shows": ["unique"], "how": "read", "reader": "opus"},
   {"test": "g2-qual-cd-name-two-cds", "test-digest": "b6e2125f41cffe30", "shows": ["unique"], "how": "read", "reader": "opus"},
-  {"test": "pb567_condition_name_qualification", "test-digest": "1a4985950573391f", "shows": ["unique"], "how": "read", "reader": "opus"}]}
+  {"test": "pb567_condition_name_qualification", "test-digest": "1a4985950573391f", "shows": ["unique"], "how": "read", "reader": "opus"},
+  {"test": "pb919-index-name-ambiguous", "test-digest": "96774a474c5c2cf4", "shows": ["other-names"], "how": "read", "reader": "opus"},
+  {"test": "pb919-index-name-ambiguous-control", "test-digest": "e7c31fabd3d09c03", "shows": ["unique"], "how": "read", "reader": "opus"},
+  {"test": "qualified-ambiguous-match", "test-digest": "fbf3d44c3e4b3dd9", "shows": ["insufficient"], "how": "read", "reader": "opus"},
+  {"test": "qualified-ambiguous-match-control", "test-digest": "29be39e24f026a4f", "shows": ["unique"], "how": "read", "reader": "opus"}]}

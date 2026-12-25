@@ -11,6 +11,7 @@
   {"id": "alike", "text": "entries that agree are accepted", "observable": "yes", "restricts": "no"},
   {"id": "format-3", "text": "the rule in format 3", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-8_6_2-p4", "test-digest": "12c884aa28a9d2e9", "shows": ["alike", "format-3"], "how": "read", "reader": "opus"},
   {"test": "pb5069_external_entries_agree", "test-digest": "27e78a67ff6d1f99", "shows": ["alike"], "how": "read", "reader": "opus"},
   {"test": "pb6741-external-relative-key-under-redefines-85", "test-digest": "88ac157406aacaf9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14_external_file_same_entries", "test-digest": "dac521215a5d98b0", "shows": ["alike"], "how": "read", "reader": "opus"}]}

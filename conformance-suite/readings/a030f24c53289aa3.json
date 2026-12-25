@@ -3,4 +3,5 @@
   {"id": "rule", "text": "the procedures may lie in the same independent segment as the SORT", "observable": "yes", "restricts": "no"},
   {"id": "other", "text": "a procedure wholly in another independent segment is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "e85-sort-proc-other-independent-segment", "test-digest": "bc6cfd1539bce8d5", "shows": ["other"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7035_sort_procedure_segments", "test-digest": "99403f2f50f867ab", "shows": ["rule"], "how": "read", "reader": "opus"}]}

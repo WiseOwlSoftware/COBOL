@@ -9,11 +9,20 @@
   {"id": "a-negative-by-literal-with-an-index-name-is-lega", "text": "a negative BY literal with an index-name is legal", "observable": "yes", "restricts": "no"},
   {"id": "without-an-index-name-noninteger-from-and-by-ite", "text": "without an index-name noninteger FROM and BY items are legal", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-VI_6_22_4-10", "test-digest": "42495e18fed9911d", "shows": ["a-negative-by-literal-with-an-index-name-is-lega"], "how": "read", "reader": "opus"},
   {"test": "pb432_varying_brace_group", "test-digest": "eb6335baa62a0bca", "shows": [], "how": "read", "reader": "opus"},
   {"test": "perform-after-index-noninteger-by", "test-digest": "427cc6bfebda2f43", "shows": ["by-item"], "how": "read", "reader": "opus"},
+  {"test": "perform-after-index-noninteger-by-control", "test-digest": "d035d1bcc7fc1b79", "shows": [], "how": "read", "reader": "opus"},
   {"test": "perform-index-varying-by-noninteger-literal", "test-digest": "b34b73169d60806c", "shows": ["by-integer"], "how": "read", "reader": "opus"},
+  {"test": "perform-index-varying-by-noninteger-literal-control", "test-digest": "36424b3dfae86457", "shows": [], "how": "read", "reader": "opus"},
   {"test": "perform-index-varying-from-noninteger-literal", "test-digest": "a3381da3cace437d", "shows": ["from-integer"], "how": "read", "reader": "opus"},
+  {"test": "perform-index-varying-from-noninteger-literal-control", "test-digest": "79178909d0057ab4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "perform-index-varying-noninteger-by", "test-digest": "ef34b9c1f3b59f93", "shows": ["by-item"], "how": "read", "reader": "opus"},
+  {"test": "perform-index-varying-noninteger-by-control", "test-digest": "8fb4a4874271cd9e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "perform-index-varying-noninteger-from", "test-digest": "6419484b20d225d8", "shows": ["from-item"], "how": "read", "reader": "opus"},
+  {"test": "perform-index-varying-noninteger-from-control", "test-digest": "53faa04e0296dda3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "perform-index-varying-zero-by", "test-digest": "3db7bd46a5ee1dd1", "shows": ["by-nonzero"], "how": "read", "reader": "opus"},
-  {"test": "perform-index-varying-zero-from", "test-digest": "5eb1bbc89ea5ef5f", "shows": ["from-positive"], "how": "read", "reader": "opus"}]}
+  {"test": "perform-index-varying-zero-by-control", "test-digest": "858996d62122d69a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "perform-index-varying-zero-from", "test-digest": "5eb1bbc89ea5ef5f", "shows": ["from-positive"], "how": "read", "reader": "opus"},
+  {"test": "perform-index-varying-zero-from-control", "test-digest": "244073d43370bcfc", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "perform_operands_numeric_elementary", "test-digest": "0e9d662732edb106", "shows": ["without-an-index-name-noninteger-from-and-by-ite"], "how": "read", "reader": "opus"}]}

@@ -3,4 +3,7 @@
   {"id": "first", "text": "the conditional variable associated with condition-name-1 shall be the first elementary data item in the record description entry", "observable": "yes", "restricts": "yes"},
   {"id": "no-format", "text": "If a FORMAT clause is specified for the file description entry: without the clause another item is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "select-when-format-variable-not-first", "test-digest": "15922540a70b1235", "shows": ["first"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-13_16_49_2-5", "test-digest": "39b704b2c4e7f7cb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_51_3-5", "test-digest": "fa5bebc8cd254ff1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "select-when-format-variable-not-first", "test-digest": "15922540a70b1235", "shows": ["first"], "how": "read", "reader": "opus"},
+  {"test": "select-when-format-variable-not-first-ok", "test-digest": "00b4f9a260401535", "shows": [], "how": "read", "reader": "opus"}]}

@@ -32,6 +32,10 @@
        01 S34 PIC X(44) VALUE "1234567890123456789012345.678901234".
        01 C34 PIC X(44) VALUE "$1234567890123456789012345.678901234".
        01 F34 PIC X(44) VALUE "1234567890123456789012345678901234E+2".
+      *> 34 digits too, but a space inside them comes first: "the position of the 32nd digit if no prior error is
+      *> found" (15.93.4 RV1 b 2, 15.94.4 RV1 b 2), so the character behind that space is the one in error.
+       01 P34 PIC X(44) VALUE "1 234567890123456789012345678901234".
+       01 Q34 PIC X(44) VALUE "$1 234567890123456789012345678901234".
        01 R   PIC S9(25)V9(6).
        01 V   PIC S9(9).
 01  R-E PIC +9999999999999999999999999.999999.
@@ -54,4 +58,10 @@
            COMPUTE V = FUNCTION TEST-NUMVAL-C(C34)
            MOVE V TO V-E
            DISPLAY "TEST-C-34=" V-E
+           COMPUTE V = FUNCTION TEST-NUMVAL(P34)
+           MOVE V TO V-E
+           DISPLAY "TEST-PRIOR=" V-E
+           COMPUTE V = FUNCTION TEST-NUMVAL-C(Q34)
+           MOVE V TO V-E
+           DISPLAY "TEST-C-PRIOR=" V-E
            STOP RUN.

@@ -15,6 +15,9 @@
       *>  . OPEN OUTPUT F1 then OPEN OUTPUT F2: '00' each (9.1.13.2 rule 1).
       *>  . INITIALIZE N (PIC 9 VALUE 7) then INITIALIZE M: both become 0
       *>    (14.9.20.4 GR6 c): a numeric receiving-operand takes ZEROES).
+      *>  . INITIALIZE N M, two operands, is written in the WHEN phrase and
+      *>    after END-PERFORM, where SR2 does not apply; there both become
+      *>    0 again (second line). Fails if either is refused.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB330POS.
        ENVIRONMENT DIVISION.
@@ -44,9 +47,16 @@
                INITIALIZE M
            WHEN EXCEPTION F1
                OPEN OUTPUT F1 F2
+               INITIALIZE N M
            END-PERFORM.
            MOVE N TO N-E
            MOVE M TO M-E
            DISPLAY "S1=" S1 " S2=" S2 " N=" N-E " M=" M-E.
+           MOVE 7 TO N
+           MOVE 8 TO M
+           INITIALIZE N M
+           MOVE N TO N-E
+           MOVE M TO M-E
+           DISPLAY "N=" N-E " M=" M-E.
            CLOSE F1 F2.
            STOP RUN.

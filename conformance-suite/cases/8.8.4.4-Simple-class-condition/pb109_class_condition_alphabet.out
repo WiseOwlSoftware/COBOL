@@ -3,3 +3,4 @@ STD-ACCENT=no
 NOT-STD=yes
 REV-ANY=yes
 STD-SPACE=yes
+STD-MIXED=no
