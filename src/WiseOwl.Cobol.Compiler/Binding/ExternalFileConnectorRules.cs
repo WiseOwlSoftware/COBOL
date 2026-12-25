@@ -91,7 +91,10 @@ internal static class ExternalFileConnectorRules
         foreach (var group in byExternalName)
         {
             string externalName = group.Key.ToUpperInvariant();   // the name as the diagnostics show it; equality was the fold's above
-            var conns = group.ToList();
+            // A describer whose kind of file was refused where it is described agrees or disagrees with nothing: the rules would compare
+            // clauses its entry may not keep (a refused REPORT clause as an absent one).
+            var conns = group.Where(f => !f.KindUndecided).ToList();
+            if (conns.Count == 0) continue;
             // ⛔ AN OPERAND REFUSED WHERE ITS CLAUSE IS WRITTEN IS NOT JUDGED AGAIN HERE: a FILE STATUS, RELATIVE KEY
             // or LINAGE operand that names no item was reported by its resolution, and "shall be an external data item" about it
             // would be a second verdict about the same operand; the agreement rules below compare the describers whose operand

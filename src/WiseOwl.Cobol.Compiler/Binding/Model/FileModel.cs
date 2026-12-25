@@ -389,6 +389,9 @@ public sealed class FileModel
     /// entry (<see cref="FileControlKeyRules"/>, §2023:12.4.5.2 SR13).</summary>
     public bool AccessModeWritten { get; set; }
 
+    /// <summary>The source position of the ACCESS MODE clause.</summary>
+    public WiseOwl.Cobol.Editions.DiagnosticCursor AccessModeAt { get; set; }
+
     /// <summary>True for a SELECT OPTIONAL file.</summary>
     public bool Optional { get; set; }
 
@@ -453,8 +456,14 @@ public sealed class FileModel
         record.RecordOfFile = this;
     }
 
-    /// <summary>Whether <paramref name="record"/> is one of this file's record description entries (<see cref="Records"/>), by
-    /// reference identity. Read off the record's own <see cref="DataItem.RecordOfFile"/>, which <see cref="AddRecord"/> writes
+    /// <summary>A record description entry written under a REPEATED description of this file, which is refused (COBOL4250) and is no
+    /// part of the file: it joins no record area, so it is not in <see cref="Records"/>, but it answers to this file, whose
+    /// name its entry writes. A statement, a qualifier or a key clause that names it names this file, whose description is undecided
+    /// (<see cref="KindUndecided"/>), and is never told that it belongs to no file.</summary>
+    public void RecordOfRepeatedEntry(DataItem record) => record.RecordOfFile = this;
+
+    /// <summary>Whether <paramref name="record"/> is one of this file's record description entries (<see cref="Records"/>, and those of a
+    /// refused second description of it, <see cref="RecordOfRepeatedEntry"/>), by reference identity. Read off the record's own <see cref="DataItem.RecordOfFile"/>, which <see cref="AddRecord"/> writes
     /// beside the list, so every record-to-file question asks one fact rather than scanning the list. A subordinate item is no record and answers false; <see cref="FileKeyMatching.IsInRecordOfFile"/> asks it of the root.</summary>
     public bool HoldsRecord(DataItem record) => ReferenceEquals(record.RecordOfFile, this);
 
@@ -702,9 +711,11 @@ public sealed class FileModel
 
     /// <summary>⛔ WHETHER WHAT KIND OF FILE THIS IS WAS REFUSED AND REPORTED WHERE THE FILE IS DESCRIBED: no file control entry specifies it, or
     /// the entry's clauses belong to file control entries of different organizations (an ACCESS MODE or a key clause that
-    /// the entry's organization does not have, a sort-merge file's entry written in the format of another file). Every rule that asks a
+    /// the entry's organization does not have, a sort-merge file's entry written in the format of another file), or its file description
+    /// entry has a clause that only the entry of another kind of file contains (a REPORT or LINAGE clause for a relative file, a LINAGE
+    /// clause beside a REPORT clause), or two entries describe it. Every rule that asks a
     /// statement about the file's organization would judge it by an organization the program may not mean, so a
-    /// statement that references the file is rejected without a further report, as one is that names no file (kb/Work PB9221).</summary>
+    /// statement that references the file is rejected without a further report, as one is that names no file (kb/Work PB9221, PB9356).</summary>
     public bool KindUndecided { get; set; }
 
     /// <summary>True once an FD or SD was matched to this SELECT. A SELECT that never gets one is ISO §2023:12.4.5.2 SR3's
@@ -766,6 +777,17 @@ public sealed class FileModel
     /// is exactly an FD with a non-empty list (§2023:9.1.22; it legally has NO record description entries). The
     /// names resolve to <see cref="ReportModel"/>s post-build (<c>ReportResolver.ResolveReports</c>).</summary>
     public List<ReportClauseName> ReportNames { get; } = [];
+
+    /// <summary>The report-names of the REPORT clauses this file does not have: written in an entry of the file whose format contains no
+    /// REPORT clause, or in a repeated description of it, and refused there. The file is no report file by them, but each names its
+    /// report, so §2023:13.14.3 SR1's "one and only one REPORT clause specifying report-name-1" is not asked of that report: the program
+    /// wrote the clause, and its refusal is the report of it.</summary>
+    public List<ReportClauseName> RefusedReportNames { get; } = [];
+
+    /// <summary>Whether an entry that describes this file writes a LINAGE clause, bound (<see cref="Linage"/>) or refused with its
+    /// entry's format or with a repeated description. A file with a refused one has no LINAGE-COUNTER, but no reference to the register is
+    /// told that no entry contains the clause.</summary>
+    public bool LinageWritten { get; set; }
 
     /// <summary>True for a REPORT FILE — an FD whose REPORT clause names at least one report (§2023:9.1.22,
     /// §2023:13.18.46). THE ONE spelling of that test.</summary>

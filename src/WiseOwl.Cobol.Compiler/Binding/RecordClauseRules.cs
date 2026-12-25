@@ -160,7 +160,7 @@ internal sealed record RecordClauseRule(
 /// <item><b>SR1</b> ("If no record description entries are specified … the RECORD clause shall be specified") is
 /// about the clause's PRESENCE, is decidable while the entry is read, and is screened inline in
 /// <c>FileControlBinder.MaterializeImpliedRecord</c> (COBOL1836) — the same "needs nothing resolved, reports as the
-/// entry is read" criterion that keeps §2023:12.4.5.5.2 SR2 out of <see cref="FileControlKeyRules"/>.</item>
+/// entry is read" criterion that keeps §2023:12.4.5.9.3 SR2 out of <see cref="FileControlKeyRules"/>.</item>
 /// <item><b>SR2</b> ("The words BYTES and CHARACTERS are synonymous and may be used interchangeably") is a
 /// LEXICAL permission, not a check: it is discharged by the grammar admitting both words in
 /// <c>CobolData.g4 recordClause</c>, with BYTES carried as the §2023:8.10 context-sensitive word it is.</item>
