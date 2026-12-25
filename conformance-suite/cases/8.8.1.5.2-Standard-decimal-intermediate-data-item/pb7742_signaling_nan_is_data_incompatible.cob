@@ -1,7 +1,6 @@
 *>--- conformance-case
 *> id: pb7742_signaling_nan_is_data_incompatible
-*> rules: [GR-8.8.1.5.2-2, 2014-GR-8.8.1.5-p3, 2014-GR-8.8.1.5.1-2,
-*>    2014-GR-8.8.1.5.1-p3, GR-8.8.1.5.1-p3]
+*> rules: [GR-8.8.1.5.2-p3, GR-8.8.1.5.1-p3, 2014-GR-8.8.1.5-p3, 2014-GR-8.8.1.5.1-p3]
 *> accept: {from: 2014}
 *> requires: [A.3-3, A.3-22, A.4.12]
 *> source-format: free
@@ -13,7 +12,8 @@
 *> rule, 2014 14.6.12.2 GR3 and 2023 14.6.13.2 GR3, is for the standard floating-point usages). The condition is not one of
 *> the size error condition's causes (2014 14.7.4, 2023 14.7.5), so neither SIZE ERROR phrase runs: it is fatal, the declarative runs and RESUME
 *> goes to the next statement. The bytes are ISO/IEC 60559's, high-order first, the format this implementation gives those usages.
-*> The last two are the control: a finite operand, and an infinite one, which is EC-SIZE-OVERFLOW and so a size error.
+*> The last two are the control: a finite operand, whose sum is stored, and an infinite one: infinity + 1 is no invalid operation but the
+*> infinity, a value with more integer digits than R has, and so a size error (2014 14.7.4, 2023 14.7.5).
 >>TURN EC-DATA-INCOMPATIBLE CHECKING ON
 IDENTIFICATION DIVISION.
 PROGRAM-ID. PB7742A.

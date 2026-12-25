@@ -26,6 +26,7 @@ public static partial class CobolNum
     /// the magnitude an ABS holds in a copy of a negative value's item, which shows <c>+</c> (GnuCOBOL's signed temporary).</summary>
     internal static string DeviceFunctionText(CobolDec value, bool signedItem, bool commaMode)
     {
+        if (value.IsNonFinite) return CobolFloat.Display(value.ToDouble());   // no digits describe it: the text of a floating-point item
         NumProfile temporary = ReturnedValueProfile(value, out string digits, out _) with { Signed = signedItem };
         return Compose(value.Sig < 0, digits, temporary, commaMode);
     }

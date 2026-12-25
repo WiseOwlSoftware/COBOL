@@ -120,8 +120,9 @@ public sealed class CobolDecBinary64ConversionTests
     public void NonFinite_FollowsTheSdidiRules()
     {
         Assert.True(double.IsNaN(CobolDec.FromBinary64(double.NaN, CobolRounding.NearestAwayFromZero).ToDouble()));   // the quiet NaN, no size error
-        Assert.Equal("EC-SIZE-OVERFLOW", Assert.Throws<CobolSizeError>(() => CobolDec.FromBinary64(double.PositiveInfinity, CobolRounding.NearestAwayFromZero)).EcName);
-        Assert.Equal("EC-SIZE-OVERFLOW", Assert.Throws<CobolSizeError>(() => CobolDec.FromBinary64(double.NegativeInfinity, CobolRounding.NearestAwayFromZero)).EcName);
+        // decimal128 contains the infinities, so the conversion is exact and no size error (§2023:8.8.1.5.2 GR2)
+        Assert.Equal(double.PositiveInfinity, CobolDec.FromBinary64(double.PositiveInfinity, CobolRounding.Prohibited).ToDouble());
+        Assert.Equal(double.NegativeInfinity, CobolDec.FromBinary64(double.NegativeInfinity, CobolRounding.Prohibited).ToDouble());
     }
 
     // ── The independent oracle ───────────────────────────────────────────────────────────────────────────────────
@@ -248,6 +249,6 @@ public sealed class CobolDecBinary64ConversionTests
     public void Approximation_NonFinite_FollowsTheSdidiRules()
     {
         Assert.True(double.IsNaN(CobolDec.FromApproximation(double.NaN).ToDouble()));
-        Assert.Equal("EC-SIZE-OVERFLOW", Assert.Throws<CobolSizeError>(() => CobolDec.FromApproximation(double.PositiveInfinity)).EcName);
+        Assert.Equal(double.PositiveInfinity, CobolDec.FromApproximation(double.PositiveInfinity).ToDouble());
     }
 }
