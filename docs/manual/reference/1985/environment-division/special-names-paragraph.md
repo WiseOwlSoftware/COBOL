@@ -329,12 +329,14 @@ SWITCH IS OFF
 ## Proven by
 
 <!-- generated:proven-by -->
-45 conformance-suite test(s) name a rule of this entry in their header:
+47 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.3.7-SPECIAL-NAMES/l1c30_alphabet_count_at_native_bound`
 - `conformance-suite/cases/12.3.7-SPECIAL-NAMES/l1c30_thru_through_equivalent`
 - `conformance-suite/cases/12.3.7-SPECIAL-NAMES/pb1557_full_alphabet_ordinals_85`
 - `conformance-suite/cases/12.3.7-SPECIAL-NAMES/pb770_alphabet_repertoire_85`
+- `conformance-suite/cases/12.3.7-SPECIAL-NAMES/pb791-currency-figurative-literal-7-bare`
+- `conformance-suite/cases/12.3.7-SPECIAL-NAMES/pb791-currency-figurative-literal-7-bare-control`
 - `conformance-suite/cases/12.3.7-SPECIAL-NAMES/pb793_code_name_alphabets_85`
 - `conformance-suite/cases/12.3.7-SPECIAL-NAMES/rc09_decimal_comma_literals_and_deediting`
 - `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/1985-GR-VI_4_3_1-p1`

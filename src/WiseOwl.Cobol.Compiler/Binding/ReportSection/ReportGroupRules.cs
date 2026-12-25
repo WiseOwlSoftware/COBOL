@@ -262,10 +262,7 @@ internal static class ReportGroupRules
         // so <paramref name="indexAdmitted"/> skips the arm there.
         if (!indexAdmitted && item.Pic is { Usage: Usage.Index })
             return (DiagnosticCatalog.ReportControlOperandIndex,
-                "is an index data item: an index data item may be referenced explicitly only in a SEARCH or SET "
-                + "statement, a relation condition, an intrinsic function argument, an inline method invocation "
-                + "argument, the USING phrase of a procedure division header, or the USING phrase of a CALL or "
-                + "INVOKE statement (ISO " + edition.CiteFrom2002("§2002:13.16.58.2 SR9", "§2023:13.18.60.3 SR10", y2014: "§2014:13.18.60.2 SR10") + "; a CONTROL clause naming it is an explicit reference, "
+                "is an index data item: \"" + ExplicitReferenceLists.Index + "\" (ISO " + edition.CiteFrom2002("§2002:13.16.58.2 SR9", "§2023:13.18.60.3 SR10", y2014: "§2014:13.18.60.2 SR10") + "; a CONTROL clause naming it is an explicit reference, "
                 + "" + edition.CiteFrom2002("§2002:8.4.4", "§2023:8.4.5", y2014: "§2014:8.4.4") + ")");
         return null;
     }
