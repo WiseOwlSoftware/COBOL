@@ -99,7 +99,7 @@ No diagnostic's descriptor cites a rule of this entry.
 <!-- generated:proven-by -->
 4 conformance-suite test(s) name a rule of this entry in their header:
 
-- `conformance-suite/cases/8.4.3.2-Function-identifier/log-alphanumeric-argument`
+- `conformance-suite/cases/15.55-LOG-function/log-alphanumeric-argument`
 - `conformance-suite/cases/A.2.20@1985-LOG-FUNCTION/1989-GR-A_2_20_1-p1`
 - `conformance-suite/cases/A.2.20@1985-LOG-FUNCTION/g85_bf39_01`
 - `conformance-suite/cases/A.2.20@1985-LOG-FUNCTION/g85_f36_04`
