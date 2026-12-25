@@ -97,6 +97,8 @@ public enum EmitFamily : ushort
     MessagingAndTransactions,
     /// <summary>SET LOCALE and the locale save.</summary>
     Locale,
+    /// <summary>ACCEPT and DISPLAY of a screen, and SET of a screen item's attributes.</summary>
+    ScreenStatements,
     /// <summary>Nodes that never reach a back end in a program that compiled: a refused or unsupported statement, one
     /// deferred to an expansion.</summary>
     BinderResidue,
