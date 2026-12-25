@@ -2,8 +2,8 @@
       *> id: l1c38_write_key_any_order
       *> rules: [GR-14.9.51.4-37, GR-14.9.51.4-39, 1985-GR-IX.4.9.4-13,
       *>    1985-GR-IX.4.9.4-15, 2014-GR-14.9.47.3-34,
-      *>    2014-GR-14.9.47.3-36]
-      *> accept: [85, 2002, 2014]
+      *>    2014-GR-14.9.47.3-36, 2002-GR-14.8.47.3-35]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.51.4 37) 39) — key set before WRITE; any order

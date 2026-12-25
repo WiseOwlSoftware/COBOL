@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: write_relative_key_exists_2023
-*> rules: [GR-14.9.51.4-33]
+*> rules: [GR-14.9.51.4-33, GR-14.9.51.4-29]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

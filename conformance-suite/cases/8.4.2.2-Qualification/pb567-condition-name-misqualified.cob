@@ -2,9 +2,10 @@
 *> id: pb567-condition-name-misqualified
 *> rules: [SR-8.4.2.2.3-4, SR-8.4.2.2.3-5, SR-13.16.3-23,
 *>    2014-SR-8.4.1.1.2-4, 2014-SR-8.4.1.1.2-5, 2014-SR-8.4.3.2-2,
-*>    2014-SR-13.16.2-23]
+*>    2014-SR-13.16.2-23, 2002-SR-8.4.1.1.2-4]
 *> source-format: free
-*> portable: unverified
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb567-condition-name-misqualified-control
 *>---
       *> kb/Work PB567 - the NEGATIVE side of ISO 13.16.3 SR23 ("Each condition-name is subordinate to the
       *> data-name with which it is associated") with 8.4.2.2.3 SR4/SR5: IS-A's conditional variable S is
@@ -22,5 +23,5 @@
           05 HX PIC X.
        PROCEDURE DIVISION.
        MAIN.
-           IF IS-A OF H1 DISPLAY "H1" END-IF
+           IF IS-A OF H1 DISPLAY "H1" END-IF  *> <<
            STOP RUN.

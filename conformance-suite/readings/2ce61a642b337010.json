@@ -1,0 +1,7 @@
+{"rule-digest": "2ce61a642b337010",
+ "parts": [
+  {"id": "same-class", "text": "Both operands shall be of the same class, either alphanumeric, boolean, or national, except that a figurative constant may be specified as one or both operands.", "observable": "yes", "restricts": "yes"},
+  {"id": "no-all", "text": "Neither literal-1 nor literal-2 shall be a figurative constant that begins with the word ALL.", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-8_8_3_2-1", "test-digest": "23723b0e2d252c94", "shows": ["same-class"], "how": "read", "reader": "opus"},
+  {"test": "concatenation-of-an-all-literal", "test-digest": "7a044729426b128b", "shows": ["no-all"], "how": "read", "reader": "opus"}]}

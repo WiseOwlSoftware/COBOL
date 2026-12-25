@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: w73d2-pb1460-as-nested-own-containee
-*> rules: [SR-8.4.6.3-2, 2014-SR-8.4.5.2-2]
+*> rules: [SR-8.4.6.3-2, 2002-SR-8.4.5.2-2, 2014-SR-8.4.5.2-2]
 *> source-format: free
-*> portable: unverified
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: w73d2-pb1460-as-nested-own-containee-control
 *>---
       *> kb/Work PB1460. ISO 8.4.6.3 2): a COMMON program may be referenced
       *> by the programs its container contains, "except that the program
@@ -26,7 +27,7 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W73N1Q1.
        PROCEDURE DIVISION.
-           CALL "W73N1Q" AS NESTED
+           CALL "W73N1Q" AS NESTED  *> <<
            GOBACK.
        END PROGRAM W73N1Q1.
        END PROGRAM W73N1Q.

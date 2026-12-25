@@ -1,0 +1,67 @@
+*>--- conformance-case
+*> id: exception_names_locale_order_in_every_statement
+*> rules: [2014-DOC-A.4.8-1]
+*> accept: [2014]
+*> requires: [A.3-25, A.4.9, A.4.12]
+*> source-format: free
+*>---
+*> §2014:A.4.8 item 1: EC-LOCALE, by EC-LOCALE-INVALID of its level 3, and
+*> EC-ORDER-NOT-SUPPORTED in the statements that name an exception condition.
+*> The name stands in the TURN directive, the USE statement, the RAISE
+*> statement, and the RAISING phrase of EXIT PROGRAM and of GOBACK. (The
+*> RAISING phrase of the procedure division header takes only a name of
+*> EC-USER, §2014:14.2.2 SR7.) The condition is raised in the main program,
+*> then by each called program in its caller, and the declarative shows its
+*> name each time. A compiler that has no such exception name refuses the
+*> program; one that does not pass the condition to the caller shows no USE
+*> line after IN EXIT or IN GOBACK.
+>>TURN EC-LOCALE EC-ORDER-NOT-SUPPORTED CHECKING ON
+IDENTIFICATION DIVISION.
+PROGRAM-ID. ECLOEVY.
+PROCEDURE DIVISION.
+DECLARATIVES.
+D-1 SECTION.
+    USE AFTER EXCEPTION CONDITION EC-LOCALE EC-ORDER-NOT-SUPPORTED.
+D-P.
+    DISPLAY "USE " FUNCTION EXCEPTION-STATUS
+    RESUME AT NEXT STATEMENT.
+END DECLARATIVES.
+MAIN-S SECTION.
+MAIN-P.
+    RAISE EXCEPTION EC-LOCALE-INVALID
+    CALL "ECLOEVYX1"
+    CALL "ECLOEVYG1"
+    RAISE EXCEPTION EC-ORDER-NOT-SUPPORTED
+    CALL "ECLOEVYX2"
+    CALL "ECLOEVYG2"
+    DISPLAY "END"
+    STOP RUN.
+END PROGRAM ECLOEVY.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. ECLOEVYX1.
+PROCEDURE DIVISION.
+MAIN-P.
+    DISPLAY "IN EXIT"
+    EXIT PROGRAM RAISING EXCEPTION EC-LOCALE-INVALID.
+END PROGRAM ECLOEVYX1.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. ECLOEVYG1.
+PROCEDURE DIVISION.
+MAIN-P.
+    DISPLAY "IN GOBACK"
+    GOBACK RAISING EXCEPTION EC-LOCALE-INVALID.
+END PROGRAM ECLOEVYG1.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. ECLOEVYX2.
+PROCEDURE DIVISION.
+MAIN-P.
+    DISPLAY "IN EXIT"
+    EXIT PROGRAM RAISING EXCEPTION EC-ORDER-NOT-SUPPORTED.
+END PROGRAM ECLOEVYX2.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. ECLOEVYG2.
+PROCEDURE DIVISION.
+MAIN-P.
+    DISPLAY "IN GOBACK"
+    GOBACK RAISING EXCEPTION EC-ORDER-NOT-SUPPORTED.
+END PROGRAM ECLOEVYG2.
