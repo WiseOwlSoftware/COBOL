@@ -240,6 +240,31 @@ public sealed class ScreenStatementRuleTests
         AssertOne(Program($"SET S-NAME ATTRIBUTE {attributes}"), edition, "COBOL9814",
             Clause(edition, "§2002:14.8.35.2 SR15", "§2014:14.9.35.2 SR15", "§2023:14.9.39.3 SR15"));
 
+    /// <summary>"HIGHLIGHT and LOWLIGHT shall not both be specified in the same SET statement" (§2023:14.9.39.3 SR16): in one phrase or
+    /// in two, turned on or off, in either order, and once whatever else the statement names.</summary>
+    [Theory]
+    [InlineData(2002, "HIGHLIGHT LOWLIGHT ON")]
+    [InlineData(2014, "HIGHLIGHT LOWLIGHT ON")]
+    [InlineData(2023, "HIGHLIGHT LOWLIGHT ON")]
+    [InlineData(2002, "LOWLIGHT ON HIGHLIGHT OFF")]
+    [InlineData(2014, "LOWLIGHT ON HIGHLIGHT OFF")]
+    [InlineData(2023, "LOWLIGHT ON HIGHLIGHT OFF")]
+    [InlineData(2002, "HIGHLIGHT OFF BLINK ON LOWLIGHT OFF UNDERLINE ON")]
+    [InlineData(2014, "HIGHLIGHT OFF BLINK ON LOWLIGHT OFF UNDERLINE ON")]
+    [InlineData(2023, "HIGHLIGHT OFF BLINK ON LOWLIGHT OFF UNDERLINE ON")]
+    public void SetAttribute_HighlightAndLowlightInOneStatement_IsRefused(int edition, string attributes) =>
+        AssertOne(Program($"SET S-NAME ATTRIBUTE {attributes}"), edition, "COBOL9819",
+            Clause(edition, "§2002:14.8.35.2 SR16", "§2014:14.9.35.2 SR16", "§2023:14.9.39.3 SR16"));
+
+    /// <summary>The rule is of one statement: each of the two attributes may be named with any other, and by two statements.</summary>
+    [Theory, MemberData(nameof(Editions))]
+    public void SetAttribute_HighlightAndLowlightInTwoStatements_IsAccepted(int edition)
+    {
+        var (diagnostics, statements) = Bind(Program("SET S-NAME ATTRIBUTE HIGHLIGHT BLINK ON\n    SET S-NAME ATTRIBUTE BLINK OFF LOWLIGHT ON"), edition);
+        Assert.Empty(diagnostics);
+        Assert.Equal(2, statements.OfType<BoundSetScreenAttribute>().Count());
+    }
+
     [Theory, MemberData(nameof(Editions))]
     public void SetAttribute_OfADataItem_IsRefused(int edition) =>
         AssertOne(Program("SET WS-NAME ATTRIBUTE BELL ON"), edition, "COBOL9815",
@@ -479,6 +504,7 @@ public sealed class ScreenStatementRuleTests
     [InlineData("scr-sr-accept-group-of-value-items", "COBOL9811")]
     [InlineData("scr-sr-accept-at-column-signed", "COBOL9812")]
     [InlineData("scr-sr-display-at-column-signed", "COBOL9813")]
+    [InlineData("2002-SR-14_8_35_2-16-2", "COBOL9819")]
     [InlineData("scr-sr-cursor-of-7-digits", "COBOL9816")]
     [InlineData("scr-sr-cursor-usage-binary", "COBOL9816")]
     [InlineData("scr-sr-cursor-group-of-2-and-4-digits", "COBOL9816")]

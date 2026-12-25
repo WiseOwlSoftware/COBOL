@@ -4440,7 +4440,7 @@ public static class DiagnosticCatalog
     //    ("screen-statement-unsupported") refused the module while it was not claimed. Both ids are RETIRED: never reallocate them.
 
     // The diagnostics of the screen statements and of the SPECIAL-NAMES clauses CURSOR and CRT STATUS
-    // (docs/rearchitecture/DESIGN-screen-facility.md sections 2.7 to 2.9): one per syntax rule, COBOL9811 to COBOL9818.
+    // (docs/rearchitecture/DESIGN-screen-facility.md sections 2.7 to 2.9): one per syntax rule, COBOL9811 to COBOL9819.
 
     /// <summary>COBOL9811: ACCEPT of a screen group that holds output items and no input item (§2023:14.9.1.3 SR4).</summary>
     public static readonly DiagnosticDescriptor AcceptScreenGroupWithoutInputItem = new(
@@ -4516,6 +4516,15 @@ public static class DiagnosticCatalog
         + "GLOBAL clause if the program definition contains one or more program definitions.\" The clauses apply to the contained program "
         + "too (ISO §2023:12.3.4 GR1), whose ACCEPT screen statements store into the same items.",
         "ISO §2023:12.3.7.3 SR4",
+        No1985Rule: No1985Screen);
+
+    /// <summary>COBOL9819: HIGHLIGHT and LOWLIGHT in one SET ATTRIBUTE statement (§2023:14.9.39.3 SR16).</summary>
+    public static readonly DiagnosticDescriptor SetScreenAttributeBothIntensities = new(
+        "COBOL9819", "set-screen-attribute-highlight-and-lowlight", DiagnosticSeverity.Error,
+        "A SET statement of the attribute format names both HIGHLIGHT and LOWLIGHT. ISO §2023:14.9.39.3 SR16: \"HIGHLIGHT and LOWLIGHT "
+        + "shall not both be specified in the same SET statement.\" Each is refused with the other whether it is turned on or off. Write "
+        + "one SET statement for each of the two attributes.",
+        "ISO §2023:14.9.39.3 SR16",
         No1985Rule: No1985Screen);
 
     // ── THE THREE BAND CODES THAT HAD NO DESCRIPTOR AT ALL ────────────────────────────

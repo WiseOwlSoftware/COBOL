@@ -39,9 +39,6 @@ internal sealed class PseudoConsole : PseudoTerminal
         Send(Received.Contains(AsksForKeyRecords, StringComparison.Ordinal) ? "\u001B[67;46;3;1;8;1_\u001B[67;46;3;0;8;1_" : "\u0003");
 
     /// <inheritdoc/>
-    public override bool HasExited => _child.Tree.Root.HasExited;
-
-    /// <inheritdoc/>
     public override bool WaitForExit() => _child.Tree.Root.WaitForExit(ObservationBudget.UnitMs);
 
     /// <inheritdoc/>
