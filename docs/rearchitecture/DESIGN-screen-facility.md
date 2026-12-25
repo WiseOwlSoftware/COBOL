@@ -119,6 +119,12 @@ Derived from §2023:13.18.14.4 GR13 to GR19, §2023:13.18.35.4 GR10 to GR14, §2
    - starting column beyond the last column: EC-SCREEN-STARTING-COLUMN and the item does not participate (GR19);
    - the item runs past the end of the line: "the EC-SCREEN-ITEM-TRUNCATED exception condition is set to exist and the field is truncated
      at the end of the line" (GR19).
+
+   A line or column number is a number of the screen record (rule 2); the terminal's line is the record's start plus the number minus 1,
+   and the same for the column. The line test and the starting-column test are made for every elementary item, each on its own, so one
+   item can set both conditions; the truncation test is made only for an item that participates. An item that does not participate is
+   still the preceding item of the next one: the running position takes its line and its last column. Row U11 covers a number below 1
+   that a MINUS phrase or the record's start gives.
 5. Overlap of two participating items: EC-SCREEN-FIELD-OVERLAP (§2023:14.9.11.4 GR13 for the output items of DISPLAY, §2023:14.9.1.4 GR22 for
    the input items of ACCEPT). The later item is shown over the earlier (the NOTE of §2023:14.9.11.4 GR13).
 
@@ -314,6 +320,8 @@ practice recalled, not measured for this design, unless a kb/Work note is named;
 | U8 | An input item truncated at the end of the line | not stated beyond §2023:13.18.14.4 GR19 | Only the visible positions can be keyed; the rest keeps its initial value and the whole field is transferred. | The transfer rule has no partial form. |
 | U9 | A key at the last position of a field without AUTO | not stated | The character replaces the last position and the cursor stays. | No rule moves the cursor without AUTO. |
 | U10 | Size of the terminal changing during a statement | not stated | The placement of the statement stands; the screen is redrawn clipped to the new size. | Operands are "evaluated once at the start of execution". |
+| U11 | A line or column number below 1 that is not a written zero: a MINUS phrase that reaches before the record's first line or column, or a record that the statement starts at line or column 0 | not stated beyond §2023:13.18.35.4 GR14, §2023:13.18.14.4 GR18 | As the zero of the same rule: a line below 1 sets EC-SCREEN-LINE-NUMBER and the item does not participate; a column below 1 sets EC-SCREEN-STARTING-COLUMN and the column is 1. | One rule for every number that is not a position. |
+| U12 | SET ATTRIBUTE of HIGHLIGHT or LOWLIGHT for an entry whose own setting is the other | not stated beyond §2023:14.9.39.4 GR11, §2023:13.17.4 GR2 | Turning one intensity on turns the entry's other intensity off, whether a clause or an earlier SET gave it. One phrase that turns both on leaves both on. | An entry has one intensity (§2023:13.17.2 admits one of the two clauses), and "The latest settings of the attributes are used". |
 
 ## 3. Binding and lowering
 
@@ -445,7 +453,11 @@ generated code ──▶ CobolScreen (engine: placement, statement steps, attrib
 
 A grid of cells (`char`, `ScreenAttributes`, foreground and background color number or default) of the terminal's size, a cursor (line,
 column, visible), and the screen's default colors (§2023:13.18.7.3 GR3). Operations: put a run of characters with attributes, clear to end
-of line, clear to end of screen, clear all, scroll one line, resize. It records which cells changed since it was last presented.
+of line, clear to end of screen, clear all, BLANK SCREEN (set the default colors a color clause gives, then clear all), scroll one line,
+resize, and the screen as text (`ToText`: the lines without trailing spaces, for the dump setting and the tests). A color of -1 in a put
+is the screen's default color (row I5). Every operation keeps to the grid, so a placement made for a larger terminal is clipped (row
+U10). It records which cells changed since it was last presented, one column range for each line; a new screen, a resized one and one
+that scrolled are changed in every cell.
 
 It exists for four reasons: rules are applied to it with no device present (a service, a test); the device layer writes only differences;
 a resize or a return from another program's output is repaired by presenting it again; and a test reads it directly. One `VirtualScreen`
@@ -614,12 +626,16 @@ select graphic rendition (SGR 0, 1 HIGHLIGHT, 2 LOWLIGHT, 4 UNDERLINE, 5 BLINK, 
 and 49 for the defaults), cursor visibility (DECTCEM), and BEL. COBOL's color numbers are not ECMA-48's: 1 blue, 3 cyan, 4 red and 6
 brown/yellow map to 34, 36, 31 and 33.
 
-- Every field is positioned absolutely before it is drawn. Nothing depends on where the device left its cursor, and the layer never asks
+- Every stretch it draws is positioned absolutely first. Nothing depends on where the device left its cursor, and the layer never asks
   the device for the cursor position.
+- It keeps a copy of what the device shows and writes the cells that differ, on the lines the virtual screen records as changed. It erases
+  the display when it begins (after a line feed for every line, so that what the device showed moves into the scrollback), when the size
+  changes, and when every line is changed (`VirtualScreen.Invalidate`).
+- A control character of the data is drawn as a space: a data item never sends the device a control function.
 - The main screen buffer is used, never the alternate one: a program's device DISPLAYs before, between and after its screens stay in the
   scrollback, and a program that ends leaves its last screen visible.
-- On Windows the writer enables virtual terminal processing on the output handle (`GetConsoleMode`, `SetConsoleMode`, two source-generated
-  P/Invokes) and restores the mode on leaving. Under the Windows 11 pseudoconsole of the probe the sequences were interpreted without the
+- On Windows the console terminal enables virtual terminal processing on the output handle (`GetStdHandle`, `GetConsoleMode`,
+  `SetConsoleMode`, three source-generated P/Invokes in `Interop/Kernel32.cs`) and restores the mode on leaving. Under the Windows 11 pseudoconsole of the probe the sequences were interpreted without the
   call (M2); a classic console host needs it (not measured). The characters go through `Console.Out`, which on a Windows console is the
   wide-character interface `StandardStreams` installed, so no code page is touched.
 - `LeaveScreenMode` resets the rendition, shows the cursor, puts it below the lowest line drawn and restores the console mode. It runs at
@@ -664,7 +680,11 @@ Enter, which is also what GnuCOBOL does with that input (kb/Work PB9084).
 ### 5.6 Characters wider than a column
 
 The screen model counts character positions (row I11). .NET has no East Asian width property (`CharUnicodeInfo` has no such member, M5),
-so the runtime carries a generated range table from the Unicode Character Database's `EastAsianWidth.txt` and the zero-width categories.
+so the runtime carries a generated range table from the Unicode Character Database's `EastAsianWidth.txt` and the zero-width categories:
+`ScreenCellWidth`, generated by `scripts/unicode/generate-screen-width-table.py` from the pinned files of `data/unicode/`. Two cells:
+East_Asian_Width W or F. No cell: General_Category Mn, Me or Cf, except U+00AD SOFT HYPHEN, and the conjoining Hangul medial vowels and
+final consonants (U+1160 to U+11FF, U+D7B0 to U+D7FF). One cell: every other code point; a surrogate pair's cells count at its first
+character position.
 The writer draws a field cell by cell: a wide character takes two cells and is followed by no padding, a zero-width character takes none,
 and the field is cut or padded with spaces to its column count. Fields after it are unaffected because each is positioned absolutely. The
 editor moves the cursor by character positions and the writer converts a position to a cell.
@@ -769,7 +789,7 @@ the three warnings of section 2.13. The grammar's screen rules lose the over-adm
 - `docs/conformance/5/A.4.2.md`: claimed. `docs/conformance/11/2002-DOC-B.3-1.md` and the 26 rows `docs/conformance/14/2014-DOC-A.4.1-n.md`:
   claimed. `docs/conformance/4/SCREEN.md`: deleted, since the facility is no longer a documented non-support.
 - `docs/conformance/7/`: determinations for `DOC-A.1-3`, `-4`, `-11`, `-27`, `-41`, `-45`, `-83`, `-91`, `-172`, `-199` (rows I1 to I11),
-  and the screen halves of `DOC-A.1-1` and `DOC-A.1-59` (rows I4, I13). Rows I12 and U1 to U10 are section 3 determinations (`D-<KEY>`).
+  and the screen halves of `DOC-A.1-1` and `DOC-A.1-59` (rows I4, I13). Rows I12 and U1 to U12 are section 3 determinations (`D-<KEY>`).
 - The user manual: a chapter on screens with the key table, the CRT status values, the three environment variables, the behavior with
   redirected streams, and how a numeric item appears and is keyed (section 2.8, row I4).
 - `docs/DESIGN.md` and `docs/DATA_MODEL_DESIGN.md`: the SCREEN SECTION stops being "the one data-division section that is deliberately
@@ -794,19 +814,19 @@ code no compiled program can reach. From phase 4 the compiler holds one **constr
 runs. On, the funnel steps aside. Phase 7 deletes the switch with the funnel; it is never an option, an environment variable or a
 directive, because a user-reachable switch would be accepting the syntax of an unclaimed module.
 
-| Phase | Content | Lands with | Model, effort | Bounded runs (2 to 3 h each) |
-|---|---|---|---|---|
-| 0 Measure | Each row of section 2.14 and row U1 on GnuCOBOL 3.2, 3.3-dev and trunk under a pty; function keys through a pipe; Micro Focus and IBM documentation for the same rows. Findings go into section 2.14 and, where GnuCOBOL is wrong by the clause, the upstream register. | the updated table; no code | Sonnet, medium (`cobol-adjudicator`) | 1 |
-| 1 Screen core | `VirtualScreen`, `ScreenFieldSpec`, `ScreenPlacement`, the attribute model, the width table and its generator | unit tests of sections 2.4, 2.6 | Opus, high | 1 |
-| 2 Editor and engine | `TerminalKey`, `FieldEditor`, `CobolScreen` (`Display`, `Accept`, `SetAttribute`), `ScreenOutcome`, `ITerminal`, `NoTerminal`, the scripted terminal | unit tests of sections 2.8, 2.9, 4.4 | Opus, high | 2 |
-| 3 Terminal layer | `VtWriter`, `KeyStreamDecoder`, `ConsoleTerminal`, `StreamTerminal`, screen mode for `Console.Out` and `Console.In`, leaving screen mode, `RunUnit.Terminal`, the environment settings, the ECMA-48 interpreter and the pseudo-terminal harness, tests 1 and 4 to 7 of 6.4 through a hand-written C# driver of the engine, a Native AOT publish of that driver | those tests on Windows and Linux | Opus, high | 2 to 3 |
-| 4 Binder | The construction switch; `ScreenSectionBinder` and `ScreenModel`; every syntax rule with its diagnostic at each edition; the SPECIAL-NAMES clauses; the warnings of 2.13; the grammar re-read against the printed formats | negative tests per rule and edition (switch on); the declined witnesses unchanged (switch off) | Opus, high | 2 to 3 |
-| 5 Statements and lowering | The three bound nodes; `ScreenSectionEmitter`, `ScreenStatementEmitter`; CRT status and cursor stores; EC-SCREEN raise sites and phrase selection per edition; OPTIONS INITIALIZE SCREEN; GLOBAL across contained programs; OO definitions | in-process compiled-program tests on csharp, cecil and srm, Debug and Release | Opus, high | 3 |
-| 6 Suite and devices | The suite's witness kinds of 6.3; the implementor-only cases with the dump; the out-of-process runs; tests 2 and 3 of 6.4 on compiled programs | the suite's own self-tests; the cases, still not applicable to the shipped profile | Opus, medium; the mechanical case moves Sonnet (`cobol-clerk`) | 2 |
-| 7 The claim | Delete the switch, the funnel, the two codes, the declined EC row; the construct catalogue rows; the profile claims the module; section 7's documentation, witnesses and inventory rows; this document's status | the whole gate; the suite's screen tests at 2002, 2014, 2023 run on WiseOwl | Opus, high; documentation rows Sonnet | 2 |
+| Phase | Content | Lands with |
+|---|---|---|
+| 0 Measure | Each row of section 2.14 and row U1 on GnuCOBOL 3.2, 3.3-dev and trunk under a pty; function keys through a pipe; Micro Focus and IBM documentation for the same rows. Findings go into section 2.14 and, where GnuCOBOL is wrong by the clause, the upstream register. | the updated table; no code |
+| 1 Screen core | `VirtualScreen`, `ScreenFieldSpec`, `ScreenPlacement`, the attribute model, the width table and its generator | unit tests of sections 2.4, 2.6 |
+| 2 Editor and engine | `TerminalKey`, `FieldEditor`, `CobolScreen` (`Display`, `Accept`, `SetAttribute`), `ScreenOutcome`, `ITerminal`, `NoTerminal`, the scripted terminal | unit tests of sections 2.8, 2.9, 4.4 |
+| 3 Terminal layer | `VtWriter`, `KeyStreamDecoder`, `ConsoleTerminal`, `StreamTerminal`, screen mode for `Console.Out` and `Console.In`, leaving screen mode, `RunUnit.Terminal`, the environment settings, the ECMA-48 interpreter and the pseudo-terminal harness, tests 1 and 4 to 7 of 6.4 through a hand-written C# driver of the engine, a Native AOT publish of that driver | those tests on Windows and Linux |
+| 4 Binder | The construction switch; `ScreenSectionBinder` and `ScreenModel`; every syntax rule with its diagnostic at each edition; the SPECIAL-NAMES clauses; the warnings of 2.13; the grammar re-read against the printed formats | negative tests per rule and edition (switch on); the declined witnesses unchanged (switch off) |
+| 5 Statements and lowering | The three bound nodes; `ScreenSectionEmitter`, `ScreenStatementEmitter`; CRT status and cursor stores; EC-SCREEN raise sites and phrase selection per edition; OPTIONS INITIALIZE SCREEN; GLOBAL across contained programs; OO definitions | in-process compiled-program tests on csharp, cecil and srm, Debug and Release |
+| 6 Suite and devices | The suite's witness kinds of 6.3; the implementor-only cases with the dump; the out-of-process runs; tests 2 and 3 of 6.4 on compiled programs | the suite's own self-tests; the cases, still not applicable to the shipped profile |
+| 7 The claim | Delete the switch, the funnel, the two codes, the declined EC row; the construct catalogue rows; the profile claims the module; section 7's documentation, witnesses and inventory rows; this document's status | the whole gate; the suite's screen tests at 2002, 2014, 2023 run on WiseOwl |
 
-Order: 0 may run at any time. 1, 2, 3 in order. 4 needs none of them and may run beside them. 5 needs 2 and 4. 6 needs 3 and 5. 7 last.
-About 15 to 17 bounded runs, almost all Opus.
+The phases are built side by side against the types in `src/WiseOwl.Cobol.Runtime/Screens/` and `Binding/ScreenSection/ScreenModel.cs`;
+5 is complete when 2 and 4 are, 6 when 3 and 5 are, and 7 is last.
 
 **Risks.**
 
@@ -822,7 +842,7 @@ About 15 to 17 bounded runs, almost all Opus.
 
 ## 9. Decisions that are the owner's
 
-The first is decided. The others are open, one bare question each, with the design's recommendation.
+Items 1, 4 and 5 are decided. Items 2 and 3 are open, one bare question each, with the design's recommendation.
 
 1. **Dependency.** Decided: the terminal layer is entirely our own code, with no third-party package in `WiseOwl.Cobol.Runtime`
    (section 5.1).
@@ -831,10 +851,9 @@ The first is decided. The others are open, one bare question each, with the desi
    standard module first; decide each extension afterwards on evidence of a program that needs it, as a registered nonstandard extension.
 3. **macOS.** Shall screen handling be claimed on macOS only once the real-terminal set of section 6.4 runs on a macOS CI runner (a
    recurring CI cost)? Recommendation: yes; without a runner, document macOS as untested for screens.
-4. **The public claim.** When phase 7 is green, may the conformance statement and the published documentation claim screen handling at
-   2002, 2014 and 2023? Recommendation: yes; the claim is the purpose of the work, and it is a published statement.
-5. **Spend.** Do you approve about 15 to 17 bounded Opus runs for phases 1 to 7 when the open edition work is done? Recommendation: yes, in
-   the order of section 8, phase 0 first.
+4. **The public claim.** Decided: when phase 7 is green, the conformance statement and the published documentation claim screen handling at
+   2002, 2014 and 2023.
+5. **Spend.** Decided: the owner approved the implementation.
 
 ## 10. Rejected alternatives, in one place
 

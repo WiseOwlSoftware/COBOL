@@ -1,0 +1,171 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Backend.CSharp;
+using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Preprocessor;
+using WiseOwl.Cobol.Tests.Shared;
+using Xunit;
+
+namespace WiseOwl.Cobol.Tests.Unit.Screens;
+
+/// <summary>
+/// The syntax rules of the screen description entry and its clauses (docs/rearchitecture/DESIGN-screen-facility.md sections 2.2, 2.3
+/// and 2.6), with the construction switch on: each rule refuses its violation with its own diagnostic and the rule of the edition in
+/// force (2002 numbers the entry 13.15 and the clauses 13.16.n; 2014 and 2023 13.17 and 13.18.n). With the switch off the same source
+/// draws the refusal of the declined module and none of these.
+/// </summary>
+public sealed class ScreenSectionBinderTests
+{
+    private static CompilerDriver.Result Check(int edition, bool constructing, string data, string screen)
+    {
+        string source = string.Join("\n",
+            "IDENTIFICATION DIVISION.", "PROGRAM-ID. SCRBIND.", "DATA DIVISION.", "WORKING-STORAGE SECTION.", data,
+            "SCREEN SECTION.", screen, "PROCEDURE DIVISION.", "    STOP RUN.") + "\n";
+        string dir = ScratchDirectory.Create("screenbind");
+        try
+        {
+            string path = Path.Combine(dir, "SCRBIND.cob");
+            File.WriteAllText(path, source);
+            return CompilerDriver.Compile(new CompilerDriver.Options(path, EditionInfo.Of(edition), CheckOnly: true,
+                SourceFormat: InitialReferenceFormat.Free) { ScreenUnderConstruction = constructing }, new RoslynBackend());
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
+
+    private const string Data = "01 WS-A PIC X(5).\n01 WS-N PIC 9(3).\n01 WS-S PIC S9(3).\n01 WS-T.\n  02 WS-E PIC X(4) OCCURS 3 TIMES.\n01 WS-P PIC X(2).";
+
+    /// <summary>Each row: the code, the screen entries, and the rule the message cites at 2002, 2014 and 2023.</summary>
+    public static TheoryData<string, string, string, string, string> Refusals => new()
+    {
+        // §2023:13.17.3 SR5: an elementary item's level-number is 1 through 49.
+        { "COBOL9771", "01 S1.\n  50 F1 PIC X(5) FROM WS-A.", "§2002:13.15.2 SR5", "§2014:13.17.2 SR5", "§2023:13.17.3 SR5" },
+        // §2023:13.17.3 SR2: GLOBAL on a level 1 entry with a screen-name.
+        { "COBOL9772", "01 S1.\n  02 F1 GLOBAL PIC X(5) FROM WS-A.", "§2002:13.15.2 SR2", "§2014:13.17.2 SR2", "§2023:13.17.3 SR2" },
+        // §2023:13.17.2 format 1: a group has no PICTURE and no BLANK LINE.
+        { "COBOL9773", "01 S1 PIC X(5).\n  02 F1 PIC X(5) FROM WS-A.", "§2002:13.15.1", "§2014:13.17.1", "§2023:13.17.2" },
+        { "COBOL9773", "01 S1 BLANK LINE.\n  02 F1 PIC X(5) FROM WS-A.", "§2002:13.15.1", "§2014:13.17.1", "§2023:13.17.2" },
+        // §2023:13.17.2 format 2: FROM and TO, USING, VALUE are alternatives.
+        { "COBOL9774", "01 S1.\n  02 F1 PIC X(5) FROM WS-A USING WS-A.", "§2002:13.15.1", "§2014:13.17.1", "§2023:13.17.2" },
+        { "COBOL9774", "01 S1.\n  02 F1 PIC X(5) TO WS-A VALUE \"ABCDE\".", "§2002:13.15.1", "§2014:13.17.1", "§2023:13.17.2" },
+        // §2023:13.17.3 SR7: a PICTURE alone, or attributes alone, is none of the combinations.
+        { "COBOL9775", "01 S1.\n  02 F1 PIC X(5).", "§2002:13.15.2 SR7", "§2014:13.17.2 SR7", "§2023:13.17.3 SR7" },
+        { "COBOL9775", "01 S1.\n  02 F1 LINE 2 COLUMN 3 HIGHLIGHT.", "§2002:13.15.2 SR7", "§2014:13.17.2 SR7", "§2023:13.17.3 SR7" },
+        // §2023:13.17.3 SR8.
+        { "COBOL9776", "01 S1.\n  02 F1 PIC X(5) USING WS-A FULL JUSTIFIED.", "§2002:13.15.2 SR8", "§2014:13.17.2 SR8", "§2023:13.17.3 SR8" },
+        // The general format has each clause once, and HIGHLIGHT or LOWLIGHT.
+        { "COBOL9778", "01 S1.\n  02 F1 PIC X(5) FROM WS-A BELL BELL.", "§2002:13.15.1", "§2014:13.17.1", "§2023:13.17.2" },
+        { "COBOL9778", "01 S1.\n  02 F1 PIC X(5) FROM WS-A HIGHLIGHT LOWLIGHT.", "§2002:13.15.1", "§2014:13.17.1", "§2023:13.17.2" },
+        // §2023:13.18.60.3 SR17 (2002: SR16).
+        { "COBOL9779", "01 S1.\n  02 F1 PIC 9(3) USAGE BINARY FROM WS-N.", "§2002:13.16.58.2 SR16", "§2014:13.18.60.2 SR17", "§2023:13.18.60.3 SR17" },
+        // §2023:13.18.63.3 SR15 (2002: SR13; 2014: SR14).
+        { "COBOL9780", "01 S1.\n  02 F1 PIC X(5) VALUE SPACES.", "§2002:13.16.61.2 SR13", "§2014:13.18.63.2 SR14", "§2023:13.18.63.3 SR15" },
+        { "COBOL9780", "01 S1.\n  02 F1 PIC X(5) VALUE N\"ABCDE\".", "§2002:13.16.61.2 SR13", "§2014:13.18.63.2 SR14", "§2023:13.18.63.3 SR15" },
+        // §2023:13.18.35.3 SR12 and §2023:13.18.14.3 SR12: an elementary unsigned integer data item.
+        { "COBOL9781", "01 S1.\n  02 F1 LINE WS-A PIC X(5) FROM WS-A.", "§2002:13.16.33.2 SR12", "§2014:13.18.35.2 SR12", "§2023:13.18.35.3 SR12" },
+        { "COBOL9781", "01 S1.\n  02 F1 COLUMN WS-S PIC X(5) FROM WS-A.", "§2002:13.16.14.2 SR12", "§2014:13.18.14.2 SR12", "§2023:13.18.14.3 SR12" },
+        // §2023:13.18.35.3 SR13 and §2023:13.18.14.3 SR13.
+        { "COBOL9782", "01 S1.\n  02 F1 LINE PLUS 1 PIC X(5) FROM WS-A.", "§2002:13.16.33.2 SR13", "§2014:13.18.35.2 SR13", "§2023:13.18.35.3 SR13" },
+        { "COBOL9782", "01 S1.\n  02 F1 COLUMN + 2 PIC X(5) FROM WS-A.", "§2002:13.16.14.2 SR13", "§2014:13.18.14.2 SR13", "§2023:13.18.14.3 SR13" },
+        // §2023:13.18.23.3 SR1 and §2023:13.18.4.3 SR1.
+        { "COBOL9783", "01 S1.\n  02 F1 FOREGROUND-COLOR WS-A PIC X(5) FROM WS-A.", "§2002:13.16.21.2 SR1", "§2014:13.18.23.2 SR1", "§2023:13.18.23.3 SR1" },
+        { "COBOL9783", "01 S1.\n  02 F1 BACKGROUND-COLOR WS-S PIC X(5) FROM WS-A.", "§2002:13.16.4.2 SR1", "§2014:13.18.4.2 SR1", "§2023:13.18.4.3 SR1" },
+        // §2023:13.18.23.3 SR2 and §2023:13.18.4.3 SR2.
+        { "COBOL9784", "01 S1.\n  02 F1 FOREGROUND-COLOR 8 PIC X(5) FROM WS-A.", "§2002:13.16.21.2 SR2", "§2014:13.18.23.2 SR2", "§2023:13.18.23.3 SR2" },
+        { "COBOL9784", "01 S1.\n  02 F1 BACKGROUND-COLOR 9 PIC X(5) FROM WS-A.", "§2002:13.16.4.2 SR2", "§2014:13.18.4.2 SR2", "§2023:13.18.4.3 SR2" },
+        // §2023:13.18.25.3 SR2: an alphabetic item takes no numeric sender.
+        { "COBOL9785", "01 S1.\n  02 F1 PIC A(3) FROM WS-N.", "§2002:13.16.23.2 SR2", "§2014:13.18.25.2 SR2", "§2023:13.18.25.3 SR2" },
+        // §2023:13.18.56.3 SR1: an alphabetic item is no sender for a numeric receiver.
+        { "COBOL9786", "01 S1.\n  02 F1 PIC A(3) TO WS-N.", "§2002:13.16.54.2 SR1", "§2014:13.18.56.2 SR1", "§2023:13.18.56.3 SR1" },
+        // §2023:13.18.38.3 SR11 (2002: SR10).
+        { "COBOL9789", "01 S1.\n  02 FILLER LINE 1 VALUE \"T\".\n  02 F1 LINE PLUS 1 PIC X(4) OCCURS 1 TO 3 TIMES VALUE \"ABCD\".", "§2002:13.16.36.2 SR10", "§2014:13.18.38.2 SR11", "§2023:13.18.38.3 SR11" },
+        // §2023:13.18.38.3 SR13 (2002: SR12): the operand's table has the screen item's dimensions.
+        { "COBOL9791", "01 S1.\n  02 FILLER LINE 1 VALUE \"T\".\n  02 F1 LINE PLUS 1 PIC X(4) OCCURS 2 TIMES FROM WS-E.", "§2002:13.16.36.2 SR12", "§2014:13.18.38.2 SR13", "§2023:13.18.38.3 SR13" },
+        { "COBOL9791", "01 S1.\n  02 FILLER LINE 1 VALUE \"T\".\n  02 F1 LINE PLUS 1 PIC X(5) OCCURS 3 TIMES FROM WS-A.", "§2002:13.16.36.2 SR12", "§2014:13.18.38.2 SR13", "§2023:13.18.38.3 SR13" },
+        // §2023:13.18.38.3 SR14 and SR15 (2002: SR13 and SR14).
+        { "COBOL9792", "01 S1.\n  02 FILLER LINE 1 VALUE \"T\".\n  02 F1 COLUMN 5 PIC X(4) OCCURS 3 TIMES FROM WS-E.", "§2002:13.16.36.2 SR13", "§2014:13.18.38.2 SR14", "§2023:13.18.38.3 SR14" },
+        { "COBOL9792", "01 S1.\n  02 FILLER LINE 1 VALUE \"T\".\n  02 F1 LINE 5 PIC X(4) OCCURS 3 TIMES FROM WS-E.", "§2002:13.16.36.2 SR14", "§2014:13.18.38.2 SR15", "§2023:13.18.38.3 SR15" },
+    };
+
+    [Theory]
+    [MemberData(nameof(Refusals))]
+    public void ARuleRefusesItsViolation_WithTheRuleOfTheEditionInForce(string code, string screen, string y2002, string y2014, string y2023)
+    {
+        foreach (var (edition, rule) in new[] { (2002, y2002), (2014, y2014), (2023, y2023) })
+        {
+            var result = Check(edition, constructing: true, Data, screen);
+            Assert.False(result.Success, $"{edition}: accepted\n{screen}");
+            Assert.True(result.Errors.Any(e => e.Contains(code, StringComparison.Ordinal) && e.Contains(rule, StringComparison.Ordinal)),
+                $"{edition}: no {code} citing {rule}\n{string.Join("\n", result.Errors)}");
+            Assert.DoesNotContain(result.Errors, e => e.Contains("COBOL1560", StringComparison.Ordinal));
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(Refusals))]
+    public void WithTheSwitchOff_TheSameSourceDrawsOnlyTheDeclinedModulesRefusal(string code, string screen, string y2002, string y2014, string y2023)
+    {
+        _ = (y2002, y2014);
+        var result = Check(2023, constructing: false, Data, screen);
+        Assert.Contains(result.Errors, e => e.Contains("COBOL1560", StringComparison.Ordinal));
+        Assert.DoesNotContain(result.Errors, e => e.Contains(code, StringComparison.Ordinal) || e.Contains(y2023, StringComparison.Ordinal));
+    }
+
+    /// <summary>§2023:13.18.38.3 SR12 (2002: SR11): two dimensions at most.</summary>
+    [Theory]
+    [InlineData(2002, "§2002:13.16.36.2 SR11")]
+    [InlineData(2014, "§2014:13.18.38.2 SR12")]
+    [InlineData(2023, "§2023:13.18.38.3 SR12")]
+    public void AThirdDimensionIsRefused(int edition, string rule)
+    {
+        var result = Check(edition, constructing: true, Data,
+            "01 S1.\n  02 FILLER LINE 1 VALUE \"T\".\n  02 G1 LINE PLUS 1 OCCURS 2 TIMES.\n    03 G2 LINE PLUS 1 OCCURS 2 TIMES.\n      04 F1 COLUMN PLUS 1 PIC X OCCURS 2 TIMES VALUE \"A\".");
+        Assert.True(result.Errors.Any(e => e.Contains("COBOL9790", StringComparison.Ordinal) && e.Contains(rule, StringComparison.Ordinal)),
+            string.Join("\n", result.Errors));
+    }
+
+    /// <summary>"Literal-1 shall not be a zero-length literal" (§2014:13.18.25.2 SR5) begins with COBOL-2014; §2002:13.16.23.2 has
+    /// no such rule.</summary>
+    [Theory]
+    [InlineData(2014, "§2014:13.18.25.2 SR5")]
+    [InlineData(2023, "§2023:13.18.25.3 SR5")]
+    public void AZeroLengthLiteralInFromIsRefusedFrom2014(int edition, string rule)
+    {
+        var result = Check(edition, constructing: true, Data, "01 S1.\n  02 F1 PIC X(5) FROM \"\".");
+        Assert.True(result.Errors.Any(e => e.Contains("COBOL9788", StringComparison.Ordinal) && e.Contains(rule, StringComparison.Ordinal)),
+            string.Join("\n", result.Errors));
+    }
+
+    /// <summary>A record that follows every rule binds with no diagnostic at the three editions: groups, FILLER, the four sources,
+    /// PICTURE implied by VALUE, a numeric-edited item, a table whose operand has its dimensions, an identifier in LINE.</summary>
+    [Theory]
+    [InlineData(2002)]
+    [InlineData(2014)]
+    [InlineData(2023)]
+    public void AConformingRecordBindsClean(int edition)
+    {
+        var result = Check(edition, constructing: true, Data + "\n01 WS-AMT PIC 9(4)V99.\n01 WS-LINE PIC 99.",
+            "01 S1 GLOBAL BLANK SCREEN FOREGROUND-COLOR 7.\n"
+            + "  02 FILLER LINE 1 COLUMN 1 VALUE \"TITLE\" HIGHLIGHT.\n"
+            + "  02 G1 AUTO LINE WS-LINE.\n"
+            + "    03 F1 COLUMN 3 PIC X(5) USING WS-A REQUIRED.\n"
+            + "    03 F2 COLUMN PLUS 2 PIC 9(3) TO WS-N FULL.\n"
+            + "    03 F3 COLUMN PLUS 2 PIC Z,ZZ9.99 FROM WS-AMT.\n"
+            + "  02 F4 LINE PLUS 1 COLUMN 3 PIC X(4) OCCURS 3 TIMES USING WS-E.\n"
+            + "  02 F5 LINE PLUS 1 PIC X(2) FROM WS-P ERASE EOL BELL.");
+        Assert.True(result.Success, string.Join("\n", result.Errors));
+        Assert.Empty(result.Warnings);
+    }
+
+    /// <summary>docs/rearchitecture/DESIGN-screen-facility.md section 2.13: a numeric item with decimal places after an assumed
+    /// decimal point, or with a sign and no SIGN SEPARATE, has values its field shows as asterisks; the program is legal.</summary>
+    [Theory]
+    [InlineData("PIC 9(3)V99 USING WS-N")]
+    [InlineData("PIC S9(3) USING WS-S")]
+    public void ANumericItemWhoseFieldCannotShowEveryValueDrawsAWarning(string clauses)
+    {
+        var result = Check(2023, constructing: true, Data, $"01 S1.\n  02 F1 {clauses}.");
+        Assert.True(result.Success, string.Join("\n", result.Errors));
+        Assert.Contains(result.Warnings, w => w.Contains("COBOL9796", StringComparison.Ordinal));
+    }
+}

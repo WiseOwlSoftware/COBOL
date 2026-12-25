@@ -30,6 +30,10 @@ public sealed class BoundValueWalkDriftTests
 
     internal static readonly Type[] ValueRoots = [typeof(BoundExpr), typeof(BoundCondition), typeof(BoundOperand), typeof(BoundBoolExpr)];
 
+    /// <summary>The types of a screen record that a screen statement holds by reference.</summary>
+    private static readonly Type[] ScreenModelTypes =
+        [typeof(WiseOwl.Cobol.Compiler.Binding.ScreenSection.ScreenModel), typeof(WiseOwl.Cobol.Compiler.Binding.ScreenSection.ScreenItemModel)];
+
     private const int MaxDepth = 3;
 
     internal static bool IsValueNode(Type t) => ValueRoots.Any(r => r.IsAssignableFrom(t));
@@ -54,7 +58,9 @@ public sealed class BoundValueWalkDriftTests
     /// itself, a collection of one, a tuple holding one, or a record of the compiler assembly holding one? The types of the report
     /// description (<see cref="ReportValueWalkDriftTests.ReportModelTypes"/>) are not among them: a statement holds the model by
     /// reference, it is a cycle-safe graph the generator does not enter, and <see cref="ReportValueWalk"/> reads it under
-    /// <see cref="ReportValueWalkDriftTests"/>.</summary>
+    /// <see cref="ReportValueWalkDriftTests"/>. Nor are the types of a screen record (<see cref="ScreenModelTypes"/>): a screen
+    /// statement holds the record by reference, and <c>UsageCollectionPass.Collect</c> reads each record's operands and transfers
+    /// once, per record.</summary>
     private static bool Mentions(Type t, int depth, HashSet<Type> seen)
     {
         if (depth > MaxDepth + 1 || !seen.Add(t)) return false;
@@ -62,7 +68,7 @@ public sealed class BoundValueWalkDriftTests
         if (t.IsArray) return Mentions(t.GetElementType()!, depth + 1, seen);
         if (t.IsGenericType)
             return !typeof(Delegate).IsAssignableFrom(t) && t.GetGenericArguments().Any(a => Mentions(a, depth + 1, seen));
-        return t.IsClass && t.Assembly == Bound && !IsStatement(t) && !ReportValueWalkDriftTests.ReportModelTypes.Contains(t) && Properties(t).Any(p => Mentions(p.PropertyType, depth + 1, seen));
+        return t.IsClass && t.Assembly == Bound && !IsStatement(t) && !ReportValueWalkDriftTests.ReportModelTypes.Contains(t) && !ScreenModelTypes.Contains(t) && Properties(t).Any(p => Mentions(p.PropertyType, depth + 1, seen));
     }
 
     /// <summary>Build a value of <paramref name="t"/> that holds a sentinel value node where the generator is meant to

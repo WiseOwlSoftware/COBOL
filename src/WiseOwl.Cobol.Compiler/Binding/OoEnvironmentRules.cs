@@ -24,6 +24,7 @@ internal enum OoDefinition { Class, Factory, Instance, Interface, Method }
 /// REPOSITORY paragraph (an accepted one was silently inert).</item>
 /// <item><b>§2023:12.4.3 SR1</b> — the INPUT-OUTPUT SECTION belongs to a factory or instance definition only: not a
 /// method, not the class definition's own environment division, not an interface.</item>
+/// <item><b>§2023:12.3.7.3 SR1</b> — the class definition's outer level writes neither the CURSOR nor the CRT STATUS clause.</item>
 /// <item><b>§2023:12.3.7.3 SR2 / SR3</b> — SPECIAL-NAMES in a factory or instance definition admits only CURSOR and
 /// CRT STATUS; in an interface definition only ALPHABET, CURRENCY, DECIMAL-POINT and LOCALE.</item>
 /// </list>
@@ -69,6 +70,16 @@ internal static class OoEnvironmentRules
                         + "ISO §2023:12.4.6.3.3 SR6: \"This clause shall not be specified in a class, factory, or interface "
                         + "definition.\"");
                 }
+
+        // §2023:12.3.7.3 SR1: the two clauses name data items, and the class definition's outer level describes none; each of its
+        // factory and instance definitions writes its own (SR2). While the screen module is refused, its funnel names the clause.
+        if (kind == OoDefinition.Class && ScreenFacility.Constructing(edition))
+            foreach (var paragraph in environment.configurationSection()?.configurationParagraph() ?? [])
+                foreach (var entry in paragraph.specialNamesParagraph()?.specialNameEntry() ?? [])
+                    if (((ParserRuleContext?)entry.cursorClause() ?? entry.crtStatusClause()) is { } clause)
+                        Refuse(clause, "at the outer level of a source unit that defines a class, the CURSOR and CRT STATUS clauses "
+                            + "shall not be specified; write them in the factory definition or the instance definition",
+                            "§2023:12.3.7.3 SR1");
 
         if (kind is not (OoDefinition.Factory or OoDefinition.Instance or OoDefinition.Interface)) return;
         foreach (var paragraph in environment.configurationSection()?.configurationParagraph() ?? [])
