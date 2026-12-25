@@ -110,19 +110,21 @@ public sealed class CobolScreen
             hasInput |= field.Participates && _layout[field.Item].Size > 0 && (_layout[field.Item].Behavior & ScreenBehavior.Input) != 0;
         if (!hasInput) return statement.End(NoInputItem, cursor: false);
 
+        // The fields of the statement that have character positions, and for each the number of its input field or -1.
         var inputs = new List<Shown>();
-        var shownFields = new List<Shown>();
+        var shownFields = new List<(Shown Shown, int Input)>();
         foreach (PlacedField field in statement.Range)
         {
             if (!field.Participates || _layout[field.Item].Size == 0) continue;
             Shown shown = Show(statement, field);
-            shownFields.Add(shown);
-            if ((_layout[field.Item].Behavior & ScreenBehavior.Input) != 0) inputs.Add(shown);
+            bool input = (_layout[field.Item].Behavior & ScreenBehavior.Input) != 0;
+            shownFields.Add((shown, input ? inputs.Count : -1));
+            if (input) inputs.Add(shown);
         }
 
         // §2023:14.9.1.4 GR13 and GR19: every item shows its initial value with its attributes. BLANK and ERASE do nothing here
         // (§2023:13.18.7.3 GR5, §2023:13.18.21.4 GR2), and a SECURE field leaves its screen location as it is (§2023:13.18.50.3 GR3).
-        foreach (Shown shown in shownFields)
+        foreach ((Shown shown, _) in shownFields)
         {
             if (!shown.Secure) Draw(screen, shown, shown.Fitted);
         }
@@ -158,9 +160,9 @@ public sealed class CobolScreen
             }
             if (editor.Apply(key) == EditorAnswer.Refused) statement.Terminal.Bell();
             // The later field shows over the earlier where two overlap (row I1), so every field is drawn again in order.
-            for (int i = 0; i < fields.Length; i++)
+            foreach ((Shown shown, int input) in shownFields)
             {
-                if (!inputs[i].Secure) Draw(screen, inputs[i], fields[i].Content);
+                if (!shown.Secure) Draw(screen, shown, input < 0 ? shown.Fitted : fields[input].Content);
             }
         }
         statement.PlaceCursor(editor.CursorLine, editor.CursorColumn);
