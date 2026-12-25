@@ -1,9 +1,8 @@
       *>--- conformance-case
       *> id: GR-8_6_3-p7
-      *> rules: [GR-8.6.3-p7]
+      *> rules: [GR-8.6.3-p7, GR-13.18.22.4-1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.6.3 (GR-8.6.3-p7): "If a data item or file connector
       *> is external, the storage associated with that item is

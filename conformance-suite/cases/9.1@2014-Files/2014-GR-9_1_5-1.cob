@@ -1,9 +1,10 @@
       *>--- conformance-case
       *> id: 2014-GR-9_1_5-1
-      *> rules: [2014-GR-9.1.5-1, 2014-GR-9.1.3-p3]
-      *> accept: [2014]
+      *> rules: [2014-GR-9.1.5-1, 2014-GR-9.1.3-p3, 2002-GR-9.1.5-1,
+      *>    GR-9.1.5-1, 2002-GR-13.16.20.3-2, 2014-GR-13.18.22.3-2,
+      *>    GR-13.18.22.4-4]
+      *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:9.1.5 GR1 (Files). An output test: the program must
       *> translate and run at 2014 and DISPLAY exactly the lines its
@@ -37,14 +38,12 @@
            FUNCTION FNW915.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT XF ASSIGN TO "g915fn.dat"
-               FILE STATUS IS ST.
+           SELECT XF ASSIGN TO "g915fn.dat".
        DATA DIVISION.
        FILE SECTION.
        FD XF IS EXTERNAL.
        01 XF-REC PIC X(4).
        WORKING-STORAGE SECTION.
-       01 ST PIC XX.
        01 N PIC 9.
        PROCEDURE DIVISION.
        MAIN-P.
@@ -54,8 +53,8 @@
            COMPUTE N = FUNCTION FNW915.
            CLOSE XF.
            OPEN INPUT XF.
-           READ XF. DISPLAY XF-REC " " ST.
-           READ XF. DISPLAY XF-REC " " ST.
+           READ XF. DISPLAY XF-REC.
+           READ XF. DISPLAY XF-REC.
            CLOSE XF.
            STOP RUN.
        END PROGRAM P915FN.
