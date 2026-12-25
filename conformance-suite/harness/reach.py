@@ -11,7 +11,7 @@ its PROGRAM writes the changed form or observes the changed effect, so each vari
             statement a changed effect belongs to;
   reserved  the words 2002 reserves that 1985 does not (`tests/version-matrix/reserved-words.json`), as a user-defined word;
   judged    a question only a reading of the program answers (a numeric-edited operand, the value of a LINAGE clause); the answer for each
-            candidate test is a record of `<older>-<newer>-judgments.json`, with its reason, and ONE refuter attacks them together.
+            candidate test is a record of `<older>-<newer>-judgments.json`, with its reason and one record of a refuter.
 
 `points`, `tokens`, `written` and `reserved` find the candidates, any one of them reaching the item; `judged` says each candidate is decided by a
 judgment, and an item with `judged` and none of the four has as candidates the tests whose rules name it. Every candidate a trigger finds is
