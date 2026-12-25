@@ -2,7 +2,8 @@
  "parts": [
   {"id": "literals", "text": "a) the comma is the decimal separator of numeric literals", "observable": "yes", "restricts": "no"},
   {"id": "picture", "text": "b) in character-strings and edited items the comma is the decimal separator and the period the grouping separator", "observable": "yes", "restricts": "no"},
-  {"id": "locale", "text": "no effect on an item described with the locale format of the PICTURE clause", "observable": "yes", "restricts": "no"}],
+  {"id": "locale", "text": "no effect on an item described with the locale format of the PICTURE clause", "observable": "yes", "restricts": "no"},
+  {"id": "period-literal", "text": "a) a numeric literal with a period as the decimal separator is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-12_2_6_3-14", "test-digest": "ee691e8f80b80e57", "shows": ["literals", "picture"], "how": "read", "reader": "opus"},
   {"test": "locale_picture_under_decimal_point_is_comma", "test-digest": "8c144710ce0cb9b2", "shows": ["locale"], "how": "read", "reader": "opus"},

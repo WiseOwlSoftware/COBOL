@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: suite14_indexed_delete_by_key
       *> rules: [GR-14.9.10.4-3, 2014-GR-14.9.9.3-3, 2002-GR-14.8.9.3-3,
-      *>    1985-GR-IX.4.3.4-3, 2002-GR-14.8.9.3-2]
+      *>    1985-GR-IX.4.3.4-3, 2002-GR-14.8.9.3-2,
+      *>    2002-SR-12.3.4.4.2-2, 2014-SR-12.4.4.4.2-2,
+      *>    SR-12.4.5.5.2-2]
       *> accept: {from: 85}
       *> requires: [A.3-31, A.3-32]
       *> source-format: fixed

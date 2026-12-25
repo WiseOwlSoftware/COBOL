@@ -12,8 +12,8 @@
   "specs/ISO_COBOL_2014.md": "6a5381636aeaee75",
   "docs/rearchitecture/spec-rule-catalog-2002.json": "7e345e0d8b6c4cc2",
   "docs/rearchitecture/spec-rule-catalog-2014.json": "60aba0c03e76c75e",
-  "scripts/spec/data/lineage-screen-triggers-2002-2014.json": "283d70d6886b472b",
-  "tests/version-matrix/variants/2002-2014.json": "7105d2b3281a3c4f"
+  "scripts/spec/data/lineage-screen-triggers-2002-2014.json": "e4b56dc5a10e5710",
+  "tests/version-matrix/variants/2002-2014.json": "8f85b2ad4d229541"
  },
  "counts": {
   "rules": 5450,

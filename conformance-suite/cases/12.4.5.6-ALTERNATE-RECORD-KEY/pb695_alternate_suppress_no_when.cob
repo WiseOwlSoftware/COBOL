@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb695_alternate_suppress_no_when
-*> rules: [FMT-12.4.5.6.2, GR-12.4.5.6.4-6]
+*> rules: [FMT-12.4.5.6.2, GR-12.4.5.6.4-6, FMT-12.4.5.1]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

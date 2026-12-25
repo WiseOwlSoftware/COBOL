@@ -2009,7 +2009,7 @@ which is under its line. Each entry was read from the members at the tree its no
 *Responsibilities, from the members.* Four, layered, and the standard draws the same lines (§2023:14.7.5, the SIZE ERROR
 phrase and the size error condition; §2023:14.7.7, the arithmetic statements; then one clause per statement): the
 statements' bodies (`EmitInPlace`, `StoreInPlace`, `EmitGiving`, `EmitMultiplyGiving`, `EmitDivide`, `EmitCompute`,
-`EmitComputeBoolean` with `ReplicateBits`, `EmitPositionValue`, over `FinalQuotient`, `MaterializesInitialEvaluation`,
+`EmitComputeBoolean`, `EmitPositionValue`, over `FinalQuotient`, `MaterializesInitialEvaluation`,
 `Snapshot`, `SetRcv` and `RcvFor`: "The initial evaluation of the statement is done and the result of this operation is
 placed in an intermediate data item", §2023:14.7.7 GR4); DIVIDE REMAINDER with its subsidiary quotient
 (`EmitDivideRemainder`, `SubsidiaryForm`, `SubsidiaryShape`, `SubsidiaryShapeOf`, `UnsignedSubsidiary`,

@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Screens;
 /// <summary>
 /// What the binder makes of a screen record (docs/rearchitecture/DESIGN-screen-facility.md sections 2.2 to 2.6, 3.1 to 3.3): the
 /// entry tree, each entry's layout row with the clause hierarchy resolved, the transfers of each elementary item, and the items a
-/// qualified-screen-name names. The construction switch is on.
+/// qualified-screen-name names.
 /// </summary>
 public sealed class ScreenModelTests
 {
@@ -219,6 +219,7 @@ public sealed class ScreenModelTests
         Assert.Equal(2, n1.Load!.Steps.Count);
         var device = n1.Load.DeviceForm.DescribedItem!.Pic!;
         Assert.Equal((PicCategory.NumericEdited, 7), (device.Category, device.Length));
+        Assert.Equal(6, n1.Spec.Size);   // five digit positions and the separate sign (§2023:13.18.52.4 GR6a)
         var compute = Assert.IsType<BoundCompute>(Assert.Single(n1.Store!.Steps));
         var numval = Assert.IsType<BoundIntrinsicCall>(compute.Rhs);
         Assert.Equal("NUMVAL", numval.Sig.Name);
@@ -231,14 +232,60 @@ public sealed class ScreenModelTests
         Assert.Equal(PicCategory.NumericEdited, e1.Load!.DeviceForm.DescribedItem!.Pic!.Category);
         Assert.Equal(8, e1.Load.DeviceForm.DescribedItem.Pic.Length);
         Assert.Equal(7, e1.Load.NumericForm!.DescribedItem!.Pic!.Length);   // 9(4).9(2): the PICTURE has no sign symbol
-        Assert.Equal("NUMVAL-C", Assert.IsType<BoundIntrinsicCall>(Assert.IsType<BoundCompute>(Assert.Single(e1.Store!.Steps)).Rhs).Sig.Name);
+        var numvalC = Assert.IsType<BoundIntrinsicCall>(Assert.IsType<BoundCompute>(Assert.Single(e1.Store!.Steps)).Rhs);
+        Assert.Equal("NUMVAL-C", numvalC.Sig.Name);
+        // §2023:15.68.3 AR3: with no argument-2 the currency string is the one of the compilation unit, here the default sign.
+        Assert.Equal(2, numvalC.Args.Count);
+        Assert.Same(e1.Store.Text, Assert.IsType<BoundFieldOperand>(numvalC.Args[0]).Place);
+        Assert.Equal("$", Assert.IsType<BoundStringLiteral>(numvalC.Args[1]).Value);
 
         // A literal source, an item with a destination alone, and a VALUE.
         Assert.IsType<BoundMove>(Assert.Single(Item(scope, "O1").Load!.Steps));
         Assert.Null(Item(scope, "O1").Store);
-        Assert.Null(Item(scope, "I1").Load);
         Assert.NotNull(Item(scope, "I1").Store);
         Assert.IsType<BoundMove>(Assert.Single(Item(scope, "V1").Load!.Steps));
+    }
+
+    /// <summary>§2023:14.9.1.4 GR13: an item with no FROM, USING or VALUE clause has in an ACCEPT the initial value "as if a MOVE
+    /// statement were executed with the screen item as the receiving field", the sending item SPACES for an alphabetic,
+    /// alphanumeric, alphanumeric-edited, national or national-edited item and ZEROS for a boolean, numeric or numeric-edited
+    /// one.</summary>
+    [Theory]
+    [InlineData("PIC X(5) TO WS-A", 'S')]
+    [InlineData("PIC A(5) TO WS-A", 'S')]
+    [InlineData("PIC XXBXX TO WS-A", 'S')]
+    [InlineData("PIC N(5) TO WS-NAT", 'S')]
+    [InlineData("PIC 9(3) TO WS-N", 'Z')]
+    [InlineData("PIC ZZ9.99 TO WS-AMT", 'Z')]
+    [InlineData("PIC 1(4) TO WS-BIT", 'Z')]
+    public void AnItemWithoutASource_HasTheInitialValueOfItsCategory(string clauses, char constant)
+    {
+        var scope = Screens(Data + "\n       01 WS-NAT PIC N(5).\n       01 WS-BIT PIC 1(4).", $"       01 S1.\n         02 I1 LINE 1 {clauses}.");
+        var item = Item(scope, "I1");
+        var move = Assert.IsType<BoundMove>(item.Load!.Steps[0]);
+        Assert.Equal(constant, Assert.IsType<BoundFigurative>(move.Source).Kind);
+        Assert.NotNull(item.Store);
+        Assert.Equal(ScreenBehavior.Input, item.Spec.Behavior);   // the item is no output item: DISPLAY does not show it
+    }
+
+    /// <summary>§2023:13.18.56.3 SR1 admits every operand the screen item can be moved to, and §2023:14.9.1.4 GR22 stores a numeric
+    /// item by COMPUTE, whose receiving field is numeric or numeric-edited (§2023:14.9.8.3 SR1). For an alphanumeric operand the
+    /// value of NUMVAL is stored in the screen item, which is then moved to the operand.</summary>
+    [Fact]
+    public void ANumericItemWithAnAlphanumericDestination_IsComputedAndThenMoved()
+    {
+        var scope = Screens(Data, "       01 S1.\n         02 N1 LINE 1 PIC 9(3) TO WS-A.\n         02 N2 LINE 2 PIC 9(3) TO WS-AMT.");
+        var n1 = Item(scope, "N1");
+        Assert.Equal(2, n1.Store!.Steps.Count);
+        var compute = Assert.IsType<BoundCompute>(n1.Store.Steps[0]);
+        Assert.Equal("NUMVAL", Assert.IsType<BoundIntrinsicCall>(compute.Rhs).Sig.Name);
+        var screenItem = Assert.Single(compute.Targets).Place;
+        var move = Assert.IsType<BoundMove>(n1.Store.Steps[1]);
+        Assert.Same(screenItem, Assert.IsType<BoundFieldOperand>(move.Source).Place);
+        Assert.Equal("WS-A", Assert.Single(move.Targets).DescribedItem!.CobolName);
+        // A numeric operand is the receiving field of the COMPUTE itself.
+        var direct = Assert.IsType<BoundCompute>(Assert.Single(Item(scope, "N2").Store!.Steps));
+        Assert.Equal("WS-AMT", Assert.Single(direct.Targets).Place.DescribedItem!.CobolName);
     }
 
     /// <summary>§2023:13.18.38.3 SR13 and §2023:13.18.38.4 GR5: an item in a table has one occurrence number per dimension, and its

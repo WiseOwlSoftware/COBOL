@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb7811_interface_return_covariance
-*> rules: [GR-9.3.8.2.3-5, 2014-GR-9.3.8.1.2-5, FMT-10.6.1]
+*> rules: [GR-9.3.8.2.3-5, 2014-GR-9.3.8.1.2-5, FMT-10.6.1,
+*>    2014-FMT-10.6.1]
 *> accept: {from: 2014}
 *> source-format: free
 *>---

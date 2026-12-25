@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: boolean-item-second-in-a-general-relation
-      *> rules: [SR-8.8.4.2.3-2]
+      *> rules: [SR-8.8.4.2.3-2, 2002-SR-8.8.4.1.1.2-2,
+      *>    2014-SR-8.8.4.1.1.2-2]
       *> source-format: fixed
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: boolean-item-second-in-a-general-relation-control

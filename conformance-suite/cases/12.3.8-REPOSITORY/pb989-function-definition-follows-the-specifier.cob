@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb989-function-definition-follows-the-specifier
 *> rules: [GR-12.3.8.4-11, SR-12.3.8.3-10, SR-8.4.6.7-p1,
-*>    2014-SR-12.3.7.2-10, 2002-SR-12.2.7.2-10]
+*>    2014-SR-12.3.7.2-10, 2002-SR-12.2.7.2-10, 2002-SR-8.4.5.6-p1,
+*>    2014-SR-8.4.5.6-p1]
 *> flag: {kind: syntax, at: {from: 2002}, why: "The order of the two source units in the compilation group shows it"}
 *> control: pb989-function-definition-follows-the-specifier-control
 *> source-format: free

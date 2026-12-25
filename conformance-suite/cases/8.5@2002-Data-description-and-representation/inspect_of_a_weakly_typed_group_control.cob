@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: inspect_of_a_weakly_typed_group_control
-      *> rules: [2002-GR-8.5.2-p2, 2014-GR-8.5.2-p2]
+      *> rules: [2002-GR-8.5.2-p2, 2014-GR-8.5.2-p2, 2002-GR-8.5.3-p3,
+      *>    2014-GR-8.5.3-p3]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

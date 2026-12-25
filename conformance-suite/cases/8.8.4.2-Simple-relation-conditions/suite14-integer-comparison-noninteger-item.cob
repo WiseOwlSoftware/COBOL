@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: suite14-integer-comparison-noninteger-item
       *> rules: [2002-SR-8.8.4.1.1.4-p1, 2014-SR-8.8.4.1.1.4-p1,
-      *>    SR-8.8.4.2.5-p1]
+      *>    SR-8.8.4.2.5-p1, 2002-SR-8.8.4.1.1-6, 2014-SR-8.8.4.1.1-6]
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: suite14_integer_comparison_control
       *> requires: [A.3-15]

@@ -78,9 +78,7 @@ it checks the tables that an ORDER TABLE clause names.
 
 ## Screens
 
-A program that is run as a process shows its screens (the SCREEN SECTION) on the console when standard output is a console. When standard
-output is a file or a pipe the program draws nothing, and it reads its keys from standard input: a line end is the Enter key. See
-[Screens](../screens/#running-without-a-terminal).
+A program that shows a screen reads these when it executes its first ACCEPT or DISPLAY of a screen; see [Screens](../screens/#running-without-a-terminal).
 
 | Variable | What it sets | Values |
 |---|---|---|

@@ -75,8 +75,8 @@ the hierarchy is the one that takes effect").
 |---|---|---|---|
 | LINE (§2023:13.18.35 format 2) | `[PLUS\|+\|MINUS\|-] {identifier\|integer}`; identifier an "elementary unsigned integer data item" (§2023:13.18.35.3 SR12) of the file, working-storage, local-storage or linkage section; no PLUS or MINUS "for the first elementary item in a screen record" (SR13) | D A: section 2.4 | section 2.4 |
 | COLUMN, COL (§2023:13.18.14 format 2) | same shape (SR12, SR13) | D A: section 2.4 | section 2.4 |
-| BLANK LINE, BLANK SCREEN (§2023:13.18.7) | group: SCREEN only | D: before the item's data, clear the item's whole line (GR1), or "the screen is cleared and the cursor is placed at line 1, column 1" (GR2); with a color clause in the hierarchy BLANK SCREEN sets the screen's default colors "until the same combination is encountered" (GR3, GR4). A: "ignored during all phases" (GR5) | the entry that writes it: a group's clause acts once in a statement, before the first participating field of the group is drawn |
-| ERASE (§2023:13.18.21) | `EOL` = `END OF LINE`, `EOS` = `END OF SCREEN` (SR1, SR2) | D: clear from the item's coordinates to the end of the line or screen before its data (GR1). A: ignored (GR2) | the entry that writes it: a group's clause acts once, from the coordinates of the group's first participating field |
+| BLANK LINE, BLANK SCREEN (§2023:13.18.7) | group: SCREEN only | D: before the item's data, clear the item's whole line (GR1), or "the screen is cleared and the cursor is placed at line 1, column 1" (GR2); with a color clause in the hierarchy BLANK SCREEN sets the screen's default colors "until the same combination is encountered" (GR3, GR4). A: "ignored during all phases" (GR5) | the entry that writes it, when the statement names that entry or one above it. A group's clause acts once in a statement, before the first participating field of the group is drawn. A statement that names an entry below the group does not run the group's clause: it references the named entry's items (§2023:14.9.11.4 GR13), and §2023:13.18.7.3 has no rule that carries a group's BLANK to its items, as BELL and the color clauses have. The color of a BLANK SCREEN is the one its whole hierarchy gives it (GR3, GR4), above the named entry too |
+| ERASE (§2023:13.18.21) | `EOL` = `END OF LINE`, `EOS` = `END OF SCREEN` (SR1, SR2) | D: clear from the item's coordinates to the end of the line or screen before its data (GR1). A: ignored (GR2) | the item that writes it, for each of its fields; a group does not write it (§2023:13.17.2 format 1) |
 | BELL (§2023:13.18.6) | none | D: "The audio tone sounds once at the start of the execution of the DISPLAY screen statement regardless of how many entries specify the clause" (GR1) | each elementary item (GR2) |
 | BLINK, UNDERLINE, REVERSE-VIDEO (§2023:13.18.9, 13.18.59, 13.18.48) | none | D A: the attribute of every character of the item | each elementary item |
 | HIGHLIGHT, LOWLIGHT (§2023:13.18.30, 13.18.36) | one of the two | D A: highest or lowest intensity of the foreground color | each elementary item; when both stand in the hierarchy the lowest level wins (§2023:13.17.4 GR2) |
@@ -309,7 +309,7 @@ practice recalled, not measured for this design, unless a kb/Work note is named;
 | I8 | Keys that move the cursor | §2023:A.1 item 45; §2023:9.2.4 | Section 4.4, the key table. | xterm and Windows consoles deliver these keys alike (section 11, M2, M3). |
 | I9 | Function keys: numbers, context-dependent keys, enabling | §2023:A.1 item 91; §2023:9.2.2 | F1 to F24 give 1001 to 1024. Context-dependent: Page Up 2001, Page Down 2002, Escape 2005. All are always enabled; there is no method to disable. | GnuCOBOL's numbers for the same keys (recalled), so a program moved from it reads the same status; the standard asks for "the method, if one exists, for enabling and disabling function keys". |
 | I10 | SECURE: does the cursor move | §2023:A.1 item 172; §2023:13.18.50.3 GR4 | Yes; nothing is drawn in the field. | The operator sees how much is typed without seeing what. |
-| I11 | Column of a national character | §2023:A.1 item 199; §2023:9.2.1 | One character position (one UTF-16 code unit) of a screen item is one column, for usage display and national alike. On a device a character of East Asian width W or F takes two cells; each field is drawn at its own column and clipped to its column count (section 5.6). | The repertoires are one (`DOC-A.1-33`); NOTE 3 of §2023:13.18.14.4 expects it: "Columns might not line up on a screen". |
+| I11 | Column of a national character | §2023:A.1 item 199; §2023:9.2.1 | One character position (one UTF-16 code unit) of a screen item is one column, for usage display and national alike. On a device a character of East Asian width W or F takes two cells; each field is drawn at its own column and clipped to its column count (section 5.6). A character outside the basic plane is a surrogate pair and so has two character positions; the editor takes it as the one character it is (section 4.4). | The repertoires are one (`DOC-A.1-33`); NOTE 3 of §2023:13.18.14.4 expects it: "Columns might not line up on a screen". |
 | I12 | Number of lines and columns of the terminal | §2023:13.18.35.4 GR14, §2023:13.18.14.4 GR19 (not in A.1) | The window's size at the start of the statement; 24 by 80, or `WISEOWL_COBOL_TERMINAL_SIZE`, when there is no screen device. | Section 5.5. |
 | I13 | The implementor's standard display device while a screen is shown | §2023:A.1 item 59; §2023:14.9.11.4 GR8 | The same terminal; a device DISPLAY writes at the terminal's cursor and scrolls at the last line (section 5.4). | One device, one cursor. GnuCOBOL writes each operand at column 1 (kb/Work PB9086). |
 | U1 | A group's LINE or COLUMN clause | not stated beyond §2023:13.18.35.4 GR10, §2023:13.17.4 GR1 | The group's clause sets the running position once, where the group begins; the group's first elementary item that writes neither clause starts there, and later items follow rule 3 of section 2.4. | Read as inherited by every item, `01 G LINE 5.` would put every item without a COLUMN at column 1 (§2023:13.18.14.4 GR16). Section 11, L1. |
@@ -318,12 +318,12 @@ practice recalled, not measured for this design, unless a kb/Work note is named;
 | U4 | Cursor during DISPLAY screen | §2023:A.2 item 7 | Hidden while drawing; left after the last character drawn. | Section 5.4 needs a defined cursor for a following device DISPLAY. |
 | U5 | Cursor locator after an unsuccessful ACCEPT | §2023:A.2 item 8 | Stored as the cursor stood; for 8000 and 9xxx it is not stored. | |
 | U6 | Cursor locator beyond line or column 999 | §2023:A.2 item 9 | Not stored. | |
-| U7 | Which condition EXCEPTION-STATUS reports when several exist in one statement | not stated | The first detected in declaration order of the items; placement conditions before overlap. | Deterministic and names the first item to repair. |
+| U7 | Which condition EXCEPTION-STATUS reports when several exist in one statement | not stated | EC-DATA-INCOMPATIBLE when it is one of them; else the first detected in declaration order of the items, placement conditions before overlap. | Deterministic and names the first item to repair. EC-DATA-INCOMPATIBLE comes first because its existence alone makes an ACCEPT with no exception phrase and no procedure end as a fatal condition (§2023:14.9.1.4 GR25 c 1), which a nonfatal EC-SCREEN condition in its place would hide. |
 | U8 | An input item truncated at the end of the line | not stated beyond §2023:13.18.14.4 GR19 | Only the visible positions can be keyed; the rest keeps its initial value and the whole field is transferred. | The transfer rule has no partial form. |
 | U9 | A key at the last position of a field without AUTO | not stated | The character replaces the last position and the cursor stays. | No rule moves the cursor without AUTO. |
 | U10 | Size of the terminal changing during a statement | not stated | The placement of the statement stands; the screen is redrawn clipped to the new size. | Operands are "evaluated once at the start of execution". |
 | U11 | A line or column number below 1 that is not a written zero: a MINUS phrase that reaches before the record's first line or column, or a record that the statement starts at line or column 0 | not stated beyond §2023:13.18.35.4 GR14, §2023:13.18.14.4 GR18 | As the zero of the same rule: a line below 1 sets EC-SCREEN-LINE-NUMBER and the item does not participate; a column below 1 sets EC-SCREEN-STARTING-COLUMN and the column is 1. | One rule for every number that is not a position. |
-| U12 | SET ATTRIBUTE of HIGHLIGHT or LOWLIGHT for an entry whose own setting is the other | not stated beyond §2023:14.9.39.4 GR11, §2023:13.17.4 GR2 | Turning one intensity on turns the entry's other intensity off, whether a clause or an earlier SET gave it. One phrase that turns both on leaves both on. | An entry has one intensity (§2023:13.17.2 admits one of the two clauses), and "The latest settings of the attributes are used". |
+| U12 | SET ATTRIBUTE of HIGHLIGHT or LOWLIGHT for an entry whose own setting is the other | one statement cannot name both: "HIGHLIGHT and LOWLIGHT shall not both be specified in the same SET statement" (§2023:14.9.39.3 SR16); from one statement to the next not stated beyond §2023:14.9.39.4 GR11, §2023:13.17.4 GR2 | Turning one intensity on turns the entry's other intensity off, whether a clause or an earlier SET statement gave it, so an entry never has both on; between the levels of a hierarchy §2023:13.17.4 GR2 decides as for the clauses. The compiler diagnoses a statement that names both, and the engine refuses such a setting (an `ArgumentException`), because no rule gives it a result. | An entry has one intensity (§2023:13.17.2 admits one of the two clauses), and "The latest settings of the attributes are used". |
 
 ## 3. Binding and lowering
 
@@ -374,19 +374,26 @@ screen-specific copy. That is the one rule for all paths: a screen adds no conve
   position recipe, attribute set, behavior flags (AUTO, FULL, REQUIRED, SECURE), color operands, OCCURS chain (at most two counts),
   category and size, the conceptual item, the device item of a numeric item, the bound load (`BoundMove`s or a literal recipe) and the
   bound store (`BoundMove`, or `BoundCompute` over the field's characters).
-- `ScreenFieldRange(First, Count)` for every named item: the fields a statement on that name acts on.
+- A statement on a screen-name acts on that entry and every entry subordinate to it: `ScreenItems.Covered(item)` reads them from the
+  record's entries in declaration order, so no range is stored.
 - An OCCURS item's transfers are bound once, against two occurrence-number temporaries that subscript the FROM, TO or USING operand
   (the shape `ValidateLoop` and `InitializeLoop` use), never once per occurrence.
 
 Bound statements (`Binding/Bound/BoundScreen.cs`), each one node with operands as ordinary `BoundOperand`s:
 
-- `BoundAcceptScreen(ScreenModel Record, ScreenFieldRange Fields, BoundOperand? Line, BoundOperand? Column)`
+- `BoundAcceptScreen(ScreenModel Record, ScreenItemModel Item, BoundOperand? Line, BoundOperand? Column, OnException, NotOnException)`
 - `BoundDisplayScreen(…same…)`
-- `BoundSetScreenAttribute(ScreenModel Record, ScreenItemModel Item, ScreenAttributeChange[] Changes)`
+- `BoundSetScreenAttribute(ScreenModel Record, ScreenItemModel Item, ScreenAttributeChange[] Changes)`, one change per attribute in the
+  order written, each with its ON or OFF setting.
 
 The exception phrases, the EC-SCREEN raise sites and the CRT status and cursor stores are not fields of these nodes' own invention: the
 phrases are the statement's `conditionalPhrases` bound by the mechanism CALL's ON EXCEPTION uses, the raise sites are `EcRaiseSite`s, and the
-SPECIAL-NAMES items are `Place`s held once in the program's configuration slice.
+SPECIAL-NAMES items are `Place`s held once in the unit's configuration slice (`ConfigurationSlice.Screen`), which each
+`BoundAcceptScreen.SpecialNames` references. `ScreenSpecialNameClauses` keeps the two clauses when the SPECIAL-NAMES paragraph is walked and
+the pass `ResolveScreenSpecialNames` names their data items once the unit's data division is bound; a contained program shares its
+container's instance, and the outer level of a class keeps none (§2023:12.3.7.3 SR1). A statement holds its record by reference, so the
+generated walks of the bound tree do not enter it: `UsageCollectionPass` reads each declared record's operands and transfers once, and
+`BoundStores` answers for a statement from the transfers of the entries it covers.
 
 `AcceptDisplayBinder.ScreenFormatOf` already tells the screen format from the device format (the operand is a screen-name, or the
 positioning phrase proves it). It stops reporting and starts returning the bound node. `SetBinder` does the same for format 6.
@@ -405,29 +412,42 @@ The report writer is the precedent, and its emit family `EmitFamily.ReportScreen
 `ReportSectionEmitter` gives each report an engine field (`__RPT_n`, a `CobolReport`) built in `__Activate`, with compose methods the engine
 calls back. The screen lowering has the same shape, in `Lowering/Verbs/ScreenSectionEmitter.cs` and `ScreenStatementEmitter.cs`:
 
-- per screen record an engine field `__SCR_n` of the runtime type `CobolScreen`, constructed in `__Activate` (or an OO half's constructor)
-  from a constant layout table: one `ScreenFieldSpec` per elementary item (position recipe, size, category, attribute flags, behavior
-  flags, OCCURS counts). Construction in `__Activate` is what puts the attributes back in the initial state (§2023:14.6.2.3.2);
+- per screen record an engine field `__SCR_n` of the runtime type `CobolScreen`, constructed once for an instance of the class: in
+  `__Activate` under the instance's guard `__screensConstructed`, or in an OO half's constructor. Its layout table is one
+  `ScreenFieldSpec` per entry of the record, groups included (parent, size, category, attribute flags, behavior flags, the LINE, COLUMN
+  and color operands, the OCCURS integer, and for a number `FullDigits`: how many digit characters its PICTURE shows when
+  no zero is suppressed, which the FULL clause is tested with, section 4.4). A new engine holds every attribute as its entry describes it (§2023:14.6.2.3.2);
 - per screen record two generated methods, the only screen code that touches COBOL data:
-  `ScreenFieldText __SCR_n_Load(int item, int occurrence1, int occurrence2)` runs the item's bound load and returns the item's device form
-  (row I4) whole, before it is fitted to the field; `bool __SCR_n_Store(int item, int occurrence1, int occurrence2, string text)` puts
-  the field's characters (for a field the operator did not change, the whole device form `Load` returned) in the store's alphanumeric
-  temporary and runs the bound store, answering false when the NUMVAL argument rule of the edition refuses them. Each is a `Switch` over
-  the item ordinal whose arms are the MOVE emitter's and the arithmetic emitter's own nodes;
+  `string __SCR_n_Load(int item, int occurrence1, int occurrence2)` stores the occurrence numbers in the item's occurrence temporaries,
+  runs the item's bound load and returns the characters of the item's device form (row I4) whole, before the engine fits them to the
+  field; `bool __SCR_n_Store(int item, int occurrence1, int occurrence2, string text)` puts the field's characters in the store's
+  temporary and runs the bound store, answering false, with nothing transferred, when the argument rule of NUMVAL or NUMVAL-C refuses
+  them. Each is a `Switch` over the item number whose arms are the MOVE emitter's and the arithmetic emitter's own nodes;
+- per screen record `string __SCR_n_Unchanged(int item)`, which the engine asks right after `Load` of an input field: the characters
+  `Store` receives when the operator does not change the field. They are the item's whole device form, which for a numeric-edited item
+  is the numeric form of its value (`ScreenLoad.NumericForm`, row I4), so an unchanged `**9.99` field returns the value it shows;
+- per screen record `bool __SCR_n_Consistent(int item, string text)`, the consistency rule of §2023:14.9.1.4 GR20 for the editor. It
+  holds no rule: the lowering takes the NUMVAL or NUMVAL-C reference of the item's own store and renders the TEST-NUMVAL or
+  TEST-NUMVAL-C function over it (`IntrinsicRenderer.ArgumentTestOf`), so the editor, the store and the function a program writes ask
+  one runtime rule with one set of arguments (edition, arithmetic, decimal point, currency string). `Store` asks the same test before it
+  transfers;
 - per screen record one method `long __SCR_n_Operand(int index)` for the identifier operands of LINE, COLUMN and the color clauses, read
   when the engine asks;
 - per statement: evaluate the AT operands; `__SCR_n.Display(item, line, column)` or `.Accept(item, line, column, cursor)`, where `item` is the entry the statement names;
-  store the CRT status and the cursor locator through `PlaceTree`; then raise each condition of the returned `ScreenOutcome` that checking
-  enables (`EcEmitter`), and select the phrase with the code every conditional statement uses. `SET … ATTRIBUTE` is one call,
-  `__SCR_n.SetAttribute(item, attribute, on)`.
+  store the CRT status and, when the outcome has a cursor position, the cursor locator through `PlaceTree`; then raise the first
+  condition of the returned `ScreenOutcome` that checking enables (`EcEmitter`: the condition is only set when the statement's ON
+  EXCEPTION phrase takes it, and otherwise it selects a WHEN phrase or a declarative, or is fatal as Table 13 says), and select the
+  phrase with the code every conditional statement uses: the exception phrase when the CRT status is not 0000 or an enabled condition
+  happened (§2023:14.9.1.4 GR24, GR25; §2023:14.9.11.4 GR17 to GR19). The statement's questions of an outcome are the members of the
+  runtime's `ScreenStatement`. `SET … ATTRIBUTE` is one call for each written ON or OFF list, `__SCR_n.SetAttribute(item, attributes, on)`.
 
 Everything above is emit-tree nodes over `RuntimeRefs` members marked `[GeneratedCodeCallable]`, so the C# printer, the Cecil writer and
-the SRM writer receive it with no back-end code at all (DESIGN-emit-tree.md). The engine's callbacks are delegates over the two methods,
-as the report engine's `Func<string>` compose callbacks are.
+the SRM writer receive it with no back-end code at all (DESIGN-emit-tree.md). The engine's callbacks are delegates over the five
+methods, as the report engine's `Func<string>` compose callbacks are. `ScreenProgramTests` runs compiled programs on the three back ends.
 
 A GLOBAL screen record referenced from a contained program is reached as a GLOBAL report is: through the declaring program's instance.
 
-**Rejected: a delegate per field** (the report writer's per-line shape). A 20 by 50 table would need a thousand closures; two methods with
+**Rejected: a delegate per field** (the report writer's per-line shape). A 20 by 50 table would need a thousand closures; methods with
 the occurrence numbers as arguments cost the same code for one occurrence or a thousand.
 
 **Rejected: emitting terminal calls from the lowering** (cursor moves and attribute writes as emit-tree nodes). It would put the device in
@@ -459,7 +479,8 @@ of line, clear to end of screen, clear all, BLANK SCREEN (set the default colors
 resize, and the screen as text (`ToText`: the lines without trailing spaces, for the dump setting and the tests). A color of -1 in a put
 is the screen's default color (row I5). Every operation keeps to the grid, so a placement made for a larger terminal is clipped (row
 U10). It records which cells changed since it was last presented, one column range for each line; a new screen, a resized one and one
-that scrolled are changed in every cell.
+that scrolled are changed in every cell. It also records where a run begins (`BeginsRun`): what one put or one clearing wrote is a run,
+the unit a device lays out when a character is wider or narrower than a cell (section 5.6). The runs are no part of the record of changes.
 
 It exists for four reasons: rules are applied to it with no device present (a service, a test); the device layer writes only differences;
 a resize or a return from another program's output is repaired by presenting it again; and a test reads it directly. One `VirtualScreen`
@@ -503,8 +524,10 @@ EC-SCREEN-IMP is among its conditions. Each identifier operand is read at most o
 2. Bell once if a participating field of the statement has BELL.
 3. For each participating field of the statement in order: BLANK, ERASE, then for an output field `Load`, fit the device form to the
    field's positions (row I4: drop leading integer zeros, else asterisks) and put the characters on the virtual screen with the field's
-   attributes and colors. A clearing clause that a group writes acts once, before the first participating field of the group. The cursor
-   is left after the last character drawn (row U4).
+   attributes and colors. BLANK and ERASE are those of the entries the statement references: the named entry and its subordinates.
+   A group writes BLANK SCREEN only, and the clause of a group from the named entry down acts once, before the first participating
+   field of the group; a group above the named entry does nothing, so `DISPLAY` of one item refreshes that item and leaves the rest
+   of the screen. The cursor is left after the last character drawn (row U4).
 4. Overlap test over the participating output fields of the statement.
 5. `terminal.Present`, then the dump of section 5.2. Return the `ScreenOutcome`: CRT status `0000`, the conditions, the first of them.
 
@@ -542,12 +565,12 @@ changed. Insert or overtype mode, initially overtype.
 
 | Key | Action (row I8, I9 of section 2.14) |
 |---|---|
-| A graphic character | Checked against the field's category first: a numeric item takes the characters NUMVAL admits, a numeric-edited one those NUMVAL-C admits with the program's currency sign and decimal point, alphabetic takes letters and space, boolean `0` and `1`; anything else is refused. Stored at the cursor (overtype) or inserted (the last position falls off). The cursor moves right; at the last position it stays (row U9) unless AUTO, which moves to the next input field or, with none, terminates with 0000 (§2023:13.18.3.3 GR4, GR5); when the tests of leaving the field or of the terminator fail, the character stays, the cursor stays and the answer is `Refused`. SECURE: stored, not drawn, the cursor moves (row I10). |
-| Left, Right | One position within the field; at the field's edge, the previous or next input field's last or first position. Refused at the first position of the first field and the last position of the last. |
+| A graphic character | A character outside the basic plane arrives as the two halves of its surrogate pair and is entered when the second arrives, as one character of two positions: it needs both, so it is refused at the last position of a field; half a pair is never entered. Checked against the field's category first: a numeric item takes the characters NUMVAL admits, a numeric-edited one those NUMVAL-C admits with the program's currency sign and decimal point, alphabetic takes letters and space, boolean `0` and `1`; anything else is refused. Stored at the cursor (overtype) or inserted (the last position falls off). The cursor moves right; at the last position it stays (row U9) unless AUTO, which moves to the next input field or, with none, terminates with 0000 (§2023:13.18.3.3 GR4, GR5); when the tests of leaving the field or of the terminator fail, the character stays, the cursor stays and the answer is `Refused`. SECURE: stored, not drawn, the cursor moves (row I10). |
+| Left, Right | One character within the field (both positions of a surrogate pair: the cursor never stands on the second half, wherever it comes from); at the field's edge, the previous or next input field's last or first position. Refused at the first position of the first field and the last position of the last. |
 | Home, End | First position of the field; after its last non-space character. |
 | Tab, Down | First position of the next input field in declaration order, wrapping to the first. With one input field the cursor goes to its first position and no test is made, because the cursor moves to no other item. |
 | Shift+Tab, Up | The previous input field, wrapping. |
-| Backspace, Delete | Remove the character before or at the cursor; the rest of the field shifts left and a space enters at the right, in a boolean field a `0`. A numeric field takes the space too: its characters are an argument of NUMVAL, which admits spaces after the number, and a zero there would multiply the value by ten. Backspace at the first position is refused. |
+| Backspace, Delete | Remove the character before or at the cursor, both positions of a surrogate pair; the rest of the field shifts left and a space enters at the right for each position removed, in a boolean field a `0`. A numeric field takes the space too: its characters are an argument of NUMVAL, which admits spaces after the number, and a zero there would multiply the value by ten. Backspace at the first position is refused. |
 | Insert | Toggle insert and overtype. |
 | Enter | The terminator. Refused unless every entered FULL field and every entered REQUIRED field is satisfied (§2023:13.18.26.3 GR3, §2023:13.18.47.3 GR3) and every changed field is consistent (row I2). Then `Terminated(0000)`. |
 | F1 to F24 | `Terminated(1001 … 1024)`; FULL and REQUIRED are not tested (GR5 of each). The consistency of every changed field is tested (row I2). |
@@ -558,7 +581,7 @@ Leaving a field by any cursor-moving key first tests REQUIRED for that field (§
 test refuses the key. Consistency is the edition's own NUMVAL or NUMVAL-C argument rule, asked of the runtime function the transfer will
 call, so the editor and the transfer cannot disagree.
 
-The editor works on characters alone and knows no PICTURE. A numeric field arrives as its device form (row I4), with a written separator
+The editor works on characters alone; of the PICTURE it knows one number, `FullDigits` (below). A numeric field arrives as its device form (row I4), with a written separator
 and sign, and the operator edits it as text: over `  12.50` the operator may key `7`, `-3` or `123.45` as far as the positions allow, and
 what stands in the field at the terminator is NUMVAL's argument. A field showing asterisks is consistent while unchanged and must be keyed
 to a NUMVAL argument once changed. A numeric-edited field shows the edited characters the MOVE produced and NUMVAL-C de-edits what the
@@ -567,10 +590,22 @@ operator leaves. The editor never re-edits what the operator typed; the next DIS
 The changed flag is what "entered" means in rule GR20: consistency is asked of changed fields only, and an unchanged field is transferred
 from its whole device form (section 2.8).
 
-FULL and REQUIRED are tested on the field's characters, because the editor knows no PICTURE. A numeric or numeric-edited field is zero
-when no position holds a digit from 1 to 9, and zero suppression has taken effect in a digit position (§2023:13.18.26.3 GR3) where a space or an asterisk
-stands; an alphabetic field is tested as an alphanumeric one. So a numeric-edited PICTURE with a `B` insertion that is not zero is never
-FULL: the editor cannot tell the inserted space from a suppressed zero.
+A surrogate pair stays whole under every key. In overtype a character keyed over one half of a pair replaces the pair, the other position
+taking a space; in insert mode a pair whose second half would fall off the field goes whole. A pair that the end of the line cuts (row U8)
+is beyond the operator's reach with both halves. So a field never transfers half a character, which no MOVE could encode.
+
+REQUIRED asks whether a number is zero, and asks it of what the field transfers (row I4): the whole device form of an unchanged field, so
+a value the positions cannot show (asterisks) is not taken for zero. An alphabetic field is tested as an alphanumeric one.
+
+FULL for a number (§2023:13.18.26.3 GR3 c): "either the value shall be zero, or there shall be no digit position in which zero suppression has taken effect".
+A digit position in which it has taken effect shows no digit, so the test is a count: the field is full when it shows at least as many
+digit characters as its PICTURE has places for them. That number is the layout's `FullDigits`, which the compiler takes from the PICTURE:
+every digit position (`9`, `Z`, `*`, and all but the first symbol of a floating insertion string) on both sides of the decimal point,
+and every `0` insertion position. `-9(3)` has 3, `99B99` 4, `ZZ9.99` and `$$$9.99` 5, `ZZ00` 4. So a space in a sign position, or of a `B`
+or a `CR`, does not keep a field from being full, and a space, an asterisk or the floating currency sign in a digit position does. A count
+and not a mask of positions, because the operator keys free text (the transfer is NUMVAL-C over it): `123` keyed at the left of `-ZZ9`
+fills the item wherever its digits stand. A numeric field's free text (row I4) has the decimal separator and the minus sign in positions
+its PICTURE does not have, so it is full as well when no position is blank: it has no place for another digit.
 
 When the input ends before a terminator the editor answers 8001 if a changed field is inconsistent, else 9001 (rows I3 and I7).
 
@@ -617,7 +652,9 @@ Environment (the `WISEOWL_COBOL_*` convention, read through `EnvironmentSetting`
 - `WISEOWL_COBOL_TERMINAL_SIZE` = `<lines>x<columns>`: the size when no device reports one. Default 24x80.
 - `WISEOWL_COBOL_SCREEN_DUMP` = a file: after every screen statement the virtual screen is appended to it as text (section 6.2): a heading
   line `=== screen N: L lines, C columns, cursor LINE,COLUMN shown|hidden ===`, the L lines with trailing spaces removed, then a line
-  `LINE,FIRST-LAST: HIGHLIGHT ... foreground N background N` for each run of cells that has an attribute or a color (`ScreenDump`).
+  `LINE,FIRST-LAST: HIGHLIGHT ... foreground N background N` for each run of cells that has an attribute or a color (`ScreenDump`). Before
+  its closing ` ===` the heading says `, bell N` when the process's terminal was asked for N audio tones since the dump before, and
+  `, default foreground N background N` with the default colors the screen has, each only when set.
 
 A value of a setting that the runtime cannot read stops the run, as for every other setting.
 
@@ -655,7 +692,9 @@ moves to column 1 of the next line; at the last line the screen scrolls) and pre
 - the lowering of device DISPLAY and device ACCEPT does not change, and a module compiled before screens existed behaves correctly when a
   program it calls has put the terminal in screen mode;
 - the virtual screen always equals what the device shows, which is what makes repainting after a resize correct;
-- `DISPLAY … UPON SYSERR` still goes to standard error. On a terminal that is the same device, and it will draw over the screen; the user
+- `Console.Error` is replaced by the same writer when standard error is the console too: a `DISPLAY … UPON SYSERR` and a report of the
+  runtime are then text at the cursor like any device DISPLAY, and the virtual screen stays what the device shows. A standard error that
+  is redirected keeps its writer; the user
   documentation says so.
 
 On a `StreamTerminal` nothing is replaced. Device DISPLAY writes its line to the stream as today, so a test's result lines are exactly its
@@ -666,8 +705,10 @@ return, and a carriage return with its line feed are each one Enter, a horizonta
 and VT220 sequences are the named keys (`ESC O P` or `ESC [ 1 1 ~` is F1, `ESC [ A` is Up, `ESC [ Z` is Shift+Tab, `ESC [ 5 ~` is Page Up;
 Shift with F1 to F12, a second parameter of 2, is F13 to F24), an escape followed by anything else is Escape and what follows stays in the
 stream, any other control character and any other sequence is a key the editor refuses, any other character is itself, and the end of the
-stream is the end of the input. The decoder reads one character at a time and keeps none, so a device ACCEPT after a screen ACCEPT reads
-the next line whole. `printf 'ABCDE\n' | prog` therefore types ABCDE and presses
+stream is the end of the input. The decoder reads one character at a time and never one it does not use: a carriage return is Enter when
+it arrives, with no look for its line feed, so an operator's Enter through a pipe ends the ACCEPT at once. The line ends are read through
+`LineEndReader`, which gives each as one line feed and drops the line feed after a carriage return at the next read; a terminal of the
+process makes that reader `Console.In`, so a device ACCEPT after a screen ACCEPT reads the next line whole. `printf 'ABCDE\n' | prog` therefore types ABCDE and presses
 Enter, which is also what GnuCOBOL does with that input (kb/Work PB9084).
 
 ### 5.5 Size, resize, no terminal
@@ -687,9 +728,18 @@ so the runtime carries a generated range table from the Unicode Character Databa
 East_Asian_Width W or F. No cell: General_Category Mn, Me or Cf, except U+00AD SOFT HYPHEN, and the conjoining Hangul medial vowels and
 final consonants (U+1160 to U+11FF, U+D7B0 to U+D7FF). One cell: every other code point; a surrogate pair's cells count at its first
 character position.
-The writer draws a field cell by cell: a wide character takes two cells and is followed by no padding, a zero-width character takes none,
-and the field is cut or padded with spaces to its column count. Fields after it are unaffected because each is positioned absolutely. The
-editor moves the cursor by character positions and the writer converts a position to a cell.
+The writer lays out each run of the virtual screen by itself (`VirtualScreen.BeginsRun`; a statement puts each field with one put, so a
+field is a run): the run begins at its own column and takes exactly its count of cells. Inside it a wide character takes two cells, and
+what follows it stands one cell to the right until a space of the run is left out; a zero-width character takes none, and what follows it
+stands one cell to the left until a space is added; a character that does not fit at the end of the run is cut, with everything after it,
+and the run is padded with spaces to its column count. So a field of four columns that holds two wide characters and two spaces shows both
+characters, and one that holds four wide characters shows two. Fields after it are unaffected, whatever their rendition, because each is
+positioned absolutely. A line that holds such a character is drawn whole when a cell of it, or where its runs begin, changes. The editor
+moves the cursor by character positions and the writer converts a position to a cell of its run.
+
+A device DISPLAY in screen mode (section 5.4) has no field: what it writes on a line, for as long as nothing else moves the cursor, is one
+run that takes as many positions as its characters take cells, so its text is shown whole and the cursor stands after it. A combining
+character of such a text has a position of its own, so the cursor stands one cell further right for each.
 
 ### 5.7 Trimming and Native AOT
 

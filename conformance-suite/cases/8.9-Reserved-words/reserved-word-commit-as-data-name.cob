@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: reserved-word-commit-as-data-name
-      *> rules: [SR-8.9-p1, SR-8.3.2.1-1]
+      *> rules: [SR-8.9-p1, SR-8.3.2.1-1, SR-8.3.2.4.1-p1]
       *> flag: {kind: syntax, at: {from: 2023}}
       *> control: words_that_begin_like_reserved_words_control
       *> source-format: fixed

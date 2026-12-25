@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -385,7 +386,7 @@ internal sealed class CommunicationSectionBinder(DataBinder host)
     /// CD "shall describe a record of exactly" 87 or 33 "alphanumeric character positions" (the storage width), which the 1985 text words as "standard data format
     /// characters" (§1985:XIV.2.2.3 SR5 and SR14, sized by §1985:IV.4.3.4: <see cref="ItemLength.StandardDataFormatCharacters"/>, never the storage a COMP item
     /// occupies, so at --std 85 only); and SR5, SR9, SR14, "only the first redefinition
-    /// may contain VALUE clauses", where a condition-name entry is a VALUE clause too.</summary>
+    /// may contain VALUE clauses", where a level-88 entry of either format is a VALUE clause too.</summary>
     internal void CheckRecords()
     {
         foreach (var cd in host.State.Communication.Declared)
@@ -404,16 +405,19 @@ internal sealed class CommunicationSectionBinder(DataBinder host)
                                     $"positions; ISO §2002:A.1.2.2 {rule}: it \"shall describe a record of exactly {required} alphanumeric character positions\"."));
             }
             foreach (var record in cd.Records.Skip(1))
-                if (FirstWithValue(record) is { } valued)
-                    using (Edition.At(valued))
-                        Edition.Error(DiagnosticCatalog.CommunicationEntryRule, $"'{valued.DisplayName}' has {(valued.Own88s.Count > 0 && valued.RawValue is null && valued.TableValues is null ? $"the condition-name '{valued.Own88s[0].DisplayName}', whose entry is a VALUE clause," : "a VALUE clause")} in a record of CD '{cd.DisplayName}' that is not its first; "
+                if (FirstWithValue(record) is { Item: var valued, Entry: var entry })
+                    using (Edition.At(entry?.DeclaredAt ?? valued.DeclaredAt))
+                        Edition.Error(DiagnosticCatalog.CommunicationEntryRule, $"'{valued.DisplayName}' has {(entry is null ? "a VALUE clause" : entry.Name.Length > 0 ? $"the condition-name '{entry.DisplayName}', whose entry is a VALUE clause," : "a content-validation entry, whose clause is a VALUE clause,")} in a record of CD '{cd.DisplayName}' that is not its first; "
                             + CiteCd("§1985:XIV.2.2.3 (SR5, SR9 and SR14): ", "ISO §2002:A.1.2.2: ") + "\"only the first redefinition may contain VALUE clauses\".");
         }
     }
 
-    private static DataItem? FirstWithValue(DataItem item)
+    /// <summary>The first entry of <paramref name="item"/>'s description that has a VALUE clause: the item, and the level-88 entry of it that writes the
+    /// clause, or null where the item's own entry does.</summary>
+    private static (DataItem Item, Condition88? Entry)? FirstWithValue(DataItem item)
     {
-        if (item.RawValue is not null || item.TableValues is not null || item.Own88s.Count > 0) return item;
+        if (item.RawValue is not null || item.TableValues is not null) return (item, null);
+        if (item.Level88Entries.FirstOrDefault() is { } entry) return (item, entry);
         foreach (var child in item.Children)
             if (FirstWithValue(child) is { } found)
                 return found;

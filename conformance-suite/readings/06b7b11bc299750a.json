@@ -1,9 +1,11 @@
 {"rule-digest": "06b7b11bc299750a",
  "parts": [
   {"id": "absolute", "text": "a negative exponent: the power is taken with its absolute value", "observable": "yes", "restricts": "no"},
-  {"id": "reciprocal", "text": "the result is 1 divided by that power", "observable": "yes", "restricts": "no"}],
+  {"id": "reciprocal", "text": "the result is 1 divided by that power", "observable": "yes", "restricts": "no"},
+  {"id": "precision", "text": "an ordinary quotient to the precision of the intermediate result", "observable": "yes", "restricts": "no"},
+  {"id": "odd-sign", "text": "a negative base and an odd exponent: the result is negative", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-8_8_1_3_6-3", "test-digest": "90f6b14a7c06eb42", "shows": ["absolute", "reciprocal"], "how": "read", "reader": "opus"},
   {"test": "infinite_base_of_a_power", "test-digest": "4034002f4d6125d8", "shows": ["absolute", "reciprocal"], "how": "read", "reader": "opus"},
-  {"test": "pb145_pow_range", "test-digest": "290728635910c491", "shows": ["absolute"], "how": "read", "reader": "opus"},
+  {"test": "pb145_pow_range", "test-digest": "afb137152730e248", "shows": ["absolute"], "how": "read", "reader": "opus"},
   {"test": "pb76_sdidi_subprecision_rounding", "test-digest": "af7d00bb4a649d78", "shows": ["absolute", "reciprocal"], "how": "read", "reader": "opus"}]}

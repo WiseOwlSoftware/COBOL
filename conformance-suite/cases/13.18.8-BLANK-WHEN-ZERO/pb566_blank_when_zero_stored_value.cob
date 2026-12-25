@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb566_blank_when_zero_stored_value
       *> rules: [GR-13.18.8.4-1, 1985-GR-VI.5.4.4-1,
-      *>    2014-GR-13.18.8.3-1]
+      *>    2014-GR-13.18.8.3-1, 2002-GR-13.16.8.3-1]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---
