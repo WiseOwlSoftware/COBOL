@@ -91,13 +91,15 @@ internal abstract partial class PseudoTerminal : IDisposable
         }
     }
 
-    /// <summary>Wait for the program's end: the exit code its shell wrote on the terminal after it. Null when the harness unit
-    /// passes first, or when the shell ended without the line (it was interrupted with the program).</summary>
+    /// <summary>Wait for the program's end: the exit code its shell wrote on the terminal after it, which is the last thing the
+    /// terminal is sent, so the screen is complete when it shows. A console host renders after the shell has ended, so the end
+    /// of the shell's process is no sign of it. Null when the harness unit passes first: a shell that was interrupted with its
+    /// program writes no such line, and a test of that waits for the shell's end (<see cref="WaitForExit"/>).</summary>
     public int? WaitForProgramEnd()
     {
         int? code = null;
-        WaitUntil(() => (code = ExitCodeShown()) is not null || HasExited);
-        return code ?? ExitCodeShown();
+        WaitUntil(() => (code = ExitCodeShown()) is not null);
+        return code;
     }
 
     private int? ExitCodeShown() =>
@@ -107,9 +109,6 @@ internal abstract partial class PseudoTerminal : IDisposable
 
     [GeneratedRegex(@"PROGRAM ENDED (-?\d+)")]
     private static partial Regex ProgramEnded();
-
-    /// <summary>Whether the shell that ran the program has ended.</summary>
-    public abstract bool HasExited { get; }
 
     /// <summary>Wait for the shell that ran the program to end; false when the harness unit passes first.</summary>
     public abstract bool WaitForExit();
