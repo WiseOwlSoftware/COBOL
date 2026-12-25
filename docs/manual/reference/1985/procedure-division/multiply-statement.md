@@ -142,8 +142,9 @@ TOTAL= 11.25
 ## Proven by
 
 <!-- generated:proven-by -->
-6 conformance-suite test(s) name a rule of this entry in their header:
+7 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/14.7.7-Arithmetic-statements/l1c04_arith_mixed_descriptions`
 - `conformance-suite/cases/VI.6.20@1985-MULTIPLY-STATEMENT/1985-FMT-VI_6_20_2`
 - `conformance-suite/cases/VI.6.20@1985-MULTIPLY-STATEMENT/1985-FMT-VI_6_20_2-function-operand-m3`
 - `conformance-suite/cases/VI.6.20@1985-MULTIPLY-STATEMENT/1985-FMT-VI_6_20_2-not-on-size-error-first`
