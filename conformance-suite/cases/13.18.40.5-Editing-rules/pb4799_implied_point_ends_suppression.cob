@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb4799_implied_point_ends_suppression
-      *> rules: [GR-13.18.40.5-6, GR-13.18.40.5-7]
+      *> rules: [GR-13.18.40.5-6, GR-13.18.40.5-7, SR-13.18.40.6-p6]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb3129-type-group-pointer-in-constant-record
 *> rules: [SR-13.18.60.3-4, 2014-SR-13.18.60.2-4]
+*> flag: {kind: syntax, at: {from: 2014}}
+*> control: suite14_constant_record_usages
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB3129 review R1-1 - ISO 13.18.60.3 SR4: the INDEX, MESSAGE-TAG, OBJECT REFERENCE, POINTER,
       *> FUNCTION-POINTER, and PROGRAM-POINTER phrases "shall not be specified in a data item described with
@@ -19,7 +20,7 @@
        01 ST IS TYPEDEF STRONG.
           05 SX PIC X(3).
           05 SP USAGE POINTER.
-       01 CR CONSTANT RECORD TYPE ST.
+       01 CR CONSTANT RECORD TYPE ST. *> <<
        PROCEDURE DIVISION.
            DISPLAY SX OF CR
            STOP RUN.

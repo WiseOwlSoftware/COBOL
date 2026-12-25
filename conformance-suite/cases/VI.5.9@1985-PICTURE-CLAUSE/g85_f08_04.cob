@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g85_f08_04
-      *> rules: [1985-GR-VI.5.9.5-8, 2014-GR-13.18.40.4-7]
-      *> accept: [85, 2002, 2014]
+      *> rules: [1985-GR-VI.5.9.5-8, 2014-GR-13.18.40.4-7,
+      *>    2002-GR-13.16.38.4-7, GR-13.18.40.5-7]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> §1985:VI.5.9.5 GR8 - zero suppression editing with 'Z' (space)

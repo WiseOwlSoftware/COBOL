@@ -2,6 +2,8 @@
       *> id: doc_a1_70_unchecked_2023_names
       *> rules: [DOC-A.1-70]
       *> accept: {from: 2023}
+      *> files: [doc_a1_70_unchecked_2023_names_doca170c.cbl]
+      *> build: [doc_a1_70_unchecked_2023_names_doca170c.cbl, "{self}"]
       *> source-format: fixed
       *>---
       *> §2014:14.6.12.1.2 rule 5: with checking off, whether execution
@@ -11,7 +13,9 @@
       *> The names that are new at 2023 (§2023:14.6.13.1.3 GR8):
       *> EC-EXTERNAL-FORMAT-CONFLICT  the CALL proceeds and both
       *>     elements use the one storage area.
-      *> EC-EXTERNAL-DATA-MISMATCH  the CALL proceeds.
+      *> EC-EXTERNAL-DATA-MISMATCH  the CALL proceeds (DOCA170C is
+      *>     compiled apart; in one compilation group the difference
+      *>     is refused).
       *> EC-FUNCTION-ARG-OMITTED  the parameter reads as spaces.
       *> EC-I-O-RECORD-CONTENT  status 71 is stored, goes on.
       *> EC-FLOW-APPLY-COMMIT  the clause is inactive: the ROLLBACK
@@ -92,22 +96,6 @@
            MOVE "BADBADBA" TO A
            GOBACK.
        END PROGRAM DOCA170B.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. DOCA170C.
-       ENVIRONMENT DIVISION.
-       INPUT-OUTPUT SECTION.
-       FILE-CONTROL.
-           SELECT XF ASSIGN TO "doca170x.dat".
-       DATA DIVISION.
-       FILE SECTION.
-       FD XF IS EXTERNAL LINAGE IS L2 LINES.
-       01 XR PIC X(4).
-       WORKING-STORAGE SECTION.
-       01 L2 PIC 99 EXTERNAL.
-       PROCEDURE DIVISION.
-           DISPLAY "DOCA170C RUNS"
-           GOBACK.
-       END PROGRAM DOCA170C.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DOCA170D.
        ENVIRONMENT DIVISION.

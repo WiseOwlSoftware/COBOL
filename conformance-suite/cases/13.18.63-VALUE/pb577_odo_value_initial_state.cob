@@ -3,7 +3,7 @@
       *> rules: [GR-13.18.63.4-6, GR-13.18.63.4-9,
       *>    1985-GR-VI.5.15.6-6, 2014-GR-13.18.63.3-6,
       *>    2002-GR-13.16.61.3-6]
-      *> accept: [85, 2002, 2014]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB577 — ISO 13.18.63.4 GR6 and GR9 at the INITIAL-STATE occasion (GR4c first bullet), which is

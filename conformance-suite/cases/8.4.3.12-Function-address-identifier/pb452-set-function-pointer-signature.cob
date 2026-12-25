@@ -1,9 +1,12 @@
 *>--- conformance-case
 *> id: pb452-set-function-pointer-signature
 *> rules: [GR-8.4.3.12.4-3, SR-14.9.39.3-20, GR-14.9.39.4-14,
-*>    2014-SR-14.9.35.2-20, 2014-GR-13.18.60.3-25, 2014-GR-14.9.35.3-14]
+*>    2014-SR-14.9.35.2-20, 2014-GR-13.18.60.3-25, 2014-GR-14.9.35.3-14,
+*>    GR-13.18.60.4-26]
+*> flag: {kind: syntax, at: {from: 2014}, why: "§2023:14.9.39.3 SR20: the
+*>    function prototypes of the two pointers shall have the same signature"}
+*> control: pb452_set_function_pointer
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO 1989:2023 14.9.39.3 SR20, last sentence - "The function-prototypes associated with identifier-12 and
 *> identifier-13 shall have the same signature." FPD is restricted to NSDBL (one USING formal) and FPZ to
@@ -41,6 +44,6 @@ WORKING-STORAGE SECTION.
 01 FPZ USAGE FUNCTION-POINTER TO NSZERO.
 PROCEDURE DIVISION.
 MAIN.
-    SET FPD TO FPZ
+    SET FPD TO FPZ *> <<
     STOP RUN.
 END PROGRAM NEGFP04.

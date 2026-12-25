@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: binary_packed_and_computational_values
-      *> rules: [GR-13.18.60.4-4, GR-13.18.60.4-6, 2002-GR-13.16.58.3-6,
-      *>    2002-GR-13.16.58.3-4, 2002-GR-13.16.58.3-10]
+      *> rules: [GR-13.18.60.4-4, GR-13.18.60.4-6,
+      *>    2002-GR-13.16.58.3-6, 2002-GR-13.16.58.3-4,
+      *>    2002-GR-13.16.58.3-10, GR-13.18.60.4-11]
       *> accept: {from: 2002}
       *> requires: [A.3-15, A.3-23]
       *> source-format: fixed

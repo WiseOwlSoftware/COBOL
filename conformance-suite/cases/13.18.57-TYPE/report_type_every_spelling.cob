@@ -1,6 +1,8 @@
 *>--- conformance-case
 *> id: report_type_every_spelling
-*> rules: [FMT-13.18.57.2, 2002-FMT-13.16.55.1]
+*> rules: [FMT-13.18.57.2, 2002-FMT-13.16.55.1, GR-13.18.57.4-6,
+*>    2014-GR-13.18.57.3-6, 2002-GR-13.16.55.3-6, SR-13.18.57.3-9,
+*>    2002-SR-13.16.55.2-9]
 *> accept: {from: 2002}
 *> requires: [A.4.11]
 *> source-format: free

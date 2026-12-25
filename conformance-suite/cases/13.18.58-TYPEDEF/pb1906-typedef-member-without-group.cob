@@ -1,8 +1,12 @@
       *>--- conformance-case
       *> id: pb1906-typedef-member-without-group
-      *> rules: [GR-13.18.58.4-1, 2014-GR-13.18.58.3-1]
+      *> rules: [GR-13.18.58.4-1, 2014-GR-13.18.58.3-1,
+      *>    2002-GR-13.16.56.3-1]
+      *> flag: {kind: syntax, at: {from: 2002}, why: "M is declared
+      *>    by the type alone, no group has the type, and no other M is
+      *>    defined: the reference is invalid (GR1)"}
+      *> control: typedef_88
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.18.58.4 GR1 - "The data-names of the items described
       *> in these subordinate entries may be referenced only as
@@ -24,6 +28,6 @@
        01 W PIC X(5).
        PROCEDURE DIVISION.
            MOVE "A" TO W
-           MOVE "A" TO M
+<<         MOVE "A" TO M
            DISPLAY W
            STOP RUN.
