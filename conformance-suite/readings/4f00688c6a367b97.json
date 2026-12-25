@@ -8,6 +8,10 @@
  "pairs": [
   {"test": "1985-GR-XIII_3_20_4-11", "test-digest": "74545a820ad599f9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "1985-GR-XIII_3_20_4-9", "test-digest": "4dfd31d676136440", "shows": ["performed"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-14_8_45_3-9", "test-digest": "a43bb8ff2f5b5655", "shows": ["performed", "control", "page", "line"], "how": "read", "reader": "sonnet"},
-  {"test": "2002-SR-13_16_15_2-5", "test-digest": "b4b9525cb8ce231d", "shows": ["performed"], "how": "read", "reader": "sonnet"},
-  {"test": "2014-GR-14_9_45_3-9", "test-digest": "58e86060053429b3", "shows": ["performed", "sum"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-14_8_45_3-9", "test-digest": "a43bb8ff2f5b5655", "shows": ["performed", "control", "page", "line"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-13_16_15_2-5", "test-digest": "b4b9525cb8ce231d", "shows": ["performed"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-14_9_45_3-9", "test-digest": "58e86060053429b3", "shows": ["performed", "sum"], "how": "read", "reader": "opus"},
+  {"test": "pb5789_page_heading_nonprintable_85", "test-digest": "5b2d67071d9f66dd", "shows": ["performed"], "how": "read", "reader": "opus"},
+  {"test": "pb7601_resume_at_before_reporting", "test-digest": "1cfd7caacba9b8c3", "shows": ["performed"], "how": "read", "reader": "opus"},
+  {"test": "pb7601_resume_next_before_reporting", "test-digest": "490917ef0d8f9561", "shows": ["performed"], "how": "read", "reader": "opus"},
+  {"test": "pb7601_resume_next_before_reporting_method", "test-digest": "e284309b3a31a9ad", "shows": ["performed"], "how": "read", "reader": "opus"}]}

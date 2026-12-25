@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1_use_error_exception_synonym
 *> rules: [SR-14.9.49.3-6, 2014-SR-14.9.45.2-6, 2014-FMT-14.9.45.1,
-*>    2002-FMT-14.8.45.1]
+*>    2002-FMT-14.8.45.1, FMT-14.9.49.2]
 *> accept: {from: 2002}
 *> requires: [A.4.12]
 *> source-format: free
@@ -25,6 +25,8 @@
       *>  · Control returns by §2023:14.9.33.4 GR2a (RESUME AT NEXT STATEMENT), so the AFTER-
       *>    lines show the same 42 the handler saw — the two spellings agree after the
       *>    declarative as well as inside it.
+      *>  · AFTER, STANDARD, PROCEDURE and ON are not underlined in Format 1 (§2023:14.9.49.2), so each is
+      *>    an optional word: USE ERROR F3, which writes none of them, is the same declarative for F3.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1USE6A.
        ENVIRONMENT DIVISION.
@@ -38,15 +40,22 @@
                ORGANIZATION IS SEQUENTIAL
                ACCESS MODE IS SEQUENTIAL
                FILE STATUS IS ST2.
+           SELECT F3 ASSIGN TO "l1use6a-3.dat"
+               ORGANIZATION IS SEQUENTIAL
+               ACCESS MODE IS SEQUENTIAL
+               FILE STATUS IS ST3.
        DATA DIVISION.
        FILE SECTION.
        FD F1.
        01 R1 PIC X(8).
        FD F2.
        01 R2 PIC X(8).
+       FD F3.
+       01 R3 PIC X(8).
        WORKING-STORAGE SECTION.
        01 ST1 PIC XX.
        01 ST2 PIC XX.
+       01 ST3 PIC XX.
        PROCEDURE DIVISION.
        DECLARATIVES.
        SPELLED-ERROR-SECT SECTION.
@@ -59,6 +68,11 @@
        SPELLED-EXCEPTION-PARA.
            DISPLAY "HANDLER-VIA-EXCEPTION=" ST2
            RESUME AT NEXT STATEMENT.
+       NO-OPTIONAL-WORD-SECT SECTION.
+           USE ERROR F3.
+       NO-OPTIONAL-WORD-PARA.
+           DISPLAY "HANDLER-NO-OPTIONAL-WORD=" ST3
+           RESUME AT NEXT STATEMENT.
        END DECLARATIVES.
        MAIN-SECT SECTION.
        MAIN.
@@ -66,5 +80,7 @@
            DISPLAY "AFTER-F1=" ST1
            CLOSE F2
            DISPLAY "AFTER-F2=" ST2
+           CLOSE F3
+           DISPLAY "AFTER-F3=" ST3
            DISPLAY "DONE"
            STOP RUN.

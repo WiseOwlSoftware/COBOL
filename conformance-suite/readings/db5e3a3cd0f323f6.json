@@ -1,10 +1,13 @@
 {"rule-digest": "db5e3a3cd0f323f6",
  "parts": [
-  {"id": "value", "text": "the character showing the comparison result", "observable": "yes", "restricts": "no"},
-  {"id": "nat", "text": "national arguments", "observable": "yes", "restricts": "no"},
-  {"id": "alph", "text": "alphabetic arguments", "observable": "yes", "restricts": "no"},
-  {"id": "locale", "text": "argument-3 locale-name", "observable": "yes", "restricts": "no"}],
+  {"id": "value", "text": "the character that shows the result of the comparison", "observable": "yes", "restricts": "no"},
+  {"id": "alph1", "text": "an alphabetic argument-1", "observable": "yes", "restricts": "no"},
+  {"id": "nat1", "text": "a national argument-1", "observable": "yes", "restricts": "no"},
+  {"id": "alph2", "text": "an alphabetic argument-2", "observable": "yes", "restricts": "no"},
+  {"id": "nat2", "text": "a national argument-2", "observable": "yes", "restricts": "no"},
+  {"id": "locale", "text": "argument-3, a locale-name", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-RV-15_5-T22_35", "test-digest": "0d6adb0d1022683c", "shows": ["value"], "how": "read", "reader": "sonnet"},
-  {"test": "2002-RV-15_5-T22_35-2", "test-digest": "f7447db358484285", "shows": ["value"], "how": "read", "reader": "sonnet"},
-  {"test": "locale_compare_in_every_locale", "test-digest": "a81ae5d28101b06c", "shows": ["value", "nat", "alph", "locale"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-AR-15_40_2-1", "test-digest": "bd9d905e7b2475f6", "shows": ["alph1", "alph2"], "how": "read", "reader": "opus"},
+  {"test": "2002-RV-15_5-T22_35", "test-digest": "0d6adb0d1022683c", "shows": ["value"], "how": "read", "reader": "opus"},
+  {"test": "2002-RV-15_5-T22_35-2", "test-digest": "f7447db358484285", "shows": ["value"], "how": "read", "reader": "opus"},
+  {"test": "locale_compare_in_every_locale", "test-digest": "a81ae5d28101b06c", "shows": ["value", "nat1", "alph2", "nat2", "locale"], "how": "read", "reader": "opus"}]}

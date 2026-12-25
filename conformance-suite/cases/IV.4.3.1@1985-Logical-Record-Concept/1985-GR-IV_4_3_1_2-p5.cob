@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: 1985-GR-IV_4_3_1_2-p5
-      *> rules: [1985-GR-IV.4.3.1.2-p5, 1985-GR-IV.4.3.2-p1, 1985-GR-IV.4.3.2-p2, 1985-GR-IV.4.3.2-p3, 1985-SR-IV.4.3.1.3-p1]
+      *> rules: [1985-GR-IV.4.3.1.2-p5, 1985-GR-IV.4.3.2-p1, 1985-GR-IV.4.3.2-p2, 1985-GR-IV.4.3.2-p3, 1985-SR-IV.4.3.1.3-p1,
+      *>    1985-SR-IV.4.3.2.1-p2]
       *> accept: [85]
       *> source-format: fixed
       *>---

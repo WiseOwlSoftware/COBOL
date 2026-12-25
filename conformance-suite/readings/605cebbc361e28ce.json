@@ -1,14 +1,19 @@
 {"rule-digest": "605cebbc361e28ce",
  "parts": [
   {"id": "open", "text": "OPEN OUTPUT, after the input procedure and the sequencing", "observable": "yes", "restricts": "no"},
+  {"id": "sharing", "text": "and with SHARING WITH NO OTHER", "observable": "no", "restricts": "no", "clause": "§2023:14.9.40.4 GR15a", "quote": "The initiation is performed as if an OPEN statement with the OUTPUT and SHARING WITH NO OTHER phrases had been executed."},
   {"id": "write", "text": "each record is written, its size kept", "observable": "yes", "restricts": "no"},
   {"id": "relative-key", "text": "relative file: the numbers run from 1", "observable": "yes", "restricts": "no"},
   {"id": "close", "text": "the file is closed", "observable": "yes", "restricts": "no"},
   {"id": "use", "text": "an applicable USE procedure runs", "observable": "yes", "restricts": "no"},
-  {"id": "open-fails", "text": "a fatal condition ends the SORT; a nonfatal one leaves that file out", "observable": "yes", "restricts": "no"}],
+  {"id": "open-nonfatal", "text": "a nonfatal open condition leaves that file out and the SORT goes on", "observable": "yes", "restricts": "no"},
+  {"id": "open-fatal", "text": "a fatal open condition ends the SORT", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_36_3-14", "test-digest": "3ac5b5b9fa103ac9", "shows": ["write", "relative-key", "close"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "sort_giving_file_not_opened", "test-digest": "2c0e26ada91afd90", "shows": ["use", "open-fails"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2002-GR-14_8_36_3-14", "test-digest": "3ac5b5b9fa103ac9", "shows": ["write", "relative-key", "close"], "how": "read", "reader": "opus"},
+  {"test": "pb994_sort_giving_indexed_io_warning", "test-digest": "f135303ca45df180", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb994_sort_merge_keyed_using_giving", "test-digest": "5d347731379b441e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "sort_giving_file_not_opened", "test-digest": "2c0e26ada91afd90", "shows": ["use", "open-nonfatal"], "how": "read", "reader": "opus"},
+  {"test": "sort_giving_open_fatal", "test-digest": "ae963c949261d8d6", "shows": ["use", "open-fatal"], "how": "read", "reader": "opus"},
   {"test": "sort_giving_without_the_effect_of_select_when", "test-digest": "5343da5940fd735a", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "suite14_sort_giving_keeps_record_size", "test-digest": "0bdc6cf9bef2efc4", "shows": ["write", "close"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "suite14_sort_giving_opened_after_input", "test-digest": "7e73597d750097c0", "shows": ["open"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "suite14_sort_giving_keeps_record_size", "test-digest": "0bdc6cf9bef2efc4", "shows": ["write", "close"], "how": "read", "reader": "opus"},
+  {"test": "suite14_sort_giving_opened_after_input", "test-digest": "7e73597d750097c0", "shows": ["open"], "how": "read", "reader": "opus"}]}

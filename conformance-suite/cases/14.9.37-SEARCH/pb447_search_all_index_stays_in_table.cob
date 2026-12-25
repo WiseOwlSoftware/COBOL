@@ -32,6 +32,9 @@
       *>     the occurrence number that caused a WHEN condition to be
       *>     satisfied"; one occurrence holds 5, so GR7's "undefined
       *>     which one" does not arise.
+      *> E, F — As A, with a value below every key and one above every
+      *>     key: the search ends at the first or the last element and
+      *>     does not go beyond it.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB447IX.
        DATA DIVISION.
@@ -93,5 +96,27 @@
                    SET N TO KX
                    MOVE N TO N-E
                    DISPLAY "D=" N-E
+           END-SEARCH.
+           SEARCH ALL EL
+               AT END SET N TO KX
+                   IF N >= 1 AND N <= 5
+                       DISPLAY "E=IN-RANGE"
+                   ELSE
+                       MOVE N TO N-E
+                       DISPLAY "E=OUT-OF-RANGE " N-E
+                   END-IF
+               WHEN K (KX) = 0
+                   DISPLAY "E=FOUND"
+           END-SEARCH.
+           SEARCH ALL EL
+               AT END SET N TO KX
+                   IF N >= 1 AND N <= 5
+                       DISPLAY "F=IN-RANGE"
+                   ELSE
+                       MOVE N TO N-E
+                       DISPLAY "F=OUT-OF-RANGE " N-E
+                   END-IF
+               WHEN K (KX) = 10
+                   DISPLAY "F=FOUND"
            END-SEARCH.
            STOP RUN.

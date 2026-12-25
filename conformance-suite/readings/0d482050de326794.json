@@ -2,4 +2,4 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2opn-format-io-extend-sharing", "test-digest": "bccc4edb64ce31ce", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "g2opn-format-io-extend-sharing", "test-digest": "cab98abb29b4a62a", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

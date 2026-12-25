@@ -1,5 +1,8 @@
 {"rule-digest": "dc9bfeb3e629df55",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "key", "text": "an entry between that has an OCCURS clause of its own is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "subject", "text": "the subject of the entry itself, which has the OCCURS clause, is accepted as the key", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "c13d-occurs-key-has-occurs", "test-digest": "119ce547ac595f18", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-occurs-key-has-occurs", "test-digest": "119ce547ac595f18", "shows": ["key"], "how": "read", "reader": "opus"},
+  {"test": "c13d-occurs-key-has-occurs-control", "test-digest": "1d2a842da69f5cfc", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1263_occurs_key_items_admitted", "test-digest": "0b7fc33a1822eef5", "shows": ["subject"], "how": "read", "reader": "opus"}]}

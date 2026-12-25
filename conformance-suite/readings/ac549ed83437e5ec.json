@@ -12,7 +12,7 @@
  "pairs": [
   {"test": "message_tag_ignored_by_validate", "test-digest": "59b4ea3e0e7efc72", "shows": ["message-tag"], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-content-stage", "test-digest": "5b4830bd670f0c0b", "shows": ["picture"], "how": "read", "reader": "opus"},
-  {"test": "pb5577-validate-format-stage", "test-digest": "60929269deaa6c15", "shows": ["picture"], "how": "read", "reader": "opus"},
-  {"test": "suite14_validate_ignores_index_and_pointer", "test-digest": "f02180f6f49f8650", "shows": ["picture", "index", "pointer"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-format-stage", "test-digest": "2582ed780f3fa051", "shows": ["picture"], "how": "read", "reader": "opus"},
+  {"test": "suite14_validate_ignores_index_and_pointer", "test-digest": "f3a14b7057fa319e", "shows": ["picture", "index", "pointer"], "how": "read", "reader": "opus"},
   {"test": "validate_checks_sign_and_usage", "test-digest": "75f261dc54baa6e9", "shows": ["sign", "usage"], "how": "read", "reader": "opus"},
   {"test": "validate_passes_over_pointers_and_references", "test-digest": "a12c79fbbcc1d3f2", "shows": ["object", "pointer", "function"], "how": "read", "reader": "opus"}]}

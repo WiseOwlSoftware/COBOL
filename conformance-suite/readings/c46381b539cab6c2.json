@@ -8,6 +8,7 @@
   {"test": "GR-14_8_2_3_2-3", "test-digest": "53028821cd1c3eb6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "argument-of-a-subclass-by-reference", "test-digest": "9c38114c79bb97d2", "shows": ["same"], "how": "read", "reader": "opus"},
   {"test": "argument_of_the_same_class_and_interface", "test-digest": "5c9111ad4ce4b44d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "strong14-byref-class-argument-interface-formal", "test-digest": "05d9583636417135", "shows": ["same"], "how": "read", "reader": "opus"},
   {"test": "strong14-byref-factory-differs", "test-digest": "d979efddc2270616", "shows": ["factory"], "how": "read", "reader": "opus"},
   {"test": "strong14-byref-legal", "test-digest": "7f850305047ff48f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "strong14-byref-only-differs", "test-digest": "6fe75446bce4167a", "shows": ["only"], "how": "read", "reader": "opus"}]}

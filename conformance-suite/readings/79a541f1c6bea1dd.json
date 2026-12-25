@@ -1,5 +1,9 @@
 {"rule-digest": "79a541f1c6bea1dd",
  "parts": [
-  {"id": "rule", "text": "all references to literal-1, literal-2, literal-3, literal-4, or literal-5 apply equally to the content of the data item referenced by identifier-3, identifier-4, identifier-5, identifier-6, or identifier-7 respectively", "observable": "yes", "restricts": "no"}],
+  {"id": "id3", "text": "identifier-3", "observable": "yes", "restricts": "no"},
+  {"id": "id4", "text": "identifier-4", "observable": "yes", "restricts": "no"},
+  {"id": "id5", "text": "identifier-5", "observable": "yes", "restricts": "no"},
+  {"id": "id6", "text": "identifier-6", "observable": "yes", "restricts": "no"},
+  {"id": "id7", "text": "identifier-7", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1p5_inspect_general_rules", "test-digest": "30b792981fb1d31c", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "l1p5_inspect_general_rules", "test-digest": "30b792981fb1d31c", "shows": ["id3", "id4", "id5", "id6", "id7"], "how": "read", "reader": "opus"}]}

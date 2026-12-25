@@ -70,6 +70,7 @@ def case_01_a_well_formed_file_draws_no_refusal(expect):
             "a restriction shown by a refused program": _file([_part(restricts="yes")], [_pair("t-ref")]),
             "a restriction whose violation the text does not show, by an accepted test at 85": _file([_part(**HIDDEN)], [_pair("t-85")]),
             "a part no program of one edition shows, shown at another": _file([_part(**OPEN)]),
+            "a part one row leaves open, shown at another": _file([_part(**{**OPEN, "open-at": ["GR-4.2.2-1"]})]),
             "a restriction an accepted test was read not to show": _file([_part(restricts="yes")], [_pair(shows=[])]),
             "several rows of one text": _file(pairs=[_pair(places=2)])}.items():
         expect.equal(name, _problems(entry), [])
@@ -110,9 +111,11 @@ def case_02_a_malformed_file_is_refused(expect):
             "an open-at with no quote": (
                 _file([_part(**{k: v for k, v in OPEN.items() if k != "quote"})], []), "`open-at` with no `clause` and `quote`"),
             "an open-at with no reason": (_file([_part(**{**OPEN, "reason": " "})], []), "takes a reason"),
-            "an open-at that names no edition": (_file([_part(**{**OPEN, "open-at": []})], []), "a list of one edition or more"),
+            "an open-at that names no edition": (_file([_part(**{**OPEN, "open-at": []})], []), "a list of one edition or row, or more"),
             "an open-at with the clause of another edition": (
                 _file([_part(**{**OPEN, "open-at": ["2002"]})], []), "of no edition of its open-at"),
+            "an open-at with the clause of another edition than its row's": (
+                _file([_part(**{**OPEN, "open-at": ["1985-GR-4.2.2-1"]})], []), "of no edition of its open-at"),
             "an open-at of a part no program shows": (
                 _file([_part(**{**OPEN, "observable": "no"})], []), "only on an observable part"),
             "pairs that are no list": (_file(pairs={}), "`pairs` is a list"),

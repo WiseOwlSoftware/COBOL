@@ -1,7 +1,13 @@
 {"rule-digest": "539d586d3007d5dd",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "data-name", "text": "data-name-1 of no table is not subscripted", "observable": "yes", "restricts": "yes"},
+  {"id": "condition-name", "text": "a condition-name whose data-name is of no table is not subscripted", "observable": "yes", "restricts": "yes"},
+  {"id": "contains", "text": "an item whose own entry contains an OCCURS clause is subscripted", "observable": "yes", "restricts": "no"},
+  {"id": "subordinate", "text": "an item subordinate to an entry with an OCCURS clause is subscripted", "observable": "yes", "restricts": "no"},
+  {"id": "condition-legal", "text": "a condition-name of a table element is subscripted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-8_4_1_2_2-2", "test-digest": "c42fc418e5129899", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "subscript-on-condition-name-of-no-table", "test-digest": "c42e035829687bf2", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "subscript-on-condition-name-of-no-table-control", "test-digest": "afe84c6746f24b70", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-8_4_1_2_2-2", "test-digest": "c42fc418e5129899", "shows": ["data-name"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_4_1_2_2-2-control", "test-digest": "a5adce91b736c25d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "subscript-on-condition-name-of-no-table", "test-digest": "c42e035829687bf2", "shows": ["condition-name"], "how": "read", "reader": "opus"},
+  {"test": "subscript-on-condition-name-of-no-table-control", "test-digest": "afe84c6746f24b70", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "w85_1985-SR-IV_4_3_8_2_3", "test-digest": "a5414dee118cc758", "shows": ["contains", "subordinate", "condition-legal"], "how": "read", "reader": "opus"}]}

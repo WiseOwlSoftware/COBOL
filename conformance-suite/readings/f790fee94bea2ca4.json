@@ -6,6 +6,7 @@
   {"id": "size", "text": "size of the argument used", "observable": "yes", "restricts": "no"},
   {"id": "restrict", "text": "argument shall be national", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-AR-15_2-8", "test-digest": "409890985091f8aa", "shows": ["group", "literal", "elem", "size"], "how": "read", "reader": "sonnet"},
-  {"test": "bit_and_national_groups_as_arguments", "test-digest": "26a066a19c407f4a", "shows": ["group", "literal", "elem", "size"], "how": "read", "reader": "sonnet"},
-  {"test": "type-national-an-alphanumeric-literal", "test-digest": "f5e902bafbd553ad", "shows": ["restrict"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-AR-15_2-8", "test-digest": "409890985091f8aa", "shows": ["group", "literal", "elem", "size"], "how": "read", "reader": "opus"},
+  {"test": "bit_and_national_groups_as_arguments", "test-digest": "26a066a19c407f4a", "shows": ["group", "literal", "elem", "size"], "how": "read", "reader": "opus"},
+  {"test": "type-national-an-alphanumeric-literal", "test-digest": "f5e902bafbd553ad", "shows": ["restrict"], "how": "read", "reader": "opus"},
+  {"test": "type_national_an_alphanumeric_literal_control", "test-digest": "5055a3219b0d4eae", "shows": ["literal"], "how": "read", "reader": "opus"}]}

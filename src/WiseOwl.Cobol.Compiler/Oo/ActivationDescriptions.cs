@@ -6,6 +6,7 @@ using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Compiler.Oo;
@@ -403,6 +404,41 @@ public static class ActivationDescriptions
 
     private static ActivationDescription Value(ActivationShape shape, string category, Table16Category table16) =>
         new() { Shape = shape, Category = category, Table16 = table16 };
+
+    /// <summary>⛔ THE DATA ITEM A LITERAL ARGUMENT IS CONSIDERED TO BE EQUIVALENT TO "for the purpose of determining an exact match" (§2014:9.3.6, §2023:9.3.6). An alphanumeric, boolean or
+    /// national literal is "a data item with no PICTURE clause and a VALUE clause that specifies that literal", to which §2023:13.16.3 SR9 (§2014:13.16.2 SR9) gives an elementary item's
+    /// PICTURE clause of the length of the literal (<see cref="ImpliedPicture"/>). A numeric one is an item of usage DISPLAY whose picture has a '9' for each digit, the literal's sign
+    /// and its decimal separator. The implied character-string is read by the analyzer that reads a written one, so the two describe one item alike. Null for a literal no picture describes.</summary>
+    internal static ActivationDescription? OfLiteral(BoundCallArg argument, EditionContext edition)
+    {
+        string? picture = (argument.ContentBool, argument.Value) switch
+        {
+            (BoundBoolLiteral { Bits.Length: > 0 and var length }, _) => new ImpliedPicture(LiteralClass.Boolean, length).Text,
+            (_, BoundStringLiteral { Value.Length: > 0 and var length } text) =>
+                new ImpliedPicture(text.Category is PicCategory.National ? LiteralClass.National : LiteralClass.Alphanumeric, length).Text,
+            (_, BoundNumericLiteral number) => NumericPicture(number.Text),
+            _ => null,
+        };
+        if (picture is null) return null;
+        using var probe = edition.Probing();   // a literal longer than a picture may be is described by none, which is no error of the source
+        var item = PictureAnalyzer.Analyze(picture, Usage.Display, edition, "");
+        return item.IsRecovery || item.Clause is not { } clause ? null : new ActivationDescription
+        {
+            Shape = ActivationShape.Elementary,
+            Category = ItemCategory.CategoryName(item),
+            Usage = UsageFamilies.Representation(item.Usage).ToString(),
+            Clauses = ClausesOf(null, item, clause.Key, Invariant(item.Length)),
+            ClausePhrases = PhrasesOf(null, item, clause.Phrases(), aligned: false),
+            Positions = item.Length,
+        };
+
+        static string? NumericPicture(string text)
+        {
+            string digits = text.TrimStart('+', '-');
+            return digits.All(c => char.IsAsciiDigit(c) || c is '.')
+                ? (text[0] is '+' or '-' ? "S" : "") + new string([.. digits.Select(c => c is '.' ? 'V' : '9')]) : null;   // a floating-point literal has no such picture
+        }
+    }
 
     /// <summary>The §2023:8.5.2 category name of a character-valued operand's <see cref="PicCategory"/>.</summary>
     private static string CategoryName(PicCategory c) => c switch

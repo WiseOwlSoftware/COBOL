@@ -11,7 +11,8 @@
       *> reference, pointer, function-pointer, or program-pointer is
       *> ignored by the VALIDATE statement" (§2023:13.18.60.4 GR3 adds
       *> message-tag). The index item has no defined content and the
-      *> pointers are null; the numeric item alone decides. "Failure of
+      *> pointers and the object reference OB are null; the numeric item
+      *> alone decides. "Failure of
       *> this check results in the setting of the data item's internal
       *> indicator to invalid on format": a letter is no content of
       *> PIC 9.
@@ -30,6 +31,7 @@
           05 P USAGE POINTER.
           05 X PIC 9.
           05 PP USAGE PROGRAM-POINTER.
+          05 OB USAGE OBJECT REFERENCE.
        01 V TYPE T.
        01 Q.
           05 IX USAGE INDEX.

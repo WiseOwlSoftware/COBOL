@@ -6,8 +6,12 @@
   {"id": "object", "text": "object", "observable": "yes", "restricts": "yes"},
   {"id": "pointer", "text": "or pointer", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-14_8_1_2-3-legal", "test-digest": "200b0788d674c5f6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "accept_date_to_an_alphanumeric_item", "test-digest": "d40725a02ed22fe4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2-accept-sr3-alphabetic", "test-digest": "1a6c2093a5e2a4e4", "shows": ["alphabetic"], "how": "read", "reader": "opus"},
   {"test": "g2-accept-sr3-boolean", "test-digest": "af1531d1576af98d", "shows": ["boolean"], "how": "read", "reader": "opus"},
   {"test": "g2-accept-sr3-index", "test-digest": "beb12a9589b390ab", "shows": ["index"], "how": "read", "reader": "opus"},
   {"test": "g2-accept-sr3-object", "test-digest": "0316890702cef6ee", "shows": ["object"], "how": "read", "reader": "opus"},
-  {"test": "g2-accept-sr3-pointer", "test-digest": "06276ea68a3f4978", "shows": ["pointer"], "how": "read", "reader": "opus"}]}
+  {"test": "g2-accept-sr3-pointer", "test-digest": "06276ea68a3f4978", "shows": ["pointer"], "how": "read", "reader": "opus"},
+  {"test": "pb139-accept-alphabetic-temporal", "test-digest": "f7c6998d61dc4fce", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "strong14-accept-operands-legal", "test-digest": "3984e1043aae0a7b", "shows": [], "how": "read", "reader": "opus"}]}

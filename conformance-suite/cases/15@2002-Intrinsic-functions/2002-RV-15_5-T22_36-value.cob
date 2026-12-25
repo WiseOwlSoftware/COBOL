@@ -6,32 +6,36 @@
       *> source-format: fixed
       *>---
       *> §2002:15.5 Table 22 row 36 and §2002:15.41.3 RV2: LOCALE-DATE
-      *> returns the date argument-1 specifies, in the locale's format. The
-      *> format is the locale's, so only the day digits are asserted: 31 is
-      *> in the result for 20021231, 15 in the result for 20030415, and 31 is
-      *> not. A function that returned a fixed or blank string fails.
+      *> returns the date argument-1 specifies, in the locale's format.
+      *> The format is the locale's, so no text is shown. The locale
+      *> named shows the year, the month and the day (the harness
+      *> promises it): a date that differs in one of them has another
+      *> text, and one date has one text. A function that returned a
+      *> fixed or blank string fails.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W6LDATE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           LOCALE L1 IS SUITE-LOCALE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 D1 PIC X(8) VALUE "20021231".
-       01 D2 PIC X(8) VALUE "20030415".
-       01 R  PIC X(60).
-       01 C  PIC 9(3).
-       01 CE PIC ZZ9.
+       01 D  PIC X(8) VALUE "20021130".
+       01 R1 PIC X(60).
+       01 R2 PIC X(60).
        PROCEDURE DIVISION.
-           MOVE FUNCTION LOCALE-DATE(D1) TO R
-           MOVE 0 TO C
-           INSPECT R TALLYING C FOR ALL "31"
-           MOVE C TO CE
-           DISPLAY "D1 HAS 31:" CE
-           MOVE FUNCTION LOCALE-DATE(D2) TO R
-           MOVE 0 TO C
-           INSPECT R TALLYING C FOR ALL "15"
-           MOVE C TO CE
-           DISPLAY "D2 HAS 15:" CE
-           MOVE 0 TO C
-           INSPECT R TALLYING C FOR ALL "31"
-           MOVE C TO CE
-           DISPLAY "D2 HAS 31:" CE
+           MOVE FUNCTION LOCALE-DATE(D L1) TO R1
+           MOVE FUNCTION LOCALE-DATE("20021130" L1) TO R2
+           IF R1 = R2 AND R1 NOT = SPACES
+               DISPLAY "ONE DATE, ONE TEXT"
+           ELSE DISPLAY "WRONG: ONE DATE" END-IF
+           MOVE FUNCTION LOCALE-DATE("20021129" L1) TO R2
+           IF R1 NOT = R2 DISPLAY "THE DAY SHOWS"
+           ELSE DISPLAY "WRONG: THE DAY" END-IF
+           MOVE FUNCTION LOCALE-DATE("20021030" L1) TO R2
+           IF R1 NOT = R2 DISPLAY "THE MONTH SHOWS"
+           ELSE DISPLAY "WRONG: THE MONTH" END-IF
+           MOVE FUNCTION LOCALE-DATE("20011130" L1) TO R2
+           IF R1 NOT = R2 DISPLAY "THE YEAR SHOWS"
+           ELSE DISPLAY "WRONG: THE YEAR" END-IF
            STOP RUN.

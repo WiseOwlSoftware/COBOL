@@ -4,4 +4,8 @@
   {"id": "position", "text": "shall occupy the same byte positions", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_8_23_2-10", "test-digest": "32a947c592a0f2fc", "shows": ["position"], "how": "read", "reader": "opus"},
-  {"test": "pb994-merge-giving-indexed-first-key-descending", "test-digest": "92093732ac56e2e3", "shows": ["ascending"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-14_8_23_2-10-2", "test-digest": "33a2726dff5d65db", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_8_23_2-10-control", "test-digest": "e9cf2cbb72d2ef28", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_24_3-10", "test-digest": "6a9213ed9189b680", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb994-merge-giving-indexed-first-key-descending", "test-digest": "92093732ac56e2e3", "shows": ["ascending"], "how": "read", "reader": "opus"},
+  {"test": "pb994-merge-giving-indexed-first-key-descending-control", "test-digest": "92bb9bc4a064c895", "shows": [], "how": "read", "reader": "opus"}]}

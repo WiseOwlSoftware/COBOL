@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 1985-GR-IV_4_3_2_1-1-renames
-      *> rules: [1985-GR-IV.4.3.2.1-1]
+      *> rules: [1985-GR-IV.4.3.2.1-1, 1985-FMT-VI.5.3.2]
       *> accept: [85]
       *> source-format: fixed
       *>---

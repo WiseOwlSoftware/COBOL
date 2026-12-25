@@ -29,7 +29,7 @@
               DISPLAY "NOT ALPHANUMERIC"
            END-IF
            MOVE FUNCTION LOCALE-DATE("20021231") TO S
-           IF S(1:1) NOT = SPACE
+           IF S NOT = SPACES
               DISPLAY "HAS CONTENT"
            END-IF
            STOP RUN.

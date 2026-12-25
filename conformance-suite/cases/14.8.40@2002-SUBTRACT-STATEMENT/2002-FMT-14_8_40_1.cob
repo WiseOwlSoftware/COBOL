@@ -55,6 +55,14 @@
            END-SUBTRACT
            MOVE G TO GE
            DISPLAY GE
+           SUBTRACT 7 FROM G
+               ON SIZE ERROR DISPLAY "ONLY ON SIZE ERROR"
+           END-SUBTRACT
+           SUBTRACT 1 FROM C
+               NOT ON SIZE ERROR DISPLAY "ONLY NOT ON SIZE ERROR"
+           END-SUBTRACT
+           MOVE C TO C-E
+           DISPLAY C-E
            SUBTRACT CORRESPONDING X FROM Y
            MOVE P OF Y TO P-E1
            DISPLAY P-E1

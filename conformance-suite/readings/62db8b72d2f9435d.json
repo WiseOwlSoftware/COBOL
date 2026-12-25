@@ -5,7 +5,7 @@
   {"id": "character", "text": "ZERO is one or more characters 0", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-IV_4_2_2_2_3-1", "test-digest": "25eb6a82299768a8", "shows": ["numeric", "character"], "how": "read", "reader": "opus"},
-  {"test": "pb3468_figurative_constant_receivers", "test-digest": "fe3e892534615fd1", "shows": ["boolean", "character"], "how": "read", "reader": "opus"},
+  {"test": "pb3468_figurative_constant_receivers", "test-digest": "40b2981e738e8caa", "shows": ["boolean", "character"], "how": "read", "reader": "opus"},
   {"test": "pb3962_figurative_zero_before_a_signed_literal", "test-digest": "f5e1c2abbab3f996", "shows": ["numeric"], "how": "read", "reader": "opus"},
   {"test": "pb51_compute_figurative_zero", "test-digest": "bf83ab3960185a21", "shows": ["numeric"], "how": "read", "reader": "opus"},
   {"test": "pb7962_function_argument_zero", "test-digest": "3d1418d63569b8d0", "shows": ["numeric", "boolean", "character"], "how": "read", "reader": "opus"},

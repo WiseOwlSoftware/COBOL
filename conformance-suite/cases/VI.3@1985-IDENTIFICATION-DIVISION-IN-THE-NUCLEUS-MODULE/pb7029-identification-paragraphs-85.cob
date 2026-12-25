@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb7029-identification-paragraphs-85
-      *> rules: [1985-GR-VI.3.1-p1, 1985-GR-VI.3.2-p1]
+      *> rules: [1985-GR-VI.3.1-p1, 1985-GR-VI.3.2-p1,
+      *>    1985-FMT-VI.3.2.1.1]
       *> accept: [85]
       *> source-format: fixed
       *>---

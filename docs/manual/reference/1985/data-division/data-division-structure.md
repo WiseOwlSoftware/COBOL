@@ -166,9 +166,11 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-16 conformance-suite test(s) name a rule of this entry in their header:
+19 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/IV.4.3.8.5@1985-Identifier/1985-FMT-IV_4_3_8_5_2`
 - `conformance-suite/cases/IV.6.3.2.2@1985-Data-Division-Structure/1985-FMT-IV_6_3_2_2_1`
+- `conformance-suite/cases/IV.6.3.2.2@1985-Data-Division-Structure/data-division-sections-without-entries-85`
 - `conformance-suite/cases/IV.6.3.2.2@1985-Data-Division-Structure/pb5071-fd-varying-without-record-85`
 - `conformance-suite/cases/IV.6.3.2.2@1985-Data-Division-Structure/pb5924-group-before-rd-85`
 - `conformance-suite/cases/IV.6.3.2.2@1985-Data-Division-Structure/pb5924-rd-without-group-85`
@@ -184,4 +186,5 @@ No diagnostic's descriptor cites a rule of this entry.
 - `conformance-suite/cases/IV.6.3.2@1985-Physical-and-Logical-Aspects-of-Data/record-description-of-a-report-file-85-control`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/1985-GR-IV_7_4-p3`
 - `conformance-suite/cases/VI.4@1985-ENVIRONMENT-DIVISION-IN-THE-NUCLEUS-MODULE/1985-GR-VI_4_1-p1`
+- `conformance-suite/cases/XIV.3.5@1985-RECEIVE-STATEMENT/w85_pb7024_receive_forms_accepted`
 <!-- /generated:proven-by -->

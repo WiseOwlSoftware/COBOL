@@ -1,12 +1,18 @@
 {"rule-digest": "27d4928d7ce92229",
  "parts": [
   {"id": "class", "text": "Literal-1 shall be of class alphanumeric or national", "observable": "yes", "restricts": "yes"},
-  {"id": "zero-length", "text": "and shall not be a zero-length literal", "observable": "yes", "restricts": "yes"}],
+  {"id": "zero-length", "text": "and shall not be a zero-length literal", "observable": "yes", "restricts": "yes"},
+  {"id": "alphanumeric", "text": "an alphanumeric literal-1 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "a national literal-1 is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "SR-14_9_23_3-2", "test-digest": "57e0a8a51be62e61", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "SR-14_9_23_3-2", "test-digest": "57e0a8a51be62e61", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "g2-invoke-literal1-numeric", "test-digest": "8026248afb9f2175", "shows": ["class"], "how": "read", "reader": "opus"},
-  {"test": "invoke-zero-length-method-name", "test-digest": "167fc0c7d922a0e8", "shows": ["zero-length"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "invoke_method_name_through_universal_reference", "test-digest": "7ed7bed046f2647d", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2-invoke-literal1-numeric-control", "test-digest": "cdbe8ae3c76b072d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "invoke-zero-length-method-name", "test-digest": "167fc0c7d922a0e8", "shows": ["zero-length"], "how": "read", "reader": "opus"},
+  {"test": "invoke_method_name_through_universal_reference", "test-digest": "7ed7bed046f2647d", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "pb1136_invoke_selector_forms", "test-digest": "2c2d3cec07167442", "shows": ["alphanumeric", "national"], "how": "read", "reader": "opus"},
   {"test": "pb7724-invoke-zero-length-method-name", "test-digest": "cee9c3b1606c94dd", "shows": ["zero-length"], "how": "read", "reader": "opus"},
-  {"test": "suite14-invoke-boolean-literal", "test-digest": "c51d1e37e1c81580", "shows": ["class"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "suite14_invoke_literal_class_control", "test-digest": "19582420b1956c82", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "pb7724-invoke-zero-length-method-name-control", "test-digest": "0df6b3b348163b75", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14-invoke-boolean-literal", "test-digest": "c51d1e37e1c81580", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "suite14-invoke-boolean-literal-control", "test-digest": "093cd0c6e2099dc0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_invoke_literal_class_control", "test-digest": "19582420b1956c82", "shows": ["alphanumeric", "national"], "how": "read", "reader": "opus"}]}

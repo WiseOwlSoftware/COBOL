@@ -10,7 +10,7 @@
   {"test": "2002-GR-8_4_1_2_3-1", "test-digest": "433d3215a179f0e6", "shows": ["all", "arithmetic", "index"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_4_1_2_2-7", "test-digest": "b58f7fbee34830bb", "shows": ["all", "condition"], "how": "read", "reader": "opus"},
   {"test": "all-subscript-in-its-place", "test-digest": "6da924db4ce1e117", "shows": ["all"], "how": "read", "reader": "opus"},
-  {"test": "g2-subscript-all-function-and-sort", "test-digest": "7598cfc7af8bc749", "shows": ["all", "several"], "how": "read", "reader": "opus"},
+  {"test": "g2-subscript-all-function-and-sort", "test-digest": "4c64cadf94612d1e", "shows": ["all", "several"], "how": "read", "reader": "opus"},
   {"test": "pb1030-all-subscript-outside-function", "test-digest": "6513c139014e8f09", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb8021_index_subscript_constant_integer", "test-digest": "867d28f05ffff851", "shows": ["index", "condition"], "how": "read", "reader": "opus"},
   {"test": "pb8211_index_offset_constant", "test-digest": "07a9952e22d42dfb", "shows": ["index"], "how": "read", "reader": "opus"}]}

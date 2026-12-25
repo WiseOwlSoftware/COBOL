@@ -6,5 +6,6 @@
  "pairs": [
   {"test": "2002-GR-12_3_4_6_3-1", "test-digest": "9761686658dc6490", "shows": ["keys"], "how": "read", "reader": "opus"},
   {"test": "GR-12_4_5_7_4-2", "test-digest": "98e746e13306288b", "shows": ["keys"], "how": "read", "reader": "opus"},
+  {"test": "file_collating_seq", "test-digest": "7f605f2172460555", "shows": ["keys"], "how": "read", "reader": "opus"},
   {"test": "g2col01_one_file_level_clause", "test-digest": "4677ad90da497b25", "shows": ["unless"], "how": "read", "reader": "opus"},
   {"test": "pb1074_file_collating_key_class", "test-digest": "fcf6d6435080ebb1", "shows": ["class"], "how": "read", "reader": "opus"}]}

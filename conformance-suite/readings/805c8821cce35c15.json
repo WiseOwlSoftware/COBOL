@@ -11,6 +11,7 @@
   {"test": "RV-15_15_4-1", "test-digest": "8f75643f43453bb8", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "char-argument-with-decimals", "test-digest": "8dfc7afda855304d", "shows": ["rule"], "how": "read", "reader": "sonnet"},
   {"test": "char-national-argument-with-decimals", "test-digest": "90862e7542a54dfc", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "fn85-integer-arguments-ok", "test-digest": "7471b767c43452b6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2-char-integer-argument", "test-digest": "bd1230d386691b50", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "g2-char-national-integer-argument", "test-digest": "21abf74cb3e82efb", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "ord_and_char_positions_by_program_alphabet", "test-digest": "df8744249e9bb412", "shows": [], "how": "read", "reader": "sonnet"},

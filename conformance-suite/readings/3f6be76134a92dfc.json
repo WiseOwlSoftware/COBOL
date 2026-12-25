@@ -8,4 +8,5 @@
   {"test": "g85_bf26_06", "test-digest": "fe270734b69d3ed8", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "l1c11_invalid_key_ec_set", "test-digest": "9ef6bd769c3910fb", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb344_use_mode_invalid_key_85", "test-digest": "fef210e7eea199df", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb352_start_sequential_first_last", "test-digest": "e9ca428ff9071b2e", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "write_unsuccessful_keeps_record_area", "test-digest": "0564cbd8f27f8b7f", "shows": ["rule"], "how": "read", "reader": "opus"}]}

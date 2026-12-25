@@ -3,5 +3,9 @@
   {"id": "end-of-page", "text": "If the END-OF-PAGE phrase is specified, the LINAGE clause shall be specified in the file description entry associated with the write file", "observable": "yes", "restricts": "yes"},
   {"id": "not-end-of-page", "text": "or the NOT END-OF-PAGE phrase", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-14_8_47_2-19", "test-digest": "0c7df8c1f36bada2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_47_2-18", "test-digest": "3b31ba6b923d8f2c", "shows": ["end-of-page"], "how": "read", "reader": "opus"},
-  {"test": "2014-SR-14_9_47_2-18-2", "test-digest": "8c2a6bf8c16ab6d0", "shows": ["not-end-of-page"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-SR-14_9_47_2-18-2", "test-digest": "8c2a6bf8c16ab6d0", "shows": ["not-end-of-page"], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_51_3-19", "test-digest": "29ca489787b099a3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5620_write_eop_before_lock_2002", "test-digest": "72874e9c0bb914d3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "write-advancing-refusal-control", "test-digest": "59757ea9e463b6c7", "shows": [], "how": "read", "reader": "opus"}]}

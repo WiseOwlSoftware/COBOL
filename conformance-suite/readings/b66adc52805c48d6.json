@@ -5,12 +5,13 @@
   {"id": "no-content", "text": "an item invalid on format is not checked for content", "observable": "yes", "restricts": "no"},
   {"id": "no-relation", "text": "an item invalid on format or content is not checked for relation", "observable": "yes", "restricts": "no"},
   {"id": "reset", "text": "each execution starts with every indicator valid", "observable": "yes", "restricts": "no"},
-  {"id": "per-occurrence", "text": "each occurrence has its own indicator", "observable": "yes", "restricts": "no"}],
+  {"id": "per-occurrence", "text": "each occurrence has its own indicator", "observable": "yes", "restricts": "no"},
+  {"id": "not-processed", "text": "an item that the statement does not process is neither valid nor invalid", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_46_3-5", "test-digest": "993dcf2adaaf3cf9", "shows": ["unchanged"], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-content-stage", "test-digest": "5b4830bd670f0c0b", "shows": ["unchanged", "reset"], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-format-stage", "test-digest": "2582ed780f3fa051", "shows": ["unchanged"], "how": "read", "reader": "opus"},
-  {"test": "pb5577-validate-relation-after-content-function", "test-digest": "f3541f4ffaf89c77", "shows": ["no-content", "no-relation"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-relation-after-content-function", "test-digest": "f3541f4ffaf89c77", "shows": ["distinct", "no-content", "no-relation"], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-relation-stage", "test-digest": "ee8dff9b96520507", "shows": ["reset"], "how": "read", "reader": "opus"},
-  {"test": "pb5577-validate-status-stages", "test-digest": "b191c3fa3fd98763", "shows": ["distinct", "reset", "per-occurrence"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5577-validate-status-stages", "test-digest": "b191c3fa3fd98763", "shows": ["distinct", "reset", "per-occurrence", "not-processed"], "how": "read", "reader": "opus"},
   {"test": "pb9111-validate-mixed-alphanumeric-positions", "test-digest": "9a1ac7a5ca248db8", "shows": ["distinct"], "how": "read", "reader": "opus"}]}

@@ -3,7 +3,7 @@
       *> rules: [2002-GR-14.8.26.3-23, 2002-GR-14.6.8.2-4,
       *>    2014-GR-14.9.26.3-23, GR-14.9.27.4-24]
       *> accept: {from: 2002}
-      *> requires: [A.4.7, A.4.12]
+      *> requires: [A.3-32, A.4.7, A.4.12]
       *> source-format: fixed
       *>---
       *> §2002:14.8.26.3 GR23: "The RETRY phrase is used to control
@@ -105,5 +105,15 @@
                DISPLAY "RECORD " FB-R
                CLOSE FB
            END-IF
+           OPEN INPUT SHARING WITH READ ONLY FA
+           OPEN INPUT SHARING WITH ALL OTHER FB
+           DISPLAY "OPEN MODE INPUT " FB-ST
+           CLOSE FB
+           OPEN I-O SHARING WITH ALL OTHER RETRY 2 TIMES FB
+           DISPLAY "OPEN MODE I-O " FB-ST
+           CLOSE FA
+           OPEN I-O SHARING WITH ALL OTHER RETRY 2 TIMES FB
+           DISPLAY "FA CLOSED, OPEN MODE I-O " FB-ST
+           CLOSE FB
            STOP RUN.
        END PROGRAM OPNFREE.

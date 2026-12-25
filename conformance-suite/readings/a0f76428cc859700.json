@@ -1,8 +1,10 @@
 {"rule-digest": "a0f76428cc859700",
  "parts": [
-  {"id": "zeros", "text": "two national zeros when the last status is no EC-I-O", "observable": "yes", "restricts": "no"},
+  {"id": "zeros-none", "text": "two national zeros when no exception was raised", "observable": "yes", "restricts": "no"},
+  {"id": "zeros-other", "text": "two national zeros when the last exception is another condition than EC-I-O", "observable": "yes", "restricts": "no"},
   {"id": "io", "text": "after an EC-I-O: the status and the file-name, in national characters", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-FMT-15_24_1", "test-digest": "4d48d4a047d26662", "shows": ["zeros"], "how": "read", "reader": "sonnet"},
-  {"test": "2002-RV-15_24_2-1", "test-digest": "99e5ea5bb23f7a9e", "shows": ["zeros"], "how": "read", "reader": "sonnet"},
-  {"test": "exception_file_spells_the_file_name_as_select_does", "test-digest": "df5dfbe1846f47b6", "shows": ["zeros", "io"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-FMT-15_24_1", "test-digest": "4d48d4a047d26662", "shows": ["zeros-none", "io"], "how": "read", "reader": "opus"},
+  {"test": "2002-RV-15_23_2-1-2", "test-digest": "76b08dddbf4a74db", "shows": ["zeros-other"], "how": "read", "reader": "opus"},
+  {"test": "2002-RV-15_24_2-1", "test-digest": "99e5ea5bb23f7a9e", "shows": ["zeros-none"], "how": "read", "reader": "opus"},
+  {"test": "exception_file_spells_the_file_name_as_select_does", "test-digest": "df5dfbe1846f47b6", "shows": ["zeros-none", "io"], "how": "read", "reader": "opus"}]}

@@ -6,7 +6,7 @@
   {"test": "2002-GR-14_6_8_2-3", "test-digest": "e5a320cf52ea5228", "shows": ["context"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_10-T1_18", "test-digest": "ee2ce0b24ba08bbb", "shows": ["elsewhere"], "how": "read", "reader": "opus"},
   {"test": "SR-8_10-all-words", "test-digest": "2cdd7cec431248ff", "shows": ["elsewhere"], "how": "read", "reader": "opus"},
-  {"test": "l1m8_rewrite_format_phrases", "test-digest": "af95edd0f1ccb6b4", "shows": ["context"], "how": "read", "reader": "opus"},
+  {"test": "l1m8_rewrite_format_phrases", "test-digest": "7304ff9ad6e631ee", "shows": ["context"], "how": "read", "reader": "opus"},
   {"test": "pb2721_context_word_user_word_slots", "test-digest": "5e08da2f77ff4221", "shows": ["elsewhere"], "how": "read", "reader": "opus"},
   {"test": "pb8160_retry_forever_free_positions", "test-digest": "65c6d898d9ade7a1", "shows": ["context", "elsewhere"], "how": "read", "reader": "opus"},
   {"test": "suite14_context_sensitive_words_as_names", "test-digest": "22cd8d4d842f8aae", "shows": ["elsewhere"], "how": "read", "reader": "opus"}]}

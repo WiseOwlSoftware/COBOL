@@ -1,8 +1,13 @@
 {"rule-digest": "836809881722e28d",
  "parts": [
   {"id": "outside", "text": "an occurrence number outside the table is allowed and kept", "observable": "yes", "restricts": "no"},
-  {"id": "moved", "text": "the index stands for the old occurrence number changed by the amount", "observable": "yes", "restricts": "no"}],
+  {"id": "up", "text": "UP BY: the occurrence number is incremented by the amount", "observable": "yes", "restricts": "no"},
+  {"id": "down", "text": "DOWN BY: it is decremented by the amount", "observable": "yes", "restricts": "no"},
+  {"id": "range-up", "text": "UP BY beyond the range of the index: EC-RANGE-INDEX, unsuccessful, unchanged", "observable": "yes", "restricts": "no"},
+  {"id": "range-down", "text": "DOWN BY beyond the range of the index: the same", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb5421-set-up-by-index-amount-2002", "test-digest": "8a659e5a880fe73f", "shows": ["moved"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb7865_set_amounts_through_integer_items", "test-digest": "c9b8fc25e99f5d18", "shows": ["moved"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "set_index_outside_the_table", "test-digest": "a3da41076a31c774", "shows": ["outside"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "pb5421-set-up-by-index-amount-2002", "test-digest": "8a659e5a880fe73f", "shows": ["up"], "how": "read", "reader": "opus"},
+  {"test": "pb7865_set_amounts_through_integer_items", "test-digest": "c9b8fc25e99f5d18", "shows": ["up"], "how": "read", "reader": "opus"},
+  {"test": "set_index_beyond_every_range", "test-digest": "9be8469cfff37037", "shows": ["range-up", "range-down"], "how": "read", "reader": "opus"},
+  {"test": "set_index_beyond_the_index_range", "test-digest": "07da9ccfe5bb7f5b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "set_index_outside_the_table", "test-digest": "a3da41076a31c774", "shows": ["outside", "up", "down"], "how": "read", "reader": "opus"}]}

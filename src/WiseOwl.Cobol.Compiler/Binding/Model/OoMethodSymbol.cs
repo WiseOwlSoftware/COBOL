@@ -48,6 +48,14 @@ public sealed record OoMethodSymbol
     /// (<see cref="ExternalizedMethodName"/>).</summary>
     public ExternalizedMethodName RosterKey => new(ExternalizedName);
 
+    /// <summary>⛔ THE CLR MEMBER THE METHOD IS PRESENTED BY (<see cref="MethodSlotKey"/>), stated without its C# name: every walk that asks what
+    /// C# dispatch of a member reaches (<see cref="OoClassSymbol.BaseCallReach"/>, <see cref="OoClassSymbol.CopyRenders"/>) compares it, because a
+    /// class can inherit two methods of one name that do not conform to each other, and those are two members (§2023:9.3.6). An override has the
+    /// member of the method it overrides (<see cref="OverriddenRoot"/>). Read once every restricted pointer has its prototype, as the C# names are.</summary>
+    public MethodSlotKey Slot => _slot ??= new(RosterKey, IsFactory,
+        !HasRuntimeMember && OverriddenRoot.Binding is { } described ? WiseOwl.Cobol.Compiler.Oo.MethodSignatureKey.Digest(described) : "");
+    private MethodSlotKey? _slot;
+
     /// <summary>The key a UNIVERSAL dispatch selects this method by: §2023:8.3.2.2 1) treats a universal
     /// INVOKE's method-name "as a COBOL word that maps to the externalized name of the method to be invoked", so the
     /// key is <see cref="ExternalizedName"/> — the same roster key the typed path resolves by — under the ONE

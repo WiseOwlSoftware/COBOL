@@ -2,8 +2,8 @@
       *> id: l1c19_multiply_standard_decimal
       *> rules: [GR-14.9.26.4-3, 2014-GR-14.9.25.3-3,
       *>    2014-GR-8.8.1.5.2-p1, 2014-GR-8.8.1.5.1-p1,
-      *>    2014-GR-11.9.4.2-4]
-      *> accept: [2014]
+      *>    2014-GR-11.9.4.2-4, 2014-SR-14.9.25.2-4, SR-14.9.26.3-4]
+      *> accept: {from: 2014}
       *> requires: [A.3-3]
       *> source-format: fixed
       *>---

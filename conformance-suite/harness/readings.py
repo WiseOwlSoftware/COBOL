@@ -15,7 +15,7 @@
          forbids or requires a form of the source text, so that only a refused program shows it, `no` when it permits, defines or
          has an effect; `distinguishable: no`, only on a part that restricts, when the source text does not show the violation (a
          value at execution, another program, a limit the implementor sets), with the `clause` and `quote` that say so: 1985 asks
-         no compiler to flag it (EXTENSIONS_ONLY); `open-at`, only on an observable part, the editions where no program shows it,
+         no compiler to flag it (EXTENSIONS_ONLY); `open-at`, only on an observable part, the editions or rows where no program shows it,
          though the same text at another edition is shown by one, with the `clause` and `quote` of such an edition and the
          `reason`; `reason`, optional beside every other `clause` and `quote`, why they leave the part open: a person reads it,
          and no count does. A rule nobody divided has one part, WHOLE.
@@ -94,7 +94,8 @@ class Part:
     distinguishable: bool = True
     #: why the clause leaves the part open, for a person
     reason: str | None = None
-    #: of an observable part: the editions whose text leaves no program that shows it
+    #: of an observable part: the editions whose text leaves no program that shows it, or the single rows where another rule of the same
+    #: statement does (rules of two statements that read alike have one digest and one reading)
     open_at: tuple[str, ...] = ()
 
     def owes_refusal(self, edition: str) -> bool:
@@ -132,9 +133,9 @@ class Reading:
     def observable(self) -> tuple[Part, ...]:
         return tuple(p for p in self.parts if p.observable == "yes")
 
-    def owed_at(self, edition: str) -> tuple[Part, ...]:
-        """The parts the suite of `edition` owes a test: the observable ones the edition does not leave open."""
-        return tuple(p for p in self.observable if edition not in p.open_at)
+    def owed_at(self, edition: str, row: str = "") -> tuple[Part, ...]:
+        """The parts the suite of `edition` owes `row` a test of: the observable ones neither the edition nor the row leaves open."""
+        return tuple(p for p in self.observable if edition not in p.open_at and row not in p.open_at)
 
     def as_json(self, digest: str) -> dict[str, Any]:
         return {"rule-digest": digest, "parts": [p.as_json() for p in self.parts],
@@ -160,14 +161,22 @@ def _is_text(value: Any) -> bool:
     return isinstance(value, str) and bool(value.strip())
 
 
+def _year_of(place: str) -> str:
+    """The year in a citation of the text of `place`, an edition (`85`, `2014`) or a row (`2014-SR-14.9.47.2-11`; one of 2023 has no year)."""
+    if place in ("85", "1985"):
+        return "1985"
+    head = place.partition("-")[0]
+    return head if head.isdigit() else "2023"
+
+
 def _open_at_problems(what: str, raw: dict[str, Any]) -> list[str]:
     """Why the `open-at` of a part is refused; its clause and quote are judged with those of every part left open."""
     bad, editions = [], raw["open-at"]
     if raw["observable"] != "yes" or "distinguishable" in raw:
         bad.append(f"{what}: open-at is stated only on an observable part, and not beside `distinguishable`")
     if not isinstance(editions, list) or not editions or not all(_is_text(e) for e in editions):
-        bad.append(f"{what}: open-at is a list of one edition or more")
-    elif _is_text(raw.get("clause")) and not raw["clause"].startswith(tuple(f"§{e.replace('85', '1985')}:" for e in editions)):
+        bad.append(f"{what}: open-at is a list of one edition or row, or more")
+    elif _is_text(raw.get("clause")) and not raw["clause"].startswith(tuple(f"§{_year_of(e)}:" for e in editions)):
         bad.append(f"{what}: its clause is of no edition of its open-at")
     if not _is_text(raw.get("reason")):
         bad.append(f"{what}: open-at takes a reason")

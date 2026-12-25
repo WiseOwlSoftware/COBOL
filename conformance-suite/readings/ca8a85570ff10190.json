@@ -6,9 +6,17 @@
   {"id": "aligned", "text": "it is aligned on a byte boundary", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "invoke-bit-item-leftmost-identifier", "test-digest": "aac7b7a33a8638a6", "shows": ["refmod"], "how": "read", "reader": "opus"},
+  {"test": "invoke-bit-item-leftmost-identifier-control", "test-digest": "eb88acbb30353075", "shows": [], "how": "read", "reader": "opus"},
   {"test": "invoke-bit-item-subscript-exponentiation", "test-digest": "ecd2544df7311f87", "shows": ["exponentiation"], "how": "read", "reader": "opus"},
+  {"test": "invoke-bit-item-subscript-exponentiation-control", "test-digest": "5dbe06516c57c654", "shows": [], "how": "read", "reader": "opus"},
   {"test": "invoke-bit-item-subscript-identifier", "test-digest": "d54dd8ad445ea18c", "shows": ["subscripting"], "how": "read", "reader": "opus"},
+  {"test": "invoke-bit-item-subscript-identifier-control", "test-digest": "9a7976bf4820cc26", "shows": [], "how": "read", "reader": "opus"},
   {"test": "invoke-returning-bit-subscript-identifier", "test-digest": "669f44115b038089", "shows": ["subscripting"], "how": "read", "reader": "opus"},
+  {"test": "invoke-returning-bit-subscript-identifier-control", "test-digest": "e9693f656cb4241e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "invoke-returning-bit-unaligned", "test-digest": "03ab8046a4545ffe", "shows": ["aligned"], "how": "read", "reader": "opus"},
+  {"test": "invoke-returning-bit-unaligned-control", "test-digest": "64b7f68a239894ef", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1137-invoke-bit-unaligned", "test-digest": "87004957891ef48f", "shows": ["aligned"], "how": "read", "reader": "opus"},
-  {"test": "pb5640-invoke-bit-refmod-data-length", "test-digest": "ca297eebb128c429", "shows": ["refmod"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1137-invoke-bit-unaligned-control", "test-digest": "124a2ffed5d45c10", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5640-invoke-bit-refmod-data-length", "test-digest": "ca297eebb128c429", "shows": ["refmod"], "how": "read", "reader": "opus"},
+  {"test": "pb5640-invoke-bit-refmod-data-length-control", "test-digest": "f61f501ea54a4878", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5640-invoke-bit-refmod-literal-length", "test-digest": "77d971e3f281bc08", "shows": [], "how": "read", "reader": "opus"}]}

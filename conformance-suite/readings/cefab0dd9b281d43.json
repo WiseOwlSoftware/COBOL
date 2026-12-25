@@ -3,8 +3,12 @@
   {"id": "normal", "text": "NORMAL STATUS", "observable": "yes", "restricts": "no"},
   {"id": "error", "text": "ERROR STATUS", "observable": "yes", "restricts": "no"},
   {"id": "literal", "text": "STATUS literal-1", "observable": "yes", "restricts": "no"},
-  {"id": "identifier", "text": "STATUS identifier-1", "observable": "yes", "restricts": "no"}],
+  {"id": "identifier", "text": "STATUS identifier-1", "observable": "yes", "restricts": "no"},
+  {"id": "with-omitted", "text": "the optional word WITH left out", "observable": "yes", "restricts": "no"},
+  {"id": "status-omitted", "text": "the optional word STATUS and its operand left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-FMT-14_8_38_1", "test-digest": "fe2a77569e9c62bc", "shows": ["normal", "literal"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "2002-GR-14_8_38_3-2", "test-digest": "3bc1ae7d3f87683a", "shows": ["error"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "2002-GR-14_8_38_3-5", "test-digest": "122d00c103a251bb", "shows": ["identifier"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-FMT-14_8_38_1", "test-digest": "fe2a77569e9c62bc", "shows": ["normal", "literal"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_38_3-2", "test-digest": "3bc1ae7d3f87683a", "shows": ["error"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_38_3-5", "test-digest": "122d00c103a251bb", "shows": ["identifier"], "how": "read", "reader": "opus"},
+  {"test": "stop_run_optional_words_left_out", "test-digest": "52a0a21880d78ac6", "shows": ["normal", "literal", "with-omitted"], "how": "read", "reader": "opus"},
+  {"test": "stop_run_with_normal", "test-digest": "f7f71c8063a67f62", "shows": ["normal", "status-omitted"], "how": "read", "reader": "opus"}]}

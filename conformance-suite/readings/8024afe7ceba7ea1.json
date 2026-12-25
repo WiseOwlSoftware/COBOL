@@ -4,4 +4,7 @@
   {"id": "maximum", "text": "shall be equal to or less than the maximum size of data-name-3", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb458-set-size-literal-over-limit", "test-digest": "a47ba898eeff567f", "shows": ["maximum"], "how": "read", "reader": "opus"},
-  {"test": "set-size-literal-negative", "test-digest": "b5c64fecd6ffab39", "shows": ["nonnegative"], "how": "read", "reader": "opus"}]}
+  {"test": "pb458-set-size-literal-over-limit-control", "test-digest": "f637249a11acace2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "set-size-literal-negative", "test-digest": "b5c64fecd6ffab39", "shows": ["nonnegative"], "how": "read", "reader": "opus"},
+  {"test": "set-size-literal-negative-control", "test-digest": "bdad8db696cae06d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "set_size", "test-digest": "45c9b1a21070086f", "shows": [], "how": "read", "reader": "opus"}]}

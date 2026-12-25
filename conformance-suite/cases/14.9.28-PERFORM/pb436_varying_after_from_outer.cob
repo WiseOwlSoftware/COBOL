@@ -2,7 +2,7 @@
       *> id: pb436_varying_after_from_outer
       *> rules: [GR-14.9.28.4-13, 2014-GR-14.9.27.3-9,
       *>    2002-FMT-14.8.27.1, 2014-FMT-14.9.27.1, FMT-14.9.28.2,
-      *>    2002-GR-14.8.27.3-9]
+      *>    2002-GR-14.8.27.3-9, GR-14.9.28.4-12]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
@@ -45,6 +45,9 @@
       *>   to include "the indexes referenced by index-name-1 and index-name-3", so an index-name nest takes the
       *>   same order; the occurrence numbers repeat the 2-level answer above: 8 bodies, IX=4, JX=3.
       *>
+      *> BY IDENTIFIER-7 (TEST BEFORE), A 1..2 and B from 1 BY STP with STP = 2 until B > 5: B is 1, 3, 5 for each A,
+      *>   6 bodies (1,1)(1,3)(1,5)(2,1)(2,3)(2,5).
+      *>
       *> TEST AFTER (2 levels) IS THE CONTRAST ARM AND IS PINNED HERE SO NEITHER CAN DRIFT.  GR13 c) 4 is the
       *>   ONE sub-step of GR13 that states the increment BEFORE the reset - "the induction variable associated
       *>   with that condition is incremented by the associated augment value, all induction variables to the
@@ -76,6 +79,7 @@
        01 T3  PIC X(21) VALUE SPACES.
        01 T5  PIC X(20) VALUE SPACES.
        01 P   PIC 99 VALUE 1.
+       01 STP PIC 9 VALUE 0.
        01  N-E PIC Z9.
        01  A-E PIC X.
        01  B-E PIC X.
@@ -158,6 +162,19 @@
            MOVE WJ TO WJ-E
            DISPLAY "TSTAFT -N=" N-E " I=" WI-E " J=" WJ-E
            DISPLAY "TSTAFT -T=" T5
+      *> --- the BY phrase of an AFTER phrase with an identifier ---
+           MOVE SPACES TO T2
+           MOVE 1 TO P
+           MOVE 0 TO N
+           MOVE 2 TO STP
+           PERFORM VARYING A FROM 1 BY 1 UNTIL A > 2
+                     AFTER B FROM 1 BY STP UNTIL B > 5
+               ADD 1 TO N
+               STRING A B DELIMITED BY SIZE INTO T2 WITH POINTER P
+           END-PERFORM
+           MOVE N TO N-E
+           DISPLAY "BYITEM -N=" N-E
+           DISPLAY "BYITEM -T=" T2
            STOP RUN.
        REC-AB.
            ADD 1 TO N

@@ -1,12 +1,15 @@
 {"rule-digest": "aecad0015a9f50bd",
  "parts": [
-  {"id": "sequential", "text": "the record number of a sequential file; no next record, at end already exists", "observable": "yes", "restricts": "no"},
+  {"id": "sequential", "text": "the record number of the current record of a sequential file", "observable": "yes", "restricts": "no"},
+  {"id": "indexed", "text": "the current key within the key of reference of an indexed file", "observable": "yes", "restricts": "no"},
+  {"id": "relative", "text": "the relative record number of the current record of a relative file", "observable": "yes", "restricts": "no"},
+  {"id": "no-next", "text": "no next logical record exists", "observable": "yes", "restricts": "no"},
+  {"id": "digits", "text": "the significant digits of the relative record number exceed the relative key item", "observable": "yes", "restricts": "no"},
   {"id": "absent", "text": "an optional input file is not present", "observable": "yes", "restricts": "no"},
-  {"id": "indexed", "text": "the current key within the key of reference", "observable": "yes", "restricts": "no"},
-  {"id": "relative", "text": "the relative record number", "observable": "yes", "restricts": "no"},
-  {"id": "digits", "text": "the significant digits exceed the relative key item", "observable": "yes", "restricts": "no"}],
+  {"id": "at-end", "text": "the at end condition already exists", "observable": "yes", "restricts": "no"},
+  {"id": "no-valid-next", "text": "no valid next record has been established", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-III_2-p108-use-85", "test-digest": "b8797abd91aeb9c8", "shows": ["sequential", "absent"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-III_2-p108-use-85", "test-digest": "b8797abd91aeb9c8", "shows": ["sequential", "no-next", "absent", "at-end", "no-valid-next"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-III_2-p82", "test-digest": "689368d42d2a2e74", "shows": ["relative"], "how": "read", "reader": "opus"},
-  {"test": "1985-GR-IX_1_1-p1", "test-digest": "0c4e271036f9ebcb", "shows": ["indexed"], "how": "read", "reader": "opus"},
-  {"test": "g85_bf29_01", "test-digest": "a1753a0773ce74b6", "shows": ["absent", "relative", "digits"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-IX_1_1-p1", "test-digest": "0c4e271036f9ebcb", "shows": ["indexed", "no-next"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf29_01", "test-digest": "a1753a0773ce74b6", "shows": ["relative", "no-next", "digits", "absent"], "how": "read", "reader": "opus"}]}

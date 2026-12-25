@@ -99,7 +99,7 @@ No diagnostic's descriptor cites a rule of this entry.
 <!-- generated:proven-by -->
 3 conformance-suite test(s) name a rule of this entry in their header:
 
-- `conformance-suite/cases/8.4.3.2-Function-identifier/integer-alphanumeric-argument`
+- `conformance-suite/cases/15.44-INTEGER/integer-alphanumeric-argument`
 - `conformance-suite/cases/A.2.15@1985-INTEGER-FUNCTION/1989-GR-A_2_15_1-p1`
 - `conformance-suite/cases/A.2.15@1985-INTEGER-FUNCTION/w85_l1_integer_floor_85`
 <!-- /generated:proven-by -->

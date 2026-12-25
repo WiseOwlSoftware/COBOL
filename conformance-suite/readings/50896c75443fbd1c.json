@@ -1,9 +1,10 @@
 {"rule-digest": "50896c75443fbd1c",
  "parts": [
-  {"id": "set", "text": "under standard arithmetic a value nearer to zero than permitted sets EC-SIZE-TRUNCATION", "observable": "yes", "restricts": "no"},
+  {"id": "decimal", "text": "under standard-decimal arithmetic a value nearer to zero than permitted sets EC-SIZE-TRUNCATION", "observable": "yes", "restricts": "no"},
+  {"id": "binary", "text": "standard-binary arithmetic in effect", "observable": "implementor", "restricts": "no", "clause": "§2014:A.3", "quote": "The ARITHMETIC IS STANDARD-BINARY clause in the OPTIONS paragraph is dependent on the capabilities of the processor."},
   {"id": "fatal", "text": "processing follows the fatal exception rules", "observable": "yes", "restricts": "no"},
   {"id": "notse", "text": "a NOT SIZE ERROR phrase is ignored", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb7711_standard_decimal_underflow", "test-digest": "d5574494fb2e2758", "shows": ["set"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_float_underflow_ignores_not_size_error", "test-digest": "4d43dcd50f4adc7a", "shows": ["set", "notse"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_standard_arithmetic_underflow_is_fatal", "test-digest": "dec50348375a69f4", "shows": ["fatal"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb7711_standard_decimal_underflow", "test-digest": "d5574494fb2e2758", "shows": ["decimal"], "how": "read", "reader": "opus"},
+  {"test": "suite14_float_underflow_ignores_not_size_error", "test-digest": "4d43dcd50f4adc7a", "shows": ["decimal", "notse"], "how": "read", "reader": "opus"},
+  {"test": "suite14_standard_arithmetic_underflow_is_fatal", "test-digest": "dec50348375a69f4", "shows": ["fatal"], "how": "read", "reader": "opus"}]}

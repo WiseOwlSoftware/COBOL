@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5577-validate-record-varying-fill
       *> rules: [GR-14.9.50.4-8, 2014-GR-14.9.46.3-8,
-      *>    2002-GR-14.8.46.3-8]
+      *>    2002-GR-14.8.46.3-8, SR-14.9.50.3-1]
       *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.14]
       *> source-format: fixed

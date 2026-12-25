@@ -1,8 +1,12 @@
 {"rule-digest": "b344c67d812ef866",
  "parts": [
-  {"id": "zeros", "text": "two alphanumeric zeros when the last status is no EC-I-O", "observable": "yes", "restricts": "no"},
-  {"id": "raise", "text": "two spaces for an EC-I-O raised by RAISE, EXIT or GOBACK RAISING", "observable": "yes", "restricts": "no"},
+  {"id": "zeros-none", "text": "two alphanumeric zeros when no exception was raised", "observable": "yes", "restricts": "no"},
+  {"id": "zeros-other", "text": "two alphanumeric zeros when the last exception is another condition than EC-I-O", "observable": "yes", "restricts": "no"},
+  {"id": "raise", "text": "two alphanumeric spaces for an EC-I-O condition of a RAISE statement", "observable": "yes", "restricts": "no"},
+  {"id": "exit", "text": "two alphanumeric spaces for an EC-I-O condition of an EXIT statement with a RAISING phrase", "observable": "yes", "restricts": "no"},
+  {"id": "goback", "text": "two alphanumeric spaces for an EC-I-O condition of a GOBACK statement with a RAISING phrase", "observable": "yes", "restricts": "no"},
   {"id": "io", "text": "otherwise the status and the file-name", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-RV-15_23_2-1", "test-digest": "949b65e06f2a60a7", "shows": ["zeros"], "how": "read", "reader": "sonnet"},
-  {"test": "exception_file_of_a_raised_io_condition", "test-digest": "f1a72ea91819657c", "shows": ["zeros", "raise", "io"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-RV-15_23_2-1", "test-digest": "949b65e06f2a60a7", "shows": ["zeros-none"], "how": "read", "reader": "opus"},
+  {"test": "2002-RV-15_23_2-1-2", "test-digest": "76b08dddbf4a74db", "shows": ["zeros-other", "io"], "how": "read", "reader": "opus"},
+  {"test": "exception_file_of_a_raised_io_condition", "test-digest": "727bd6e08c5b9496", "shows": ["zeros-none", "raise", "exit", "goback", "io"], "how": "read", "reader": "opus"}]}

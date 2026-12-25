@@ -1,13 +1,12 @@
 *>--- conformance-case
 *> id: pb443-search-identifier-1-not-a-table
-*> rules: [SR-14.9.37.3-2]
+*> rules: [SR-14.9.37.3-2, 2002-SR-14.8.34.2-1, 2014-SR-14.9.34.2-1]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb443-search-identifier-1-not-a-table-control
 *> source-format: free
-*> portable: unverified
 *>---
-*> kb/Work PB443 - ISO 14.9.37.3 SR2, first sentence: "The data description of identifier-1 shall
-*> contain an OCCURS clause with an INDEXED phrase". PLAIN has no OCCURS clause. This verdict was
-*> DECIDED before PB443 and then delivered as a BoundUnsupported, i.e. compiled into the program as a
-*> run-time abort blaming WiseOwl COBOL for an unimplemented feature (4.2.2 paragraph 2 puts it here).
+*> §2023:14.9.37.3 SR2, first sentence: "The data description of identifier-1 shall contain an OCCURS clause with an
+*> INDEXED phrase". PLAIN has no OCCURS clause.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB443SR2B.
        DATA DIVISION.
@@ -26,7 +25,7 @@
        PROCEDURE DIVISION.
        MAIN-P.
            SET IX TO 1.
-           SEARCH PLAIN
+           SEARCH PLAIN  *> <<
                AT END CONTINUE
                WHEN K (IX) = 03 CONTINUE
            END-SEARCH.

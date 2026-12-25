@@ -2,7 +2,7 @@
 """The strength count on planted rows, tests and readings (DESIGN-conformance-suite.md section 6.1.1): each state and its reason, the
 staleness of an edited test, and the refusal a restriction owes."""
 import sys
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 import selftest_cases
@@ -191,7 +191,19 @@ def case_12_a_part_an_edition_leaves_open_is_owed_at_the_others(expect):
     expect.equal("the other parts are enough there", _state([ACCEPTED], first, parts=parts, edition="2023"), ("strong", ""))
     expect.equal("and they are owed there", _state([ACCEPTED], second, parts=parts, edition="2023"), ("not-shown", "all-read"))
     expect.equal("another edition owes the part", _state([ACCEPTED], first, parts=parts), ("not-shown", "all-read"))
+    one_row = R.Reading((parts[0], replace(parts[1], open_at=("SR-1.1-1",))))
+    expect.equal("one row leaves a part open", [[p.id for p in one_row.owed_at("2023", r)] for r in ("SR-1.1-1", "SR-1.2-1")],
+                 [["a"], ["a", "b"]])
     expect.equal("no part is left there", _state([ACCEPTED], second, parts=parts[1:], edition="2023"), ("not-observable", "no-program"))
+
+
+def case_13_a_part_a_row_leaves_open_is_owed_at_the_other_rows_of_the_text(expect):
+    def parts(row):
+        return (R.Part("a", "x", "yes", False), R.Part("b", "y", "yes", False, "§2002:4.2.2", "w", reason="z", open_at=(row,)))
+    first = _pair(shows=("a",))
+    expect.equal("the other parts are enough for the row", _state([ACCEPTED], first, parts=parts("r")), ("strong", ""))
+    expect.equal("another row owes the part", _state([ACCEPTED], first, parts=parts("2002-GR-9.9-1")), ("not-shown", "all-read"))
+    expect.equal("a row with no part left owes no test", _state([ACCEPTED], first, parts=parts("r")[1:]), ("not-observable", "no-program"))
 
 
 if __name__ == "__main__":

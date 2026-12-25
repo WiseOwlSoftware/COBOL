@@ -1,9 +1,12 @@
 {"rule-digest": "91b820cca52231c5",
  "parts": [
-  {"id": "series", "text": "separate entries with VALUE clauses under one group initialize the table", "observable": "yes", "restricts": "no"},
+  {"id": "series", "text": "separate entries under one group each give the value of an element of the table", "observable": "yes", "restricts": "no"},
+  {"id": "part-of-element", "text": "separate entries give the values of the parts of one element", "observable": "yes", "restricts": "no"},
+  {"id": "clauses", "text": "an entry of the series has another data description clause, as USAGE", "observable": "yes", "restricts": "no"},
   {"id": "redefines", "text": "a REDEFINES entry with OCCURS shows them as a table", "observable": "yes", "restricts": "no"},
   {"id": "no-lower-value", "text": "an entry with OCCURS under the REDEFINES entry must not contain VALUE", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb550_redefines_value_placement", "test-digest": "efb5c4a947156596", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "table85-initial-values-ok", "test-digest": "224db478825b8aec", "shows": ["series", "redefines"], "how": "read", "reader": "sonnet"},
-  {"test": "table85-value-under-redefines", "test-digest": "c5deb10eccf1fc16", "shows": ["no-lower-value"], "how": "read", "reader": "sonnet"}]}
+  {"test": "table85-initial-values-of-parts-and-dimensions", "test-digest": "30df6e90cc51e5bd", "shows": ["series", "part-of-element", "clauses", "redefines"], "how": "read", "reader": "opus"},
+  {"test": "table85-initial-values-ok", "test-digest": "224db478825b8aec", "shows": ["series", "redefines"], "how": "read", "reader": "opus"},
+  {"test": "table85-value-under-redefines", "test-digest": "c5deb10eccf1fc16", "shows": ["no-lower-value"], "how": "read", "reader": "opus"}]}

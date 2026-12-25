@@ -13,11 +13,12 @@
       *> unsigned numeric data item with length equal to the length
       *> of the signed item excluding any separate sign position", so
       *> -1201 is the four characters 1201 whatever its sign's place:
-      *> two 1s, four characters, no hyphen. An
-      *> alphanumeric-edited item is inspected as alphanumeric too: ABCD
-      *> in XXBXX has one space. A compiler that inspects
+      *> two 1s, four characters, no hyphen. A compiler that inspects
       *> the stored bytes counts the separate sign, or misses the
       *> last 1 of the item whose sign is held in that digit.
+      *> An alphanumeric-edited item is inspected as redefined as
+      *> alphanumeric: AB/CD holds one slash, which is replaced. An
+      *> alphabetic item is a character-string: ABACA has three As.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. INSPGR3.
        DATA DIVISION.
@@ -26,13 +27,14 @@
        01 WS-ED  PIC ZZ9.99.
        01 WS-S   PIC S9(4) VALUE -1201.
        01 WS-L   PIC S9(4) SIGN LEADING SEPARATE VALUE -1201.
+       01 WS-AE PIC XX/XX.
+       01 WS-AL PIC A(5) VALUE "ABACA".
        01 C1 PIC 9 VALUE 0.
        01 C2 PIC 9 VALUE 0.
        01 C3 PIC 9 VALUE 0.
        01 E1 PIC X.
        01 E2 PIC X.
        01 E3 PIC X.
-       01 WS-AE PIC XXBXX.
        PROCEDURE DIVISION.
        MAIN-PARA.
            INSPECT WS-NUM TALLYING C1 FOR ALL "2"
@@ -44,11 +46,6 @@
            MOVE C1 TO E1
            MOVE C2 TO E2
            DISPLAY "EDITED " E1 " " E2
-           MOVE "ABCD" TO WS-AE
-           MOVE 0 TO C1
-           INSPECT WS-AE TALLYING C1 FOR ALL " "
-           MOVE C1 TO E1
-           DISPLAY "ALPHANUMERIC-EDITED " E1
            MOVE 0 TO C1 C2 C3
            INSPECT WS-S TALLYING C1 FOR ALL "1"
            INSPECT WS-S TALLYING C2 FOR CHARACTERS
@@ -59,6 +56,13 @@
            INSPECT WS-L TALLYING C2 FOR CHARACTERS
            INSPECT WS-L TALLYING C3 FOR ALL "-"
            PERFORM SHOW
+           MOVE "ABCD" TO WS-AE
+           INSPECT WS-AE REPLACING ALL "/" BY "-"
+           DISPLAY "ALPHANUMERIC-EDITED " WS-AE
+           MOVE 0 TO C1
+           INSPECT WS-AL TALLYING C1 FOR ALL "A"
+           MOVE C1 TO E1
+           DISPLAY "ALPHABETIC " E1
            STOP RUN.
        SHOW.
            MOVE C1 TO E1

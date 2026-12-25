@@ -1,11 +1,17 @@
 {"rule-digest": "3b2ea49b5d0d9b02",
  "parts": [
-  {"id": "same-class", "text": "argument-2 is of the class of argument-1; a mismatch is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "nonspace", "text": "argument-2 holds at least one non-space character", "observable": "yes", "restricts": "no"},
+  {"id": "same-class", "text": "argument-2 of another class than argument-1 is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "accepted", "text": "an alphanumeric argument-2 with an alphanumeric argument-1, a national one with a national one", "observable": "yes", "restricts": "no"},
+  {"id": "nonspace", "text": "argument-2 of spaces alone is an incorrect value", "observable": "yes", "restricts": "no"},
   {"id": "trim", "text": "leading and trailing spaces of argument-2 are ignored", "observable": "yes", "restricts": "no"},
-  {"id": "excluded", "text": "argument-2 holds no digit, * + - , . or CR/DB in either case", "observable": "yes", "restricts": "no"},
+  {"id": "digit", "text": "a digit in argument-2 is an incorrect value", "observable": "yes", "restricts": "no"},
+  {"id": "characters", "text": "each of * + - , . in argument-2 is an incorrect value", "observable": "yes", "restricts": "no"},
+  {"id": "letters-upper", "text": "CR or DB in uppercase in argument-2 is an incorrect value", "observable": "yes", "restricts": "no"},
+  {"id": "letters-lower", "text": "CR or DB in lowercase in argument-2 is an incorrect value", "observable": "yes", "restricts": "no"},
+  {"id": "letters-mixed", "text": "CR or DB in a combination of both is an incorrect value", "observable": "yes", "restricts": "no"},
   {"id": "currency", "text": "argument-2 is the currency string matched in argument-1", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "numval-c-argument-2-of-another-class", "test-digest": "2a702e25a8425889", "shows": ["same-class"], "how": "read", "reader": "sonnet"},
-  {"test": "numval_separators_and_currency_string", "test-digest": "071f3c01936aa52e", "shows": ["nonspace", "trim", "excluded", "currency"], "how": "read", "reader": "sonnet"},
-  {"test": "test_numval_c_has_the_argument_rules_of_numval_c", "test-digest": "d4b4d0d4a1ce72f9", "shows": ["nonspace", "trim", "excluded", "currency"], "how": "read", "reader": "sonnet"}]}
+  {"test": "character_arguments_of_the_numval_functions", "test-digest": "afbd5efd4451c003", "shows": ["currency"], "how": "read", "reader": "opus"},
+  {"test": "numval-c-argument-2-of-another-class", "test-digest": "2a702e25a8425889", "shows": ["same-class"], "how": "read", "reader": "opus"},
+  {"test": "numval_separators_and_currency_string", "test-digest": "7cc88843d1b53299", "shows": ["accepted", "nonspace", "trim", "digit", "characters", "letters-upper", "letters-lower", "letters-mixed", "currency"], "how": "read", "reader": "opus"},
+  {"test": "test_numval_c_has_the_argument_rules_of_numval_c", "test-digest": "d4b4d0d4a1ce72f9", "shows": ["nonspace", "trim", "digit", "letters-mixed", "currency"], "how": "read", "reader": "opus"}]}

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 1985-GR-IV_4_3_8_4_4-4
-      *> rules: [1985-GR-IV.4.3.8.4.4-4]
+      *> rules: [1985-GR-IV.4.3.8.4.4-4, 1985-GR-IV.4.3.8.4.4-1]
       *> accept: [85]
       *> requires: [intrinsic-function-module]
       *> source-format: fixed

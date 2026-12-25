@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: sort_key_beside_a_variable_table
-      *> rules: [2002-SR-14.8.36.2-6]
-      *> accept: [2002]
+      *> rules: [2002-SR-14.8.36.2-6, 2014-SR-14.9.36.2-6,
+      *>    SR-14.9.40.3-6]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> The legal program of sort-key-of-variable-length: the key C

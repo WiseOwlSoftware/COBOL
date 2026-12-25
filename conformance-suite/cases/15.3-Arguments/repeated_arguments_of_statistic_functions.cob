@@ -2,7 +2,7 @@
 *> id: repeated_arguments_of_statistic_functions
 *> rules: [AR-15.3-p6, FMT-15.60.2, FMT-15.61.2, FMT-15.62.2,
 *>    FMT-15.76.2, FMT-15.88.2, AR-15.88.3-1, RV-15.61.4-3,
-*>    RV-15.6-T21.82, AR-15.3-p1]
+*>    RV-15.6-T21.82, AR-15.3-p1, RV-15.88.4-1]
 *> accept: {from: 2023}
 *> requires: [A.3-15, A.3-23]
 *> source-format: free

@@ -1,7 +1,12 @@
 {"rule-digest": "514c691b23078807",
  "parts": [
   {"id": "elementary", "text": "only for an elementary item", "observable": "yes", "restricts": "yes"},
-  {"id": "category", "text": "whose PICTURE is specified as numeric or numeric edited", "observable": "yes", "restricts": "yes"}],
+  {"id": "category", "text": "whose PICTURE is specified as numeric or numeric edited", "observable": "yes", "restricts": "yes"},
+  {"id": "numeric", "text": "a numeric item may have the clause", "observable": "yes", "restricts": "no"},
+  {"id": "edited", "text": "a numeric edited item may have it", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "c13r-blank-when-zero-alphanumeric-item-flagged", "test-digest": "259046fe959ccb93", "shows": ["category"], "how": "read", "reader": "opus"},
-  {"test": "c13r-blank-when-zero-group-item-flagged", "test-digest": "eebfa757befd5f45", "shows": ["elementary"], "how": "read", "reader": "opus"}]}
+  {"test": "c13r-blank-when-zero-clause-legal", "test-digest": "5fc22addc962dda6", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "c13r-blank-when-zero-group-item-flagged", "test-digest": "eebfa757befd5f45", "shows": ["elementary"], "how": "read", "reader": "opus"},
+  {"test": "pb5850-report-element-blank-when-zero", "test-digest": "097e78acb28c9c7c", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "pb7029-blank-when-zero-display-items-85", "test-digest": "5688300dacb16ae1", "shows": ["numeric", "edited"], "how": "read", "reader": "opus"}]}

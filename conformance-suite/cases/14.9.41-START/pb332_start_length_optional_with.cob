@@ -1,9 +1,8 @@
 *>--- conformance-case
 *> id: pb332_start_length_optional_with
-*> rules: [FMT-14.9.41.2, 2014-FMT-14.9.37.1]
-*> accept: [2002, 2014]
+*> rules: [FMT-14.9.41.2, 2014-FMT-14.9.37.1, 2002-FMT-14.8.37.1]
+*> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
       *> !! WITH IS AN OPTIONAL WORD OF THE START LENGTH PHRASE (kb/Work PB332).
       *> ISO 14.9.41.2 prints `[ WITH LENGTH arithmetic-expression-1 ]` with LENGTH underlined and
@@ -15,25 +14,31 @@
       *> DERIVATION - every line below follows from the printed rules, nothing from the compiler.
       *>  . The file holds AA01, AA02, BB01 (14.9.51 WRITE, ascending prime keys).
       *>  . 14.9.41.4 GR17 b): the temporary key area is "the length specified in the LENGTH clause,
-      *>    if specified" - so LENGTH 2 makes it "AA" out of the moved key AAZZ; c) truncates each
+      *>    if specified" - so LENGTH 2 makes it "AA" out of the moved key AA99; c) truncates each
       *>    record's key to the same 2 characters; e) 1. sets the file position indicator to "the
       *>    first logical record whose key satisfies the comparison". "AA" >= "AA" holds for AA01,
       *>    the first record, so both L1 and L2 read AA01.
       *>  . With no LENGTH phrase the temporary area is "the length of data-name-1" (GR17 b)) = 4,
-      *>    and "AA01" >= "AAZZ" and "AA02" >= "AAZZ" are false while "BB01" >= "AAZZ" is true, so
+      *>    and "AA01" >= "AA99" and "AA02" >= "AA99" are false while "BB01" >= "AA99" is true, so
       *>    N1 reads BB01. That contrast is what proves LENGTH 2 was actually honoured and not
       *>    silently ignored.
+      *>  . COLLATING SEQUENCE IS STD gives the file the order of STANDARD-1, so none of this waits for the
+      *>    implementor's native sequence.
       *>  . 14.9.41.4 GR4 updates the I-O status; 9.1.13.2 rule 1 gives '00' for a successfully
       *>    executed input-output statement, which covers both the START and the READ.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB332SWL.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           ALPHABET STD IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT IXF ASSIGN TO "pb332swl.dat"
                ORGANIZATION IS INDEXED
                ACCESS MODE IS DYNAMIC
                RECORD KEY IS IX-KEY
+               COLLATING SEQUENCE IS STD
                FILE STATUS IS ST1.
        DATA DIVISION.
        FILE SECTION.
@@ -52,7 +57,7 @@
            CLOSE IXF
            OPEN INPUT IXF
       *> L1 - the LENGTH phrase written WITHOUT the optional word WITH.
-           MOVE "AAZZ" TO IX-KEY
+           MOVE "AA99" TO IX-KEY
            START IXF KEY IS >= IX-KEY LENGTH 2
                INVALID KEY DISPLAY "L1=INVALID"
            END-START
@@ -62,7 +67,7 @@
            END-READ
            DISPLAY "L1=" IX-KEY "|" IX-VAL "|" ST1
       *> L2 - the identical statement WITH the optional word written.
-           MOVE "AAZZ" TO IX-KEY
+           MOVE "AA99" TO IX-KEY
            START IXF KEY IS >= IX-KEY WITH LENGTH 2
                INVALID KEY DISPLAY "L2=INVALID"
            END-START
@@ -72,7 +77,7 @@
            END-READ
            DISPLAY "L2=" IX-KEY "|" IX-VAL "|" ST1
       *> N1 - no LENGTH phrase at all: the full 4-character key is compared.
-           MOVE "AAZZ" TO IX-KEY
+           MOVE "AA99" TO IX-KEY
            START IXF KEY IS >= IX-KEY
                INVALID KEY DISPLAY "N1=INVALID"
            END-START

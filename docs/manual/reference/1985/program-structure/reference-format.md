@@ -182,7 +182,7 @@ FIRSTSECOND
 ## Proven by
 
 <!-- generated:proven-by -->
-87 conformance-suite test(s) name a rule of this entry in their header:
+97 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/6.1.2@2002-FLOATING-INDICATORS/g2002-continued-literal-without-quotation-symbol`
 - `conformance-suite/cases/6.1.2@2002-FLOATING-INDICATORS/g2002-continued-literal-without-quotation-symbol-control`
@@ -210,6 +210,10 @@ FIRSTSECOND
 - `conformance-suite/cases/IV.7.3@1985-DIVISION-SECTION-PARAGRAPH-FORMATS/1985-SR-IV_7_3_3-p1`
 - `conformance-suite/cases/IV.7.3@1985-DIVISION-SECTION-PARAGRAPH-FORMATS/1985-SR-IV_7_3_3-p2`
 - `conformance-suite/cases/IV.7.3@1985-DIVISION-SECTION-PARAGRAPH-FORMATS/1985-SR-IV_7_3_3-p2-control`
+- `conformance-suite/cases/IV.7.3@1985-DIVISION-SECTION-PARAGRAPH-FORMATS/first-entry-that-starts-in-area-a-85`
+- `conformance-suite/cases/IV.7.3@1985-DIVISION-SECTION-PARAGRAPH-FORMATS/first-entry-that-starts-in-area-a-85-control`
+- `conformance-suite/cases/IV.7.3@1985-DIVISION-SECTION-PARAGRAPH-FORMATS/paragraph-header-in-area-b-85`
+- `conformance-suite/cases/IV.7.3@1985-DIVISION-SECTION-PARAGRAPH-FORMATS/paragraph-header-in-area-b-85-control`
 - `conformance-suite/cases/IV.7.3@1985-DIVISION-SECTION-PARAGRAPH-FORMATS/pb5924-data-section-header-area-b-85`
 - `conformance-suite/cases/IV.7.3@1985-DIVISION-SECTION-PARAGRAPH-FORMATS/pb5924-data-section-header-area-b-85-control`
 - `conformance-suite/cases/IV.7.3@1985-DIVISION-SECTION-PARAGRAPH-FORMATS/pb5924-division-header-area-b-85`
@@ -237,6 +241,10 @@ FIRSTSECOND
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/level-01-no-space-85-control`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/level-indicator-in-area-b-85`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/level-indicator-in-area-b-85-control`
+- `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/level-indicator-without-a-space-85`
+- `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/level-indicator-without-a-space-85-control`
+- `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/level-number-00-85`
+- `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/level-number-00-85-control`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/level-number-50-85`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/level-number-50-85-control`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb5924-declaratives-after-header-85`
@@ -268,7 +276,9 @@ FIRSTSECOND
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb7028_area_a_and_area_b_85`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb7028_level_indicators_area_a_85`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/w85_pb7024_reference_format`
+- `conformance-suite/cases/VI.3@1985-IDENTIFICATION-DIVISION-IN-THE-NUCLEUS-MODULE/1985-GR-VI_3_1-p1-division-85`
 - `conformance-suite/cases/X.2@1985-NESTED-SOURCE-PROGRAMS/1985-SR-X_2_2-p1`
 - `conformance-suite/cases/X.2@1985-NESTED-SOURCE-PROGRAMS/1985-SR-X_2_2-p1-control`
+- `conformance-suite/cases/X.2@1985-NESTED-SOURCE-PROGRAMS/data-division-after-procedure-division-85`
 - `conformance-suite/wiseowl/cases/IV.7.2@1985-REFERENCE-FORMAT-REPRESENTATION/pb7318-comment-line-before-identification-header`
 <!-- /generated:proven-by -->
