@@ -231,7 +231,7 @@ into PIC X(5) are placed from the left, with space fill and with truncation on t
 ## Proven by
 
 <!-- generated:proven-by -->
-28 conformance-suite test(s) name a rule of this entry in their header:
+29 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/8.5.1.2@2002-Levels/2002-SR-8_5_1_2_1-p2`
 - `conformance-suite/cases/8.5.1.2@2002-Levels/2002-SR-8_5_1_2_1-p2-control`
@@ -240,6 +240,7 @@ into PIC X(5) are placed from the left, with space fill and with truncation on t
 - `conformance-suite/cases/IV.4.3.1@1985-Logical-Record-Concept/1985-GR-IV_4_3_1_2-p6`
 - `conformance-suite/cases/IV.4.3.1@1985-Logical-Record-Concept/pb5924-logical-records-in-blocks-85`
 - `conformance-suite/cases/IV.4.3.1@1985-Logical-Record-Concept/w85_pb7024_code_set_round_trip`
+- `conformance-suite/cases/IV.4.3.2@1985-Concept-of-Levels/1985-GR-IV_4_3_2_1-1-renames`
 - `conformance-suite/cases/IV.4.3.2@1985-Concept-of-Levels/1985-GR-IV_4_3_2_1-2`
 - `conformance-suite/cases/IV.4.3.2@1985-Concept-of-Levels/1985-GR-IV_4_3_2_1-p5`
 - `conformance-suite/cases/IV.4.3.2@1985-Concept-of-Levels/1985-SR-IV_4_3_2_1-p1`

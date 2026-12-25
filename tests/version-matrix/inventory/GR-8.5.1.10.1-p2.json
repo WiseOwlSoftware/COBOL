@@ -3,7 +3,7 @@
  "rule-digest": "7a291019b096",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolDynString.cs#CobolDynString.MaxSizeOf",
- "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb829_dynamic_length_structure; conformance:cases/13.18.19-DYNAMIC-LENGTH/dynamic_length_limit; conformance:cases/8.5.1.9.6-Exceeding-capacity/pb463_dyn_implementor_maximum",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb829_dynamic_length_structure; conformance:cases/13.18.19-DYNAMIC-LENGTH/dynamic_length_limit; conformance:cases/8.5.1.10-Variable-length-data-items/pb463_dyn_implementor_maximum",
  "editions": "2014,2023",
- "notes": "§2023:8.5.1.10.1. Arms: LIMIT (dynamic_length_limit, L[ABCDE]); PREFIXED capacity (pb829, 65535/32767); implementor maximum (DOC-A.1-62; a probe shows a larger LIMIT warned COBOL2027). Add 2023 to pb829_dynamic_length_structure, dynamic_length_limit."
+ "notes": "§2023:8.5.1.10.1. Arms: LIMIT (dynamic_length_limit, L[ABCDE]); PREFIXED capacity (pb829, 65535/32767); implementor maximum (DOC-A.1-62; a probe shows a larger LIMIT warned COBOL2027). Add 2023 to pb829_dynamic_length_structure, dynamic_length_limit. retired-witness: conformance:cases/8.5.1.9.6-Exceeding-capacity/pb463_dyn_implementor_maximum (the test is filed under 8.5.1.10, the clause of its rules)"
 }
