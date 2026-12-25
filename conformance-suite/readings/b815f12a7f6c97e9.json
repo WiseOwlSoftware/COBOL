@@ -5,7 +5,7 @@
   {"id": "record-area", "text": "a file is in one SAME RECORD AREA clause only", "observable": "yes", "restricts": "yes"},
   {"id": "all", "text": "a SAME RECORD AREA clause that names a file of a SAME AREA clause names all of its files", "observable": "yes", "restricts": "yes"},
   {"id": "additional", "text": "the SAME RECORD AREA clause may name files the SAME AREA clause does not", "observable": "yes", "restricts": "no"},
-  {"id": "open", "text": "which files may be open together", "observable": "no", "restricts": "yes", "clause": "§1985:VII.2.13.3 SR3c", "quote": "can be open at any given time"}],
+  {"id": "open", "text": "which of two rules on the files open together takes precedence", "observable": "no", "restricts": "no", "clause": "§1985:VII.2.13.3 SR3c", "quote": "can be open at any given time"}],
  "pairs": [
   {"test": "1985-SR-VII_2_13_3-3", "test-digest": "c7883b8cc98bc57e", "shows": ["same-area"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-VII_2_13_3-3-control", "test-digest": "1159ce21bbf8ecb2", "shows": [], "how": "read", "reader": "opus"},
