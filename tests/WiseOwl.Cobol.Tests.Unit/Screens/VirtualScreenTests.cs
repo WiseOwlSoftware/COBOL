@@ -210,23 +210,108 @@ public sealed class VirtualScreenTests
         Assert.Equal((4, 5), (first, last));
     }
 
+    /// <summary>A device DISPLAY at the last line scrolls the screen (design row I13). The screen records the scroll, so the
+    /// device scrolls by a line feed and writes the new last line: a line that only moved up is not changed, a change made
+    /// before the scroll moves up with its line, and the line that came in is changed in every column.</summary>
     [Fact]
-    public void Scroll_Resize_AndInvalidate_ChangeEveryCell()
+    public void Scroll_IsRecorded_AndChangesOnlyTheLineThatCameIn()
+    {
+        VirtualScreen screen = Screen();
+        screen.Put(2, 1, "KEPT", ScreenAttributes.None, -1, -1);
+        screen.Put(3, 2, "ABC", ScreenAttributes.None, -1, -1);
+        screen.MarkPresented();
+        Assert.Equal(0, screen.ScrolledLines);
+
+        screen.Put(3, 4, "X", ScreenAttributes.None, -1, -1);
+        screen.Scroll();
+
+        Assert.Equal("KEPT\n ABX", screen.ToText());
+        Assert.Equal(1, screen.ScrolledLines);
+        Assert.True(screen.HasChanges);
+        Assert.False(screen.TryGetChanged(1, out _, out _));
+        Assert.True(screen.TryGetChanged(2, out int first, out int last));
+        Assert.Equal((4, 4), (first, last));
+        Assert.False(screen.TryGetChanged(3, out _, out _));
+        Assert.True(screen.TryGetChanged(4, out first, out last));
+        Assert.Equal((1, 10), (first, last));
+
+        screen.Scroll();
+
+        Assert.Equal(2, screen.ScrolledLines);
+        Assert.True(screen.TryGetChanged(1, out first, out last));
+        Assert.Equal((4, 4), (first, last));
+        Assert.False(screen.TryGetChanged(2, out _, out _));
+        Assert.True(screen.TryGetChanged(3, out first, out last));
+        Assert.Equal((1, 10), (first, last));
+
+        screen.MarkPresented();
+
+        Assert.Equal(0, screen.ScrolledLines);
+        Assert.False(screen.HasChanges);
+    }
+
+    /// <summary>A scroll with no other change is a change the device has to show.</summary>
+    [Fact]
+    public void Scroll_OfAnEmptyScreen_IsAChange()
+    {
+        VirtualScreen screen = Screen();
+        screen.MarkPresented();
+
+        screen.Scroll();
+
+        Assert.True(screen.HasChanges);
+        Assert.Equal(1, screen.ScrolledLines);
+    }
+
+    /// <summary>After as many scrolls as the screen has lines nothing the device showed is left: the count stays at the number
+    /// of lines and every cell is changed.</summary>
+    [Fact]
+    public void Scroll_ByMoreLinesThanTheScreenHas_ChangesEveryCell()
+    {
+        VirtualScreen screen = Screen(lines: 3);
+        screen.MarkPresented();
+
+        for (int i = 0; i < 5; i++) screen.Scroll();
+
+        Assert.Equal(3, screen.ScrolledLines);
+        for (int line = 1; line <= 3; line++)
+        {
+            Assert.True(screen.TryGetChanged(line, out int first, out int last));
+            Assert.Equal((1, 10), (first, last));
+        }
+    }
+
+    /// <summary>The line that comes in is in the screen's default colors (§2023:13.18.7.3 GR3), which the device has to
+    /// write: a line feed gives it the terminal's own.</summary>
+    [Fact]
+    public void Scroll_ClearsTheLastLineInTheDefaultColors()
+    {
+        VirtualScreen screen = Screen(lines: 2);
+        screen.BlankScreen(foreground: 7, background: 1);
+        screen.Put(2, 1, "AB", ScreenAttributes.Underline, 2, 4);
+
+        screen.Scroll();
+
+        Assert.Equal(new ScreenCell('A', ScreenAttributes.Underline, 2, 4), screen[1, 1]);
+        Assert.Equal(new ScreenCell(' ', ScreenAttributes.None, 7, 1), screen[2, 1]);
+    }
+
+    [Fact]
+    public void Resize_AndInvalidate_ChangeEveryCell_AndLeaveNoScroll()
     {
         VirtualScreen screen = Screen();
 
         screen.MarkPresented();
         screen.Scroll();
-        Assert.True(screen.TryGetChanged(1, out int first, out int last));
-        Assert.Equal((1, 10), (first, last));
-
-        screen.MarkPresented();
         screen.Resize(new TerminalSize(6, 12));
-        Assert.True(screen.TryGetChanged(6, out first, out last));
+        Assert.Equal(0, screen.ScrolledLines);
+        Assert.True(screen.TryGetChanged(6, out int first, out int last));
         Assert.Equal((1, 12), (first, last));
 
         screen.MarkPresented();
+        screen.Scroll();
         screen.Invalidate();
+        Assert.Equal(0, screen.ScrolledLines);
         Assert.True(screen.TryGetChanged(3, out first, out last));
         Assert.Equal((1, 12), (first, last));
     }
