@@ -218,9 +218,9 @@ internal static class RunnerReplay
     {
         var comparer = OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
         var theirs = new Dictionary<string, string?>(op.Environment, comparer);
-        // A run also carries the variables its test's header sets (`environment`); a compile never does.
+        // A run also carries the variables its test's header asks for (`environment`, `default-locales`); a compile never does.
         var ours = new Dictionary<string, string?>(CutRunner.ProgramPins(op.Cwd,
-            op.Operation == "run" ? test.Environment?.ToDictionary(v => v.Key, v => (string?)v.Value) : null), comparer);
+            op.Operation == "run" ? SuiteSource.RunEnvironment(test) : null), comparer);
         var before = new Dictionary<string, string>(inherited, comparer);
         foreach (string variable in theirs.Keys.Union(ours.Keys, comparer).Order(StringComparer.Ordinal))
         {
@@ -234,7 +234,7 @@ internal static class RunnerReplay
 
     private static IEnumerable<string> RunDifferences(string at, LoggedOperation op, SuiteTest test)
     {
-        string? expected = test.Stdin is null ? null : Hash(File.ReadAllBytes(Path.Combine(SuiteManifest.Root, test.Stdin)));
+        string? expected = test.Stdin is null ? null : Hash(SuiteSource.Bytes(test, test.Stdin));
         if (op.Stdin != expected)
             yield return $"  {at}: run.py feeds the program {(op.Stdin is null ? "no standard input" : "input " + op.Stdin)}, "
                 + $"the in-process run {(expected is null ? "none" : "the declared input " + expected)}";
@@ -302,10 +302,10 @@ internal static class RunnerReplay
                     break;
             }
         }
-        // The files the compile finds: the source, and the test's declared files at their places beside it, byte for byte.
+        // The files the compile finds: the source, and the test's declared files at their places beside it, as SuiteSource gives them.
         string folder = Path.GetDirectoryName(test.Source)!;
         var expected = test.Files.ToDictionary(f => Path.GetRelativePath(folder, f).Replace('\\', '/'),
-            f => Hash(File.ReadAllBytes(Path.Combine(SuiteManifest.Root, f))), StringComparer.Ordinal);
+            f => Hash(SuiteSource.Bytes(test, f)), StringComparer.Ordinal);
         foreach (var (name, hash) in expected)
             if (!op.Files.TryGetValue(name, out string? got) || got != hash)
                 yield return $"  {at}: the declared file {name} is {(got is null ? "absent from" : "different in")} run.py's working directory";
@@ -322,7 +322,7 @@ internal static class RunnerReplay
         string? staged;
         try
         {
-            staged = Hash(SuiteSource.Bytes(test.Source, test.SourceFormat));
+            staged = Hash(SuiteSource.Bytes(test, test.Source));
         }
         catch (ArgumentException)
         {
