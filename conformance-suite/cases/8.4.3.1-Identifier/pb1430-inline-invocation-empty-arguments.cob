@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: pb1430-inline-invocation-empty-arguments
-*> rules: [SR-8.4.3.1.3-5, FMT-8.4.3.4.2, 2014-SR-8.4.2.1.2-5]
+*> rules: [SR-8.4.3.1.3-5, FMT-8.4.3.4.2, 2014-SR-8.4.2.1.2-5,
+*>    2014-FMT-8.4.2.4.1, 2002-FMT-8.4.2.4.1]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb1430-inline-invocation-empty-arguments-control
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1430 - ISO 8.4.3.4.2 general format (rendered from the
       *> canonical PDF page 163, printed folio 133):
@@ -28,7 +30,7 @@
        PROCEDURE DIVISION.
        MAIN.
            INVOKE PB1430N1C "NEW" RETURNING A1.
-           MOVE A1 :: "GETNAME" ( ) TO W.
+           MOVE A1 :: "GETNAME" ( ) TO W. *> <<
            DISPLAY W.
            STOP RUN.
        END PROGRAM PB1430N1.

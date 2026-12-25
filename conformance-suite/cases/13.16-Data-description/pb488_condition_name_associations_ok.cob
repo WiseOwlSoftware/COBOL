@@ -40,6 +40,9 @@
       *>    elementary item of usage national described with PICTURE N(m)", i.e. not an alphanumeric group at
       *>    all, so its members' usage national does not exclude it. Its as-if image is N"AB", so NG-COND is
       *>    true.
+      *> 8) A LEVEL 77 ITEM AND A FILLER ITEM. SR24 names "any data description entry that contains a level-number",
+      *>    so neither the level-number 77 nor the lack of a data-name excludes one: L-A and F-B are true.
+      *> 9) A BIT GROUP. It is no alphanumeric group either (13.18.29.4 GR1), so c) does not exclude it: BG-COND is true.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB488-COND-ASSOC-OK.
        DATA DIVISION.
@@ -73,6 +76,15 @@
        01 NG GROUP-USAGE NATIONAL.
        88 NG-COND VALUE N"AB".
           05 NGF PIC N(2) VALUE N"AB".
+       77 L PIC X VALUE "A".
+       88 L-A VALUE "A".
+       01 FG.
+          05 FILLER PIC X VALUE "B".
+       88 F-B VALUE "B".
+          05 FGX PIC X VALUE "C".
+       01 BG GROUP-USAGE BIT.
+       88 BG-COND VALUE B"1010".
+          05 BGF PIC 1(4) VALUE B"1010".
        PROCEDURE DIVISION.
            MOVE "AB" TO F1 OF V
            MOVE "AA" TO TGE(1)
@@ -86,4 +98,7 @@
            IF ODO-COND DISPLAY "ODO=Y" ELSE DISPLAY "ODO=N" END-IF
            IF TG-COND DISPLAY "TG=Y" ELSE DISPLAY "TG=N" END-IF
            IF NG-COND DISPLAY "NG=Y" ELSE DISPLAY "NG=N" END-IF
+           IF L-A DISPLAY "L=Y" ELSE DISPLAY "L=N" END-IF
+           IF F-B DISPLAY "FILLER=Y" ELSE DISPLAY "FILLER=N" END-IF
+           IF BG-COND DISPLAY "BG=Y" ELSE DISPLAY "BG=N" END-IF
            STOP RUN.
