@@ -2,7 +2,8 @@
       *> id: pb330-open-multi-file-imp1
       *> rules: [SR-14.9.27.3-3]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2023}}
+      *> control: pb330-open-multi-file-imp1-control
       *>---
       *> ISO 14.9.27.3 SR3 - "An OPEN statement that specifies
       *> file-name-1 more than once shall not be specified in
@@ -34,7 +35,7 @@
        PROCEDURE DIVISION.
        MAIN-P.
            PERFORM
-               OPEN OUTPUT F1 F2
+<<             OPEN OUTPUT F1 F2
            WHEN EXCEPTION F1
                CONTINUE
            END-PERFORM.

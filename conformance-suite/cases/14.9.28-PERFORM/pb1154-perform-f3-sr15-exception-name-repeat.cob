@@ -2,7 +2,8 @@
       *> id: pb1154-perform-f3-sr15-exception-name-repeat
       *> rules: [SR-14.9.28.3-15]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2023}}
+      *> control: pb1154-perform-f3-sr15-exception-name-repeat-control
       *>---
       *> ISO §2023:14.9.28.3 SR15 — "All instances of an exception-name shall be
       *> specified only once in a format 3 PERFORM statement unless done so in
@@ -25,7 +26,7 @@
                ADD 1 TO N
            WHEN EC-SIZE
                DISPLAY "A"
-           WHEN EC-SIZE
+<<         WHEN EC-SIZE
                DISPLAY "B"
            END-PERFORM.
            STOP RUN.

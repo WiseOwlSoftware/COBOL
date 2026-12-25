@@ -2,7 +2,8 @@
       *> id: l1-perform-f3-sr16-non-io-name
       *> rules: [SR-14.9.28.3-16]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2023}}
+      *> control: l1-perform-f3-sr16-non-io-name-control
       *>---
       *> ISO §2023:14.9.28.3 SR16 — "If file-name-2 is specified,
       *> exception-name-2 shall begin with the COBOL characters
@@ -27,7 +28,7 @@
        MAIN-P.
            PERFORM
                CONTINUE
-           WHEN EC-BOUND-SUBSCRIPT FILE F1
+<<         WHEN EC-BOUND-SUBSCRIPT FILE F1
                CONTINUE
            END-PERFORM.
            STOP RUN.

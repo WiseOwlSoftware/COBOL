@@ -108,7 +108,9 @@
   "2002-RV-15_25_2-1",
   "GR-7_3_21_4-3",
   "l1c13-initiate-multi-in-exception-perform-control",
+  "l1c23-raise-in-perform-finally-control",
   "pb1154-initialize-multi-in-f3-control",
+  "pb1154-perform-f3-sr15-exception-name-repeat-control",
   "pb5891-impure-identity",
   "pb8201_nonfatal_condition_in_item_identification"
  ]

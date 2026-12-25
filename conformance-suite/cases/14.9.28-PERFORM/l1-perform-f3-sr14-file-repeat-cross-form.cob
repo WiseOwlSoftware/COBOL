@@ -2,7 +2,8 @@
       *> id: l1-perform-f3-sr14-file-repeat-cross-form
       *> rules: [SR-14.9.28.3-14]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2023}}
+      *> control: l1-perform-f3-sr14-file-repeat-cross-form-control
       *>---
       *> ISO §2023:14.9.28.3 SR14 — the CROSS-FORM occurrence. The rule
       *> opens "If file-name-1 OR file-name-2 is specified in a WHEN
@@ -33,7 +34,7 @@
                CONTINUE
            WHEN EXCEPTION F1
                CONTINUE
-           WHEN EC-I-O-AT-END FILE F1
+<<         WHEN EC-I-O-AT-END FILE F1
                CONTINUE
            END-PERFORM.
            STOP RUN.

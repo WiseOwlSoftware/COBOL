@@ -2,7 +2,8 @@
 *> id: l1c23-raise-in-perform-finally
 *> rules: [SR-14.9.29.3-4]
 *> source-format: free
-*> portable: unverified
+*> flag: {kind: syntax, at: {from: 2023}}
+*> control: l1c23-raise-in-perform-finally-control
 *>---
       *> ISO §2023:14.9.29.3 SR4 — RAISE only in imperative-statement-1 of an exception-checking PERFORM
       *> Rule: "Within an exception-checking PERFORM statement, the RAISE statement shall not be
@@ -20,6 +21,6 @@
            WHEN EC-SIZE-OVERFLOW
                DISPLAY "HANDLER"
            FINALLY
-               RAISE EXCEPTION EC-SIZE-OVERFLOW
+               RAISE EXCEPTION EC-SIZE-OVERFLOW  *> <<
            END-PERFORM
            STOP RUN.

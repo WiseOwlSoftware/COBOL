@@ -16706,6 +16706,58 @@
     "reached": false,
     "why": "The variable records are never written; only the merge of two empty files runs."
    }
+  },
+  "open-report-file-input-control": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The report is never printed, so the 2002 default page width changes nothing."
+   }
+  },
+  "perform-from-index-noninteger-by-item-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "No index-name is declared twice."
+   }
+  },
+  "perform-from-index-noninteger-by-literal-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "No index-name is declared twice."
+   }
+  },
+  "perform-from-index-noninteger-varying-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "No index-name is declared twice."
+   }
+  },
+  "perform-index-varying-noninteger-by-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "No index-name is declared twice."
+   }
+  },
+  "perform-index-varying-zero-by-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "No index-name is declared twice."
+   }
+  },
+  "perform-index-varying-zero-from-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "No index-name is declared twice."
+   }
+  },
+  "open-extend-with-linage-control": {
+   "VCR-7.145": {
+    "reached": false,
+    "why": "LINAGE IS 10 LINES is valid and no WRITE is executed."
+   },
+   "VCR-7.84": {
+    "reached": false,
+    "why": "LINAGE IS 10 LINES satisfies the value rules, so OPEN OUTPUT meets no violating LINAGE value."
+   }
   }
  }
 }
