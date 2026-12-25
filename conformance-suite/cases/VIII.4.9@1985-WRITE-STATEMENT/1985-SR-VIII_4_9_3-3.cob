@@ -1,33 +1,35 @@
       *>--- conformance-case
       *> id: 1985-SR-VIII_4_9_3-3
       *> rules: [1985-SR-VIII.4.9.3-3]
+      *> flag: {kind: syntax, at: [85]}
+      *> control: 1985-SR-VIII_4_9_3-3-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §1985:VIII.4.9.3 SR3 (THE WRITE STATEMENT). A refusal: the rule
-      *> forbids line 18 of the program below, and WiseOwl refuses it at
-      *> 85 with COBOL6826 there; a compiler that accepts it fails.
-      *> Placed from written and run by the 1985 audit's drafts pass (a
-      *> draft that mismatched on an older build, re-run to MATCH with
-      *> its expectation unchanged, witnesses-85g) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §1985:VIII.4.9.3 SR3: "The INVALID KEY phrase must be
+      *> specified if an applicable USE AFTER STANDARD EXCEPTION
+      *> procedure is not specified for the associated file-name." The
+      *> program has no declaratives, and the WRITE statement has no
+      *> INVALID KEY phrase.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. RELWR.
+       PROGRAM-ID. R85BSF.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT REL-FILE ASSIGN TO RELFILE
+           SELECT F1 ASSIGN TO "R85BSF1.DAT"
                ORGANIZATION IS RELATIVE
                ACCESS MODE IS SEQUENTIAL.
        DATA DIVISION.
        FILE SECTION.
-       FD  REL-FILE
-           LABEL RECORDS ARE STANDARD.
-       01  REL-REC PIC X(10).
+       FD  F1.
+       01  F1-REC PIC X(5).
        PROCEDURE DIVISION.
-       MAIN-PARA.
-           OPEN OUTPUT REL-FILE.
-           MOVE "ABC" TO REL-REC.
-           WRITE REL-REC.
-           CLOSE REL-FILE.
+       MAIN-P.
+           OPEN OUTPUT F1.
+           MOVE "FIRST" TO F1-REC.
+<<         WRITE F1-REC.
+           CLOSE F1.
+           OPEN INPUT F1.
+           READ F1 AT END DISPLAY "NO RECORD".
+           DISPLAY F1-REC.
+           CLOSE F1.
            STOP RUN.

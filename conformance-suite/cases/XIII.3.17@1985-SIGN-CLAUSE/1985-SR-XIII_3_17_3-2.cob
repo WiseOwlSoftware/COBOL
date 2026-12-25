@@ -1,48 +1,40 @@
       *>--- conformance-case
       *> id: 1985-SR-XIII_3_17_3-2
       *> rules: [1985-SR-XIII.3.17.3-2]
+      *> flag: {kind: syntax, at: [85]}
+      *> control: 1985-SR-XIII_3_17_3-2-control
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §1985:XIII.3.17.3 SR2 (THE SIGN CLAUSE): "The numeric data
-      *> description entries to which the SIGN clause applies must be
-      *> described, implicitly or explicitly, as USAGE IS DISPLAY."
-      *> A refusal: the SIGN clause below applies to an entry whose
-      *> usage is COMPUTATIONAL, and WiseOwl refuses it at 85 with
-      *> COBOL2422, the diagnostic of THIS rule, at that entry's line.
-      *> Every such entry in a report group also breaks §1985:XIII.3.21.3
-      *> SR3 ("The USAGE clause for a report group item can specify only
-      *> USAGE IS DISPLAY"), so COBOL2198 is reported there too: the
-      *> harness pins a code at a line without requiring it to be the
-      *> only one, and pins COBOL2422 so that a compiler which reported
-      *> only the other rule's code would fail this test (kb/Work PB5373
-      *> class 6). SEPARATE CHARACTER is written because §1985:XIII.3.17.3
-      *> SR3 requires it in a report group entry, and PIC S9(3) because
-      *> SR1 requires an S, so those two rules are kept.
+      *> §1985:XIII.3.17.3 SR2: "The numeric data description entries
+      *> to which the SIGN clause applies must be described, implicitly
+      *> or explicitly, as USAGE IS DISPLAY." The item with the SIGN
+      *> clause is COMPUTATIONAL. Every such item of a report group
+      *> also breaks syntax rule 3 of the USAGE clause
+      *> (§1985:XIII.3.21.3): no entry breaks this rule alone.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. SIGNUSG.
+       PROGRAM-ID. R85RUF.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT PRT-FILE ASSIGN TO PRINTER.
+           SELECT PRT ASSIGN TO "R85RUF.RPT".
        DATA DIVISION.
        FILE SECTION.
-       FD  PRT-FILE
-           REPORT IS RPT.
+       FD  PRT REPORT IS RPT.
        WORKING-STORAGE SECTION.
-       01  WS-N PIC S9(3) VALUE -5.
+       01  W-N PIC S9(3) VALUE 5.
+       01  W-K PIC X VALUE "K".
        REPORT SECTION.
-       RD  RPT
-           PAGE LIMIT IS 60.
-       01  DTL TYPE IS DETAIL LINE NUMBER IS PLUS 1.
-           05  COLUMN 1 PIC S9(3) COMPUTATIONAL
-               SIGN IS LEADING SEPARATE CHARACTER
-               SOURCE WS-N.
+       RD  RPT.
+       01  DET TYPE DETAIL LINE PLUS 1.
+<<         05  COLUMN 1 PIC S9(3) COMP
+               SIGN IS LEADING SEPARATE CHARACTER SOURCE W-N.
        PROCEDURE DIVISION.
-       MAIN-PARA.
-           OPEN OUTPUT PRT-FILE.
+       MAIN-P.
+           OPEN OUTPUT PRT.
            INITIATE RPT.
-           GENERATE DTL.
+           GENERATE DET.
            TERMINATE RPT.
-           CLOSE PRT-FILE.
+           CLOSE PRT.
+           DISPLAY "DONE".
            STOP RUN.

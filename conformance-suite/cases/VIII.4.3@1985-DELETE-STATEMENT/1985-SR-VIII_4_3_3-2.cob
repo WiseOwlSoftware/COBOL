@@ -1,35 +1,40 @@
       *>--- conformance-case
       *> id: 1985-SR-VIII_4_3_3-2
       *> rules: [1985-SR-VIII.4.3.3-2]
+      *> flag: {kind: syntax, at: [85]}
+      *> control: 1985-SR-VIII_4_3_3-2-control
+      *> requires: [A.3-31, A.3-32]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §1985:VIII.4.3.3 SR2 (THE DELETE STATEMENT). A refusal: the
-      *> rule forbids line 20 of the program below, and WiseOwl refuses
-      *> it at 85 with COBOL6826 there; a compiler that accepts it
-      *> fails. Placed from written and run by the 1985 audit's drafts
-      *> pass (a draft that mismatched on an older build, re-run to
-      *> MATCH with its expectation unchanged, witnesses-85g) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §1985:VIII.4.3.3 SR2: "The INVALID KEY phrase must be
+      *> specified for a DELETE statement which references a file which
+      *> is not in sequential access mode and for which an applicable
+      *> USE AFTER STANDARD EXCEPTION procedure is not specified." The
+      *> file is in random access mode, the program has no
+      *> declaratives, and the DELETE statement has no INVALID KEY
+      *> phrase.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. DELREL.
+       PROGRAM-ID. R85BQF.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT RFILE ASSIGN TO DISK
+           SELECT F1 ASSIGN TO "R85BQF1.DAT"
                ORGANIZATION IS RELATIVE
-               ACCESS MODE IS RANDOM
-               RELATIVE KEY IS RKEY.
+               ACCESS MODE IS RANDOM RELATIVE KEY IS RK.
        DATA DIVISION.
        FILE SECTION.
-       FD  RFILE LABEL RECORDS ARE STANDARD.
-       01  RREC PIC X(10).
+       FD  F1.
+       01  F1-REC PIC X(5).
        WORKING-STORAGE SECTION.
-       01  RKEY PIC 9(4).
+       01  RK PIC 9(4) VALUE 1.
        PROCEDURE DIVISION.
-       P1.
-           OPEN I-O RFILE.
-           MOVE 1 TO RKEY.
-           DELETE RFILE.
-           CLOSE RFILE.
+       MAIN-P.
+           OPEN OUTPUT F1.
+           MOVE "FIRST" TO F1-REC.
+           WRITE F1-REC INVALID KEY DISPLAY "NOT WRITTEN".
+           CLOSE F1.
+           OPEN I-O F1.
+<<         DELETE F1 RECORD.
+           READ F1 INVALID KEY DISPLAY "GONE".
+           CLOSE F1.
            STOP RUN.

@@ -1,36 +1,36 @@
       *>--- conformance-case
       *> id: 1985-SR-XIII_3_9_3-6
       *> rules: [1985-SR-XIII.3.9.3-6]
+      *> flag: {kind: syntax, at: [85]}
+      *> control: 1985-SR-XIII_3_9_3-6-control
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §1985:XIII.3.9.3 SR6 (THE REPORT GROUP DESCRIPTION ENTRY). A
-      *> refusal: the rule forbids line 14 of the program below, and
-      *> WiseOwl refuses it at 85 with COBOL2247 there; a compiler that
-      *> accepts it fails. Placed from written and run by the 1985 draft
-      *> triage (witnesses-85k): a draft that still mismatched in
-      *> rerun-85g, corrected from the rule's text and run to MATCH by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §1985:XIII.3.9.3 SR6: "A format 2 entry must contain at least
+      *> one optional clause." The entry of level 05 has no clause.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. RWSR6.
+       PROGRAM-ID. R85RMF.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT RPT-FILE ASSIGN TO PRINTER.
+           SELECT PRT ASSIGN TO "R85RMF.RPT".
        DATA DIVISION.
        FILE SECTION.
-       FD  RPT-FILE
-           REPORT IS RPT.
+       FD  PRT REPORT IS RPT.
+       WORKING-STORAGE SECTION.
+       01  W-N PIC S9(3) VALUE 5.
+       01  W-K PIC X VALUE "K".
        REPORT SECTION.
        RD  RPT.
-       01  DTL TYPE IS DETAIL.
-           05.
+       01  DET TYPE DETAIL.
+<<         05.
                10  LINE PLUS 1 COLUMN 1 PIC X(5) VALUE "HELLO".
        PROCEDURE DIVISION.
-       MAIN-PARA.
-           OPEN OUTPUT RPT-FILE.
+       MAIN-P.
+           OPEN OUTPUT PRT.
            INITIATE RPT.
-           GENERATE DTL.
+           GENERATE DET.
            TERMINATE RPT.
-           CLOSE RPT-FILE.
+           CLOSE PRT.
+           DISPLAY "DONE".
            STOP RUN.

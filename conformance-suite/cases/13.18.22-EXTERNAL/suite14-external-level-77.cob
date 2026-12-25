@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: suite14-external-level-77
       *> rules: [SR-13.18.22.3-1, 2014-SR-13.18.22.2-1,
-      *>    2002-SR-13.16.20.2-1]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>    2002-SR-13.16.20.2-1, 1985-SR-X.4.3.3-2,
+      *>    1985-SR-X.4.5.3-1]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: suite14_external_level_1
       *> source-format: fixed
       *>---

@@ -1,37 +1,37 @@
       *>--- conformance-case
       *> id: 1985-SR-XIII_3_19_3-3
       *> rules: [1985-SR-XIII.3.19.3-3]
+      *> flag: {kind: syntax, at: [85]}
+      *> control: 1985-SR-XIII_3_19_3-3-control
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §1985:XIII.3.19.3 SR3 (THE SUM CLAUSE). A refusal: the rule
-      *> forbids line 18 of the program below, and WiseOwl refuses it at
-      *> 85 with COBOL6763 there; a compiler that accepts it fails.
-      *> Placed from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §1985:XIII.3.19.3 SR3: "A SUM clause can appear only in the
+      *> description of a control footing report group." The SUM clause
+      *> stands in a detail group.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. SUMT.
+       PROGRAM-ID. R85RWF.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT RFILE ASSIGN TO PRTOUT.
+           SELECT PRT ASSIGN TO "R85RWF.RPT".
        DATA DIVISION.
        FILE SECTION.
-       FD  RFILE
-           REPORT IS RPT.
+       FD  PRT REPORT IS RPT.
        WORKING-STORAGE SECTION.
-       01  W-AMT PIC 9(3) VALUE 5.
+       01  W-N PIC S9(3) VALUE 5.
+       01  W-K PIC X VALUE "K".
        REPORT SECTION.
-       RD  RPT
-           PAGE LIMIT IS 60 LINES.
-       01  DL TYPE IS DETAIL LINE NUMBER IS PLUS 1.
-           05  COLUMN 1 PIC 9(3) SOURCE W-AMT.
-           05  COLUMN 10 PIC 9(5) SUM W-AMT.
+       RD  RPT.
+       01  DET TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1 PIC 9(3) SOURCE W-N.
+<<         05  COLUMN 9 PIC 9(5) SUM W-N.
        PROCEDURE DIVISION.
-       P1.
-           OPEN OUTPUT RFILE.
+       MAIN-P.
+           OPEN OUTPUT PRT.
            INITIATE RPT.
-           GENERATE DL.
+           GENERATE DET.
            TERMINATE RPT.
-           CLOSE RFILE.
+           CLOSE PRT.
+           DISPLAY "DONE".
            STOP RUN.

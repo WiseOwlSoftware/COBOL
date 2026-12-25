@@ -1,37 +1,39 @@
       *>--- conformance-case
       *> id: 1985-SR-XIII_3_5_3-3
       *> rules: [1985-SR-XIII.3.5.3-3]
+      *> flag: {kind: syntax, at: [85]}
+      *> control: 1985-SR-XIII_3_5_3-3-control
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §1985:XIII.3.5.3 SR3 (THE REPORT DESCRIPTION ENTRY). A refusal:
-      *> the rule forbids line 23 of the program below, and WiseOwl
-      *> refuses it at 85 with COBOL5506 there; a compiler that accepts
-      *> it fails. Placed from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §1985:XIII.3.5.3 SR3: "Report-name-1 is the highest
+      *> permissible qualifier that may be specified for LINE-COUNTER,
+      *> PAGE-COUNTER, and all data-names defined within the Report
+      *> Section." The report file qualifies the report-name in the
+      *> reference to PAGE-COUNTER.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. RWQUAL.
+       PROGRAM-ID. R85RIF.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT RPT-FILE ASSIGN TO PRINTER.
+           SELECT PRT ASSIGN TO "R85RIF.RPT".
        DATA DIVISION.
        FILE SECTION.
-       FD  RPT-FILE
-           REPORT IS RPT-1.
+       FD  PRT REPORT IS RPT.
        WORKING-STORAGE SECTION.
-       01  WS-PC PIC 9(4).
+       01  W-N PIC S9(3) VALUE 5.
+       01  W-K PIC X VALUE "K".
        REPORT SECTION.
-       RD  RPT-1
-           PAGE LIMIT IS 60 LINES.
-       01  DETAIL-LINE TYPE IS DETAIL LINE NUMBER IS PLUS 1.
-           05  COLUMN 1 PIC X(5) VALUE "HELLO".
+       RD  RPT PAGE LIMIT IS 60 LINES.
+       01  DET TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1 PIC 9(3) SOURCE W-N.
        PROCEDURE DIVISION.
-       MAIN-PARA.
-           OPEN OUTPUT RPT-FILE.
-           INITIATE RPT-1.
-           GENERATE DETAIL-LINE.
-           MOVE PAGE-COUNTER OF RPT-1 OF RPT-FILE TO WS-PC.
-           TERMINATE RPT-1.
-           CLOSE RPT-FILE.
+       MAIN-P.
+           OPEN OUTPUT PRT.
+           INITIATE RPT.
+           GENERATE DET.
+<<         MOVE PAGE-COUNTER OF RPT OF PRT TO W-N.
+           TERMINATE RPT.
+           CLOSE PRT.
+           DISPLAY "DONE".
            STOP RUN.

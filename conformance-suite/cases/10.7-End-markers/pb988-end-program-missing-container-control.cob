@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb988-end-program-missing-container-control
       *> rules: [SR-10.7.3-1, 2014-SR-10.7.2-1, 2002-SR-10.6.2-1,
-      *>    1985-GR-X.2.5.4-1]
+      *>    1985-GR-X.2.5.4-1, 1985-SR-X.2.3.2-1]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

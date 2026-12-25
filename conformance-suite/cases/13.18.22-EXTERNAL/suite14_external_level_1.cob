@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: suite14_external_level_1
       *> rules: [SR-13.18.22.3-1, 2014-SR-13.18.22.2-1,
-      *>    2002-SR-13.16.20.2-1, FMT-13.18.22.2]
-      *> accept: {from: 2002}
+      *>    2002-SR-13.16.20.2-1, FMT-13.18.22.2, 1985-SR-X.4.3.3-2,
+      *>    1985-SR-X.4.5.3-1]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> §2014:13.18.22.2 SR1: "The EXTERNAL clause may be specified

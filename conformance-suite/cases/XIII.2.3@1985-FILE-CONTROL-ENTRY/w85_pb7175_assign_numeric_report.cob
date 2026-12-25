@@ -1,30 +1,31 @@
       *>--- conformance-case
       *> id: w85_pb7175_assign_numeric_report
       *> rules: [1985-SR-XIII.2.3.3-3]
+      *> flag: {kind: syntax, at: [85]}
+      *> control: r85-assign-literal-report-control
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
-      *> §1985:XIII.2.3.3 SR3: "Literal-1 must be a nonnumeric
-      *> literal and must not be a figurative constant". The SELECT
-      *> entry of the report file assigns to the numeric literal 5, which the rule
-      *> forbids; the legal form is the control of this refusal, the
-      *> report file whose ASSIGN names a nonnumeric literal
-      *> (pb643_reserve_areas_all_organizations). WiseOwl refuses the
-      *> program at 85; a compiler that accepts it fails.
+      *> §1985:XIII.2.3.3 SR3: "Literal-1 must be a nonnumeric literal
+      *> and must not be a figurative constant." The literal is
+      *> numeric.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. W85P7175XIN.
+       PROGRAM-ID. R85RFF.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT RFL ASSIGN TO 5.
+<<         SELECT PRT ASSIGN TO 5.
        DATA DIVISION.
        FILE SECTION.
-       FD  RFL REPORT IS R-P.
+       FD  PRT REPORT IS RPT.
        WORKING-STORAGE SECTION.
+       01  W-N PIC S9(3) VALUE 5.
+       01  W-K PIC X VALUE "K".
        REPORT SECTION.
-       RD  R-P.
-       01  DET TYPE DE.
-           02  LINE PLUS 1.
-               03  COLUMN 1 PIC X(3) VALUE "ABC".
+       RD  RPT.
+       01  DET TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1 PIC 9(3) SOURCE W-N.
        PROCEDURE DIVISION.
-       MAIN-PARA.
+       MAIN-P.
+           DISPLAY "DONE".
            STOP RUN.

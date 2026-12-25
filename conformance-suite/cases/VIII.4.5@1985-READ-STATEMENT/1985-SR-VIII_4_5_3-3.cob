@@ -1,44 +1,38 @@
       *>--- conformance-case
       *> id: 1985-SR-VIII_4_5_3-3
       *> rules: [1985-SR-VIII.4.5.3-3]
+      *> flag: {kind: syntax, at: [85]}
+      *> control: 1985-SR-VIII_4_5_3-3-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §1985:VIII.4.5.3 SR3 (THE READ STATEMENT). A refusal: "The NEXT
-      *> phrase must be specified for files in dynamic access mode when
-      *> records are to be retrieved sequentially." REL-FILE is a relative
-      *> file in dynamic access mode, and the READ on line 41 writes AT END
-      *> (format 1, the sequential retrieval) without NEXT: WiseOwl refuses
-      *> it at 85 with COBOL7144 there. A compiler that accepts it fails.
-      *> (kb/Work PB5102)
+      *> §1985:VIII.4.5.3 SR3: "The NEXT phrase must be specified for
+      *> files in dynamic access mode when records are to be retrieved
+      *> sequentially." F1 is in dynamic access mode. The AT END phrase
+      *> belongs to the sequential retrieval alone (format 1 of the
+      *> READ statement), and the statement has no NEXT phrase: no text
+      *> breaks the rule without breaking a format.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. SR1985VIII453N.
+       PROGRAM-ID. R85BRF.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT REL-FILE ASSIGN TO "RELF"
+           SELECT F1 ASSIGN TO "R85BRF1.DAT"
                ORGANIZATION IS RELATIVE
-               ACCESS MODE IS DYNAMIC
-               RELATIVE KEY IS REL-KEY.
+               ACCESS MODE IS DYNAMIC RELATIVE KEY IS RK.
        DATA DIVISION.
        FILE SECTION.
-       FD  REL-FILE
-           LABEL RECORDS ARE STANDARD.
-       01  REL-REC PIC X(4).
+       FD  F1.
+       01  F1-REC PIC X(5).
        WORKING-STORAGE SECTION.
-       01  REL-KEY PIC 9(4).
+       01  RK PIC 9(4) VALUE 1.
        PROCEDURE DIVISION.
-       MAIN-PARA.
-           OPEN OUTPUT REL-FILE.
-           MOVE 1 TO REL-KEY.
-           MOVE "AAAA" TO REL-REC.
-           WRITE REL-REC INVALID KEY DISPLAY "W1 ERR".
-           MOVE 2 TO REL-KEY.
-           MOVE "BBBB" TO REL-REC.
-           WRITE REL-REC INVALID KEY DISPLAY "W2 ERR".
-           CLOSE REL-FILE.
-           OPEN INPUT REL-FILE.
-           READ REL-FILE RECORD AT END DISPLAY "EOF".
-           DISPLAY REL-REC.
-           CLOSE REL-FILE.
+       MAIN-P.
+           OPEN OUTPUT F1.
+           MOVE "FIRST" TO F1-REC.
+           WRITE F1-REC INVALID KEY DISPLAY "NOT WRITTEN".
+           CLOSE F1.
+           OPEN INPUT F1.
+<<         READ F1 RECORD AT END DISPLAY "NO RECORD".
+           DISPLAY F1-REC.
+           CLOSE F1.
            STOP RUN.

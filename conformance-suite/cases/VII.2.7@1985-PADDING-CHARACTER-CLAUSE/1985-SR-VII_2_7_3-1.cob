@@ -1,29 +1,26 @@
       *>--- conformance-case
       *> id: 1985-SR-VII_2_7_3-1
       *> rules: [1985-SR-VII.2.7.3-1]
+      *> flag: {kind: syntax, at: [85]}
+      *> control: 1985-SR-VII_2_7_3-1-control
+      *> requires: [padding-character-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §1985:VII.2.7.3 SR1 (THE PADDING CHARACTER CLAUSE). A refusal:
-      *> the rule forbids line 8 of the program below, and WiseOwl
-      *> refuses it at 85 with COBOL6848 there; a compiler that accepts
-      *> it fails. Placed from written and run by the 1985 audit's
-      *> drafts pass (a draft that mismatched on an older build, re-run
-      *> to MATCH with its expectation unchanged, witnesses-85g) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §1985:VII.2.7.3 SR1: "Literal-1 must be a one-character
+      *> nonnumeric literal." The literal has two characters.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. PADTEST.
+       PROGRAM-ID. R85A3F.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT OUT-FILE ASSIGN TO "OUTFILE"
+           SELECT F1 ASSIGN TO "R85A3F1.DAT"
                ORGANIZATION IS SEQUENTIAL
-               PADDING CHARACTER IS "AB".
+<<             PADDING CHARACTER IS "AB".
        DATA DIVISION.
        FILE SECTION.
-       FD  OUT-FILE
-           LABEL RECORDS ARE STANDARD.
-       01  OUT-REC PIC X(10).
+       FD  F1.
+       01  F1-REC PIC X(5).
        PROCEDURE DIVISION.
-       MAIN-PARA.
+       MAIN-P.
+           DISPLAY "DONE".
            STOP RUN.

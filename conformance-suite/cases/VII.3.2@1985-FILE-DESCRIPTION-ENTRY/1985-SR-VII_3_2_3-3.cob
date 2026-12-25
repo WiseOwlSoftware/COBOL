@@ -1,25 +1,23 @@
       *>--- conformance-case
       *> id: 1985-SR-VII_3_2_3-3
       *> rules: [1985-SR-VII.3.2.3-3]
+      *> flag: {kind: syntax, at: [85]}
+      *> control: 1985-SR-VII_3_2_3-3-control
       *> source-format: fixed
       *>---
-      *> §1985:VII.3.2.3 SR3 (THE FILE DESCRIPTION ENTRY): "One or
-      *> more record description entries must follow the file
-      *> description entry." The rule has no exception, so the RECORD
-      *> clause of the FD below does not stand in for the record
-      *> description entry it lacks (the 2002 and later editions
-      *> permit that form; 1985 does not). A refusal at 85: a
-      *> compiler that accepts the FD fails (kb/Work PB5071).
+      *> §1985:VII.3.2.3 SR3: "One or more record description entries
+      *> must follow the file description entry." No record description
+      *> entry follows the entry of F1.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. N5071SQ.
+       PROGRAM-ID. R85AFF.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT OUT-FILE ASSIGN TO "N5071SQ".
+           SELECT F1 ASSIGN TO "R85AFF1.DAT".
        DATA DIVISION.
        FILE SECTION.
-       FD  OUT-FILE RECORD CONTAINS 10 CHARACTERS.
+<<     FD  F1 RECORD CONTAINS 5 CHARACTERS.
        PROCEDURE DIVISION.
-       MAIN-PARA.
+       MAIN-P.
            DISPLAY "DONE".
            STOP RUN.
