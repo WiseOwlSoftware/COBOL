@@ -114,7 +114,7 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-8 conformance-suite test(s) name a rule of this entry in their header:
+11 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/A.2.28@1985-MOD-FUNCTION/1989-GR-A_2_28_1-p1`
 - `conformance-suite/cases/A.2.28@1985-MOD-FUNCTION/g85_bf41_01`
@@ -122,6 +122,9 @@ No diagnostic's descriptor cites a rule of this entry.
 - `conformance-suite/cases/A.2.28@1985-MOD-FUNCTION/g85_f38_02`
 - `conformance-suite/cases/A.2.28@1985-MOD-FUNCTION/g85_f38_03`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-integer-arguments-ok`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-max-with-a-fraction-as-an-integer`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-median-of-integers-as-an-integer`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-min-with-a-fraction-as-an-integer`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-mod-argument-1-with-a-fraction`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-mod-argument-2-with-a-fraction`
 <!-- /generated:proven-by -->
