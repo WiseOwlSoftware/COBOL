@@ -18670,6 +18670,26 @@
     "reached": false,
     "why": "Its one INSPECT only tallies: it has no replacing operand whose size could differ."
    }
+  },
+  "inspect-format-3-second-counter-alphanumeric-control": {
+   "VCR-7.113": {
+    "reached": false,
+    "why": "The REPLACING phrase of its one INSPECT has literals only, \"A\" by \"C\": both have one character."
+   }
+  },
+  "inspect-format-3-second-pair-sizes-control": {
+   "VCR-7.113": {
+    "reached": false,
+    "why": "The REPLACING phrase of its one INSPECT has literals only, \"A\" by \"C\" and \"BB\" by \"DE\": each pair is of equal size."
+   },
+   "F.1-1-all-literal-numeric": {
+    "reached": false,
+    "why": "The word ALL before each literal is the key word of INSPECT in the TALLYING and in the REPLACING phrase, not a figurative constant, and the inspected item V is alphanumeric."
+   },
+   "R:SR-8.3.3.6.3-3": {
+    "reached": false,
+    "why": "The word ALL before each literal is the key word of INSPECT in the TALLYING and in the REPLACING phrase, not a figurative constant, and the inspected item V is alphanumeric."
+   }
   }
  }
 }

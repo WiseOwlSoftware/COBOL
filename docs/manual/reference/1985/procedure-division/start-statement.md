@@ -227,7 +227,7 @@ NO REGION D OR LATER, STATUS 23
 ## Proven by
 
 <!-- generated:proven-by -->
-64 conformance-suite test(s) name a rule of this entry in their header:
+66 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.37@2002-START-STATEMENT/2002-SR-14_8_37_2-5`
 - `conformance-suite/cases/14.8.37@2002-START-STATEMENT/2002-SR-14_8_37_2-5-control`
@@ -267,6 +267,7 @@ NO REGION D OR LATER, STATUS 23
 - `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/g85_f20_08`
 - `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/g85_f20_08-use-85`
 - `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/pb5979-start-key-qualified-operand-printed-as-written-85`
+- `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/start-indexed-only-not-invalid-key-85`
 - `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/start-with-use-of-another-file-indexed-85`
 - `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/start-with-use-of-another-file-indexed-85-control`
 - `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/start-without-invalid-key-indexed-85`
@@ -286,6 +287,7 @@ NO REGION D OR LATER, STATUS 23
 - `conformance-suite/cases/VIII.4.7@1985-START-STATEMENT/g85_bf31_03`
 - `conformance-suite/cases/VIII.4.7@1985-START-STATEMENT/g85_f20_06`
 - `conformance-suite/cases/VIII.4.7@1985-START-STATEMENT/g85_f24_04`
+- `conformance-suite/cases/VIII.4.7@1985-START-STATEMENT/start-relative-only-not-invalid-key-85`
 - `conformance-suite/cases/VIII.4.7@1985-START-STATEMENT/start-with-use-of-another-file-relative-85`
 - `conformance-suite/cases/VIII.4.7@1985-START-STATEMENT/start-with-use-of-another-file-relative-85-control`
 - `conformance-suite/cases/VIII.4.7@1985-START-STATEMENT/start-without-invalid-key-relative-85`
