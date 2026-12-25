@@ -1,1 +1,1 @@
-{"refuse-at": ["2023"], "expect": "COBOL1627: FUNCTION MOD argument-1 is FUNCTION LOWEST-ALGEBRAIC, a numeric function"}
+{"refuse-at": ["2002", "2014", "2023"], "expect": "COBOL1627: FUNCTION MOD argument-1 is FUNCTION LOWEST-ALGEBRAIC, a numeric function"}

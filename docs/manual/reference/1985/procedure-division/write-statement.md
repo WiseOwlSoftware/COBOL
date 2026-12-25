@@ -489,7 +489,7 @@ BRAVO IS RECORD 0002
 ## Proven by
 
 <!-- generated:proven-by -->
-167 conformance-suite test(s) name a rule of this entry in their header:
+168 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.5.3.2-Explicit-scope-termination/l1c31_scope_termination`
 - `conformance-suite/cases/14.8.47@2002-WRITE-STATEMENT/2002-SR-14_8_47_2-13`
@@ -513,6 +513,7 @@ BRAVO IS RECORD 0002
 - `conformance-suite/cases/14.9.51-WRITE/w-advancing-page-with-end-of-page`
 - `conformance-suite/cases/14.9.51-WRITE/write-advancing-refusal-control`
 - `conformance-suite/cases/14.9.51-WRITE/write_unsuccessful_keeps_record_area`
+- `conformance-suite/cases/8.4.3.14-LINAGE-COUNTER/pb578_advancing_page_overflow_85`
 - `conformance-suite/cases/9.1.13.7-Logic-error-condition-with-unsuccessful-completion/pb1190_varying_advancing_bounds`
 - `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/pb7032_indexed_invalid_key_and_use_85`
 - `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/1985-GR-IX_2_5_4-3`

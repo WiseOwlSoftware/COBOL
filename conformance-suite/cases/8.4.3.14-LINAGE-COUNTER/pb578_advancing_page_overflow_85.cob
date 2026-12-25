@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb578_advancing_page_overflow_85
-      *> rules: [GR-8.4.3.14.4-2, GR-13.18.34.4-7, GR-14.9.51.4-28]
+      *> rules: [GR-8.4.3.14.4-2, GR-13.18.34.4-7, GR-14.9.51.4-28,
+      *>    1985-SR-VII.4.7.3-7]
       *> accept: [85, 2002]
       *> requires: [A.3-37]
       *> source-format: fixed
@@ -33,6 +34,10 @@
       *>   LINAGE clause shall be specified in the file description
       *>   entry associated with the write file."
       *>                       -> OK  §2023:14.9.51.3 SR19
+      *> §1985:VII.4.7.3 SR7 bars the same pair, "The phrases ADVANCING
+      *> PAGE and END-OF-PAGE", and SR8 names the NOT END-OF-PAGE phrase
+      *> beside it, so W2 and W3 are legal at 85: a compiler that takes
+      *> SR7 to bar NOT END-OF-PAGE too refuses the program.
       *> docs/CONFORMANCE.md §4 "DETERMINATION -- WRITE ADVANCING PAGE
       *> on a logical page is a page overflow".
       *>
