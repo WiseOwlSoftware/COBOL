@@ -20,6 +20,9 @@
 *> An object of UCINON, of no class that a USE statement names and without an IMPLEMENTS clause, satisfies neither a) nor
 *> b): no declarative is executed and the next statement is. A compiler that gives the statement with the interface
 *> every object that no class took displays INTERFACE for it.
+*> The factory object of UCIFAC, whose FACTORY paragraph has the IMPLEMENTS clause and whose instances implement
+*> nothing, selects the declarative of the interface: it is described with the clause. A compiler that looks at the
+*> OBJECT paragraph alone executes no declarative for it.
 >>TURN EC-OO-EXCEPTION CHECKING ON
 IDENTIFICATION DIVISION.
 INTERFACE-ID. UCIIF.
@@ -61,6 +64,17 @@ REPOSITORY.
     CLASS BASE.
 END CLASS UCINON.
 IDENTIFICATION DIVISION.
+CLASS-ID. UCIFAC INHERITS FROM BASE.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS BASE
+    INTERFACE UCIIF.
+IDENTIFICATION DIVISION.
+FACTORY. IMPLEMENTS UCIIF.
+END FACTORY.
+END CLASS UCIFAC.
+IDENTIFICATION DIVISION.
 PROGRAM-ID. UCIMAIN.
 ENVIRONMENT DIVISION.
 CONFIGURATION SECTION.
@@ -69,6 +83,7 @@ REPOSITORY.
     CLASS UCISUB
     CLASS UCIOTH
     CLASS UCINON
+    CLASS UCIFAC
     INTERFACE UCIIF.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
@@ -99,6 +114,9 @@ M-P.
     RAISE O
     DISPLAY "OBJECT WITHOUT THE INTERFACE"
     INVOKE UCINON "NEW" RETURNING O
+    RAISE O
+    DISPLAY "FACTORY WITH THE INTERFACE"
+    SET O TO UCIFAC
     RAISE O
     DISPLAY "END"
     STOP RUN.

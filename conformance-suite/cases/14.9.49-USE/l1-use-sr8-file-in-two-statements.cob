@@ -9,7 +9,8 @@
       *> ISO 14.9.49.3 SR8: "The same file-name shall not appear in
       *> more than one USE AFTER EXCEPTION statement within the same
       *> procedure division." The marked line breaks it: F1 is named by
-      *> a second USE statement.
+      *> a second USE statement, there as a later file-name of the list.
+      *> Fails if only the first file-name of each statement is compared.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1USE8N.
        ENVIRONMENT DIVISION.
@@ -38,7 +39,7 @@
            USE AFTER STANDARD ERROR PROCEDURE ON F1.
        E1P.
            CONTINUE.
-<<     E2 SECTION. USE AFTER STANDARD ERROR PROCEDURE ON F1.
+<<     E2 SECTION. USE AFTER STANDARD ERROR PROCEDURE ON F2 F1.
        E2P.
            CONTINUE.
        E3 SECTION.

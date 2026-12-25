@@ -1,6 +1,8 @@
       *>--- conformance-case
       *> id: use-references-each-format-control
-      *> rules: [SR-14.9.49.3-3, 2014-SR-14.9.45.2-3,
+      *> rules: [SR-14.9.49.3-1, 2014-SR-14.9.45.2-1,
+      *>    2002-SR-14.8.45.2-1,
+      *>    SR-14.9.49.3-3, 2014-SR-14.9.45.2-3,
       *>    2002-SR-14.8.45.2-3,
       *>    SR-14.9.49.3-4, 2014-SR-14.9.45.2-4,
       *>    2002-SR-14.8.45.2-4]
@@ -14,6 +16,8 @@
       *> section refers by PERFORM to a paragraph of its own, that of
       *> format 4 also to one of another section, and the nondeclarative
       *> procedures refer to each by PERFORM.
+      *> Each USE statement stands right after its section header (SR1),
+      *> as the legal twin of those that follow a paragraph-name.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. UREFOK.
        ENVIRONMENT DIVISION.

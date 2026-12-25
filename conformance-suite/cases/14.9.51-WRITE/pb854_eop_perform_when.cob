@@ -23,6 +23,10 @@
       *>         matching WHEN takes it (c)) and the USE declarative for
       *>         the same name does NOT run (§2023:14.9.28.4 GR17: "Any USE
       *>         declarative that would normally match ... is ignored").
+      *>         "If control is returned from that WHEN phrase, control is
+      *>         then transferred to the end of the WRITE statement", so
+      *>         the DISPLAY after it in imperative-statement-1 is
+      *>         executed, not skipped with the rest of the PERFORM.
       *>   L2 -> 3, GR26 b): the END-OF-PAGE phrase is specified, so b)
       *>         transfers to it and c) does not apply -- no WHEN line.
       *>   L3 -> 4 > 3, GR26 a): EC-I-O-EOP-OVERFLOW, outside any
@@ -50,6 +54,7 @@
            OPEN OUTPUT PRTF
            PERFORM
                WRITE PREC FROM "L1"
+               DISPLAY "AFTER THE WRITE"
            WHEN EC-I-O-EOP
                DISPLAY "WHEN-EOP " FUNCTION EXCEPTION-STATUS
            END-PERFORM
