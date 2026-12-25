@@ -128,7 +128,7 @@ public sealed class ScreenFieldSpec
     [GeneratedCodeCallable]
     public ScreenFieldSpec(int parent, bool isGroup, int size, ScreenFieldCategory category, ScreenAttributes attributes,
         ScreenBehavior behavior, ScreenOperand line, ScreenOperand column, ScreenOperand foreground, ScreenOperand background,
-        int occurs, int fullDigits)
+        int occurs, int fullDigits = 0)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(fullDigits);
         Parent = parent;
