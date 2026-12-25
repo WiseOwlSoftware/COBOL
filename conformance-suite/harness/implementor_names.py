@@ -116,8 +116,10 @@ PLACEHOLDERS: dict[str, Placeholder] = {
                                                         "first separator, and with another number of them than SUITE-LOCALE's, which has a "
                                                         "separator there too"),
     SUITE_LOCALE_CURRENCY: Placeholder(LITERAL, "three letters, the first three characters of int_curr_symbol of SUITE-LOCALE and not its "
-                                                "currency_symbol: TEST-NUMVAL-C accepts them, a space and an amount with SUITE-LOCALE, and "
-                                                "does not with SUITE-OTHER-LC-MONETARY, which has another int_curr_symbol and "
+                                                "currency_symbol: TEST-NUMVAL-C accepts them, a space and an amount with SUITE-LOCALE, which "
+                                                "has the currency string before the amount, so NUMVAL-C does not take an "
+                                                "amount, a space and them with it, and TEST-NUMVAL-C does not accept the "
+                                                "first form with SUITE-OTHER-LC-MONETARY, which has another int_curr_symbol and "
                                                 "currency_symbol"),
     SUITE_WIDER_LC_CTYPE: Placeholder(LITERAL, "a literal of a locale whose LC_CTYPE identifies as alphabetic at least one character that "
                                                "CHAR gives under the native alphanumeric collating sequence and that is none of A to Z, a "

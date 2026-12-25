@@ -16,7 +16,9 @@
 *> No statement is made about the state of a USING file after a terminated statement, so each statement has its own files.
 *> The files are written through a description that allows 1 to 9 bytes. Each letter: a record of 9 bytes in the first
 *> USING file against a variable-length SD (V) and a fixed-length SD (F); a record of 2 bytes against the
-*> variable-length SD (S); records of 3 and 6 bytes, the smallest and the largest, which are released (K).
+*> variable-length SD (S), and against the fixed-length SD (T), for which GR11 b) (GR12 b)) names no smallest record: the
+*> record is released, "space filled on the right to that fixed length" (§2002:14.8.36.3 GR6, §2014:14.9.36.3 GR7,
+*> §2023:14.9.40.4 GR7); records of 3 and 6 bytes, the smallest and the largest, which are released (K).
 >>TURN EC-SORT-MERGE-RELEASE CHECKING ON
 IDENTIFICATION DIVISION.
 PROGRAM-ID. PB8111S.
@@ -36,6 +38,7 @@ FILE-CONTROL.
     SELECT F1 ASSIGN TO "sort8111d.dat".
     SELECT S1 ASSIGN TO "sort8111b.dat".
     SELECT K1 ASSIGN TO "sort8111c.dat".
+    SELECT T1 ASSIGN TO "sort8111e.dat".
     SELECT SV ASSIGN TO "sort8111v.tmp".
     SELECT SF ASSIGN TO "sort8111f.tmp".
 DATA DIVISION.
@@ -56,11 +59,13 @@ FD S1 RECORD IS VARYING IN SIZE FROM 3 TO 6 CHARACTERS.
 01 S1-REC PIC X(6).
 FD K1 RECORD IS VARYING IN SIZE FROM 3 TO 6 CHARACTERS.
 01 K1-REC PIC X(6).
+FD T1 RECORD IS VARYING IN SIZE FROM 1 TO 6 CHARACTERS DEPENDING ON LW.
+01 T1-REC PIC X(6).
 SD SV RECORD IS VARYING IN SIZE FROM 3 TO 6 CHARACTERS DEPENDING ON LV.
 01 SV-REC.
    05 SV-K PIC XX.
    05 SV-D PIC X(4).
-SD SF.
+SD SF RECORD CONTAINS 6 CHARACTERS.
 01 SF-REC.
    05 SF-K PIC XX.
    05 SF-D PIC X(4).
@@ -87,12 +92,17 @@ MAIN-P.
     MOVE 6 TO LW. MOVE "EEEEEE" TO W3-REC. WRITE W3-REC.
     MOVE 9 TO LW. MOVE "FFFFFFFFF" TO W4-REC. WRITE W4-REC.
     CLOSE W1 W2 W3 W4.
+    OPEN OUTPUT T1.
+    MOVE 2 TO LW. MOVE "GG" TO T1-REC. WRITE T1-REC.
+    CLOSE T1.
     DISPLAY "V". MOVE 0 TO E.
     SORT SV ASCENDING KEY SV-K USING V1 OUTPUT PROCEDURE OV.
     DISPLAY "F". MOVE 0 TO E.
     SORT SF ASCENDING KEY SF-K USING F1 OUTPUT PROCEDURE OF1.
     DISPLAY "S". MOVE 0 TO E.
     SORT SV ASCENDING KEY SV-K USING S1 OUTPUT PROCEDURE OV.
+    DISPLAY "T". MOVE 0 TO E.
+    SORT SF ASCENDING KEY SF-K USING T1 OUTPUT PROCEDURE OF1.
     DISPLAY "K". MOVE 0 TO E.
     SORT SV ASCENDING KEY SV-K USING K1 OUTPUT PROCEDURE OV.
     DISPLAY "END".
@@ -108,6 +118,6 @@ OF1 SECTION.
 OF1-P.
     PERFORM UNTIL E = 1
         RETURN SF AT END MOVE 1 TO E
-            NOT AT END DISPLAY "SF " SF-REC
+            NOT AT END DISPLAY "SF " SF-REC "."
         END-RETURN
     END-PERFORM.

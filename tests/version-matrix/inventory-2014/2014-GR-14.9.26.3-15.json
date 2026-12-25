@@ -3,6 +3,6 @@
  "rule-digest": "151dc03622f4",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#SequentialConnector.OpenCore; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#KeyedConnector.OpenCore",
- "test-ref": "conformance:cases/9.1.13.2-Successful-completion/l1_open_optional_create; conformance:cases/14.8.26@2002-OPEN-STATEMENT/2002-GR-14_8_26_3-15",
+ "test-ref": "conformance:cases/9.1.13.2-Successful-completion/l1_open_optional_create; conformance:cases/14.8.26@2002-OPEN-STATEMENT/2002-GR-14_8_26_3-15; conformance:cases/9.1.13.2-Successful-completion/l1_open_optional_input_absent",
  "notes": "Arms (EXTEND and I-O, three organizations): l1_open_optional_create's six OPEN lines (05), REOPEN lines (00) and READ lines (10: the file is created empty); 2002-GR-14_8_26_3-15 shows the source OPEN EXTEND is then executed (the record written after it is read back). The 05 comes from §2014:9.1.12."
 }

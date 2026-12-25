@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g85_f02_08
-      *> rules: [1985-GR-X.5.3.4-10]
-      *> accept: [85, 2002]
+      *> rules: [1985-GR-X.5.3.4-10, 2002-GR-14.8.5.3-9,
+      *>    2014-GR-14.9.5.3-9, GR-14.9.5.4-9]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> §1985:X.5.3.4 GR10 - G85F02FC is cancelled with its file open:
