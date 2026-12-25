@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: 1989-RV-A_2_9_4-1
       *> rules: [1989-RV-A.2.9.4-1, 2014-FMT-12.3.6.1, 1985-FMT-VI.4.5.2,
-      *>    2002-RV-15.13.3-2, 2014-RV-15.14.3-2]
-      *> accept: [85, 2002, 2014]
+      *>    2002-RV-15.13.3-2, 2014-RV-15.14.3-2, RV-15.15.4-2]
+      *> accept: {from: 85}
       *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---

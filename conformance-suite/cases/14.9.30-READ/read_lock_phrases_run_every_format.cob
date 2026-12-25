@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: read_lock_phrases_run_every_format
-*> rules: [FMT-14.9.30.2, GR-14.9.30.4-9, GR-14.9.30.4-22, GR-14.9.30.4-1, GR-14.9.30.4-12]
-*> accept: {from: 2023}
+*> rules: [FMT-14.9.30.2, GR-14.9.30.4-9, GR-14.9.30.4-22, GR-14.9.30.4-1, GR-14.9.30.4-12,
+*>    2002-GR-14.8.29.3-11, 2014-GR-14.9.29.3-12]
+*> accept: {from: 2002}
 *> requires: [A.3-32, A.3-39, A.4.7]
 *> source-format: free
 *>---
