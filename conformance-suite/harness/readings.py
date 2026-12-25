@@ -49,6 +49,7 @@ from typing import Any
 
 HERE = Path(__file__).resolve().parent
 SUITE = HERE.parent
+_ID = re.compile(r"^\s*\*>\s*id:\s*(\S+)", re.M)
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(SUITE.parent / "scripts" / "spec"))
 sys.path.append(str(SUITE.parent / "scripts"))  # scripts/, for standard_streams
@@ -467,6 +468,17 @@ def pruned(readings: dict[str, Reading], rule_digests: set[str], digests: dict[s
     return out
 
 
+def without_removed(readings: dict[str, Reading], tests: set[str]) -> dict[str, Reading | None]:
+    """The readings that name a test the suite does not hold, without those pairs. `prune` does this first: the generator refuses a
+    tree with such a pair, so nothing that reads the suite runs before it is gone."""
+    return {d: replace(r, pairs=tuple(p for p in r.pairs if p.test in tests)) for d, r in readings.items() if any(p.test not in tests for p in r.pairs)}
+
+
+def test_ids(root: Path) -> set[str]:
+    """The id of each case file, from its header alone."""
+    return {m[1] for path in (root / "cases").rglob("*.cob") if (m := _ID.search(path.read_text("utf-8", "replace")))}
+
+
 def spelled(entry: dict[str, Any]) -> str:
     """A file's text: each part and each pair on a line of its own, so two branches that read a text by different tests differ in
     whole lines."""
@@ -519,13 +531,14 @@ def main(argv: list[str]) -> int:
     if missing := [str(f) for f in getattr(args, "files", ()) if not f.is_file()]:   # before the suite is read
         ap.error(f"no file {', '.join(missing)}")
     lines = lines_of(args.files) if args.command == "record" else []
+    removed = write(SUITE, without_removed(load(SUITE)[0], test_ids(SUITE))) if args.command == "prune" else 0
     import strength  # noqa: PLC0415  (strength.py counts what this module stores, so it imports this one)
     repo = strength.repository()
     if args.command == "prune":
         texts = {d for c in repo.claims.values() for d in c.digest.values()}
         read = {p.test for r in repo.readings.values() for p in r.pairs}
         n = write(SUITE, pruned(repo.readings, texts, {c.test_id: repo.digest_of(c) for c in repo.cases if c.test_id in read}))
-        print(f"=== READINGS: {n} file(s) pruned ===")
+        print(f"=== READINGS: {removed + n} file(s) pruned ===")
         return 0
     recorder = Recorder(repo.readings, repo.claims, repo.restricts, repo.digest_of)
     recorder.record(lines)

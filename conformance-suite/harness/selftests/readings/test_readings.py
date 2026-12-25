@@ -246,6 +246,12 @@ def case_10_a_prune_takes_what_no_longer_stands(expect):
     got = T.pruned(readings, {RULE, OTHER, NEW}, {"t-acc": OLD, "t-ref": NEW})
     expect.equal("a missing and a changed test's pair go; what stands is not written again", got, {RULE: T.Reading(T.whole(True), pairs[:1])})
     expect.equal("a file of no rule text goes", T.pruned(readings, {RULE, NEW}, {t: OLD for t in ("t-acc", "t-gone", "t-ref")}), {OTHER: None})
+    root = scratch_dir("readings-")
+    (root / "cases" / "a").mkdir(parents=True)
+    for name, header in (("one", "      *> id: t-acc\n"), ("two", "*>--- conformance-case\n*> id: t-ref\n")):
+        (root / "cases" / "a" / f"{name}.cob").write_text(header, encoding="utf-8")
+    expect.equal("the pair of a removed test goes before the suite is read", T.without_removed(readings, T.test_ids(root)),
+                 {RULE: T.Reading(T.whole(True), (pairs[0], pairs[2]))})
 
 
 def case_11_every_bad_line_is_named(expect):
