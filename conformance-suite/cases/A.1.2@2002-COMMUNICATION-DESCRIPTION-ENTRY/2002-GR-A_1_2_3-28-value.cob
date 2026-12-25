@@ -8,7 +8,9 @@
       *> §2002:A.1.2.3 GR28 and the sentence that follows it: in a program
       *> the MCS did not schedule, data-name-3 of the INITIAL CD is
       *> initialized to spaces before the first statement, whatever VALUE the
-      *> record description gives it.
+      *> record description gives it. The rule names no other item: IO-DATE
+      *> has the value of its VALUE clause (§2002:13.16.61.3 GR4). Fails if
+      *> the whole record area is filled with spaces.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W6CD28.
        DATA DIVISION.
@@ -25,4 +27,8 @@
                DISPLAY "TERMINAL SPACES"
            ELSE
                DISPLAY "TERMINAL NOT SPACES".
+           IF IO-DATE = 123456
+               DISPLAY "DATE KEPT"
+           ELSE
+               DISPLAY "DATE NOT KEPT".
            STOP RUN.

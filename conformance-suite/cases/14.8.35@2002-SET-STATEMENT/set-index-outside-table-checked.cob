@@ -30,9 +30,11 @@
       *> stays 1.  H and I: both receivers of SET IX1 IX2 TO 4 take
       *> it, T2 being a table of 5.  J: index-name-2 as the sender
       *> (GR2a.3) is placed unchanged and tests nothing, so IX2 takes 8
-      *> although T2 has 5 occurrences.
+      *> although T2 has 5 occurrences.  K: UP BY 1 from 9 gives 10, the
+      *> highest occurrence number, a valid subscript.
       *> Each leg fails if the SET stores the value, runs no
-      *> declarative, or tests the table for an index sender.
+      *> declarative, tests the table for an index sender, or takes the
+      *> last occurrence for one outside the table (K).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SETIXTBL.
        DATA DIVISION.
@@ -75,4 +77,7 @@
            SET IX1 TO 8.
            SET IX2 TO IX1.
            SET N TO IX2. MOVE N TO NX. DISPLAY "J=" NX.
+           SET IX1 TO 9.
+           SET IX1 UP BY 1.
+           SET N TO IX1. MOVE N TO NX. DISPLAY "K=" NX.
            STOP RUN.

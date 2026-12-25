@@ -5,12 +5,12 @@
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *>---
-      *> §2002:A.2.3.1: the form ENABLE OUTPUT cd-name-1. The statement
-      *> stands under a condition that is false, so the program needs
-      *> no message control system: it shows that the form is accepted,
-      *> and not what the statement does.
-      *> A compiler that refuses the form does not compile the program.
-      *> The INPUT, TERMINAL and I-O TERMINAL forms are not in it. The
+      *> §2002:A.2.3.1: the forms ENABLE OUTPUT cd-name-1 and ENABLE I-O
+      *> TERMINAL cd-name-1. The statements stand under a condition that
+      *> is false, so the program needs no message control system: it
+      *> shows that the forms are accepted, and not what they do.
+      *> A compiler that refuses a form does not compile the program.
+      *> The INPUT and INPUT TERMINAL forms are not in it. The
       *> communication facility is an optional one (§2002:A), hence the
       *> name in requires.
        IDENTIFICATION DIVISION.
@@ -25,10 +25,13 @@
            STATUS KEY IS OUT-STATUS
            ERROR KEY IS OUT-ERR
            SYMBOLIC DESTINATION IS OUT-DEST.
+       CD CD-IO FOR I-O
+           SYMBOLIC TERMINAL IS IO-TERM.
        PROCEDURE DIVISION.
        MAIN-PARA.
            IF WS-FLAG = 1
                ENABLE OUTPUT CD-OUT
+               ENABLE I-O TERMINAL CD-IO
            END-IF
-           DISPLAY "ENABLE OUTPUT ACCEPTED"
+           DISPLAY "ENABLE FORMS ACCEPTED"
            STOP RUN.

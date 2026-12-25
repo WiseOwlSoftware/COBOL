@@ -1,6 +1,10 @@
 *>--- conformance-case
 *> id: rewrite_without_read_each_organization
-*> rules: [GR-14.9.35.4-5, 2014-GR-14.9.33.3-4, 2002-GR-14.8.33.3-4, GR-14.9.35.4-3, 2014-GR-14.9.33.3-2,
+*> rules: [GR-14.9.35.4-5,
+*>    2014-GR-14.9.33.3-4,
+*>    2002-GR-14.8.33.3-4,
+*>    GR-14.9.35.4-3,
+*>    2014-GR-14.9.33.3-2,
 *>    2002-GR-14.8.33.3-2]
 *> accept: {from: 2002}
 *> requires: [A.3-31, A.3-32, A.3-35, A.4.12]
@@ -14,6 +18,10 @@
 *> '49'". The files are at last open in the input mode; each REWRITE follows a successful READ, so 43 does not apply, and is
 *> 49; it changes no record and moves no position (GR13), so the next READ gives the next record.
 *> What follows a fatal I-O status that no procedure handles is the implementor's, so a USE procedure leaves by RESUME.
+*> §2014:14.9.33.3 GR4 and §2002:14.8.33.3 GR4 are the same rule. The action after a fatal status is the implementor's
+*> (§2002:9.1.12), so the USE procedure leaves by RESUME. F has records of 3 to 5 characters, so a record of 3 is one of its
+*> records and cannot replace one of 5 (44).
+*> Fails if one of the organizations lets a REWRITE without its READ change a record, or gives another status.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. RW43ORG.
 ENVIRONMENT DIVISION.
@@ -26,7 +34,7 @@ FILE-CONTROL.
         ACCESS MODE IS SEQUENTIAL RECORD KEY IS XK FILE STATUS IS S.
 DATA DIVISION.
 FILE SECTION.
-FD F.
+FD F RECORD IS VARYING IN SIZE FROM 3 TO 5 CHARACTERS.
 01 FR PIC X(5).
 01 FS PIC X(3).
 FD R.

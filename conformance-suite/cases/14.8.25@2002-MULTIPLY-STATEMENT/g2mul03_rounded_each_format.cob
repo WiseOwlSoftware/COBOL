@@ -1,6 +1,8 @@
       *>--- conformance-case
       *> id: g2mul03_rounded_each_format
-      *> rules: [2002-FMT-14.8.25.1, 2014-GR-14.9.25.3-4, FMT-14.9.26.2]
+      *> rules: [2002-FMT-14.8.25.1,
+      *>    2014-GR-14.9.25.3-4,
+      *>    FMT-14.9.26.2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
@@ -27,6 +29,9 @@
       *>                                          -> M1S SE 9
       *>  NOT ON SIZE ERROR alone, without ON SIZE ERROR, in each format:
       *>     1 * 1 = 1 fits, so the phrase runs   -> M1N 1 and M2N 1
+      *>  ML: ROUNDED on the later receiver alone, in both formats:
+      *>     A=7 B=9 by 1.5: 10.5 truncates to 10, 13.5 rounds to 14;
+      *>     2.5 BY 3 GIVING QT Q ROUNDED: 7 and 8  -> ML 10 14  7  8
       *> Why each leg can fail: ROUNDED applied to every receiver or to
       *> none (M1 11 14 / 10 13, M2 08 08 / 07 07), or the size test
       *> made before rounding (M2R NSE 9),
@@ -89,5 +94,14 @@
                MOVE S TO S-E
                DISPLAY "M2N " S-E
            END-MULTIPLY.
+           MOVE 7 TO A.
+           MOVE 9 TO B.
+           MULTIPLY 1.5 BY A B ROUNDED.
+           MULTIPLY 2.5 BY 3 GIVING QT Q ROUNDED.
+           MOVE A TO A-E.
+           MOVE B TO B-E.
+           MOVE QT TO QT-E.
+           MOVE Q TO Q-E.
+           DISPLAY "ML " A-E " " B-E " " QT-E " " Q-E.
            STOP RUN.
        END PROGRAM G2MUL03.
