@@ -29,6 +29,19 @@ internal static class TerminalSettings
     /// <summary><c>WISEOWL_COBOL_SCREEN_DUMP</c>: the file that receives the virtual screen after every screen statement.</summary>
     public const string DumpVariable = "WISEOWL_COBOL_SCREEN_DUMP";
 
+    /// <summary><c>NO_COLOR</c>: the convention of terminal programs for a user who wants no color; any value but an empty one.</summary>
+    public const string NoColorVariable = "NO_COLOR";
+
+    /// <summary><c>TERM</c>: the operating system's name of the terminal's type; <c>dumb</c> is a terminal without color.</summary>
+    public const string TermVariable = "TERM";
+
+    /// <summary>Whether the terminal is monochrome (row I6 of the design's section 2.14): <see cref="NoColorVariable"/> is set to
+    /// anything, or <see cref="TermVariable"/> is <c>dumb</c>. The colors of a screen are then left out and its other
+    /// attributes stay.</summary>
+    internal static bool Monochrome() =>
+        (Environment.GetEnvironmentVariable(NoColorVariable) ?? "").Length > 0
+        || string.Equals(Environment.GetEnvironmentVariable(TermVariable), "dumb", StringComparison.Ordinal);
+
     /// <summary>The size when no device reports one and the setting gives none (row I12 of the design's section 2.14).</summary>
     internal static readonly TerminalSize DefaultSize = new(24, 80);
 
