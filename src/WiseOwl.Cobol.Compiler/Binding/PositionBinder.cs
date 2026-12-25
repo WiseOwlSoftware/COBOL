@@ -504,7 +504,7 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
                 ? $"item '{name}', an index data item ("
                   + edition.Cite("", "class index, ISO §2023:8.5.2.1 Table 2; ", y2002: "class index, ISO §2002:8.5.2 Table 3; ",
                       y2014: "class index, ISO §2014:8.5.2 Table 3; ")
-                  + edition.IndexDataItemRule().Replace("ISO §2023:13.18.60.3", "§2023:13.18.60.3") + ")"
+                  + edition.IndexDataItemRule() + ")"
             // The class SPELLED by the one Table-2 spelling: `ToString().ToLowerInvariant()` of the
             // enum printed a numeric-edited subscript as "class numericediteddeediting".
             : $"item '{name}' of class "
