@@ -7,4 +7,5 @@
   {"id": "except-self", "text": "except the common program itself", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-SR-X_1_3_8_1-2", "test-digest": "0026f1cafb5d526d", "shows": ["containing", "contained", "outside"], "how": "read", "reader": "opus"},
-  {"test": "common-program-not-from-within-itself-85", "test-digest": "f530401be22aa04b", "shows": ["contained", "except"], "how": "read", "reader": "opus"}]}
+  {"test": "common-program-not-from-within-itself-85", "test-digest": "f530401be22aa04b", "shows": ["contained", "except"], "how": "read", "reader": "opus"},
+  {"test": "e85-common-program-calls-its-own-name", "test-digest": "09acad1a77491259", "shows": ["containing", "except-self"], "how": "read", "reader": "opus"}]}

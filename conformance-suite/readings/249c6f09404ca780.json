@@ -2,4 +2,5 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb333_start_general_relation_operators", "test-digest": "a058c75bf73d6999", "shows": ["rule"], "how": "read", "reader": "opus", "places": 2}]}
+  {"test": "pb333_start_general_relation_operators", "test-digest": "a058c75bf73d6999", "shows": ["rule"], "how": "read", "reader": "opus", "places": 2},
+  {"test": "pb370_start_forward_operators", "test-digest": "97f79cfb7e31e252", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -7,4 +7,5 @@
   {"id": "s24-digits", "text": "24, a sequential WRITE whose relative record number has more digits than the relative key data item", "observable": "yes", "restricts": "no"},
   {"id": "s23-optional-start", "text": "23, START on an optional input file that is not present", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VIII_1_3_4-L2_3", "test-digest": "7c31900c779bf41f", "shows": ["s22", "s23-absent", "s23-optional", "s24-digits"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VIII_1_3_4-L2_3", "test-digest": "7c31900c779bf41f", "shows": ["s22", "s23-absent", "s23-optional", "s24-digits"], "how": "read", "reader": "opus"},
+  {"test": "g85_f20_06", "test-digest": "5c51fcd301511ac9", "shows": ["s23-optional-start"], "how": "read", "reader": "opus"}]}

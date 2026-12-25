@@ -8,10 +8,12 @@
   {"id": "f3-depending", "text": "format 3 with RECORD VARYING DEPENDING ON", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-X_4_2_2", "test-digest": "6b5cc3e3b1baed43", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "e85-label-records-omitted-rel-idx", "test-digest": "14e815d0cc7de64b", "shows": ["f2-omitted"], "how": "read", "reader": "opus"},
   {"test": "fd-external-global-value-of-series-indexed-85", "test-digest": "6ed6a715ee951f6b", "shows": ["f2"], "how": "read", "reader": "opus"},
   {"test": "fd-external-global-value-of-series-relative-85", "test-digest": "4edb45df4006dd08", "shows": ["f2"], "how": "read", "reader": "opus"},
-  {"test": "fd-external-global-value-of-series-sequential-85", "test-digest": "f749a9bb9fe7f006", "shows": ["f1"], "how": "read", "reader": "opus"},
+  {"test": "fd-external-global-value-of-series-sequential-85", "test-digest": "f749a9bb9fe7f006", "shows": ["f1-both"], "how": "read", "reader": "opus"},
   {"test": "pb1238_fd_formats_admitted", "test-digest": "22c4f14b254cbd03", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb7033_fd_forms_85", "test-digest": "bb33b483b393ac62", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7033_fd_forms_85", "test-digest": "bb33b483b393ac62", "shows": ["f1"], "how": "read", "reader": "opus"},
+  {"test": "pb7033_fd_value_of_pairs_85", "test-digest": "a0880e9837c64551", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7033_rd_forms_85", "test-digest": "d918a04d6f40f777", "shows": ["f3"], "how": "read", "reader": "opus"},
   {"test": "pb7199_report_fd_varying_85", "test-digest": "97417a6dc0b3f300", "shows": ["f3-depending"], "how": "read", "reader": "opus"}]}

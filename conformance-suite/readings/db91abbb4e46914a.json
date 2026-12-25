@@ -4,6 +4,8 @@
   {"id": "own", "text": "and as a record of the file itself", "observable": "yes", "restricts": "no"},
   {"id": "gone", "text": "without it the record is no longer available; a reference has no defined result", "observable": "no", "restricts": "no", "clause": "§1985:VIII.4.9.4", "quote": "is no longer available in the record area"}],
  "pairs": [
+  {"test": "e85-idx-write-from-same-record-area", "test-digest": "cb9b39875b730dc3", "shows": ["others", "own"], "how": "read", "reader": "opus"},
   {"test": "e85-idx-write-same-record-area", "test-digest": "e7996a75552e6c54", "shows": ["own"], "how": "read", "reader": "opus"},
+  {"test": "e85-rel-write-from-same-record-area", "test-digest": "7d47695edc09ef72", "shows": ["others", "own"], "how": "read", "reader": "opus"},
   {"test": "pb7032_indexed_sequential_statements_85", "test-digest": "e8be07b10ff103d9", "shows": ["others"], "how": "read", "reader": "opus"},
   {"test": "w85_l1c37_write_same_record_area", "test-digest": "e309806b84b6373b", "shows": [], "how": "read", "reader": "opus"}]}

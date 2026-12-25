@@ -5,4 +5,6 @@
   {"id": "phrases-out", "text": "each optional phrase and END-READ left out", "observable": "yes", "restricts": "no"},
   {"id": "words-out", "text": "the words AT and KEY left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-FMT-VIII_4_5_2", "test-digest": "7a644ec5c78d1435", "shows": ["f1", "f2"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-FMT-VIII_4_5_2", "test-digest": "7a644ec5c78d1435", "shows": ["f1", "f2"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VIII_4_8_4-1", "test-digest": "434f587c3c6521a1", "shows": ["phrases-out"], "how": "read", "reader": "opus"},
+  {"test": "pb7032_relative_invalid_key_and_use_85", "test-digest": "93dfc3564bf01ef6", "shows": ["phrases-out", "words-out"], "how": "read", "reader": "opus"}]}

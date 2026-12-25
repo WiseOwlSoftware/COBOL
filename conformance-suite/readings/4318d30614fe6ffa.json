@@ -6,4 +6,5 @@
  "pairs": [
   {"test": "1985-GR-VII_3_7_4-2", "test-digest": "5e574f9fd8725c3b", "shows": ["integer"], "how": "read", "reader": "opus"},
   {"test": "e85-linage-zero-lines", "test-digest": "96e2c7c77320adf7", "shows": ["positive"], "how": "read", "reader": "opus"},
-  {"test": "e85-linage-zero-lines-control", "test-digest": "f8db8fb65b9bcafb", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "e85-linage-zero-lines-control", "test-digest": "f8db8fb65b9bcafb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7031_linage_data_names_next_page_85", "test-digest": "9a189e047fd40dcd", "shows": ["data-name"], "how": "read", "reader": "opus"}]}
