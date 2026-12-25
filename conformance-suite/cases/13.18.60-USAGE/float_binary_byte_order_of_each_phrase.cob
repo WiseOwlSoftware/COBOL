@@ -5,7 +5,6 @@
 *> accept: {from: 2014}
 *> requires: [A.3-12, A.3-17, A.3-18]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:13.18.60.4 GR19: "The HIGH-ORDER-LEFT phrase specifies that the
 *> endianness of the data item is big-endian. The HIGH-ORDER-RIGHT phrase
