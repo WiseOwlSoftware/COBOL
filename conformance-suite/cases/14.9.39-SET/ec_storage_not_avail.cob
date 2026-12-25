@@ -39,6 +39,11 @@
            MOVE FUNCTION LENGTH(WS-D) TO WS-N.
            MOVE WS-N TO WS-N-E
            DISPLAY "MAX LEN=" WS-N-E " EC[" FUNCTION EXCEPTION-STATUS "]".
+      *> GR37, zero: a nonnegative number, so the length is 0 and nothing is raised (fails if a positive number is asked for).
+           SET SIZE OF WS-D TO WS-THREE - 3.
+           MOVE FUNCTION LENGTH(WS-D) TO WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY "ZERO LEN=" WS-N-E " EC[" FUNCTION EXCEPTION-STATUS "]".
       *> GR37 fractional negative (-0.5): the evaluated value is negative -> length 0 + EC-STORAGE-NOT-AVAIL.
            SET SIZE OF WS-D TO WS-FRAC.
            MOVE FUNCTION LENGTH(WS-D) TO WS-N.

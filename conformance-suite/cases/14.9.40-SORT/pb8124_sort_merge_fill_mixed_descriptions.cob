@@ -2,7 +2,8 @@
       *> id: pb8124_sort_merge_fill_mixed_descriptions
       *> rules: [GR-14.9.40.4-7, 2002-GR-14.8.36.3-6,
       *>    2014-GR-14.9.36.3-7, GR-14.9.24.4-2, 2002-GR-14.8.23.3-2,
-      *>    2014-GR-14.9.23.3-2]
+      *>    2014-GR-14.9.23.3-2, GR-14.9.40.4-16, 2014-GR-14.9.36.3-16,
+      *>    2002-GR-14.8.36.3-15]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
@@ -19,6 +20,14 @@
       *> is the same rule. The sizes come from the record descriptions
       *> alone, since RECORD counts bytes and the bytes of a national
       *> character are the implementor's.
+      *> GIVING: the records of SW have 8 characters and those of O1
+      *> 10, so each is filled up. O1 has several record descriptions,
+      *> the first national, and no SELECT WHEN clause either:
+      *> §2023:14.9.40.4 GR16 c) (§2014:14.9.36.3 GR16 c),
+      *> §2002:14.8.36.3 GR15 c)): "Otherwise, the record is space
+      *> filled with alphanumeric space characters." Fails if the fill
+      *> follows the first description. I1 is the same physical file,
+      *> read with one alphanumeric record description.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB8124FM.
        ENVIRONMENT DIVISION.
@@ -33,6 +42,8 @@
            SELECT SW ASSIGN TO "PB8124SW.TMP".
            SELECT U1 ASSIGN TO "PB8124U1.DAT".
            SELECT U2 ASSIGN TO "PB8124U2.DAT".
+           SELECT O1 ASSIGN TO "PB8124O1.DAT".
+           SELECT I1 ASSIGN TO "PB8124O1.DAT".
        DATA DIVISION.
        FILE SECTION.
        SD SW.
@@ -43,6 +54,11 @@
        01 U1B PIC X(4).
        FD U2.
        01 U2X PIC X(6).
+       FD O1 RECORD CONTAINS 10 CHARACTERS.
+       01 O1N PIC N.
+       01 O1A PIC X(10).
+       FD I1 RECORD CONTAINS 10 CHARACTERS.
+       01 I1A PIC X(10).
        WORKING-STORAGE SECTION.
        01 E PIC X.
        PROCEDURE DIVISION.
@@ -63,6 +79,14 @@
            DISPLAY "MERGE"
            MERGE SW ASCENDING KEY SR USING U1 U2
                OUTPUT PROCEDURE SHOW-1
+           DISPLAY "GIVING"
+           SORT SW ASCENDING KEY SR USING U1 GIVING O1
+           OPEN INPUT I1
+           PERFORM 2 TIMES
+               READ I1 AT END MOVE "NO RECORD" TO I1A END-READ
+               DISPLAY "[" I1A "]"
+           END-PERFORM
+           CLOSE I1
            STOP RUN.
        SHOW-1.
            MOVE "N" TO E
