@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: 2002-GR-14_8_23_3-2
       *> rules: [2002-GR-14.8.23.3-2, 2002-GR-14.8.23.3-13,
-      *>    2014-GR-14.9.23.3-2, GR-14.9.24.4-2, 2014-GR-14.9.23.3-13]
+      *>    2014-GR-14.9.23.3-2, GR-14.9.24.4-2, 2014-GR-14.9.23.3-13,
+      *>    2002-SR-14.8.23.2-3, 2014-SR-14.9.23.2-3, SR-14.9.24.3-3,
+      *>    GR-14.9.24.4-13]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
@@ -16,6 +18,9 @@
       *> Each filled position is tested against one national space
       *> alone, so a fill with other characters is seen; the
       *> alphanumeric records are shown between brackets.
+      *> The USING records are smaller than the fixed-length record of
+      *> the merge file; only a larger one is not allowed
+      *> (§2002:14.8.23.2 SR3).
       *> The records with national keys are in the order of the
       *> national program collating sequence, an alphabet of literals
       *> that puts D first: with no such alphabet the order of the

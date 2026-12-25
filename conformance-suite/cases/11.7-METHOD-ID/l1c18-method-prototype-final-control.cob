@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c18-method-prototype-final-control
       *> rules: [SR-11.7.3-8, GR-11.7.1-p1, 2014-SR-11.7.2-8,
-      *>    2002-SR-11.6.2-8]
+      *>    2002-SR-11.6.2-8, 2002-GR-11.6-p1, 2014-GR-11.7-p1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

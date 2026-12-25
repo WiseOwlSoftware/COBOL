@@ -1,5 +1,7 @@
 {"rule-digest": "11320980da99bc0d",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "level-1", "text": "the level-1 exception-name EC-ALL is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "raise-level-1-exception-name", "test-digest": "53741f11808c5712", "shows": ["rule", "level-1"], "how": "read", "reader": "opus"},
   {"test": "raise-level-2-exception-name", "test-digest": "9fe9f4c534ee9235", "shows": ["rule"], "how": "read", "reader": "opus"}]}

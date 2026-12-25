@@ -3,4 +3,5 @@
   {"id": "content", "text": "the content of the argument with the greatest value", "observable": "yes", "restricts": "no"},
   {"id": "comparison", "text": "the comparisons follow the rules for simple conditions", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf40_01", "test-digest": "0b7b84a9b2f810b5", "shows": ["content", "comparison"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf40_01", "test-digest": "0b7b84a9b2f810b5", "shows": ["content", "comparison"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7024_ord_max_min", "test-digest": "57ee65359943abb0", "shows": ["content", "comparison"], "how": "read", "reader": "opus"}]}

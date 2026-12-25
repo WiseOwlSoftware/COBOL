@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1_iofd_national_literal_arg1
 *> rules: [AR-15.48.3-1, RV-15.6-T21.42, 2014-RV-15.6-T22.38,
-*>    2014-AR-15.44.2-1, 2014-AR-15.44.2-3]
+*>    2014-AR-15.44.2-1, 2014-AR-15.44.2-3, AR-15.48.3-3]
 *> accept: {from: 2014}
 *> source-format: free
 *>---

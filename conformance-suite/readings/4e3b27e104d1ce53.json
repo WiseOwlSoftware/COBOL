@@ -9,4 +9,6 @@
   {"test": "pb450_set_format7_receiving_list", "test-digest": "2cea0bc2c8176c23", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb456-set-pointer-sender-not-a-pointer", "test-digest": "cb03285c7cb3931c", "shows": ["identifier-6"], "how": "read", "reader": "opus"},
   {"test": "pb456-set-pointer-sender-not-a-pointer-control", "test-digest": "45ce777b2e8da380", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb5604-output-cd-pointer-records", "test-digest": "5fafef2c6cd07a91", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb5604-output-cd-pointer-records", "test-digest": "5fafef2c6cd07a91", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "set-data-pointer-from-program-pointer", "test-digest": "bd87547950e7650a", "shows": ["identifier-6"], "how": "read", "reader": "opus"},
+  {"test": "set-data-pointer-from-program-pointer-control", "test-digest": "113703c631416ff7", "shows": [], "how": "read", "reader": "opus"}]}

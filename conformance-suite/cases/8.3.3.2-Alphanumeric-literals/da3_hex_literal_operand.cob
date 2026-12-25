@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: da3_hex_literal_operand
       *> rules: [GR-8.3.3.2.4-2, SR-8.3.3.1-p3, GR-8.3.3.1-p1,
-      *>    GR-8.5.1.1-p2, GR-8.5.2.1-p5, 2014-GR-8.3.1.2.1.3-2]
+      *>    GR-8.5.1.1-p2, GR-8.5.2.1-p5, 2014-GR-8.3.1.2.1.3-2,
+      *>    2014-GR-8.3.1.2-p1]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---

@@ -1,6 +1,10 @@
 {"rule-digest": "4021925c5e54ba84",
  "parts": [
   {"id": "receiving", "text": "unassociated based item or type declaration: the receiving-item OCCURS rules", "observable": "yes", "restricts": "no"},
-  {"id": "sending", "text": "otherwise the sending-item rules", "observable": "yes", "restricts": "no"}],
+  {"id": "sending", "text": "otherwise the sending-item rules", "observable": "yes", "restricts": "no"},
+  {"id": "deep", "text": "the entry with the DEPENDING phrase is subordinate at a lower level than directly under argument-1", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-RV-15_39_3-4", "test-digest": "9a263c5ff05b3113", "shows": ["sending"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-RV-15_39_3-4", "test-digest": "9a263c5ff05b3113", "shows": ["sending"], "how": "read", "reader": "opus"},
+  {"test": "length_of_a_based_entry_and_a_type_with_depending", "test-digest": "3a6848a9881c21cf", "shows": ["receiving", "sending", "deep"], "how": "read", "reader": "opus"},
+  {"test": "pb7277_length_receiving_odo_outside", "test-digest": "401526fe3098046b", "shows": ["receiving"], "how": "read", "reader": "opus"},
+  {"test": "pb80_based_odo_group", "test-digest": "2e119c9f34bfdb1a", "shows": ["sending"], "how": "read", "reader": "opus"}]}

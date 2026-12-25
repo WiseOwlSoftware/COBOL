@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2002-sr-10-5-2-3-function-signatures-differ
       *> rules: [2002-SR-10.5.2-3, 2014-SR-10.6.2-3, 2014-SR-13.7.2-2,
-      *>    SR-10.6.2-3]
+      *>    SR-10.6.2-3, 2002-SR-13.6.2-2, SR-13.7.3-2]
       *> flag: {kind: syntax, at: {from: 2002}, conflict: "the
       *>    prototype and the definition: their signatures differ"}
       *> control: g2002-sr-10-5-2-3-function-signatures-differ-control

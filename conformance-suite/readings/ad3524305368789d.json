@@ -2,11 +2,14 @@
  "parts": [
   {"id": "switch", "text": "SET takes a mnemonic-name of a switch whose status may be altered", "observable": "yes", "restricts": "no"},
   {"id": "refuse", "text": "a mnemonic-name of anything else is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "which", "text": "which switches SET may alter", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.39.3", "quote": "The implementor defines which external switches may be referenced by the SET statement"}],
+  {"id": "which", "text": "which switches SET may alter", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.39.3", "quote": "The implementor defines which external switches may be referenced by the SET statement"},
+  {"id": "later-mnemonic-name", "text": "a later mnemonic-name-1 is that of no switch, the first one is: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_8_35_2-5", "test-digest": "18b81e3ba4d7dff2", "shows": ["switch"], "how": "read", "reader": "opus"},
   {"test": "SR-12_3_7_3-5", "test-digest": "65e8baf9475eb785", "shows": ["switch"], "how": "read", "reader": "opus"},
   {"test": "pb454-set-option2-switch-name", "test-digest": "ebecba2c2d08ba31", "shows": ["refuse"], "how": "read", "reader": "opus"},
   {"test": "pb454-set-option2-switch-name-control", "test-digest": "e6e18c093a03577a", "shows": ["switch"], "how": "read", "reader": "opus"},
   {"test": "set-of-the-mnemonic-name-of-a-device", "test-digest": "bb8f216c310b5414", "shows": ["refuse"], "how": "read", "reader": "opus"},
+  {"test": "set-second-mnemonic-name-of-a-device", "test-digest": "e9d5a79576587baa", "shows": ["refuse", "later-mnemonic-name"], "how": "read", "reader": "opus"},
+  {"test": "set-second-mnemonic-name-of-a-device-control", "test-digest": "bec667dded1504c3", "shows": ["switch"], "how": "read", "reader": "opus"},
   {"test": "set_of_the_mnemonic_name_of_a_switch_control", "test-digest": "d30b6d124472d551", "shows": ["switch"], "how": "read", "reader": "opus"}]}

@@ -1,7 +1,18 @@
 {"rule-digest": "20c5f344ad914477",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "any", "text": "any control data item: the second one of the CONTROL clause is protected as the first", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-14_9_45_2-11", "test-digest": "55f8d054689b0ed4", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "before-reporting-alters-second-control", "test-digest": "2fdfa89c210a5d40", "shows": ["rule", "any"], "how": "read", "reader": "opus"},
+  {"test": "before-reporting-alters-second-control-control", "test-digest": "331e634f6798439a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb363-control-item-altered", "test-digest": "878b5f87e0998053", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb5808-control-item-redefines-altered", "test-digest": "62192e9a515651ab", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb363_before_reporting_legal_store", "test-digest": "bc1a0fa61397253a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5424-use-control-name-in-footing-legal", "test-digest": "416d3225a13c4434", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5424-use-control-name-in-page-heading-legal", "test-digest": "50f673d2bce10c43", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5808-control-item-redefines-altered", "test-digest": "62192e9a515651ab", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb5885-random-read-relative-key-control-85", "test-digest": "5c7c1268d6827c31", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5890_corresponding_initialize_keep_control", "test-digest": "c57fcd0e20199cb3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5890_corresponding_initialize_keep_control_85", "test-digest": "954f65ac50c36f78", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "use-before-reporting-85-alters-minor-control", "test-digest": "96f015f68ab6b214", "shows": ["rule", "any"], "how": "read", "reader": "opus"},
+  {"test": "use-before-reporting-refusal-control", "test-digest": "7bb1aa8f196bf13a", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g85_f20_06
       *> rules: [1985-GR-VIII.4.7.4-3, 1985-GR-VIII.4.7.4-5, 1985-GR-VIII.4.7.4-6, 1985-GR-VIII.4.7.4-7,
-      *>    1985-GR-VIII.1.3.4-L2.3, 2002-FMT-12.3.4.1]
+      *>    1985-GR-VIII.1.3.4-L2.3, 2002-FMT-12.3.4.1,
+      *>    2014-GR-14.9.37.3-4]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---

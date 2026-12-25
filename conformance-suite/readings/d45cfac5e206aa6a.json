@@ -1,5 +1,7 @@
 {"rule-digest": "d45cfac5e206aa6a",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "later-file", "text": "a later file-name of the EXTEND phrase has the LINAGE clause, the first has none", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "open-extend-with-linage", "test-digest": "afaf0ffeb9973ea8", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "open-extend-with-linage", "test-digest": "afaf0ffeb9973ea8", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "open-extend-with-linage-on-the-second-file", "test-digest": "a73efefa84b2a893", "shows": ["later-file"], "how": "read", "reader": "opus"}]}

@@ -2,7 +2,7 @@
       *> id: rounded_past_the_largest_sbidi
       *> rules: [2014-GR-14.7.3.2-11]
       *> accept: [2014]
-      *> requires: [A.3-1, A.3-2, A.3-10, A.3-14]
+      *> requires: [A.3-1, A.3-2, A.3-10, A.3-14, A.3-46, A.4.12]
       *> source-format: fixed
       *>---
       *> §2014:14.7.3.2 GR11 a), when standard-binary arithmetic is in
@@ -28,8 +28,12 @@
       *> U: MODE IS TRUNCATION gives 6.4E-4966, below the smallest
       *>    value: size error, and E keeps its 1.
       *> A: MODE IS AWAY-FROM-ZERO gives 6.5E-4966, above it: stored.
+      *> D: U with no phrase and checking on: the declarative keeps the
+      *>    name of the condition, EC-SIZE-UNDERFLOW, and E its 1.
       *> Fails if only the limits of standard-decimal arithmetic are
-      *> tested when a value is rounded.
+      *> tested when a value is rounded, or if the condition of b) is
+      *> EC-SIZE-OVERFLOW too.
+       >>TURN EC-SIZE CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. M504SBR.
        OPTIONS.
@@ -38,7 +42,16 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  E PIC +9.9E+9999.
+       01  RAISED PIC X(20) VALUE "NONE".
        PROCEDURE DIVISION.
+       DECLARATIVES.
+       SIZE-DECL SECTION.
+           USE AFTER EXCEPTION CONDITION EC-SIZE.
+       SIZE-P.
+           MOVE FUNCTION EXCEPTION-STATUS TO RAISED
+           RESUME AT NEXT STATEMENT.
+       END DECLARATIVES.
+       MAIN-S SECTION.
        MAIN-P.
            MOVE 1 TO E
            COMPUTE E ROUNDED = 1.18E+4932
@@ -70,4 +83,7 @@
                ON SIZE ERROR DISPLAY "A SIZE ERROR " E
                NOT ON SIZE ERROR DISPLAY "A STORED " E
            END-COMPUTE
+           MOVE 1 TO E
+           COMPUTE E ROUNDED MODE IS TRUNCATION = 6.49E-4966.
+           DISPLAY "D " E " " RAISED
            STOP RUN.

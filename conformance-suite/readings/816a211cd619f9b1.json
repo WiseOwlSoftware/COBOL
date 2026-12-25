@@ -1,6 +1,8 @@
 {"rule-digest": "816a211cd619f9b1",
  "parts": [
-  {"id": "rule", "text": "RESUME executed in the scope of a global declarative is a CONTINUE", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "RESUME executed in the scope of a global declarative is a CONTINUE", "observable": "yes", "restricts": "no"},
+  {"id": "procedure-name", "text": "RESUME AT procedure-name-1 in the scope of a global declarative is a CONTINUE too", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-14_9_33_4-1", "test-digest": "4e39c56d3a781b86", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1160_resume_in_global_scope", "test-digest": "e3e064ddfd24840e", "shows": ["rule", "procedure-name"], "how": "read", "reader": "opus"},
   {"test": "pb8101_resume_in_method_global_scope", "test-digest": "82884894444f102e", "shows": ["rule"], "how": "read", "reader": "opus"}]}

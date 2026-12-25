@@ -5,5 +5,9 @@
   {"id": "elementary-same", "text": "the same usage at a subordinate elementary item is accepted", "observable": "yes", "restricts": "no"},
   {"id": "group-same", "text": "the same usage at a subordinate group item is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g85_f10_01", "test-digest": "c978c8a868d173b6", "shows": ["elementary-same", "group-same"], "how": "read", "reader": "opus"},
+  {"test": "usage-agrees-with-a-group-two-levels-above", "test-digest": "0e92b1fd2d636958", "shows": ["elementary-same"], "how": "read", "reader": "opus"},
+  {"test": "usage-contradicts-a-group-two-levels-above", "test-digest": "8090c8c1f5876004", "shows": ["elementary"], "how": "read", "reader": "opus"},
   {"test": "usage-subordinate-contradicts-group", "test-digest": "faa7bcc87d97ca8e", "shows": ["elementary"], "how": "read", "reader": "opus"},
-  {"test": "usage-subordinate-group-contradicts-group", "test-digest": "a26a6bcddf99d7f0", "shows": ["group"], "how": "read", "reader": "opus"}]}
+  {"test": "usage-subordinate-group-contradicts-group", "test-digest": "a26a6bcddf99d7f0", "shows": ["group"], "how": "read", "reader": "opus"},
+  {"test": "usage_group_and_subordinate_group_agree", "test-digest": "9483e2506f840692", "shows": ["group-same"], "how": "read", "reader": "opus"}]}

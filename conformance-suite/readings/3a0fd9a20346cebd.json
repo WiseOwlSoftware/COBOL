@@ -1,5 +1,8 @@
 {"rule-digest": "3a0fd9a20346cebd",
  "parts": [
-  {"id": "rule", "text": "the program-name of a program without the common attribute is referenced only by statements of the directly containing program", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the program-name of a program without the common attribute is referenced only by statements of the directly containing program", "observable": "yes", "restricts": "no"},
+  {"id": "indirect-container", "text": "a program that contains the program only indirectly may not reference its name", "observable": "yes", "restricts": "no"},
+  {"id": "contained-in-it", "text": "a program contained in the one named may not reference its name", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-SR-X_1_3_8_1-1", "test-digest": "23d6797a843f9c6f", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-SR-X_1_3_8_1-1", "test-digest": "23d6797a843f9c6f", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-8_4_5_2-1-2", "test-digest": "8d15a6dacb07b684", "shows": ["indirect-container", "contained-in-it"], "how": "read", "reader": "opus"}]}

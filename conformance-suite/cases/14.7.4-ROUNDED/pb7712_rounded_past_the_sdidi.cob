@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb7712_rounded_past_the_sdidi
       *> rules: [GR-14.7.4.3-4, GR-14.7.4.3-10, 2014-GR-14.7.3.2-11,
-      *>    2014-DOC-A.3-1]
+      *>    2014-DOC-A.3-1, 2014-GR-14.7.3.2-4, 2014-GR-14.7.3.2-10,
+      *>    DOC-A.3-1]
       *> accept: {from: 2014}
       *> requires: [A.3-1, A.3-3, A.3-14, A.3-46, A.4.12]
       *> source-format: fixed

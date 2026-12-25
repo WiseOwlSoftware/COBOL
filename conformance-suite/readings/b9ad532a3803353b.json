@@ -4,4 +4,5 @@
   {"id": "level", "text": "comparison is at the ordering level being used", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "RV-15_85_4-5", "test-digest": "26d9f72921d04530", "shows": ["table"], "how": "read", "reader": "sonnet"},
-  {"test": "pb101_standard_compare", "test-digest": "c98cfb2c270004a2", "shows": ["table", "level"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb101_standard_compare", "test-digest": "c98cfb2c270004a2", "shows": ["table", "level"], "how": "read", "reader": "sonnet"},
+  {"test": "standard_compare_by_the_level_of_the_table", "test-digest": "5f040a3360c9825a", "shows": ["table", "level"], "how": "read", "reader": "opus"}]}

@@ -16,6 +16,7 @@
   {"id": "operand", "text": "the same holds of an operand other than identifier-1 (identifier-3 to identifier-7)", "observable": "yes", "restricts": "no"},
   {"id": "other-identifiers", "text": "any of identifier-1, identifier-3, identifier-4, identifier-5, identifier-6, or identifier-7 references ... numeric-edited or unsigned numeric ... signed numeric data item (other identifiers)", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-14_8_21_3-3", "test-digest": "7d38416fe1be2e06", "shows": ["unsigned", "signed", "alphabetic", "alphanumeric-edited", "numeric-edited"], "how": "read", "reader": "opus"},
   {"test": "inspect_national_and_boolean_items", "test-digest": "e36a753a82181618", "shows": ["boolean", "national", "national-edited", "numeric-edited-national", "unsigned-national"], "how": "read", "reader": "opus"},
   {"test": "inspect_replacing_keeps_the_sign", "test-digest": "97d68842e0cef830", "shows": ["sign-kept"], "how": "read", "reader": "opus"},
   {"test": "inspect_signed_and_edited_operands", "test-digest": "dc4d9e80123822b0", "shows": ["signed", "sign-kept", "alphanumeric", "operand", "other-identifiers"], "how": "read", "reader": "opus"},

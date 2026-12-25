@@ -1,6 +1,14 @@
 {"rule-digest": "d9cdddeaeda4f4f8",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "alone-and-with-file", "text": "an exception-name once without and once with a file-name is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "same-phrase", "text": "an exception-name twice within one WHEN phrase is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "different-files", "text": "unless: an exception-name twice, each time with another file-name, is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "two-statements", "text": "in a format 3 PERFORM statement: the same exception-name in the WHEN phrases of two PERFORM statements is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "SR-14_9_28_3-15", "test-digest": "26a848c5e78b6354", "shows": ["different-files"], "how": "read", "reader": "opus"},
   {"test": "pb1154-perform-f3-sr15-exception-name-repeat", "test-digest": "9111a1312b38272d", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "perform-same-exception-and-file-repeated", "test-digest": "57d7a22a368d2a83", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "perform-exception-name-alone-and-with-file", "test-digest": "56cb575bc5765926", "shows": ["rule", "alone-and-with-file"], "how": "read", "reader": "opus"},
+  {"test": "perform-exception-name-twice-in-one-when", "test-digest": "7e93f82165071995", "shows": ["rule", "same-phrase"], "how": "read", "reader": "opus"},
+  {"test": "perform-same-exception-and-file-repeated", "test-digest": "57d7a22a368d2a83", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "perform_exception_phrases_with_several_names", "test-digest": "ea4c0c398ceefabd", "shows": ["different-files", "two-statements"], "how": "read", "reader": "opus"}]}

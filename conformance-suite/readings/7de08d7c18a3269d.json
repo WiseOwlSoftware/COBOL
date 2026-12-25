@@ -1,8 +1,10 @@
 {"rule-digest": "7de08d7c18a3269d",
  "parts": [
   {"id": "external", "text": "LINAGE with EXTERNAL makes LINAGE-COUNTER an external data item", "observable": "yes", "restricts": "no"},
-  {"id": "global", "text": "LINAGE with GLOBAL makes LINAGE-COUNTER a global name", "observable": "yes", "restricts": "no"}],
+  {"id": "global", "text": "LINAGE with GLOBAL makes LINAGE-COUNTER a global name", "observable": "yes", "restricts": "no"},
+  {"id": "not-global", "text": "without the GLOBAL clause LINAGE-COUNTER is no global name: a contained program that refers to it is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "global-record-qualified-by-a-redeclared-file-name", "test-digest": "c7ebbe5b803f824b", "shows": ["global"], "how": "read", "reader": "opus"},
   {"test": "global-record-under-a-redeclared-file-name", "test-digest": "ca11d31fd494f83e", "shows": ["global"], "how": "read", "reader": "opus"},
+  {"test": "linage-counter-of-a-local-file-85", "test-digest": "ba95202abe43db8d", "shows": ["not-global"], "how": "read", "reader": "opus"},
   {"test": "pb7033_linage_counter_scope_85", "test-digest": "44c839d92cb07abe", "shows": ["external", "global"], "how": "read", "reader": "opus"}]}

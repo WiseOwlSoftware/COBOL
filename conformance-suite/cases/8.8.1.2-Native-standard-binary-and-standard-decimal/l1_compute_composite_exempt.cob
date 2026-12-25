@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: l1_compute_composite_exempt
-*> rules: [GR-8.8.1.2-7, 2014-SR-8.8.1.1-7, 2002-SR-14.6.6-2]
+*> rules: [GR-8.8.1.2-7, 2014-SR-8.8.1.1-7, 2002-SR-14.6.6-2,
+*>    2002-SR-8.8.1.1-7]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

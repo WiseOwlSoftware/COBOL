@@ -14,7 +14,8 @@
   {"id": "ph-over", "text": "c) a page heading on the FIRST DETAIL line is below its limit", "observable": "yes", "restricts": "no"},
   {"id": "cf-over", "text": "f) a control footing past the FOOTING integer is below its limit", "observable": "yes", "restricts": "no"},
   {"id": "pf-over", "text": "g) a page footing whose last line is past the page limit is below its limit", "observable": "yes", "restricts": "no"},
-  {"id": "rf-over", "text": "g) a report footing whose last line is past the page limit is below its limit", "observable": "yes", "restricts": "no"}],
+  {"id": "rf-over", "text": "g) a report footing whose last line is past the page limit is below its limit", "observable": "yes", "restricts": "no"},
+  {"id": "rh-alone-over", "text": "a) a report heading on a page by itself whose last line is past the page limit is below its limit", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_55_3-8", "test-digest": "6517ea7bd359dd6f", "shows": ["de"], "how": "read", "reader": "opus"},
   {"test": "GR-13_18_57_4-8", "test-digest": "b54525731340d0b4", "shows": ["cf"], "how": "read", "reader": "opus"},
@@ -28,4 +29,5 @@
   {"test": "suite23_report_heading_and_footing_region", "test-digest": "dbc12aa870a01499", "shows": ["rh-alone", "rh-no-page-heading", "rf"], "how": "read", "reader": "opus"},
   {"test": "type-footings-with-their-last-line-on-the-page-limit", "test-digest": "2b73e1117f43da7b", "shows": ["pf", "rf"], "how": "read", "reader": "opus"},
   {"test": "type-page-footing-last-line-below-the-page-limit-flagged", "test-digest": "b857668b2891c951", "shows": ["pf-over"], "how": "read", "reader": "opus"},
-  {"test": "type-report-footing-last-line-below-the-page-limit-flagged", "test-digest": "50312c2e094aae44", "shows": ["rf-over"], "how": "read", "reader": "opus"}]}
+  {"test": "type-report-footing-last-line-below-the-page-limit-flagged", "test-digest": "50312c2e094aae44", "shows": ["rf-over"], "how": "read", "reader": "opus"},
+  {"test": "type-report-heading-alone-below-the-page-limit-flagged", "test-digest": "8c06235334da79b8", "shows": ["rh-alone-over"], "how": "read", "reader": "opus"}]}

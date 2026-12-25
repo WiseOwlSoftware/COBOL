@@ -6,13 +6,18 @@
       *> source-format: fixed
       *>---
       *> §1985:VI.6.26.3 SR3: "The composite of operands must not
-      *> contain more than 18 digits." The marked statement is of
-      *> format 2: A with 10 integer places and V with 9 decimal places
-      *> give 19. Fails if the limit is checked in format 1 only.
+      *> contain more than 18 digits." In format 2 it "is determined by
+      *> using all of the operands in a given statement excluding the
+      *> data items that follow the word GIVING". The marked statement
+      *> is of format 2: W1 with 1 integer place and V with 9 decimal
+      *> places make 10 digits, and A with 10 integer places makes them
+      *> 19. Fails if the limit is checked in format 1 only, or if only
+      *> the first operand before FROM counts.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUBCOMP2.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
+       01  W1 PIC 9 VALUE 0.
        01  A PIC 9(10) VALUE 7.
        01  B PIC 9(10) VALUE 12.
        01  V PIC V9(9) VALUE 0.
@@ -33,7 +38,7 @@
        01  Y-E PIC 9.99.
        PROCEDURE DIVISION.
        MAIN-P.
-<<         SUBTRACT A FROM V GIVING C.
+<<         SUBTRACT W1 A FROM V GIVING C.
            SUBTRACT CORRESPONDING G1 FROM G2.
            MOVE C TO C-E.
            MOVE X OF G2 TO X-E.

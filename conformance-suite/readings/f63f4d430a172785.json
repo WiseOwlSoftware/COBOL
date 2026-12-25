@@ -1,8 +1,11 @@
 {"rule-digest": "f63f4d430a172785",
  "parts": [
-  {"id": "rule", "text": "other than boolean or national: length in alphanumeric positions", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "other than boolean or national: length in alphanumeric positions", "observable": "yes", "restricts": "no"},
+  {"id": "positions", "text": "the length is in alphanumeric character positions where argument-1 has other units too: the digits of a packed-decimal item, the national characters in an alphanumeric group", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-AR-15_39_2-1", "test-digest": "107dd981352edecf", "shows": ["rule", "positions"], "how": "read", "reader": "opus"},
   {"test": "g85_bf05_04", "test-digest": "1ce3a6e1fa49f553", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "g85_f36_03", "test-digest": "06a98df7041cbbe0", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "pb4308_length_physical_2014", "test-digest": "1009d96a2e920de1", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "pb8360_length_of_a_float_function_in_an_expression", "test-digest": "561f51bd7c325c69", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "g85_f36_03", "test-digest": "06a98df7041cbbe0", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "packed_decimal_digits_have_less_than_a_byte", "test-digest": "77754ac3fb676a46", "shows": ["positions"], "how": "read", "reader": "opus"},
+  {"test": "pb4308_length_physical_2014", "test-digest": "1009d96a2e920de1", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb8360_length_of_a_float_function_in_an_expression", "test-digest": "561f51bd7c325c69", "shows": [], "how": "read", "reader": "opus"}]}

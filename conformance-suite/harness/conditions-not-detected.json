@@ -59,6 +59,7 @@
   "g2trn04_on_enables_following",
   "initiate-multi-in-finally-control",
   "invoke_universal_checking_off_in_the_method",
+  "invoke_universal_checking_off_in_the_program",
   "l1c20_move_dyn_table_superfluous",
   "l1c33_terminate_single_in_exc_perform",
   "l1c33_turn_io_warning_explicit_only",

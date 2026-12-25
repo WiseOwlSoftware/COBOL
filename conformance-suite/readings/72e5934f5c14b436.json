@@ -6,5 +6,11 @@
   {"id": "later-parameter", "text": "only a later actual parameter of the EXPANDS phrase has no specifier in the paragraph", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-12_3_7_2-4", "test-digest": "3e48a189fd162c11", "shows": ["class-name-3"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-12_3_7_2-4-control", "test-digest": "2f0645542682acf1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-12_3_8_3-4", "test-digest": "0456eb3fff535b0e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "expanded-class-second-parameter-missing", "test-digest": "d63900ac32e5fbb0", "shows": ["class-name-3", "later-parameter"], "how": "read", "reader": "opus"},
+  {"test": "expanded-class-second-parameter-missing-control", "test-digest": "6075f4f805061b31", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2002-expanded-class-interface-not-in-repository", "test-digest": "eaec6f710afd8d76", "shows": ["interface-name-1"], "how": "read", "reader": "opus"},
-  {"test": "g2002-expanded-class-not-in-repository", "test-digest": "f2c27fc214f49d79", "shows": ["class-name-2"], "how": "read", "reader": "opus"}]}
+  {"test": "g2002-expanded-class-interface-not-in-repository-control", "test-digest": "0a57ee8567b5efdd", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2002-expanded-class-not-in-repository", "test-digest": "f2c27fc214f49d79", "shows": ["class-name-2"], "how": "read", "reader": "opus"},
+  {"test": "g2002-expanded-class-not-in-repository-control", "test-digest": "02982f2181803962", "shows": [], "how": "read", "reader": "opus"}]}

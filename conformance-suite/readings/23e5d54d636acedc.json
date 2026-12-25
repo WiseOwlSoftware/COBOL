@@ -1,7 +1,9 @@
 {"rule-digest": "23e5d54d636acedc",
  "parts": [
   {"id": "paragraph", "text": "procedure-name-2 names a paragraph", "observable": "yes", "restricts": "no"},
-  {"id": "section", "text": "procedure-name-2 names a section", "observable": "yes", "restricts": "no"}],
+  {"id": "section", "text": "procedure-name-2 names a section", "observable": "yes", "restricts": "no"},
+  {"id": "neither", "text": "a procedure-name-2 that names neither a paragraph nor a section is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-SR-VI_6_7_3-2", "test-digest": "83e62ed6e1f48c47", "shows": ["paragraph"], "how": "read", "reader": "opus"},
+  {"test": "pb390-alter-unknown-destination", "test-digest": "6925f14dd13d5aa1", "shows": ["neither"], "how": "read", "reader": "opus"},
   {"test": "r85-alter-to-a-section", "test-digest": "1d47ff41094b716e", "shows": ["section"], "how": "read", "reader": "opus"}]}

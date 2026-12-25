@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: suite14_other_characters_in_comments
 *> rules: [GR-6.5-9, SR-6.4.4.1-p2, SR-8.1.2-p3,
-*>    2014-SR-6.4.3-p2]
+*>    2014-SR-6.4.3-p2, 2014-GR-6.5-9]
 *> accept: {from: 2014}
 *> source-format: free
 *>---

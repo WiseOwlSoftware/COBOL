@@ -2,6 +2,8 @@
  "parts": [
   {"id": "at-31", "text": "an argument-1 of 31 digits is accepted", "observable": "yes", "restricts": "no"},
   {"id": "over", "text": "an argument-1 of 32 digits is an incorrect argument", "observable": "yes", "restricts": "no"},
-  {"id": "total", "text": "the digits before and after the decimal separator are counted together", "observable": "yes", "restricts": "no"}],
+  {"id": "total", "text": "the digits before and after the decimal separator are counted together", "observable": "yes", "restricts": "no"},
+  {"id": "leading-zero", "text": "a leading zero counts as a digit: 32 digits of which the first is 0 are an incorrect argument", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "numval_family_32_digits_native", "test-digest": "79fb648ccf41d9fb", "shows": ["at-31", "over", "total", "leading-zero"], "how": "read", "reader": "opus", "places": 2},
   {"test": "pb5718_numval_family_31_digits_standard", "test-digest": "2e860c1bb6d1be4f", "shows": ["at-31", "over", "total"], "how": "read", "reader": "opus", "places": 2}]}

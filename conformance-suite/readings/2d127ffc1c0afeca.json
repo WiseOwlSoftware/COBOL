@@ -2,8 +2,10 @@
  "parts": [
   {"id": "selected", "text": "an option of the braces can be specified", "observable": "yes", "restricts": "no"},
   {"id": "one-required", "text": "one option must be specified when none is a default", "observable": "yes", "restricts": "yes"},
-  {"id": "default", "text": "an option of only words that are not key words is implicitly selected when none is written", "observable": "yes", "restricts": "no"}],
+  {"id": "default", "text": "an option of only words that are not key words is implicitly selected when none is written", "observable": "yes", "restricts": "no"},
+  {"id": "one-only", "text": "one of the options of a pair of braces, not two", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "pb5180-initialize-replacing-two-categories-85", "test-digest": "e05e6cfce07a783d", "shows": ["one-only"], "how": "read", "reader": "opus"},
   {"test": "pb5924-braces-legal-85", "test-digest": "48ba25066b7e7145", "shows": ["selected"], "how": "read", "reader": "opus"},
   {"test": "pb5924-braces-refused-85", "test-digest": "57ba5528abb80b3d", "shows": ["one-required"], "how": "read", "reader": "opus"},
   {"test": "pb7034_file_and_io_clause_forms_85", "test-digest": "36299b33cfb5d7a0", "shows": ["default"], "how": "read", "reader": "opus"}]}

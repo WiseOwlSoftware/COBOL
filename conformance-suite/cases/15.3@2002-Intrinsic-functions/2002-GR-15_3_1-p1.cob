@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-15_3_1-p1
       *> rules: [2002-GR-15.3.1-p1, 2014-FMT-15.81.1,
-      *>    2002-RV-15.71.3-1]
+      *>    2002-RV-15.71.3-1, 2002-FMT-15.71.1]
       *> accept: [2002, 2014]
       *> requires: [arithmetic-standard-2002]
       *> source-format: fixed

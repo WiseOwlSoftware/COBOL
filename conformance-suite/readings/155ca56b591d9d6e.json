@@ -6,5 +6,12 @@
   {"id": "later-parameter", "text": "only a later actual parameter of the EXPANDS phrase has no specifier in the paragraph", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-12_3_7_2-7", "test-digest": "763258a845b549d2", "shows": ["class-name-4"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-12_3_7_2-7-control", "test-digest": "bec11a08b2629018", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-12_3_8_3-7", "test-digest": "5c7b685c710df0a3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "expanded-interface-second-parameter-missing", "test-digest": "79b6ea17a265be9b", "shows": ["class-name-4", "later-parameter"], "how": "read", "reader": "opus"},
+  {"test": "expanded-interface-second-parameter-missing-control", "test-digest": "e789902850d4ba60", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "expanded_interface_before_the_names_it_uses", "test-digest": "7362f93d387c7b89", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2002-expanded-interface-interface-not-in-repository", "test-digest": "b1107278e17ec042", "shows": ["interface-name-4"], "how": "read", "reader": "opus"},
-  {"test": "g2002-expanded-interface-not-in-repository", "test-digest": "a9699069e4c80bf7", "shows": ["interface-name-3"], "how": "read", "reader": "opus"}]}
+  {"test": "g2002-expanded-interface-interface-not-in-repository-control", "test-digest": "06b3a0e73591376f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2002-expanded-interface-not-in-repository", "test-digest": "a9699069e4c80bf7", "shows": ["interface-name-3"], "how": "read", "reader": "opus"},
+  {"test": "g2002-expanded-interface-not-in-repository-control", "test-digest": "324bd4339669123c", "shows": [], "how": "read", "reader": "opus"}]}

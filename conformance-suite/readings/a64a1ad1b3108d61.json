@@ -1,8 +1,12 @@
 {"rule-digest": "a64a1ad1b3108d61",
  "parts": [
   {"id": "must-not", "text": "EXIT PROGRAM must not be executed in the range of a GLOBAL declarative", "observable": "yes", "restricts": "yes"},
-  {"id": "except", "text": "except in a program called within that range", "observable": "yes", "restricts": "no"}],
+  {"id": "except", "text": "except in a program called within that range", "observable": "yes", "restricts": "no"},
+  {"id": "reporting", "text": "EXIT PROGRAM must not be executed in the range of a USE GLOBAL BEFORE REPORTING procedure", "observable": "yes", "restricts": "yes"},
+  {"id": "without-global", "text": "EXIT PROGRAM executed in the range of a declarative procedure without the GLOBAL phrase returns control to the calling program", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-X_5_4_4-4", "test-digest": "1f909444c013f7d9", "shows": ["except"], "how": "read", "reader": "opus"},
   {"test": "exit-program-in-a-global-declarative-85", "test-digest": "042fe14e69685cd3", "shows": ["must-not"], "how": "read", "reader": "opus"},
-  {"test": "exit-program-in-a-global-declarative-85-control", "test-digest": "dabdc32729e25d1f", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "exit-program-in-a-global-declarative-85-control", "test-digest": "dabdc32729e25d1f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-exit-program-in-a-global-reporting-declarative", "test-digest": "06eaf51d415abdf9", "shows": ["must-not", "reporting"], "how": "read", "reader": "opus"},
+  {"test": "r85-exit-program-in-a-global-reporting-declarative-control", "test-digest": "b64621848228fa86", "shows": ["without-global"], "how": "read", "reader": "opus"}]}

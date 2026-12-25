@@ -6,10 +6,14 @@
   {"id": "numeric", "text": "a numeric identifier-4 is accepted", "observable": "yes", "restricts": "no"},
   {"id": "category", "text": "an identifier-4 of another category is refused", "observable": "yes", "restricts": "yes"},
   {"id": "no-p", "text": "the symbol P in the PICTURE of identifier-4 is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "explicit-usage", "text": "identifier-4 described explicitly as USAGE DISPLAY is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "explicit-usage", "text": "identifier-4 described explicitly as USAGE DISPLAY is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "later-category", "text": "a later identifier-4 of the INTO list that is of another category is refused, the first complying", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb7030_unstring_forms_85", "test-digest": "42cb3f9c52eaffdc", "shows": ["alphabetic", "alphanumeric", "numeric"], "how": "read", "reader": "opus"},
+  {"test": "unstring-later-operands-85-control", "test-digest": "c8a517b7c879b62c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "unstring-operands-refusal-control-85", "test-digest": "bbfcfa26eee483f1", "shows": [], "how": "read", "reader": "opus"},
   {"test": "unstring-receiver-computational-85", "test-digest": "7aeaf4c0de05d0e0", "shows": ["usage"], "how": "read", "reader": "opus"},
   {"test": "unstring-receiver-edited-85", "test-digest": "535fd08d7a86794c", "shows": ["category"], "how": "read", "reader": "opus"},
-  {"test": "unstring-receiver-with-p-85", "test-digest": "a8868a54425b8856", "shows": ["no-p"], "how": "read", "reader": "opus"}]}
+  {"test": "unstring-receiver-with-p-85", "test-digest": "a8868a54425b8856", "shows": ["no-p"], "how": "read", "reader": "opus"},
+  {"test": "unstring-second-receiver-edited-85", "test-digest": "9e8d1980ab5c23a4", "shows": ["category", "later-category"], "how": "read", "reader": "opus"},
+  {"test": "unstring_receiver_of_explicit_usage_display_85", "test-digest": "b74320e6fb627967", "shows": ["alphabetic", "alphanumeric", "numeric", "explicit-usage"], "how": "read", "reader": "opus"}]}

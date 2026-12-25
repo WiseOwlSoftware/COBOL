@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1141_merge_using_close_after_output_procedure
 *> rules: [GR-14.9.24.4-9, 2014-GR-14.9.23.3-9, 2014-GR-14.9.23.3-7, GR-14.9.24.4-7,
-*>    2002-GR-14.8.23.3-7]
+*>    2002-GR-14.8.23.3-7, 2002-GR-14.8.23.3-9]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

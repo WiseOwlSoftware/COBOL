@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb8104_call_address_not_located
       *> rules: [SR-14.9.4.3-1, GR-8.4.3.13.4-4, 2002-GR-8.4.2.12.3-4,
-      *>     2014-GR-8.4.2.13.3-4]
+      *>     2014-GR-8.4.2.13.3-4, 2002-SR-14.8.4.2-1,
+      *>    2014-SR-14.9.4.2-1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

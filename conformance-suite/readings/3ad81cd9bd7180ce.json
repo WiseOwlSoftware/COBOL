@@ -6,4 +6,5 @@
   {"id": "space", "text": "the final entry is one space", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "module_name_activating_by_every_activation", "test-digest": "d07894bd15c45b96", "shows": ["first", "chain", "top", "space"], "how": "read", "reader": "opus"},
+  {"test": "module_name_nested_two_levels", "test-digest": "d97f5f72dc945b3c", "shows": ["first"], "how": "read", "reader": "opus"},
   {"test": "pb36_module_name_invoke_activation", "test-digest": "a389db12d7d535f7", "shows": [], "how": "read", "reader": "opus"}]}

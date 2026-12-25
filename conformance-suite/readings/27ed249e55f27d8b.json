@@ -3,9 +3,11 @@
   {"id": "class", "text": "argument-1 of another class is refused", "observable": "yes", "restricts": "yes"},
   {"id": "alphanumeric", "text": "an alphanumeric argument-1 of 6 character positions is accepted", "observable": "yes", "restricts": "no"},
   {"id": "national", "text": "a national argument-1 of 6 character positions is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "length", "text": "one position less or more than 6, known only at run time, raises EC-ARGUMENT-FUNCTION", "observable": "yes", "restricts": "no"}],
+  {"id": "length", "text": "one position less or more than 6, known only at run time, raises EC-ARGUMENT-FUNCTION", "observable": "yes", "restricts": "no"},
+  {"id": "length-national", "text": "a national argument-1 of fewer than 6 national positions, known only at run time, raises EC-ARGUMENT-FUNCTION", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-AR-15_42_2-1", "test-digest": "7ea770d74732b3af", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "AR-15_53_3-1", "test-digest": "e839b2fc74e3f7de", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "locale-time-of-a-numeric-item", "test-digest": "5d88bb0fe3469794", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "locale_date_and_time_take_eight_and_six_characters", "test-digest": "6edc25829f39831a", "shows": ["alphanumeric", "national", "length", "length-national"], "how": "read", "reader": "opus"},
   {"test": "locale_function_arguments_control", "test-digest": "a5f79681d471f730", "shows": ["alphanumeric"], "how": "read", "reader": "opus"}]}

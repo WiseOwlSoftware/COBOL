@@ -1,7 +1,10 @@
 {"rule-digest": "ee4ee3a3952792ab",
  "parts": [
-  {"id": "class", "text": "class and category index", "observable": "yes", "restricts": "no"}],
+  {"id": "class", "text": "class and category index", "observable": "yes", "restricts": "no"},
+  {"id": "not-numeric", "text": "an index function is refused where an argument of class numeric is required", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-GR-15_1-6", "test-digest": "abf24f72d92e2281", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "pb124_index_function", "test-digest": "101e87fc6a9efd67", "shows": ["class"], "how": "read", "reader": "sonnet"},
-  {"test": "pb7916_max_min_nested_index_function", "test-digest": "89ca0f53e62581d8", "shows": ["class"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-15_1-6", "test-digest": "abf24f72d92e2281", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb124-sqrt-index-function", "test-digest": "16912c0e436a38ec", "shows": ["not-numeric"], "how": "read", "reader": "opus"},
+  {"test": "pb124_index_function", "test-digest": "101e87fc6a9efd67", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "pb7916_max_min_nested_index_function", "test-digest": "89ca0f53e62581d8", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "sqrt_index_function_control", "test-digest": "dcdaa6b7e6c5ccb8", "shows": [], "how": "read", "reader": "opus"}]}

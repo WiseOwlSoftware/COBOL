@@ -4,10 +4,14 @@
   {"id": "justified", "text": "JUSTIFIED", "observable": "yes", "restricts": "yes"},
   {"id": "picture", "text": "PICTURE", "observable": "yes", "restricts": "yes"},
   {"id": "synchronized", "text": "SYNCHRONIZED", "observable": "yes", "restricts": "yes"},
-  {"id": "value", "text": "VALUE", "observable": "yes", "restricts": "yes"}],
+  {"id": "value", "text": "VALUE", "observable": "yes", "restricts": "yes"},
+  {"id": "index-group", "text": "a named clause at an item whose usage is INDEX by the USAGE clause of its group is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "blank-when-zero-on-an-index-item-85", "test-digest": "e57df7c6bcb7def6", "shows": ["blank"], "how": "read", "reader": "opus"},
   {"test": "dde-picture-on-index", "test-digest": "02044aa00700e7ca", "shows": ["picture"], "how": "read", "reader": "opus"},
+  {"test": "item-of-an-index-group-control", "test-digest": "20a5520a516f7e27", "shows": [], "how": "read", "reader": "opus"},
   {"test": "justified-on-an-index-item-85", "test-digest": "15dad948598e7ee0", "shows": ["justified"], "how": "read", "reader": "opus"},
   {"test": "pb515-value-on-index-item", "test-digest": "7d7376951dbe9555", "shows": ["value"], "how": "read", "reader": "opus"},
+  {"test": "pb5189-sync-inherited-index-item-1985", "test-digest": "72fb17c2810727a8", "shows": ["index-group"], "how": "read", "reader": "opus"},
+  {"test": "picture-on-an-item-of-an-index-group", "test-digest": "fee5cd75e083716a", "shows": ["index-group"], "how": "read", "reader": "opus"},
   {"test": "synchronized-on-an-index-item-85", "test-digest": "62dbb4f22a45e6ef", "shows": ["synchronized"], "how": "read", "reader": "opus"}]}

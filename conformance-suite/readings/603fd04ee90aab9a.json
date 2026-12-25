@@ -2,10 +2,14 @@
  "parts": [
   {"id": "legal", "text": "a level indicator in area A, a space and the name are accepted", "observable": "yes", "restricts": "no"},
   {"id": "area", "text": "elsewhere it is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "space", "text": "without a space between the level indicator and the name it is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "space", "text": "without a space between the level indicator and the name it is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "area-other-indicator", "text": "a level indicator other than FD outside area A is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "level-indicator-in-area-b-85", "test-digest": "9401c7c6152f2991", "shows": ["area"], "how": "read", "reader": "opus"},
   {"test": "level-indicator-in-area-b-85-control", "test-digest": "631155ccd278679f", "shows": ["legal"], "how": "read", "reader": "opus"},
+  {"test": "level-indicator-rd-in-area-b-85", "test-digest": "80853192b7b1f8b9", "shows": ["area", "area-other-indicator"], "how": "read", "reader": "opus"},
+  {"test": "level-indicator-sd-in-area-b-85", "test-digest": "d745fff8d4b555b1", "shows": ["area", "area-other-indicator"], "how": "read", "reader": "opus"},
   {"test": "level-indicator-without-a-space-85", "test-digest": "e47c233361cfc54d", "shows": ["space"], "how": "read", "reader": "opus"},
   {"test": "level-indicator-without-a-space-85-control", "test-digest": "91df8b9332dff9a0", "shows": ["legal"], "how": "read", "reader": "opus"},
+  {"test": "level-indicators-sd-rd-in-area-b-85-control", "test-digest": "2835ae8976bbfcc1", "shows": ["legal"], "how": "read", "reader": "opus"},
   {"test": "pb7028_level_indicators_area_a_85", "test-digest": "3a177fe17ff5c784", "shows": ["legal"], "how": "read", "reader": "opus"}]}

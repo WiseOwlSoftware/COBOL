@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f34_05
       *> rules: [1989-FMT-A.2.6.2, 1989-AR-A.2.6.3-2, 1989-RV-A.2.6.4-1,
-      *>    1989-RV-A.2.6.4-2]
+      *>    1989-RV-A.2.6.4-2, 2002-FMT-15.8.1]
       *> accept: [85, 2002]
       *> requires: [intrinsic-function-module]
       *> source-format: fixed

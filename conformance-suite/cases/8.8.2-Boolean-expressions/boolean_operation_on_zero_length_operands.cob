@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: boolean_operation_on_zero_length_operands
-      *> rules: [GR-8.8.2-9, 2014-GR-8.8.2-7, 2014-GR-8.8.2-8]
+      *> rules: [GR-8.8.2-9, 2014-GR-8.8.2-7, 2014-GR-8.8.2-8,
+      *>    GR-8.8.2-10]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---

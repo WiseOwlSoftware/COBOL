@@ -2,8 +2,10 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
   {"id": "dynamic-table", "text": "a group with a dynamic-capacity table is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "prototype", "text": "outside the restriction: a variable-length group is accepted in the prototype format", "observable": "yes", "restricts": "no"}],
+  {"id": "prototype", "text": "outside the restriction: a variable-length group is accepted in the prototype format", "observable": "yes", "restricts": "no"},
+  {"id": "by-content", "text": "identifier-2 after BY CONTENT in format 1 shall not reference a variable-length group either", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2014-SR-14_9_4_2-12", "test-digest": "6a58ea7909141245", "shows": ["rule", "by-content"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_4_2-12-2", "test-digest": "1bde29314280db21", "shows": ["dynamic-table"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_4_2-12-2-ok", "test-digest": "d883e2e5f951819f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_4_3-12", "test-digest": "3ddca86c0265e471", "shows": [], "how": "read", "reader": "opus"},

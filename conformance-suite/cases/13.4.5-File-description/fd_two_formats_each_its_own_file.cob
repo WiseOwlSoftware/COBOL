@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: fd_two_formats_each_its_own_file
       *> rules: [SR-13.4.5.3-5, SR-13.4.5.3-7, GR-13.4.5.4-1,
-      *>    FMT-13.4.5.2, 2002-FMT-13.3.4.1, 2014-FMT-13.4.4.1]
+      *>    FMT-13.4.5.2, 2002-FMT-13.3.4.1, 2014-FMT-13.4.4.1,
+      *>    2002-SR-13.3.4.2-4, 2014-SR-13.4.4.2-4, 2002-SR-13.3.4.2-6,
+      *>    2014-SR-13.4.4.2-6]
       *> accept: {from: 2002}
       *> requires: [A.3-37, A.4.11]
       *> source-format: fixed

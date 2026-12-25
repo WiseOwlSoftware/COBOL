@@ -1,8 +1,11 @@
 {"rule-digest": "204bd017fd61706c",
  "parts": [
   {"id": "no-processing", "text": "with no GENERATE since INITIATE, TERMINATE processes no report group", "observable": "yes", "restricts": "no"},
-  {"id": "inactive", "text": "its sole effect is to make the report inactive", "observable": "yes", "restricts": "no"}],
+  {"id": "inactive", "text": "its sole effect is to make the report inactive", "observable": "yes", "restricts": "no"},
+  {"id": "earlier-interval", "text": "the interval since the last INITIATE counts: a GENERATE of an earlier interval of the same report does not make TERMINATE process a group", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-14_9_46_4-2", "test-digest": "e5b2da4a956ecbca", "shows": ["no-processing"], "how": "read", "reader": "opus"},
+  {"test": "g2-terminate-inactive-and-no-generate", "test-digest": "7223314e052841ed", "shows": ["no-processing", "inactive", "earlier-interval"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf35_07", "test-digest": "76e712e61b69a423", "shows": ["no-processing", "earlier-interval"], "how": "read", "reader": "opus"},
   {"test": "g85_f01_02", "test-digest": "7bf3b3c7961f7560", "shows": ["no-processing"], "how": "read", "reader": "opus"},
   {"test": "g85_f01_03", "test-digest": "9d79913dfd47d3f3", "shows": ["no-processing"], "how": "read", "reader": "opus"}]}

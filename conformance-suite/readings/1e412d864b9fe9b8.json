@@ -6,6 +6,10 @@
   {"id": "type", "text": "type-name", "observable": "yes", "restricts": "no"},
   {"id": "refuse", "text": "other forms (a numeric literal) are refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-AR-15_39_2-1", "test-digest": "107dd981352edecf", "shows": ["literal", "item", "based", "type"], "how": "read", "reader": "opus"},
+  {"test": "argument_classes_control", "test-digest": "4546dedb5f19a0cd", "shows": [], "how": "read", "reader": "opus"},
   {"test": "length-of-a-numeric-literal", "test-digest": "988b0194849eeda3", "shows": ["refuse"], "how": "read", "reader": "sonnet"},
+  {"test": "lengths_of_bits_and_of_a_type", "test-digest": "c93c852a4c5da011", "shows": ["item", "type"], "how": "read", "reader": "opus"},
   {"test": "pb4764_length_of_variable_length_group_extreme", "test-digest": "e35ff50e429eb6a9", "shows": ["item"], "how": "read", "reader": "sonnet"},
+  {"test": "pb80_based_odo_group", "test-digest": "2e119c9f34bfdb1a", "shows": ["item", "based"], "how": "read", "reader": "opus"},
   {"test": "suite14_address_identifier_as_operand", "test-digest": "ad81dd42436f7985", "shows": ["item"], "how": "read", "reader": "sonnet"}]}

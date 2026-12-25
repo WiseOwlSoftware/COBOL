@@ -1,6 +1,8 @@
 {"rule-digest": "5240567b1b6fbc01",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
-  {"id": "fraction", "text": "an item with a digit position to the right of the decimal point is no integer", "observable": "yes", "restricts": "yes"}],
+  {"id": "fraction", "text": "an item with a digit position to the right of the decimal point is no integer", "observable": "yes", "restricts": "yes"},
+  {"id": "p-right", "text": "an item whose PICTURE has P at the right (9P) has no digit position to the right of the decimal point and is an integer", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "pb7028_integer_forms_85", "test-digest": "4ace4d1ce9b1802b", "shows": ["rule", "p-right"], "how": "read", "reader": "opus"},
   {"test": "perform-times-noninteger-identifier", "test-digest": "2378223101b47d20", "shows": ["fraction"], "how": "read", "reader": "opus"}]}

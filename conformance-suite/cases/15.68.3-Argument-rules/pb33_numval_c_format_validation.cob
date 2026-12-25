@@ -2,7 +2,7 @@
 *> id: pb33_numval_c_format_validation
 *> rules: [AR-15.68.3-4, RV-15.6-T21.88, 2014-AR-15.63.2-5,
 *>    2014-RV-15.63.3-2, 2014-AR-15.63.2-1, 2014-AR-15.63.2-4,
-*>    AR-15.68.3-3]
+*>    AR-15.68.3-3, AR-15.68.3-1, RV-15.68.4-3]
 *> accept: {from: 2014}
 *> source-format: free
 *>---

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1249_linkage_based_item_referenceable
 *> rules: [SR-13.7.3-4, 2002-SR-13.6.2-4, 2014-SR-13.7.2-4,
-*>    2014-SR-13.16.2-16]
+*>    2014-SR-13.16.2-16, 2002-SR-13.14.2-15, SR-13.16.3-16]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

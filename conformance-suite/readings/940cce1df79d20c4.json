@@ -13,8 +13,10 @@
   {"id": "none-raised", "text": "c) 2 no condition is raised: RAISING LAST is ignored", "observable": "yes", "restricts": "no"},
   {"id": "result", "text": "execution continues after the result is returned", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "exit_method_and_function_raising_a_name_not_in_the_header", "test-digest": "d98bd2f430f9e113", "shows": ["not-specified"], "how": "read", "reader": "opus"},
   {"test": "exit_program_raising_last_passes_an_object", "test-digest": "acb2bee39465d788", "shows": ["last-object"], "how": "read", "reader": "opus"},
   {"test": "g2_exit_raising_last_in_declarative", "test-digest": "b0f684ba83762090", "shows": ["last", "last-other"], "how": "read", "reader": "opus"},
   {"test": "g2exi04_exit_raising_each_format", "test-digest": "cb7beae0df77e52c", "shows": ["rule", "name", "name-disabled", "object", "last", "not-specified", "none-raised", "result"], "how": "read", "reader": "opus"},
+  {"test": "g2exo01_exception_object_after_exit_method_and_function_raising", "test-digest": "336e5e4e3cbb0a65", "shows": ["object", "object-method-function", "result"], "how": "read", "reader": "opus"},
   {"test": "pb1121_object_propagation_boundary", "test-digest": "7a6a677b4a8f8555", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb408_raising_enablement_locus", "test-digest": "0e91f4f4abce8a50", "shows": ["name", "name-disabled", "activating-alone"], "how": "read", "reader": "opus"}]}

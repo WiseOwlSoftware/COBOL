@@ -2,7 +2,7 @@
       *> id: g85_bf15_02
       *> rules: [1985-GR-VI.6.3.4-1, 1985-GR-VI.6.3.4-2,
       *>    1985-GR-VI.6.3.4-p1, 2014-GR-8.8.4.3-2, GR-8.8.4.13-2,
-      *>    2002-GR-8.8.4.3-2]
+      *>    2002-GR-8.8.4.3-2, GR-8.8.4.13-1]
       *> accept: {from: 85}
       *> requires: [intrinsic-function-module]
       *> source-format: fixed

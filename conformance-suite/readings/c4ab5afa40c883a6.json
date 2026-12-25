@@ -3,4 +3,6 @@
   {"id": "rule", "text": "numeric arguments, some of them integer: the function is numeric", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1989-GR-A_2_23_1-T1_4", "test-digest": "19001b670b03fcb5", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "1989-GR-A_2_27_1-T1_4", "test-digest": "9567cd3c4e8186c2", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1989-GR-A_2_27_1-T1_4", "test-digest": "9567cd3c4e8186c2", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "fn85-max-with-a-fraction-as-an-integer", "test-digest": "fd94586e35784f18", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "fn85-min-with-a-fraction-as-an-integer", "test-digest": "6e41b6298c7e1916", "shows": ["rule"], "how": "read", "reader": "opus"}]}

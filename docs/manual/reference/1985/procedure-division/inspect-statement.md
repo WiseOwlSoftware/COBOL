@@ -370,7 +370,7 @@ AC"XEYXFYZX#AB"D
 ## Proven by
 
 <!-- generated:proven-by -->
-135 conformance-suite test(s) name a rule of this entry in their header:
+139 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.6.4-Item-identification/pb1123_inspect_item_identification_once`
 - `conformance-suite/cases/14.8.21@2002-INSPECT-STATEMENT/2002-GR-14_8_21_3-3`
@@ -401,6 +401,10 @@ AC"XEYXFYZX#AB"D
 - `conformance-suite/cases/14.9.22-INSPECT/inspect-format-3-characters-by-two-characters`
 - `conformance-suite/cases/14.9.22-INSPECT/inspect-format-3-numeric-literal`
 - `conformance-suite/cases/14.9.22-INSPECT/inspect-format-3-numeric-literal-ok`
+- `conformance-suite/cases/14.9.22-INSPECT/inspect-format-3-second-counter-alphanumeric`
+- `conformance-suite/cases/14.9.22-INSPECT/inspect-format-3-second-counter-alphanumeric-control`
+- `conformance-suite/cases/14.9.22-INSPECT/inspect-format-3-second-pair-sizes`
+- `conformance-suite/cases/14.9.22-INSPECT/inspect-format-3-second-pair-sizes-control`
 - `conformance-suite/cases/14.9.22-INSPECT/inspect-format-3-shorter-literal-3`
 - `conformance-suite/cases/14.9.22-INSPECT/inspect-group-counter`
 - `conformance-suite/cases/14.9.22-INSPECT/inspect-numeric-literal-converting-from`

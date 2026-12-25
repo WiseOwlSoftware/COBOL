@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: formatted_date_and_time_argument_classes
 *> rules: [AR-15.39.3-1, AR-15.48.3-3, AR-15.79.3-3, GR-15.3.3.7-p1, RV-15.6-T21.86,
-*>    2014-GR-15.3.1.3-p1]
+*>    2014-GR-15.3.1.3-p1, 2014-AR-15.44.2-3, 2014-AR-15.74.2-3]
 *> accept: {from: 2014}
 *> source-format: free
 *>---

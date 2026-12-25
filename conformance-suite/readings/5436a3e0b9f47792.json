@@ -22,7 +22,8 @@
   {"id": "not-found-name", "text": "b) the condition of a program that cannot be located is EC-PROGRAM-NOT-FOUND, not another EC-PROGRAM condition", "observable": "yes", "restricts": "no"},
   {"id": "recursive-name", "text": "e) the condition of the call of an active program is EC-PROGRAM-RECURSIVE-CALL", "observable": "yes", "restricts": "no"},
   {"id": "recursive-attribute", "text": "e) an active program that has the recursive attribute is called", "observable": "yes", "restricts": "no"},
-  {"id": "branch", "text": "g) 1. and h) a statement in the imperative statement that causes explicit transfer of control transfers it", "observable": "yes", "restricts": "no"}],
+  {"id": "branch", "text": "g) 1. and h) a statement in the imperative statement that causes explicit transfer of control transfers it", "observable": "yes", "restricts": "no"},
+  {"id": "phrase-first", "text": "g) 1. and 2. with an ON EXCEPTION phrase specified, the declarative for the enabled EC-PROGRAM condition is not executed", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_5_12_1_5-T14_64-2", "test-digest": "8570ac63dc9636fd", "shows": ["not-found", "declarative", "not-found-name"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_5_12_1_5-T14_65", "test-digest": "e6db6ac44ef0336e", "shows": ["pointer-null", "declarative"], "how": "read", "reader": "opus"},
@@ -31,6 +32,7 @@
   {"test": "2002-GR-14_8_5_3-11", "test-digest": "5475517e3f6e072e", "shows": ["pointer"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-14_6_12_1_5-T14_77", "test-digest": "106d5572e5f3a195", "shows": ["recursive", "declarative", "recursive-name"], "how": "read", "reader": "opus"},
   {"test": "call-imperative-statement-that-branches-85", "test-digest": "71823c30c8228b79", "shows": ["literal", "not-found", "successful", "branch"], "how": "read", "reader": "opus"},
+  {"test": "call_on_exception_before_the_declarative", "test-digest": "bdc4d4db89a1e50f", "shows": ["not-found", "on-exception", "declarative", "not-found-name", "phrase-first"], "how": "read", "reader": "opus"},
   {"test": "g2002-call-on-overflow-operands", "test-digest": "5c57149cf780bd63", "shows": ["alphanumeric", "national", "pointer", "not-found", "on-overflow"], "how": "read", "reader": "opus"},
   {"test": "g2call05_three_formats", "test-digest": "fa8c038f6e3a457c", "shows": ["literal", "alphanumeric", "prototype", "not-found", "on-overflow", "on-exception", "successful", "argument-values"], "how": "read", "reader": "opus"},
   {"test": "g2rcr01_recursive_attribute", "test-digest": "cda01f846590f5bc", "shows": ["recursive", "on-overflow", "on-exception", "recursive-attribute"], "how": "read", "reader": "opus"},

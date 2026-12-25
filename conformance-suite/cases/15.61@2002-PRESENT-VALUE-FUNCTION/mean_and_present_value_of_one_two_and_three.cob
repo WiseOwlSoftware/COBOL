@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: mean_and_present_value_of_one_two_and_three
-*> rules: [2002-RV-15.48.3-1, 2002-RV-15.61.3-1, 2014-RV-15.56.3-1, 2014-FMT-15.56.1]
+*> rules: [2002-RV-15.48.3-1, 2002-RV-15.61.3-1, 2014-RV-15.56.3-1, 2014-FMT-15.56.1,
+*>    2002-FMT-15.48.1]
 *> accept: [2002, 2014]
 *> source-format: free
 *> requires: [arithmetic-standard-2002]

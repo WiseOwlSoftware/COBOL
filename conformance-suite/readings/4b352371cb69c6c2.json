@@ -1,11 +1,13 @@
 {"rule-digest": "4b352371cb69c6c2",
  "parts": [
   {"id": "unsigned", "text": "it must be an unsigned", "observable": "yes", "restricts": "yes"},
-  {"id": "integer", "text": "integer", "observable": "yes", "restricts": "yes"}],
+  {"id": "integer", "text": "integer", "observable": "yes", "restricts": "yes"},
+  {"id": "later-operand", "text": "a later literal of the statement that has a sign is refused, the first operand complying", "observable": "yes", "restricts": "yes", "open-at": ["1985-SR-VI.6.24.3-3"], "clause": "§1985:VI.6.24.3 SR3", "quote": "If literal-1 is numeric, then it must be an unsigned integer", "reason": "The format of STOP (§1985:VI.6.24.2) has one literal-1 and does not repeat it; the format of DISPLAY does."}],
  "pairs": [
-  {"test": "1985-SR-VI_6_10_3-2", "test-digest": "d08d9032aa4c696c", "shows": ["integer"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "1985-SR-VI_6_10_3-2-control", "test-digest": "763d006befe320f7", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "r85-display-signed-literal", "test-digest": "3adc81703e5dc655", "shows": ["unsigned"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "r85-display-signed-literal-control", "test-digest": "0c837e47655a2f7a", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "1985-SR-VI_6_10_3-2", "test-digest": "d08d9032aa4c696c", "shows": ["integer"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-VI_6_10_3-2-control", "test-digest": "763d006befe320f7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "display-later-literal-signed-85", "test-digest": "60f41fc266a0669c", "shows": ["unsigned", "later-operand"], "how": "read", "reader": "opus"},
+  {"test": "r85-display-signed-literal", "test-digest": "3adc81703e5dc655", "shows": ["unsigned"], "how": "read", "reader": "opus"},
+  {"test": "r85-display-signed-literal-control", "test-digest": "0c837e47655a2f7a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "stop-non-integer-literal-85", "test-digest": "58356e752e0e9029", "shows": ["integer"], "how": "read", "reader": "opus"},
   {"test": "stop-signed-literal-85", "test-digest": "6df32c7656565fd7", "shows": ["unsigned"], "how": "read", "reader": "opus"}]}

@@ -8,6 +8,7 @@
   {"test": "SR-14_9_50_3-2", "test-digest": "458c1260cb93e575", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb3568-validate-index-operand", "test-digest": "c0c4a6f84d687717", "shows": ["index"], "how": "read", "reader": "opus"},
   {"test": "pb3568-validate-object-operand", "test-digest": "3bc391ba2964c371", "shows": ["object"], "how": "read", "reader": "opus"},
+  {"test": "pb3568-validate-pointer-operand", "test-digest": "c0eee314392886f7", "shows": ["pointer"], "how": "read", "reader": "opus"},
   {"test": "validate-message-tag-operand", "test-digest": "401c8b8692558cde", "shows": ["message-tag"], "how": "read", "reader": "opus"},
   {"test": "validate-message-tag-refusal-control", "test-digest": "9fbdede3d122ba7a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "validate-operand-class-refusal-control", "test-digest": "9ccc1387cdb1cd8d", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb1365_turn_directive_in_program_text_area
-      *> rules: [SR-7.3.3-3, 2014-SR-7.3.2-3, 2002-GR-7.2.19.3-4]
+      *> rules: [SR-7.3.3-3, 2014-SR-7.3.2-3, 2002-GR-7.2.19.3-4,
+      *>    2002-SR-7.2.2-3]
       *> accept: [2002, 2014]
       *> requires: [A.3-46, A.4.12]
       *> source-format: fixed

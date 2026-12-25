@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-7_1_2_3-1
-      *> rules: [2002-GR-7.1.2.3-1, 2014-GR-7.2.2.3-7]
+      *> rules: [2002-GR-7.1.2.3-1, 2014-GR-7.2.2.3-7,
+      *>    2002-GR-7.1.2.3-7]
       *> accept: [2002, 2014]
       *> files: [CPYA1.cpy, CPYB1.cpy]
       *> source-format: fixed

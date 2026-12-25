@@ -3,4 +3,5 @@
   {"id": "form", "text": "WRITE with FROM, INVALID KEY, NOT INVALID KEY and END-WRITE", "observable": "yes", "restricts": "no"},
   {"id": "left-out", "text": "FROM, INVALID KEY, NOT INVALID KEY and END-WRITE left out, and the optional word KEY left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-FMT-IX_4_9_2", "test-digest": "6a0c13ddc97d30ac", "shows": ["form"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-FMT-IX_4_9_2", "test-digest": "6a0c13ddc97d30ac", "shows": ["form"], "how": "read", "reader": "opus"},
+  {"test": "pb7032_indexed_invalid_key_and_use_85", "test-digest": "fbed7a77090026bc", "shows": ["left-out"], "how": "read", "reader": "opus"}]}

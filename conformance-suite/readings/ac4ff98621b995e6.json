@@ -26,7 +26,8 @@
   {"id": "f2-key-omitted", "text": "the phrases without the word KEY", "observable": "yes", "restricts": "no"},
   {"id": "f2-retry", "text": "format 2 with the RETRY phrase", "observable": "yes", "restricts": "no"},
   {"id": "f2-lock", "text": "format 2 with LOCK and NO LOCK", "observable": "yes", "restricts": "no"},
-  {"id": "end-write-omitted", "text": "the statement without END-WRITE", "observable": "yes", "restricts": "no"}],
+  {"id": "end-write-omitted", "text": "the statement without END-WRITE", "observable": "yes", "restricts": "no"},
+  {"id": "f1-lock-and-eop", "text": "format 1 with the LOCK phrase followed by the END-OF-PAGE phrases in one statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-FMT-14_9_47_1-2", "test-digest": "012bbac83d9d6988", "shows": ["record", "integer", "f1-retry", "f1-lock", "end-write-omitted"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_9_2-2-ok", "test-digest": "19d78df7e2f10cce", "shows": ["f2-invalid-alone"], "how": "read", "reader": "opus"},
@@ -41,4 +42,5 @@
   {"test": "write-lock-phrase-refusal-control", "test-digest": "4c2c5776a77d17c8", "shows": ["f2-lock", "end-write-omitted"], "how": "read", "reader": "opus"},
   {"test": "write_before_after_line_counter", "test-digest": "f8cc8585fe1d228c", "shows": ["integer", "identifier", "page", "end-write-omitted"], "how": "read", "reader": "opus"},
   {"test": "write_before_and_after", "test-digest": "e0d7aa3a96947a68", "shows": ["both", "eop"], "how": "read", "reader": "opus"},
-  {"test": "write_from_converts_as_a_move", "test-digest": "11f0d5471de86a65", "shows": ["from-identifier", "from-literal", "end-write-omitted"], "how": "read", "reader": "opus"}]}
+  {"test": "write_from_converts_as_a_move", "test-digest": "11f0d5471de86a65", "shows": ["from-identifier", "from-literal", "end-write-omitted"], "how": "read", "reader": "opus"},
+  {"test": "write_optional_words_and_single_phrases", "test-digest": "64fd3ba26b417174", "shows": ["record", "integer", "identifier", "advancing-omitted", "line-omitted", "eop", "eop-order", "at-omitted", "f2-order", "f2-invalid-alone", "f2-not-invalid-alone", "f2-key-omitted", "f2-retry", "f2-lock", "end-write-omitted", "f1-lock-and-eop"], "how": "read", "reader": "opus"}]}

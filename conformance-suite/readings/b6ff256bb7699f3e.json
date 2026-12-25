@@ -1,6 +1,9 @@
 {"rule-digest": "b6ff256bb7699f3e",
  "parts": [
   {"id": "high", "text": "HIGH-VALUE", "observable": "yes", "restricts": "no"},
-  {"id": "low", "text": "LOW-VALUE", "observable": "yes", "restricts": "no"}],
+  {"id": "low", "text": "LOW-VALUE", "observable": "yes", "restricts": "no"},
+  {"id": "class-clause", "text": "as literals of the CLASS clause they are the native ones under another program collating sequence", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-VI_4_5_4-7-low-value-85", "test-digest": "b9f10e011b622096", "shows": ["high", "low", "class-clause"], "how": "read", "reader": "opus"},
+  {"test": "low_value_in_the_class_clause_1985", "test-digest": "69e9693a4acc126e", "shows": ["low", "class-clause"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_native_sequence_figuratives", "test-digest": "70b9b0141ac0fd88", "shows": ["high"], "how": "read", "reader": "opus"}]}

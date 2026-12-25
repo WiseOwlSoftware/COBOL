@@ -2,7 +2,7 @@
       *> id: pb548-set-unrestricted-into-restricted-control
       *> rules: [GR-13.18.60.4-23, SR-14.9.39.3-19,
       *>    2014-SR-14.9.35.2-19, 2014-GR-13.18.60.3-22,
-      *>    2002-SR-14.8.35.2-19]
+      *>    2002-SR-14.8.35.2-19, 2002-GR-13.16.58.3-15]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

@@ -17,4 +17,5 @@
   {"test": "pb1023_write_advancing_count", "test-digest": "6887e970e06212d1", "shows": ["count", "zero"], "how": "read", "reader": "opus"},
   {"test": "pb1027_plain_write_is_after_advancing_85", "test-digest": "9f45c4825d779693", "shows": ["default", "default-after"], "how": "read", "reader": "opus"},
   {"test": "pb7031_write_advancing_forms_85", "test-digest": "3ed9897f7d5488c8", "shows": ["count", "zero", "page-linage"], "how": "read", "reader": "opus"},
+  {"test": "write_advancing_bytes_between_the_lines", "test-digest": "e2beb1d57d2bc8fc", "shows": ["default", "default-after", "count", "order"], "how": "read", "reader": "opus"},
   {"test": "write_before_after_line_counter", "test-digest": "f8cc8585fe1d228c", "shows": ["default", "count", "zero", "page-linage"], "how": "read", "reader": "opus"}]}

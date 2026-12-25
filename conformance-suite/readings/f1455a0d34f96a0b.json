@@ -26,7 +26,8 @@
   {"id": "sequential-start", "text": "sequential: after START the record selected is made available", "observable": "yes", "restricts": "no"},
   {"id": "sequential-next", "text": "sequential: after READ, NEXT gives the following record", "observable": "yes", "restricts": "no"},
   {"id": "sequential-previous", "text": "sequential: after READ, PREVIOUS gives the preceding record", "observable": "yes", "restricts": "no"},
-  {"id": "sequential-none", "text": "sequential: without such a record the at end condition exists", "observable": "yes", "restricts": "no"}],
+  {"id": "sequential-none", "text": "sequential: without such a record the at end condition exists", "observable": "yes", "restricts": "no"},
+  {"id": "sequential-start-previous", "text": "sequential: after START, PREVIOUS too gives the record selected", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-12_4_5_7_4-1", "test-digest": "39ab079aaef912fe", "shows": ["collating"], "how": "read", "reader": "opus"},
   {"test": "g2_read_selection_fpi", "test-digest": "59edc3d92a462764", "shows": ["duplicate-next", "duplicate-previous", "duplicate-previous-out", "key-size"], "how": "read", "reader": "opus"},
@@ -38,7 +39,9 @@
   {"test": "pb343_read_previous_relative_2023", "test-digest": "53b7f6f192abfb42", "shows": ["relative-open", "relative-start", "relative-next", "relative-previous", "relative-none"], "how": "read", "reader": "opus"},
   {"test": "pb344_read_previous_indexed_2023", "test-digest": "71cd07eaa77c2c0f", "shows": ["indexed-open-next", "indexed-open-previous", "indexed-start-next", "indexed-previous", "indexed-none"], "how": "read", "reader": "opus"},
   {"test": "pb352_start_sequential_first_last", "test-digest": "e9ca428ff9071b2e", "shows": ["unsuccessful-start", "sequential-start", "sequential-none"], "how": "read", "reader": "opus"},
+  {"test": "pb6527_read_previous_after_start_seq", "test-digest": "8dd16ab9cc7fa2df", "shows": ["unsuccessful-start", "sequential-start", "sequential-next", "sequential-previous", "sequential-none", "sequential-start-previous"], "how": "read", "reader": "opus"},
   {"test": "read-previous-after-open-indexed", "test-digest": "ff03c6910644836b", "shows": ["indexed-open-next", "indexed-open-previous"], "how": "read", "reader": "opus"},
   {"test": "read_next_after_failure_46", "test-digest": "c0500b078eb545f8", "shows": ["unsuccessful-read", "unsuccessful-start"], "how": "read", "reader": "opus"},
   {"test": "read_next_passes_over_suppressed_records", "test-digest": "6862d3b0571d01ca", "shows": ["suppressed", "indexed-start-next", "indexed-start-previous", "indexed-next"], "how": "read", "reader": "opus"},
-  {"test": "read_previous_after_start", "test-digest": "78c2af4240a11712", "shows": ["relative-open", "relative-previous", "relative-none", "sequential-none"], "how": "read", "reader": "opus"}]}
+  {"test": "read_previous_after_start", "test-digest": "78c2af4240a11712", "shows": ["relative-open", "relative-previous", "relative-none", "sequential-none"], "how": "read", "reader": "opus"},
+  {"test": "read_previous_after_start_sequential", "test-digest": "4eb81a04d003879c", "shows": ["sequential-previous", "sequential-none", "sequential-start-previous"], "how": "read", "reader": "opus"}]}

@@ -14,6 +14,7 @@
   {"test": "r02-unstring-into-alphanumeric-edited", "test-digest": "f1a0dba83b511ac6", "shows": ["category"], "how": "read", "reader": "opus"},
   {"test": "r02-unstring-into-binary", "test-digest": "2a09897bef5783f0", "shows": ["usage"], "how": "read", "reader": "opus"},
   {"test": "r02-unstring-into-numeric-edited", "test-digest": "7f496198666d6242", "shows": ["category"], "how": "read", "reader": "opus"},
+  {"test": "r02-unstring-into-scaled", "test-digest": "12b68ae7e6bdfd4d", "shows": ["no-p"], "how": "read", "reader": "opus"},
   {"test": "unstring-into-boolean", "test-digest": "b572f589eff49fd0", "shows": ["category"], "how": "read", "reader": "opus"},
   {"test": "unstring-into-national-edited", "test-digest": "8368d970e4680dfa", "shows": ["category"], "how": "read", "reader": "opus"},
   {"test": "unstring-operand-refusal-control", "test-digest": "85f771a1a30e9fad", "shows": ["national"], "how": "read", "reader": "opus"}]}

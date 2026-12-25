@@ -18,8 +18,11 @@
   {"id": "identifier-4", "text": "the same holds of identifier-4", "observable": "yes", "restricts": "no"},
   {"id": "identifier-5", "text": "the same holds of identifier-5", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-SR-VI_6_18_3-1", "test-digest": "d20caa265d14f939", "shows": ["unsigned", "alphabetic", "alphanumeric-edited", "numeric-edited"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_21_3-3", "test-digest": "7d38416fe1be2e06", "shows": ["unsigned", "signed", "alphabetic", "alphanumeric-edited", "numeric-edited"], "how": "read", "reader": "opus"},
   {"test": "inspect_national_and_boolean_items", "test-digest": "e36a753a82181618", "shows": ["boolean", "national", "national-edited", "numeric-edited-national", "unsigned-national"], "how": "read", "reader": "opus"},
   {"test": "inspect_replacing_keeps_the_sign", "test-digest": "97d68842e0cef830", "shows": ["sign-kept"], "how": "read", "reader": "opus"},
+  {"test": "inspect_signed_and_edited_operands", "test-digest": "dc4d9e80123822b0", "shows": ["signed", "sign-kept", "alphanumeric", "operand", "identifier-3", "identifier-4", "identifier-5"], "how": "read", "reader": "opus"},
   {"test": "pb1127_inspect_constant_name_operands", "test-digest": "144cfaa2b1f2d5ee", "shows": ["alphanumeric", "boolean", "national"], "how": "read", "reader": "opus"},
   {"test": "pb8184_inspect_signed_national_characters", "test-digest": "c2129226a7d6dc5f", "shows": ["sign-kept", "unsigned-national", "signed-national"], "how": "read", "reader": "opus"},
   {"test": "pb856_inspect_national_identifier_operands", "test-digest": "8460e632f51f1478", "shows": ["national", "operand", "identifier-3", "identifier-4", "identifier-5"], "how": "read", "reader": "opus"},

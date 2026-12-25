@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: SR-13_18_32_3-2
-      *> rules: [SR-13.18.32.3-2, 2014-FMT-13.16.1, FMT-13.16.2]
+      *> rules: [SR-13.18.32.3-2, 2014-FMT-13.16.1, FMT-13.16.2,
+      *>    2014-SR-13.18.32.2-2]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---

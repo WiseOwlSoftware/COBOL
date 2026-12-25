@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-annuity-argument-classes
       *> rules: [2002-AR-15.8.2-1, 2002-AR-15.8.2-3, 2014-AR-15.9.2-3,
-      *>    2014-FMT-15.9.1]
+      *>    2014-FMT-15.9.1, 2002-FMT-15.8.1]
       *> accept: [2002, 2014]
       *> requires: [A.3-23, A.3-46, A.4.12]
       *> source-format: fixed

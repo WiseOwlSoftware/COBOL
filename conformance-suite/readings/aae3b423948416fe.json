@@ -3,6 +3,10 @@
   {"id": "no-fill", "text": "as an alphanumeric move without space filling", "observable": "yes", "restricts": "no"},
   {"id": "delimited", "text": "up to the delimiter, which is not transferred, or the end of either item", "observable": "yes", "restricts": "no"},
   {"id": "size", "text": "SIZE: the whole content, until the receiving item is full", "observable": "yes", "restricts": "no"},
-  {"id": "several-characters", "text": "a delimiter of several characters is encountered only as a whole", "observable": "yes", "restricts": "no"}],
+  {"id": "several-characters", "text": "a delimiter of several characters is encountered only as a whole", "observable": "yes", "restricts": "no"},
+  {"id": "first-character", "text": "a delimiter that is the first character of the sending item is encountered: nothing of that item is transferred", "observable": "yes", "restricts": "no"},
+  {"id": "each-sender", "text": "the behavior is repeated for each of several sending items before one DELIMITED BY phrase: each stops at its own delimiter", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_6_25_4-4", "test-digest": "d56f5dcf98a418b0", "shows": ["no-fill", "delimited", "size"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VI_6_25_4-4", "test-digest": "d56f5dcf98a418b0", "shows": ["no-fill", "delimited", "size"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf02_03", "test-digest": "4cadc387658cc9ce", "shows": ["no-fill", "delimited", "size", "several-characters"], "how": "read", "reader": "opus"},
+  {"test": "string-delimiter-in-each-sender-85", "test-digest": "60976addafdfa2e6", "shows": ["no-fill", "delimited", "first-character", "each-sender"], "how": "read", "reader": "opus"}]}

@@ -6,6 +6,7 @@
  "pairs": [
   {"test": "g2002-call-on-overflow-operands", "test-digest": "5c57149cf780bd63", "shows": ["specified", "implied"], "how": "read", "reader": "opus"},
   {"test": "l1_call_by_reference_receiving_operand", "test-digest": "d5790520b8823c7c", "shows": ["specified", "implied"], "how": "read", "reader": "opus"},
+  {"test": "pb128-call-constant-by-reference", "test-digest": "ec66c1ec8985bd35", "shows": ["specified"], "how": "read", "reader": "opus"},
   {"test": "pb258_call_address_identifier_sending", "test-digest": "8e44e100b467875b", "shows": ["specified", "implied", "prototype"], "how": "read", "reader": "opus"},
   {"test": "pb8040_call_creates_element", "test-digest": "c5c20bdfccf98a8c", "shows": ["specified"], "how": "read", "reader": "opus"},
   {"test": "pb8040_call_overflow", "test-digest": "94854ceba6607520", "shows": ["specified", "prototype"], "how": "read", "reader": "opus"}]}

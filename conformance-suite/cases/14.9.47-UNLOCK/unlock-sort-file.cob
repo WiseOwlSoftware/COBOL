@@ -2,7 +2,8 @@
       *> id: unlock-sort-file
       *> rules: [SR-14.9.47.3-1, 2014-SR-14.9.43.2-1,
       *>     2002-SR-14.8.43.2-1, SR-9.1.19-p2, 2002-SR-13.3.5.2-3,
-      *>    2014-SR-13.4.5.2-3, SR-13.4.6.3-3]
+      *>    2014-SR-13.4.5.2-3, SR-13.4.6.3-3, 2002-SR-9.1.16-p2,
+      *>    2014-SR-9.1.16-p2]
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: unlock-sort-merge-refusal-control
       *> requires: [A.4.7]

@@ -5,4 +5,5 @@
   {"id": "random", "text": "a random READ by an alternate key with duplicates, no sequential access: the status is not 02", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_29_3-24", "test-digest": "c78a1bd87d16ac38", "shows": ["next"], "how": "read", "reader": "opus"},
-  {"test": "pb5117_random_read_dup_status", "test-digest": "e896f35ff32a5d93", "shows": ["next", "random"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5117_random_read_dup_status", "test-digest": "e896f35ff32a5d93", "shows": ["next", "random"], "how": "read", "reader": "opus"},
+  {"test": "pb5579_indexed_write_rewrite_keys_2002", "test-digest": "2a2d1dab5270e157", "shows": ["next", "previous"], "how": "read", "reader": "opus"}]}

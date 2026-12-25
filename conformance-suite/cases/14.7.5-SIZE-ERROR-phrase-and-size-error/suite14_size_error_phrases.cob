@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: suite14_size_error_phrases
       *> rules: [GR-14.7.5-p1, GR-14.7.5-p6, GR-14.7.5-L2.3,
-      *>    2014-GR-14.7.4-3, 2014-GR-14.9.11.3-6]
+      *>    2014-GR-14.7.4-3, 2014-GR-14.9.11.3-6, GR-14.7.5-3]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

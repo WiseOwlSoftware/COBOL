@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-RV-15_46-T1_4-refuse
       *> rules: [2002-RV-15.46-T1.4, 2014-RV-15.54-T1.4, RV-15.58.1-T1.4,
-      *>    2002-SR-8.4.2.2.2-9]
+      *>    2002-SR-8.4.2.2.2-9, 2014-SR-8.4.2.2.2-11, SR-8.4.3.2.3-11]
       *> flag: {kind: syntax, at: {from: 2002},
       *>    why: "The row gives the type of the function, and SR11 of the
       *>    function-identifier, a syntax rule, bars a numeric function

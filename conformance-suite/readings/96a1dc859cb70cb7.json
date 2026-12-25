@@ -28,5 +28,7 @@
   {"test": "pb929_set_sr10_interface_receiver_senders", "test-digest": "5102298d6968e759", "shows": ["inheriting", "null"], "how": "read", "reader": "opus"},
   {"test": "set-interface-from-active-class-factory", "test-digest": "5e4afe6e511e83cb", "shows": ["active-class-factory"], "how": "read", "reader": "opus"},
   {"test": "set-interface-from-active-class-factory-control", "test-digest": "49dcc6ddd6db4a5d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "set-interface-from-the-inherited-interface", "test-digest": "4946aaf586547ca2", "shows": ["interface"], "how": "read", "reader": "opus"},
+  {"test": "set-interface-from-the-inherited-interface-control", "test-digest": "dab8eb1f76ec43c2", "shows": ["inheriting"], "how": "read", "reader": "opus"},
   {"test": "set-interface-from-universal-object-reference", "test-digest": "5139194ddba47f87", "shows": ["one-of"], "how": "read", "reader": "opus"},
   {"test": "set-interface-from-universal-object-reference-control", "test-digest": "66d9909fb4ce2507", "shows": [], "how": "read", "reader": "opus"}]}

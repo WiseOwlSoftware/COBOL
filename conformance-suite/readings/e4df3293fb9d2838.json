@@ -1,4 +1,7 @@
 {"rule-digest": "e4df3293fb9d2838",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
- "pairs": []}
+ "pairs": [
+  {"test": "pb451-classname-sender-factory-not-implements", "test-digest": "a6aa1512b0298d53", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb451-classname-sender-factory-not-implements-control", "test-digest": "219269029d8aa7a1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb451_set_format5_class_name_sender", "test-digest": "97cf4ad3616a60ec", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: exit_raising_interface_that_inherits
-*> rules: [2002-SR-14.8.13.2-5, 2014-SR-14.9.13.2-5, SR-14.9.14.3-5]
+*> rules: [2002-SR-14.8.13.2-5, 2014-SR-14.9.13.2-5, SR-14.9.14.3-5,
+*>    2014-SR-14.9.17.2-4]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

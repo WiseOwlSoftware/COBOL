@@ -1,8 +1,16 @@
 {"rule-digest": "d784622fed2ec4bf",
  "parts": [
   {"id": "sending", "text": "identifier-1 is a numeric data item", "observable": "yes", "restricts": "yes"},
-  {"id": "receiving", "text": "identifier-2 is a numeric data item", "observable": "yes", "restricts": "yes"}],
+  {"id": "receiving", "text": "identifier-2 is a numeric data item", "observable": "yes", "restricts": "yes"},
+  {"id": "later-sending", "text": "format 1: a later identifier-1 is a numeric data item too", "observable": "yes", "restricts": "yes"},
+  {"id": "later-receiving", "text": "format 1: a later identifier-2 is a numeric data item too", "observable": "yes", "restricts": "yes"},
+  {"id": "format-2-sending", "text": "format 2: identifier-1 is a numeric data item", "observable": "yes", "restricts": "yes"},
+  {"id": "format-2-after-to", "text": "format 2: identifier-2, between TO and GIVING, is a numeric data item", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "add-1985-format-1-second-receiving-edited", "test-digest": "37da25c126642208", "shows": ["receiving", "later-receiving"], "how": "read", "reader": "opus"},
+  {"test": "add-1985-format-1-second-sending-edited", "test-digest": "c0f87e5d8841d58e", "shows": ["sending", "later-sending"], "how": "read", "reader": "opus"},
+  {"test": "add-1985-format-2-operand-after-to-edited", "test-digest": "31262b8fd139c54f", "shows": ["format-2-after-to"], "how": "read", "reader": "opus"},
+  {"test": "add-1985-format-2-sending-edited", "test-digest": "4035962e6411dc92", "shows": ["format-2-sending"], "how": "read", "reader": "opus"},
   {"test": "g2-add-sr2-cd-numeric-ws", "test-digest": "6fc22c5924829d51", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14-add-receiving-alphabetic", "test-digest": "44c62af02691ee84", "shows": ["receiving"], "how": "read", "reader": "opus"},
   {"test": "suite14-add-receiving-alphanumeric", "test-digest": "108fd0f4713206d5", "shows": ["receiving"], "how": "read", "reader": "opus"},

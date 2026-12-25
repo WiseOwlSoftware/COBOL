@@ -1,6 +1,9 @@
 {"rule-digest": "3f33d106a11d4bad",
  "parts": [
   {"id": "a", "text": "based unassociated item or type declaration: receiving-item length", "observable": "yes", "restricts": "no"},
-  {"id": "b", "text": "otherwise sending-item length", "observable": "yes", "restricts": "no"}],
+  {"id": "b", "text": "otherwise sending-item length", "observable": "yes", "restricts": "no"},
+  {"id": "subordinate", "text": "any data description entry subordinate to that of argument-1: the table with the DEPENDING phrase stands under a group in the group", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-RV-15_39_3-4", "test-digest": "9a263c5ff05b3113", "shows": ["b"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-RV-15_39_3-4", "test-digest": "9a263c5ff05b3113", "shows": ["b"], "how": "read", "reader": "opus"},
+  {"test": "length_of_a_based_entry_and_a_type_with_depending", "test-digest": "3a6848a9881c21cf", "shows": ["a", "b", "subordinate"], "how": "read", "reader": "opus"},
+  {"test": "pb7277_length_receiving_odo_outside", "test-digest": "401526fe3098046b", "shows": ["a"], "how": "read", "reader": "opus"}]}

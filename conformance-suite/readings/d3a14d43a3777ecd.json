@@ -34,6 +34,7 @@
   {"test": "national_alphabets_of_10646_agree", "test-digest": "f933eaf04e885c74", "shows": ["ucs"], "how": "read", "reader": "opus"},
   {"test": "national_key_defaults_to_the_native_sequence", "test-digest": "11fec48cf348b26a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1095_class_in_also_group", "test-digest": "91cad6a6ff1de90f", "shows": ["also", "also-later", "symbolic"], "how": "read", "reader": "opus"},
+  {"test": "pb110-symbolic-locale-alphabet", "test-digest": "0775e33ea7b0a244", "shows": ["locale-set"], "how": "read", "reader": "opus"},
   {"test": "pb7655_char_standard1_positions_2002", "test-digest": "ed3efff1f48c380b", "shows": ["standard"], "how": "read", "reader": "opus"},
   {"test": "suite02_national_sequence_native", "test-digest": "74afdf8bbe8a5759", "shows": ["native-national"], "how": "read", "reader": "opus"},
   {"test": "suite02_national_sequence_ucs_4", "test-digest": "42e6a760ad6c9153", "shows": ["literals", "ucs-order"], "how": "read", "reader": "opus"},

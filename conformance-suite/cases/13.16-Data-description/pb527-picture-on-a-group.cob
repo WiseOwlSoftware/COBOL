@@ -2,7 +2,7 @@
       *> id: pb527-picture-on-a-group
       *> rules: [2002-SR-13.14.2-11, 2014-SR-13.16.2-11, SR-13.16.3-11,
       *>    SR-13.18.40.3-1, 2014-SR-13.18.40.2-1,
-      *>    1985-GR-VI.5.3.4-1]
+      *>    1985-GR-VI.5.3.4-1, 2002-SR-13.16.38.2-1]
       *> flag: {kind: syntax, at: {from: 85},
       *>    why: "the PICTURE clause and the subordinate entries that
       *>    make the item a group are both in the source text"}

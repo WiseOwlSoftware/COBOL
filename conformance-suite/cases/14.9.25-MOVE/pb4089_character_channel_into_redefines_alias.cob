@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb4089_character_channel_into_redefines_alias
-*> rules: [GR-14.9.25.4-4, GR-14.9.22.4-7, 2014-GR-14.9.24.3-4]
+*> rules: [GR-14.9.25.4-4, GR-14.9.22.4-7, 2014-GR-14.9.24.3-4,
+*>    2014-GR-14.9.21.3-7]
 *> accept: {from: 2014}
 *> source-format: free
 *>---

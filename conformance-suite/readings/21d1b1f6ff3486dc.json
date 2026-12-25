@@ -1,5 +1,7 @@
 {"rule-digest": "21d1b1f6ff3486dc",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "non-numeric", "text": "a data-name-1 that is not numeric is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "c13d-occurs-depending-on-non-integer", "test-digest": "308522af613a110a", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-occurs-depending-on-non-integer", "test-digest": "308522af613a110a", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "occurs-depending-on-an-alphanumeric-item", "test-digest": "2b1fcae1d1269d57", "shows": ["non-numeric"], "how": "read", "reader": "opus"}]}

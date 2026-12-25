@@ -6,4 +6,5 @@
   {"id": "digit-equal-to-base", "text": "the digit equal to the base is an incorrect argument at execution", "observable": "yes", "restricts": "no"},
   {"id": "letter-outside-base", "text": "a letter of A to F whose value is not below the base is an incorrect argument at execution", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "AR-15_12_3-2", "test-digest": "1cd624741c517558", "shows": ["accept"], "how": "read", "reader": "opus"}]}
+  {"test": "AR-15_12_3-2", "test-digest": "1cd624741c517558", "shows": ["accept"], "how": "read", "reader": "opus"},
+  {"test": "baseconvert_argument_values_excluded", "test-digest": "fb5ee31a88955406", "shows": ["accept", "excl", "digit-equal-to-base", "letter-outside-base"], "how": "read", "reader": "opus"}]}

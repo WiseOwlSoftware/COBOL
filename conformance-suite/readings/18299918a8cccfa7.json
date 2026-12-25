@@ -1,5 +1,7 @@
 {"rule-digest": "18299918a8cccfa7",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "shorter-object", "text": "the shorter operand is the object", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb297_figurative_refmod_relation", "test-digest": "77d013913ad668f1", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb297_figurative_refmod_relation", "test-digest": "77d013913ad668f1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85_nonnumeric_comparison_by_character_positions", "test-digest": "92ca74fa671c38ee", "shows": ["rule", "shorter-object"], "how": "read", "reader": "opus"}]}

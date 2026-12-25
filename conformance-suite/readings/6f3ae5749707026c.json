@@ -5,6 +5,7 @@
   {"id": "last", "text": "LAST is taken", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_8_37_2-2", "test-digest": "6bcd72d0fde9d288", "shows": ["first"], "how": "read", "reader": "opus"},
+  {"test": "pb352-start-sequential-key-phrase", "test-digest": "330f3caea8c8e548", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb352-start-sequential-no-phrase", "test-digest": "04e900ffffd2f1f0", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb352-start-sequential-no-phrase-control", "test-digest": "0bf256e496744599", "shows": ["first"], "how": "read", "reader": "opus"},
   {"test": "pb352_start_sequential_first_last", "test-digest": "e9ca428ff9071b2e", "shows": ["first", "last"], "how": "read", "reader": "opus"},

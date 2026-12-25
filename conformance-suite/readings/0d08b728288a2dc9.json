@@ -12,6 +12,7 @@
   {"id": "operands", "text": "identifier-3, identifier-4 and identifier-5 are data items treated in the same way", "observable": "yes", "restricts": "no"},
   {"id": "format-3", "text": "the rule in format 3", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-14_8_21_3-3", "test-digest": "7d38416fe1be2e06", "shows": ["alphabetic", "edited", "alphanumeric-edited", "unsigned", "signed"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_21_3-3-2", "test-digest": "8e9ab932d2b2e2e8", "shows": ["alphabetic", "boolean-national", "usage-national", "signed", "sign-kept", "operands"], "how": "read", "reader": "opus"},
   {"test": "inspect_national_and_boolean_items", "test-digest": "e36a753a82181618", "shows": ["boolean-national", "usage-national"], "how": "read", "reader": "opus"},
   {"test": "inspect_replacing_keeps_the_sign", "test-digest": "97d68842e0cef830", "shows": ["sign-kept"], "how": "read", "reader": "opus"},

@@ -5,4 +5,6 @@
   {"id": "rewritten", "text": "a REWRITE that creates a duplicate puts the record last", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_29_3-23", "test-digest": "a6d507c187d50511", "shows": ["previous", "rewritten"], "how": "read", "reader": "opus"},
-  {"test": "l1_start_dup_set_entry", "test-digest": "e8e441c28ee55353", "shows": ["written", "previous"], "how": "read", "reader": "opus"}]}
+  {"test": "l1_rewrite_alt_key_order", "test-digest": "53f07fafc05b14ad", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1_start_dup_set_entry", "test-digest": "e8e441c28ee55353", "shows": ["written", "previous"], "how": "read", "reader": "opus"},
+  {"test": "pb5579_indexed_write_rewrite_keys_2002", "test-digest": "2a2d1dab5270e157", "shows": ["written", "previous"], "how": "read", "reader": "opus"}]}

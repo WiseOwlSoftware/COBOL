@@ -16,6 +16,7 @@
        PROGRAM-ID. SUBCOMP3.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
+       01  W1 PIC 9 VALUE 0.
        01  A PIC 9(10) VALUE 7.
        01  B PIC 9(10) VALUE 12.
        01  V PIC V9(9) VALUE 0.
@@ -36,7 +37,7 @@
        01  Y-E PIC 9.99.
        PROCEDURE DIVISION.
        MAIN-P.
-           SUBTRACT A FROM B GIVING C.
+           SUBTRACT W1 A FROM B GIVING C.
 <<         SUBTRACT CORRESPONDING G1 FROM G3.
            MOVE C TO C-E.
            MOVE X OF G2 TO X-E.

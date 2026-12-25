@@ -3,10 +3,13 @@
   {"id": "both-forms", "text": "both forms of abbreviation are used within one sequence", "observable": "yes", "restricts": "no"},
   {"id": "insertion", "text": "the last stated subject and relational operator take the place of the omitted ones", "observable": "yes", "restricts": "no"},
   {"id": "table-1", "text": "the result of the implied insertion complies with table 1", "observable": "yes", "restricts": "yes"},
-  {"id": "ends", "text": "the insertion ends at a complete simple condition, whose subject and operator then count", "observable": "yes", "restricts": "no"}],
+  {"id": "ends", "text": "the insertion ends at a complete simple condition, whose subject and operator then count", "observable": "yes", "restricts": "no"},
+  {"id": "ends-without-relation", "text": "after a complete simple condition that is no relation condition nothing is inserted: an operand alone is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-VI_6_3_3-p3", "test-digest": "034f1c12c194b305", "shows": ["table-1"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_6_3_3-p3-control", "test-digest": "8001214089b62b01", "shows": ["insertion"], "how": "read", "reader": "opus"},
   {"test": "g85_f11_02", "test-digest": "16372bfafded905d", "shows": ["both-forms", "insertion", "ends"], "how": "read", "reader": "opus"},
+  {"test": "operand-alone-after-a-class-condition-85", "test-digest": "a4ba630098ec4f41", "shows": ["ends-without-relation"], "how": "read", "reader": "opus"},
+  {"test": "operand-alone-after-a-class-condition-85-control", "test-digest": "a617cc50f4e3d0d1", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7030_abbreviated_relations_85", "test-digest": "c286bec705931bd9", "shows": ["insertion"], "how": "read", "reader": "opus"},
   {"test": "r85-abbreviated-relation-after-a-new-subject", "test-digest": "a07f6254f909a126", "shows": ["ends"], "how": "read", "reader": "opus"}]}

@@ -1,4 +1,7 @@
 {"rule-digest": "a92d15f5b52b826a",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "fraction", "text": "a literal with a digit position to the right of the decimal point, a zero too, is no integer: refused where an integer is required", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-GR-III_2-p141", "test-digest": "3a69355c3cbe2d25", "shows": ["fraction"], "how": "read", "reader": "opus"},
+  {"test": "pb7028_integer_forms_85", "test-digest": "4ace4d1ce9b1802b", "shows": ["rule"], "how": "read", "reader": "opus"}]}

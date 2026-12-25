@@ -6,8 +6,10 @@
   {"id": "identifier-4", "text": "identifier-4 alone is of category national", "observable": "yes", "restricts": "yes"},
   {"id": "identifier-5", "text": "identifier-5 alone is not of category national", "observable": "yes", "restricts": "yes"},
   {"id": "literal-1", "text": "literal-1 alone is of category national", "observable": "yes", "restricts": "yes"},
-  {"id": "literal-2", "text": "literal-2 alone is of category national", "observable": "yes", "restricts": "yes"}],
+  {"id": "literal-2", "text": "literal-2 alone is of category national", "observable": "yes", "restricts": "yes"},
+  {"id": "identifier-4-not-national", "text": "identifier-4 alone is not of category national: a later receiving item, the first one complying", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2014-SR-14_9_44_2-3", "test-digest": "ace56aa1f4168604", "shows": ["identifier-4-not-national"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_44_2-3-2", "test-digest": "03a671ac05b2dc4c", "shows": ["literal-1"], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_48_3-3", "test-digest": "e8051a8232f77253", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb979_unstring_any_length_national", "test-digest": "cbf27d72100f4d47", "shows": [], "how": "read", "reader": "opus"},

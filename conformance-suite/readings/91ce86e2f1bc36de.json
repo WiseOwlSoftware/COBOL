@@ -6,7 +6,8 @@
   {"id": "variable-length", "text": "The data items identified by key data-names shall not be variable-length data items", "observable": "no", "restricts": "yes", "clause": "§2002:13.16.36.2", "quote": "Has a variable-occurrence data item subordinate to it"},
   {"id": "occurs", "text": "it shall not be described with an OCCURS clause", "observable": "yes", "restricts": "yes"},
   {"id": "under-occurs", "text": "it shall not be subordinate to an entry that is also subordinate to data-name-2 and contains an OCCURS clause", "observable": "yes", "restricts": "yes"},
-  {"id": "outer-occurs", "text": "e) the table itself lies in an outer table: the key is subordinate to an OCCURS that is not subordinate to data-name-2, and is legal", "observable": "yes", "restricts": "no"}],
+  {"id": "outer-occurs", "text": "e) the table itself lies in an outer table: the key is subordinate to an OCCURS that is not subordinate to data-name-2, and is legal", "observable": "yes", "restricts": "no"},
+  {"id": "later-key", "text": "a) only a later key data-name of the KEY phrase is outside the table: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_8_36_2-14", "test-digest": "8b3a86cce8d8dda4", "shows": ["under-occurs"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_36_2-14-control", "test-digest": "b8347f1971850419", "shows": [], "how": "read", "reader": "opus"},
@@ -22,4 +23,6 @@
   {"test": "pb1173-sort-table-key-inner-occurs-control", "test-digest": "62623225ea4f5354", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1173-sort-table-key-outside-table", "test-digest": "fb9686309a74b63d", "shows": ["in-table"], "how": "read", "reader": "opus"},
   {"test": "pb1173-sort-table-key-outside-table-control", "test-digest": "4f705485ca64fb48", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "sort-table-second-key-outside-table", "test-digest": "4c2e50b2bae4937f", "shows": ["in-table", "later-key"], "how": "read", "reader": "opus"},
+  {"test": "sort-table-second-key-outside-the-table", "test-digest": "7c87376db1bf1653", "shows": ["in-table", "later-key"], "how": "read", "reader": "opus"},
   {"test": "sort_table_key_in_an_inner_table", "test-digest": "174a17f425bfbf99", "shows": ["outer-occurs"], "how": "read", "reader": "opus"}]}

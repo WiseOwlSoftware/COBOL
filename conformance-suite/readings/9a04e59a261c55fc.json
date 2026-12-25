@@ -3,9 +3,11 @@
   {"id": "type", "text": "headers identify the type of information", "observable": "no", "restricts": "no", "clause": "§1985:VI.3.2", "quote": "Paragraph headers identify the type of information contained in the paragraph."},
   {"id": "optional", "text": "the other paragraphs are optional", "observable": "yes", "restricts": "no"},
   {"id": "first", "text": "PROGRAM-ID must be the first paragraph", "observable": "yes", "restricts": "yes"},
-  {"id": "order", "text": "the others follow in the order of the format", "observable": "yes", "restricts": "yes"}],
+  {"id": "order", "text": "the others follow in the order of the format", "observable": "yes", "restricts": "yes"},
+  {"id": "name", "text": "the name of the program must be given: a PROGRAM-ID paragraph without a program-name is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-VI_3_2-p1-control-85", "test-digest": "995dfc1e4b267ade", "shows": ["optional"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_3_2-p1-first-85", "test-digest": "ae088afad164de82", "shows": ["first"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_3_2-p1-order-85", "test-digest": "bb81459576747a47", "shows": ["order"], "how": "read", "reader": "opus"},
-  {"test": "pb7029-identification-paragraphs-85", "test-digest": "368686528e463fa3", "shows": ["optional"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7029-identification-paragraphs-85", "test-digest": "368686528e463fa3", "shows": ["optional"], "how": "read", "reader": "opus"},
+  {"test": "program-id-without-a-program-name-85", "test-digest": "fe58cd10209990a3", "shows": ["name"], "how": "read", "reader": "opus"}]}

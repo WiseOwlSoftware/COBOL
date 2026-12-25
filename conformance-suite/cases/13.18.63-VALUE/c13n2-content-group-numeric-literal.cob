@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: c13n2-content-group-numeric-literal
       *> rules: [SR-13.18.63.3-36, SR-13.18.63.3-13, SR-13.18.63.3-4,
-      *>    2014-SR-13.18.63.2-4, 2002-SR-13.16.61.2-4]
+      *>    2014-SR-13.18.63.2-4, 2002-SR-13.16.61.2-4,
+      *>    2002-SR-13.16.61.2-11, 2014-SR-13.18.63.2-12]
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: c13n2-content-group-numeric-literal-ok
       *> requires: [A.4.14]

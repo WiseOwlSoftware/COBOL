@@ -3,4 +3,5 @@
   {"id": "key-set", "text": "the record is written under the value that the program put in the prime key", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-14_9_51_4-37", "test-digest": "1996f70f1280d990", "shows": ["key-set"], "how": "read", "reader": "opus"},
-  {"test": "l1c38_write_key_any_order", "test-digest": "d214e70a13a29672", "shows": ["key-set"], "how": "read", "reader": "opus"}]}
+  {"test": "l1c38_write_key_any_order", "test-digest": "d214e70a13a29672", "shows": ["key-set"], "how": "read", "reader": "opus"},
+  {"test": "pb5579_indexed_write_rewrite_keys_2002", "test-digest": "2a2d1dab5270e157", "shows": ["key-set"], "how": "read", "reader": "opus"}]}

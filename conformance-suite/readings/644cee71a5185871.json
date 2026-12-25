@@ -2,4 +2,5 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-RV-15_33_3-1", "test-digest": "d807a86c4a0e8f60", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-RV-15_33_3-1", "test-digest": "d807a86c4a0e8f60", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "algebraic_extremes_by_the_description", "test-digest": "f7b320384bc19618", "shows": ["rule"], "how": "read", "reader": "opus"}]}

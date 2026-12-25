@@ -2,8 +2,10 @@
  "parts": [
   {"id": "unsigned", "text": "unsigned", "observable": "yes", "restricts": "yes"},
   {"id": "integer", "text": "integer data item", "observable": "yes", "restricts": "yes"},
-  {"id": "no-p", "text": "description does not contain the PICTURE symbol 'P'", "observable": "yes", "restricts": "yes"}],
+  {"id": "no-p", "text": "description does not contain the PICTURE symbol 'P'", "observable": "yes", "restricts": "yes"},
+  {"id": "numeric", "text": "an item that is not numeric is no integer data item", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "g85-relative-key-not-integer", "test-digest": "535f55a03d003e46", "shows": ["integer"], "how": "read", "reader": "opus"},
   {"test": "pb699-relative-key-not-unsigned-integer", "test-digest": "cb2c84c09394689d", "shows": ["unsigned"], "how": "read", "reader": "opus"},
-  {"test": "pb699-relative-key-with-p", "test-digest": "0ddca06ed985f403", "shows": ["no-p"], "how": "read", "reader": "opus"}]}
+  {"test": "pb699-relative-key-with-p", "test-digest": "0ddca06ed985f403", "shows": ["no-p"], "how": "read", "reader": "opus"},
+  {"test": "relative-key-alphanumeric", "test-digest": "3d4b39c2c4d16081", "shows": ["numeric"], "how": "read", "reader": "opus"}]}

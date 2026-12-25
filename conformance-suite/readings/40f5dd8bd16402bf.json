@@ -1,5 +1,9 @@
 {"rule-digest": "40f5dd8bd16402bf",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "by", "text": "an index data item as identifier-2, the operand after BY, is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "later-operand", "text": "INITIALIZE { identifier-1 } ...: an index data item as a later identifier-1 is refused though the first complies", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "initialize-index-item", "test-digest": "85f1d9fd05cac191", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "initialize-index-item", "test-digest": "85f1d9fd05cac191", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "initialize-second-item-index", "test-digest": "9fd8a5e5f6669b92", "shows": ["rule", "later-operand"], "how": "read", "reader": "opus"},
+  {"test": "r85-initialize-by-an-index-data-item", "test-digest": "f23e361511a1d1fd", "shows": ["by"], "how": "read", "reader": "opus"}]}

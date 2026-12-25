@@ -1,8 +1,10 @@
 {"rule-digest": "70ebe43f7f3630d9",
  "parts": [
   {"id": "sys", "text": "the current system date and time", "observable": "yes", "restricts": "no"},
-  {"id": "fmt", "text": "formatted as argument-1 says", "observable": "yes", "restricts": "no"}],
+  {"id": "fmt", "text": "formatted as argument-1 says", "observable": "yes", "restricts": "no"},
+  {"id": "utc", "text": "formatted according to the format in argument-1: a UTC format gives the current time in UTC, not the local time with a Z", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-RV-15_34_3-2", "test-digest": "fc8070bb0147182e", "shows": ["sys"], "how": "read", "reader": "sonnet"},
-  {"test": "formatted_datetime", "test-digest": "e9776e94cfc2338b", "shows": ["fmt"], "how": "read", "reader": "sonnet"},
-  {"test": "l1_datetime_general_formats", "test-digest": "21ccf6488103d733", "shows": ["sys", "fmt"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2014-RV-15_34_3-2", "test-digest": "fc8070bb0147182e", "shows": ["sys"], "how": "read", "reader": "opus"},
+  {"test": "formatted_current_date_in_utc", "test-digest": "aceb38fdfeb659f4", "shows": ["fmt", "utc"], "how": "read", "reader": "opus"},
+  {"test": "formatted_datetime", "test-digest": "e9776e94cfc2338b", "shows": ["fmt"], "how": "read", "reader": "opus"},
+  {"test": "l1_datetime_general_formats", "test-digest": "21ccf6488103d733", "shows": ["sys", "fmt"], "how": "read", "reader": "opus"}]}

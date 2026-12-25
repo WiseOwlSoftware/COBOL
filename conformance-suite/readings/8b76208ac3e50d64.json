@@ -1,7 +1,9 @@
 {"rule-digest": "8b76208ac3e50d64",
  "parts": [
   {"id": "report-section", "text": "Data-name-1 must not be defined in the Report Section", "observable": "yes", "restricts": "yes"},
-  {"id": "qualified", "text": "Data-name-1 may be qualified", "observable": "yes", "restricts": "no"}],
+  {"id": "qualified", "text": "Data-name-1 may be qualified", "observable": "yes", "restricts": "no"},
+  {"id": "later-name", "text": "a later data-name of the CONTROL clause is defined in the Report Section, the first one is not", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb205-control-operand-report-section", "test-digest": "9db744b9f4ba643a", "shows": ["report-section"], "how": "read", "reader": "opus"},
-  {"test": "pb5573_qualified_control_name_85", "test-digest": "51a54a3e769e1b18", "shows": ["qualified"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5573_qualified_control_name_85", "test-digest": "51a54a3e769e1b18", "shows": ["qualified"], "how": "read", "reader": "opus"},
+  {"test": "second-control-is-a-sum-counter-85", "test-digest": "b8e3cf3c4e94f026", "shows": ["report-section", "later-name"], "how": "read", "reader": "opus"}]}

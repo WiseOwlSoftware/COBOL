@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: r85-sort-file-in-two-entries-control
       *> rules: [1985-SR-XI.2.3.3-1,
-      *>    2014-SR-12.4.4.2-2, 2002-SR-12.3.4.2-2, SR-12.4.5.2-2]
+      *>    2014-SR-12.4.4.2-2, 2002-SR-12.3.4.2-2, SR-12.4.5.2-2,
+      *>    SR-12.4.5.2-3]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

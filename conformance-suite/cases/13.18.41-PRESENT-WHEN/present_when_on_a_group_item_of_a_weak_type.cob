@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: present_when_on_a_group_item_of_a_weak_type
       *> rules: [SR-13.18.41.3-1, 2014-SR-13.18.41.2-1,
-      *>    2002-SR-13.16.39.2-1, 2002-SR-13.14.2-13, SR-13.16.3-14]
+      *>    2002-SR-13.16.39.2-1, 2002-SR-13.14.2-13, SR-13.16.3-14,
+      *>    2014-SR-13.16.2-14]
       *> accept: {from: 2002}
       *> requires: [A.4.14]
       *> source-format: fixed

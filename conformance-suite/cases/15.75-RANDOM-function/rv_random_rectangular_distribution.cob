@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: rv_random_rectangular_distribution
-      *> rules: [RV-15.75.1-p1, 2002-RV-15.5-T22.57]
+      *> rules: [RV-15.75.1-p1, 2002-RV-15.5-T22.57, 2002-RV-15.62-p1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

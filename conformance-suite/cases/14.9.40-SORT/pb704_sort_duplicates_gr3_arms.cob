@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb704_sort_duplicates_gr3_arms
 *> rules: [GR-14.9.40.4-3, 2014-GR-14.9.36.3-12, 2014-GR-14.9.36.3-3,
-*>    2002-GR-14.8.36.3-3]
+*>    2002-GR-14.8.36.3-3, GR-14.9.40.4-12]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

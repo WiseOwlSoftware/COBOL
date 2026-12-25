@@ -3,4 +3,5 @@
   {"id": "nonzero", "text": "a value that is not zero is accepted", "observable": "yes", "restricts": "no"},
   {"id": "zero", "text": "zero makes the result undefined", "observable": "no", "restricts": "no", "clause": "§1989:A.2.2", "quote": "then the result of such a reference is undefined"}],
  "pairs": [
+  {"test": "g85_bf41_01", "test-digest": "e42292865372527e", "shows": ["nonzero"], "how": "read", "reader": "opus"},
   {"test": "g85_bf41_02", "test-digest": "f05cdd6d7a660079", "shows": ["nonzero"], "how": "read", "reader": "opus"}]}

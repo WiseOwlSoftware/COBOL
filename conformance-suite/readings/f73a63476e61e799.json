@@ -1,10 +1,12 @@
 {"rule-digest": "f73a63476e61e799",
  "parts": [
   {"id": "low", "text": "argument-2 not below zero", "observable": "yes", "restricts": "no"},
-  {"id": "high", "text": "argument-2 below 86,400 (86,401 with LEAP-SECOND ON)", "observable": "yes", "restricts": "no"}],
+  {"id": "high", "text": "argument-2 below 86,400 (86,401 with LEAP-SECOND ON)", "observable": "yes", "restricts": "no"},
+  {"id": "numeric", "text": "an argument-2 that is no numeric value is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "combined_datetime_range_of_arguments", "test-digest": "39cef9821c231b4e", "shows": ["low", "high"], "how": "read", "reader": "sonnet"},
-  {"test": "pb1379_time_form_floor_float_carriers_off", "test-digest": "cd6ca07a6ca4da6d", "shows": ["low"], "how": "read", "reader": "sonnet"},
-  {"test": "pb6266_combined_datetime_unsigned_wide_comp5", "test-digest": "91f908aafd80dcf0", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "pb65_leap_second_on", "test-digest": "969f8c15ed23adc1", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "pb65_wide_values", "test-digest": "c067dcd4137866aa", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "combined-datetime-alphanumeric-time", "test-digest": "93173f79bfb93430", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "combined_datetime_range_of_arguments", "test-digest": "39cef9821c231b4e", "shows": ["low", "high"], "how": "read", "reader": "opus"},
+  {"test": "pb1379_time_form_floor_float_carriers_off", "test-digest": "cd6ca07a6ca4da6d", "shows": ["low"], "how": "read", "reader": "opus"},
+  {"test": "pb6266_combined_datetime_unsigned_wide_comp5", "test-digest": "91f908aafd80dcf0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb65_leap_second_on", "test-digest": "969f8c15ed23adc1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb65_wide_values", "test-digest": "c067dcd4137866aa", "shows": [], "how": "read", "reader": "opus"}]}

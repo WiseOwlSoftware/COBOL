@@ -4,6 +4,7 @@
   {"id": "paragraph", "text": "procedure-name-2 may be the name of a paragraph", "observable": "yes", "restricts": "no"},
   {"id": "section", "text": "procedure-name-2 may be the name of a section", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-SR-14_8_27_2-12", "test-digest": "520331efbfeaeabe", "shows": ["element"], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_28_3-13", "test-digest": "00f13ac6af9b6edd", "shows": ["paragraph"], "how": "read", "reader": "opus"},
   {"test": "pb440_perform_range_composition", "test-digest": "caaa5f1efe1f6aa1", "shows": ["paragraph", "section"], "how": "read", "reader": "opus"},
   {"test": "perform-paragraph-of-separate-program-control", "test-digest": "d38ec253dde6450b", "shows": [], "how": "read", "reader": "opus"},

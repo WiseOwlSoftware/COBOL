@@ -2,7 +2,8 @@
       *> id: g2-value-sr10-sub-ws
       *> rules: [2002-SR-13.16.61.2-10, 2014-SR-13.18.44.2-9,
       *>    2014-SR-13.18.63.2-11, SR-13.18.63.3-12,
-      *>    1985-GR-VI.5.15.6-2]
+      *>    1985-GR-VI.5.15.6-2, 2002-SR-13.16.42.2-10,
+      *>    SR-13.18.44.3-9]
       *> flag: {kind: syntax, at: {from: 85}, why: "the VALUE clause and the REDEFINES clause are both written in the record"}
       *> control: g2-value-sr10-sub-ws-ok
       *> source-format: fixed

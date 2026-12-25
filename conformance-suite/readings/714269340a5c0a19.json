@@ -4,4 +4,5 @@
   {"id": "type", "text": "the type is numeric", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1989-GR-A_2_25_1-p1", "test-digest": "18b6d2115b7ca40d", "shows": ["type"], "how": "read", "reader": "opus"},
+  {"test": "fn85-median-of-integers-as-an-integer", "test-digest": "759fc557c728d551", "shows": ["type"], "how": "read", "reader": "opus"},
   {"test": "g85_bf40_03", "test-digest": "11da31bcdee4506b", "shows": ["value", "type"], "how": "read", "reader": "opus"}]}

@@ -3,5 +3,6 @@
   {"id": "physical", "text": "variable-length group with PHYSICAL: length in character positions (as without it when physically located there)", "observable": "yes", "restricts": "no"},
   {"id": "pointer", "text": "not physically located: only the implementor pointer", "observable": "implementor", "restricts": "no", "clause": "§2023:15.50.4", "quote": "the returned value includes only the length of the implementor-defined pointer"}],
  "pairs": [
+  {"test": "length_of_a_group_with_a_dynamic_table", "test-digest": "96b3f0cd2efa26d5", "shows": ["physical"], "how": "read", "reader": "opus"},
   {"test": "pb7732_length_of_item_named_physical", "test-digest": "0b5e3c806034cf3d", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "suite14_length_physical", "test-digest": "58e0818f1e255345", "shows": [], "how": "read", "reader": "sonnet"}]}

@@ -1,15 +1,18 @@
 {"rule-digest": "ec7fe6006769b659",
  "parts": [
-  {"id": "rule", "text": "no reference to a nondeclarative procedure within a declarative procedure", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "no reference to a nondeclarative procedure within a declarative procedure", "observable": "yes", "restricts": "yes"},
+  {"id": "go-to", "text": "any reference: GO TO a nondeclarative procedure is refused as PERFORM is", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-IX_4_8_4-2", "test-digest": "84cd095611e43240", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "1985-GR-IX_4_8_4-2-nondeclarative-reference", "test-digest": "76d76fe876a93f11", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "1985-GR-IX_4_8_4-2-nondeclarative-reference", "test-digest": "76d76fe876a93f11", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VIII_4_8_4-2", "test-digest": "9b1870c859414572", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "1985-GR-VIII_4_8_4-2-nondeclarative-reference", "test-digest": "68f756b82c34062e", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "1985-GR-VIII_4_8_4-2-nondeclarative-reference", "test-digest": "68f756b82c34062e", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VII_4_6_4-2", "test-digest": "b35f28e95d9753b5", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "1985-GR-VII_4_6_4-2-nondeclarative-reference", "test-digest": "269f3dfef726c7f5", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "1985-GR-VII_4_6_4-2-nondeclarative-reference", "test-digest": "269f3dfef726c7f5", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-XIII_4_8_4-2", "test-digest": "983df7205b2d6897", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "1985-GR-XIII_4_8_4-2-nondeclarative-reference", "test-digest": "5be8e9b766563b4d", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "1985-GR-XIII_4_8_4-2-nondeclarative-reference", "test-digest": "5be8e9b766563b4d", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-XIII_4_9_4-2", "test-digest": "8f8a1f8b28adc3cd", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "e85-use-reporting-nondeclarative-reference", "test-digest": "759c6c1a0edb9d87", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "e85-use-reporting-nondeclarative-reference-control", "test-digest": "1d5d402077c1738a", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "e85-use-reporting-goes-to-nondeclarative", "test-digest": "231826edb2ada8c8", "shows": ["rule", "go-to"], "how": "read", "reader": "opus"},
+  {"test": "e85-use-reporting-nondeclarative-reference", "test-digest": "759c6c1a0edb9d87", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "e85-use-reporting-nondeclarative-reference-control", "test-digest": "1d5d402077c1738a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-declarative-goes-to-nondeclarative", "test-digest": "ce71a5f7115f45a6", "shows": ["rule", "go-to"], "how": "read", "reader": "opus", "places": 4}]}
