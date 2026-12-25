@@ -136,6 +136,42 @@ public sealed class RecordedFailureTests
         Assert.Equal(passes, ConformanceSuiteRunner.NotFlagged(test, diagnostics, unflagged) is null);
     }
 
+    /// <summary>A construct that is never closed may be reported where it opens or at any later line of its text (design §3.2), and at no other.</summary>
+    [Theory]
+    [InlineData(4, "", true, true)]
+    [InlineData(9, "", true, true)]
+    [InlineData(9, "", false, false)]
+    [InlineData(3, "", true, false)]
+    [InlineData(9, "B.cpy", true, false)]
+    public void AnUnclosedConstruct_MayBeReportedAtALaterLine(int line, string file, bool unclosed, bool passes)
+    {
+        SuiteTest test = PassingFlagged() with { Lines = [4], Unclosed = unclosed };
+        ConformanceSuiteRunner.Diagnostic[] reported = [new(line, new("error", "E1"), file)];
+        Assert.Equal(passes, ConformanceSuiteRunner.NotFlagged(test, reported, ConformanceSuiteRunner.NoKinds) is null);
+    }
+
+    /// <summary>A site in a library text is the marked line of that text or the line of the COPY statement (design §3.2); a path names the declared file
+    /// whose place it ends in.</summary>
+    [Theory]
+    [InlineData("x/LIB/B.cpy:2: error [COBOL0001]: said", true)]
+    [InlineData("LIB\\B.cpy:2: error [COBOL0001]: said", true)]
+    [InlineData("B.cpy:2: error [COBOL0001]: said", false)]
+    [InlineData("x/LIB/B.cpy:3: error [COBOL0001]: said", false)]
+    [InlineData("x/{id}.cob:4: error [COBOL0001]: said", true)]
+    [InlineData("x/{id}.cob:2: error [COBOL0001]: said", false)]
+    public void ASiteInALibraryText_IsFoundThereOrAtTheCopyStatement(string printed, bool passes)
+    {
+        SuiteTest flagged = PassingFlagged();
+        string folder = Path.GetDirectoryName(flagged.Source)!.Replace('\\', '/');
+        SuiteTest test = flagged with
+        {
+            Files = [$"{folder}/B.cpy", $"{folder}/LIB/B.cpy"], Lines = [4],
+            LibraryLines = new Dictionary<string, IReadOnlyList<int>> { ["LIB/B.cpy"] = [2] },
+        };
+        var read = Assert.NotNull(ConformanceSuiteRunner.ReadDiagnostic(printed.Replace("{id}", test.Id), test));
+        Assert.Equal(passes, ConformanceSuiteRunner.NotFlagged(test, [read], ConformanceSuiteRunner.NoKinds) is null);
+    }
+
     [Theory]
     [InlineData("hang: the program exceeded the hang guard", "Hang", true)]
     [InlineData("abend: the compiler crashed", "Abend", true)]

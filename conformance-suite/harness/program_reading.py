@@ -13,6 +13,7 @@ Standard library only (§5).
 """
 from __future__ import annotations
 
+import codecs
 import hashlib
 import json
 import os
@@ -27,6 +28,7 @@ from typing import Any
 
 import cobol_source as cobol
 import cobol_text
+import implementor_names
 import marked_elements
 import reach
 import requires
@@ -64,11 +66,16 @@ class Program:
     requires: tuple[str, ...]
     in_suite: bool
     files: tuple[Declared, ...]
+    #: The declared files that are compiled on their own (§3.1 `compilations`, `build`, `servers`), in the test's reference format.
+    units: tuple[str, ...] = ()
+    #: The file fed to the program's run (§3.1 `stdin`).
+    stdin: Declared | None = None
 
     def key(self) -> bytes:
         """The digest of every field, in an encoding that writes no two programs alike (JSON)."""
-        facts = {**vars(self), "files": [
-            [f.name, f.path, None if f.content is None else hashlib.sha256(f.content).hexdigest()] for f in self.files]}
+        def digest(f: Declared | None) -> list[str | None] | None:
+            return f and [f.name, f.path, None if f.content is None else hashlib.sha256(f.content).hexdigest()]
+        facts = {**vars(self), "files": [digest(f) for f in self.files], "stdin": digest(self.stdin)}
         return hashlib.sha256(json.dumps(facts, sort_keys=True).encode("ascii")).digest()
 
 
@@ -77,9 +84,12 @@ class Reading:
     """What the text of a program states. The fields are `generate.Case`'s of the same names."""
 
     refusals: list[tuple[str, int, str]] = field(default_factory=list)
-    #: The lines marked `<<` (§3.2), the number of entries and statements they are part of, and the archaic and obsolete elements
-    #: those hold, by edition (`marked_elements`).
+    #: The lines of the program marked `<<` (§3.2), those of each library text it copies, by its name in `files`, and the lines of the
+    #: COPY statements that bring those in, by the text each stands in ("" for the program); the number of entries and statements the
+    #: marked lines are part of, and the archaic and obsolete elements the site holds, by edition (`marked_elements`).
     marked_lines: tuple[int, ...] = ()
+    library_marks: dict[str, list[int]] = field(default_factory=dict)
+    copied_at: dict[str, list[int]] = field(default_factory=dict)
     marked_entries: int = 0
     marked_elements: dict[str, list[str]] = field(default_factory=dict)
     words: list[str] = field(default_factory=list)
@@ -89,6 +99,9 @@ class Reading:
     comparison: str = requires.EXACT
     #: The optional and processor-dependent elements the program uses, at any edition (`requires.uses`).
     uses: list[str] = field(default_factory=list)
+    #: Each declared file that holds a placeholder (implementor_names.py), by its name: how it is read (`fixed`, `free` or
+    #: `implementor_names.DATA`), then the placeholders.
+    placeholders_in: dict[str, list[str]] = field(default_factory=dict)
     observes_at: tuple[str, int] | None = None
     device_accept_at: tuple[str, int] | None = None
     #: Where a suite test writes out an operand of a LOCALE or ORDER TABLE clause that is the implementor's (§3.3): the file,
@@ -104,7 +117,6 @@ def read(program: Program) -> Reading:
     r = Reading()
     rel = program.path
     tokens = cobol_text.tokenize(cobol_text.read_lines(program.text, _reference_format(program)))
-    _marked_lines(program, tokens, r)
     # COPY of an undeclared copybook (§4). A test that is neither accepted nor flagged is one WiseOwl only refuses
     # (wiseowl/diagnostics/): it never runs, and a library text that is not available can be what it
     # witnesses (ISO 7.2.3.4 GR 2: library-name-1 "names a resource that shall be available to the compiler").
@@ -116,6 +128,8 @@ def read(program: Program) -> Reading:
                                                     f"(`files` for the default library, `libraries` for a named one, §3.1)")
     # A run-time expectation at 85 (§3.2), in the program or in the library text it copies.
     copied = cobol_text.expand_copies(tokens, lambda name: _library(program, name))
+    _site(program, tokens, copies, copied, r)
+    _placeholders(program, copies, r)
     expanded = cobol_text.apply_replace_statements(copied)
     r.words = sorted({t.upper for t in expanded if t.kind == cobol_text.WORD and any(ch.isalpha() for ch in t.text)})
     r.defined = sorted(cobol.defined_names(expanded))
@@ -136,34 +150,103 @@ def read(program: Program) -> Reading:
     return r
 
 
-def _marked_lines(program: Program, tokens: list[cobol_text.Token], r: Reading) -> None:
-    """The lines a test marks (§3.2): a flagged test marks its violation, and its control can mark the same place
-    (`generate.check_cases`, which knows the other tests, refuses a mark no test asks for, and several where one is meant). A mark
-    is spelled as the reference format in effect at its line lets it: columns 1-6 are program text in free form, where a compiler
-    refuses the fixed form's mark itself, so the test would pass without its rule."""
-    marks, fixed = [], set()
-    form = _reference_format(program)
-    for number, raw in enumerate(program.text.split("\n"), start=1):
+def _marks(text: str, form: cobol_text.ReferenceFormat, after: int = 0) -> tuple[list[int], set[int], list[tuple[int, str]]]:
+    """The lines of `text` past line `after` that are marked, the lines in fixed form, and the lines whose mark marks
+    nothing, each with why. `form` is the state the text begins in, and is read on. A free-form line cannot hold a comment after a floating literal
+    continuation indicator (§2023:6.4.4.3), so there a mark that is a comment line of its own marks the next line."""
+    marks, fixed, wrong = [], set(), []
+    lines = text.split("\n")
+    for number, raw in enumerate(lines, start=1):
         raw = raw.rstrip("\r")
         in_effect = form.name
         form.directive(raw)
         if in_effect == "fixed":
             fixed.add(number)
-        if number <= program.header_end:
+        if number <= after:
             continue
         if raw.startswith(FIXED_MARK) if in_effect == "fixed" else FREE_MARK.search(raw):
-            marks.append(number)
+            if in_effect == "fixed" or not FREE_MARK.fullmatch(raw.strip()):
+                marks.append(number)
+            elif number < len(lines) and lines[number].strip() and not lines[number].lstrip().startswith("*>"):
+                marks.append(number + 1)
+            else:
+                wrong.append((number, "a mark on a comment line of its own marks the next line, which holds no program text (§3.2)"))
         elif raw.startswith(FIXED_MARK):
-            r.refuse(program.path, number, "a mark `<<` in columns 1-6 where free form is in effect is program text, which a compiler "
-                                           "refuses whatever the test's rule: the line is marked with a closing `*> <<` (§3.2)")
+            wrong.append((number, "a mark `<<` in columns 1-6 where free form is in effect is program text, which a compiler "
+                                  "refuses whatever the test's rule: the line is marked with a closing `*> <<` (§3.2)"))
+    return marks, fixed, wrong
+
+
+def _site(program: Program, tokens: list[cobol_text.Token], copies: list[cobol_text.CopyStatement], copied: list[cobol_text.Token],
+          r: Reading) -> None:
+    """The site a test marks (§3.2), in its program or in a library text it copies: a flagged test marks its violation, and its
+    control can mark the same place (`generate.check_cases`, which knows the other tests, refuses a mark no test asks for, and several
+    where one is meant). A mark is spelled as the reference format in effect at its line lets it: columns 1-6 are program text in free
+    form, where a compiler refuses the fixed form's mark itself, so the test would pass without its rule. A compiler can report what it
+    finds in library text at the line of that text or at the COPY statement that brings it in, so the lines of those statements are
+    part of the site."""
+    marks, fixed, wrong = _marks(program.text, _reference_format(program), program.header_end)
+    refused = [(program.path, *w) for w in wrong]
+    r.marked_lines = tuple(marks)
+    held: list[dict[str, list[str]]] = []
+    marked: set[str] = set()   # the paths of the marked library texts
+    for text in _copied_files(program, copies):
+        name = next(s.name for s in copies if _library_file(program, s.name) is text)
+        content = cobol_text.decode(text.content or b"")
+        lib_marks, lib_fixed, wrong = _marks(content, _library_format(program, name))
+        refused += [(text.path, *w) for w in wrong]
+        if lib_marks:
+            r.library_marks[text.name] = lib_marks
+            marked.add(text.path)
+            r.marked_entries += marked_elements.entries(copied, lib_marks, text.path)
+            held.append(marked_elements.holds(cobol_text.read_lines(content, _library_format(program, name)), copied, lib_marks,
+                                              lib_fixed, text.path))
+    for path, number, why in refused:
+        r.refuse(path, number, why)
+
+    def brings_in(statement: cobol_text.CopyStatement, seen: frozenset[str] = frozenset()) -> bool:
+        text = _library_file(program, statement.name)
+        return text is not None and text.path not in seen and (text.path in marked or any(
+            brings_in(s, seen | {text.path}) for s in copies if s.source == text.path))
+
+    names = {f.path: f.name for f in program.files}
+    for statement in copies if marked else ():
+        if brings_in(statement):
+            at = r.copied_at.setdefault("" if statement.source is None else names[statement.source], [])
+            if statement.line not in at:
+                at.append(statement.line)
     if marks:
-        r.marked_lines = tuple(marks)
-        r.marked_entries = marked_elements.entries(tokens, marks)
-        r.marked_elements = marked_elements.holds(cobol_text.read_lines(program.text, _reference_format(program)), tokens, marks, fixed)
-    elif program.flag_line is not None:
+        r.marked_entries += marked_elements.entries(tokens, marks)
+    if own := [*marks, *r.copied_at.get("", ())]:
+        held.append(marked_elements.holds(cobol_text.read_lines(program.text, _reference_format(program)), tokens, own, fixed))
+    for of in held:
+        for edition, elements in of.items():
+            r.marked_elements[edition] = list(dict.fromkeys(r.marked_elements.get(edition, []) + elements))
+    if not marks and not marked and program.flag_line is not None:
         how = ("`<<` opening the sequence number area (columns 1-6)" if program.source_format == "fixed"
                else "a closing floating comment `*> <<`")
         r.refuse(program.path, program.flag_line, f"a flagged test marks its violation, with {how}; it marks no line (§3.2)")
+
+
+def _placeholders(program: Program, copies: list[cobol_text.CopyStatement], r: Reading) -> None:
+    """The declared files that hold a placeholder, over which a runner writes the names of the adapter as it does over the program's
+    (§3.3): a library text in the reference format it begins in, a separate unit in the test's, any other file as data. The
+    substitution keeps every byte it does not replace, so it reads a text whose basic characters are one byte each."""
+    texts = {id(f): next(s.name for s in copies if _library_file(program, s.name) is f) for f in _copied_files(program, copies)}
+    for f in (*program.files, *((program.stdin,) if program.stdin is not None else ())):
+        if f.content is None:
+            continue
+        wide = f.content.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE, codecs.BOM_UTF32_BE))   # UTF-32 LE begins as UTF-16 LE
+        text = cobol_text.decode(f.content) if wide else f.content.decode("latin-1")
+        if "SUITE-" not in text.upper():
+            continue
+        form = (_library_format(program, texts[id(f)]).name if id(f) in texts else program.source_format if f.name in program.units
+                else implementor_names.DATA)
+        found = implementor_names.written(text, form)
+        if found and wide:
+            r.refuse(f.path, 1, "a placeholder in a text of UTF-16 or UTF-32, where the harness writes no name over it (§3.3)")
+        elif found:
+            r.placeholders_in[f.name] = [form, *found]
 
 
 def _portability(program: Program, copies: list[cobol_text.CopyStatement], expanded: list[cobol_text.Token],
@@ -185,9 +268,10 @@ def _portability(program: Program, copies: list[cobol_text.CopyStatement], expan
         r.refuse(issue.source or rel, issue.line, f"portability lint: DISPLAY {issue.operand}: "
                                                   f"{issue.why} (§3.3; ISO 14.9.11.4 GR 1 makes its device "
                                                   f"form the implementor's)")
+    marked_there = {f.path: r.library_marks[f.name] for f in program.files if f.name in r.library_marks}
     # The marked line of a flagged test owes a diagnostic from every implementation, and one without the letter gives it there.
     letters = [i for i in cobol.extended_letter_issues(expanded) if not (
-        (i.source or rel) == rel and i.line in r.marked_lines)] if (
+        i.line in (r.marked_lines if (i.source or rel) == rel else marked_there.get(i.source, ())))] if (
         (runs or program.flag_line is not None) and "A.4.6" not in program.requires) else []
     of_a_run = (cobol.storage_issues(expanded) + cobol.collating_issues(expanded) + cobol.initialization_issues(expanded)) if runs else []
     for issue in (cobol.usage_issues(expanded, accept) + of_a_run + cobol.ordering_issues(expanded, accept, runs)
@@ -209,12 +293,21 @@ def _names_text(declared: str, stmt: cobol_text.CopyStatement) -> bool:
 
 
 def _library_text(program: Program, name: str) -> tuple[str, str] | None:
-    """The declared library text `name` names (a file of `files`, by its name or its stem): its path relative to
+    """The declared library text `name` names: its path relative to
     the tree and its text, or None when no declared file is there."""
-    for f in program.files:
-        if f.name == name or Path(f.name).stem == name:
-            return None if f.content is None else (f.path, cobol_text.decode(f.content))
-    return None
+    f = _library_file(program, name)
+    return None if f is None or f.content is None else (f.path, cobol_text.decode(f.content))
+
+
+def _library_file(program: Program, name: str) -> Declared | None:
+    """The declared file that is the library text `name` (a file of `files`, by its name or its stem)."""
+    return next((f for f in program.files if f.name == name or Path(f.name).stem == name), None)
+
+
+def _copied_files(program: Program, copies: list[cobol_text.CopyStatement]) -> list[Declared]:
+    """The declared library texts `copies` name, each once, in the order of the statements."""
+    found = (_library_file(program, name) for name in dict.fromkeys(s.name for s in copies))
+    return list({id(f): f for f in found if f is not None and f.content is not None}.values())
 
 
 def _library(program: Program, name: str) -> list[cobol_text.Token] | None:
