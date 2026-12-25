@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: suite02_report_section_without_entries
-      *> rules: [FMT-13.8.2, 2002-FMT-13.7.1]
+      *> rules: [FMT-13.8.2, 2002-FMT-13.7.1, 2014-FMT-13.2.1]
       *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed

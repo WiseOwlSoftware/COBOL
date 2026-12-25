@@ -2580,7 +2580,9 @@ def _special_names(env: list[Token]) -> list[SpecialName]:
         return k + 2 if word(k) == "IN" else k
 
     def for_phrase(k: int) -> int:
-        return k + 2 if word(k) == "FOR" else k
+        """Past `[FOR] {ALPHANUMERIC | NATIONAL}`: FOR is an optional word (§2023:12.3.7.2)."""
+        at = k + (word(k) == "FOR")
+        return at + 1 if word(at) in ("ALPHANUMERIC", "NATIONAL") else k
 
     i = 0
     while i < n:
@@ -2604,13 +2606,14 @@ def _special_names(env: list[Token]) -> list[SpecialName]:
                 i = literal_phrase(j)
             elif w == "SYMBOLIC":
                 j = for_phrase(i + 1 + (word(i + 1) == "CHARACTERS"))
-                while True:  # a group: names, IS or ARE, integers, and an optional IN phrase
+                while True:  # a group: names, an optional IS or ARE, integers, and an optional IN phrase
                     k = j
-                    while word(k) and word(k) not in ("IS", "ARE"):
+                    while word(k) and word(k) not in {"IS", "ARE"} | _SPECIAL_NAMES_CLAUSES_STANDARD:
                         k += 1
-                    if not (word(k) in ("IS", "ARE") and k > j and k + 1 < n and env[k + 1].kind == NUMBER):
+                    named = k > j
+                    k += word(k) in ("IS", "ARE")
+                    if not (named and k < n and env[k].kind == NUMBER):
                         break
-                    k += 1
                     while k < n and env[k].kind == NUMBER:
                         k += 1
                     j = in_alphabet(k)

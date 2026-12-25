@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c34_typedef_format_spellings
       *> rules: [FMT-13.18.58.2, 2002-FMT-13.16.56.1,
-      *>    2014-FMT-13.18.58.1]
+      *>    2014-FMT-13.18.58.1, 2002-FMT-13.14.1, FMT-13.16.2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
