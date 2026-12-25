@@ -18388,6 +18388,16 @@
     "reached": false,
     "why": "LINAGE IS 7 LINES WITH FOOTING AT FT-LINE with FT-LINE = 6 satisfies the value rules. No WRITE is executed."
    }
+  },
+  "fn85-integer-arguments-ok": {
+   "F.1-7": {
+    "reached": false,
+    "why": "STANDARD-1 is the program collating sequence of ORD and CHAR, whose operands are the letters A, B and Q; none is at a national-variation position of ISO/IEC 646."
+   },
+   "VCR-7.61": {
+    "reached": false,
+    "why": "DATE-OF-INTEGER (2) and DAY-OF-INTEGER (2) are far below the 2002 limit 3067671, and the dates of INTEGER-OF-DATE and INTEGER-OF-DAY are of the year 1601."
+   }
   }
  }
 }
