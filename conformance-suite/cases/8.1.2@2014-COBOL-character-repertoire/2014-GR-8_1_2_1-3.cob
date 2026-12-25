@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2014-GR-8_1_2_1-3
-      *> rules: [2014-GR-8.1.2.1-3, GR-8.1.3.2-3]
-      *> accept: {from: 2014}
+      *> rules: [2014-GR-8.1.2.1-3, GR-8.1.3.2-3, 2002-GR-8.1.2.1-3]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2014:8.1.2.1 GR3 a) and §2023:8.1.3.2 GR3 a): "COBOL basic

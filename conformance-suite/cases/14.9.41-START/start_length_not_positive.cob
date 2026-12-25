@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: start_length_not_positive
-      *> rules: [GR-14.9.41.4-14, 2014-GR-14.9.37.3-14]
+      *> rules: [GR-14.9.41.4-14, 2014-GR-14.9.37.3-14,
+      *>    2014-FMT-14.9.37.1]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---

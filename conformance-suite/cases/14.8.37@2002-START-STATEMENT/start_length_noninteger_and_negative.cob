@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: start_length_noninteger_and_negative
-*> rules: [2002-GR-14.8.37.3-14]
+*> rules: [2002-GR-14.8.37.3-14, 2002-FMT-14.8.37.1]
 *> accept: [2002]
 *> source-format: free
 *>---

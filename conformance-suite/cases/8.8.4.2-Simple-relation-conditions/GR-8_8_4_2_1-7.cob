@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: GR-8_8_4_2_1-7
       *> rules: [GR-8.8.4.2.1-7, GR-8.8.4.2.1-p5, GR-8.8.4.2.6-p1,
-      *>    GR-8.8.4.2.7-p1]
-      *> accept: {from: 2023}
+      *>    GR-8.8.4.2.7-p1, 2014-SR-8.8.4.1.1-7, 2002-SR-8.8.4.1.1-7]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2023:8.8.4.2.1 GR7 (Simple relation conditions). An output

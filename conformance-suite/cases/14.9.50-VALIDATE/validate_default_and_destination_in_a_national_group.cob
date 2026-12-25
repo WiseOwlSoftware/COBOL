@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: validate_default_and_destination_in_a_national_group
-*> rules: [GR-14.9.50.4-1, 2014-GR-14.9.46.3-1, 2002-GR-14.8.46.3-1]
+*> rules: [GR-14.9.50.4-1, 2014-GR-14.9.46.3-1, 2002-GR-14.8.46.3-1,
+*>    2014-GR-13.18.40.3-14]
 *> accept: {from: 2002}
 *> requires: [A.4.14]
 *> source-format: free

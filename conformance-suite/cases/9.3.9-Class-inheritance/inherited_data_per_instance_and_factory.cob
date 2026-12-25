@@ -2,7 +2,7 @@
       *> id: inherited_data_per_instance_and_factory
       *> rules: [GR-9.3.9-p2, 2002-GR-9.3.9-p2, 2014-GR-9.3.9-p2,
       *>    2002-GR-8.4.5.1.1-p1, 2002-GR-9.3.9-p1, 2014-GR-9.3.9-p1,
-      *>    GR-9.3.9-p1]
+      *>    GR-9.3.9-p1, 2014-GR-16.2.1.1-1]
       *> accept: {from: 2002}
       *> requires: [A.4.10]
       *> source-format: fixed

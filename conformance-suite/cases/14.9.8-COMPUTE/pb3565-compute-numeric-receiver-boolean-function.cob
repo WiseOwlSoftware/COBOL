@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb3565-compute-numeric-receiver-boolean-function
 *> rules: [SR-14.9.8.3-2, RV-15.13.1-p2, 2014-SR-14.9.7.2-2,
-*>    2014-RV-15.12-p2, 2002-RV-15.11-p2]
+*>    2014-RV-15.12-p2, 2002-RV-15.11-p2, 2014-GR-15.2-2,
+*>    2002-GR-15.1-2]
 *> flag: {kind: syntax, at: {from: 2002},
 *>    why: "The type of the function makes its reference a boolean
 *>    expression, so the statement is COMPUTE format 2, whose SR2 the

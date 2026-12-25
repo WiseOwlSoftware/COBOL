@@ -2,7 +2,8 @@
       *> id: c13r-picture-locale-two-points-flagged
       *> rules: [2002-SR-13.16.38.2-29, 2014-SR-13.18.40.2-31,
       *>    SR-13.18.40.3-34, 2002-SR-13.16.38.5-T12.3,
-      *>    2014-SR-13.18.40.5-T12.3, SR-13.18.40.6-T11.3]
+      *>    2014-SR-13.18.40.5-T12.3, SR-13.18.40.6-T11.3,
+      *>    2014-SR-13.18.40.5-p9, 2002-SR-13.16.38.5-p9]
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: c13r-picture-locale-legal
       *> requires: [A.4.9]

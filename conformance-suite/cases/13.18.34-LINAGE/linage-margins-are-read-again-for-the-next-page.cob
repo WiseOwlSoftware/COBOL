@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: linage-margins-are-read-again-for-the-next-page
       *> rules: [2002-GR-13.16.32.3-6, 2014-GR-13.18.34.3-6,
-      *>    GR-13.18.34.4-6, GR-14.9.51.4-25, 2002-GR-14.8.47.3-22, 2014-GR-14.9.47.3-23, GR-14.9.51.4-26]
+      *>    GR-13.18.34.4-6, GR-14.9.51.4-25, 2002-GR-14.8.47.3-22, 2014-GR-14.9.47.3-23, GR-14.9.51.4-26,
+      *>    2014-GR-14.9.47.3-22]
       *> accept: {from: 2002}
       *> requires: [A.3-37, A.3-37-line, A.4.11]
       *> source-format: fixed
