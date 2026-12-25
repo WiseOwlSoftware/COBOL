@@ -3,4 +3,5 @@
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb325-start-random-access", "test-digest": "97eda50c714468e0", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb352_start_sequential_first_last", "test-digest": "e9ca428ff9071b2e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "start-random-access-relative", "test-digest": "bbe027877d518b65", "shows": ["rule"], "how": "read", "reader": "opus"}]}

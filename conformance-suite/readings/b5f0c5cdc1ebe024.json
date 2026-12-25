@@ -13,6 +13,7 @@
   {"test": "g2mov15_table17_admitted_cells", "test-digest": "ea6e0f3a00e95801", "shows": ["national-conversion", "integer-sender"], "how": "read", "reader": "opus"},
   {"test": "l1_move_numeric_sign_rules", "test-digest": "329329e780bde7c4", "shows": ["numeric-receiver"], "how": "read", "reader": "opus"},
   {"test": "move_dynamic_length_item_to_itself", "test-digest": "ba7dcd3cf635afa5", "shows": ["same-item"], "how": "read", "reader": "opus"},
+  {"test": "move_unchanged_transfer_sign_and_integer_senders", "test-digest": "9b4ca3484f64492a", "shows": ["same-usage"], "how": "read", "reader": "opus"},
   {"test": "pb3512_signed_sender_refmod_receiver", "test-digest": "3410348d0fee3cfc", "shows": ["alphanumeric-receiver"], "how": "read", "reader": "opus"},
   {"test": "pb3664_edited_sign_stored_value", "test-digest": "b24cbb1b363a7741", "shows": ["numeric-receiver"], "how": "read", "reader": "opus"},
   {"test": "pb4514_deedit_embedded_char1_sign", "test-digest": "e073d3940c363732", "shows": ["numeric-receiver"], "how": "read", "reader": "opus"},

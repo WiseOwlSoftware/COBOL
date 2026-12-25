@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: g2inv08-activating-runtime-element
       *> rules: [2002-GR-14.8.22.3-1, 2014-GR-14.9.22.3-1,
-      *>    2014-GR-14.9.22.3-2]
-      *> accept: [2002, 2014]
+      *>    2014-GR-14.9.22.3-2, GR-14.9.23.4-1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:14.8.22.3 GR1 - "The instance of the program, function,
@@ -98,13 +98,13 @@
            INVOKE LK-O "MB".
            INVOKE SELF "MB".
            DISPLAY "MA-OUT " ID1.
-           EXIT METHOD.
+           GOBACK.
        END METHOD MA.
        METHOD-ID. MB.
        PROCEDURE DIVISION.
        MAIN.
            DISPLAY "MB " ID1.
-           EXIT METHOD.
+           GOBACK.
            DISPLAY "NOT-REACHED".
        END METHOD MB.
        END OBJECT.

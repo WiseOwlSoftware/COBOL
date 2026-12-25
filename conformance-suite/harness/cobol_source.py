@@ -2673,8 +2673,8 @@ _VERBS = frozenset(_DISPLAY_STOP - {"UPON", "WITH", "NO", "ON", "NOT", "AT", "LI
                                      "LOCK", "ELSE", "WHEN", "THEN", "OTHER", "ALSO"})
 #: The words after ASCENDING or DESCENDING KEY that end a key list: the next phrase of a SORT or MERGE statement or the
 #: next clause of an OCCURS clause.
-_KEY_LIST_END = frozenset({"ASCENDING", "DESCENDING", "ON", "WITH", "DUPLICATES", "COLLATING", "USING", "GIVING", "INPUT",
-                           "OUTPUT", "INDEXED", "DEPENDING", "VALUE", "PICTURE", "PIC", "USAGE"})
+_KEY_LIST_END = frozenset({"ASCENDING", "DESCENDING", "ON", "WITH", "DUPLICATES", "COLLATING", "SEQUENCE", "USING", "GIVING",
+                           "INPUT", "OUTPUT", "INDEXED", "DEPENDING", "VALUE", "PICTURE", "PIC", "USAGE"})
 _HIGH_LOW = frozenset({"HIGH-VALUE", "HIGH-VALUES", "LOW-VALUE", "LOW-VALUES"})
 _CHARACTER_FIGURATIVES = _HIGH_LOW | {"SPACE", "SPACES", "QUOTE", "QUOTES"}
 _ARITHMETIC = frozenset("+-*/")

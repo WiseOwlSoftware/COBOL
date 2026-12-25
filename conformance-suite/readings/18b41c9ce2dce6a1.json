@@ -2,5 +2,9 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-14_8_23_2-7", "test-digest": "44b37c6f196dfdf2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_24_3-7", "test-digest": "6b642082ba02220b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1139-merge-file-in-using-and-giving", "test-digest": "880db4597a86e6d9", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb1139-merge-file-repeated", "test-digest": "cfa5ab996c82f2c3", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1139-merge-file-in-using-and-giving-control", "test-digest": "5616fbb07adbd0d8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1139-merge-file-repeated", "test-digest": "cfa5ab996c82f2c3", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1139-merge-file-repeated-control", "test-digest": "c91387db5d2a8f59", "shows": [], "how": "read", "reader": "opus"}]}

@@ -11,7 +11,7 @@
   {"id": "subordinate", "text": "f) a key shall not be subordinate to an entry with an OCCURS clause", "observable": "yes", "restricts": "yes"},
   {"id": "minimum", "text": "in a file of variable-length records a key shall lie within the minimum record size", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "g2mrg-format-arms", "test-digest": "c0fd13fc01b8711e", "shows": ["qualified", "one-description"], "how": "read", "reader": "opus"},
+  {"test": "g2mrg-format-arms", "test-digest": "e44b638b440d7554", "shows": ["qualified", "one-description"], "how": "read", "reader": "opus"},
   {"test": "merge-key-beyond-minimum-of-varying-record", "test-digest": "29e1aa417f9d8020", "shows": ["minimum"], "how": "read", "reader": "opus"},
   {"test": "merge-key-beyond-minimum-record", "test-digest": "834f33dcabcc644a", "shows": ["minimum"], "how": "read", "reader": "opus"},
   {"test": "merge-key-beyond-minimum-record-control", "test-digest": "b9c673a679dbb82d", "shows": [], "how": "read", "reader": "opus"},

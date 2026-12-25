@@ -10,6 +10,6 @@
   {"id": "backward", "text": "[ BACKWARD ]", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "inspect_formats_with_identifiers", "test-digest": "426882bf84a00c5e", "shows": ["replacing-leading", "both", "identifiers"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "l1c14_inspect_backward_after", "test-digest": "e03373c6e721e8e3", "shows": ["backward"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1c14_inspect_backward_after", "test-digest": "6ead82a4ea65d089", "shows": ["backward"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb1125_inspect_printed_format_shapes", "test-digest": "c205087933651fb6", "shows": ["replacing", "converting", "delimiters"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb1125_inspect_tallying_next_counter_extent", "test-digest": "b227f3d5ee06d746", "shows": ["tallying"], "how": "read", "reader": "claude-opus-5-6"}]}

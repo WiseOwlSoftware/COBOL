@@ -2,7 +2,11 @@
  "parts": [
   {"id": "equal", "text": "equal-length groups: positions and corresponding tables are moved", "observable": "yes", "restricts": "no"},
   {"id": "longer", "text": "a longer sender's excess is ignored", "observable": "yes", "restricts": "no"},
-  {"id": "shorter", "text": "a shorter sender leaves the excess space filled, a table in it space filled", "observable": "yes", "restricts": "no"}],
+  {"id": "equal-table", "text": "a) a corresponding table is moved to the table it corresponds to", "observable": "yes", "restricts": "no"},
+  {"id": "shorter-dynamic", "text": "b) 1. a dynamic-length item in the excess gets the length zero", "observable": "yes", "restricts": "no"},
+  {"id": "shorter-table", "text": "b) 2. a dynamic-capacity table in the excess is space filled", "observable": "yes", "restricts": "no"},
+  {"id": "shorter-spaces", "text": "b) 3. the other positions of the excess are filled with spaces", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb393_move_varlen_group", "test-digest": "645bb570e6c61692", "shows": ["equal", "longer", "shorter"], "how": "read", "reader": "sonnet"},
-  {"test": "pb393_move_varlen_table", "test-digest": "54e1c820237d8ee0", "shows": ["equal", "shorter"], "how": "read", "reader": "sonnet"}]}
+  {"test": "move_shorter_group_space_fills_table", "test-digest": "92e0be929a82635b", "shows": ["longer", "shorter-dynamic", "shorter-table", "shorter-spaces"], "how": "read", "reader": "opus"},
+  {"test": "pb393_move_varlen_group", "test-digest": "645bb570e6c61692", "shows": ["equal", "longer", "shorter-spaces"], "how": "read", "reader": "opus"},
+  {"test": "pb393_move_varlen_table", "test-digest": "54e1c820237d8ee0", "shows": ["equal", "equal-table", "shorter-table"], "how": "read", "reader": "opus"}]}
