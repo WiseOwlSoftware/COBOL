@@ -76,7 +76,8 @@
   "suite14_flag_02_turn_ec_program_not_found_control",
   "suite14_inspect_zero_length_successful",
   "suite14_line_plus_zero_overwrites",
-  "suite14_small_result_in_fixed_point_item"
+  "suite14_small_result_in_fixed_point_item",
+  "terminate-exc-perform-refusal-control"
  ],
  "each condition it raises comes from a RAISE statement or a RAISING phrase": [
   "2002-GR-14_5_12_1_5-T14_46",

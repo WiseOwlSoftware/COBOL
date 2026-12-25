@@ -1,35 +1,37 @@
       *>--- conformance-case
       *> id: l1-subtract-sr3-literal2-nonnumeric
-      *> rules: [SR-14.9.44.3-3, 2014-SR-14.9.40.2-3]
+      *> rules: [SR-14.9.44.3-3, 2014-SR-14.9.40.2-3,
+      *>     2002-SR-14.8.40.2-3]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: subtract-operand-refusal-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> ISO §2023:14.9.44.3 SR3 (FORMATS 1 AND 2) — "Literal-1 and
-      *> literal-2 shall be numeric literals."
-      *> THE LITERAL-2 ARM.  Literal-2 exists only in format 2, the
-      *> `SUBTRACT … FROM {identifier-2 | literal-2} GIVING …` shape
-      *> of §2023:14.9.44.2, where it is the MINUEND.  "20" is written as
-      *> an alphanumeric literal, so `SUBTRACT 1 FROM "20" GIVING G`
-      *> violates SR3.  As with the literal-1 arm, the digits being
-      *> decimal is the trap and not the licence.
-      *> G is PIC 9(4), a category the GIVING resultant rule SR4
-      *> admits outright, so SR4 cannot be the reason for the
-      *> rejection and literal-1 (the numeric literal 1) satisfies the
-      *> other half of SR3 — the only rule broken is SR3 at
-      *> literal-2.
-      *> Its literal-1 sibling is
-      *> negative/l1-subtract-sr3-literal1-nonnumeric; the two
-      *> positions reach the binder by DIFFERENT paths (the operand
-      *> list versus the FROM phrase), which is why one fixture cannot
-      *> stand for both.
-      *> Reject-at names every edition: SR3 carries no edition
-      *> condition.
+      *> ISO 14.9.44.3 SR3: "Literal-1 and literal-2 shall be numeric
+      *> literals." The marked line breaks it: literal-2 is
+      *> alphanumeric.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1SBSR3B.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
+       01 XN PIC 9(4) VALUE 12.
+       01 XA PIC X(4) VALUE "0012".
+       01 N PIC 9(4) VALUE 50.
+       01 M PIC 9(4) VALUE 20.
+       01 NE PIC ZZZ9.
        01 G PIC 9(4).
+       01 GE PIC ZZZ9 VALUE ZERO.
+       01 XG PIC X(4).
+       01 PN PIC Z9.
+       01 PG PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
-           SUBTRACT 1 FROM "20" GIVING G.
+           SUBTRACT XN FROM N.
+           SUBTRACT 1 FROM M GIVING G.
+           SUBTRACT 1 FROM N.
+           SUBTRACT 12 FROM N.
+<<         SUBTRACT 1 FROM "20" GIVING G.
+           SUBTRACT 1 FROM 20 GIVING GE.
+           MOVE N TO PN.
+           MOVE G TO PG.
+           DISPLAY PN " " PG " " GE.
            STOP RUN.
