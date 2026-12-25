@@ -249,7 +249,7 @@ arithmetic gives. The sizes of the three groups are WiseOwl COBOL's choices
 ## Proven by
 
 <!-- generated:proven-by -->
-55 conformance-suite test(s) name a rule of this entry in their header:
+59 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.16-Data-description/dde-picture-on-index`
 - `conformance-suite/cases/13.16-Data-description/dde-picture-on-index-ok`
@@ -294,6 +294,10 @@ arithmetic gives. The sizes of the three groups are WiseOwl COBOL's choices
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/r85-usage-on-a-level-88-entry`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/synchronized-on-an-index-item-85`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/synchronized-on-an-index-item-85-ok`
+- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/usage-index-received-from-a-queue`
+- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/usage-index-sent-to-a-queue`
+- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/usage_alphanumeric_item_received_from_a_queue`
+- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/usage_alphanumeric_item_sent_to_a_queue`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/w85_pb7024_binary_capacity`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/w85_pb7024_computational_values`
 - `conformance-suite/cases/XIII.3.21@1985-USAGE-CLAUSE/1985-FMT-XIII_3_21_2`
