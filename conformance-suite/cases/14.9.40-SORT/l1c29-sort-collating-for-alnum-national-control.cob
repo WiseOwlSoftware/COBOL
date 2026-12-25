@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c29-sort-collating-for-alnum-national-control
       *> rules: [SR-14.9.40.3-1, 2014-SR-14.9.36.2-2,
-      *>    2002-SR-14.8.36.2-2]
+      *>    2002-SR-14.8.36.2-2, FMT-14.9.40.2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

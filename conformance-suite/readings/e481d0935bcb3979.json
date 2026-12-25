@@ -2,4 +2,8 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "set-address-non-based", "test-digest": "b3241e9571fae237", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-14_9_39_3-18", "test-digest": "9ee6a8f9fe39b2dd", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "oo_based_class_data", "test-digest": "ec6954757b6912c0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb450_set_format7_receiving_list", "test-digest": "2cea0bc2c8176c23", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "set-address-non-based", "test-digest": "b3241e9571fae237", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "set-address-non-based-control", "test-digest": "54e94ca73468958d", "shows": [], "how": "read", "reader": "opus"}]}

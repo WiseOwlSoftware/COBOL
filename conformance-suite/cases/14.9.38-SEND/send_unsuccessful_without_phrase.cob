@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: send_unsuccessful_without_phrase
-      *> rules: [GR-14.9.38.4-3, GR-14.9.38.4-5]
+      *> rules: [GR-14.9.38.4-3, GR-14.9.38.4-5, FMT-14.9.38.2]
       *> accept: {from: 2023}
       *> requires: [A.3-4, A.3-46]
       *> source-format: fixed

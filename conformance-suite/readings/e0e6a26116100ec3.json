@@ -5,8 +5,12 @@
   {"id": "at-end", "text": "unsuccessful with AT END: imperative-statement-1", "observable": "yes", "restricts": "no"},
   {"id": "declarative", "text": "no AT END, the exception condition exists: the applicable declarative", "observable": "yes", "restricts": "no"},
   {"id": "no-checking", "text": "no AT END, no exception: the end of the SEARCH statement", "observable": "yes", "restricts": "no"},
-  {"id": "outer", "text": "only the search index changes; the index of the superordinate table does not", "observable": "yes", "restricts": "no"}],
+  {"id": "outer", "text": "only the search index changes; the index of the superordinate table does not", "observable": "yes", "restricts": "no"},
+  {"id": "subscript", "text": "the subscripts in a WHEN phrase are evaluated each time its conditions are", "observable": "yes", "restricts": "no"},
+  {"id": "varying", "text": "format 1: the additional index or data item is varied", "observable": "yes", "restricts": "no"},
+  {"id": "found-branch", "text": "imperative-statement-2 with an explicit transfer of control: control goes there", "observable": "yes", "restricts": "no"},
+  {"id": "at-end-branch", "text": "imperative-statement-1 with an explicit transfer of control: control goes there", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1_search_no_at_end_no_checking", "test-digest": "5002e7f2dfbe49b3", "shows": ["no-checking"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "search_next_sentence_past_the_statement", "test-digest": "4b87dce4c78965bc", "shows": ["next"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "search_outcomes", "test-digest": "443291f388d7f85d", "shows": ["found", "at-end", "declarative", "outer"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "l1_search_no_at_end_no_checking", "test-digest": "5002e7f2dfbe49b3", "shows": ["no-checking"], "how": "read", "reader": "opus"},
+  {"test": "search_next_sentence_past_the_statement", "test-digest": "4b87dce4c78965bc", "shows": ["next"], "how": "read", "reader": "opus"},
+  {"test": "search_outcomes", "test-digest": "64e06ce83a763aad", "shows": ["found", "at-end", "declarative", "outer", "subscript", "varying", "found-branch", "at-end-branch"], "how": "read", "reader": "opus"}]}

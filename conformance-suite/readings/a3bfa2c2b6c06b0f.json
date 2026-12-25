@@ -1,7 +1,18 @@
 {"rule-digest": "a3bfa2c2b6c06b0f",
  "parts": [
   {"id": "data-name", "text": "When a data-name in the KEY phrase in the OCCURS clause associated with identifier-1 is referenced", "observable": "yes", "restricts": "yes"},
-  {"id": "condition-name", "text": "when a condition-name associated with a data-name in the KEY phrase in the OCCURS clause associated with identifier-1 is referenced", "observable": "yes", "restricts": "yes"}],
+  {"id": "condition-name", "text": "when a condition-name associated with a data-name in the KEY phrase in the OCCURS clause associated with identifier-1 is referenced", "observable": "yes", "restricts": "yes"},
+  {"id": "all-data-names", "text": "all preceding data-names: one preceding key is referenced and another is not", "observable": "yes", "restricts": "yes"},
+  {"id": "all-condition-names", "text": "one preceding condition-name is referenced and another is not", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "g2-search-all-cd-keys", "test-digest": "15c77d5ef183435b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb443-search-all-condition-name-skips-preceding-key", "test-digest": "e4eaa95f5b9375ba", "shows": ["condition-name"], "how": "read", "reader": "opus"},
-  {"test": "pb445-search-all-skips-preceding-key", "test-digest": "690052cd09e84269", "shows": ["data-name"], "how": "read", "reader": "opus"}]}
+  {"test": "pb443-search-all-condition-name-skips-preceding-key-control", "test-digest": "832d078c3fd687de", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb443_search_identifier_1", "test-digest": "073e579cca63d6ca", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb445-search-all-skips-preceding-key", "test-digest": "690052cd09e84269", "shows": ["data-name"], "how": "read", "reader": "opus"},
+  {"test": "pb445-search-all-skips-preceding-key-control", "test-digest": "1d444343ef9b273f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb445_search_all_format2_legal", "test-digest": "a56498a3136e8417", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "search-all-middle-condition-name-left-out", "test-digest": "bb3633abe1e97a60", "shows": ["condition-name", "all-condition-names"], "how": "read", "reader": "opus"},
+  {"test": "search-all-middle-key-left-out", "test-digest": "f7c8f5707e1f5bff", "shows": ["data-name", "all-data-names"], "how": "read", "reader": "opus"},
+  {"test": "search-all-three-condition-names-control", "test-digest": "7251e7448ec49638", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "search-all-three-keys-control", "test-digest": "b02b4dc565f86ed4", "shows": [], "how": "read", "reader": "opus"}]}

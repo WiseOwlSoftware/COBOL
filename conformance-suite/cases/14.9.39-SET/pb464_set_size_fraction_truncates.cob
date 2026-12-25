@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb464_set_size_fraction_truncates
-*> rules: [GR-14.9.39.4-37]
+*> rules: [GR-14.9.39.4-37, FMT-14.9.39.2]
 *> accept: {from: 2023}
 *> requires: [A.3-46, A.4.5]
 *> source-format: free

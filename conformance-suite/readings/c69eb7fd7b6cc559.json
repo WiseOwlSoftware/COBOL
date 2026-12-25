@@ -9,5 +9,10 @@
   {"test": "pb445-search-all-when-index-plus", "test-digest": "cddf7377e552c536", "shows": ["no-increment"], "how": "read", "reader": "opus"},
   {"test": "pb445-search-all-when-literal-subscript", "test-digest": "22ce6b97041bfcf3", "shows": ["first-index"], "how": "read", "reader": "opus"},
   {"test": "pb445-search-all-when-not-a-key", "test-digest": "ea9fe03a3e6d4778", "shows": ["in-key"], "how": "read", "reader": "opus"},
+  {"test": "search-all-key-index-minus", "test-digest": "bea746613b7f9d23", "shows": ["no-increment"], "how": "read", "reader": "opus"},
   {"test": "search-all-key-second-index", "test-digest": "a77d6df99823cf8f", "shows": ["first-index"], "how": "read", "reader": "opus"},
-  {"test": "search-all-key-second-index-control", "test-digest": "bb3ba387d0d4c8d1", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "search-all-key-second-index-control", "test-digest": "bb3ba387d0d4c8d1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "search-all-second-key-index-plus", "test-digest": "62f4f61b85571dd2", "shows": ["no-increment"], "how": "read", "reader": "opus"},
+  {"test": "search-all-second-key-literal-subscript", "test-digest": "71b6aca45707c640", "shows": ["first-index"], "how": "read", "reader": "opus"},
+  {"test": "search-all-second-operand-not-a-key", "test-digest": "6ade7b19cfca33cf", "shows": ["in-key"], "how": "read", "reader": "opus"},
+  {"test": "search-all-two-conditions-control", "test-digest": "0f9bdc2fda73befb", "shows": [], "how": "read", "reader": "opus"}]}

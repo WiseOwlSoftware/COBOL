@@ -2,4 +2,9 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb64t1-set-locale-pointer-sr27", "test-digest": "1835f2040c3652f9", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-14_9_39_3-27", "test-digest": "06bd9aa1789a48de", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5604-output-cd-pointer-records", "test-digest": "5fafef2c6cd07a91", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb64t1-set-locale-pointer-sr27", "test-digest": "1835f2040c3652f9", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb64t1-set-locale-pointer-sr27-control", "test-digest": "c85b04e1bbe6379f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7920-set-locale-pointer-function", "test-digest": "1c39bf62bc17c182", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb8115_set_locale_to_function_identifier", "test-digest": "7dae9b15ed89f5e5", "shows": [], "how": "read", "reader": "opus"}]}

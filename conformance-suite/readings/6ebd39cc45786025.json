@@ -2,4 +2,8 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb555-set-false-no-phrase", "test-digest": "e74b6fa703a3701f", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g2-set-false-cd-condition-name-ws", "test-digest": "d9bfea4dd91fd9ad", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb455_set_false_group_length", "test-digest": "953493c1ed62f56c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb555-set-false-no-phrase", "test-digest": "e74b6fa703a3701f", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb555-set-false-no-phrase-control", "test-digest": "8ad57bb2e9f4c4da", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb6356-set-condition-false-with-false-phrase", "test-digest": "c4ccf6a0085fd095", "shows": [], "how": "read", "reader": "opus"}]}

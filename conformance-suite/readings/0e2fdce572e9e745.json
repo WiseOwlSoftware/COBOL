@@ -1,14 +1,18 @@
 {"rule-digest": "0e2fdce572e9e745",
  "parts": [
-  {"id": "area", "text": "the key is moved to a temporary area, of the length given", "observable": "yes", "restricts": "no"},
   {"id": "forward", "text": "EQUAL, GREATER, NOT LESS, GREATER OR EQUAL: the file is searched forward", "observable": "yes", "restricts": "no"},
   {"id": "reverse", "text": "LESS, NOT GREATER, LESS OR EQUAL: the file is searched in reverse", "observable": "yes", "restricts": "no"},
   {"id": "collating", "text": "the comparison follows the collating sequence of the file", "observable": "yes", "restricts": "no"},
-  {"id": "invalid", "text": "no record satisfies it: the invalid key condition", "observable": "yes", "restricts": "no"}],
+  {"id": "invalid", "text": "no record satisfies it: the invalid key condition", "observable": "yes", "restricts": "no"},
+  {"id": "length-phrase", "text": "the temporary area has the length given in the LENGTH phrase", "observable": "yes", "restricts": "no"},
+  {"id": "record-key-length", "text": "without it, the length of record-key-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "data-name-length", "text": "without both, the length of data-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "the comparison follows the rules for national operands when data-name-1 is national", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "file_collating_seq", "test-digest": "7f605f2172460555", "shows": ["forward", "collating"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb1099_record_key_source", "test-digest": "12b2b2f127f2b2ec", "shows": ["area", "forward"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb3334_start_indexed_tree_operators", "test-digest": "9173cdc2d8afa267", "shows": ["area", "forward", "reverse", "invalid"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb355_start_length_past_operand", "test-digest": "119e9bf9009ec7c7", "shows": ["area", "forward", "invalid"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb358_start_no_key_phrase", "test-digest": "95e76ccbe7e9ba27", "shows": ["forward", "invalid"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb370_start_indexed_reverse", "test-digest": "e30d0286a2bb45b9", "shows": ["area", "forward", "reverse", "invalid"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "file_collating_seq", "test-digest": "7f605f2172460555", "shows": ["forward", "collating"], "how": "read", "reader": "opus"},
+  {"test": "g2st01-indexed-key-operand-length", "test-digest": "927eae40e25e5da5", "shows": ["forward", "collating", "length-phrase", "data-name-length", "national"], "how": "read", "reader": "opus"},
+  {"test": "pb1099_record_key_source", "test-digest": "12b2b2f127f2b2ec", "shows": ["forward", "length-phrase", "record-key-length"], "how": "read", "reader": "opus"},
+  {"test": "pb3334_start_indexed_tree_operators", "test-digest": "9173cdc2d8afa267", "shows": ["forward", "reverse", "invalid", "data-name-length"], "how": "read", "reader": "opus"},
+  {"test": "pb355_start_length_past_operand", "test-digest": "119e9bf9009ec7c7", "shows": ["forward", "invalid", "length-phrase", "data-name-length"], "how": "read", "reader": "opus"},
+  {"test": "pb358_start_no_key_phrase", "test-digest": "95e76ccbe7e9ba27", "shows": ["forward", "invalid"], "how": "read", "reader": "opus"},
+  {"test": "pb370_start_indexed_reverse", "test-digest": "e30d0286a2bb45b9", "shows": ["forward", "reverse", "invalid", "length-phrase"], "how": "read", "reader": "opus"}]}
