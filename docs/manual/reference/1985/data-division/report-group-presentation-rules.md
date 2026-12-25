@@ -483,10 +483,11 @@ title alone and the headings start on page 2.
 ## Proven by
 
 <!-- generated:proven-by -->
-99 conformance-suite test(s) name a rule of this entry in their header:
+107 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-control-footing-region-flagged`
 - `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-line-above-upper-limit-flagged`
+- `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-line-below-lower-limit-flagged`
 - `conformance-suite/cases/13.18.35-LINE/pb1270_report_page_region_boundaries`
 - `conformance-suite/cases/13.18.37-NEXT-GROUP/c13d-next-group-in-page-heading`
 - `conformance-suite/cases/13.18.37-NEXT-GROUP/pb957_next_group_control_85`
@@ -548,12 +549,15 @@ title alone and the headings start on page 2.
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-page-footing-next-group-ok`
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-page-footing-next-group-past-the-page`
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-page-footing-next-group-relative-sum`
+- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-page-footing-second-line-past-the-page`
+- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-page-footing-second-line-past-the-page-control`
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-page-heading-on-first-detail`
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-page-heading-on-the-report-heading`
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-report-footing-after-the-footing-line-ok`
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-report-footing-on-the-footing-line`
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-report-footing-on-the-page-footing`
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-report-footing-past-the-page`
+- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-report-footing-second-line-past-the-page`
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-report-heading-before-first-detail-ok`
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-report-heading-next-group-first-detail`
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-report-heading-next-group-not-greater`
@@ -562,6 +566,9 @@ title alone and the headings start on page 2.
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-report-heading-on-first-detail`
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-report-heading-on-its-own-page-ok`
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-report-heading-past-the-page`
+- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-report-heading-second-line-on-first-detail`
+- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-saved-next-group-at-the-limits`
+- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-second-lines-of-heading-and-footing-ok`
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/suite85-page-footing-below-the-page`
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/suite85-page-footing-on-the-footing-line`
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/suite85-report-heading-above-the-heading-line`
@@ -573,6 +580,7 @@ title alone and the headings start on page 2.
 - `conformance-suite/cases/XIII.3.16@1985-NEXT-GROUP-CLAUSE/pb6025_relative_next_group_past_page_limit_85`
 - `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/pb5981-report-heading-past-first-detail-85`
 - `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/pb5981_report_heading_lower_limit_first_detail_85`
+- `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/r85-control-footing-above-the-first-detail`
 - `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/r85-control-heading-above-the-first-detail`
 - `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/r85-control-heading-above-the-first-detail-control`
 - `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/r85-control-heading-below-the-last-detail`
