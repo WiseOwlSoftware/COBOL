@@ -95,7 +95,7 @@ internal sealed partial class ReportSectionEmitter
     /// <summary>One report group's construction: <c>var __rg = new ReportGroup(kind, name, level, lines)</c>, its presence probe, its OR PAGE and NEXT GROUP, and its
     /// registration with the engine. A conditioned line carries its slot in the group's presence snapshot, which the engine takes once per presentation, BEFORE any
     /// LINE processing (§2023:13.18.41.4 GR2); an unconditional line takes the three-argument construction. A line that seeds or steps from a §2023:13.18.38.4
-    /// GR12c/GR12d step anchor adds the anchor triple, which then forces the slot argument to be written out even when it is −1. A first line whose LINE clause
+    /// GR12c/GR12d step anchor adds the anchor pair, which then forces the slot argument to be written out even when it is −1. A first line whose LINE clause
     /// carries the NEXT PAGE phrase (§2023:13.18.35.2 Format 1) adds it.</summary>
     private IEnumerable<EmitStmt> Group(ReportModel r, ReportGroupModel group, int gi)
     {
@@ -109,8 +109,8 @@ internal sealed partial class ReportSectionEmitter
             EmitExpr slot = plan.Lines.TryGetValue(l, out int ls) ? I(ls) : anchored ? I(-1) : Omitted(3);
             return b.New(lineCtor, b.Constant(RuntimeRefs.Types.ReportLineKind, (int)l.Kind.ToRuntime()), I(l.Value),
                 OwnMethod($"__RPT_C_{r.CsIndex}_{gi}_{li}", [], Str, ReadImage), slot,
-                anchored ? I(l.Anchor) : Omitted(4), anchored ? I(l.RelativeBase) : Omitted(5), anchored ? I(l.TrialInterval) : Omitted(6),
-                l.NextPage ? b.Constant(Bool, true) : Omitted(7));
+                anchored ? I(l.Anchor) : Omitted(4), anchored ? I(l.RelativeBase) : Omitted(5),
+                l.NextPage ? b.Constant(Bool, true) : Omitted(6));
         }
         var lines = group.Lines.Count == 0
             ? (EmitExpr)b.Call(new MethodInstance(RuntimeRefs.Array.Empty, [RuntimeRefs.Types.ReportGroupLine]), null)
