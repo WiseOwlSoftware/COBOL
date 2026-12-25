@@ -227,7 +227,7 @@ NO REGION D OR LATER, STATUS 23
 ## Proven by
 
 <!-- generated:proven-by -->
-54 conformance-suite test(s) name a rule of this entry in their header:
+56 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.37@2002-START-STATEMENT/2002-SR-14_8_37_2-5`
 - `conformance-suite/cases/14.8.37@2002-START-STATEMENT/2002-SR-14_8_37_2-5-control`
@@ -254,6 +254,7 @@ NO REGION D OR LATER, STATUS 23
 - `conformance-suite/cases/8.7.5-Relational-operators/pb333_start_general_relation_operators`
 - `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/pb7032_indexed_invalid_key_and_use_85`
 - `conformance-suite/cases/IX.1@1985-INTRODUCTION-TO-THE-INDEXED-I-O/1985-GR-IX_1_1-p1`
+- `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/g85_bf24_09`
 - `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/1985-FMT-IX_4_7_2`
 - `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/1985-SR-IX_4_7_3-2`
 - `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/1985-SR-IX_4_7_3-3`
@@ -267,6 +268,7 @@ NO REGION D OR LATER, STATUS 23
 - `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/start-without-invalid-key-indexed-85`
 - `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/start-without-invalid-key-indexed-85-control`
 - `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/pb7032_relative_invalid_key_and_use_85`
+- `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/g85_f20_04-use-85`
 - `conformance-suite/cases/VIII.4.7@1985-START-STATEMENT/1985-FMT-VIII_4_7_2`
 - `conformance-suite/cases/VIII.4.7@1985-START-STATEMENT/1985-GR-VIII_4_7_4-4`
 - `conformance-suite/cases/VIII.4.7@1985-START-STATEMENT/1985-SR-VIII_4_7_3-2`
