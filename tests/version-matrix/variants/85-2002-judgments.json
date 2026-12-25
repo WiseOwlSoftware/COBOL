@@ -18418,6 +18418,12 @@
     "reached": false,
     "why": "The one SEARCH is serial and starts after SET I TO 1, at the first occurrence, so not with an index below it."
    }
+  },
+  "line-unpaged-second-group-absolute-control": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The RD has no PAGE clause, the one printable column of each line is 1, and no INITIATE, GENERATE or TERMINATE is written, so no line is truncated or printed."
+   }
   }
  }
 }
