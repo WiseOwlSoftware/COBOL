@@ -152,8 +152,10 @@ the tests pin.
   shows the rule, use that and read no file.
 - **A printed file read back.** What an advance leaves in a file is the implementor's too, so a test that reads a file with a LINAGE
   clause, or one written with the ADVANCING phrase, under a second file description entry, or names it in `output-file`, states
-  `A.3-37-line` in `requires`: an advance of n lines is n line ends in the file. With ADVANCING PAGE and no LINAGE clause it states
-  `A.3-37-page` too: a page advance is a form feed. The generator refuses a test that does not, and `requires.py --apply` writes the
+  `A.3-37-line` in `requires`: an advance of n lines is n line ends in the file (LF or CR LF), and CLOSE ends the last line if it is
+  not ended and writes nothing for the rest of the page. With ADVANCING PAGE and no LINAGE clause it states
+  `A.3-37-page` too: a page advance is one form feed, directly before the record (AFTER) or after it (BEFORE), and there is no other.
+  LF, FF and CR are ordinals 11, 13 and 14 of the native alphanumeric coded character set, as in ASCII. The generator refuses a test that does not, and `requires.py --apply` writes the
   names (design §3.1). Where LINAGE-COUNTER or the END-OF-PAGE phrase shows the rule, use that and read no file.
 - **A second compiler's verdict.** A test that accepts at a held edition and names a row of that
   edition's catalog is in the second compiler's population (`harness/measurements.py`); at an edition of

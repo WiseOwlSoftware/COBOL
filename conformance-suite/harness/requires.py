@@ -160,9 +160,13 @@ ASSUMED: dict[str, str] = {
                "advance, and a program reads it as a sequential file",
     PAGE_MARK: "a page of a report file ends at a form feed",
     LINE_ADVANCE: "a file with a LINAGE clause, or that a WRITE statement with the ADVANCING phrase writes, is its records as text with "
-                  "n line ends for an advance of n lines, the lines of the margins of a logical page included, and a program reads it "
-                  "as a sequential file",
-    PAGE_ADVANCE: "ADVANCING PAGE of a WRITE statement leaves a form feed in the file, where it has no LINAGE clause",
+                  "n line ends for an advance of n lines, the lines of the margins of a logical page included; CLOSE writes one line end "
+                  "where the line of the last record is not ended, and nothing for the rest of the page; a line end is LF or CR LF, "
+                  "ordinals 11 and 14 of the native alphanumeric coded character set as in ISO/IEC 646 (ASCII); and a program reads "
+                  "the file as a sequential file",
+    PAGE_ADVANCE: "ADVANCING PAGE of a WRITE statement leaves one form feed in the file, where it has no LINAGE clause: directly before "
+                  "the record for AFTER, directly after it for BEFORE; nothing else writes one, CLOSE included; it is FF, ordinal 13 of "
+                  "the native alphanumeric coded character set as in ISO/IEC 646",
     FORMATTED: "a signed numeric item the FORMAT clause selects is characters on the medium, its sign and then its digits, and a "
                "program reads them under a file description entry with no FORMAT clause",
     CODE_SET: "OPEN does not validate the code set of a file, so a file written under a CODE-SET clause is read under an entry without one",
