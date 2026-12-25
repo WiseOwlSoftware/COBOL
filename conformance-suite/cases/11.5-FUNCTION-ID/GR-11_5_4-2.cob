@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: GR-11_5_4-2
       *> rules: [GR-11.5.4-2, 2014-GR-11.5.3-2, 2014-FMT-12.3.7.1,
-      *>    GR-12.3.8.4-11]
-      *> accept: {from: 2014}
+      *>    GR-12.3.8.4-11, FMT-11.5.2, 2002-GR-11.4.3-2, GR-11.5.4-1,
+      *>    2014-GR-11.5.3-1, 2002-GR-11.4.3-1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2023:11.5.4 GR2 (FUNCTION-ID paragraph). An output test: the

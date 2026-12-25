@@ -1,9 +1,13 @@
 *>--- conformance-case
 *> id: pb1502-interface-inherits-conflicting-prototypes
-*> rules: [SR-11.6.3-5, DOC-A.4.10-2, GR-9.3.10-p1, 2014-SR-11.6.2-5,
-*>    2014-GR-9.3.10-p1]
+*> rules: [SR-11.6.3-5, GR-9.3.10-p1, 2014-SR-11.6.2-5,
+*>    2014-GR-9.3.10-p1, 2002-GR-9.3.10-p1]
+*> flag: {kind: syntax, at: {from: 2002}, why: "the conformance rules
+*>    between interfaces are among those the warning mechanism checks
+*>    (§2023:4.2.2)"}
+*> control: pb1502-interface-inherits-conflicting-prototypes-control
+*> requires: [A.4.10]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 11.6.3 SR5 (cite.py --check 11.6.3 "If a given method-name is inherited from more than one interface, the
       *> method prototype in each inherited interface shall be such that this interface conforms to all inherited
@@ -39,7 +43,7 @@
        END INTERFACE N5B.
 
        IDENTIFICATION DIVISION.
-       INTERFACE-ID. N5C INHERITS FROM N5A N5B.
+       INTERFACE-ID. N5C INHERITS FROM N5A N5B. *> <<
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.

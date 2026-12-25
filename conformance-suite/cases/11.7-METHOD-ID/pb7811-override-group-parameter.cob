@@ -1,6 +1,8 @@
       *>--- conformance-case
       *> id: pb7811-override-group-parameter
       *> rules: [2014-SR-11.7.2-3, SR-11.7.3-3]
+      *> flag: {kind: syntax, at: {from: 2014}}
+      *> control: pb7811-override-group-parameter-control
       *> source-format: fixed
       *>---
       *> kb/Work PB7811 - the method resolution signature has the
@@ -38,7 +40,7 @@
        IDENTIFICATION DIVISION.
        OBJECT.
        PROCEDURE DIVISION.
-       METHOD-ID. M OVERRIDE.
+<<     METHOD-ID. M OVERRIDE.
        DATA DIVISION.
        LINKAGE SECTION.
        01  P.

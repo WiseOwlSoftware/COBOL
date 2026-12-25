@@ -2,7 +2,7 @@
       *> id: pb1086_inherited_factory_file_is_distinct
       *> rules: [GR-11.3.4-2, GR-9.3.9-p2, 2014-GR-8.4.5.1.1-p1,
       *>    2014-GR-9.3.9-p2, 2014-GR-8.6.3-p8, 2002-GR-8.4.5.1.1-p1,
-      *>    GR-8.4.6.2.2-p1]
+      *>    GR-8.4.6.2.2-p1, 2002-GR-9.3.9-p2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

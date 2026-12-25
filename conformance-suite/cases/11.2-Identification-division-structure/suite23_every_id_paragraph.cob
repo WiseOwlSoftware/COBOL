@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: suite23_every_id_paragraph
-*> rules: [FMT-11.2.1]
-*> accept: {from: 2023}
+*> rules: [FMT-11.2.1, FMT-10.6.1, 2014-FMT-10.6.1]
+*> accept: {from: 2014}
 *> requires: [A.3-9]
 *> source-format: free
 *>---

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: units_without_identification_division_header
-      *> rules: [GR-10.3-p3]
+      *> rules: [GR-10.3-p3, FMT-10.6.1]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

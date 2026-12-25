@@ -1,8 +1,12 @@
 *>--- conformance-case
 *> id: pb1498-returning-circularity-direct
-*> rules: [GR-9.3.8.2.3-5, 2014-GR-9.3.8.1.2-5]
+*> rules: [GR-9.3.8.2.3-5, 2014-GR-9.3.8.1.2-5, 2002-GR-9.3.7.1.2-5]
+*> flag: {kind: syntax, at: {from: 2002}, why: "the conformance rules
+*>    between interfaces are among those the warning mechanism checks
+*>    (§2023:4.2.2)", conflict: "the method of the interface and the
+*>    method of the class, whose returning items reference each other"}
+*> control: pb1498-returning-circularity-direct-control
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1498 - ISO 9.3.8.2.3: "If the description of the
       *> returning item of a method in interface-1 directly or indirectly
@@ -21,8 +25,7 @@
        CONFIGURATION SECTION.
        REPOSITORY. CLASS CCIRC.
        PROCEDURE DIVISION.
-       IDENTIFICATION DIVISION.
-       METHOD-ID. M.
+       METHOD-ID. M. *> <<
        DATA DIVISION.
        LINKAGE SECTION.
        01 R USAGE OBJECT REFERENCE CCIRC.
@@ -37,8 +40,7 @@
        IDENTIFICATION DIVISION.
        OBJECT. IMPLEMENTS ICIRC.
        PROCEDURE DIVISION.
-       IDENTIFICATION DIVISION.
-       METHOD-ID. M.
+       METHOD-ID. M. *> <<
        DATA DIVISION.
        LINKAGE SECTION.
        01 R USAGE OBJECT REFERENCE CCIRC.

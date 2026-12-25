@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: suite14-contained-program-without-end-marker
-      *> rules: [SR-10.7.3-1, 2014-SR-10.7.2-1, 2002-SR-10.6.2-1]
-      *> flag: {kind: syntax, at: {from: 2002}, unclosed: "the contained
+      *> rules: [SR-10.7.3-1, 2014-SR-10.7.2-1, 2002-SR-10.6.2-1,
+      *>    1985-GR-X.2.5.4-1]
+      *> flag: {kind: syntax, at: {from: 85}, unclosed: "the contained
       *>    program W62EHL92 has no end marker"}
       *> control: suite14_contained_program_with_end_marker
       *> source-format: fixed

@@ -1,0 +1,74 @@
+*>--- conformance-case
+*> id: universal_argument_any_length_and_fixed_length
+*> rules: [GR-9.3.5.3-6, 2014-GR-9.3.5.2-6, GR-9.3.6-L3.3,
+*>    2014-GR-9.3.6-L3.3]
+*> accept: {from: 2014}
+*> requires: [A.3-46, A.4.12]
+*> source-format: free
+*>---
+*> §2023:9.3.5.3 item 6 and §2014:9.3.5.2 item 6: the ANY LENGTH clause of a parameter is in the method resolution
+*> signature. §2023:9.3.6 and §2014:9.3.6, match rule 3 e): an argument passed by reference has the same ANY LENGTH
+*> clause as the parameter.
+*> V and A are both one alphanumeric character. V is described as the parameter of MONE is, and the method runs. A has
+*> the ANY LENGTH clause and the parameter has none, so no method matches and EC-OO-METHOD is raised. A compiler that
+*> compares the lengths of the two items at run time runs MONE twice.
+>>TURN EC-OO CHECKING ON
+IDENTIFICATION DIVISION.
+CLASS-ID. ALUNIK INHERITS FROM BASE.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS BASE.
+IDENTIFICATION DIVISION.
+OBJECT.
+PROCEDURE DIVISION.
+METHOD-ID. MONE.
+DATA DIVISION.
+LINKAGE SECTION.
+01 L PIC X.
+PROCEDURE DIVISION USING L.
+    DISPLAY "MONE RUNS " L.
+END METHOD MONE.
+END OBJECT.
+END CLASS ALUNIK.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. ALUNI.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS ALUNIK.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 W PIC X VALUE "a".
+PROCEDURE DIVISION.
+MAIN-PARA.
+    CALL "ALUNIS" USING W
+    STOP RUN.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. ALUNIS.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 U USAGE OBJECT REFERENCE.
+01 V PIC X VALUE "b".
+LINKAGE SECTION.
+01 A PIC X ANY LENGTH.
+PROCEDURE DIVISION USING A.
+DECLARATIVES.
+H SECTION.
+    USE AFTER EXCEPTION CONDITION EC-OO.
+H-P.
+    IF FUNCTION EXCEPTION-STATUS = "EC-OO-METHOD"
+        DISPLAY "NO METHOD MATCHES"
+    ELSE
+        DISPLAY "OTHER CONDITION"
+    END-IF.
+    RESUME AT NEXT STATEMENT.
+END DECLARATIVES.
+MAIN SECTION.
+MAIN-PARA.
+    INVOKE ALUNIK "NEW" RETURNING U
+    INVOKE U "MONE" USING V
+    INVOKE U "MONE" USING A
+    GOBACK.
+END PROGRAM ALUNIS.
+END PROGRAM ALUNI.

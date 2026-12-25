@@ -1,8 +1,11 @@
 *>--- conformance-case
 *> id: pb972-raising-exception-name-differs
-*> rules: [GR-9.3.8.2.3-9, 2014-GR-9.3.8.1.2-9]
+*> rules: [GR-9.3.8.2.3-9, 2014-GR-9.3.8.1.2-9, 2002-GR-9.3.7.1.2-9]
+*> flag: {kind: syntax, at: {from: 2002}, why: "the conformance rules
+*>    between interfaces are among those the warning mechanism checks
+*>    (§2023:4.2.2)"}
+*> control: pb972-raising-exception-name-differs-control
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB972 - REJECT half of 2002/pb972_raising_conformance.
       *> ISO 9.3.8.2.3 rule 9: "If the RAISING phrase is specified in the
@@ -30,7 +33,7 @@
        OBJECT.
        IMPLEMENTS PB972NAI.
        PROCEDURE DIVISION.
-       METHOD-ID. WORK.
+       METHOD-ID. WORK. *> <<
        PROCEDURE DIVISION RAISING EC-USER-PB972B.
            DISPLAY "IN WORK".
        END METHOD WORK.

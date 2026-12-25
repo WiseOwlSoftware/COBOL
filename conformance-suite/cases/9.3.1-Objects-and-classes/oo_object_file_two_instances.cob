@@ -10,7 +10,10 @@
        PROGRAM-ID. OOOF2.
       *> M2-OO-1i inc 4: per-object connector INDEPENDENCE. Two objects of
       *> one class open the SAME file on their OWN connectors; A holds its
-      *> read position across B's open (distinct __fkey#n per object, §2023:9.1.4).
+      *> read position across B's open. SHARING WITH READ ONLY lets the
+      *> two connectors have the file open for input at the same time
+      *> (§2023:9.1.15); one connector for both objects would refuse the
+      *> second OPEN and read BBB for B.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
