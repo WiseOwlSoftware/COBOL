@@ -1,0 +1,28 @@
+*>--- conformance-case
+*> id: scr-sr-to-alphabetic-to-numeric
+*> rules: [2002-SR-13.16.54.2-1, 2014-SR-13.18.56.2-1, SR-13.18.56.3-1]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: scr-sr-to-alphabetic-to-numeric-control
+*> requires: [A.4.2]
+*> source-format: free
+*>---
+*> §2002:13.16.54.2 SR1: "The category of identifier-1 shall be a permissible category as a receiving operand in a
+*> MOVE statement where the sending operand has the same PICTURE clause as the subject of the entry." A refusal: the
+*> screen item is alphabetic and the item numeric, a move MOVE does not allow (§2002:14.8.24.2 Table 17). Nothing
+*> else in the program is wrong. A compiler that accepts it fails.
+*> The later texts have the same rule: §2014:13.18.56.2 SR1, §2023:13.18.56.3 SR1.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. RBX031.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  WS-X PIC X(3) VALUE SPACES.
+01  WS-N PIC 9(3) VALUE 7.
+01  WS-NAT PIC N(3) VALUE N"ABC".
+01  WS-C PIC A(3) VALUE "ABC".
+SCREEN SECTION.
+01  SCR.
+    05  LINE 1 COLUMN 1 PIC A(3) TO WS-N. *> <<
+PROCEDURE DIVISION.
+MAIN-PARA.
+    DISPLAY "ACCEPTED"
+    STOP RUN.

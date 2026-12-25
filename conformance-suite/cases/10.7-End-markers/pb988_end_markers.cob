@@ -1,19 +1,13 @@
 *>--- conformance-case
 *> id: pb988_end_markers
-*> rules: [SR-10.7.3-1, SR-10.7.3-2, SR-10.7.3-3, SR-10.7.3-4,
-*>    SR-10.7.3-5, SR-10.7.3-6, SR-10.7.3-7, SR-10.7.3-8, SR-10.7.3-9,
-*>    FMT-10.7.2, 2002-SR-10.6.2-2, 2002-SR-10.6.2-4, 2002-SR-10.6.2-5,
-*>    2002-SR-10.6.2-6, 2002-SR-10.6.2-7, 2002-SR-10.6.2-8,
-*>    2002-SR-10.6.2-9, 2014-GR-10.2-p1, 2014-SR-10.7.2-1,
-*>    2014-SR-10.7.2-2, 2014-SR-10.7.2-3, 2014-SR-10.7.2-5,
-*>    2014-SR-10.7.2-7, 2014-SR-10.7.2-8, 2014-SR-10.7.2-9,
-*>    2014-GR-10.7.3-1, 2014-SR-10.6.2-1, 2014-SR-10.7.2-4,
-*>    2014-SR-10.7.2-6, 2014-GR-10.3-p1, 2014-GR-11.1-p2,
-*>    2014-FMT-10.6.1, 2014-FMT-10.7.1, 2014-FMT-11.5.1,
-*>    2014-FMT-14.2.1, 2002-GR-10.1-p1, 2002-GR-10.2-p1,
-*>    2002-FMT-10.5.1, 2002-FMT-10.6.1, 2002-FMT-11.1.1,
-*>    2014-FMT-11.2.1, FMT-10.6.1, 2002-GR-10.6.3-1, GR-10.7.4-1,
-*>    2002-GR-11-p2, GR-11.1-p2, 2002-FMT-11.4.1]
+*> rules: [SR-10.7.3-1, SR-10.7.3-2, SR-10.7.3-3, SR-10.7.3-4, SR-10.7.3-5, SR-10.7.3-6, SR-10.7.3-7, SR-10.7.3-8,
+*>    SR-10.7.3-9, FMT-10.7.2, 2002-SR-10.6.2-2, 2002-SR-10.6.2-4, 2002-SR-10.6.2-5, 2002-SR-10.6.2-6,
+*>    2002-SR-10.6.2-7, 2002-SR-10.6.2-8, 2002-SR-10.6.2-9, 2014-GR-10.2-p1, 2014-SR-10.7.2-1, 2014-SR-10.7.2-2,
+*>    2014-SR-10.7.2-3, 2014-SR-10.7.2-5, 2014-SR-10.7.2-7, 2014-SR-10.7.2-8, 2014-SR-10.7.2-9, 2014-GR-10.7.3-1,
+*>    2014-SR-10.6.2-1, 2014-SR-10.7.2-4, 2014-SR-10.7.2-6, 2014-GR-10.3-p1, 2014-GR-11.1-p2, 2014-FMT-10.6.1,
+*>    2014-FMT-10.7.1, 2014-FMT-11.5.1, 2014-FMT-14.2.1, 2002-GR-10.1-p1, 2002-GR-10.2-p1, 2002-FMT-10.5.1,
+*>    2002-FMT-10.6.1, 2002-FMT-11.1.1, 2014-FMT-11.2.1, FMT-10.6.1, 2002-GR-10.6.3-1, GR-10.7.4-1, 2002-GR-11-p2,
+*>    GR-11.1-p2, 2002-FMT-11.4.1, 2014-GR-8.3.1.1.1-p2]
 *> accept: {from: 2002}
 *> source-format: free
 *>---
@@ -39,6 +33,9 @@
       *>   MAKE          the factory method MAKE
       *>   V=5           the GET PROPERTY method returns W-V VALUE 5
       *>   LAST          the last program PB988L
+*> §2014:8.3.1.1.1 p2 lists the types of user-defined words. PB988C is a class-name (for object orientation), PB988FP
+*> a function-prototype-name, PB988I an interface-name, MAKE a method-name, PB988PP a program-prototype-name, V a
+*> property-name and PB988F a user-function-name: the program declares each.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB988PP IS PROTOTYPE.
        DATA DIVISION.

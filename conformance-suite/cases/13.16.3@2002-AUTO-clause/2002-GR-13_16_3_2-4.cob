@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: 2002-GR-13_16_3_2-4
-*> rules: [2002-GR-13.16.3.2-4, 2014-GR-13.18.3.2-4, GR-13.18.3.3-4]
+*> rules: [2002-GR-13.16.3.2-4, 2014-GR-13.18.3.2-4, GR-13.18.3.3-4, 2002-GR-9.2.6-p1, 2014-GR-9.2.6-p1, GR-9.2.6-p1]
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> stdin: 2002-GR-13_16_3_2-4.in
@@ -12,6 +12,8 @@
 *> item that is declared between the two input items, and DEF is entered into the last one. A compiler that leaves
 *> the cursor in the first item, or moves it before the last character is keyed, shows other contents. The standard
 *> input holds the keys of the operator; a line end is the enter key.
+*> §2002:9.2.6 p1 (§2014:9.2.6 p1, §2023:9.2.6 p1) says that the cursor may also be moved automatically between the
+*> screen items: no key of the operator moves it here, and DEF is in the last item.
 *> The later texts have the same rule: §2014:13.18.3.2 GR4, §2023:13.18.3.3 GR4.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. AUTONEXT.

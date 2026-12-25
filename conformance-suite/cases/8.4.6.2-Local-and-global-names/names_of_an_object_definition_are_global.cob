@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: names_of_an_object_definition_are_global
-      *> rules: [GR-8.4.6.2.2-p1, 2014-GR-8.4.5.1.1-p1]
+      *> rules: [GR-8.4.6.2.2-p1, 2014-GR-8.4.5.1.1-p1,
+      *>    2014-GR-8.3.1.1.1-p2]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---
@@ -14,6 +15,9 @@
       *> reads it back; FSHOW writes the data item of the factory
       *> definition.
       *> Fails if a method does not know one of the names.
+      *> §2014:8.3.1.1.1 p2 lists the types of user-defined words. OK1
+      *> is a constant-name, OF1 a file-name, OR1 a record-name and OT a
+      *> type-name: the program declares each.
        IDENTIFICATION DIVISION.
        CLASS-ID. OBJNAM INHERITS FROM BASE.
        ENVIRONMENT DIVISION.
