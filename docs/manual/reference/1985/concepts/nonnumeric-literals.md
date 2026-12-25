@@ -119,7 +119,7 @@ SAY "HELLO"
 ## Proven by
 
 <!-- generated:proven-by -->
-12 conformance-suite test(s) name a rule of this entry in their header:
+14 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/8.3.1.2.1@2002-ALPHANUMERIC-LITERALS/g2002-alnum-literal-161-positions`
 - `conformance-suite/cases/8.3.1.2.1@2002-ALPHANUMERIC-LITERALS/g2002-alnum-literal-161-positions-control`
@@ -132,5 +132,7 @@ SAY "HELLO"
 - `conformance-suite/cases/IV.4.2.2.2.1@1985-Nonnumeric-Literals/g85_f03_03`
 - `conformance-suite/cases/IV.4.2.2.2.1@1985-Nonnumeric-Literals/nonnumeric-literal-of-160-with-doubled-quotation-marks-85`
 - `conformance-suite/cases/IV.4.2.2.2.1@1985-Nonnumeric-Literals/pb5160-apostrophe-literal-85`
+- `conformance-suite/cases/IV.4.2.2.2.1@1985-Nonnumeric-Literals/r85-quotation-mark-not-doubled`
+- `conformance-suite/cases/IV.4.2.2.2.1@1985-Nonnumeric-Literals/r85-quotation-mark-not-doubled-control`
 - `conformance-suite/cases/IV.4.2.2.2@1985-Literals/pb5924-nonnumeric-literal-160-85`
 <!-- /generated:proven-by -->

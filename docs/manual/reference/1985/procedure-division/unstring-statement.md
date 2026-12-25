@@ -269,9 +269,10 @@ NO OVERFLOW
 ## Proven by
 
 <!-- generated:proven-by -->
-47 conformance-suite test(s) name a rule of this entry in their header:
+49 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.48-UNSTRING/l1c35_unstring_multichar_delimiter`
+- `conformance-suite/cases/14.9.48-UNSTRING/l1c35_unstring_or_operands_equal`
 - `conformance-suite/cases/14.9.48-UNSTRING/l1c35_unstring_receiving_operands`
 - `conformance-suite/cases/14.9.48-UNSTRING/l1c35_unstring_tallying_accessed`
 - `conformance-suite/cases/14.9.48-UNSTRING/pb979_unstring_receiver_size`
@@ -281,6 +282,7 @@ NO OVERFLOW
 - `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/1985-SR-VI_6_27_3-2`
 - `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/1985-SR-VI_6_27_3-3`
 - `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/1985-SR-VI_6_27_3-7`
+- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/1985-SR-VI_6_27_3-7-control`
 - `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/g85_bf02_05`
 - `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/g85_f08_08`
 - `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/g85_f14_04`

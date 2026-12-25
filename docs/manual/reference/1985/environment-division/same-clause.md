@@ -187,7 +187,7 @@ COPIED: SHARED AREA
 ## Proven by
 
 <!-- generated:proven-by -->
-41 conformance-suite test(s) name a rule of this entry in their header:
+45 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.4.6.4-SAME/l1c28_same_area_mixed_org`
 - `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/g85_bf07_09`
@@ -202,6 +202,8 @@ COPIED: SHARED AREA
 - `conformance-suite/cases/VII.2.13@1985-SAME-CLAUSE/pb7031_same_clause_forms_85`
 - `conformance-suite/cases/VII.2.13@1985-SAME-CLAUSE/r85-file-in-two-same-record-areas`
 - `conformance-suite/cases/VII.2.13@1985-SAME-CLAUSE/r85-file-in-two-same-record-areas-control`
+- `conformance-suite/cases/VII.2.13@1985-SAME-CLAUSE/r85-same-record-area-external-file-name-1`
+- `conformance-suite/cases/VII.2.13@1985-SAME-CLAUSE/r85-same-record-area-external-file-name-1-control`
 - `conformance-suite/cases/VII.2.13@1985-SAME-CLAUSE/r85-same-record-area-omits-a-file`
 - `conformance-suite/cases/VII.2.13@1985-SAME-CLAUSE/r85-same-record-area-omits-a-file-control`
 - `conformance-suite/cases/XI.2.4@1985-I-O-CONTROL-PARAGRAPH/g85_bf07_10`
@@ -224,6 +226,8 @@ COPIED: SHARED AREA
 - `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/pb5389-report-file-same-area-omitted-from-sort-area-85`
 - `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/r85-same-record-area-names-no-file`
 - `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/r85-same-record-area-names-no-file-control`
+- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/r85-same-sort-area-external-file-name-1`
+- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/r85-same-sort-area-external-file-name-1-control`
 - `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/r85-same-sort-area-names-no-file`
 - `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/r85-same-sort-area-names-no-file-control`
 - `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/r85-same-sort-merge-area-names-no-file`
