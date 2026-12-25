@@ -108,10 +108,11 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-7 conformance-suite test(s) name a rule of this entry in their header:
+8 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/15.74.4-Returned-value-rule/pb1565_variadic_exact_argument_list`
 - `conformance-suite/cases/15.86-STANDARD-DEVIATION-function/standard-deviation-alphanumeric-argument`
+- `conformance-suite/cases/15.86-STANDARD-DEVIATION-function/standard-deviation-alphanumeric-later-argument`
 - `conformance-suite/cases/A.2.41@1985-STANDARD-DEVIATION-FUNCTION/1989-RV-A_2_41_1-p1`
 - `conformance-suite/cases/A.2.41@1985-STANDARD-DEVIATION-FUNCTION/1989-RV-A_2_41_4-3`
 - `conformance-suite/cases/A.2.41@1985-STANDARD-DEVIATION-FUNCTION/fn85-spread-of-one-occurrence`
