@@ -9,7 +9,8 @@
 *> allows. If so and checking for that exception is enabled, the EC-MCS-MESSAGE-LENGTH exception is set to exist".
 *> No server SRVZERO runs. Checking is on for the one condition alone, since of two conditions that are both detected "the one that
 *> is set to exist is undefined" (§2023:14.6.13.1.1). The rule is of ALL FORMATS: the second SEND is of
-*> format 2, to a message tag that is NULL, with the same checking. The third SEND is the control: a message of one character,
+*> format 2, to a message tag that is NULL, with the same checking; the last exception status is reset before it, so that the
+*> name it displays is not that of the first SEND. The third SEND is the control: a message of one character,
 *> with checking for EC-MCS-NO-SERVER alone.
 *> Fails if a message of no character is sent, or has another condition, in either format.
 >>TURN EC-MCS-MESSAGE-LENGTH CHECKING ON
@@ -25,6 +26,7 @@ M.
         ON EXCEPTION DISPLAY FUNCTION EXCEPTION-STATUS
         NOT ON EXCEPTION DISPLAY "SENT"
     END-SEND
+    SET LAST EXCEPTION TO OFF
     SET T TO NULL
     SEND TO T FROM FUNCTION TRIM(SP)
         ON EXCEPTION DISPLAY FUNCTION EXCEPTION-STATUS

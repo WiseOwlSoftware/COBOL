@@ -90,5 +90,4 @@
   `conformance:wiseowl/cases/8.8.1.3.1.3@2014-Standard-intermediate-data-item/pb9105_prohibited_standard_ends` and
   `conformance:wiseowl/cases/11.9.11-INTERMEDIATE-ROUNDING/pb9105_prohibited_standard_decimal_ends`, for the names new at 2023 by
   `conformance:wiseowl/cases/A.1-Implementor-defined-language-element-list/doc_a1_70_unchecked_2023_names`, by
-  `conformance:cases/8.4.3.5-Object-view/pb1425_object_view_unchecked` and
-  `conformance:cases/14.9.29-RAISE/pb6298_raise_fatal_unchecked_raises_no_condition`, and by the tests of the entries the table names.
+  `conformance:cases/8.4.3.5-Object-view/pb1425_object_view_unchecked`, and by the tests of the entries the table names.

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: suite14_word_of_31_with_combining_characters
-*> rules: [2014-GR-8.1.2.1-4]
-*> accept: [2014]
+*> rules: [2014-GR-8.1.2.1-4, 2002-GR-8.1.2.1-4]
+*> accept: [2002, 2014]
 *> requires: [A.4.6]
 *> source-format: free
 *>---

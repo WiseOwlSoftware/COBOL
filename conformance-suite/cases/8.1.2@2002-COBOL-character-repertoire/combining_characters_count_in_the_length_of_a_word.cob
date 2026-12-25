@@ -1,6 +1,9 @@
       *>--- conformance-case
       *> id: combining_characters_count_in_the_length_of_a_word
       *> rules: [2002-GR-8.1.2.1-4]
+      *> flag: {kind: syntax, at: [2002], why: "the word
+      *>    and its characters are in the source text"}
+      *> control: suite14_word_of_31_with_combining_characters
       *> source-format: fixed
       *>---
       *> §2002:8.1.2.1 GR4d: "the base character and each
@@ -16,7 +19,7 @@
        PROGRAM-ID. CMBLEN.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01  אְאְאְאְאְאְאְאְאְאְאְאְאְאְאְXY PIC X VALUE "A".
+<<     01  אְאְאְאְאְאְאְאְאְאְאְאְאְאְאְXY PIC X VALUE "A".
        PROCEDURE DIVISION.
        MAIN-PARA.
            DISPLAY "ACCEPTED"

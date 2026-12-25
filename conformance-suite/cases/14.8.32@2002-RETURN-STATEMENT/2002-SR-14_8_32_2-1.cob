@@ -1,14 +1,17 @@
       *>--- conformance-case
       *> id: 2002-SR-14_8_32_2-1
       *> rules: [2002-SR-14.8.32.2-1]
+      *> flag: {kind: syntax, at: [2002]}
+      *> control: 2002-SR-14_8_32_2-1-legal
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2002:14.8.32.2 SR1 (RETURN statement). A refusal: the rule
-      *> forbids line 24 of the program below, and WiseOwl refuses it at
-      *> 2002 with COBOL6827 there; a compiler that accepts it fails.
-      *> Placed from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:14.8.32.2 SR1: "The storage area associated with
+      *> identifier-1 and the record area associated with file-name-1
+      *> shall not be the same storage area."
+      *> SORT-REC is the only record of SORT-FILE, and INTO names it.
+      *> The control names an item of the working-storage section.
+      *> Fails if the rule is applied to another record of the file
+      *> only.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RETTEST.
        ENVIRONMENT DIVISION.
@@ -32,6 +35,6 @@
            MOVE "HELLO" TO SORT-REC.
            RELEASE SORT-REC.
        OUT-PARA.
-           RETURN SORT-FILE INTO SORT-REC
+<<         RETURN SORT-FILE INTO SORT-REC
                AT END MOVE "Y" TO WS-EOF
            END-RETURN.
