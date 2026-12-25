@@ -9,4 +9,5 @@
   {"test": "GR-9_1_16-p4", "test-digest": "6301dbc06c12b5ba", "shows": ["since-commit"], "how": "read", "reader": "opus"},
   {"test": "pb3340_sequential_file_under_apply_commit", "test-digest": "3862f526ad8f6bda", "shows": [], "how": "read", "reader": "opus"},
   {"test": "rollback_deactivates_the_clause_of_a_canceled_program", "test-digest": "e5351e014dde0415", "shows": ["deactivate-canceled"], "how": "read", "reader": "opus"},
-  {"test": "rollback_deactivates_the_clause_of_an_exited_initial_program", "test-digest": "c313106c84ee2ceb", "shows": ["deactivate-initial"], "how": "read", "reader": "opus"}]}
+  {"test": "rollback_deactivates_the_clause_of_an_exited_initial_program", "test-digest": "c313106c84ee2ceb", "shows": ["deactivate-initial"], "how": "read", "reader": "opus"},
+  {"test": "rollback_releases_all_locks_since_the_start", "test-digest": "4db1eb6a03fb1740", "shows": ["all", "since-start"], "how": "read", "reader": "opus"}]}

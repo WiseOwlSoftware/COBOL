@@ -15,7 +15,8 @@
   {"test": "2002-GR-9_3_9-p2-control", "test-digest": "a531acad37a9e56a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-SR-9_3_9-p5", "test-digest": "9e00d33d6fdd8208", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2-property-superclass-names", "test-digest": "84c275575234f4f2", "shows": ["properties", "data-added"], "how": "read", "reader": "opus"},
+  {"test": "inherited_data_per_instance_and_factory", "test-digest": "5e95840d4b686a91", "shows": ["instance", "instance-super", "factory", "files", "methods-added", "data-added"], "how": "read", "reader": "opus"},
   {"test": "pb1086_inherited_factory_data_is_distinct", "test-digest": "1a7d8be4a7cbcc1d", "shows": ["factory"], "how": "read", "reader": "opus"},
-  {"test": "pb1086_inherited_factory_file_is_distinct", "test-digest": "fa6262d0150d1e6a", "shows": ["files"], "how": "read", "reader": "opus"},
+  {"test": "pb1086_inherited_factory_file_is_distinct", "test-digest": "b39119086ec3a96a", "shows": ["files", "methods-added", "properties", "files-added"], "how": "read", "reader": "opus"},
   {"test": "pb7811_redefined_and_overridden_methods", "test-digest": "7e83655c3cecdfd3", "shows": ["methods-replaced"], "how": "read", "reader": "opus"},
   {"test": "pb7815_groups_of_second_superclass", "test-digest": "b1e085dd2367ebbf", "shows": ["instance"], "how": "read", "reader": "opus"}]}

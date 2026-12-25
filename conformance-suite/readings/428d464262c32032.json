@@ -12,6 +12,7 @@
   {"test": "implements-parameter-active-class-factory-added-control", "test-digest": "78718d718464bc62", "shows": [], "how": "read", "reader": "opus"},
   {"test": "implements-parameter-class-for-universal", "test-digest": "77f82d4f20a31372", "shows": ["universal"], "how": "read", "reader": "opus"},
   {"test": "implements-parameter-class-for-universal-control", "test-digest": "12a7ebce0dcc1205", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "implements-parameter-other-class", "test-digest": "3a79fb4ef717368f", "shows": ["class-name"], "how": "read", "reader": "opus"},
   {"test": "implements-parameter-universal-for-active-class", "test-digest": "fbb9721799768355", "shows": ["active"], "how": "read", "reader": "opus"},
   {"test": "implements-parameter-universal-for-active-class-control", "test-digest": "433a35efd73d8237", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14-object-parameter-class-for-interface", "test-digest": "f06fddd3f9ac0fa1", "shows": ["interface"], "how": "read", "reader": "opus"},

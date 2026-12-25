@@ -10,6 +10,8 @@
  "pairs": [
   {"test": "implements-raising-added", "test-digest": "f1c14aaf024ca807", "shows": ["needed"], "how": "read", "reader": "opus"},
   {"test": "implements-raising-added-control", "test-digest": "99c22e243dadd80c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "implements-raising-subclass-in-the-prototype", "test-digest": "203d4dd5d874cee3", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "implements-raising-subclass-in-the-prototype-control", "test-digest": "cca773c104d8948a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb972-raising-exception-name-differs", "test-digest": "72ec7fcdceebb55f", "shows": ["exception"], "how": "read", "reader": "opus"},
   {"test": "pb972-raising-exception-name-differs-control", "test-digest": "503eee2dc1969d72", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb972-raising-interface-not-inherited", "test-digest": "9cca5390ac773f91", "shows": ["interface"], "how": "read", "reader": "opus"},

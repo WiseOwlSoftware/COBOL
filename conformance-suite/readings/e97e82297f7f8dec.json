@@ -23,8 +23,8 @@
   {"id": "locale-name", "text": "and the same external identification", "observable": "yes", "restricts": "no"},
   {"id": "locale-none", "text": "or both have no locale-name", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-GR-9_3_6-L3_3", "test-digest": "6218703a9a71a95d", "shows": ["currency", "comma", "locale-size", "locale-name"], "how": "read", "reader": "opus"},
-  {"test": "2014-GR-9_3_6-L3_3-2", "test-digest": "2f2d03e9e6282275", "shows": ["universal", "interface", "class-only", "blank", "justified", "sign", "usage"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-9_3_6-L3_3", "test-digest": "0e7148fda4b83041", "shows": ["currency", "comma", "period", "locale-size", "locale-name", "locale-none"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-9_3_6-L3_3-2", "test-digest": "010cbd88c2fe9e12", "shows": ["universal", "interface", "class-name", "class-factory", "class-only", "blank", "justified", "picture", "sign", "usage"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-9_3_6-L3_3-3", "test-digest": "ad53d59155c63019", "shows": ["dynamic"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-9_3_6-L3_3-4", "test-digest": "5b9b39c3cbd035d9", "shows": ["omitted"], "how": "read", "reader": "opus"},
   {"test": "pb1051_universal_by_value_no_match", "test-digest": "9ae6347394575ea3", "shows": ["by-reference"], "how": "read", "reader": "opus"},
@@ -33,4 +33,4 @@
   {"test": "suite14_any_length_parameter_of_a_method", "test-digest": "84e1e6c4486c0a0d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "universal_argument_any_length_and_fixed_length", "test-digest": "79ba44971ce58b1e", "shows": ["any-length"], "how": "read", "reader": "opus"},
   {"test": "w61b_pb1166_picture_identity", "test-digest": "5974288d5f71795e", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "w67q_pb1500_universal_no_match", "test-digest": "42e38277f9a283a8", "shows": ["class"], "how": "read", "reader": "opus"}]}
+  {"test": "w67q_pb1500_universal_no_match", "test-digest": "63c4e010750c9695", "shows": ["class"], "how": "read", "reader": "opus"}]}

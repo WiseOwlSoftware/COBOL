@@ -17,7 +17,7 @@
   {"test": "exit-raising-active-class-not-in-raising", "test-digest": "6d776addead51295", "shows": ["active-class"], "how": "read", "reader": "opus"},
   {"test": "exit-raising-class-not-in-raising", "test-digest": "6d1ab850b30b75ae", "shows": ["class"], "how": "read", "reader": "opus"},
   {"test": "exit-raising-factory-presence-differs", "test-digest": "c875e65f8e858fdd", "shows": ["class-factory"], "how": "read", "reader": "opus"},
-  {"test": "exit-raising-interface-not-conforming", "test-digest": "5fe032ed9c24379b", "shows": ["interface"], "how": "read", "reader": "opus"},
+  {"test": "exit-raising-interface-not-conforming", "test-digest": "17c240da083d294e", "shows": ["interface"], "how": "read", "reader": "opus"},
   {"test": "exit-raising-not-an-object-reference", "test-digest": "6e4edc7b6d9e6223", "shows": ["object-reference"], "how": "read", "reader": "opus"},
   {"test": "exit-raising-universal-reference", "test-digest": "7112f2351268ae25", "shows": ["universal"], "how": "read", "reader": "opus"},
   {"test": "exit_program_raising_subclass_object", "test-digest": "d8a368729193e810", "shows": ["superclass"], "how": "read", "reader": "opus"},
