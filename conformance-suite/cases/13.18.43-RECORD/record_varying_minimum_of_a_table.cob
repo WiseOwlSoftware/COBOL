@@ -45,6 +45,7 @@ MAIN-P.
     MOVE 5 TO L E
     WRITE R
     DISPLAY "SIZE " E " " FS
+    MOVE "4AABBCCDD" TO R
     MOVE 4 TO L E
     WRITE R
     DISPLAY "SIZE " E " " FS
