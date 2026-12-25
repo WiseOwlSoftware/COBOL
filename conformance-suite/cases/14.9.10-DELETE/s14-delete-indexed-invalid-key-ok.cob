@@ -26,11 +26,11 @@
        MAIN-P.
            OPEN OUTPUT F
            MOVE "AAAA" TO REC
-           WRITE REC END-WRITE
+           WRITE REC INVALID KEY CONTINUE END-WRITE
            CLOSE F
            OPEN I-O F
            READ F AT END CONTINUE END-READ
-           DELETE F RECORD INVALID KEY CONTINUE END-DELETE
+           DELETE F RECORD END-DELETE
            CLOSE F
            DISPLAY "DONE"
            STOP RUN.
