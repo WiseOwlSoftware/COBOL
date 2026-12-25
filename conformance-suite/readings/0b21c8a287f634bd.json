@@ -19,6 +19,7 @@
   {"test": "merge_ends_at_a_write_that_is_not_successful", "test-digest": "83fa8395c6964306", "shows": ["terminate"], "how": "read", "reader": "opus"},
   {"test": "merge_files_in_the_open_mode", "test-digest": "d16659b2c9caf608", "shows": ["open"], "how": "read", "reader": "opus"},
   {"test": "merge_giving_goes_on_after_a_failed_write", "test-digest": "69eb5dda34f9c52b", "shows": ["write"], "how": "read", "reader": "opus"},
+  {"test": "merge_giving_occurs_depending_keeps_record_size", "test-digest": "e4f8116d89a6aa0a", "shows": ["record-size-occurs", "termination"], "how": "read", "reader": "opus"},
   {"test": "merge_giving_relative_file_sets_key", "test-digest": "b92a8e0b11373f1a", "shows": ["relative-key"], "how": "read", "reader": "opus"},
   {"test": "merge_giving_without_the_effect_of_select_when", "test-digest": "f3b0640f0e9cc4ae", "shows": ["all-files"], "how": "read", "reader": "opus"},
   {"test": "pb5612_merge_giving_open_fatal_2002", "test-digest": "dabb5927f77762e6", "shows": ["open"], "how": "read", "reader": "opus"},

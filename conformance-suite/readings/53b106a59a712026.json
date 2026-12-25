@@ -18,7 +18,7 @@
   {"test": "pb8202_group_and_index_by_content", "test-digest": "bab2e5bf31da6861", "shows": ["call", "pd-using"], "how": "read", "reader": "opus"},
   {"test": "suite02-control-index-data-item-control", "test-digest": "cab03f70e4c4c2cc", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite02-control-index-data-item-flagged", "test-digest": "3949748f23f4a366", "shows": ["only"], "how": "read", "reader": "opus"},
-  {"test": "suite02_index_data_items_as_arguments", "test-digest": "a27a8ba7d19fe42d", "shows": ["inline", "invoke", "call", "pd-using"], "how": "read", "reader": "opus"},
+  {"test": "suite02_index_data_items_as_arguments", "test-digest": "17bdc9d297aa7c39", "shows": ["inline", "invoke", "call", "pd-using"], "how": "read", "reader": "opus"},
   {"test": "table-sort-implied-index-key", "test-digest": "f34679e7d1b3579f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "usage-index-allocated", "test-digest": "7310a1d660d4973c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "usage-index-item-as-sort-key", "test-digest": "3219a4dcc316c16f", "shows": ["only"], "how": "read", "reader": "opus"},

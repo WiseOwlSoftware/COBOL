@@ -16,6 +16,7 @@
   {"test": "1985-FMT-VII_2_13_2", "test-digest": "25b2a8c5d96fa8df", "shows": ["same", "area-for"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VII_2_11_3-1", "test-digest": "b6d3449ce7311f72", "shows": ["multiple", "position"], "how": "read", "reader": "opus"},
   {"test": "e85-io-control-optional-words-omitted", "test-digest": "633139e943806cdd", "shows": ["end-of", "area-for", "tape-contains", "position"], "how": "read", "reader": "opus"},
+  {"test": "environment-paragraphs-without-entries-85", "test-digest": "ee57e0ae9d4457c2", "shows": ["header-alone"], "how": "read", "reader": "opus"},
   {"test": "pb4919_rerun_optional_words_85", "test-digest": "138f33ed7299cb6f", "shows": ["rerun-records", "every-of"], "how": "read", "reader": "opus"},
   {"test": "pb7031_rerun_every_forms_85", "test-digest": "e5c6d41065e7d15a", "shows": ["rerun-records", "rerun-other", "end-of"], "how": "read", "reader": "opus"},
   {"test": "pb7034_io_control_and_select_forms_85", "test-digest": "ec9be50751edc172", "shows": ["multiple", "area-for", "position"], "how": "read", "reader": "opus"}]}

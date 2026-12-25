@@ -23,7 +23,7 @@
   {"test": "archaic-2002-call-on-overflow", "test-digest": "e1e4697e13caa3b1", "shows": ["archaic"], "how": "read", "reader": "opus"},
   {"test": "archaic-2002-call-on-overflow-control", "test-digest": "4b1a647e1013caf5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "call_exception_phrases_without_on", "test-digest": "7b50bcc6a294c008", "shows": ["either-order", "words-by", "words-on-exception"], "how": "read", "reader": "opus"},
-  {"test": "g2call05_three_formats", "test-digest": "afe4bc275d00e17f", "shows": ["overflow", "exception", "prototype", "prototype-exception", "omitted", "content-arithmetic", "content-boolean", "content-identifier", "content-literal", "value-arithmetic", "value-identifier", "value-literal", "either-order"], "how": "read", "reader": "opus"},
+  {"test": "g2call05_three_formats", "test-digest": "fa8c038f6e3a457c", "shows": ["overflow", "exception", "prototype", "prototype-exception", "omitted", "content-arithmetic", "content-boolean", "content-identifier", "content-literal", "value-arithmetic", "value-identifier", "value-literal", "either-order"], "how": "read", "reader": "opus"},
   {"test": "pb238_call_format2_operands", "test-digest": "88b4d08d71d5669a", "shows": ["content-boolean", "content-literal", "value-arithmetic", "value-identifier"], "how": "read", "reader": "opus"},
   {"test": "pb3760_literal_and_expression_arguments", "test-digest": "dcf1d41de507ec91", "shows": ["content-arithmetic", "value-literal"], "how": "read", "reader": "opus"},
   {"test": "pb7952_content_slice_of_numeric", "test-digest": "191346fbdab4ebb6", "shows": [], "how": "read", "reader": "opus"},
@@ -33,4 +33,4 @@
   {"test": "pb8220_call_prototype_exception", "test-digest": "8e13faeb6fd32c8c", "shows": ["prototype", "prototype-exception"], "how": "read", "reader": "opus"},
   {"test": "suite14-call-returning-before-using", "test-digest": "ba81eb8274e1cec7", "shows": ["order"], "how": "read", "reader": "opus"},
   {"test": "suite14_call_overflow_phrase_taken", "test-digest": "6c172795923ebb9e", "shows": ["words-on-overflow"], "how": "read", "reader": "opus"},
-  {"test": "suite14_call_three_formats", "test-digest": "600ac3274191961a", "shows": ["overflow", "exception", "omitted", "content-arithmetic", "value-identifier"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_call_three_formats", "test-digest": "f4bbb119ac938846", "shows": ["omitted", "content-arithmetic", "value-identifier", "words-by", "words-by-value", "words-on-overflow", "words-on-exception"], "how": "read", "reader": "opus"}]}
