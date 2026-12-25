@@ -3,8 +3,7 @@
  "rule-digest": "1aee04315838",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#InheritedInput",
- "test-ref": "unit:ScreenModelTests.TheBehaviorOfAnItem_IsResolvedThroughItsGroups",
- "notes": "A SECURE clause of a group reaches each input item under it. The runtime test TheBehaviorOfAnItem_IsResolvedThroughItsGroups shows it on the engine. retired-witness: conformance:wiseowl/cases/13.18.50-SECURE/a42-screen-secure (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)",
+ "notes": "A SECURE clause of a group reaches each input item under it. A runtime test shows it on the engine; no program shows it at 2002 yet. retired-witness: conformance:wiseowl/cases/13.18.50-SECURE/a42-screen-secure (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: unit:ScreenModelTests.TheBehaviorOfAnItem_IsResolvedThroughItsGroups (a runtime test names no edition, so it does not show the rule at 2002)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,
