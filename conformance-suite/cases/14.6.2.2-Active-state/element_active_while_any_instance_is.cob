@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: element_active_while_any_instance_is
-      *> rules: [GR-14.6.2.2-p1]
-      *> accept: {from: 2023}
+      *> rules: [GR-14.6.2.2-p1, 2014-GR-14.6.2.1.1-p1,
+      *>    2002-GR-14.5.2.1.1-p1]
+      *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
       *>---

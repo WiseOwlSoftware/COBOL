@@ -1152,6 +1152,10 @@ public static class CobolArgAdapt
                         CobolString.Store(v, width), pair.Formal, received));
             case ManagedPointer<string> sp when width < 0:   // ANY LENGTH (§2023:13.18.2.4 GR1) — the full-string view
                 return TextViews.AnyLength(sp);
+            // The record of an OCCURS DEPENDING group passed by content has the group's maximum length (§2023:14.2.3 GR9), and its carrier holds the occurrences
+            // in use (§2023:14.8.2.2): the positions past them are the record's too, so the formal is that record and not a window that ends with them.
+            case ManagedPointer<string> sp when args[i].Mode is not CobolPassMode.Reference && sp.Value is { } content && content.Length < width:
+                return ManagedPointer<string>.Cell(CobolString.Store(content, width));
             case ManagedPointer<string> sp:
                 return TextViews.Window(sp, width);
             case { } np when args[i].Num is { } d && CellImage(np, d) is { } image:

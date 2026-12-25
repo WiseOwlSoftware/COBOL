@@ -5,7 +5,6 @@
       *> requires: [A.3-6, A.4.3]
       *> source-format: fixed
       *> output-file: {name: ROLLED.DAT, expected: abnormal_termination_rolls_back.dat}
-      *> portable: unverified
       *>---
       *> §2023:14.6.12: "If commit and rollback is in effect, a
       *> rollback is executed. This rollback differs from user

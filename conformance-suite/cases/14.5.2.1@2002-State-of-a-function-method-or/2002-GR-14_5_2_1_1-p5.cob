@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: 2002-GR-14_5_2_1_1-p5
       *> rules: [2002-GR-14.5.2.1.1-p5, 2014-GR-14.9.27.3-10,
-      *>    2014-GR-14.6.3-p7, 2014-GR-14.6.2.1.1-p5]
-      *> accept: [2002, 2014]
+      *>    2014-GR-14.6.3-p7, 2014-GR-14.6.2.1.1-p5, GR-14.6.2.2-p5]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:14.5.2.1.1 p5 (State of a function, method, or program).

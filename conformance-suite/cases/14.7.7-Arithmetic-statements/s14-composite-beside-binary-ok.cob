@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: s14-composite-beside-binary-ok
-      *> rules: [2014-SR-14.7.6-2, SR-14.7.7-2]
-      *> accept: {from: 2014}
+      *> rules: [2014-SR-14.7.6-2, SR-14.7.7-2, 2002-SR-14.6.6-2]
+      *> accept: {from: 2002}
       *> requires: [A.3-16]
       *> source-format: fixed
       *>---

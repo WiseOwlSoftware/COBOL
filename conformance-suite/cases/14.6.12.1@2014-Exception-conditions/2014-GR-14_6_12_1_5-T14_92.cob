@@ -1,10 +1,10 @@
       *>--- conformance-case
       *> id: 2014-GR-14_6_12_1_5-T14_92
-      *> rules: [2014-GR-14.6.12.1.5-T14.92]
-      *> accept: [2014]
-      *> requires: [A.4.11]
+      *> rules: [2014-GR-14.6.12.1.5-T14.92, GR-14.6.13.1.6-T13.117,
+      *>    2002-GR-14.5.12.1.5-T14.81]
+      *> accept: {from: 2002}
+      *> requires: [A.3-46, A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:14.6.12.1.5 Table 14 row 92 (Exception conditions). An
       *> output test: the program must translate and run at 2014 and
