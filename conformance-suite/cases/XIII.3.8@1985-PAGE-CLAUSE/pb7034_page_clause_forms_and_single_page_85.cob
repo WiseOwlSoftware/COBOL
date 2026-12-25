@@ -2,7 +2,8 @@
       *> id: pb7034_page_clause_forms_and_single_page_85
       *> rules: [1985-FMT-XIII.3.8.2, 1985-SR-XIII.3.8.3-2,
       *>     1985-SR-XIII.3.8.3-9, 1985-GR-XIII.3.8.4-3,
-      *>    2014-GR-13.18.39.3-2, 2014-FMT-13.14.1]
+      *>    2014-GR-13.18.39.3-2, 2014-FMT-13.14.1,
+      *>    2014-GR-13.18.35.3-4]
       *> accept: [85, 2014]
       *> requires: [A.4.11]
       *> source-format: fixed

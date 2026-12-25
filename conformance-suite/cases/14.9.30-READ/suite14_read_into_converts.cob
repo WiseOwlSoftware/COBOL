@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: suite14_read_into_converts
       *> rules: [1985-GR-VII.4.4.4-8, 2002-GR-14.8.29.3-4,
-      *>    2014-GR-14.9.29.3-4, GR-14.9.30.4-4]
+      *>    2014-GR-14.9.29.3-4, GR-14.9.30.4-4, GR-14.9.30.4-6,
+      *>    2014-GR-14.9.29.3-6, 2002-GR-14.8.29.3-5]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

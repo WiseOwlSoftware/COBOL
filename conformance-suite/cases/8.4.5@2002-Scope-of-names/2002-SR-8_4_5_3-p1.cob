@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-8_4_5_3-p1
       *> rules: [2002-SR-8.4.5.3-p1, SR-8.4.6.4-p1, GR-8.3.2.2.17-p1,
-      *>    2014-SR-8.4.5.3-p1]
+      *>    2014-SR-8.4.5.3-p1, 2002-GR-12.2.7.3-1]
       *> source-format: fixed
       *> flag: {kind: syntax, at: {from: 2002}, why: "the class BAR is defined in the group, and no REPOSITORY paragraph names it"}
       *> control: 2002-SR-8_4_5_3-p1-control

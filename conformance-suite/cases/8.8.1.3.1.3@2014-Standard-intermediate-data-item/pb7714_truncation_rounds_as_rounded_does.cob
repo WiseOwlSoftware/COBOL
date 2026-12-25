@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb7714_truncation_rounds_as_rounded_does
       *> rules: [2014-GR-8.8.1.3.1.3.4-3, 2014-GR-8.8.1.3.1.3.4-p1,
-      *>    2014-GR-11.9.9.2-2, 2014-GR-8.8.1.3.1.3.4-1]
+      *>    2014-GR-11.9.9.2-2, 2014-GR-8.8.1.3.1.3.4-1,
+      *>    2014-GR-8.8.4.1.1.3-p3]
       *> accept: [2014]
       *> requires: [A.3-10, arithmetic-standard-2002]
       *> source-format: fixed

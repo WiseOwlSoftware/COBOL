@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1705_debugging_lines_per_unit
       *> rules: [1985-GR-VI.4.3.4-1, 1985-GR-VI.4.3.4-5,
-      *>    2002-GR-12.2.4.3-1, 2002-GR-12.2.4.3-5]
+      *>    2002-GR-12.2.4.3-1, 2002-GR-12.2.4.3-5, 2002-GR-12.2.3-1]
       *> accept: [85, 2002]
       *> source-format: fixed
       *>---
