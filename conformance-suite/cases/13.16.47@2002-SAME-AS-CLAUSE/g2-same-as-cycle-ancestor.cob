@@ -1,8 +1,11 @@
       *>--- conformance-case
       *> id: g2-same-as-cycle-ancestor
-      *> rules: [2002-SR-13.16.47.2-3]
+      *> rules: [2002-SR-13.16.47.2-3, 2014-SR-13.18.49.2-3,
+      *>    SR-13.18.49.3-3]
+      *> flag: {kind: syntax, at: {from: 2002}, conflict: "A and C, each
+      *>    SAME AS the group that contains the other"}
+      *> control: same_as_not_the_enclosing_group
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.47.2 SR3 - "The description of data-name-1, including
       *> its subordinate data items, shall not contain a SAME AS clause that
@@ -21,9 +24,9 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  G.
-           05 A SAME AS B.
+<<         05 A SAME AS B.
        01  B.
-           05 C SAME AS G.
+<<         05 C SAME AS G.
        PROCEDURE DIVISION.
            DISPLAY "RAN"
            STOP RUN.

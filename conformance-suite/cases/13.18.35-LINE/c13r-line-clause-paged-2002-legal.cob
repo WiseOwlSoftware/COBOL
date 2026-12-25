@@ -10,7 +10,8 @@
       *> The nearest legal forms, in a report divided into pages, of the
       *> LINE clause syntax rules whose violations are the flagged tests
       *> c13r-line-paged-*: each of those is this report with the marked
-      *> line changed.
+      *> line changed. D7 is a multiple LINE clause with the NEXT PAGE
+      *> phrase at its first operand, where SR10 a) lets it appear.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. C13RLNPL2.
        ENVIRONMENT DIVISION.
@@ -58,6 +59,9 @@
            03  LINE 10.
                05  COLUMN 1 PIC X VALUE "A".
            03  LINE 12.
+               05  COLUMN 1 PIC X VALUE "A".
+       01  D7 TYPE DE.
+           03  LINE 6 ON NEXT PAGE 9.
                05  COLUMN 1 PIC X VALUE "A".
        01  TYPE PF.
            03  LINE 19.

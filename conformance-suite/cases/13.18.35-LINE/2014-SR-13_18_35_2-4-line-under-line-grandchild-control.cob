@@ -1,12 +1,14 @@
       *>--- conformance-case
       *> id: 2014-SR-13_18_35_2-4-line-under-line-grandchild-control
-      *> rules: [2014-SR-13.18.35.2-4]
-      *> accept: [2014]
+      *> rules: [2014-SR-13.18.35.2-4, 2002-SR-13.16.33.2-4,
+      *>    SR-13.18.35.3-4]
+      *> accept: {from: 2002}
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:13.18.35.2 SR4: the accepted form. The program must
-      *> translate and run at 2014 and print the lines of its .out.
+      *> The control of
+      *> 2014-SR-13_18_35_2-4-line-under-line-grandchild: no entry
+      *> above LINE PLUS 1 has a LINE clause.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SHAPE.
        ENVIRONMENT DIVISION.

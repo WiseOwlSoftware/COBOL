@@ -1,12 +1,13 @@
       *>--- conformance-case
       *> id: 2014-SR-13_18_35_2-9-control
-      *> rules: [2014-SR-13.18.35.2-9]
-      *> accept: [2014]
+      *> rules: [2014-SR-13.18.35.2-9, 2002-SR-13.16.33.2-9,
+      *>    SR-13.18.35.3-9]
+      *> accept: {from: 2002}
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:13.18.35.2 SR9: the accepted form. The program must
-      *> translate and run at 2014 and print the lines of its .out.
+      *> The control of 2014-SR-13_18_35_2-9-later-absolute: both LINE
+      *> clauses are relative.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. N9B.
        ENVIRONMENT DIVISION.
