@@ -102,8 +102,10 @@ internal abstract partial class PseudoTerminal : IDisposable
         return code;
     }
 
+    // The line is complete when the cursor stands at the start of the line below it: the shell ends its line with a line
+    // break, which scrolls a full screen once more, and that can reach the terminal after the text of the line.
     private int? ExitCodeShown() =>
-        ProgramEnded().Match(Look(s => s.Text())) is { Success: true } match
+        ProgramEnded().Match(Look(s => s is { CursorColumn: 1, CursorLine: > 1 } ? s.Line(s.CursorLine - 1) : "")) is { Success: true } match
             ? int.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture)
             : null;
 
