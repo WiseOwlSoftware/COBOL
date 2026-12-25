@@ -174,10 +174,12 @@ change SHOWN-DATE in the calling program.
 ## Proven by
 
 <!-- generated:proven-by -->
-31 conformance-suite test(s) name a rule of this entry in their header:
+33 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.7-Linkage-section/pb1249-linkage-item-not-referenceable`
 - `conformance-suite/cases/13.7-Linkage-section/pb1249-linkage-item-not-referenceable-ok`
+- `conformance-suite/cases/13.7-Linkage-section/pb5846-sr4-linkage-subscript-not-referenceable`
+- `conformance-suite/cases/13.7-Linkage-section/pb5846-sr4-linkage-using-operand-position`
 - `conformance-suite/cases/13.7-Linkage-section/pb7006-file-status-linkage-not-referenceable`
 - `conformance-suite/cases/14.2-Procedure-division-structure/pb873_signed_argument_image_carried_formal`
 - `conformance-suite/cases/IV.6.4.1.4@1985-Procedure-Division-Structure/pb5924-proc-div-using-ok-85`
