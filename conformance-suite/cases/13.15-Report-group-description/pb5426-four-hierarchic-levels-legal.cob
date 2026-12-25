@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb5426-four-hierarchic-levels-legal
-      *> rules: [SR-13.15.3-3]
+      *> rules: [SR-13.15.3-3, SR-13.15.3-9, 2014-SR-13.15.2-9,
+      *>    2002-SR-13.13.2-9]
       *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed

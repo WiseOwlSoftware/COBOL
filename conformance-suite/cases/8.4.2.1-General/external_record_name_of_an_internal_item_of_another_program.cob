@@ -1,6 +1,8 @@
       *>--- conformance-case
       *> id: external_record_name_of_an_internal_item_of_another_program
-      *> rules: [SR-8.4.2.1-p3, 2014-SR-8.4.1-p3, 2002-SR-8.4.1.1-p3]
+      *> rules: [SR-8.4.2.1-p3, 2014-SR-8.4.1-p3, 2002-SR-8.4.1.1-p3,
+      *>    GR-8.3.2.2-L2.2, 2014-GR-8.3.1.1.1-L2.2,
+      *>    2002-GR-8.3.1.1.1-L2.2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

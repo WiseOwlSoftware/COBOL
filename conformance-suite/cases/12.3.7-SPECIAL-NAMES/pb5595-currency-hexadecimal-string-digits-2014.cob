@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5595-currency-hexadecimal-string-digits-2014
-      *> rules: [SR-12.3.7.3-23]
+      *> rules: [SR-12.3.7.3-23, GR-12.3.7.4-13, 2014-GR-12.3.6.3-13]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---

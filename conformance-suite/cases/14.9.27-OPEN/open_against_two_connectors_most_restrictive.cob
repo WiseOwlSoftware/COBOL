@@ -2,7 +2,8 @@
       *> id: open_against_two_connectors_most_restrictive
       *> rules: [2002-GR-14.8.26.3-2, 2014-GR-14.9.26.3-2,
       *>    GR-14.9.27.4-4, 2002-GR-9.1.14-p5, 2014-GR-9.1.14-p5,
-      *>    GR-9.1.15-p5]
+      *>    GR-9.1.15-p5, GR-9.1.15-2, 2014-GR-9.1.14-2,
+      *>    2002-GR-9.1.14-2]
       *> accept: {from: 2002}
       *> requires: [A.3-32, A.4.7]
       *> source-format: fixed
