@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `collating-sequence-alphabet-kind`
-- **Rule:** ISO [§2023:12.3.6.3 SR1](../../../standard/2023/clause-12/#12-3-6-3-sr1), SR2
+- **Rule:** ISO [§2023:12.3.6.3 SR1](../../../standard/2023/clause-12/#12-3-6-3-sr1), SR2; [§2023:14.9.40.3 SR1](../../../standard/2023/clause-14-9-40/#14-9-40-3-sr1), SR2; [§2023:14.9.24.3 SR5](../../../standard/2023/clause-14-9-24/#14-9-24-3-sr5), SR6
 - **At `--std 85`:** [§1985:VI.4.5.4 GR4](../../../standard/1985/section-vi-4/#vi-4-5-4-gr4)
 
 The alphabet-name of a PROGRAM COLLATING SEQUENCE clause, or of the COLLATING SEQUENCE phrase of a SORT or MERGE statement, does not reference an alphabet of the required kind. [§2023:12.3.6.3 SR1](../../../standard/2023/clause-12/#12-3-6-3-sr1): "Alphabet-name-1 shall reference an alphabet that defines an alphanumeric collating sequence."; SR2: "Alphabet-name-2 shall reference an alphabet that defines a national collating sequence."

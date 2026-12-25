@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `debug-item-outside-debugging-section`
-- **Rule:** X3.23-1985 USE FOR DEBUGGING syntax rule 11 ([§1985:XV.3.2.3](../../../standard/1985/section-xv/#xv-3-2-3))
+- **Rule:** [§1985:XV.3.2.3 SR11](../../../standard/1985/section-xv/#xv-3-2-3-sr11)
 
 A reference to the DEBUG-ITEM special register or to one of its members (DEBUG-LINE, DEBUG-NAME, DEBUG-SUB-1, DEBUG-SUB-2, DEBUG-SUB-3, DEBUG-CONTENTS) is written in a statement that is no part of a debugging section. X3.23-1985 USE FOR DEBUGGING syntax rule 11: "References to the special register DEBUG-ITEM are restricted to references from within a debugging section"; the facility updates the register only immediately before it passes control to a debugging section (general rule 11), so a reference elsewhere reads a register that holds nothing of the program's.
 <!-- /generated:summary -->

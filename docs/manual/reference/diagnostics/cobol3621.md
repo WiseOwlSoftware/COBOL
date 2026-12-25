@@ -1,6 +1,6 @@
 ---
 title: "COBOL3621"
-description: "Circular COPY: copybook '{0}' is already being included"
+description: "Circular COPY: copybook '{0}' is already being included ({1})"
 sidebar:
   order: 653
 ---
@@ -16,7 +16,7 @@ sidebar:
 - **Severity:** error
 - **Reported by:** the parser descriptor `COBOL3621`
 
-Circular COPY: copybook '{0}' is already being included
+Circular COPY: copybook '{0}' is already being included ({1})
 <!-- /generated:summary -->
 
 ## Cause and fix
