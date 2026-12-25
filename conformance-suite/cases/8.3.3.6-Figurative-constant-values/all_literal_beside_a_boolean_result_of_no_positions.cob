@@ -13,7 +13,7 @@
       *> (§2023:8.8.2 GR9, §2014:8.8.2 GR7) and the constant beside it
       *> has one. Line 1: G B-OR G is extended with a boolean zero
       *> (§2023:8.8.4.2.8 rule 2, §2014:8.8.4.1.1.7 rule 2), and 0 is
-      *> not 1. Line 2: 0 is 0. Line 3: G is extended to the one position
+      *> not 1. Line 2: 0 is 0. Line 3: G is extended to the one place
       *> of ALL B"10", which is 1; 0 B-OR 1 is 1, stored in R as 1000. A
       *> constant of no positions gives EQUAL and 0000.
        IDENTIFICATION DIVISION.

@@ -727,9 +727,8 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
     }
 
     /// <summary>Whether a relation operand is a figurative constant, which has no length of its own beside another operand (§2023:8.3.3.6.4 GR2): a
-    /// figurative word, an <c>ALL literal</c>, or a boolean expression that is nothing but the negation of one (<c>B-NOT ALL B"10"</c>, the
-    /// <see cref="BoundBoolAll"/> the binder folds it to), which has the size of the operand it is compared with as it has that of the operand it is
-    /// combined with.</summary>
+    /// figurative word, an <c>ALL literal</c>, or a boolean expression that is nothing but one, in parentheses (<see cref="BoundBoolAll"/>). It has the
+    /// size of the operand it is compared with as it has that of the operand it is combined with.</summary>
     private static bool IsFigurative(BoundOperand o) => o is BoundFigurative or BoundAllLiteral or BoundBoolOperand { Expr: BoundBoolAll };
 
     /// <summary>A figurative operand's SEED — the string §2023:8.3.3.6.4 GR2 repeats to the associated operand's
