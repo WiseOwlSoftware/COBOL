@@ -1847,7 +1847,10 @@ text one test shows. `harness/readings.py` stores and refuses the readings, `har
   placing it at another edition leaves its readings standing. A control is a test of its own, judged at each run.
 - **A part** is what a reader finds the rule to say: a rule nobody divided has the one part `rule`. `observable` is `yes`, `implementor` or
   `no`; the last two carry the `clause` that leaves the part open and its `quote`, held by the PAIRS arm of
-  `scripts/spec/audit_doc_citations.py`, and may carry a `reason`, a sentence for a person that says why they leave it open. `restricts` is `yes` when the part forbids or requires a form of the source text. A test that
+  `scripts/spec/audit_doc_citations.py`, and may carry a `reason`, a sentence for a person that says why they leave it open. `restricts` is `yes` when the part forbids or requires a form of the source text.
+  `open-at` lists the editions that leave an observable part open though a program of another edition with the same text shows it (one SPACE,
+  not many, is seen in a record of dynamic length, which 2002 has not); it takes the `clause` and `quote` of such an edition and the
+  `reason`, and the part is owed at the other editions alone. A test that
   shows some of an undivided rule does not show its one part: divide the rule, or record `shows: []`.
 - **A pair** says which parts the test shows (`[]`: read, and it shows nothing), how (`read`, `mutation`, or `screen:<name>@<version>`, a
   script's verdict, which may only say that nothing is shown) and who read it. One test can claim several rows of one text at an edition
@@ -1856,7 +1859,7 @@ text one test shows. `harness/readings.py` stores and refuses the readings, `har
 - **Nothing derived is stored**: no row id, edition or date. An edited test, expected output or declared file makes its pair stale, an edited
   rule text leaves its file without a row, and nobody touches the file. `readings.py prune` deletes both kinds.
 
-**A row is strong** at an edition when a current pair of a test in that edition's suite shows each observable part. What can show a
+**A row is strong** at an edition when a current pair of a test in that edition's suite shows each observable part it does not leave open. What can show a
 part depends on it: a part that restricts needs a test the edition refuses, any other part of an SR or FMT row a test it accepts,
 and a part of another kind either. Otherwise the row is `not-shown` (`no-refusal`, `all-read`), `unread` (`no-reading`, `stale`) or, when its reading
 finds no observable part, `not-observable`: `implementor`, what a program shows of a part is the implementor's choice, or `no-program`. Such a row
@@ -1876,7 +1879,7 @@ reader; the line of a `not-observable` row gives the clauses of its reading. It 
 `suite_status.py` prints the strength beside its terms and not among them, and no gate reads it.
 
 **`generate.py --check` refuses** a malformed file; a name that is not the file's digest; a part defined twice; a part no program shows
-or a violation the source text does not show without its clause and quote; a pair whose test does not exist, or the second pair of a test; a shown part that the file does not define or
+or a violation the source text does not show without its clause and quote; an `open-at` without them or its reason; a pair whose test does not exist, or the second pair of a test; a shown part that the file does not define or
 that is not observable; a screen that says a part is shown; and a restricting part shown by a test that no edition refuses, unless
 the part is `distinguishable: no` and the test is accepted at 85. A stale pair is counted and never refused, so an edit never waits for a reader.
 
