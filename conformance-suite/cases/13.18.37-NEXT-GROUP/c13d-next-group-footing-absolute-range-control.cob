@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: c13d-next-group-footing-absolute-range-control
       *> rules: [SR-13.18.37.3-6, 2014-SR-13.18.37.2-6,
-      *>     2002-SR-13.16.35.2-6]
+      *>     2002-SR-13.16.35.2-6, SR-13.18.37.3-7,
+      *>    2014-SR-13.18.37.2-7, 2002-SR-13.16.35.2-7]
       *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed

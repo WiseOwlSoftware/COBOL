@@ -1,6 +1,8 @@
       *>--- conformance-case
       *> id: suite14_external_file_same_entries
-      *> rules: [GR-12.4.5.3-1, 2014-GR-12.4.4.3-1, 2002-GR-12.3.4.3-1]
+      *> rules: [GR-12.4.5.3-1, 2014-GR-12.4.4.3-1, 2002-GR-12.3.4.3-1,
+      *>    GR-8.3.2.2-p10, 2014-GR-8.3.1.1.1-p10,
+      *>    2002-GR-8.3.1.1.1-p10]
       *> accept: {from: 2002}
       *> requires: [A.4.7]
       *> source-format: fixed

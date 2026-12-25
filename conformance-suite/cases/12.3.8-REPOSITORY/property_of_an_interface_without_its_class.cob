@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: property_of_an_interface_without_its_class
 *> rules: [SR-12.3.8.3-16, 2014-SR-12.3.7.2-16,
-*>    2002-SR-12.2.7.2-16]
+*>    2002-SR-12.2.7.2-16, SR-8.4.3.9.3-2, 2014-SR-8.4.2.9.2-2,
+*>    2002-SR-8.4.2.9.2-2]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

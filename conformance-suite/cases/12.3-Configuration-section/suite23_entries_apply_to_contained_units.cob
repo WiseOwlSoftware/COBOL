@@ -2,7 +2,7 @@
 *> id: suite23_entries_apply_to_contained_units
 *> rules: [GR-12.3.4-1, GR-12.3.6.4-1, 2014-GR-12.3.3-1,
 *>    2002-SR-8.4.5-p5, 2014-SR-8.4.5-p5, SR-8.4.6.1-p4,
-*>    2002-GR-12.2.5.3-1, 2014-GR-12.3.5.3-1]
+*>    2002-GR-12.2.5.3-1, 2014-GR-12.3.5.3-1, GR-12.3.7.4-1]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

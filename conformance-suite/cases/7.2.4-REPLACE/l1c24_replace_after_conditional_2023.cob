@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c24_replace_after_conditional_2023
-      *> rules: [GR-7.2.1-p6, GR-7.2.1-p11, GR-7.2.4.4-1]
+      *> rules: [GR-7.2.1-p6, GR-7.2.1-p11, GR-7.2.4.4-1, GR-7.2.1-p5]
       *> accept: {from: 2023}
       *> files: [l1c24ca.cpy]
       *> source-format: fixed

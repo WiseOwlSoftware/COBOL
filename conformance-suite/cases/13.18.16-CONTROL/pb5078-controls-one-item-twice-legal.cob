@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb5078-controls-one-item-twice-legal
-      *> rules: [SR-13.18.16.3-6, 2014-SR-13.18.16.2-6]
+      *> rules: [SR-13.18.16.3-6, 2014-SR-13.18.16.2-6,
+      *>    2002-SR-13.16.15.2-6]
       *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed
