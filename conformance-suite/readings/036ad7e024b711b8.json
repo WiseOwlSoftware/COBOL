@@ -14,6 +14,8 @@
   {"test": "pb183-usage-pointer-in-strong-typedef", "test-digest": "8c6d73ed6303404c", "shows": ["strong"], "how": "read", "reader": "opus"},
   {"test": "pb183-usage-pointer-in-weak-typedef", "test-digest": "cbb9b2640c0c549f", "shows": ["type-not-strong"], "how": "read", "reader": "opus"},
   {"test": "pb183-usage-progptr-in-group", "test-digest": "65cd1c172bd2a430", "shows": ["program-pointer"], "how": "read", "reader": "opus"},
+  {"test": "pointer-below-a-weak-type", "test-digest": "df557f471453bc97", "shows": ["type-not-strong"], "how": "read", "reader": "opus"},
+  {"test": "pointer-below-a-weak-type-control", "test-digest": "581f2c6dd89c5603", "shows": [], "how": "read", "reader": "opus"},
   {"test": "usage-pointer-on-group-item", "test-digest": "a6f69636c9652d58", "shows": ["elementary"], "how": "read", "reader": "opus"},
   {"test": "usage_binary_long_on_group_item", "test-digest": "10d84512848133f1", "shows": [], "how": "read", "reader": "opus"},
   {"test": "usage_object_reference_level_01", "test-digest": "302cd9cf77b71045", "shows": [], "how": "read", "reader": "opus"},

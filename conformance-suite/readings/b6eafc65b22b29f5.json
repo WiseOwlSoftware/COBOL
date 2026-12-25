@@ -7,6 +7,8 @@
   {"id": "accepted", "text": "levels 1, 49, 66, 77 and 88 are accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-13_14_2-1", "test-digest": "7a9ee6f62cf6e2eb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_16_2-1", "test-digest": "f2a8ca962b36af4b", "shows": ["zero"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_16_2-1-control", "test-digest": "172318697ab3b96e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "GR-8_5_1_3_2-2", "test-digest": "c3de55438443ceec", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_33_3-5", "test-digest": "f141ac4e0c1b0a48", "shows": ["accepted"], "how": "read", "reader": "opus"},
   {"test": "level-00-in-working-storage", "test-digest": "08a6d799e2cbf01c", "shows": ["working-storage", "zero"], "how": "read", "reader": "opus"},

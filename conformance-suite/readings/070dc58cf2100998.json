@@ -12,6 +12,7 @@
   {"test": "1985-GR-VI_5_9_5-7", "test-digest": "ee84970a603b1002", "shows": ["string", "partial", "whole", "signs", "truncation"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-float-right-of-point-flagged", "test-digest": "89594768577eb971", "shows": ["left-of-point"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-floating-part-of-fraction-flagged", "test-digest": "47d3357e21378f93", "shows": ["two-ways"], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-minus-and-currency-strings-flagged", "test-digest": "b8d89dffdb043338", "shows": ["exclusive"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-strings-legal", "test-digest": "9cde1198f1e6a513", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-two-floating-strings-flagged", "test-digest": "ee781105e527288b", "shows": ["exclusive"], "how": "read", "reader": "opus"},
   {"test": "pb7860_picture_floating_across_implied_point", "test-digest": "236b4bf939c9efcb", "shows": ["string", "whole", "signs", "truncation"], "how": "read", "reader": "opus"},

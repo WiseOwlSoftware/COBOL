@@ -9,6 +9,7 @@
   {"id": "is-omitted", "text": "the word IS omitted", "observable": "yes", "restricts": "no"},
   {"id": "are-omitted", "text": "the word ARE omitted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g2src01_source_cd_compute_and_operands-ws", "test-digest": "f648427a46e9baa9", "shows": ["source", "sources", "identifier", "expression", "repeat", "rounded", "is-omitted", "are-omitted"], "how": "read", "reader": "opus"},
   {"test": "pb1221_report_keyword_prefixes", "test-digest": "6da50448a3bdcfa8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5240_source_function_identifier", "test-digest": "95e4950ff591fb7f", "shows": ["identifier", "is-omitted"], "how": "read", "reader": "opus"},
   {"test": "pb7608-report-synonym-spellings", "test-digest": "253c706a8a1b31bb", "shows": ["source", "sources", "identifier"], "how": "read", "reader": "opus"},

@@ -11,4 +11,12 @@
   {"test": "c13r-picture-editing-literal-51-flagged", "test-digest": "cd213babfa2b0133", "shows": ["length"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-editing-national-alphanumeric-literal-flagged", "test-digest": "3306249aeaf09682", "shows": ["national"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-editing-usage-national-alphanumeric-literal-flagged", "test-digest": "3c470d7ef9825302", "shows": ["national"], "how": "read", "reader": "opus"},
+  {"test": "picture-editing-negative-literal-of-51", "test-digest": "71dc44f437843ca2", "shows": ["literals-2-3"], "how": "read", "reader": "opus"},
+  {"test": "picture-editing-negative-literal-of-51-control", "test-digest": "f89c2846d005b5f7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "picture-editing-negative-national-literal", "test-digest": "9704041feee8c129", "shows": ["literals-2-3"], "how": "read", "reader": "opus"},
+  {"test": "picture-editing-negative-national-literal-control", "test-digest": "0f2ba090db7b40c5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "picture-editing-positive-alphanumeric-literal", "test-digest": "b507124a60cd4f95", "shows": ["literals-2-3"], "how": "read", "reader": "opus"},
+  {"test": "picture-editing-positive-alphanumeric-literal-control", "test-digest": "fe558fd40f36a3d2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "picture-editing-positive-literal-of-51", "test-digest": "3af89ebfcc65e963", "shows": ["literals-2-3"], "how": "read", "reader": "opus"},
+  {"test": "picture-editing-positive-literal-of-51-control", "test-digest": "925732ec490ad4ff", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite23_picture_editing_literal_class", "test-digest": "4663c1ca1222193e", "shows": ["accepted"], "how": "read", "reader": "opus"}]}

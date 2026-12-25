@@ -13,4 +13,5 @@
   {"test": "pb4552_report_sum_upon_reset_rounded", "test-digest": "36ff605742532761", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb9183_reset_on_final_in_the_final_footing", "test-digest": "38fc247d58b95a26", "shows": ["reset"], "how": "read", "reader": "opus"},
   {"test": "suite02_sum_size_error_and_line_overlap", "test-digest": "437aa0c1d3aa777b", "shows": ["initiate", "group", "indicator"], "how": "read", "reader": "opus"},
+  {"test": "sum-size-indicator-of-one-group-and-a-name-twice", "test-digest": "335bf531544bd4a1", "shows": ["initiate", "group", "indicator-group"], "how": "read", "reader": "opus"},
   {"test": "sum_counter_set_to_zero_and_reset", "test-digest": "fd7cea1dc4e325e4", "shows": ["assumed"], "how": "read", "reader": "opus"}]}

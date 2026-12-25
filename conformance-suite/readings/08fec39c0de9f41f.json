@@ -9,6 +9,11 @@
  "pairs": [
   {"test": "SR-13_18_14_3-8", "test-digest": "5f5ec7cceaf6955f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "arrangement_under_different_present_when", "test-digest": "7e32dc837cbe7129", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "column_alignment_by_page_width", "test-digest": "e4552394ab44852a", "shows": ["exempt"], "how": "read", "reader": "opus"},
+  {"test": "columns-largest-present-when-past-the-page-width", "test-digest": "b2891492e9a74855", "shows": ["largest"], "how": "read", "reader": "opus"},
+  {"test": "columns-largest-present-when-past-the-page-width-control", "test-digest": "a21728f502eb9f77", "shows": ["exempt"], "how": "read", "reader": "opus"},
+  {"test": "columns-relative-only-past-the-page-width", "test-digest": "c3400a604e960d96", "shows": ["relative-only"], "how": "read", "reader": "opus"},
+  {"test": "columns-relative-only-past-the-page-width-control", "test-digest": "f9e356f00d7bff7e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1222-column-overlap", "test-digest": "bf5a35f3bd76d1ab", "shows": ["overlap"], "how": "read", "reader": "opus"},
   {"test": "pb1222-column-overlap-ok", "test-digest": "6c5620320998fe07", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1222-column-past-page-width", "test-digest": "379631fa981e8278", "shows": ["absolute-width"], "how": "read", "reader": "opus"},

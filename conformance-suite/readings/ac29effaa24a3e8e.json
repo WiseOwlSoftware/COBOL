@@ -8,6 +8,8 @@
   {"test": "c13n2-value-thru-alnum-descending-ok", "test-digest": "af8b8047b0b15d51", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13n2-value-thru-numeric-descending", "test-digest": "7946b3c10e994c56", "shows": ["other-class"], "how": "read", "reader": "opus"},
   {"test": "c13n2-value-thru-numeric-descending-ok", "test-digest": "152211ad2b679edb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2-value-sr18-thru-nat", "test-digest": "8727f75daaf1ac95", "shows": ["national"], "how": "read", "reader": "opus"},
   {"test": "pb5181_value_through_figurative_ascending", "test-digest": "8a4ab1e3df30951e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7980-range-31-digits-descending", "test-digest": "45338886abdc9db6", "shows": ["other-class"], "how": "read", "reader": "opus"},
-  {"test": "pb7980-range-31-digits-descending-ok", "test-digest": "0d726d172f10efa0", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb7980-range-31-digits-descending-ok", "test-digest": "0d726d172f10efa0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "value_national_range_in_a_known_sequence", "test-digest": "5d6f0309d23e8e84", "shows": [], "how": "read", "reader": "opus"}]}

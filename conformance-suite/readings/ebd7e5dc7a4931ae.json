@@ -5,6 +5,8 @@
   {"id": "equal", "text": "integer-5 equal to integer-4 is refused", "observable": "yes", "restricts": "yes"},
   {"id": "zero", "text": "integer-4 zero is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2014-SR-13_18_38_2-28", "test-digest": "4449e4e8753fe32c", "shows": ["equal"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_38_2-28-control", "test-digest": "76506b5f8e6cec96", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_18_38_2-28-legal", "test-digest": "f5d581179f01be6f", "shows": ["zero"], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_38_3-28", "test-digest": "b5d6d043ac2aec30", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-dynamic-from-negative", "test-digest": "77f2d4f1d38e0b0b", "shows": ["integer-4"], "how": "read", "reader": "opus"},

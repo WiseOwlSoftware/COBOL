@@ -4,4 +4,5 @@
   {"id": "identifier", "text": "the value of identifier-1 is in the first characters of each record", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb1050_reports_share_file", "test-digest": "68a96e0f22e6f53b", "shows": ["first"], "how": "read", "reader": "opus"},
-  {"test": "pb1129_rd_code_literal", "test-digest": "80016dd0ebab28de", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb1129_rd_code_literal", "test-digest": "80016dd0ebab28de", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite02_code_identifier_over_a_page_advance", "test-digest": "656e10f223bc944e", "shows": ["identifier"], "how": "read", "reader": "opus"}]}

@@ -7,8 +7,12 @@
   {"test": "1985-SR-XIII_3_9_3-3", "test-digest": "92ba15db99a3e944", "shows": ["rule", "fifty"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-XIII_3_9_3-3-control", "test-digest": "5628819da4a52338", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-SR-13_16_31_2-4", "test-digest": "c8e8f275ef1be40d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_15_2-3", "test-digest": "cab4bcf167d79233", "shows": ["zero"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_15_2-3-control", "test-digest": "503fc8d22802e81d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_33_3-4", "test-digest": "8560d838412bc3cf", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_35_3-3", "test-digest": "5bac39f58ebfde59", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "level-50-in-a-report-group", "test-digest": "a7f7f9016eb2a9bd", "shows": ["fifty"], "how": "read", "reader": "opus"},
+  {"test": "level-50-in-a-report-group-control", "test-digest": "3d5aefeef26ae0f2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "level-77-in-a-report-group", "test-digest": "91887a1862a32236", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "level-77-in-a-report-group-ok", "test-digest": "4fed420d5457cfc2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-level-50-in-a-report-group", "test-digest": "91985eeb0f7cb226", "shows": ["rule", "fifty"], "how": "read", "reader": "opus"}]}

@@ -7,6 +7,8 @@
   {"id": "type", "text": "accepted in a level 1 type declaration", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-13_18_22_3-1", "test-digest": "ee64a449feeedeee", "shows": ["record"], "how": "read", "reader": "opus"},
+  {"test": "external_type_shares_storage_2023", "test-digest": "a3263d20d993f6d9", "shows": ["type"], "how": "read", "reader": "opus"},
+  {"test": "oo_external_file_shared", "test-digest": "bc0286b6f827b966", "shows": ["fd"], "how": "read", "reader": "opus"},
   {"test": "suite14-external-level-5", "test-digest": "ceb008f1229db015", "shows": ["level"], "how": "read", "reader": "opus"},
   {"test": "suite14-external-level-77", "test-digest": "df300eb7f4415a69", "shows": ["level"], "how": "read", "reader": "opus"},
   {"test": "suite14-external-local-storage", "test-digest": "37da7d48015a5cf4", "shows": ["section"], "how": "read", "reader": "opus"},

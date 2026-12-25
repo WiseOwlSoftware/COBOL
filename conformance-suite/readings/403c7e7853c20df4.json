@@ -4,7 +4,7 @@
   {"id": "long", "text": "float-long", "observable": "yes", "restricts": "no"},
   {"id": "extended", "text": "float-extended", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-13_18_63_4-1", "test-digest": "cf9a05be0f4e2d05", "shows": ["short", "long"], "how": "read", "reader": "opus"},
+  {"test": "GR-13_18_63_4-1", "test-digest": "4a4b1b835f624796", "shows": ["short", "long", "extended"], "how": "read", "reader": "opus"},
   {"test": "g2-value-cd-record-table", "test-digest": "75ce440cc119bfde", "shows": ["long"], "how": "read", "reader": "opus"},
   {"test": "g2-value-cd-record-table-ws", "test-digest": "bf3009eadfd92621", "shows": ["long"], "how": "read", "reader": "opus"},
   {"test": "g2-value-ws-float-table", "test-digest": "28c8c05562b4a31b", "shows": ["short", "long", "extended"], "how": "read", "reader": "opus"}]}

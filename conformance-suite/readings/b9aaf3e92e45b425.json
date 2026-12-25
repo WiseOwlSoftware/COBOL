@@ -12,6 +12,8 @@
   {"test": "g2002-pic-float-edited-bounds-accepted", "test-digest": "e21ede1197281b64", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2002u-pic-cd-case-length-currency", "test-digest": "032c3237ffd406a4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2002u-pic-cd-symbols-categories", "test-digest": "ee1c6257545dcb27", "shows": ["fixed"], "how": "read", "reader": "opus"},
+  {"test": "picture-zero-suppressed-significand-2002", "test-digest": "0dee109321ed1f54", "shows": ["significand-suppressed"], "how": "read", "reader": "opus"},
+  {"test": "picture-zero-suppressed-significand-2002-control", "test-digest": "3d025530f4dea2f8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "picture_numeric_edited_compositions", "test-digest": "da914765fdb40a68", "shows": ["fixed", "pairs", "insertion", "float"], "how": "read", "reader": "opus"},
   {"test": "suite02-floating-significand", "test-digest": "28967608324b6362", "shows": ["significand-floating"], "how": "read", "reader": "opus"},
   {"test": "suite02-zero-suppressed-significand", "test-digest": "895ebb19d727ac49", "shows": ["significand-suppressed"], "how": "read", "reader": "opus"},

@@ -14,10 +14,13 @@
   {"id": "f4-no-keys", "text": "no KEY and no INDEXED phrase in format 4", "observable": "yes", "restricts": "no"},
   {"id": "words-left-out", "text": "the optional words TIMES, ON, KEY, IS, BY and IN left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2014-FMT-13_18_38_1-2", "test-digest": "a8429b27fb2e632a", "shows": ["keys", "indexed", "dynamic", "words-left-out"], "how": "read", "reader": "opus"},
   {"test": "FMT-13_18_38_2", "test-digest": "199bb3e2ff56f138", "shows": ["fixed", "depending"], "how": "read", "reader": "opus"},
   {"test": "GR-13_18_38_4-17", "test-digest": "3332a1878e7925b9", "shows": ["dynamic", "f4-in", "f4-no-keys"], "how": "read", "reader": "opus"},
+  {"test": "occurs_dynamic_initialized_nested", "test-digest": "407f201d3fd09231", "shows": ["f4-no-capacity", "f4-no-from", "f4-no-to", "f4-no-keys"], "how": "read", "reader": "opus"},
   {"test": "occurs_keys_indexes_and_depending_on", "test-digest": "2d23981bb063e167", "shows": ["fixed", "keys", "indexed", "depending"], "how": "read", "reader": "opus"},
   {"test": "pb1267_dyn_initialized_seed", "test-digest": "c27852a79860e431", "shows": ["dynamic", "f4-in", "f4-no-to", "f4-no-keys"], "how": "read", "reader": "opus"},
+  {"test": "pb7029-occurs-clause-forms-85", "test-digest": "8ddc28f944367c5c", "shows": ["fixed", "keys", "indexed", "depending", "words-left-out"], "how": "read", "reader": "opus"},
   {"test": "pb846_sort_table_occurs_keys", "test-digest": "e4466161483c0a2b", "shows": ["keys"], "how": "read", "reader": "opus"},
   {"test": "report_occurs_intervals", "test-digest": "a53dd7e1e6975494", "shows": ["report"], "how": "read", "reader": "opus"},
   {"test": "suite02_occurs_keys_and_indexes_repeated", "test-digest": "7ca4b8d6b418a19a", "shows": ["keys", "indexed"], "how": "read", "reader": "opus"},

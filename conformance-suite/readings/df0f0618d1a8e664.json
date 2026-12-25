@@ -4,8 +4,11 @@
   {"id": "minus", "text": "a - that is neither leftmost nor rightmost is refused", "observable": "yes", "restricts": "yes"},
   {"id": "ends", "text": "+ and - are accepted leftmost and rightmost", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "c13r-picture-minus-in-middle-flagged", "test-digest": "9e89d5d79b18b605", "shows": ["minus"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-sign-in-middle-flagged", "test-digest": "059c0e36cefac87b", "shows": ["plus"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-strings-legal", "test-digest": "9cde1198f1e6a513", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2002u-pic-cd-sign-currency-forms", "test-digest": "2f746dd9e5db15e3", "shows": ["ends"], "how": "read", "reader": "opus"},
   {"test": "g2002u-pic-cd-sign-currency-forms-ws", "test-digest": "e5f20a99d22f8b7f", "shows": ["ends"], "how": "read", "reader": "opus"},
-  {"test": "pb528_picture_composition_legal_85", "test-digest": "121f37dadde6f63a", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb528_picture_composition_legal_85", "test-digest": "121f37dadde6f63a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "picture-minus-in-the-middle", "test-digest": "d144e72e1d493d7d", "shows": ["minus"], "how": "read", "reader": "opus"},
+  {"test": "picture-minus-in-the-middle-control", "test-digest": "34b9d6c976762fd3", "shows": [], "how": "read", "reader": "opus"}]}

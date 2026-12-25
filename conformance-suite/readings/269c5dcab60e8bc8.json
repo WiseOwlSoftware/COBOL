@@ -11,4 +11,5 @@
   {"test": "c13r-type-report-or-page-without-page-flagged", "test-digest": "b7276a47930c6dd2", "shows": ["or-page"], "how": "read", "reader": "opus"},
   {"test": "c13r-type-report-page-footing-without-page-flagged", "test-digest": "c71e9a63cd997b05", "shows": ["page-footing"], "how": "read", "reader": "opus"},
   {"test": "c13r-type-report-page-heading-without-page-flagged", "test-digest": "2e2388b7aa473fba", "shows": ["page-heading"], "how": "read", "reader": "opus"},
-  {"test": "g2-type-page-groups-page-limit", "test-digest": "00f9c2e43a508afe", "shows": ["page-ok", "or-page-ok"], "how": "read", "reader": "opus"}]}
+  {"test": "g2-type-page-groups-page-limit", "test-digest": "00f9c2e43a508afe", "shows": ["page-ok", "or-page-ok"], "how": "read", "reader": "opus"},
+  {"test": "report_type_every_spelling", "test-digest": "660fa34fc0bf9617", "shows": ["page-ok", "or-page-ok"], "how": "read", "reader": "opus"}]}
