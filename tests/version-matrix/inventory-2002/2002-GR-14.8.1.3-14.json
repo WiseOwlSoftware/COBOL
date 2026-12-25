@@ -1,9 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.1.3-14",
  "rule-digest": "82dcaa3d7906",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "test-ref": "conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-minimal; conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-positioned",
- "notes": "§2002:14.8.1.3 GR14 \"Any conversion of data required between the hardware device and the data items referenced in screen-name-1 ...\" Screen handling (§2002:B.3 item 1) is not claimed: docs/conformance/11/2002-DOC-B.3-1.md. The screen section is refused by name (COBOL1560), so the statement can never reach the rule. Link right: GR-14.9.1.4-14 has the same words and effect.",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Screens/CobolScreen.cs#Fit; src/WiseOwl.Cobol.Lowering/Verbs/ScreenSectionEmitter.cs#Load; src/WiseOwl.Cobol.Lowering/Verbs/ScreenSectionEmitter.cs#Store",
+ "test-ref": "conformance:wiseowl/cases/14.9.1-ACCEPT/scr-dump-decimal-point-is-comma; conformance:wiseowl/cases/14.9.1-ACCEPT/scr-dump-numeric-device-form",
+ "notes": "The conversion between the item and the characters of the device is the implementor's: the item in display form, a numeric one with its sign and its decimal point. The cases scr-dump-decimal-point-is-comma and scr-dump-numeric-device-form show it on the screen or in the data after the statement. retired-witness: conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-minimal (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-positioned (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

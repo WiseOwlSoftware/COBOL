@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-DOC-A.4.1-24",
  "rule-digest": "afda2059694f",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.1-24; src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility",
- "test-ref": "conformance:wiseowl/cases/12.3.7-SPECIAL-NAMES/a42-special-names-cursor; conformance:wiseowl/cases/12.3.7-SPECIAL-NAMES/a42-special-names-crt-status",
- "notes": "§2014:A.4.1 item 24. Not claimed. Arms: CURSOR clause: a42-special-names-cursor's COBOL1560 line; CRT STATUS clause: a42-special-names-crt-status's COBOL1560 line. docs/conformance/4/SCREEN.md and docs/conformance/5/A.4.2.md (2023 numbering) record screen handling as not claimed."
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.1-24; src/WiseOwl.Cobol.Compiler/Binding/ScreenSpecialNameClauses.cs#Resolve",
+ "test-ref": "conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/2002-GR-12_2_6_3-15; conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/2002-GR-12_2_6_3-16",
+ "notes": "WiseOwl COBOL claims and provides the CURSOR and CRT STATUS clauses of the SPECIAL-NAMES paragraph (docs/CONFORMANCE.md, the item of the optional screen module). The programs 2002-GR-12_2_6_3-15 and 2002-GR-12_2_6_3-16 show it through what they print. retired-witness: conformance:wiseowl/cases/12.3.7-SPECIAL-NAMES/a42-special-names-crt-status (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: conformance:wiseowl/cases/12.3.7-SPECIAL-NAMES/a42-special-names-cursor (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

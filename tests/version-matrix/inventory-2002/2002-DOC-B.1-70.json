@@ -1,10 +1,10 @@
 {
  "rule-id": "2002-DOC-B.1-70",
  "rule-digest": "fbf40cc0eabf",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-70; src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility",
- "test-ref": "conformance:wiseowl/cases/12.3.7-SPECIAL-NAMES/a42-special-names-crt-status",
- "notes": "§2002:B.1 item 70: \"Function keys (context-dependent keys, function number, and method for enabling and disabling)\". Observed at --std 2002: every screen construct is refused by name (COBOL1560), so the item does not arise: the screen facility is processor-dependent (§2002:B.3 item 1) and not claimed, §2002:3.1.5 (docs/conformance/10/2002-DOC-B.1-70.md). The test-ref cases were run at 2002 and pass. The code location after the register's entry is that of the linked rule (DOC-A.1-91).",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-70; src/WiseOwl.Cobol.Runtime/Screens/FieldEditor.cs#Apply; src/WiseOwl.Cobol.Runtime/Screens/KeyStreamDecoder.cs#Next",
+ "test-ref": "conformance:wiseowl/cases/9.2.2-Function-keys/scr-dump-function-keys",
+ "notes": "F1 to F24 give CRT status 1001 to 1024, Page Up 2001, Page Down 2002 and Escape 2005; every one is always enabled. The case scr-dump-function-keys shows it on the screen or in the data after the statement. retired-witness: conformance:wiseowl/cases/12.3.7-SPECIAL-NAMES/a42-special-names-crt-status (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

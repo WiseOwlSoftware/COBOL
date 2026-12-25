@@ -1,8 +1,8 @@
 {
  "rule-id": "2002-GR-14.5.12.1.5-T14.93",
  "rule-digest": "c1d15f3e2bc8",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "docs/CONFORMANCE.md#2002-DOC-B.3-1; src/WiseOwl.Cobol.Compiler/Binding/EcNameResolution.cs#Advise",
- "test-ref": "conformance:wiseowl/cases/14.5.12.1@2002-Exception-conditions/pb7652-2002-T14_93-ec-screen-field-overlap",
- "notes": "Table 14 row 93 names EC-SCREEN-FIELD-OVERLAP, a condition only the screen facility raises. WiseOwl COBOL does not claim the 2002 screen facility, which §2002:B.3 item 1 makes processor-dependent: \"The decision of whether to claim support for a processor-dependent language element is within an implementor's discretion\" (§2002:3.1.5). The absence is specified in the conformance statement (section 11, B.3 item 1; section 5, A.4.2), and the exception-name is refused at compile time by name: COBOL1707 for USE AFTER EXCEPTION CONDITION EC-SCREEN-FIELD-OVERLAP at 2002, its text citing §2002:B.3 item 1 and §2002:3.1.5 (kb/Work PB7652 corrected the earlier text, which called the facility required)."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs; src/WiseOwl.Cobol.Lowering/Verbs/ScreenStatementEmitter.cs#DisplayConditions",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_93; conformance:cases/14.8.1@2002-ACCEPT-STATEMENT/scr-show-accept-input-items-overlap",
+ "notes": "EC-SCREEN-FIELD-OVERLAP is a name of the catalogue of exceptions. The condition is nonfatal; two items of a statement that share a position set it. The programs 2002-GR-14_5_12_1_5-T14_93 and scr-show-accept-input-items-overlap show it through what they print. retired-witness: conformance:wiseowl/cases/14.5.12.1@2002-Exception-conditions/pb7652-2002-T14_93-ec-screen-field-overlap (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

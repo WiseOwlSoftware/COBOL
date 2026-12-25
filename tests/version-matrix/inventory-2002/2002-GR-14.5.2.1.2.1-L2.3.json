@@ -1,8 +1,8 @@
 {
  "rule-id": "2002-GR-14.5.2.1.2.1-L2.3",
  "rule-digest": "24602a1521c2",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportSection",
- "test-ref": "conformance:wiseowl/cases/13.18.30-HIGHLIGHT/a42-screen-highlight",
- "notes": "§2002:B.3 item 1 makes the screen section processor-dependent and §2002:3.1.5 lets an implementation not implement it; WiseOwl claims no screen support (docs/conformance section 5), so no screen item exists whose attributes could be set. The case is refused at --std 2002 with COBOL1560 (run on the pinned build)."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ScreenSectionEmitter.cs#EmitScreenConstruction; src/WiseOwl.Cobol.Runtime/Screens/CobolScreen.cs#SetAttribute",
+ "test-ref": "conformance:wiseowl/cases/8.6.4-Automatic-initial-and-static-internal-items/scr-dump-attributes-last-used-and-cancel",
+ "notes": "The construction of the program gives each item the attributes of its entry, so an initial state undoes what a SET statement changed. The case scr-dump-attributes-last-used-and-cancel shows it on the screen or in the data after the statement. retired-witness: conformance:wiseowl/cases/13.18.30-HIGHLIGHT/a42-screen-highlight (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportSection (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

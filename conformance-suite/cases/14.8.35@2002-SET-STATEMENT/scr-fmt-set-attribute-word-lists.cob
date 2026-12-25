@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: scr-fmt-set-attribute-word-lists
-*> rules: [2002-FMT-14.8.35.1, 2014-FMT-14.9.35.1, FMT-14.9.39.2]
+*> rules: [2002-FMT-14.8.35.1, 2014-FMT-14.9.35.1, FMT-14.9.39.2, SR-8.10-T1.5, 2014-SR-8.10-T1.2, 2002-SR-8.10-T1.2]
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> stdin: scr-fmt-set-attribute-word-lists.in

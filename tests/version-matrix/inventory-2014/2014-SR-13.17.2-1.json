@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-SR-13.17.2-1",
  "rule-digest": "5a4085b24a55",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportSection",
- "test-ref": "conformance:wiseowl/cases/9.2.3-CRT-status/a42-screen-section",
- "notes": "§2014:13.17.2 SR1. Screen handling (§2014:A.4.1) is not claimed and docs/conformance/4/SCREEN.md says so for 2014; the screen section is refused by name at 2014 (a42-screen-section: its COBOL1560 would go if it were accepted), so no screen description entry reaches this rule."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolScreen.g4#screenDescriptionEntry; src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#BindRecord",
+ "test-ref": "conformance:cases/13.15@2002-Screen-description-entry/scr-sr-entry-name-after-a-clause",
+ "notes": "The entry-name clause stands after the level-number alone; an entry without one is a FILLER entry. The program scr-sr-entry-name-after-a-clause, which breaks the rule, is refused. retired-witness: conformance:wiseowl/cases/9.2.3-CRT-status/a42-screen-section (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportSection (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

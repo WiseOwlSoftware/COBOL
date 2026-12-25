@@ -1,10 +1,10 @@
 {
  "rule-id": "2002-SR-13.16.33.2-13",
  "rule-digest": "d744a75fe839",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.35-LINE/a42-screen-line",
- "notes": "§2002:13.16.33.2 SR13: \"Neither the PLUS phrase nor the MINUS phrase shall be specified for the first elementary item ...\" Screen handling is a processor-dependent element (§2002:B.3 item 1; §2002:3.1.5) not claimed at 2002 (docs/conformance/11/2002-DOC-B.3-1.md). Observed: a program with this construct is refused with COBOL1560, which names the section and the clause.",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#BindElementary",
+ "test-ref": "conformance:cases/13.16.33@2002-LINE-CLAUSE/2002-SR-13_16_33_2-13; conformance:cases/13.16.33@2002-LINE-CLAUSE/scr-sr-line-minus-on-the-first-item; conformance:cases/13.16.33@2002-LINE-CLAUSE/scr-sr-line-minus-sign-on-the-first-item; conformance:cases/13.16.33@2002-LINE-CLAUSE/scr-sr-line-plus-on-the-first-item",
+ "notes": "PLUS and MINUS are refused on the first elementary item of a screen record. The program 2002-SR-13_16_33_2-13 shows it through what it prints. The programs scr-sr-line-minus-on-the-first-item, scr-sr-line-minus-sign-on-the-first-item and scr-sr-line-plus-on-the-first-item, which break the rule, are refused. retired-witness: conformance:wiseowl/cases/13.18.35-LINE/a42-screen-line (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

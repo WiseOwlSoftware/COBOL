@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-SR-13.18.35.2-13",
  "rule-digest": "d744a75fe839",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.35-LINE/a42-screen-line",
- "notes": "Screen handling is an optional element of §2014:A.4.1 that is not claimed (docs/CONFORMANCE.md rows 2014-DOC-A.4.1-*), so it is refused at --std 2014. a42-screen-line draws COBOL1560 on the format 2 LINE clause (run at 2014)."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#BindElementary",
+ "test-ref": "conformance:cases/13.16.33@2002-LINE-CLAUSE/scr-sr-line-minus-on-the-first-item; conformance:cases/13.16.33@2002-LINE-CLAUSE/scr-sr-line-minus-sign-on-the-first-item; conformance:cases/13.16.33@2002-LINE-CLAUSE/scr-sr-line-plus-on-the-first-item",
+ "notes": "PLUS and MINUS are refused on the first elementary item of a screen record. The programs scr-sr-line-minus-on-the-first-item, scr-sr-line-minus-sign-on-the-first-item and scr-sr-line-plus-on-the-first-item, which break the rule, are refused. retired-witness: conformance:wiseowl/cases/13.18.35-LINE/a42-screen-line (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

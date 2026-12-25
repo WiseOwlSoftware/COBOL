@@ -1,10 +1,10 @@
 {
  "rule-id": "2002-SR-13.8.2-1",
  "rule-digest": "136e8c5350ab",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportSection",
- "test-ref": "conformance:wiseowl/cases/9.2.3-CRT-status/a42-screen-section",
- "notes": "§2002:13.8.2 SR1: \"The screen section may be specified in a function definition or a program definition. Within a ...\" Screen handling is a processor-dependent element (§2002:B.3 item 1; §2002:3.1.5) not claimed at 2002 (docs/conformance/11/2002-DOC-B.3-1.md). Observed: a program with this construct is refused with COBOL1560, which names the section and the clause.",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#BindSection",
+ "test-ref": "conformance:cases/13.8@2002-Screen-section/2002-SR-13_8_2-1; conformance:cases/13.8@2002-Screen-section/scr-show-screen-section-in-a-class; conformance:cases/13.8@2002-Screen-section/scr-show-screen-section-in-a-function; conformance:cases/13.8@2002-Screen-section/scr-sr-screen-section-in-a-method; conformance:cases/13.8@2002-Screen-section/scr-sr-screen-section-in-an-interface",
+ "notes": "The section is accepted in a program, a function, a factory and an instance definition and refused in a method. The programs 2002-SR-13_8_2-1, scr-show-screen-section-in-a-class and scr-show-screen-section-in-a-function show it through what they print. The programs scr-sr-screen-section-in-a-method and scr-sr-screen-section-in-an-interface, which break the rule, are refused. retired-witness: conformance:wiseowl/cases/9.2.3-CRT-status/a42-screen-section (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportSection (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,
