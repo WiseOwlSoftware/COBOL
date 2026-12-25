@@ -119,8 +119,12 @@ SAY "HELLO"
 ## Proven by
 
 <!-- generated:proven-by -->
-7 conformance-suite test(s) name a rule of this entry in their header:
+11 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/8.3.1.2.1@2002-ALPHANUMERIC-LITERALS/g2002-alnum-literal-161-positions`
+- `conformance-suite/cases/8.3.1.2.1@2002-ALPHANUMERIC-LITERALS/g2002-alnum-literal-161-positions-control`
+- `conformance-suite/cases/8.3.1.2.1@2002-ALPHANUMERIC-LITERALS/g2002-alnum-literal-zero-length-quote`
+- `conformance-suite/cases/8.3.1.2.1@2002-ALPHANUMERIC-LITERALS/g2002-alnum-literal-zero-length-quote-control`
 - `conformance-suite/cases/IV.4.2.2.2.1@1985-Nonnumeric-Literals/1985-FMT-IV_4_2_2_2_1_1`
 - `conformance-suite/cases/IV.4.2.2.2.1@1985-Nonnumeric-Literals/1985-GR-IV_4_2_2_2_1_3-1`
 - `conformance-suite/cases/IV.4.2.2.2.1@1985-Nonnumeric-Literals/1985-SR-IV_4_2_2_2_1_2-1`

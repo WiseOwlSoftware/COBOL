@@ -328,8 +328,20 @@ places: 12345 stores as 12, and its value is 12000 when it is moved to a numeric
 ## Proven by
 
 <!-- generated:proven-by -->
-41 conformance-suite test(s) name a rule of this entry in their header:
+59 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/13.18.40-PICTURE/c13r-picture-currency-in-middle-flagged`
+- `conformance-suite/cases/13.18.40-PICTURE/c13r-picture-float-right-of-point-flagged`
+- `conformance-suite/cases/13.18.40-PICTURE/c13r-picture-on-group-flagged`
+- `conformance-suite/cases/13.18.40-PICTURE/c13r-picture-p-in-middle-flagged`
+- `conformance-suite/cases/13.18.40-PICTURE/c13r-picture-s-not-first-flagged`
+- `conformance-suite/cases/13.18.40-PICTURE/c13r-picture-sign-in-middle-flagged`
+- `conformance-suite/cases/13.18.40-PICTURE/c13r-picture-star-blank-when-zero-flagged`
+- `conformance-suite/cases/13.18.40-PICTURE/c13r-picture-strings-legal`
+- `conformance-suite/cases/13.18.40-PICTURE/c13r-picture-two-currency-symbols-flagged`
+- `conformance-suite/cases/13.18.40-PICTURE/c13r-picture-two-floating-strings-flagged`
+- `conformance-suite/cases/13.18.40-PICTURE/c13r-picture-two-sign-symbols-flagged`
+- `conformance-suite/cases/13.18.40-PICTURE/c13r-picture-two-suppression-strings-flagged`
 - `conformance-suite/cases/13.18.40-PICTURE/pb490_simple_insertion_strings_85`
 - `conformance-suite/cases/13.18.40-PICTURE/pb530_picture_floating_anchor_85`
 - `conformance-suite/cases/13.18.40-PICTURE/pb7860-picture-floating-then-digit-after-point`
@@ -337,6 +349,7 @@ places: 12345 stores as 12, and its value is 12000 when it is moved to a numeric
 - `conformance-suite/cases/13.18.40-PICTURE/pb8166_comma_mode_trailing_periods`
 - `conformance-suite/cases/13.18.40.5-Editing-rules/pb8165_decimal_point_ends_editing_strings`
 - `conformance-suite/cases/13.18.40.5-Editing-rules/pb8165_decimal_point_ends_editing_strings_comma`
+- `conformance-suite/cases/13.18.40@2014-PICTURE-clause/c13r-picture-cr-not-rightmost-flagged`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/1985-FMT-VI_5_9_2`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/1985-GR-VI_5_9_1-p1`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/1985-GR-VI_5_9_4-1`
@@ -358,6 +371,11 @@ places: 12345 stores as 12, and its value is 12000 when it is moved to a numeric
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/1985-SR-VI_5_9_3-4`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/1985-SR-VI_5_9_3-5`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/1985-SR-VI_5_9_3-7`
+- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/c13r-picture-floating-part-of-fraction-flagged`
+- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/c13r-picture-p-with-period-flagged`
+- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/c13r-picture-plus-and-cr-flagged`
+- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/c13r-picture-two-decimal-points-flagged`
+- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/c13r-picture-z-after-digit-flagged`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/g85_bf11_04`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/g85_f07_04`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/g85_f08_02`

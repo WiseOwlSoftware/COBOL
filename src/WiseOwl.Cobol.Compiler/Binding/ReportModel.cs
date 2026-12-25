@@ -154,10 +154,11 @@ public sealed class ReportModel
     public List<ReportItemOccurrence> ItemOccurrences { get; } = [];
 
     /// <summary>The data-names the report's VARYING clauses define (§2023:13.18.64.3 SR2), once per WRITTEN entry — a
-    /// repeating entry's replays share one declaration. Filled by <c>ScreenReportVaryingClauses</c>, which asks SR2's
+    /// repeating entry's replays share one declaration — each with the word that declares it, the site of a diagnostic
+    /// about it. Filled by <c>ScreenReportVaryingClauses</c>, which asks SR2's
     /// "not defined elsewhere in the source element" of each name once the whole source element is described;
     /// <see cref="HasVarying"/> is what the FLAG-02 pass asks.</summary>
-    public List<string> VaryingNames { get; } = [];
+    public OrderedDictionary<string, Core.CobolWordContext> VaryingNames { get; } = new(CobolNames.Comparer);
 
     /// <summary>The report writes a VARYING clause somewhere (§2023:13.18.64) — including a group entry's, which no
     /// printable field of its own carries.</summary>
