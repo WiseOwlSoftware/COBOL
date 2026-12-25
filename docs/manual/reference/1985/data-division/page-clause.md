@@ -244,14 +244,32 @@ its page footing and starts a new page with its page heading. TERMINATE prints t
 ## Proven by
 
 <!-- generated:proven-by -->
-14 conformance-suite test(s) name a rule of this entry in their header:
+32 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/13.18.35-LINE/c13r-line-clause-heading-region-legal`
+- `conformance-suite/cases/13.18.35-LINE/c13r-line-clause-paged-legal`
+- `conformance-suite/cases/13.18.35-LINE/c13r-line-clause-regions-legal`
+- `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-control-footing-region-flagged`
+- `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-line-above-upper-limit-flagged`
+- `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-line-below-lower-limit-flagged`
+- `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-page-footing-region-flagged`
+- `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-page-heading-region-flagged`
+- `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-report-footing-region-flagged`
+- `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-report-heading-region-flagged`
 - `conformance-suite/cases/13.18.35-LINE/pb1270_report_page_region_boundaries`
+- `conformance-suite/cases/13.18.39-PAGE/c13r-page-clause-legal`
+- `conformance-suite/cases/13.18.39-PAGE/c13r-page-first-detail-before-heading-flagged`
+- `conformance-suite/cases/13.18.39-PAGE/c13r-page-footing-before-last-detail-flagged`
+- `conformance-suite/cases/13.18.39-PAGE/c13r-page-footing-over-limit-flagged`
+- `conformance-suite/cases/13.18.39-PAGE/c13r-page-heading-zero-flagged`
+- `conformance-suite/cases/13.18.39-PAGE/c13r-page-last-detail-before-first-detail-flagged`
+- `conformance-suite/cases/13.18.39-PAGE/c13r-page-no-integer-flagged`
 - `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/1985-FMT-XIII_3_8_2`
 - `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/1985-GR-XIII_3_8_4-1`
 - `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/1985-SR-XIII_3_8_3-2`
 - `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/1985-SR-XIII_3_8_3-8`
 - `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/1985-SR-XIII_3_8_3-9`
+- `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/c13r-page-limit-over-999-flagged`
 - `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/g85_bf37_01`
 - `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/pb5981-report-heading-past-first-detail-85`
 - `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/pb5981_report_heading_lower_limit_first_detail_85`
