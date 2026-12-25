@@ -132,17 +132,19 @@ public sealed class RunUnit
     public IClock Clock { get; set; } = SystemClock.Instance;
 
     /// <summary>The run unit's terminal: the device of its screens (ISO §2023:9.2.1; docs/rearchitecture/DESIGN-screen-facility.md
-    /// section 4.2). A run unit that a host embeds has none (<see cref="NoTerminal"/>) until the host assigns one; a process entry
-    /// installs the console's. HOST CONFIGURATION like <see cref="Clock"/> (<see cref="HostConfiguration"/>).</summary>
-    public ITerminal Terminal { get; set; } = NoTerminal.Instance;
+    /// section 4.2). A run unit that a host embeds has none (a <see cref="NoTerminal"/> of its own) until the host assigns one; a
+    /// process entry installs the console's. HOST CONFIGURATION like <see cref="Clock"/> (<see cref="HostConfiguration"/>): a run
+    /// unit that another one starts has the same terminal object, and with it the same screen, because the screen and the screen
+    /// mode belong to the terminal.</summary>
+    public ITerminal Terminal { get; set; } = new NoTerminal();
 
-    /// <summary>The run unit's one screen and its terminal's screen mode, which begin at the first screen statement and end in
+    /// <summary>The run unit's use of its terminal's screen, which begins at its first screen statement and ends in
     /// <see cref="Terminate"/>.</summary>
     internal RunUnitScreen Screen { get; }
 
-    /// <summary>The terminal is in screen mode: the run unit owes it the way out, at its own boundary or at the process's
+    /// <summary>The run unit uses its terminal's screen: it owes the terminal its leaving, at its own boundary or at the process's
     /// (<see cref="EndAtProcessExit"/>).</summary>
-    internal void NoteScreenMode() => NoteOwing(true);
+    internal void NoteTerminalUse() => NoteOwing(true);
 
     /// <summary>The run unit's LOCALE state (ISO §2023:8.2.1 / §2023:14.6.6; DESIGN-locale-facility §4.3): the two implementor
     /// defaults (determination L2) and the locale current per category — what a LOCALE-based collating sequence
@@ -280,9 +282,10 @@ public sealed class RunUnit
     /// <para>The storage is released even when a close failed: item 2's closes run "even when an error occurs", and
     /// <see cref="IO.FileRegistry.CloseAll"/> rethrows a failure no I-O status describes only after every file is
     /// closed, so the rest of the epilogue must not hang on it either.</para>
-    /// <para>First of all the terminal leaves screen mode (docs/rearchitecture/DESIGN-screen-facility.md section 4.2), so what the
-    /// ending writes afterwards, a failed close or the message of an abnormal termination, is shown on the terminal as the run unit
-    /// found it.</para></summary>
+    /// <para>First of all the run unit leaves its terminal's screen (docs/rearchitecture/DESIGN-screen-facility.md section 4.2),
+    /// which takes the terminal out of screen mode unless another run unit still uses that screen, so a failed close is reported
+    /// on the terminal as the run unit found it. The report of an abnormal termination is written before this method runs, and
+    /// its writer leaves the screen first for the same reason (<see cref="ProgramTable"/>).</para></summary>
     public void Terminate()
     {
         try
@@ -395,7 +398,7 @@ public sealed class RunUnit
 
     private void NoteOwing(bool owes)
     {
-        lock (_openRunUnits) _ = owes || Screen.InScreenMode ? _openRunUnits.Add(this) : _openRunUnits.Remove(this);
+        lock (_openRunUnits) _ = owes || Screen.UsesTerminal ? _openRunUnits.Add(this) : _openRunUnits.Remove(this);
     }
 
     /// <summary>End every run unit the process leaves running, as a NORMAL termination (§2023:14.6.11 GR2): "These implicit
