@@ -4,6 +4,7 @@ using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Pipeline;
+using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Runtime.Screens;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -418,6 +419,31 @@ public sealed class ScreenStatementRuleTests
             + "\noff:\n" + string.Join("\n", off.Diagnostics.Select(d => d[..Math.Min(d.Length, 200)])));
     }
 
+    /// <summary>The suite's refusals of these rules (conformance-suite, <c>scr-sr-*</c>), with the switch on: one diagnostic, the
+    /// rule's own, at each edition the case is refused at.</summary>
+    [Theory]
+    [InlineData("scr-sr-accept-group-of-value-items", "COBOL9811")]
+    [InlineData("scr-sr-accept-at-column-signed", "COBOL9812")]
+    [InlineData("scr-sr-display-at-column-signed", "COBOL9813")]
+    [InlineData("scr-sr-cursor-of-7-digits", "COBOL9816")]
+    [InlineData("scr-sr-cursor-usage-binary", "COBOL9816")]
+    [InlineData("scr-sr-cursor-group-of-2-and-4-digits", "COBOL9816")]
+    [InlineData("scr-sr-cursor-group-of-three-integers", "COBOL9816")]
+    [InlineData("scr-sr-cursor-group-with-a-signed-integer", "COBOL9816")]
+    [InlineData("scr-sr-cursor-in-the-linkage-section", "COBOL9816")]
+    [InlineData("scr-sr-crt-status-of-5-characters", "COBOL9817")]
+    [InlineData("scr-sr-crt-status-in-the-linkage-section", "COBOL9817")]
+    public void SuiteRefusal_GetsTheRulesOneDiagnostic(string id, string code)
+    {
+        string text = File.ReadAllText(TestRepo.SuiteCase(id));
+        foreach (int edition in Editions)
+        {
+            var diagnostics = Bind(text, edition, format: TestSourceFormat.OfSuiteCase(text)).Diagnostics;
+            Assert.True(diagnostics.Count == 1 && diagnostics[0].Contains($" {code}:", StringComparison.Ordinal),
+                $"{id} at {edition}:\n{string.Join("\n", diagnostics.Select(d => d[..Math.Min(d.Length, 260)]))}");
+        }
+    }
+
     // ── helpers ──────────────────────────────────────────────────────────────────────────────────────────────
 
     private static void AssertOne(string source, int edition, string code, string cited)
@@ -428,14 +454,15 @@ public sealed class ScreenStatementRuleTests
         Assert.Contains(cited, diagnostics[0], StringComparison.Ordinal);
     }
 
-    private static (IReadOnlyList<string> Diagnostics, IReadOnlyList<BoundStatement> Statements) Bind(string source, int edition, bool constructing = true)
+    private static (IReadOnlyList<string> Diagnostics, IReadOnlyList<BoundStatement> Statements) Bind(string source, int edition, bool constructing = true,
+        InitialReferenceFormat format = TestSourceFormat.Inline)
     {
         string path = Path.Combine(Path.GetTempPath(), $"scrstmt_{Guid.NewGuid():N}.cob");
         File.WriteAllText(path, source);
         try
         {
             var diags = new DiagnosticBag();
-            var parsed = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, DialectLevel = edition }).Parse(path, diags);
+            var parsed = new FrontendDriver(new FrontendOptions { InitialFormat = format, DialectLevel = edition }).Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             var context = new EditionContext(edition) { ScreenUnderConstruction = constructing };
             var bound = new BinderDriver().Bind(parsed.Tree!, context, parsed.Directives);
