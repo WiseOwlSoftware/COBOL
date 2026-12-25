@@ -55,7 +55,7 @@ internal static class AcceptNodes
         // which coincides with GR4's left-aligned store.
         if (target is RefModPlace slice) return places.Write(slice, b.Call(RuntimeRefs.AcceptSource.Device, null, places.SlicePositions(slice)));
         // A dynamic-length receiver has no size to fill: "The new length of the dynamic-length elementary item is determined by the length of new content" (§2014:8.5.1.7.3,
-        // §2023:8.5.1.10.4), so one transfer is its content and no additional data is requested (D-DL2). Its current length decides what a transfer above its maximum leaves
+        // §2023:8.5.1.10.4), so one line as entered is its content and no additional data is requested (D-DL2). Its current length decides what a transfer above its maximum leaves
         // (GR4b), so the item is referenced as the receiving operand it is before that length is read (§2023:8.5.1.9.3).
         if (item.IsDynamicLength)
         {
