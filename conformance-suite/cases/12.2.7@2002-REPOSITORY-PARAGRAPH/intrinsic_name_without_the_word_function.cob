@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: intrinsic_name_without_the_word_function
-      *> rules: [2002-GR-12.2.7.3-13]
-      *> accept: [2002]
+      *> rules: [2002-GR-12.2.7.3-13, 2014-GR-12.3.7.3-13]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:12.2.7.3 GR13: "Within the scope of the containing

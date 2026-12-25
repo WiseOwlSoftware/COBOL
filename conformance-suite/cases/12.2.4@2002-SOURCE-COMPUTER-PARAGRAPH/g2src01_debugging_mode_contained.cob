@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2src01_debugging_mode_contained
-      *> rules: [2002-GR-12.2.4.3-1]
+      *> rules: [2002-GR-12.2.4.3-1, 2002-FMT-12.2.4.1]
       *> accept: [2002]
       *> source-format: fixed
       *>---

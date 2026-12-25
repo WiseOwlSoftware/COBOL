@@ -1,10 +1,10 @@
 *>--- conformance-case
 *> id: oo_object_file_two_instances
 *> rules: [GR-9.3.1-p1, 2014-GR-16.2.1.1-1, 2014-GR-8.6.3-p8,
-*>    2014-GR-9.3.1-p1]
+*>    2014-GR-9.3.1-p1, 2002-GR-9.3.1-p1]
 *> accept: {from: 2002}
+*> requires: [A.4.7]
 *> source-format: free
-*> portable: unverified
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OOOF2.
@@ -41,7 +41,8 @@
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT OFILE ASSIGN TO "oo-two.dat".
+           SELECT OFILE ASSIGN TO "oo-two.dat"
+               SHARING WITH READ ONLY.
        DATA DIVISION.
        FILE SECTION.
        FD OFILE.

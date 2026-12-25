@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: 2002-RV-15_3_1-p3-2
-      *> rules: [2002-RV-15.3.1-p3, 2014-RV-15.4.1-p3]
+      *> rules: [2002-RV-15.3.1-p3, 2014-RV-15.4.1-p3,
+      *>    2002-GR-11.8.4.2-2]
       *> accept: [2002, 2014]
       *> requires: [arithmetic-standard-2002]
       *> source-format: fixed

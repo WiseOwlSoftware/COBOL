@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [A.3-27]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:9.1.12.6 GR5 (I-O status). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
@@ -39,6 +38,14 @@
        WORKING-STORAGE SECTION.
        01  WS-ST PIC XX.
        PROCEDURE DIVISION.
+       DECLARATIVES.
+       D-S SECTION.
+           USE AFTER STANDARD EXCEPTION PROCEDURE ON FC.
+       D-P.
+           DISPLAY "NONE=" WS-ST
+           STOP RUN.
+       END DECLARATIVES.
+       MAIN-S SECTION.
        MAIN-P.
            OPEN OUTPUT FC
            MOVE "A" TO A-KEY
@@ -47,6 +54,6 @@
            DISPLAY "SEL=" WS-ST
            MOVE "Z" TO A-KEY
            WRITE REC-A
-           DISPLAY "NONE=" WS-ST
+           DISPLAY "WRITTEN"
            CLOSE FC
            STOP RUN.

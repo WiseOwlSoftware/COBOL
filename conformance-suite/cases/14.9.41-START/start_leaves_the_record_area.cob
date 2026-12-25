@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: start_leaves_the_record_area
 *> rules: [GR-14.9.41.4-2, GR-14.9.41.4-6, 2014-GR-14.9.37.3-2, 2014-GR-14.9.37.3-6, 2002-GR-14.8.37.3-2,
-*>    2002-GR-14.8.37.3-6]
+*>    2002-GR-14.8.37.3-6, 2002-GR-9.1.12-p1, 2014-GR-9.1.12-p1]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

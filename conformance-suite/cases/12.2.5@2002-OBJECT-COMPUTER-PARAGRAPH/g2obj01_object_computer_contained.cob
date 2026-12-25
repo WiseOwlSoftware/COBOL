@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2obj01_object_computer_contained
       *> rules: [2002-GR-12.2.5.3-1, 2014-GR-12.3.3-1,
-      *>    2014-GR-12.3.5.3-1, 2014-GR-12.3-p1]
+      *>    2014-GR-12.3.5.3-1, 2014-GR-12.3-p1, 2014-FMT-12.3.5.1,
+      *>    2002-FMT-12.2.5.1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

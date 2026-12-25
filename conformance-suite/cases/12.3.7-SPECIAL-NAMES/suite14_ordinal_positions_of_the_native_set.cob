@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: suite14_ordinal_positions_of_the_native_set
       *> rules: [GR-12.3.7.4-6, 2014-GR-12.3.6.3-6, GR-12.3.7.4-12,
-      *>    2014-GR-12.3.6.3-12]
+      *>    2014-GR-12.3.6.3-12, 2014-GR-12.3.6.3-11, GR-12.3.7.4-11]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---
