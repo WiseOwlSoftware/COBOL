@@ -1010,7 +1010,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // the emitted call is static C# interface dispatch behind the same GR5 null guard.
         if (rdesc.Kind is ObjectRefKind.Interface && host.OoClasses?.Names.InterfaceOf(rdesc) is { } recvIface)
         {
-            var proto = MethodRoster.Of(host.OoClasses.Names.AllPrototypes(recvIface)).Find(new ExternalizedMethodName(method));
+            var proto = MethodRoster.Of(recvIface, host.OoClasses.Names.AllPrototypes(recvIface)).Find(new ExternalizedMethodName(method));
             if (proto is null)
             {
                 if (ctx.Edition.NoteCauseReportedAtEntry(recvIface)) return BoundRejected.Reported(ctx.Edition);

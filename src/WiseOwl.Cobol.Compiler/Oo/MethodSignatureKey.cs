@@ -18,9 +18,11 @@ namespace WiseOwl.Cobol.Compiler.Oo;
 /// edition, which has all of them, so the edition a module is compiled for changes no name.</para></summary>
 internal static class MethodSignatureKey
 {
-    /// <summary>The digest of the key, sixteen hexadecimal digits (64 bits) in lower case, or nothing for a method with neither a parameter nor a returning item, of which the C# signature says everything.</summary>
-    public static string Digest(OoMethodBinding method) =>
-        method is { Formals.Count: 0, Returning: null } ? "" : Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(Of(method))).AsSpan(0, 8));
+    /// <summary>The digest of the key, sixteen hexadecimal digits (64 bits) in lower case, or nothing for a method with neither a parameter nor a returning item, of which the C# signature says everything.
+    /// <paramref name="externalized"/> is the name literal-1 of the METHOD-ID paragraph gives the method (§2023:11.7.4 GR1b), which its method-name does not tell and the digest then holds, or null.</summary>
+    public static string Digest(OoMethodBinding method, ExternalizedMethodName? externalized = null) =>
+        method is { Formals.Count: 0, Returning: null } && externalized is null ? ""
+            : Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(Of(method) + (externalized is { } name ? "|AS " + CobolNames.Fold(name.ToString()) : ""))).AsSpan(0, 8));
 
     /// <summary>The key.</summary>
     public static string Of(OoMethodBinding method)

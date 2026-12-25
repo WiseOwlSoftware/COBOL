@@ -1285,8 +1285,10 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
         var members = ImmutableArray.CreateBuilder<EmitMember>();
         members.AddRange(new DataEmitter(Ctx).Emit());   // profiles + struct types only (LINKAGE roots are suppressed)
         MethodDecl Prototype(OoMethodSymbol proto, MethodRecord? methodRecord, bool hides) => OoSignatureNodes.Slot(b, new ModuleType(iface.ClrName), iface.DisplayName, proto, proto, methodRecord, hides);
-        for (int i = 0; i < iface.Prototypes.Count; i++)
-            members.Add(Prototype(iface.Prototypes[i], record?.Class!.Methods[i], hides: false));   // METHOD-ID (prototype, §2023:10.6.2 SR4f)
+        // A prototype of another signature than an inherited one of its name (§2023:11.7.3 SR4 b)) conforms to it, so the two have one member name, and this one hides that one.
+        var inheritedMembers = iface.InheritedClosure(includeSelf: false).SelectMany(i => i.Prototypes).Select(p => p.ClrName).ToHashSet();
+        for (int i = 0; i < iface.Prototypes.Count; i++)   // METHOD-ID (prototype, §2023:10.6.2 SR4f)
+            members.Add(Prototype(iface.Prototypes[i], record?.Class!.Methods[i], hides: inheritedMembers.Contains(iface.Prototypes[i].ClrName)));
         // §2023:11.6.3 SR5: a name inherited from SEVERAL interfaces is ONE method of this interface (the prototype the
         // others conform to). C# sees two base-interface members and every call through this interface is ambiguous
         // (CS0121), so the presented prototype is declared here, hiding both; a class's one public method still

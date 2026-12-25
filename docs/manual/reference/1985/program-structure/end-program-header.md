@@ -137,8 +137,10 @@ BACK IN MAINPGM
 ## Proven by
 
 <!-- generated:proven-by -->
-37 conformance-suite test(s) name a rule of this entry in their header:
+39 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/10.7-End-markers/end-program-name-of-a-later-program`
+- `conformance-suite/cases/10.7-End-markers/end-program-name-of-a-later-program-control`
 - `conformance-suite/cases/10.7-End-markers/pb7806-contained-program-without-end-marker`
 - `conformance-suite/cases/10.7-End-markers/pb7806_contained_program_with_end_marker`
 - `conformance-suite/cases/10.7-End-markers/pb988-end-program-missing-container`

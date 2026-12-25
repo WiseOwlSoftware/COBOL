@@ -5,7 +5,7 @@
       "source": "catalog",
       "id": "override-signature-mismatch",
       "severity": "error",
-      "title": "An overriding method's parameter declarations, returning item or exceptions do not conform to the method it overrides: they shall obey the rules of conformance according to §2023:9.3.8.2.3, Conformance between interfaces.",
+      "title": "The parameter declarations, returning item or exceptions of an overriding method do not conform to the method it overrides, or those of an interface's method prototype to the prototype of the name the interface inherits: they shall obey the rules of conformance according to §2023:9.3.8.2.3, Conformance between interfaces.",
       "rule": "ISO §2023:11.7.3 SR9 / §2023:9.3.8.2.3",
       "no1985Rule": "Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it."
     }

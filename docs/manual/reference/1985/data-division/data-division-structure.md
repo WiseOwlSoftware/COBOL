@@ -166,12 +166,14 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-23 conformance-suite test(s) name a rule of this entry in their header:
+25 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.46-REPORT/c13d-report-name-without-rd`
 - `conformance-suite/cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/cd-initial-using-refusal-control`
 - `conformance-suite/cases/IV.4.3.8.5@1985-Identifier/1985-FMT-IV_4_3_8_5_2`
 - `conformance-suite/cases/IV.6.3.2.2@1985-Data-Division-Structure/1985-FMT-IV_6_3_2_2_1`
+- `conformance-suite/cases/IV.6.3.2.2@1985-Data-Division-Structure/data-division-sections-out-of-order-85`
+- `conformance-suite/cases/IV.6.3.2.2@1985-Data-Division-Structure/data-division-sections-out-of-order-85-control`
 - `conformance-suite/cases/IV.6.3.2.2@1985-Data-Division-Structure/data-division-sections-without-entries-85`
 - `conformance-suite/cases/IV.6.3.2.2@1985-Data-Division-Structure/pb5071-fd-varying-without-record-85`
 - `conformance-suite/cases/IV.6.3.2.2@1985-Data-Division-Structure/pb5924-group-before-rd-85`
