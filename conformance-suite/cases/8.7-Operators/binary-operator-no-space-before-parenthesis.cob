@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: binary-operator-no-space-before-parenthesis
-      *> rules: [SR-8.7.1-p1, 2014-SR-8.7.1-p1, 2002-SR-8.7.1-p1]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *> rules: [SR-8.7.1-p1, 2014-SR-8.7.1-p1, 2002-SR-8.7.1-p1,
+      *>    1985-SR-VI.6.2.2-p1]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: arithmetic_operators_with_spaces_control
       *> source-format: fixed
       *>---
@@ -13,6 +14,9 @@
       *> line stands between two operands, so it is the binary minus
       *> and the exception is not for it: a space before it and none
       *> between it and the left parenthesis.
+      *> §1985:VI.6.2.2 names no exception: the operators "are
+      *> represented by specific characters that must be preceded by a
+      *> space and followed by a space."
       *> Fails if every operator may stand next to a parenthesis.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. BINPAREN.

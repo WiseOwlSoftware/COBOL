@@ -182,10 +182,11 @@ exponentiation, so - 2 ** 2 is (- 2) ** 2, 4. R is an unsigned numeric item, whi
 ## Proven by
 
 <!-- generated:proven-by -->
-55 conformance-suite test(s) name a rule of this entry in their header:
+58 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/8.7-Operators/arithmetic_operators_with_spaces_control`
 - `conformance-suite/cases/8.7-Operators/binary-operator-no-space-before`
+- `conformance-suite/cases/8.7-Operators/binary-operator-no-space-before-parenthesis`
 - `conformance-suite/cases/8.8.1.2-Native-standard-binary-and-standard-decimal/pb158-stacked-unary-identifier`
 - `conformance-suite/cases/8.8.1.2-Native-standard-binary-and-standard-decimal/pb158_arith_precedence_spine`
 - `conformance-suite/cases/8.8.1@2014-Arithmetic-expressions/2014-SR-8_8_1_1-4`
@@ -207,6 +208,8 @@ exponentiation, so - 2 ** 2 is (- 2) ** 2, 4. R is an unsigned numeric item, whi
 - `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/1985-GR-VI_6_2_3-6`
 - `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/arithmetic-figurative-constant-space-85`
 - `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/arithmetic-figurative-constant-space-85-control`
+- `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/exponentiation-operator-without-spaces-85`
+- `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/exponentiation-operator-without-spaces-85-control`
 - `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/g85_bf14_01`
 - `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/g85_bf15_01`
 - `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/pb5186_negative_base_real_root_85`

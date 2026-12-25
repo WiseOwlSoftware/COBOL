@@ -14,12 +14,15 @@
        PROGRAM-ID. P02CLS.
       * 1985 VI.6.4.7 p1: "Except for the class condition" - a class
       * condition on content not compatible with the PICTURE is
-      * defined: the NUMERIC test answers false.
+      * defined: the NUMERIC test answers false, and the ALPHABETIC
+      * test of an alphabetic item that holds a digit does too.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  G.
            05  N   PIC 9(3).
        01  GX REDEFINES G PIC X(3).
+       01  A   PIC A(3).
+       01  AX REDEFINES A PIC X(3).
        PROCEDURE DIVISION.
        P1.
            MOVE "A1B" TO GX.
@@ -33,5 +36,17 @@
                DISPLAY "NUMERIC"
            ELSE
                DISPLAY "NOT NUMERIC"
+           END-IF.
+           MOVE "A1B" TO AX.
+           IF A ALPHABETIC
+               DISPLAY "ALPHABETIC"
+           ELSE
+               DISPLAY "NOT ALPHABETIC"
+           END-IF.
+           MOVE "ABC" TO AX.
+           IF A ALPHABETIC
+               DISPLAY "ALPHABETIC"
+           ELSE
+               DISPLAY "NOT ALPHABETIC"
            END-IF.
            STOP RUN.

@@ -10,7 +10,8 @@
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
       *> Zero raised to 2, a power greater than zero, is no size error:
-      *> S becomes 0.
+      *> S becomes 0. Zero raised to -2 and to -1, powers that are not
+      *> greater than zero, is the size error, and S keeps the 7.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. EXPTST.
        DATA DIVISION.
@@ -20,6 +21,7 @@
        01  R    PIC -9.
        01  S    PIC 9 VALUE 7.
        01  S-E PIC X.
+       01  N    PIC S9 VALUE -2.
        PROCEDURE DIVISION.
        P1.
            COMPUTE R ROUNDED = A ** 0.5
@@ -31,6 +33,17 @@
            DISPLAY S-E
            COMPUTE S = Z ** 2
                ON SIZE ERROR DISPLAY "SIZE ERROR ABOVE ZERO"
+           END-COMPUTE
+           MOVE S TO S-E
+           DISPLAY S-E
+           MOVE 7 TO S
+           COMPUTE S = Z ** N
+               ON SIZE ERROR DISPLAY "SIZE ERROR BELOW ZERO"
+           END-COMPUTE
+           MOVE S TO S-E
+           DISPLAY S-E
+           COMPUTE S = Z ** ( - 1 )
+               ON SIZE ERROR DISPLAY "SIZE ERROR MINUS ONE"
            END-COMPUTE
            MOVE S TO S-E
            DISPLAY S-E
