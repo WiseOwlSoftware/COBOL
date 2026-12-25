@@ -1,0 +1,611 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Screens;
+using WiseOwl.Cobol.Tests.Shared;
+using Xunit;
+using static WiseOwl.Cobol.Runtime.Screens.ScreenBehavior;
+using static WiseOwl.Cobol.Runtime.Screens.ScreenFieldCategory;
+
+namespace WiseOwl.Cobol.Tests.Unit;
+
+/// <summary>
+/// The engine of a screen record over the scripted terminal (docs/rearchitecture/DESIGN-screen-facility.md sections 4.3 and 6.1): a
+/// layout, the program's callbacks and a list of keys go in; the presented screens, the outcome and the transferred values come
+/// out. The expected values are those of ISO/IEC 1989:2023 §2023:14.9.1.4 (ACCEPT), §2023:14.9.11.4 (DISPLAY), §2023:9.2.3 (CRT
+/// status), §2023:9.2.5 (cursor locator) and the design's rows for what the standard leaves to the implementor.
+/// </summary>
+public sealed class CobolScreenTests
+{
+    private static ScreenOperand At(long number) => new(ScreenPositionKind.Absolute, number, -1);
+
+    private static ScreenOperand Operand(int index) => new(ScreenPositionKind.Absolute, 0, index);
+
+    private static ScreenFieldSpec Group(int parent = -1, ScreenBehavior behavior = None, ScreenAttributes attributes = default,
+        ScreenOperand foreground = default, ScreenOperand background = default, int occurs = 1) =>
+        new(parent, isGroup: true, 0, Alphanumeric, attributes, behavior, default, default, foreground, background, occurs);
+
+    private static ScreenFieldSpec Item(int line, int column, int size, ScreenBehavior behavior, ScreenFieldCategory category = Alphanumeric,
+        ScreenAttributes attributes = default, ScreenOperand foreground = default, ScreenOperand background = default, int parent = 0) =>
+        new(parent, isGroup: false, size, category, attributes, behavior, At(line), At(column), foreground, background, 1);
+
+    /// <summary>The program of a test: the data its screen items load and store, in place of generated code.</summary>
+    private sealed class Program
+    {
+        private readonly ScreenFieldSpec[] _layout;
+
+        public Program(params ScreenFieldSpec[] layout)
+        {
+            _layout = layout;
+            Engine = new CobolScreen(layout, Load, Store, Consistent, index => { OperandReads++; return Operands[index]; },
+                decimalPointIsComma: false, currencySigns: "$");
+        }
+
+        public CobolScreen Engine { get; }
+
+        /// <summary>The device form each item loads, by item and occurrence numbers.</summary>
+        public Dictionary<(int Item, int Occurrence1, int Occurrence2), string> Data { get; } = [];
+
+        /// <summary>Every transfer, in order.</summary>
+        public List<(int Item, int Occurrence1, int Occurrence2, string Text)> Stores { get; } = [];
+
+        public Dictionary<int, long> Operands { get; } = [];
+
+        public int OperandReads { get; private set; }
+
+        public int Loads { get; private set; }
+
+        // §2023:14.9.1.4 GR13: an item with no source is filled with spaces, or zeros for a numeric or boolean item.
+        private string Load(int item, int occurrence1, int occurrence2)
+        {
+            Loads++;
+            if (Data.TryGetValue((item, occurrence1, occurrence2), out string? form)) return form;
+            return new string(_layout[item].Category is Numeric or NumericEdited or ScreenFieldCategory.Boolean ? '0' : ' ', _layout[item].Size);
+        }
+
+        private bool Store(int item, int occurrence1, int occurrence2, string text)
+        {
+            if (!Consistent(item, text)) return false;
+            Stores.Add((item, occurrence1, occurrence2, text));
+            return true;
+        }
+
+        private bool Consistent(int item, string text) => _layout[item].Category != Numeric || CobolIntrinsics.TestNumval(text) == 0;
+    }
+
+    /// <summary>Run a statement in a run unit of its own whose terminal is <paramref name="terminal"/>.</summary>
+    private static T Run<T>(ITerminal terminal, Func<T> statements)
+    {
+        T result = default!;
+        RunUnit.Run(runUnit =>
+        {
+            runUnit.Terminal = terminal;
+            result = statements();
+        });
+        return result;
+    }
+
+    // ── DISPLAY ─────────────────────────────────────────────────────────────────────────────
+
+    // §2023:14.9.11.4 GR13: the output items are shown at their positions; an item with only TO is not an output item
+    // (§2023:13.18.25.4 GR1) and is not shown. Design section 2.9: the bell does not sound without BELL.
+    [Fact]
+    public void DisplayShowsTheOutputItemsAtTheirPositions()
+    {
+        var program = new Program(Group(), Item(2, 5, 5, Output), Item(3, 1, 4, Input), Item(4, 10, 3, Output | Input));
+        program.Data[(1, 0, 0)] = "HELLO";
+        program.Data[(2, 0, 0)] = "XXXX";
+        program.Data[(3, 0, 0)] = "abc";
+        var terminal = new ScriptedTerminal(6, 20);
+        ScreenOutcome outcome = Run(terminal, () => program.Engine.Display(0, 1, 1));
+
+        Assert.Equal("0000", outcome.CrtStatus);
+        Assert.Equal(ScreenConditions.None, outcome.Conditions);
+        Assert.Equal((0, 0), (outcome.CursorLine, outcome.CursorColumn));
+        Assert.Single(terminal.Presented);
+        Assert.Equal(["", "    HELLO", "", "         abc", "", ""], Enumerable.Range(1, 6).Select(terminal.Last.Line));
+        Assert.Equal(0, terminal.Bells);
+        Assert.Empty(program.Stores);
+        // Row U4: the cursor is left after the last character drawn.
+        Assert.Equal((4, 13), (terminal.Last.CursorLine, terminal.Last.CursorColumn));
+    }
+
+    // §2023:14.9.11.4 GR14: "Each subordinate elementary screen item is located relative to the start of the containing screen
+    // record", which the AT phrase places.
+    [Fact]
+    public void TheAtPhrasePlacesTheRecord()
+    {
+        var program = new Program(Group(), Item(1, 1, 2, Output));
+        program.Data[(1, 0, 0)] = "AB";
+        var terminal = new ScriptedTerminal(6, 20);
+        Run(terminal, () => program.Engine.Display(0, 3, 7));
+        Assert.Equal("AB", terminal.Last.Text(3, 7, 2));
+    }
+
+    // §2023:13.18.6.3 GR1: "The audio tone sounds once at the start of the execution of the DISPLAY screen statement regardless of
+    // how many entries specify the clause".
+    [Fact]
+    public void TheBellSoundsOnceHoweverManyItemsHaveBell()
+    {
+        var program = new Program(Group(), Item(1, 1, 2, Output, attributes: ScreenAttributes.Bell),
+            Item(2, 1, 2, Output, attributes: ScreenAttributes.Bell));
+        var terminal = new ScriptedTerminal(6, 20);
+        Run(terminal, () => program.Engine.Display(0, 1, 1));
+        Assert.Equal(1, terminal.Bells);
+        Assert.Equal(ScreenAttributes.None, terminal.Last[1, 1].Attributes);
+    }
+
+    // §2023:13.18.7.3 GR2: BLANK SCREEN clears the screen before the data is transferred; written on a group it acts once, so
+    // every item of the group is shown. GR3 and GR4: with a color clause in the hierarchy it sets the screen's default colors.
+    [Fact]
+    public void BlankScreenOnAGroupClearsOnceAndSetsTheDefaultColors()
+    {
+        var first = new Program(Group(), Item(5, 1, 3, Output));
+        first.Data[(1, 0, 0)] = "OLD";
+        var second = new Program(Group(behavior: BlankScreen, foreground: At(7), background: At(1)),
+            Item(1, 1, 1, Output), Item(2, 1, 1, Output));
+        second.Data[(1, 0, 0)] = "A";
+        second.Data[(2, 0, 0)] = "B";
+        var terminal = new ScriptedTerminal(6, 20);
+        Run(terminal, () =>
+        {
+            first.Engine.Display(0, 1, 1);
+            return second.Engine.Display(0, 1, 1);
+        });
+        Assert.Equal("OLD", terminal.Presented[0].Line(5));
+        Assert.Equal(["A", "B", "", "", "", ""], Enumerable.Range(1, 6).Select(terminal.Last.Line));
+        Assert.Equal(new ScreenCell(' ', ScreenAttributes.None, 7, 1), terminal.Last[6, 20]);
+        Assert.Equal(new ScreenCell('A', ScreenAttributes.None, 7, 1), terminal.Last[1, 1]);
+    }
+
+    // §2023:13.18.7.3 GR1: BLANK LINE clears "the entire line specified for the screen item"; §2023:13.18.21.4 GR1: ERASE clears
+    // from the item's coordinates to the end of the line or of the screen; all before the item's data.
+    [Theory]
+    [InlineData(BlankLine, "    NEW", "zzzzzzzzzz")]
+    [InlineData(EraseLine, "zzzzNEW", "zzzzzzzzzz")]
+    [InlineData(EraseScreen, "zzzzNEW", "")]
+    public void BlankLineAndEraseClearBeforeTheData(ScreenBehavior clause, string line2, string line3)
+    {
+        var background = new Program(Group(), Item(2, 1, 10, Output), Item(3, 1, 10, Output));
+        background.Data[(1, 0, 0)] = background.Data[(2, 0, 0)] = "zzzzzzzzzz";
+        var program = new Program(Group(), Item(2, 5, 3, Output | clause));
+        program.Data[(1, 0, 0)] = "NEW";
+        var terminal = new ScriptedTerminal(4, 10);
+        Run(terminal, () =>
+        {
+            background.Engine.Display(0, 1, 1);
+            return program.Engine.Display(0, 1, 1);
+        });
+        Assert.Equal(line2, terminal.Last.Line(2));
+        Assert.Equal(line3, terminal.Last.Line(3));
+    }
+
+    // §2023:13.18.7.3 GR5 and §2023:13.18.21.4 GR2: BLANK and ERASE are "ignored during all phases of the execution of an ACCEPT
+    // screen statement".
+    [Fact]
+    public void AcceptIgnoresBlankAndErase()
+    {
+        var background = new Program(Group(), Item(2, 1, 10, Output));
+        background.Data[(1, 0, 0)] = "zzzzzzzzzz";
+        var program = new Program(Group(behavior: BlankScreen), Item(2, 5, 3, Input | BlankLine | EraseScreen));
+        var terminal = new ScriptedTerminal(4, 10, "{Enter}");
+        Run(terminal, () =>
+        {
+            background.Engine.Display(0, 1, 1);
+            return program.Engine.Accept(0, 1, 1, 0);
+        });
+        Assert.Equal("zzzz   zzz", terminal.Last.Line(2));
+    }
+
+    // The attributes and colors of an item are those of every character of it (design section 2.3); SET ATTRIBUTE changes them
+    // for the next statement: "The latest settings of the attributes are used when screen-name-1 is referenced"
+    // (§2023:14.9.39.4 GR11).
+    [Fact]
+    public void AnItemIsShownWithItsAttributesAndColorsAndSetAttributeChangesThem()
+    {
+        var program = new Program(Group(), Item(1, 1, 2, Output, attributes: ScreenAttributes.Underline, foreground: At(2),
+            background: Operand(0)));
+        program.Operands[0] = 4;
+        var terminal = new ScriptedTerminal(2, 10);
+        Run(terminal, () =>
+        {
+            program.Engine.Display(0, 1, 1);
+            program.Engine.SetAttribute(1, ScreenAttributes.Blink, on: true);
+            program.Engine.SetAttribute(1, ScreenAttributes.Underline, on: false);
+            return program.Engine.Display(0, 1, 1);
+        });
+        Assert.Equal(new ScreenCell(' ', ScreenAttributes.Underline, 2, 4), terminal.Presented[0][1, 2]);
+        Assert.Equal(new ScreenCell(' ', ScreenAttributes.Blink, 2, 4), terminal.Presented[1][1, 2]);
+        Assert.Equal(new ScreenCell(' ', ScreenAttributes.None, -1, -1), terminal.Presented[1][1, 3]);
+    }
+
+    // §2023:14.9.11.4 GR13: overlapping output items set EC-SCREEN-FIELD-OVERLAP to exist; the statement still shows every item,
+    // the later over the earlier (design section 2.4 rule 5).
+    [Fact]
+    public void OverlappingOutputItemsSetFieldOverlapAndTheLaterShowsOverTheEarlier()
+    {
+        var program = new Program(Group(), Item(1, 1, 4, Output), Item(1, 3, 4, Output));
+        program.Data[(1, 0, 0)] = "AAAA";
+        program.Data[(2, 0, 0)] = "BBBB";
+        var terminal = new ScriptedTerminal(2, 10);
+        ScreenOutcome outcome = Run(terminal, () => program.Engine.Display(0, 1, 1));
+        Assert.Equal(ScreenConditions.FieldOverlap, outcome.Conditions);
+        Assert.Equal(ScreenConditions.FieldOverlap, outcome.First);
+        Assert.Equal("AABBBB", terminal.Last.Line(1));
+    }
+
+    // §2023:13.18.35.4 GR14: an item whose line is beyond the screen sets EC-SCREEN-LINE-NUMBER and takes no part. Row U7: the
+    // first condition is the first detected, a placement condition before the overlap.
+    [Fact]
+    public void AnItemAtAnInvalidLineTakesNoPartAndItsConditionIsTheFirst()
+    {
+        var program = new Program(Group(), Item(9, 1, 2, Output), Item(1, 1, 4, Output), Item(1, 3, 4, Output));
+        var terminal = new ScriptedTerminal(2, 10);
+        ScreenOutcome outcome = Run(terminal, () => program.Engine.Display(0, 1, 1));
+        Assert.Equal(ScreenConditions.LineNumber | ScreenConditions.FieldOverlap, outcome.Conditions);
+        Assert.Equal(ScreenConditions.LineNumber, outcome.First);
+        Assert.Equal(2, program.Loads);
+    }
+
+    // Row I4: a numeric item's device form stands at the right of its field; leading zeros of the integer part are dropped only
+    // as far as the form needs to fit; a form that still does not fit shows asterisks. Every other item shows its own characters.
+    [Theory]
+    [InlineData("00012", Numeric, 5, "00012")]
+    [InlineData("0012.50", Numeric, 5, "12.50")]
+    [InlineData("0012.50", Numeric, 6, "012.50")]
+    [InlineData("-007", Numeric, 3, "-07")]
+    [InlineData("-007", Numeric, 2, "-7")]
+    [InlineData("-123", Numeric, 3, "***")]
+    [InlineData("123.45", Numeric, 5, "*****")]
+    [InlineData("0.50", Numeric, 3, ".50")]
+    [InlineData("000", Numeric, 2, "00")]
+    [InlineData(" 012", Numeric, 3, "012")]
+    [InlineData("12", Numeric, 5, "   12")]
+    [InlineData("AB ", Alphanumeric, 3, "AB ")]
+    [InlineData("$1,234.50", NumericEdited, 9, "$1,234.50")]
+    public void ADeviceFormIsFittedToTheFieldsPositions(string form, ScreenFieldCategory category, int size, string shown)
+    {
+        Assert.Equal(shown, CobolScreen.Fit(form, category, size, '.'));
+    }
+
+    // ── ACCEPT ──────────────────────────────────────────────────────────────────────────────
+
+    // §2023:14.9.1.4 GR13: the items show their initial values; GR22: at the terminator each input field is transferred to its
+    // item; §2023:9.2.3 item 1: the enter key gives CRT status 0000; GR23: the cursor locator gives "the line and column position
+    // of the cursor when the ACCEPT terminates".
+    [Fact]
+    public void AcceptShowsTheInitialValuesTransfersTheKeyedDataAndAnswersTheCursor()
+    {
+        var program = new Program(Group(), Item(1, 1, 5, Output), Item(2, 3, 4, Input), Item(3, 3, 6, Input | Output));
+        program.Data[(1, 0, 0)] = "NAME:";
+        program.Data[(3, 0, 0)] = "before";
+        var terminal = new ScriptedTerminal(4, 20, "AB{Tab}xy{Enter}");
+        ScreenOutcome outcome = Run(terminal, () => program.Engine.Accept(0, 1, 1, 0));
+
+        Assert.Equal("0000", outcome.CrtStatus);
+        Assert.Equal(ScreenConditions.None, outcome.Conditions);
+        Assert.Equal((3, 5), (outcome.CursorLine, outcome.CursorColumn));
+        Assert.Equal([(2, 0, 0, "AB  "), (3, 0, 0, "xyfore")], program.Stores);
+        // The first presented screen is what the operator sees before a key: the initial values and the cursor at the first
+        // input field (§2023:14.9.1.4 GR18 a), visible (§2023:9.2.4).
+        PresentedScreen before = terminal.Presented[0];
+        Assert.Equal(["NAME:", "", "  before", ""], Enumerable.Range(1, 4).Select(before.Line));
+        Assert.Equal((2, 3, true), (before.CursorLine, before.CursorColumn, before.CursorVisible));
+        Assert.Equal(["NAME:", "  AB", "  xyfore", ""], Enumerable.Range(1, 4).Select(terminal.Last.Line));
+        Assert.Equal(0, terminal.KeysLeft);
+    }
+
+    // §2023:9.2.3 item 2 a: a function key gives 1xxx; §2023:14.9.1.4 GR22: the transfer occurs after "a terminator key or a
+    // user-defined or context-dependent function key".
+    [Fact]
+    public void AFunctionKeyTerminatesAndTheFieldsAreTransferred()
+    {
+        var program = new Program(Group(), Item(1, 1, 3, Input));
+        var terminal = new ScriptedTerminal(4, 20, "Q{F3}");
+        ScreenOutcome outcome = Run(terminal, () => program.Engine.Accept(0, 1, 1, 0));
+        Assert.Equal("1003", outcome.CrtStatus);
+        Assert.Equal([(1, 0, 0, "Q  ")], program.Stores);
+        Assert.Equal((1, 2), (outcome.CursorLine, outcome.CursorColumn));
+    }
+
+    // Design section 2.8: a field the operator did not change transfers the whole device form of its value, also when its
+    // positions cannot show that form (row I4); a changed numeric field transfers its characters, the argument of NUMVAL.
+    [Fact]
+    public void AnUnchangedFieldTransfersItsWholeDeviceFormAndAChangedOneItsCharacters()
+    {
+        var program = new Program(Group(), Item(1, 1, 5, Input | Output, Numeric), Item(2, 1, 5, Input | Output, Numeric));
+        program.Data[(1, 0, 0)] = "123.45";
+        program.Data[(2, 0, 0)] = "012.50";
+        var terminal = new ScriptedTerminal(4, 20, "{Tab}-3   {Enter}");
+        ScreenOutcome outcome = Run(terminal, () => program.Engine.Accept(0, 1, 1, 0));
+        Assert.Equal("0000", outcome.CrtStatus);
+        Assert.Equal("*****", terminal.Presented[0].Line(1));
+        Assert.Equal("12.50", terminal.Presented[0].Line(2));
+        Assert.Equal([(1, 0, 0, "123.45"), (2, 0, 0, "-3   ")], program.Stores);
+    }
+
+    // §2023:9.2.3 item 3 a: CRT status 8000 when "no input screen item was located at a valid screen position". Row U5: the
+    // cursor locator is not stored. No key is read.
+    [Fact]
+    public void NoInputItemAtAValidPositionGivesStatus8000()
+    {
+        var program = new Program(Group(), Item(1, 1, 3, Output), Item(9, 1, 3, Input));
+        var terminal = new ScriptedTerminal(4, 20, "A{Enter}");
+        ScreenOutcome outcome = Run(terminal, () => program.Engine.Accept(0, 1, 1, 0));
+        Assert.Equal("8000", outcome.CrtStatus);
+        Assert.Equal(ScreenConditions.LineNumber, outcome.Conditions);
+        Assert.Equal((0, 0), (outcome.CursorLine, outcome.CursorColumn));
+        Assert.Equal(2, terminal.KeysLeft);
+        Assert.Empty(program.Stores);
+        Assert.Equal(0, program.Loads);
+    }
+
+    // Row I7: CRT status 9001 when the ACCEPT has no keyboard; EC-SCREEN-IMP. Nothing is transferred and the cursor locator is
+    // not stored (row U5). A run unit with no terminal assigned has none (design section 5.2).
+    [Fact]
+    public void NoKeyboardGivesStatus9001()
+    {
+        var program = new Program(Group(), Item(1, 1, 3, Input | Output));
+        program.Data[(1, 0, 0)] = "abc";
+        var terminal = new ScriptedTerminal(4, 20, "A{Enter}", hasKeyboard: false);
+        ScreenOutcome outcome = Run(terminal, () => program.Engine.Accept(0, 1, 1, 0));
+        Assert.Equal("9001", outcome.CrtStatus);
+        Assert.Equal(ScreenConditions.Implementor, outcome.Conditions);
+        Assert.Equal((0, 0), (outcome.CursorLine, outcome.CursorColumn));
+        Assert.Empty(program.Stores);
+        Assert.Equal("abc", terminal.Last.Line(1));
+
+        ScreenOutcome embedded = default!;
+        RunUnit.Run(runUnit =>
+        {
+            Assert.Same(NoTerminal.Instance, runUnit.Terminal);
+            embedded = program.Engine.Accept(0, 1, 1, 0);
+        });
+        Assert.Equal("9001", embedded.CrtStatus);
+    }
+
+    // Rows I3 and I7: the input ends before a terminator. With consistent data the status is 9001; with inconsistent data in a
+    // field it is 8001 and EC-DATA-INCOMPATIBLE exists, and "If consistent data was entered into one or more screen fields, these
+    // fields are transferred ..., but the fields with inconsistent data are not transferred" (§2023:14.9.1.4 GR21).
+    [Fact]
+    public void TheEndOfTheInputGives9001Or8001AndTransfersTheConsistentFields()
+    {
+        var program = new Program(Group(), Item(1, 1, 3, Input), Item(2, 1, 4, Input, Numeric));
+        var terminal = new ScriptedTerminal(4, 20, "AB{Tab}12");
+        ScreenOutcome consistent = Run(terminal, () => program.Engine.Accept(0, 1, 1, 0));
+        Assert.Equal("9001", consistent.CrtStatus);
+        Assert.Equal(ScreenConditions.Implementor, consistent.Conditions);
+        Assert.Equal((0, 0), (consistent.CursorLine, consistent.CursorColumn));
+        Assert.Equal([(1, 0, 0, "AB "), (2, 0, 0, "1200")], program.Stores);
+
+        program.Stores.Clear();
+        terminal = new ScriptedTerminal(4, 20, "AB{Tab}1-2");
+        ScreenOutcome inconsistent = Run(terminal, () => program.Engine.Accept(0, 1, 1, 0));
+        Assert.Equal("8001", inconsistent.CrtStatus);
+        Assert.Equal(ScreenConditions.DataIncompatible, inconsistent.Conditions);
+        Assert.Equal([(1, 0, 0, "AB ")], program.Stores);
+        // Row U5: after 8001 the cursor locator is stored as the cursor stood.
+        Assert.Equal((2, 4), (inconsistent.CursorLine, inconsistent.CursorColumn));
+    }
+
+    // Row I3: with a keyboard, a key that would leave inconsistent data behind is refused and the bell sounds, until the data is
+    // consistent.
+    [Fact]
+    public void ARefusedKeySoundsTheBell()
+    {
+        var program = new Program(Group(), Item(1, 1, 4, Input, Numeric));
+        var terminal = new ScriptedTerminal(4, 20, "1-2{Enter}{Home} {Enter}");
+        ScreenOutcome outcome = Run(terminal, () => program.Engine.Accept(0, 1, 1, 0));
+        Assert.Equal("0000", outcome.CrtStatus);
+        Assert.Equal(1, terminal.Bells);
+        Assert.Equal([(1, 0, 0, " -20")], program.Stores);
+    }
+
+    // §2023:14.9.1.4 GR18 b: the cursor starts where the cursor locator says, line then column in three digits each
+    // (§2023:9.2.5), when that is a position within an input field; else at the first input field.
+    [Theory]
+    [InlineData(3005, 3, 5)]
+    [InlineData(1001, 2, 3)]
+    [InlineData(0, 2, 3)]
+    public void TheCursorLocatorPlacesTheCursorAtTheStart(long locator, int line, int column)
+    {
+        var program = new Program(Group(), Item(1, 1, 5, Output), Item(2, 3, 4, Input), Item(3, 3, 6, Input));
+        var terminal = new ScriptedTerminal(4, 20, "{Enter}");
+        ScreenOutcome outcome = Run(terminal, () => program.Engine.Accept(0, 1, 1, locator));
+        Assert.Equal((line, column), (terminal.Presented[0].CursorLine, terminal.Presented[0].CursorColumn));
+        Assert.Equal((line, column), (outcome.CursorLine, outcome.CursorColumn));
+    }
+
+    // §2023:14.9.1.4 GR22: overlapping input items set EC-SCREEN-FIELD-OVERLAP to exist "and the result of the transfer of data
+    // from the elementary screen items is defined by the implementor". Row I1: each field keeps its own content, every field is
+    // transferred in declaration order, and the screen shows the later field over the earlier.
+    [Fact]
+    public void OverlappingInputItemsKeepTheirOwnContents()
+    {
+        var program = new Program(Group(), Item(1, 1, 4, Input), Item(1, 3, 4, Input | Output));
+        program.Data[(2, 0, 0)] = "....";
+        var terminal = new ScriptedTerminal(2, 10, "ABCD{Enter}");
+        ScreenOutcome outcome = Run(terminal, () => program.Engine.Accept(0, 1, 1, 0));
+        Assert.Equal("0000", outcome.CrtStatus);
+        Assert.Equal(ScreenConditions.FieldOverlap, outcome.Conditions);
+        Assert.Equal([(1, 0, 0, "ABCD"), (2, 0, 0, "....")], program.Stores);
+        Assert.Equal("AB....", terminal.Last.Line(1));
+    }
+
+    // §2023:13.18.50.3 GR3: with SECURE "any data keyed by the terminal operator will not be displayed", and for an item that
+    // is also an output item the contents of its screen location "remain unchanged". Row I10: the cursor moves. The keyed data
+    // is transferred.
+    [Fact]
+    public void ASecureFieldShowsNothingAndTransfersTheKeyedData()
+    {
+        var under = new Program(Group(), Item(1, 1, 6, Output));
+        under.Data[(1, 0, 0)] = "~~~~~~";
+        var program = new Program(Group(), Item(1, 1, 6, Input | Output | Secure));
+        program.Data[(1, 0, 0)] = "secret";
+        var terminal = new ScriptedTerminal(2, 10, "pw{Enter}");
+        ScreenOutcome outcome = Run(terminal, () =>
+        {
+            under.Engine.Display(0, 1, 1);
+            return program.Engine.Accept(0, 1, 1, 0);
+        });
+        Assert.All(terminal.Presented, screen => Assert.Equal("~~~~~~", screen.Line(1)));
+        Assert.Equal([(1, 0, 0, "pwcret")], program.Stores);
+        Assert.Equal((1, 3), (outcome.CursorLine, outcome.CursorColumn));
+    }
+
+    // §2023:13.18.14.4 GR19: an item that runs past the end of the line sets EC-SCREEN-ITEM-TRUNCATED and "the field is truncated
+    // at the end of the line". Row U8: only the visible positions can be keyed and the whole field is transferred.
+    [Fact]
+    public void ATruncatedInputFieldTakesKeysInItsVisiblePositionsOnly()
+    {
+        var program = new Program(Group(), Item(1, 9, 5, Input | Output));
+        program.Data[(1, 0, 0)] = "abcde";
+        var terminal = new ScriptedTerminal(2, 10, "XYZ{Enter}");
+        ScreenOutcome outcome = Run(terminal, () => program.Engine.Accept(0, 1, 1, 0));
+        Assert.Equal(ScreenConditions.ItemTruncated, outcome.Conditions);
+        Assert.Equal([(1, 0, 0, "XZcde")], program.Stores);
+        Assert.Equal("        XZ", terminal.Last.Line(1));
+    }
+
+    // Row U6 (§2023:9.2.5: beyond 999 "the value of the cursor locator is undefined"): the cursor locator is not stored.
+    [Fact]
+    public void ACursorBeyondColumn999IsNotAnswered()
+    {
+        var program = new Program(Group(), Item(1, 1000, 3, Input));
+        var terminal = new ScriptedTerminal(2, 1100, "A{Enter}");
+        ScreenOutcome outcome = Run(terminal, () => program.Engine.Accept(0, 1, 1, 0));
+        Assert.Equal("0000", outcome.CrtStatus);
+        Assert.Equal((0, 0), (outcome.CursorLine, outcome.CursorColumn));
+        Assert.Equal([(1, 0, 0, "A  ")], program.Stores);
+    }
+
+    // §2023:14.9.1.4 GR15: the operands "are evaluated once at the start of execution of the statement".
+    [Fact]
+    public void AnIdentifierOperandIsReadOnceInAStatement()
+    {
+        var program = new Program(Group(foreground: Operand(1)),
+            new ScreenFieldSpec(0, false, 2, Alphanumeric, default, Output, Operand(0), At(1), default, default, 1),
+            new ScreenFieldSpec(0, false, 2, Alphanumeric, default, Output, Operand(0), At(5), default, default, 1));
+        program.Operands[0] = 2;
+        program.Operands[1] = 6;
+        var terminal = new ScriptedTerminal(4, 10);
+        Run(terminal, () => program.Engine.Display(0, 1, 1));
+        Assert.Equal(2, program.OperandReads);
+        Assert.Equal(6, terminal.Last[2, 5].Foreground);
+    }
+
+    // The statement names one entry: its fields and those of its subordinates take part, at the places the whole record gives
+    // them (design section 2.4 rule 1). The occurrence numbers of a field reach the program's callbacks (§2023:13.18.38.4 GR5).
+    [Fact]
+    public void AStatementOnASubordinateEntryUsesItsFieldsOnly()
+    {
+        var program = new Program(Group(),
+            Item(1, 1, 2, Output),
+            Group(parent: 0, occurs: 2),
+            new ScreenFieldSpec(2, false, 2, Alphanumeric, default, Input | Output, new(ScreenPositionKind.Plus, 1, -1), At(4), default,
+                default, 1),
+            Item(4, 1, 2, Output));
+        program.Data[(1, 0, 0)] = "AA";
+        program.Data[(3, 1, 0)] = "o1";
+        program.Data[(3, 2, 0)] = "o2";
+        program.Data[(4, 0, 0)] = "ZZ";
+        var terminal = new ScriptedTerminal(5, 10, "x{Tab}y{Enter}");
+        ScreenOutcome outcome = Run(terminal, () => program.Engine.Accept(2, 1, 1, 0));
+        Assert.Equal("0000", outcome.CrtStatus);
+        Assert.Equal(["", "   x1", "   y2", "", ""], Enumerable.Range(1, 5).Select(terminal.Last.Line));
+        Assert.Equal([(3, 1, 0, "x1"), (3, 2, 0, "y2")], program.Stores);
+    }
+
+    // ── The run unit's terminal ─────────────────────────────────────────────────────────────
+
+    // Design section 4.2: the first screen statement of the run unit puts its terminal in screen mode, and the run unit's end,
+    // normal or abnormal, takes it out. A run unit with no screen statement asks nothing of its terminal.
+    [Fact]
+    public void TheRunUnitEntersScreenModeAtItsFirstScreenStatementAndLeavesItAtItsEnd()
+    {
+        var program = new Program(Group(), Item(1, 1, 2, Output));
+        var terminal = new ScriptedTerminal(2, 10);
+        RunUnit.Run(runUnit =>
+        {
+            runUnit.Terminal = terminal;
+            Assert.False(terminal.InScreenMode);
+            program.Engine.Display(0, 1, 1);
+            Assert.True(terminal.InScreenMode);
+            program.Engine.Display(0, 1, 1);
+        });
+        Assert.False(terminal.InScreenMode);
+        Assert.Equal(1, terminal.Left);
+
+        Assert.Throws<InvalidOperationException>(() => RunUnit.Run(runUnit =>
+        {
+            runUnit.Terminal = terminal;
+            program.Engine.Display(0, 1, 1);
+            throw new InvalidOperationException("the run unit ends abnormally");
+        }));
+        Assert.False(terminal.InScreenMode);
+        Assert.Equal(2, terminal.Left);
+
+        RunUnit.Run(runUnit => runUnit.Terminal = terminal);
+        Assert.Equal(2, terminal.Left);
+    }
+
+    // Design section 4.1: every screen record of a run unit draws on the run unit's one screen. Row I12: the terminal's size is
+    // read at the start of each statement.
+    [Fact]
+    public void TheScreenRecordsOfARunUnitShareOneScreenOfTheTerminalsSize()
+    {
+        var first = new Program(Group(), Item(1, 1, 2, Output));
+        first.Data[(1, 0, 0)] = "AA";
+        var second = new Program(Group(), Item(3, 1, 2, Output));
+        second.Data[(1, 0, 0)] = "BB";
+        var terminal = new ScriptedTerminal(2, 10);
+        ScreenOutcome outcome = default!;
+        Run(terminal, () =>
+        {
+            first.Engine.Display(0, 1, 1);
+            outcome = second.Engine.Display(0, 1, 1);
+            terminal.Size = new TerminalSize(4, 10);
+            return second.Engine.Display(0, 1, 1);
+        });
+        Assert.Equal(ScreenConditions.LineNumber, outcome.Conditions);
+        Assert.Equal(["AA", "", "BB", ""], Enumerable.Range(1, 4).Select(terminal.Last.Line));
+    }
+
+    // Row I7: CRT status 9002 when the terminal could not be put in screen mode; EC-SCREEN-IMP. No key is read.
+    [Fact]
+    public void ATerminalThatCannotEnterScreenModeGivesStatus9002()
+    {
+        var program = new Program(Group(), Item(1, 1, 2, Input | Output));
+        var terminal = new RefusingTerminal();
+        (ScreenOutcome accept, ScreenOutcome display) = Run(terminal,
+            () => (program.Engine.Accept(0, 1, 1, 0), program.Engine.Display(0, 1, 1)));
+        Assert.Equal("9002", accept.CrtStatus);
+        Assert.Equal(ScreenConditions.Implementor, accept.Conditions);
+        Assert.Equal(ScreenConditions.Implementor, display.Conditions);
+        Assert.Equal(0, terminal.Asked);
+        Assert.Empty(program.Stores);
+    }
+
+    private sealed class RefusingTerminal : ITerminal
+    {
+        public int Asked { get; private set; }
+
+        public TerminalSize Size => new(24, 80);
+
+        public bool HasKeyboard => true;
+
+        public void EnterScreenMode(VirtualScreen screen) => throw new IOException("the device refuses");
+
+        public void Present(VirtualScreen screen) => Asked++;
+
+        public TerminalKey? ReadKey()
+        {
+            Asked++;
+            return null;
+        }
+
+        public void Bell() => Asked++;
+
+        public void LeaveScreenMode() => Asked++;
+    }
+}
