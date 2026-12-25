@@ -349,7 +349,7 @@ CLOSE: 00
 ## Proven by
 
 <!-- generated:proven-by -->
-149 conformance-suite test(s) name a rule of this entry in their header:
+150 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.4.4@2014-File-control-entry/2014-SR-12_4_4_2-4-3`
 - `conformance-suite/cases/12.4.4@2014-File-control-entry/2014-SR-12_4_4_2-4-3-control`
@@ -459,6 +459,7 @@ CLOSE: 00
 - `conformance-suite/cases/VIII.3.2@1985-FILE-DESCRIPTION-ENTRY/pb7032_relative_fd_record_forms_85`
 - `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/1985-GR-VIII_4_4_4-1`
 - `conformance-suite/cases/VIII.4.8@1985-USE-STATEMENT/1985-GR-VIII_4_8_4-1`
+- `conformance-suite/cases/XI.1@1985-INTRODUCTION-OF-THE-SORT-MERGE-MODULE/1985-GR-XI_1_1-p1`
 - `conformance-suite/cases/XI.2.3@1985-FILE-CONTROL-ENTRY/1985-FMT-XI_2_3_2`
 - `conformance-suite/cases/XI.2.3@1985-FILE-CONTROL-ENTRY/1985-GR-XI_2_3_1-p1`
 - `conformance-suite/cases/XI.2.3@1985-FILE-CONTROL-ENTRY/1985-GR-XI_2_3_4-1`

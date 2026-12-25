@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7033_replace_result_85
-      *> rules: [1985-GR-XII.3.4-5]
+      *> rules: [1985-GR-XII.3.4-5, 1985-GR-XII.3.4-2]
       *> accept: [85]
       *> source-format: fixed
       *>---

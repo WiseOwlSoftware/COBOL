@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5789_generate_report_name_no_detail_85
       *> rules: [1985-GR-XIII.3.19.4-11, 1985-GR-XIII.3.19.4-9,
-      *>    1985-GR-XIII.3.20.4-11]
+      *>    1985-GR-XIII.3.20.4-11, 1985-GR-XIII.3.19.4-7]
       *> accept: [85]
       *> requires: [A.4.11]
       *> source-format: fixed

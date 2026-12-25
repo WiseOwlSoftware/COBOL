@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: set_locale_of_a_category_to_the_user_default
-*> rules: [GR-8.2.1-p6]
+*> rules: [GR-8.2.1-p6, SR-14.9.39.3-25, 2014-SR-14.9.35.2-25,
+*>    2002-SR-14.8.35.2-24]
 *> accept: {from: 2002}
 *> requires: [A.4.9]
 *> source-format: free

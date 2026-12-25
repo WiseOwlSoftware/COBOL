@@ -98,11 +98,12 @@ fragment shows the Report Section only.
 ## Proven by
 
 <!-- generated:proven-by -->
-5 conformance-suite test(s) name a rule of this entry in their header:
+6 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/XIII.3.12@1985-DATA-NAME-CLAUSE/1985-FMT-XIII_3_12_2`
 - `conformance-suite/cases/XIII.3.12@1985-DATA-NAME-CLAUSE/1985-GR-XIII_3_12_1-p1`
 - `conformance-suite/cases/XIII.3.12@1985-DATA-NAME-CLAUSE/1985-GR-XIII_3_12_4-1`
 - `conformance-suite/cases/XIII.3.12@1985-DATA-NAME-CLAUSE/g85_bf09_06`
+- `conformance-suite/cases/XIII.3.5@1985-REPORT-DESCRIPTION-ENTRY/g85_bf35_07`
 - `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/pb7034_report_group_entry_formats_85`
 <!-- /generated:proven-by -->

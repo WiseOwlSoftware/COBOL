@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: e85-cancel-of-indirect-container
-      *> rules: [1985-GR-X.2.4.2-2, 1985-GR-X.5.3.4-4]
+      *> rules: [1985-GR-X.2.4.2-2, 1985-GR-X.5.3.4-4,
+      *>    1985-GR-X.2.4.2-4]
       *> accept: [85]
       *> source-format: fixed
       *>---

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: SR-14_9_40_3-8
-      *> rules: [SR-14.9.40.3-8]
-      *> accept: {from: 2023}
+      *> rules: [SR-14.9.40.3-8, 2014-SR-14.9.36.2-8,
+      *>    2002-SR-14.8.36.2-8]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2023:14.9.40.3 SR8: "File-name-2 and file-name-3 shall be described

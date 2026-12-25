@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: user-function-with-an-argument-too-many
-*> rules: [SR-8.4.3.2.3-8, 2014-SR-8.4.2.2.2-8, 2002-SR-8.4.2.2.2-6]
+*> rules: [SR-8.4.3.2.3-8, 2014-SR-8.4.2.2.2-8, 2002-SR-8.4.2.2.2-6,
+*>    SR-14.8.2.1-p1, 2014-SR-14.8.1-p1, 2002-SR-14.7.1-p1]
 *> flag: {kind: syntax, at: {from: 2002},
 *>    why: "The function and its formal parameters are described in the
 *>    compilation group, so the text shows that the argument does not

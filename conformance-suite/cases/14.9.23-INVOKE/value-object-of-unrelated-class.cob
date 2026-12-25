@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: value-object-of-unrelated-class
       *> rules: [2002-SR-14.8.22.2-5, SR-14.9.23.3-5,
-      *>    2014-SR-14.9.22.2-5]
+      *>    2014-SR-14.9.22.2-5, SR-14.8.2.3.3-p2,
+      *>    2014-SR-14.8.1.2.2-p2, 2002-SR-14.7.1.2.2-p2]
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: value_object_of_subclass
       *> source-format: fixed

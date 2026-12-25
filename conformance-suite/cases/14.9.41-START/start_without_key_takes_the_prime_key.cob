@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: start_without_key_takes_the_prime_key
       *> rules: [GR-14.9.41.4-15, 2014-GR-14.9.37.3-15,
-      *>    2002-GR-14.8.37.3-15]
+      *>    2002-GR-14.8.37.3-15, SR-14.9.41.3-2, 2014-SR-14.9.37.2-2,
+      *>    2002-SR-14.8.37.2-2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

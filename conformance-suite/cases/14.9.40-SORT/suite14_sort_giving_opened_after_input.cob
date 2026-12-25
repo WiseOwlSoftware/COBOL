@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: suite14_sort_giving_opened_after_input
       *> rules: [2002-GR-14.8.36.3-14, 2014-GR-14.9.36.3-15,
-      *>    GR-14.9.40.4-15, 1985-GR-XI.4.4.4-12]
+      *>    GR-14.9.40.4-15, 1985-GR-XI.4.4.4-12, 1985-GR-XI.1.1-p1]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

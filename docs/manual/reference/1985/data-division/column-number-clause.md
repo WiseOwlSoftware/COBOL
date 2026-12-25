@@ -186,7 +186,7 @@ the first detail prints on line 1 and each later one on the next line.
 ## Proven by
 
 <!-- generated:proven-by -->
-20 conformance-suite test(s) name a rule of this entry in their header:
+22 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.15-Report-group-description/pb1224-report-column-without-line`
 - `conformance-suite/cases/13.15-Report-group-description/pb1224-report-column-without-line-ok`
@@ -208,4 +208,6 @@ the first detail prints on line 1 and each later one on the next line.
 - `conformance-suite/cases/XIII.3.11@1985-COLUMN-NUMBER-CLAUSE/pb6024_column_past_999_accepted_85`
 - `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/g85_f29_02`
 - `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/pb7034_report_group_entry_formats_85`
+- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/r85-usage-in-group-with-no-printable-item-control`
+- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/r85-usage-over-no-printable-item-control`
 <!-- /generated:proven-by -->

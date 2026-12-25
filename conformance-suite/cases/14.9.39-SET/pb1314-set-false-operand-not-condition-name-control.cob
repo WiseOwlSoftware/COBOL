@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb1314-set-false-operand-not-condition-name-control
       *> rules: [SR-14.9.39.3-6, 2014-SR-14.9.35.2-6,
-      *>    2002-SR-14.8.35.2-6]
+      *>    2002-SR-14.8.35.2-6, SR-14.9.39.3-7, 2014-SR-14.9.35.2-7,
+      *>    2002-SR-14.8.35.2-7]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
