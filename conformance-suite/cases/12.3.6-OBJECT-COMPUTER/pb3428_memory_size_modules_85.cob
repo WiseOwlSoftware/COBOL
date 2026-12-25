@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb3428_memory_size_modules_85
-      *> rules: [FMT-12.3.6.2]
+      *> rules: [FMT-12.3.6.2, 1985-FMT-VI.4.4.2]
       *> accept: [85]
       *> source-format: fixed
       *>---

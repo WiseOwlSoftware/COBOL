@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5022_report_sum_crossfoot_same_group
-      *> rules: [SR-13.18.54.3-4]
+      *> rules: [SR-13.18.54.3-4, 1985-GR-III.2-p223]
       *> accept: [85]
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
