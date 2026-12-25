@@ -23,7 +23,7 @@ public sealed class ScreenProgramTests
 
     /// <summary>Compile <paramref name="source"/> (its PROGRAM-ID written <c>PROGID</c>) on <paramref name="backend"/>, call the program as a run unit whose operator
     /// presses <paramref name="keys"/>, and return the terminal with every screen it was asked to present. The run unit ends by the program's GOBACK.</summary>
-    private static async Task<ScriptedTerminal> Run(string backend, string stem, string source, string keys = "", int edition = 2023, int lines = 24, int columns = 80)
+    internal static async Task<ScriptedTerminal> Run(string backend, string stem, string source, string keys = "", int edition = 2023, int lines = 24, int columns = 80)
     {
         (ScriptedTerminal terminal, RunUnitEndedException? ended) = await RunToItsEnd(backend, stem, source, keys, edition, lines, columns);
         Assert.True(ended is null, ended?.Message);
@@ -31,7 +31,7 @@ public sealed class ScreenProgramTests
     }
 
     /// <summary>As <see cref="Run"/>, for a program that may end its run unit: the terminal, and how the run unit ended when the program did not return.</summary>
-    private static async Task<(ScriptedTerminal Terminal, RunUnitEndedException? Ended)> RunToItsEnd(string backend, string stem, string source, string keys = "",
+    internal static async Task<(ScriptedTerminal Terminal, RunUnitEndedException? Ended)> RunToItsEnd(string backend, string stem, string source, string keys = "",
         int edition = 2023, int lines = 24, int columns = 80)
     {
         // A name of its own per test and back end: the image is loaded into this process, where an assembly name loads once.
@@ -68,11 +68,11 @@ public sealed class ScreenProgramTests
     }
 
     /// <summary>What the positions of one field held on each screen the terminal was asked to present, without repeats.</summary>
-    private static IEnumerable<string> Shown(ScriptedTerminal terminal, int line, int column, int length) =>
+    internal static IEnumerable<string> Shown(ScriptedTerminal terminal, int line, int column, int length) =>
         terminal.Presented.Select(screen => screen.Text(line, column, length)).Distinct();
 
     /// <summary>The head of a program whose SPECIAL-NAMES paragraph names the CRT status item and whose working-storage holds it.</summary>
-    private const string Head = """
+    internal const string Head = """
         IDENTIFICATION DIVISION.
         PROGRAM-ID. PROGID.
         ENVIRONMENT DIVISION.
