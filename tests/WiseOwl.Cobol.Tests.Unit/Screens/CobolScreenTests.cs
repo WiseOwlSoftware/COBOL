@@ -22,12 +22,13 @@ public sealed class CobolScreenTests
     private static ScreenOperand Operand(int index) => new(ScreenPositionKind.Absolute, 0, index);
 
     private static ScreenFieldSpec Group(int parent = -1, ScreenBehavior behavior = None, ScreenAttributes attributes = default,
-        ScreenOperand foreground = default, ScreenOperand background = default, int occurs = 1) =>
+        ScreenOperand foreground = default, ScreenOperand background = default, int occurs = 0) =>
         new(parent, isGroup: true, 0, Alphanumeric, attributes, behavior, default, default, foreground, background, occurs);
 
     private static ScreenFieldSpec Item(int line, int column, int size, ScreenBehavior behavior, ScreenFieldCategory category = Alphanumeric,
-        ScreenAttributes attributes = default, ScreenOperand foreground = default, ScreenOperand background = default, int parent = 0) =>
-        new(parent, isGroup: false, size, category, attributes, behavior, At(line), At(column), foreground, background, 1);
+        ScreenAttributes attributes = default, ScreenOperand foreground = default, ScreenOperand background = default, int parent = 0,
+        int fullDigits = 0) =>
+        new(parent, isGroup: false, size, category, attributes, behavior, At(line), At(column), foreground, background, 0, fullDigits);
 
     /// <summary>The program of a test: the data its screen items load and store, in place of generated code.</summary>
     private sealed class Program
@@ -171,6 +172,75 @@ public sealed class CobolScreenTests
         Assert.Equal(["A", "B", "", "", "", ""], Enumerable.Range(1, 6).Select(terminal.Last.Line));
         Assert.Equal(new ScreenCell(' ', ScreenAttributes.None, 7, 1), terminal.Last[6, 20]);
         Assert.Equal(new ScreenCell('A', ScreenAttributes.None, 7, 1), terminal.Last[1, 1]);
+    }
+
+    // §2023:14.9.11.4 GR13: the statement references "each elementary screen item that is subordinate to screen-name-1". A group
+    // above the entry it names is not referenced, and §2023:13.18.7.3 has no rule that a group's BLANK reaches its items, so
+    // the group's BLANK SCREEN does not run: DISPLAY of one item refreshes that item and leaves the rest of the screen. The
+    // group's color clause belongs to the item whichever statement shows it (§2023:13.18.4.4 GR3).
+    [Fact]
+    public void ADisplayOfASubordinateItemDoesNotRunTheBlankScreenOfTheGroupAboveIt()
+    {
+        var program = new Program(Group(behavior: BlankScreen, background: At(1)), Item(1, 1, 5, Output), Item(2, 1, 5, Output));
+        program.Data[(1, 0, 0)] = "TITLE";
+        program.Data[(2, 0, 0)] = "VALUE";
+        var terminal = new ScriptedTerminal(4, 10);
+        Run(terminal, () =>
+        {
+            program.Engine.Display(0, 1, 1);
+            program.Data[(2, 0, 0)] = "OTHER";
+            return program.Engine.Display(2, 1, 1);
+        });
+        Assert.Equal(["TITLE", "VALUE", "", ""], Enumerable.Range(1, 4).Select(terminal.Presented[0].Line));
+        Assert.Equal(["TITLE", "OTHER", "", ""], Enumerable.Range(1, 4).Select(terminal.Last.Line));
+        Assert.Equal(new ScreenCell('O', ScreenAttributes.None, -1, 1), terminal.Last[2, 1]);
+    }
+
+    // The same for a hierarchy of two groups that both write BLANK SCREEN: a statement that names the item runs neither clause. A
+    // statement that names the inner group runs the inner group's clause, which takes its color from the outer group, "a screen
+    // item to which it is subordinate" (§2023:13.18.7.3 GR4).
+    [Theory]
+    [InlineData(0, "", 2)]
+    [InlineData(1, "", 2)]
+    [InlineData(2, "OLD", -1)]
+    public void OnlyTheBlankScreenOfTheNamedEntryAndItsSubordinatesRuns(int named, string line1, int defaultForeground)
+    {
+        var background = new Program(Group(), Item(1, 1, 3, Output));
+        background.Data[(1, 0, 0)] = "OLD";
+        var program = new Program(Group(behavior: BlankScreen, foreground: At(2)), Group(parent: 0, behavior: BlankScreen),
+            Item(2, 1, 3, Output, parent: 1));
+        program.Data[(2, 0, 0)] = "NEW";
+        var terminal = new ScriptedTerminal(4, 10);
+        Run(terminal, () =>
+        {
+            background.Engine.Display(0, 1, 1);
+            return program.Engine.Display(named, 1, 1);
+        });
+        Assert.Equal([line1, "NEW"], Enumerable.Range(1, 2).Select(terminal.Last.Line));
+        Assert.Equal(defaultForeground, terminal.Last[4, 10].Foreground);
+    }
+
+    // §2023:13.18.7.3 GR1 and §2023:13.18.21.4 GR1 clear "before data is transferred to the screen item" that writes the clause: an
+    // item the statement does not reference clears nothing.
+    [Theory]
+    [InlineData(BlankLine)]
+    [InlineData(BlankScreen)]
+    [InlineData(EraseLine)]
+    [InlineData(EraseScreen)]
+    public void AClearingClauseOfAnItemTheStatementDoesNotNameDoesNothing(ScreenBehavior clause)
+    {
+        var program = new Program(Group(), Item(1, 1, 3, Output | clause), Item(1, 5, 3, Output), Item(2, 1, 3, Output));
+        program.Data[(1, 0, 0)] = "ONE";
+        program.Data[(2, 0, 0)] = "TWO";
+        program.Data[(3, 0, 0)] = "END";
+        var terminal = new ScriptedTerminal(4, 10);
+        Run(terminal, () =>
+        {
+            program.Engine.Display(0, 1, 1);
+            program.Data[(2, 0, 0)] = "2ND";
+            return program.Engine.Display(2, 1, 1);
+        });
+        Assert.Equal(["ONE 2ND", "END"], Enumerable.Range(1, 2).Select(terminal.Last.Line));
     }
 
     // §2023:13.18.7.3 GR1: BLANK LINE clears "the entire line specified for the screen item"; §2023:13.18.21.4 GR1: ERASE clears
@@ -381,6 +451,49 @@ public sealed class CobolScreenTests
         Assert.Equal([(1, 0, 0, "12.50"), (2, 0, 0, "  12.50")], program.Stores);
     }
 
+    // §2023:13.18.26.3 GR3 c: a number is FULL when its value is zero or no digit position shows a suppressed zero. The item is
+    // `-9(3) FULL USING N` with N = 123: its characters are a blank sign position and three digits, its PICTURE has three digit
+    // positions (the layout's FullDigits), so Enter ends the statement; and GR4: the contents of the USING item satisfy the clause.
+    [Fact]
+    public void ABlankSignPositionDoesNotKeepANumericEditedFieldFromBeingFull()
+    {
+        var program = new Program(Group(), Item(1, 1, 4, Input | Output | Full, NumericEdited, fullDigits: 3));
+        program.Data[(1, 0, 0)] = " 123";
+        program.NumericForms[1] = "123";
+        var terminal = new ScriptedTerminal(4, 20, "{Enter}");
+        ScreenOutcome outcome = Run(terminal, () => program.Engine.Accept(0, 1, 1, 0));
+        Assert.Equal("0000", outcome.CrtStatus);
+        Assert.Equal(0, terminal.Bells);
+        Assert.Equal([(1, 0, 0, "123")], program.Stores);
+    }
+
+    // The same item holding 12: zero suppression would not show the hundreds, the field shows two digits of three, and Enter is
+    // refused until the operator keys the third.
+    [Fact]
+    public void AFullNumericEditedFieldThatShowsFewerDigitsThanItsPictureRefusesEnter()
+    {
+        var program = new Program(Group(), Item(1, 1, 4, Input | Output | Full, NumericEdited, fullDigits: 3));
+        program.Data[(1, 0, 0)] = "  12";
+        program.NumericForms[1] = "12";
+        var terminal = new ScriptedTerminal(4, 20, "{Enter} 512{Enter}");
+        ScreenOutcome outcome = Run(terminal, () => program.Engine.Accept(0, 1, 1, 0));
+        Assert.Equal("0000", outcome.CrtStatus);
+        Assert.Equal(1, terminal.Bells);
+        Assert.Equal([(1, 0, 0, " 512")], program.Stores);
+    }
+
+    // Row I11: a character outside the basic plane has two character positions, and the keys take it whole. The operator keys
+    // U+1F600 and Backspace in `PIC X(4) TO W`: the field is four spaces again, not half a character the MOVE cannot encode.
+    [Fact]
+    public void BackspaceAfterACharacterOfTwoPositionsLeavesNoHalfOfIt()
+    {
+        var program = new Program(Group(), Item(1, 1, 4, Input));
+        var terminal = new ScriptedTerminal(4, 20, "\uD83D\uDE00{Backspace}{Enter}");
+        ScreenOutcome outcome = Run(terminal, () => program.Engine.Accept(0, 1, 1, 0));
+        Assert.Equal("0000", outcome.CrtStatus);
+        Assert.Equal([(1, 0, 0, "    ")], program.Stores);
+    }
+
     // §2023:9.2.3 item 3 a: CRT status 8000 when "no input screen item was located at a valid screen position". Row U5: the
     // cursor locator is not stored. No key is read.
     [Fact]
@@ -556,8 +669,8 @@ public sealed class CobolScreenTests
     public void AnIdentifierOperandIsReadOnceInAStatement()
     {
         var program = new Program(Group(foreground: Operand(1)),
-            new ScreenFieldSpec(0, false, 2, Alphanumeric, default, Output, Operand(0), At(1), default, default, 1),
-            new ScreenFieldSpec(0, false, 2, Alphanumeric, default, Output, Operand(0), At(5), default, default, 1));
+            new ScreenFieldSpec(0, false, 2, Alphanumeric, default, Output, Operand(0), At(1), default, default, 0),
+            new ScreenFieldSpec(0, false, 2, Alphanumeric, default, Output, Operand(0), At(5), default, default, 0));
         program.Operands[0] = 2;
         program.Operands[1] = 6;
         var terminal = new ScriptedTerminal(4, 10);
@@ -575,7 +688,7 @@ public sealed class CobolScreenTests
             Item(1, 1, 2, Output),
             Group(parent: 0, occurs: 2),
             new ScreenFieldSpec(2, false, 2, Alphanumeric, default, Input | Output, new(ScreenPositionKind.Plus, 1, -1), At(4), default,
-                default, 1),
+                default, 0),
             Item(4, 1, 2, Output));
         program.Data[(1, 0, 0)] = "AA";
         program.Data[(3, 1, 0)] = "o1";

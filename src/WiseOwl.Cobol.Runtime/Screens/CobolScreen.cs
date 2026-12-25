@@ -89,7 +89,7 @@ public sealed class CobolScreen
         foreach (PlacedField field in statement.Range)
         {
             if (!field.Participates) continue;
-            Clear(statement, field, cleared);
+            Clear(statement, item, field, cleared);
             ScreenFieldSpec entry = _layout[field.Item];
             if ((entry.Behavior & ScreenBehavior.Output) == 0 || entry.Size == 0) continue;
             Shown shown = Show(statement, field);
@@ -147,7 +147,7 @@ public sealed class CobolScreen
             ScreenFieldSpec entry = _layout[shown.Field.Item];
             int visible = shown.Field.VisibleLength;
             fields[i] = new EditorField(shown.Field.Line, shown.Field.Column, entry.Category, entry.Behavior,
-                shown.Fitted[..visible], shown.Fitted[visible..]);
+                shown.Fitted[..visible], shown.Fitted[visible..], entry.FullDigits, shown.Unchanged);
         }
         var editor = new FieldEditor(fields, (number, text) => _consistent(inputs[number].Field.Item, text), _decimalPointIsComma,
             _currencySigns);
@@ -177,15 +177,14 @@ public sealed class CobolScreen
 
         // §2023:14.9.1.4 GR22: each input field is transferred to its TO or USING item, in declaration order (row I1). A field the
         // operator changed gives its characters; any other gives the whole device form of its value, for a numeric-edited item
-        // the numeric form of that value, so it returns the value even when its positions could not show it. GR21: "the fields
-        // with inconsistent data are not transferred".
+        // the numeric form of that value, so it returns the value even when its positions could not show it
+        // (EditorField.Transfer). GR21: "the fields with inconsistent data are not transferred".
         string crtStatus = editor.CrtStatus!;
         bool terminatorPressed = crtStatus[0] is '0' or '1' or '2';
         for (int i = 0; i < fields.Length; i++)
         {
             PlacedField field = inputs[i].Field;
-            string text = fields[i].Changed ? fields[i].Text : inputs[i].Unchanged;
-            if (_store(field.Item, field.Occurrence1, field.Occurrence2, text)) continue;
+            if (_store(field.Item, field.Occurrence1, field.Occurrence2, fields[i].Transfer)) continue;
             crtStatus = InconsistentData;
         }
         if (crtStatus == InconsistentData) statement.Log.Add(ScreenConditions.DataIncompatible);
@@ -230,37 +229,40 @@ public sealed class CobolScreen
         return statement;
     }
 
-    /// <summary>BLANK, then ERASE, before the data of a field (§2023:13.18.7.3 GR1 and GR2, §2023:13.18.21.4 GR1). A clause that a
-    /// group writes acts once in the statement, at the first participating field of the group; a clause of the item acts for each
-    /// of its fields.</summary>
-    private void Clear(Statement statement, PlacedField field, bool[] cleared)
+    /// <summary>BLANK, then ERASE, before the data of a field (§2023:13.18.7.3 GR1 and GR2, §2023:13.18.21.4 GR1). The entries that
+    /// act are those the statement references: <paramref name="named"/> and its subordinates (§2023:14.9.11.4 GR13). A group above
+    /// the named entry is not referenced, and no rule of the BLANK clause carries a group's clause to its items, so its BLANK SCREEN
+    /// does nothing in a statement that names an entry below it. A group writes BLANK SCREEN only (§2023:13.17.2 format 1): it acts
+    /// once in the statement, at the first participating field of the group. A clause of the item acts for each of its fields, at
+    /// the field's own line and column.</summary>
+    private void Clear(Statement statement, int named, PlacedField field, bool[] cleared)
     {
-        ClearGroups(statement, field, _layout[field.Item].Parent, cleared);
-        ClearAt(statement, field, field.Item);
-    }
-
-    private void ClearGroups(Statement statement, PlacedField field, int group, bool[] cleared)
-    {
-        if (group < 0 || cleared[group]) return;
-        cleared[group] = true;
-        ClearGroups(statement, field, _layout[group].Parent, cleared);   // the outer group first
-        ClearAt(statement, field, group);
-    }
-
-    private void ClearAt(Statement statement, PlacedField field, int entry)
-    {
-        ScreenBehavior behavior = _layout[entry].Behavior;
+        BlankGroups(statement, named, _layout[field.Item].Parent, cleared);
+        ScreenBehavior behavior = _layout[field.Item].Behavior;
         VirtualScreen screen = statement.Screen;
-        // §2023:13.18.7.3 GR3 and GR4: BLANK SCREEN with a color clause in the hierarchy sets the screen's default colors.
-        if ((behavior & ScreenBehavior.BlankScreen) != 0)
-        {
-            screen.BlankScreen(ScreenAppearance.Foreground(_layout, entry, statement.Operand),
-                ScreenAppearance.Background(_layout, entry, statement.Operand));
-        }
+        if ((behavior & ScreenBehavior.BlankScreen) != 0) BlankScreen(statement, field.Item);
         if ((behavior & ScreenBehavior.BlankLine) != 0) screen.ClearToEndOfLine(field.Line, 1);
         if ((behavior & ScreenBehavior.EraseScreen) != 0) screen.ClearToEndOfScreen(field.Line, field.Column);
         if ((behavior & ScreenBehavior.EraseLine) != 0) screen.ClearToEndOfLine(field.Line, field.Column);
     }
+
+    /// <summary>The BLANK SCREEN of the groups from <paramref name="named"/> down to <paramref name="group"/>, the outer first, each
+    /// once in the statement. An entry of the named entry's hierarchy has an index of at least <paramref name="named"/>.</summary>
+    private void BlankGroups(Statement statement, int named, int group, bool[] cleared)
+    {
+        if (group < named || cleared[group]) return;
+        cleared[group] = true;
+        BlankGroups(statement, named, _layout[group].Parent, cleared);
+        if ((_layout[group].Behavior & ScreenBehavior.BlankScreen) != 0) BlankScreen(statement, group);
+    }
+
+    /// <summary>§2023:13.18.7.3 GR3 and GR4: BLANK SCREEN "in combination with the BACKGROUND-COLOR clause for the same screen item, or
+    /// for a screen item to which it is subordinate" sets the screen's default color, and the same for the foreground. The color is
+    /// the one the whole hierarchy above <paramref name="entry"/> gives it, also above the entry the statement names: a color
+    /// clause of a group belongs to every item of the group, whichever statement shows the item.</summary>
+    private void BlankScreen(Statement statement, int entry) =>
+        statement.Screen.BlankScreen(ScreenAppearance.Foreground(_layout, entry, statement.Operand),
+            ScreenAppearance.Background(_layout, entry, statement.Operand));
 
     /// <summary>The device form of a field (row I4), whole and fitted to its character positions, and how the field looks.</summary>
     private Shown Show(Statement statement, PlacedField field)

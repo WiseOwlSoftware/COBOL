@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Buffers;
+using System.Text;
 
 namespace WiseOwl.Cobol.Runtime.Screens;
 
@@ -20,16 +22,31 @@ internal sealed class EditorField
 {
     /// <summary>A field at a line and column. <paramref name="content"/> holds the characters of the positions the screen shows;
     /// <paramref name="tail"/> holds the positions beyond the end of the line, which no key reaches
-    /// (docs/rearchitecture/DESIGN-screen-facility.md row U8).</summary>
-    public EditorField(int line, int column, ScreenFieldCategory category, ScreenBehavior behavior, string content, string tail = "")
+    /// (docs/rearchitecture/DESIGN-screen-facility.md row U8). <paramref name="fullDigits"/> is the layout's
+    /// <see cref="ScreenFieldSpec.FullDigits"/>. <paramref name="unchanged"/> is what the field transfers while the operator has not
+    /// changed it (row I4): the whole device form of its value, which the field's positions may be too few to show; without it,
+    /// the field's own characters.</summary>
+    public EditorField(int line, int column, ScreenFieldCategory category, ScreenBehavior behavior, string content, string tail = "",
+        int fullDigits = 0, string? unchanged = null)
     {
+        // A surrogate pair that the end of the line cuts is beyond the operator's reach with both halves: a key that reached its
+        // first half would leave the second alone in the tail, and half a character is no character.
+        if (content.Length > 0 && tail.Length > 0 && char.IsHighSurrogate(content[^1]) && char.IsLowSurrogate(tail[0]))
+        {
+            tail = content[^1] + tail;
+            content = content[..^1];
+        }
         Line = line;
         Column = column;
         Category = category;
         Behavior = behavior;
         Content = content.ToCharArray();
         Tail = tail;
+        FullDigits = fullDigits;
+        _unchanged = unchanged ?? content + tail;
     }
+
+    private readonly string _unchanged;
 
     /// <summary>The line.</summary>
     public int Line { get; }
@@ -49,6 +66,10 @@ internal sealed class EditorField
     /// <summary>The characters of the positions beyond the end of the line.</summary>
     public string Tail { get; }
 
+    /// <summary>The number of digit characters a numeric or numeric-edited field shows when zero suppression has taken effect in
+    /// none of its digit positions (<see cref="ScreenFieldSpec.FullDigits"/>).</summary>
+    public int FullDigits { get; }
+
     /// <summary>The number of positions the operator can key.</summary>
     public int Length => Content.Length;
 
@@ -61,32 +82,70 @@ internal sealed class EditorField
     /// <summary>The characters of the whole field.</summary>
     public string Text => string.Concat(Content, Tail);
 
+    /// <summary>What the field transfers to its receiving item (§2023:14.9.1.4 GR22): its characters once the operator changed
+    /// it, else the whole device form of the value it was given (row I4).</summary>
+    public string Transfer => Changed ? Text : _unchanged;
+
     /// <summary>The character that enters at the right when a character is removed: a boolean field holds only <c>0</c> and
     /// <c>1</c>; every other field takes a space, which the arguments of NUMVAL and NUMVAL-C admit after the number.</summary>
     public char Fill => Category == ScreenFieldCategory.Boolean ? '0' : ' ';
 
-    private bool IsNumber => Category is ScreenFieldCategory.Numeric or ScreenFieldCategory.NumericEdited;
+    /// <summary>The number of character positions the character at <paramref name="offset"/> takes: two for a surrogate pair, whose
+    /// halves have one character position each (row I11), else one.</summary>
+    public int UnitAt(int offset) =>
+        offset + 1 < Content.Length && char.IsHighSurrogate(Content[offset]) && char.IsLowSurrogate(Content[offset + 1]) ? 2 : 1;
 
-    /// <summary>The field's value is zero: no character position holds a digit other than zero.</summary>
-    private bool IsZero => !Text.AsSpan().ContainsAnyInRange('1', '9');
+    /// <summary>The position where the character that holds <paramref name="offset"/> begins: the cursor never stands on the second
+    /// half of a surrogate pair.</summary>
+    public int StartOf(int offset) =>
+        offset > 0 && char.IsLowSurrogate(Content[offset]) && char.IsHighSurrogate(Content[offset - 1]) ? offset - 1 : offset;
 
-    /// <summary>The FULL clause is satisfied (§2023:13.18.26.3 GR3). An alphabetic field is tested as an alphanumeric one. A number
-    /// is tested on its characters: zero suppression has taken effect where a space or an asterisk stands.</summary>
+    /// <summary>The last position the cursor can stand on.</summary>
+    public int LastStop => Content.Length == 0 ? 0 : StartOf(Content.Length - 1);
+
+    /// <summary>The field's value is zero: what it transfers holds no digit other than zero. It is asked of the transferred form,
+    /// so a value the field's positions cannot show (asterisks, row I4) is not taken for zero.</summary>
+    private bool IsZero => !Transfer.AsSpan().ContainsAnyInRange('1', '9');
+
+    /// <summary>The FULL clause is satisfied (§2023:13.18.26.3 GR3). An alphabetic field is tested as an alphanumeric one. For a
+    /// number, GR3 c: "either the value shall be zero, or there shall be no digit position in which zero suppression has taken
+    /// effect". A digit position in which it has taken effect shows no digit, so a number is full when it shows as many digits
+    /// as its PICTURE has places for them (<see cref="FullDigits"/>): a space in a sign position, or of a <c>B</c> or a
+    /// <c>CR</c>, is not a digit position. A numeric field holds free text (row I4), in which the decimal separator and the
+    /// minus sign take positions the PICTURE does not have: it is full as well when no position is left blank, because it has
+    /// no place for another digit.</summary>
     public bool FullSatisfied
     {
         get
         {
-            string text = Text;
-            if (Category == ScreenFieldCategory.Boolean) return !text.AsSpan().ContainsAnyExcept('0', '1');   // GR3 d
-            if (IsNumber) return IsZero || !text.AsSpan().ContainsAny(' ', '*');                             // GR3 c
-            return text.AsSpan().Trim(' ').IsEmpty || (text[0] != ' ' && text[^1] != ' ');                    // GR3 a and b
+            ReadOnlySpan<char> text = Text;
+            switch (Category)
+            {
+                case ScreenFieldCategory.Boolean:                                                            // GR3 d
+                    return !text.ContainsAnyExcept('0', '1');
+                case ScreenFieldCategory.NumericEdited:                                                      // GR3 c
+                    return IsZero || Digits(text) >= FullDigits;
+                case ScreenFieldCategory.Numeric:                                                            // GR3 c
+                    return IsZero || Digits(text) >= FullDigits || !text.Contains(' ');
+                default:                                                                                     // GR3 a and b
+                    return text.Trim(' ').IsEmpty || (text[0] != ' ' && text[^1] != ' ');
+            }
         }
     }
 
+    private static int Digits(ReadOnlySpan<char> text)
+    {
+        int digits = 0;
+        foreach (char character in text)
+            if (char.IsAsciiDigit(character)) digits++;
+        return digits;
+    }
+
     /// <summary>The required termination condition is satisfied (§2023:13.18.47.3 GR3).</summary>
-    public bool RequiredSatisfied => IsNumber || Category == ScreenFieldCategory.Boolean
-        ? !IsZero
-        : !Text.AsSpan().Trim(' ').IsEmpty;
+    public bool RequiredSatisfied =>
+        Category is ScreenFieldCategory.Numeric or ScreenFieldCategory.NumericEdited or ScreenFieldCategory.Boolean
+            ? !IsZero
+            : !Text.AsSpan().Trim(' ').IsEmpty;
 }
 
 /// <summary>
@@ -103,6 +162,9 @@ internal sealed class FieldEditor
     private readonly char _decimalSeparator;
     private readonly char _groupingSeparator;
     private readonly string _currencySigns;
+
+    // The first half of a surrogate pair, keyed and waiting for the second (a terminal delivers a pair as two keys); '\0' for none.
+    private char _keyedHigh;
 
     /// <summary>The editor of the fields, in declaration order ("The order of fields is determined by the order of declaration of
     /// screen items in a screen description entry", §2023:9.2.1). The cursor stands at the start of the first field
@@ -147,7 +209,7 @@ internal sealed class FieldEditor
             EditorField field = _fields[i];
             if (field.Line != line || column < field.Column || column >= field.Column + field.Length) continue;
             _fields[Current].Entered = Current == i;
-            Enter(i, column - field.Column);
+            Enter(i, field.StartOf(column - field.Column));
             return;
         }
     }
@@ -157,20 +219,23 @@ internal sealed class FieldEditor
     {
         if (CrtStatus is not null) return EditorAnswer.Terminated;
         EditorField field = _fields[Current];
+        if (key.Kind == TerminalKeyKind.Character) return Key(field, key.Character);
+        _keyedHigh = '\0';   // half a character that no second half followed is no character
         switch (key.Kind)
         {
-            case TerminalKeyKind.Character: return Key(field, key.Character);
+            // Left, Right, Backspace and Delete take a surrogate pair as the one character it is: the cursor never stands between
+            // its halves, and a field never keeps one of them (row I11: the pair has two character positions).
             case TerminalKeyKind.Left:
-                if (Offset > 0) { Offset--; return EditorAnswer.Applied; }
+                if (Offset > 0) { Offset = field.StartOf(Offset - 1); return EditorAnswer.Applied; }
                 return Current > 0 ? Leave(Current - 1, atEnd: true) : EditorAnswer.Refused;
             case TerminalKeyKind.Right:
-                if (Offset < field.Length - 1) { Offset++; return EditorAnswer.Applied; }
+                if (Offset < field.LastStop) { Offset += field.UnitAt(Offset); return EditorAnswer.Applied; }
                 return Current < _fields.Count - 1 ? Leave(Current + 1, atEnd: false) : EditorAnswer.Refused;
             case TerminalKeyKind.Home:
                 Offset = 0;
                 return EditorAnswer.Applied;
             case TerminalKeyKind.End:
-                Offset = Math.Min(field.Content.AsSpan().TrimEnd(' ').Length, field.Length - 1);
+                Offset = Math.Min(field.Content.AsSpan().TrimEnd(' ').Length, field.LastStop);
                 return EditorAnswer.Applied;
             case TerminalKeyKind.Tab or TerminalKeyKind.Down:
                 return Leave((Current + 1) % _fields.Count, atEnd: false);
@@ -178,7 +243,7 @@ internal sealed class FieldEditor
                 return Leave((Current + _fields.Count - 1) % _fields.Count, atEnd: false);
             case TerminalKeyKind.Backspace:
                 if (Offset == 0) return EditorAnswer.Refused;
-                Offset--;
+                Offset = field.StartOf(Offset - 1);
                 Remove(field);
                 return EditorAnswer.Applied;
             case TerminalKeyKind.Delete:
@@ -206,13 +271,44 @@ internal sealed class FieldEditor
     /// did not change holds no entered data.</summary>
     public bool Inconsistent(int number) => _fields[number].Changed && !_consistent(number, _fields[number].Text);
 
+    /// <summary>A graphic character key. A character outside the basic plane arrives as the two halves of its surrogate pair: the
+    /// first waits for the second, and the pair is entered as one character of two character positions.</summary>
     private EditorAnswer Key(EditorField field, char character)
     {
-        if (!Admits(field.Category, character)) return EditorAnswer.Refused;
-        if (Insert) Array.Copy(field.Content, Offset, field.Content, Offset + 1, field.Length - Offset - 1);
-        field.Content[Offset] = character;
+        char high = _keyedHigh;
+        _keyedHigh = '\0';
+        if (char.IsHighSurrogate(character))
+        {
+            _keyedHigh = character;
+            return EditorAnswer.Applied;
+        }
+        if (char.IsLowSurrogate(character))
+            return high != '\0' ? Type(field, [high, character]) : EditorAnswer.Refused;
+        return Type(field, [character]);
+    }
+
+    /// <summary>Enter one character, of one or two character positions, at the cursor.</summary>
+    private EditorAnswer Type(EditorField field, ReadOnlySpan<char> character)
+    {
+        char[] content = field.Content;
+        int width = character.Length;
+        // A pair needs both of its positions: it does not enter the last position of a field.
+        if (!Admits(field.Category, character) || Offset + width > content.Length) return EditorAnswer.Refused;
+        if (Insert)
+        {
+            Array.Copy(content, Offset, content, Offset + width, content.Length - Offset - width);
+            // The characters at the right fall off; a pair that loses its second half goes whole.
+            if (char.IsHighSurrogate(content[^1])) content[^1] = field.Fill;
+        }
+        else
+        {
+            // Overtype: a pair that loses its first half to the new character gives up the second.
+            int end = Offset + width;
+            if (end < content.Length && field.StartOf(end) != end) content[end] = field.Fill;
+        }
+        character.CopyTo(content.AsSpan(Offset));
         field.Changed = true;
-        if (Offset < field.Length - 1) { Offset++; return EditorAnswer.Applied; }
+        if (Offset + width < content.Length) { Offset += width; return EditorAnswer.Applied; }
         // Data entered the last character position. Without AUTO no rule moves the cursor (row U9).
         if ((field.Behavior & ScreenBehavior.Auto) == 0) return EditorAnswer.Applied;
         // §2023:13.18.3.3 GR4: the cursor moves to the next input field; GR5: with "no logical next field" the statement ends
@@ -222,16 +318,17 @@ internal sealed class FieldEditor
 
     /// <summary>The characters a category admits. A numeric field takes what an argument of NUMVAL holds (§2023:15.67.3 AR1), a
     /// numeric-edited one what an argument of NUMVAL-C holds: the grouping separator and the currency signs as well.</summary>
-    private bool Admits(ScreenFieldCategory category, char character)
+    private bool Admits(ScreenFieldCategory category, ReadOnlySpan<char> character)
     {
-        if (char.IsControl(character)) return false;
+        if (Rune.DecodeFromUtf16(character, out Rune rune, out _) != OperationStatus.Done || Rune.IsControl(rune)) return false;
+        char unit = character[0];
         return category switch
         {
-            ScreenFieldCategory.Alphabetic => character == ' ' || char.IsLetter(character),
-            ScreenFieldCategory.Boolean => character is '0' or '1',
-            ScreenFieldCategory.Numeric => NumvalCharacter(character),
-            ScreenFieldCategory.NumericEdited => NumvalCharacter(character) || character == _groupingSeparator
-                || _currencySigns.Contains(character, StringComparison.Ordinal),
+            ScreenFieldCategory.Alphabetic => unit == ' ' || Rune.IsLetter(rune),
+            ScreenFieldCategory.Boolean => unit is '0' or '1',
+            ScreenFieldCategory.Numeric => NumvalCharacter(unit),
+            ScreenFieldCategory.NumericEdited => NumvalCharacter(unit) || unit == _groupingSeparator
+                || _currencySigns.Contains(unit, StringComparison.Ordinal),
             _ => true,
         };
     }
@@ -240,11 +337,14 @@ internal sealed class FieldEditor
         char.IsAsciiDigit(character) || character == _decimalSeparator
         || character is ' ' or '+' or '-' or 'C' or 'R' or 'D' or 'B' or 'c' or 'r' or 'd' or 'b';
 
-    /// <summary>Remove the character at the cursor: the rest of the field moves left and the fill enters at the right.</summary>
+    /// <summary>Remove the character at the cursor, both halves of a surrogate pair: the rest of the field moves left and the fill
+    /// enters at the right.</summary>
     private void Remove(EditorField field)
     {
-        Array.Copy(field.Content, Offset + 1, field.Content, Offset, field.Length - Offset - 1);
-        field.Content[^1] = field.Fill;
+        if (field.Length == 0) return;
+        int width = field.UnitAt(Offset);
+        Array.Copy(field.Content, Offset + width, field.Content, Offset, field.Length - Offset - width);
+        field.Content.AsSpan(field.Length - width).Fill(field.Fill);
         field.Changed = true;
     }
 
@@ -261,7 +361,7 @@ internal sealed class FieldEditor
         EditorField field = _fields[Current];
         if ((field.Behavior & ScreenBehavior.Required) != 0 && !field.RequiredSatisfied) return EditorAnswer.Refused;
         if (Inconsistent(Current)) return EditorAnswer.Refused;
-        Enter(target, atEnd ? _fields[target].Length - 1 : 0);
+        Enter(target, atEnd ? _fields[target].LastStop : 0);
         return EditorAnswer.Applied;
     }
 

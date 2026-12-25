@@ -75,8 +75,8 @@ the hierarchy is the one that takes effect").
 |---|---|---|---|
 | LINE (§2023:13.18.35 format 2) | `[PLUS\|+\|MINUS\|-] {identifier\|integer}`; identifier an "elementary unsigned integer data item" (§2023:13.18.35.3 SR12) of the file, working-storage, local-storage or linkage section; no PLUS or MINUS "for the first elementary item in a screen record" (SR13) | D A: section 2.4 | section 2.4 |
 | COLUMN, COL (§2023:13.18.14 format 2) | same shape (SR12, SR13) | D A: section 2.4 | section 2.4 |
-| BLANK LINE, BLANK SCREEN (§2023:13.18.7) | group: SCREEN only | D: before the item's data, clear the item's whole line (GR1), or "the screen is cleared and the cursor is placed at line 1, column 1" (GR2); with a color clause in the hierarchy BLANK SCREEN sets the screen's default colors "until the same combination is encountered" (GR3, GR4). A: "ignored during all phases" (GR5) | the entry that writes it: a group's clause acts once in a statement, before the first participating field of the group is drawn |
-| ERASE (§2023:13.18.21) | `EOL` = `END OF LINE`, `EOS` = `END OF SCREEN` (SR1, SR2) | D: clear from the item's coordinates to the end of the line or screen before its data (GR1). A: ignored (GR2) | the entry that writes it: a group's clause acts once, from the coordinates of the group's first participating field |
+| BLANK LINE, BLANK SCREEN (§2023:13.18.7) | group: SCREEN only | D: before the item's data, clear the item's whole line (GR1), or "the screen is cleared and the cursor is placed at line 1, column 1" (GR2); with a color clause in the hierarchy BLANK SCREEN sets the screen's default colors "until the same combination is encountered" (GR3, GR4). A: "ignored during all phases" (GR5) | the entry that writes it, when the statement names that entry or one above it. A group's clause acts once in a statement, before the first participating field of the group is drawn. A statement that names an entry below the group does not run the group's clause: it references the named entry's items (§2023:14.9.11.4 GR13), and §2023:13.18.7.3 has no rule that carries a group's BLANK to its items, as BELL and the color clauses have. The color of a BLANK SCREEN is the one its whole hierarchy gives it (GR3, GR4), above the named entry too |
+| ERASE (§2023:13.18.21) | `EOL` = `END OF LINE`, `EOS` = `END OF SCREEN` (SR1, SR2) | D: clear from the item's coordinates to the end of the line or screen before its data (GR1). A: ignored (GR2) | the item that writes it, for each of its fields; a group does not write it (§2023:13.17.2 format 1) |
 | BELL (§2023:13.18.6) | none | D: "The audio tone sounds once at the start of the execution of the DISPLAY screen statement regardless of how many entries specify the clause" (GR1) | each elementary item (GR2) |
 | BLINK, UNDERLINE, REVERSE-VIDEO (§2023:13.18.9, 13.18.59, 13.18.48) | none | D A: the attribute of every character of the item | each elementary item |
 | HIGHLIGHT, LOWLIGHT (§2023:13.18.30, 13.18.36) | one of the two | D A: highest or lowest intensity of the foreground color | each elementary item; when both stand in the hierarchy the lowest level wins (§2023:13.17.4 GR2) |
@@ -309,7 +309,7 @@ practice recalled, not measured for this design, unless a kb/Work note is named;
 | I8 | Keys that move the cursor | §2023:A.1 item 45; §2023:9.2.4 | Section 4.4, the key table. | xterm and Windows consoles deliver these keys alike (section 11, M2, M3). |
 | I9 | Function keys: numbers, context-dependent keys, enabling | §2023:A.1 item 91; §2023:9.2.2 | F1 to F24 give 1001 to 1024. Context-dependent: Page Up 2001, Page Down 2002, Escape 2005. All are always enabled; there is no method to disable. | GnuCOBOL's numbers for the same keys (recalled), so a program moved from it reads the same status; the standard asks for "the method, if one exists, for enabling and disabling function keys". |
 | I10 | SECURE: does the cursor move | §2023:A.1 item 172; §2023:13.18.50.3 GR4 | Yes; nothing is drawn in the field. | The operator sees how much is typed without seeing what. |
-| I11 | Column of a national character | §2023:A.1 item 199; §2023:9.2.1 | One character position (one UTF-16 code unit) of a screen item is one column, for usage display and national alike. On a device a character of East Asian width W or F takes two cells; each field is drawn at its own column and clipped to its column count (section 5.6). | The repertoires are one (`DOC-A.1-33`); NOTE 3 of §2023:13.18.14.4 expects it: "Columns might not line up on a screen". |
+| I11 | Column of a national character | §2023:A.1 item 199; §2023:9.2.1 | One character position (one UTF-16 code unit) of a screen item is one column, for usage display and national alike. On a device a character of East Asian width W or F takes two cells; each field is drawn at its own column and clipped to its column count (section 5.6). A character outside the basic plane is a surrogate pair and so has two character positions; the editor takes it as the one character it is (section 4.4). | The repertoires are one (`DOC-A.1-33`); NOTE 3 of §2023:13.18.14.4 expects it: "Columns might not line up on a screen". |
 | I12 | Number of lines and columns of the terminal | §2023:13.18.35.4 GR14, §2023:13.18.14.4 GR19 (not in A.1) | The window's size at the start of the statement; 24 by 80, or `WISEOWL_COBOL_TERMINAL_SIZE`, when there is no screen device. | Section 5.5. |
 | I13 | The implementor's standard display device while a screen is shown | §2023:A.1 item 59; §2023:14.9.11.4 GR8 | The same terminal; a device DISPLAY writes at the terminal's cursor and scrolls at the last line (section 5.4). | One device, one cursor. GnuCOBOL writes each operand at column 1 (kb/Work PB9086). |
 | U1 | A group's LINE or COLUMN clause | not stated beyond §2023:13.18.35.4 GR10, §2023:13.17.4 GR1 | The group's clause sets the running position once, where the group begins; the group's first elementary item that writes neither clause starts there, and later items follow rule 3 of section 2.4. | Read as inherited by every item, `01 G LINE 5.` would put every item without a COLUMN at column 1 (§2023:13.18.14.4 GR16). Section 11, L1. |
@@ -414,7 +414,8 @@ calls back. The screen lowering has the same shape, in `Lowering/Verbs/ScreenSec
 
 - per screen record an engine field `__SCR_n` of the runtime type `CobolScreen`, constructed in `__Activate` (or an OO half's constructor)
   from a constant layout table: one `ScreenFieldSpec` per elementary item (position recipe, size, category, attribute flags, behavior
-  flags, OCCURS counts). Construction in `__Activate` is what puts the attributes back in the initial state (§2023:14.6.2.3.2);
+  flags, OCCURS counts, and for a number `FullDigits`: how many digit characters its PICTURE shows when no zero is suppressed, which
+  the FULL clause is tested with, section 4.4). Construction in `__Activate` is what puts the attributes back in the initial state (§2023:14.6.2.3.2);
 - per screen record two generated methods, the only screen code that touches COBOL data:
   `ScreenFieldText __SCR_n_Load(int item, int occurrence1, int occurrence2)` runs the item's bound load and returns the item's device form
   (row I4) whole, before it is fitted to the field; `bool __SCR_n_Store(int item, int occurrence1, int occurrence2, string text)` puts
@@ -510,8 +511,10 @@ EC-SCREEN-IMP is among its conditions. Each identifier operand is read at most o
 2. Bell once if a participating field of the statement has BELL.
 3. For each participating field of the statement in order: BLANK, ERASE, then for an output field `Load`, fit the device form to the
    field's positions (row I4: drop leading integer zeros, else asterisks) and put the characters on the virtual screen with the field's
-   attributes and colors. A clearing clause that a group writes acts once, before the first participating field of the group. The cursor
-   is left after the last character drawn (row U4).
+   attributes and colors. BLANK and ERASE are those of the entries the statement references: the named entry and its subordinates.
+   A group writes BLANK SCREEN only, and the clause of a group from the named entry down acts once, before the first participating
+   field of the group; a group above the named entry does nothing, so `DISPLAY` of one item refreshes that item and leaves the rest
+   of the screen. The cursor is left after the last character drawn (row U4).
 4. Overlap test over the participating output fields of the statement.
 5. `terminal.Present`, then the dump of section 5.2. Return the `ScreenOutcome`: CRT status `0000`, the conditions, the first of them.
 
@@ -549,12 +552,12 @@ changed. Insert or overtype mode, initially overtype.
 
 | Key | Action (row I8, I9 of section 2.14) |
 |---|---|
-| A graphic character | Checked against the field's category first: a numeric item takes the characters NUMVAL admits, a numeric-edited one those NUMVAL-C admits with the program's currency sign and decimal point, alphabetic takes letters and space, boolean `0` and `1`; anything else is refused. Stored at the cursor (overtype) or inserted (the last position falls off). The cursor moves right; at the last position it stays (row U9) unless AUTO, which moves to the next input field or, with none, terminates with 0000 (§2023:13.18.3.3 GR4, GR5); when the tests of leaving the field or of the terminator fail, the character stays, the cursor stays and the answer is `Refused`. SECURE: stored, not drawn, the cursor moves (row I10). |
-| Left, Right | One position within the field; at the field's edge, the previous or next input field's last or first position. Refused at the first position of the first field and the last position of the last. |
+| A graphic character | A character outside the basic plane arrives as the two halves of its surrogate pair and is entered when the second arrives, as one character of two positions: it needs both, so it is refused at the last position of a field; half a pair is never entered. Checked against the field's category first: a numeric item takes the characters NUMVAL admits, a numeric-edited one those NUMVAL-C admits with the program's currency sign and decimal point, alphabetic takes letters and space, boolean `0` and `1`; anything else is refused. Stored at the cursor (overtype) or inserted (the last position falls off). The cursor moves right; at the last position it stays (row U9) unless AUTO, which moves to the next input field or, with none, terminates with 0000 (§2023:13.18.3.3 GR4, GR5); when the tests of leaving the field or of the terminator fail, the character stays, the cursor stays and the answer is `Refused`. SECURE: stored, not drawn, the cursor moves (row I10). |
+| Left, Right | One character within the field (both positions of a surrogate pair: the cursor never stands on the second half, wherever it comes from); at the field's edge, the previous or next input field's last or first position. Refused at the first position of the first field and the last position of the last. |
 | Home, End | First position of the field; after its last non-space character. |
 | Tab, Down | First position of the next input field in declaration order, wrapping to the first. With one input field the cursor goes to its first position and no test is made, because the cursor moves to no other item. |
 | Shift+Tab, Up | The previous input field, wrapping. |
-| Backspace, Delete | Remove the character before or at the cursor; the rest of the field shifts left and a space enters at the right, in a boolean field a `0`. A numeric field takes the space too: its characters are an argument of NUMVAL, which admits spaces after the number, and a zero there would multiply the value by ten. Backspace at the first position is refused. |
+| Backspace, Delete | Remove the character before or at the cursor, both positions of a surrogate pair; the rest of the field shifts left and a space enters at the right for each position removed, in a boolean field a `0`. A numeric field takes the space too: its characters are an argument of NUMVAL, which admits spaces after the number, and a zero there would multiply the value by ten. Backspace at the first position is refused. |
 | Insert | Toggle insert and overtype. |
 | Enter | The terminator. Refused unless every entered FULL field and every entered REQUIRED field is satisfied (§2023:13.18.26.3 GR3, §2023:13.18.47.3 GR3) and every changed field is consistent (row I2). Then `Terminated(0000)`. |
 | F1 to F24 | `Terminated(1001 … 1024)`; FULL and REQUIRED are not tested (GR5 of each). The consistency of every changed field is tested (row I2). |
@@ -565,7 +568,7 @@ Leaving a field by any cursor-moving key first tests REQUIRED for that field (§
 test refuses the key. Consistency is the edition's own NUMVAL or NUMVAL-C argument rule, asked of the runtime function the transfer will
 call, so the editor and the transfer cannot disagree.
 
-The editor works on characters alone and knows no PICTURE. A numeric field arrives as its device form (row I4), with a written separator
+The editor works on characters alone; of the PICTURE it knows one number, `FullDigits` (below). A numeric field arrives as its device form (row I4), with a written separator
 and sign, and the operator edits it as text: over `  12.50` the operator may key `7`, `-3` or `123.45` as far as the positions allow, and
 what stands in the field at the terminator is NUMVAL's argument. A field showing asterisks is consistent while unchanged and must be keyed
 to a NUMVAL argument once changed. A numeric-edited field shows the edited characters the MOVE produced and NUMVAL-C de-edits what the
@@ -574,10 +577,22 @@ operator leaves. The editor never re-edits what the operator typed; the next DIS
 The changed flag is what "entered" means in rule GR20: consistency is asked of changed fields only, and an unchanged field is transferred
 from its whole device form (section 2.8).
 
-FULL and REQUIRED are tested on the field's characters, because the editor knows no PICTURE. A numeric or numeric-edited field is zero
-when no position holds a digit from 1 to 9, and zero suppression has taken effect in a digit position (§2023:13.18.26.3 GR3) where a space or an asterisk
-stands; an alphabetic field is tested as an alphanumeric one. So a numeric-edited PICTURE with a `B` insertion that is not zero is never
-FULL: the editor cannot tell the inserted space from a suppressed zero.
+A surrogate pair stays whole under every key. In overtype a character keyed over one half of a pair replaces the pair, the other position
+taking a space; in insert mode a pair whose second half would fall off the field goes whole. A pair that the end of the line cuts (row U8)
+is beyond the operator's reach with both halves. So a field never transfers half a character, which no MOVE could encode.
+
+REQUIRED asks whether a number is zero, and asks it of what the field transfers (row I4): the whole device form of an unchanged field, so
+a value the positions cannot show (asterisks) is not taken for zero. An alphabetic field is tested as an alphanumeric one.
+
+FULL for a number (§2023:13.18.26.3 GR3 c): "either the value shall be zero, or there shall be no digit position in which zero suppression has taken effect".
+A digit position in which it has taken effect shows no digit, so the test is a count: the field is full when it shows at least as many
+digit characters as its PICTURE has places for them. That number is the layout's `FullDigits`, which the compiler takes from the PICTURE:
+every digit position (`9`, `Z`, `*`, and all but the first symbol of a floating insertion string) on both sides of the decimal point,
+and every `0` insertion position. `-9(3)` has 3, `99B99` 4, `ZZ9.99` and `$$$9.99` 5, `ZZ00` 4. So a space in a sign position, or of a `B`
+or a `CR`, does not keep a field from being full, and a space, an asterisk or the floating currency sign in a digit position does. A count
+and not a mask of positions, because the operator keys free text (the transfer is NUMVAL-C over it): `123` keyed at the left of `-ZZ9`
+fills the item wherever its digits stand. A numeric field's free text (row I4) has the decimal separator and the minus sign in positions
+its PICTURE does not have, so it is full as well when no position is blank: it has no place for another digit.
 
 When the input ends before a terminator the editor answers 8001 if a changed field is inconsistent, else 9001 (rows I3 and I7).
 
