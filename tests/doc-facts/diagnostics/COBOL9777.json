@@ -1,0 +1,13 @@
+{
+  "code": "COBOL9777",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "screen-locale-sign",
+      "severity": "error",
+      "title": "A screen description entry writes the LOCALE phrase of the PICTURE clause and the SIGN clause. ISO §2023:13.17.3 SR9: \"If the LOCALE phrase of the PICTURE clause is specified, the SIGN clause shall not be specified.\"",
+      "rule": "ISO §2023:13.17.3 SR9",
+      "no1985Rule": "ANSI X3.23-1985 has no Screen Section (§1985:VI.4.5.2 lists the sections of its Data Division), so there is no 1985 rule to cite; the message names the rule of the edition where the screen description entry begins (COBOL-2002)."
+    }
+  ]
+}
