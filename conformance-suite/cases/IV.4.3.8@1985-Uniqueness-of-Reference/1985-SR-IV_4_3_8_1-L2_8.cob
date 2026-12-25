@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 1985-SR-IV_4_3_8_1-L2_8
-      *> rules: [1985-SR-IV.4.3.8.1-L2.8]
+      *> rules: [1985-SR-IV.4.3.8.1-L2.8, 1985-SR-IV.4.3.8.1-3]
       *> source-format: fixed
       *> flag: {kind: syntax, at: [85]}
       *> control: 1985-SR-IV_4_3_8_1-L2_8-control

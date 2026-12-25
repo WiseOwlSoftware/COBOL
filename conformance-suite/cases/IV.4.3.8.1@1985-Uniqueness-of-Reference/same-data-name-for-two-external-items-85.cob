@@ -7,17 +7,29 @@
       *>---
       *> §1985:IV.4.3.8.1 p2: "the same data-name must not be used as
       *> the name of an external record and as the name of any other
-      *> external data item". No statement refers to the name, so no
-      *> rule of qualification is involved.
+      *> external data item described in any program contained within or
+      *> containing the program which describes that external data
+      *> record". REC-A is an external record of the outer program, and
+      *> the marked line gives its name to an item of an external record
+      *> of the contained one. No statement refers to the name.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. EXTDUP85.
+       PROGRAM-ID. EXTOUT85.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 REC-A PIC X EXTERNAL.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           CALL "EXTIN85".
+           DISPLAY "OK".
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EXTIN85.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
        01 GRP-B EXTERNAL.
 <<        05 REC-A PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           CONTINUE.
-           DISPLAY "OK".
-           STOP RUN.
+           EXIT PROGRAM.
+       END PROGRAM EXTIN85.
+       END PROGRAM EXTOUT85.
