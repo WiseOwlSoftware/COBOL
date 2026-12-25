@@ -1,4 +1,4 @@
 {"rule-digest": "29a6379849f66a47",
  "parts": [
-  {"id": "same", "text": "every entry of the run unit has the same access mode", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:I.1.5.2.5.2", "quote": "This warning mechanism is required to flag only extensions that are syntactically distinguishable"}],
+  {"id": "same", "text": "every entry of the run unit has the same access mode; COBOL 1985 defines no consequence of a disagreement", "observable": "implementor", "restricts": "yes", "clause": "§1985:VII.2.4.3 GR3", "quote": "every file control entry in the run unit which is associated with that file connector must specify the same access mode"}],
  "pairs": []}

@@ -1,4 +1,4 @@
 {"rule-digest": "5545940697ac5d4c",
  "parts": [
-  {"id": "only", "text": "the phrases are used only with files on a single reel or unit", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:I.1.5.2.5.2", "quote": "This warning mechanism is required to flag only extensions that are syntactically distinguishable"}],
+  {"id": "only", "text": "the phrases are used only with files on a single reel or unit; the medium decides, and the phrase is ignored elsewhere", "observable": "implementor", "restricts": "yes", "clause": "§1985:VII.4.3.4 GR10", "quote": "The NO REWIND and REVERSED phrases will be ignored if they do not apply to the storage medium on which the file resides"}],
  "pairs": []}

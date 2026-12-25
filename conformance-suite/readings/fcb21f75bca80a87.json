@@ -1,5 +1,5 @@
 {"rule-digest": "fcb21f75bca80a87",
  "parts": [
   {"id": "records", "text": "the size of a block may be given in RECORDS", "observable": "yes", "restricts": "no"},
-  {"id": "not-in", "text": "RECORDS is not used in the cases a to c, which are facts of the file", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:I.1.5.2.5.2", "quote": "This warning mechanism is required to flag only extensions that are syntactically distinguishable"}],
+  {"id": "not-in", "text": "RECORDS is not used in the cases a to c, which are facts of the file", "observable": "implementor", "restricts": "yes", "clause": "§1985:VII.3.3.3 GR2", "quote": "The physical record contains padding (area not contained in a logical record)."}],
  "pairs": []}

@@ -1,4 +1,4 @@
 {"rule-digest": "7939bf5fea781951",
  "parts": [
-  {"id": "required", "text": "the clause is given except in the cases a to c, which are facts of the device and of its operation", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:I.1.5.2.5.2", "quote": "This warning mechanism is required to flag only extensions that are syntactically distinguishable"}],
+  {"id": "required", "text": "the clause is given except in the cases a to c, which are facts of the device and of its operation", "observable": "implementor", "restricts": "yes", "clause": "§1985:VII.3.3.3 GR1", "quote": "The number of records contained in a block is specified in the operating environment"}],
  "pairs": []}

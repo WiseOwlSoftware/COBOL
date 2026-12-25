@@ -1,4 +1,4 @@
 {"rule-digest": "29bb482476a769b4",
  "parts": [
-  {"id": "same", "text": "the BLOCK CONTAINS clauses of the run unit agree", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:I.1.5.2.5.2", "quote": "This warning mechanism is required to flag only extensions that are syntactically distinguishable"}],
+  {"id": "same", "text": "the BLOCK CONTAINS clauses of the run unit agree; COBOL 1985 defines no consequence of a disagreement", "observable": "implementor", "restricts": "yes", "clause": "§1985:VII.3.3.3 GR5", "quote": "all BLOCK CONTAINS clauses in the run unit which are associated with that file connector must have the same value for integer-1 and integer-2"}],
  "pairs": []}

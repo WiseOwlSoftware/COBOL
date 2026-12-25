@@ -3,7 +3,7 @@
   {"id": "optional", "text": "OPTIONAL", "observable": "yes", "restricts": "no"},
   {"id": "assign-literal", "text": "ASSIGN TO literal-1", "observable": "yes", "restricts": "no"},
   {"id": "assign-name", "text": "ASSIGN TO implementor-name-1", "observable": "yes", "restricts": "no"},
-  {"id": "assign-many", "text": "more than one operand of ASSIGN", "observable": "yes", "restricts": "no"},
+  {"id": "assign-many", "text": "more than one operand of ASSIGN", "observable": "implementor", "restricts": "no", "clause": "§1985:IX.2.3.3 SR3", "quote": "The meaning and rules for the allowable content of implementor-name-1 and the value of literal-1 are defined by the implementor."},
   {"id": "reserve", "text": "RESERVE integer-1 with AREA, AREAS or neither", "observable": "yes", "restricts": "no"},
   {"id": "keys", "text": "ORGANIZATION, ACCESS MODE, RECORD KEY, ALTERNATE RECORD KEY and FILE STATUS", "observable": "yes", "restricts": "no"}],
  "pairs": [
