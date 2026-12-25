@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Diagnostics;
+using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Text;
 using WiseOwl.Cobol.Runtime.IO;
@@ -11,8 +13,11 @@ namespace WiseOwl.Cobol.Tests.TerminalDriver;
 /// The program the real-terminal tests run in a pseudo-terminal (docs/rearchitecture/DESIGN-screen-facility.md section 6.4). It
 /// does what a compiled program's process entry and screen statements do to the console terminal, with no compiler between: it
 /// sets the standard streams as the entry does, puts the terminal in screen mode, and then by its argument draws a screen
-/// (<c>draw</c>), reads a field's keys (<c>accept</c>, and <c>interrupt</c> with the cursor hidden), or reads a line as a device
-/// ACCEPT does while the terminal is in screen mode (<c>line</c>).
+/// (<c>draw</c>), reads a field's keys (<c>accept</c>, and <c>interrupt</c> with the cursor hidden), reads a line as a device
+/// ACCEPT does while the terminal is in screen mode (<c>line</c>), writes more lines than the terminal has as a device
+/// DISPLAY does (<c>log</c>), or reads a field's keys only after three of them have been typed, while its screen is shown
+/// (<c>ahead</c>) or before the terminal is in screen mode (<c>early</c>, which says <c>WAITING FOR KEYS</c> first), each
+/// with the milliseconds it waits for them at most.
 /// </summary>
 internal static class Program
 {
@@ -22,6 +27,11 @@ internal static class Program
         // interrupt back, as a program started from a shell has it.
         if (OperatingSystem.IsWindows()) SetConsoleCtrlHandler(0, false);
         StandardStreams.EnsureUtf8();
+        if (args[0] == "early")
+        {
+            Console.Out.WriteLine("WAITING FOR KEYS");
+            if (!KeysArrive(3, int.Parse(args[1], CultureInfo.InvariantCulture))) return 65;
+        }
         var terminal = new ConsoleTerminal();
         var screen = new VirtualScreen(terminal.Size);
         terminal.EnterScreenMode(screen);
@@ -30,8 +40,8 @@ internal static class Program
             case "draw":
                 Draw(terminal, screen);
                 return 0;
-            case "accept" or "interrupt":
-                Accept(terminal, screen, cursorVisible: args[0] == "accept");
+            case "accept" or "interrupt" or "early":
+                Accept(terminal, screen, cursorVisible: args[0] != "interrupt");
                 return 0;
             case "line":
                 screen.Put(1, 1, "TITLE", ScreenAttributes.ReverseVideo, -1, -1);
@@ -47,6 +57,23 @@ internal static class Program
                 terminal.LeaveScreenMode();
                 Console.Out.WriteLine("LINE " + (line ?? "(none)"));
                 return 0;
+            case "ahead":
+                screen.Put(1, 1, "READY", ScreenAttributes.None, -1, -1);
+                screen.CursorLine = 10;
+                screen.CursorColumn = 1;
+                terminal.Present(screen);
+                if (!KeysArrive(3, int.Parse(args[1], CultureInfo.InvariantCulture))) return 65;
+                Accept(terminal, screen, cursorVisible: true);
+                return 0;
+            case "log":
+                screen.Put(1, 1, "TITLE", ScreenAttributes.ReverseVideo, -1, -1);
+                screen.CursorLine = 2;
+                screen.CursorColumn = 1;
+                terminal.Present(screen);
+                for (int n = 1; n <= 60; n++) Console.Out.WriteLine($"LOG LINE {n}");
+                terminal.LeaveScreenMode();
+                Console.Out.WriteLine("AFTER THE LOG");
+                return 0;
             default:
                 return 64;
         }
@@ -55,6 +82,41 @@ internal static class Program
     [DllImport("kernel32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool SetConsoleCtrlHandler(nint handler, [MarshalAs(UnmanagedType.Bool)] bool add);
+
+    private const int StandardInputHandle = -10;
+    private const nuint BytesToRead = 0x541B;   // FIONREAD of Linux
+
+    [DllImport("kernel32.dll")]
+    private static extern nint GetStdHandle(int which);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GetNumberOfConsoleInputEvents(nint console, out uint events);
+
+    [DllImport("libc", SetLastError = true)]
+    private static extern int ioctl(int descriptor, nuint request, out int value);
+
+    /// <summary>Wait, without reading a key, until the terminal holds <paramref name="count"/> typed keys for this process: as
+    /// a program does that computes while its operator types. On Linux the bytes the terminal's line discipline holds for
+    /// standard input, on Windows the events of the console's input buffer. False when <paramref name="milliseconds"/> pass
+    /// first.</summary>
+    private static bool KeysArrive(int count, int milliseconds)
+    {
+        var watch = Stopwatch.StartNew();
+        while (true)
+        {
+            int typed;
+            if (OperatingSystem.IsWindows())
+            {
+                if (!GetNumberOfConsoleInputEvents(GetStdHandle(StandardInputHandle), out uint events)) return false;
+                typed = (int)events;
+            }
+            else if (ioctl(0, BytesToRead, out typed) != 0) return false;
+            if (typed >= count) return true;
+            if (watch.ElapsedMilliseconds > milliseconds) return false;
+            Thread.Sleep(10);
+        }
+    }
 
     private static void Draw(ConsoleTerminal terminal, VirtualScreen screen)
     {

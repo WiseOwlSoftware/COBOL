@@ -1,8 +1,8 @@
 {
  "rule-id": "2002-GR-9.2.3-4",
  "rule-digest": "c026c9348170",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportAcceptScreen",
- "test-ref": "conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-minimal",
- "notes": "§2002:9.2.3 GR4: the rule governs the processor-dependent screen facility. §2002:B.3 item 1: the CURSOR and CRT STATUS clauses, the screen section and the screen formats of ACCEPT and DISPLAY \"are dependent on the functionality of the processor\"; §2002:3.1.5: \"Language elements that pertain to specific processor-dependent elements for which support is not claimed need not be implemented\". WiseOwl does not claim it (docs/conformance/11/2002-DOC-B.3-1.md): the refusal case a42-accept-screen-minimal (sidecar refuse-at includes 2002) is refused at --std 2002 with COBOL1560/COBOL1707."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Screens/CobolScreen.cs#Accept; src/WiseOwl.Cobol.Runtime/Screens/FieldEditor.cs#EndOfInput",
+ "test-ref": "conformance:wiseowl/cases/9.2.3-CRT-status/scr-dump-input-ends-9001",
+ "notes": "The status is 9001 when the ACCEPT has no keyboard or its input ends before a terminator, and 9002 when the terminal does not enter screen mode (docs/CONFORMANCE.md, row DOC-A.1-41). The case scr-dump-input-ends-9001 shows it on the screen or in the data after the statement. retired-witness: conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-minimal (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportAcceptScreen (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

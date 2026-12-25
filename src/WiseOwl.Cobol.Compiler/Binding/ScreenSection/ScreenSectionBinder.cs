@@ -49,10 +49,20 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
         public string Display => Name ?? "FILLER";
     }
 
-    /// <summary>Bind every screen record of the section, and list the screen-names in source order.</summary>
-    public void BindSection(Core.ScreenSectionContext section, ICollection<string> screenNames)
+    /// <summary>The level-number of an entry the section binds. A level-number outside 1 through 49 is refused by the level-number
+    /// clause (§2023:13.18.33.3 SR6, COBOL1746), and that is the one report of the entry: it has no place in the hierarchy and is
+    /// not bound (null).</summary>
+    private static int? BoundLevelOf(Core.ScreenDescriptionEntryContext entry) =>
+        entry.levelNumber().Value() is { } level and >= 1 and <= 49 ? level : null;
+
+    /// <summary>Bind every screen record of the section, list the screen-names in source order, and list the entries the
+    /// level-number clause refuses, whose names the caller declares on the refusal ledger.</summary>
+    public void BindSection(Core.ScreenSectionContext section, ICollection<string> screenNames,
+        ICollection<Core.ScreenDescriptionEntryContext> refusedEntries)
     {
         var entries = section.screenDescriptionEntry();
+        foreach (var entry in entries)
+            if (BoundLevelOf(entry) is null) refusedEntries.Add(entry);
         for (int i = 0; i < entries.Length;)
         {
             int j = i + 1;
@@ -71,7 +81,14 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
         var written = new List<Written>(entries.Length);
         foreach (var syntax in entries)
         {
-            var w = new Written { Syntax = syntax, Level = syntax.levelNumber().Value() ?? 0, Name = syntax.dataName().NameOrNull() };
+            // The entry before a refused one stays what it was written as: an elementary item when it has a clause of one, else
+            // the group its subordinate would make it.
+            if (BoundLevelOf(syntax) is not { } level)
+            {
+                if (written.Count > 0 && !ElementaryOnly.Any(written[^1].Has)) written[^1].IsGroup = true;
+                continue;
+            }
+            var w = new Written { Syntax = syntax, Level = level, Name = syntax.dataName().NameOrNull() };
             for (int p = written.Count - 1; p >= 0; p = written[p].Parent)
                 if (written[p].Level < w.Level) { w.Parent = p; break; }
             if (written.Count > 0 && w.Parent == written.Count - 1) written[^1].IsGroup = true;
@@ -79,6 +96,7 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
             written.Add(w);
         }
 
+        if (written.Count == 0) return;
         var first = written[0];
         bool global = first.Has(Core.RULE_globalClause) && first.Level == 1 && first.Name is not null;
         var record = new ScreenModel { Name = first.Name, Ordinal = ordinal, IsGlobal = global };
@@ -93,34 +111,6 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
             scope.Register(entry);
         }
         scope.Add(record);
-        OverlapWarning(record, written);
-    }
-
-    /// <summary>docs/rearchitecture/DESIGN-screen-facility.md section 2.13: when every LINE and COLUMN operand of the record is an
-    /// integer its layout is the same at every execution, so two output items or two input items that share a character position
-    /// set EC-SCREEN-FIELD-OVERLAP whenever a statement names the whole record (§2023:14.9.11.4 GR13, §2023:14.9.1.4 GR22). The
-    /// positions are the runtime's own (<see cref="ScreenPlacement"/>), on a screen without an edge.</summary>
-    private void OverlapWarning(ScreenModel record, List<Written> written)
-    {
-        var layout = record.Items.Select(item => item.Spec).ToArray();
-        if (!ScreenPlacement.HasConstantPositions(layout)) return;
-        var log = new ScreenConditionLog();
-        var fields = ScreenPlacement.Place(layout, 1, 1, _ => 0, new TerminalSize(int.MaxValue, int.MaxValue), ref log);
-        foreach (var (behavior, statement, rule) in new[]
-        {
-            (ScreenBehavior.Output, "DISPLAY", Rule("§2002:14.8.10.3 GR12", "§2014:14.9.10.3 GR13", "§2023:14.9.11.4 GR13")),
-            (ScreenBehavior.Input, "ACCEPT", Rule("§2002:14.8.1.3 GR22", "§2014:14.9.1.3 GR22", "§2023:14.9.1.4 GR22")),
-        })
-        {
-            var (earlier, later) = ScreenPlacement.FindOverlap(layout, fields, 0, behavior);
-            if (earlier < 0) continue;
-            using var at = Edition.At(written[fields[later].Item].Syntax);
-            Edition.Warning(DiagnosticCatalog.ScreenItemsOverlap, $"screen record '{record.Name ?? "FILLER"}': the item "
-                + $"'{written[fields[later].Item].Display}' at line {fields[later].Line}, column {fields[later].Column} occupies a "
-                + $"character position of '{written[fields[earlier].Item].Display}' at line {fields[earlier].Line}, column "
-                + $"{fields[earlier].Column}, so every {statement} of the record sets EC-SCREEN-FIELD-OVERLAP ({rule})");
-            return;
-        }
     }
 
     /// <summary>Read the clauses of one entry; a clause written twice is reported once (the general format has each clause once).</summary>
@@ -290,7 +280,7 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
         ScreenBehavior behavior = InheritedInput(written, index);
         if (w.Clause<Core.ScreenBlankClauseContext>(Core.RULE_screenBlankClause) is { } blank && blank.SCREEN() is not null) behavior |= ScreenBehavior.BlankScreen;
         if (w.Clause<Core.UsageClauseContext>(Core.RULE_usageClause) is { } usage) UsageOf(usage, where);
-        return Finish(entry, written, index, operands, size: 0, ScreenFieldCategory.Alphanumeric, behavior, where);
+        return Finish(entry, written, index, operands, size: 0, fullDigits: 0, ScreenFieldCategory.Alphanumeric, behavior, where);
     }
 
     private ScreenEntry BindElementary(ScreenModel record, List<Written> written, int index, bool firstElementary)
@@ -299,6 +289,7 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
         string where = $"screen description entry '{w.Display}'";
 
         // USAGE and SIGN: the entry's own clause, else the nearest group's (§2023:13.17.4 GR1; §2023:13.18.60.4 GR1, §2023:13.18.52.4 GR1).
+        // With no USAGE clause in the hierarchy the PICTURE decides, below.
         Usage usage = Usage.Display;
         bool explicitUsage = false;
         SignSpec? ownSign = w.Clause<Core.SignClauseContext>(Core.RULE_signClause) is { } s ? DataBinder.ScreenSignOf(s) : null, inheritedSign = null;
@@ -314,53 +305,70 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
                 inheritedSign = DataBinder.ScreenSignOf(gs);
         }
 
-        // VALUE (§2023:13.18.63.3 SR15; 2002 SR13, 2014 SR14).
+        // VALUE: its one literal, the one written or the one a constant-name stands for (§2023:13.10.4 GR1).
         var valueClause = w.Clause<Core.ValueClauseContext>(Core.RULE_valueClause);
         string? valueRaw = null;
         Core.ValueClauseOperandContext? valueOperand = null;
-        bool valueIsNumeric = false;
+        bool valueIsNumeric = false, valueIsFigurative = false;
         if (valueClause is not null)
         {
             using var at = Edition.At(valueClause);
-            string valueRule = Rule("§2002:13.16.61.2 SR13", "§2014:13.18.63.2 SR14", "§2023:13.18.63.3 SR15");
             var raws = host.ScreenValueLiterals(valueClause, where);
             if (raws is { Count: 1 })
             {
                 valueRaw = raws[0];
                 valueOperand = valueClause.valueItem()[0].valueClauseOperand()[0];
                 var classified = FigurativeConstants.Classify(valueRaw, includeNull: true);
-                bool figurative = classified.Kind is not null || classified.AllLiteral is not null;
-                var implied = DataBinder.Sr9ImpliedFor(valueRaw, usage);
-                valueIsNumeric = !figurative && valueOperand.nonNumericLiteral() is null;
-                // A literal the rule refuses is no source of a transfer: the rule of the MOVE is not asked of it as well.
-                if (figurative || implied is { Class: LiteralClass.National } && usage != Usage.National
-                    || implied is { Class: LiteralClass.Alphanumeric } && usage == Usage.National)
-                    valueOperand = null;
-                if (figurative)
-                    Edition.Error(DiagnosticCatalog.ScreenValueLiteral, $"{where}: the VALUE clause writes the figurative constant "
-                        + $"{valueRaw}; literal-1 shall not be a figurative constant ({valueRule})");
-                else if (implied is { Class: LiteralClass.National } && usage != Usage.National
-                    || implied is { Class: LiteralClass.Alphanumeric } && usage == Usage.National)
-                    Edition.Error(DiagnosticCatalog.ScreenValueLiteral, $"{where}: the VALUE clause writes "
-                        + (usage == Usage.National ? "an alphanumeric literal for an item of usage national" : "a national literal for an item of usage display")
-                        + $"; literal-1 shall be an alphanumeric literal if usage display is specified or a national literal if usage "
-                        + $"national is specified ({valueRule})");
+                valueIsFigurative = classified.Kind is not null || classified.AllLiteral is not null;
+                valueIsNumeric = !valueIsFigurative && !CobolLiteral.IsStringLiteral(valueRaw);
             }
             else if (raws is not null)
                 Edition.Error(DiagnosticCatalog.ScreenValueLiteral, $"{where}: the VALUE clause of a screen description entry has one "
                     + $"literal ({Rule("§2002:13.16.61.1", "§2014:13.18.63.1", "§2023:13.18.63.2")}, format 1)");
         }
 
+        // §2023:13.18.63.3 SR15 (2002 SR13, 2014 SR14): "literal-1 shall be an alphanumeric literal if usage display is specified
+        // or a national literal if usage national is specified. Literal-1 shall not be a figurative constant." A literal the
+        // rule refuses implies no PICTURE and is no source of a transfer, so the rules of the PICTURE and of the MOVE are not
+        // asked of it as well.
+        bool OtherUsage() => DataBinder.Sr9ImpliedFor(valueRaw!, usage) is { } literal
+            && (literal.Class is LiteralClass.National && usage != Usage.National || literal.Class is LiteralClass.Alphanumeric && usage == Usage.National);
+        bool valueRefused = valueRaw is not null && (valueIsFigurative || explicitUsage && OtherUsage());
+
         var pictureClause = w.Clause<Core.PictureClauseContext>(Core.RULE_pictureClause);
         bool blankWhenZero = w.Has(Core.RULE_blankWhenZeroClause), justified = w.Has(Core.RULE_justifiedClause);
         // The PICTURE a VALUE literal implies: a syntax rule from 2014 (§2014:13.17.2 SR10), a general rule in 2002 (§2002:13.15.3 GR3).
         PicInfo? picture = host.ScreenItemPicture(pictureClause, usage, explicitUsage, ownSign, inheritedSign, blankWhenZero,
-            pictureClause is null && !valueIsNumeric ? valueRaw : null, where);
+            pictureClause is null && !valueIsNumeric && !valueRefused ? valueRaw : null, where);
+        // §2023:13.18.60.3 SR13: "When a USAGE clause is not specified for an elementary data item or for any group to which the
+        // data item belongs: a) if the explicit or implicit picture character-string contains the symbol 'N', a USAGE NATIONAL
+        // clause is implied", and otherwise a USAGE DISPLAY clause. The analyzed PICTURE holds that usage, so a national literal
+        // without a PICTURE and a USAGE clause, which implies PICTURE N(length), is the literal of its usage. A PICTURE that was
+        // refused tells no usage, and the literal is not judged by one.
+        if (!explicitUsage && picture is { IsRecovery: false })
+        {
+            usage = picture.Usage;
+            valueRefused |= valueRaw is not null && OtherUsage();
+        }
+        if (valueRefused)
+        {
+            using var at = Edition.At(valueClause!);
+            string valueRule = Rule("§2002:13.16.61.2 SR13", "§2014:13.18.63.2 SR14", "§2023:13.18.63.3 SR15");
+            valueOperand = null;
+            if (valueIsFigurative)
+                Edition.Error(DiagnosticCatalog.ScreenValueLiteral, $"{where}: the VALUE clause writes the figurative constant "
+                    + $"{valueRaw}; literal-1 shall not be a figurative constant ({valueRule})");
+            else
+                Edition.Error(DiagnosticCatalog.ScreenValueLiteral, $"{where}: the VALUE clause writes "
+                    + (usage == Usage.National ? "an alphanumeric literal for an item of usage national" : "a national literal for an item of usage display")
+                    + $"; literal-1 shall be an alphanumeric literal if usage display is specified or a national literal if usage "
+                    + $"national is specified ({valueRule})");
+        }
 
         // §2023:13.17.3 SR7: what an elementary entry holds at the least.
         bool source = w.Has(Core.RULE_screenFromClause) || w.Has(Core.RULE_screenToClause) || w.Has(Core.RULE_screenUsingClause);
         bool complete = pictureClause is not null && (source || valueClause is not null && valueIsNumeric)
-            || valueClause is not null && !valueIsNumeric && (pictureClause is not null || picture is not null)
+            || valueClause is not null && !valueIsNumeric && (pictureClause is not null || picture is not null || valueRefused)
             || w.Has(Core.RULE_screenBlankClause) || w.Has(Core.RULE_screenEraseClause) || w.Has(Core.RULE_screenBellClause);
         if (!complete)
             Edition.Error(DiagnosticCatalog.ScreenElementaryIncomplete, $"{where}: an elementary screen item has a PICTURE clause with "
@@ -407,7 +415,8 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
         if (picture is { IsRecovery: false } && (behavior & (ScreenBehavior.Input | ScreenBehavior.Output)) != 0) NumericFieldWarning(w, picture, where);
         var entry = NewEntry(record, written, index, picture is { IsRecovery: false } ? picture : null, justified, blankWhenZero, valueOperand,
             DimensionsOf(written, index, where), out var operands);
-        return Finish(entry, written, index, operands, picture is { IsRecovery: false } ? CharacterPositions(picture) : 0, category, behavior, where);
+        return Finish(entry, written, index, operands, picture is { IsRecovery: false } ? CharacterPositions(picture) : 0,
+            picture is { IsRecovery: false } ? picture.DigitCharacterPositions : 0, category, behavior, where);
     }
 
     /// <summary>The character positions of a screen item: one position is one column, for usage display and national alike
@@ -498,7 +507,7 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
 
     /// <summary>Build the entry's layout row and its model.</summary>
     private ScreenEntry Finish(ScreenEntry entry, List<Written> written, int index, List<(Core.DataReferenceContext, ParserRuleContext)> operands,
-        int size, ScreenFieldCategory category, ScreenBehavior behavior, string where)
+        int size, int fullDigits, ScreenFieldCategory category, ScreenBehavior behavior, string where)
     {
         var w = written[index];
         var record = _pending.Record;
@@ -522,7 +531,7 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
             backgroundClause is null ? ScreenPositionKind.Absent : ScreenPositionKind.Absolute, where, color: true);
 
         int occurs = w.Clause<Core.OccursClauseContext>(Core.RULE_occursClause) is { } oc ? OccursInteger(oc) ?? 1 : 0;
-        var spec = new ScreenFieldSpec(w.Parent, w.IsGroup, size, category, attributes, behavior, line, column, foreground, background, occurs);
+        var spec = new ScreenFieldSpec(w.Parent, w.IsGroup, size, category, attributes, behavior, line, column, foreground, background, occurs, fullDigits);
         var model = new ScreenItemModel { Record = record, Index = index, Name = w.Name, Spec = spec };
         var finished = new ScreenEntry
         {
@@ -541,18 +550,22 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
     {
         if (clause is null) return default;
         using var at = Edition.At(clause);
-        if (reference is not null)
+        // A constant-name stands where the format has integer-1 (§2023:13.10.3 SR2): the word parses as the identifier, and the
+        // one reader of an integer constant-name gives the integer it stands for, held to the rules of the literal.
+        bool constant = reference is not null && host.Constants.ConstantOf(reference) is not null;
+        if (reference is not null && !constant)
         {
             int index = _pending.Record.Items.Sum(i => scope.EntryOf(i).Operands.Count) + _pending.Operands.Count;
             _pending.Operands.Add((reference, clause));
             return new ScreenOperand(kind, 0, index);
         }
-        long value = integer is null ? 0 : WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.HostValue(integer);
+        long value = constant ? host.IntegerOperands.ConstantOperandValue(reference!, where) ?? (color ? 0 : IntegerOperandConstants.RecoveredIntegerOperand)
+            : integer is null ? 0 : WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.HostValue(integer);
         if (color && value is < 0 or > 7)
         {
             bool foreground = clause is Core.ScreenForegroundColorClauseContext;
             Edition.Error(DiagnosticCatalog.ScreenColorRange, $"{where}: the {(foreground ? "FOREGROUND-COLOR" : "BACKGROUND-COLOR")} "
-                + $"clause writes {integer?.GetText()}; integer-1 shall have a value in the range of 0 to 7 ("
+                + $"clause writes {(constant ? $"{WrittenSource.Of(reference!)}, the integer {value}" : integer?.GetText())}; integer-1 shall have a value in the range of 0 to 7 ("
                 + (foreground ? Rule("§2002:13.16.21.2 SR2", "§2014:13.18.23.2 SR2", "§2023:13.18.23.3 SR2")
                               : Rule("§2002:13.16.4.2 SR2", "§2014:13.18.4.2 SR2", "§2023:13.18.4.3 SR2")) + ")");
         }

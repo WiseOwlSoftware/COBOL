@@ -1,9 +1,9 @@
 {
  "rule-id": "GR-13.18.21.1-p1",
  "rule-digest": "9cd73cf3a85d",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportSection",
- "test-ref": "conformance:wiseowl/cases/13.18.21-ERASE/a42-screen-erase",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Screens/CobolScreen.cs#Clear; src/WiseOwl.Cobol.Runtime/Screens/VirtualScreen.cs#ClearToEndOfLine; src/WiseOwl.Cobol.Runtime/Screens/VirtualScreen.cs#ClearToEndOfScreen",
+ "test-ref": "unit:CobolScreenTests.BlankLineAndEraseClearBeforeTheData",
  "editions": "2002,2014,2023",
- "notes": "§2023:13.18.21.1. ERASE is a screen clause of the unclaimed facility (docs/conformance/5/A.4.2.md); refused at 2023 with COBOL1560 naming ERASE."
+ "notes": "The clause clears from the position of the item to the end of the line or of the screen. The runtime test BlankLineAndEraseClearBeforeTheData shows it on the engine. retired-witness: conformance:wiseowl/cases/13.18.21-ERASE/a42-screen-erase (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportSection (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

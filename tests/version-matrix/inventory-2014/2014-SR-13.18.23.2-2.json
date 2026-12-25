@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-SR-13.18.23.2-2",
  "rule-digest": "e8f92d13282a",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.23-FOREGROUND-COLOR/a42-screen-foreground-color",
- "notes": "§2014:13.18.23.2 SR2. The FOREGROUND-COLOR clause belongs to ACCEPT and DISPLAY screen handling (§2014:A.4.1 item 13), not claimed (docs/conformance/14/2014-DOC-A.4.1-13.md); the witness is its refusal at 2014 (COBOL1560)."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#Operand",
+ "test-ref": "conformance:cases/13.16.21@2002-FOREGROUND-COLOR-clause/scr-sr-foreground-color-8",
+ "notes": "An integer above 7 is refused. The program scr-sr-foreground-color-8, which breaks the rule, is refused. retired-witness: conformance:wiseowl/cases/13.18.23-FOREGROUND-COLOR/a42-screen-foreground-color (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

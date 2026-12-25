@@ -1,178 +1,243 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Globalization;
 using WiseOwl.Cobol.Runtime.Screens;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit.Screens;
 
+/// <summary>A test that runs where the harness has a pseudo-terminal: on Windows and on Linux.</summary>
+internal sealed class PseudoTerminalFactAttribute : FactAttribute
+{
+    public PseudoTerminalFactAttribute()
+    {
+        if (!PseudoTerminal.Exists) Skip = "the harness has a pseudo-terminal on Windows and on Linux";
+    }
+}
+
 /// <summary>
-/// The real-terminal tests of the screen facility on Windows (docs/rearchitecture/DESIGN-screen-facility.md section 6.4, tests 1
-/// and 4 to 7): the driver process (tests/WiseOwl.Cobol.Tests.TerminalDriver) runs the console terminal in a pseudoconsole, and
-/// the console host's own rendering of the console, read by <see cref="Ecma48Screen"/>, is the expected screen. The expected
-/// attributes and colors are the clauses' (§2023:9.2.7 the color numbers; the renditions of the design's section 5.3); the
-/// device choices are rows I11 and I13 of the design's section 2.14. They run where there is a pseudoconsole: Windows.
+/// The real-terminal tests of the console terminal alone (docs/rearchitecture/DESIGN-screen-facility.md section 6.4): the driver
+/// process (tests/WiseOwl.Cobol.Tests.TerminalDriver) runs the console terminal in a pseudo-terminal with no compiler between,
+/// and the screen the terminal is asked to show, read by <see cref="Ecma48Screen"/>, is compared with the expected one. The
+/// expected colors are the clause's numbers (§2023:9.2.7), the renditions those of the design's section 5.3, and the device
+/// choices rows I11 and I13 of its section 2.14. <see cref="ScreenProgramTerminalTests"/> runs compiled programs the same way.
 /// </summary>
 public sealed class PseudoTerminalTests
 {
-    private static readonly TimeSpan Limit = TimeSpan.FromMilliseconds(ObservationBudget.UnitMs);
     private static readonly TerminalSize Size = new(24, 80);
 
-    private sealed class WindowsFactAttribute : FactAttribute
+    /// <summary>The driver in a pseudo-terminal. <paramref name="standardInput"/> names a file the driver's standard input is
+    /// redirected from.</summary>
+    private static PseudoTerminal Start(string scenario, string? standardInput = null)
     {
-        public WindowsFactAttribute()
-        {
-            if (!OperatingSystem.IsWindows()) Skip = "a Windows pseudoconsole";
-        }
-    }
-
-    private static int CellsOf(int codePoint) =>
-        ScreenCellWidth.Of(codePoint);
-
-    /// <summary>The driver in a pseudoconsole, with color: <c>NO_COLOR</c> and <c>TERM</c> of the test's own environment are
-    /// taken away. <paramref name="standardInput"/> names a file the driver's standard input is redirected from.</summary>
-    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
-    private static PseudoConsole Start(string scenario, string? standardInput = null)
-    {
-        Assert.True(OperatingSystem.IsWindows());
-        string here = AppContext.BaseDirectory;
-        string driver = Path.Combine(here, "WiseOwl.Cobol.Tests.TerminalDriver.dll");
+        string driver = Path.Combine(AppContext.BaseDirectory, "WiseOwl.Cobol.Tests.TerminalDriver.dll");
         Assert.True(File.Exists(driver), driver);
-        string command = $"set NO_COLOR=&set TERM=&dotnet \"{driver}\" {scenario}";
-        if (standardInput is not null) command += $" < \"{standardInput}\"";
-        return new PseudoConsole($"cmd.exe /d /s /c \"{command}\"", Size, CellsOf);
+        return PseudoTerminal.Start(driver, scenario, Size, standardInput);
     }
 
-    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
-    private static string Shown(PseudoConsole console) =>
-        "the console shows:\n" + console.Look(s => s.Text()) + "\nreceived:\n" + console.Received.Replace("\u001B", "<ESC>", StringComparison.Ordinal);
-
-    private static void AssertRun(Ecma48Screen screen, int line, int column, string text, ScreenAttributes attributes, int foreground = -1, int background = -1)
+    internal static void AssertRun(Ecma48Screen screen, int line, int column, string text, ScreenAttributes attributes, int foreground = -1, int background = -1)
     {
         for (int i = 0; i < text.Length; i++)
         {
             var expected = new Ecma48Screen.Cell(text[i].ToString(), attributes, foreground, background);
-            Assert.True(expected == screen[line, column + i], $"line {line}, column {column + i}: expected {expected}, the console shows {screen[line, column + i]}");
+            Assert.True(expected == screen[line, column + i], $"line {line}, column {column + i}: expected {expected}, the terminal shows {screen[line, column + i]}");
         }
     }
 
-    /// <summary>Test 1: a screen with every attribute and two colors is drawn where it should be, a device DISPLAY in screen
-    /// mode lands at the screen's cursor, and what the program writes after the screen lands below it. Test 4: after a CJK
-    /// character the following field starts at its own column.</summary>
-    [WindowsFact]
-    public void AScreenIsDrawnWhereItShouldBe_AndLaterOutputLandsBelowIt()
+    /// <summary>Judge the interpreted screen; a failure says what the terminal shows and what it was sent.</summary>
+    internal static void AssertShows(PseudoTerminal terminal, Action<Ecma48Screen> judge)
     {
-        if (!OperatingSystem.IsWindows()) return;
-        using PseudoConsole console = Start("draw");
-        Assert.True(console.WaitFor(s => s.Text().Contains("AFTER THE SCREEN", StringComparison.Ordinal), Limit), Shown(console));
-        Assert.Equal(0u, console.WaitForExit(Limit));
         try
         {
-            console.Look(s =>
+            terminal.Look(s =>
             {
-                AssertRun(s, 1, 1, "PLAIN", ScreenAttributes.None);
-                AssertRun(s, 2, 3, "BRIGHT", ScreenAttributes.Highlight);
-                AssertRun(s, 3, 5, "DIM", ScreenAttributes.Lowlight);
-                AssertRun(s, 4, 7, "LINED", ScreenAttributes.Underline);
-                AssertRun(s, 6, 11, "TURNED", ScreenAttributes.ReverseVideo);
-                AssertRun(s, 7, 13, "RED ON BLUE", ScreenAttributes.None, foreground: 4, background: 1);
-                Assert.Equal("        BLINKS", s.Line(5));
-                // Test 4: the two characters take columns 1 to 4, and NEXT stands at column 9.
-                Assert.Equal("\u4E2D", s[8, 1].Text);
-                Assert.Equal("\u6587", s[8, 3].Text);
-                AssertRun(s, 8, 9, "NEXT", ScreenAttributes.None);
-                // The combining character of line 9 is not judged here: the Windows console host keeps it in a cell of its own and
-                // writes the line as text, so its rendering cannot show whether Z stands at column 6 (VtWriterTests shows the rule).
-                // Row I13: a device DISPLAY in screen mode writes at the screen's cursor.
-                Assert.Equal("IN SCREEN MODE", s.Line(11));
-                // The text of a device DISPLAY is shown whole: each of its three wide characters has two cells, and X follows them.
-                Assert.Equal("\u65E5", s[12, 1].Text);
-                Assert.Equal("\u672C", s[12, 3].Text);
-                Assert.Equal("\u8A9E", s[12, 5].Text);
-                AssertRun(s, 12, 7, "X", ScreenAttributes.None);
-                Assert.Equal("AFTER THE SCREEN", s.Line(13));
-                Assert.True(s.CursorVisible);
-                Assert.False(s.AskedCursorPosition);
+                judge(s);
                 return 0;
             });
         }
         catch (Xunit.Sdk.XunitException e)
         {
-            Assert.Fail(e.Message + "\n" + Shown(console));
+            Assert.Fail(e.Message + "\n" + terminal.Shown());
         }
+    }
+
+    /// <summary>Test 1: a screen with every attribute and two colors is drawn where it should be, a device DISPLAY in screen
+    /// mode lands at the screen's cursor (row I13), and what is written after the terminal left screen mode lands below the
+    /// screen. Test 4: after a CJK character and after a combining character the following field starts at its own
+    /// column.</summary>
+    [PseudoTerminalFact]
+    public void AScreenIsDrawnWhereItShouldBe_AndLaterOutputLandsBelowIt()
+    {
+        using PseudoTerminal terminal = Start("draw");
+        Assert.True(terminal.WaitForProgramEnd() == 0, terminal.Shown());
+        AssertShows(terminal, s =>
+        {
+            AssertRun(s, 1, 1, "PLAIN", ScreenAttributes.None);
+            AssertRun(s, 2, 3, "BRIGHT", ScreenAttributes.Highlight);
+            AssertRun(s, 3, 5, "DIM", ScreenAttributes.Lowlight);
+            AssertRun(s, 4, 7, "LINED", ScreenAttributes.Underline);
+            AssertRun(s, 6, 11, "TURNED", ScreenAttributes.ReverseVideo);
+            AssertRun(s, 7, 13, "RED ON BLUE", ScreenAttributes.None, foreground: 4, background: 1);
+            Assert.Equal("        BLINKS", s.Line(5));
+            // Test 4: the two characters take columns 1 to 4, and NEXT stands at column 9.
+            Assert.Equal("\u4E2D", s[8, 1].Text);
+            Assert.Equal("\u6587", s[8, 3].Text);
+            AssertRun(s, 8, 9, "NEXT", ScreenAttributes.None);
+            if (!OperatingSystem.IsWindows())
+            {
+                // The Windows console host does not say that a character blinks, and it keeps a combining character in a cell
+                // of its own and writes the line as text, so its rendering cannot show where Z stands (VtWriterTests shows both
+                // rules on every platform). A pty hands over what the terminal was sent.
+                AssertRun(s, 5, 9, "BLINKS", ScreenAttributes.Blink);
+                Assert.Equal(new Ecma48Screen.Cell("e\u0301", ScreenAttributes.Underline, -1, -1), s[9, 1]);
+                AssertRun(s, 9, 2, "ab  ", ScreenAttributes.Underline);
+                AssertRun(s, 9, 6, "Z", ScreenAttributes.None);
+            }
+            // Row I13: a device DISPLAY in screen mode writes at the screen's cursor.
+            Assert.Equal("IN SCREEN MODE", s.Line(11));
+            // The text of a device DISPLAY is shown whole: each of its three wide characters has two cells, and X follows them.
+            Assert.Equal("\u65E5", s[12, 1].Text);
+            Assert.Equal("\u672C", s[12, 3].Text);
+            Assert.Equal("\u8A9E", s[12, 5].Text);
+            AssertRun(s, 12, 7, "X", ScreenAttributes.None);
+            Assert.Equal("AFTER THE SCREEN", s.Line(13));
+            Assert.Equal("PROGRAM ENDED 0", s.Line(14));
+            Assert.True(s.CursorVisible);
+            Assert.False(s.AskedCursorPosition);
+        });
     }
 
     /// <summary>Test 7: standard input redirected with standard output a terminal: the screen is drawn and the keys come from
     /// the stream.</summary>
-    [WindowsFact]
+    [PseudoTerminalFact]
     public void WithStandardInputRedirected_TheScreenIsDrawn_AndTheKeysComeFromTheStream()
     {
-        if (!OperatingSystem.IsWindows()) return;
-        string keys = Path.Combine(Path.GetTempPath(), "wiseowl-screen-keys-" + Guid.NewGuid().ToString("N") + ".txt");
-        File.WriteAllText(keys, "ADA\r\n");
+        string directory = ScratchDirectory.Create("screen-keys-");
         try
         {
-            using PseudoConsole console = Start("accept", keys);
-            Assert.True(console.WaitFor(s => s.Text().Contains("GOT ADA IN 24x80", StringComparison.Ordinal), Limit), Shown(console));
-            Assert.Equal(0u, console.WaitForExit(Limit));
-            Assert.True(console.Look(s => s.Line(2)) == "NAME: ADA", Shown(console));
-            Assert.True(console.Look(s => s.Line(3)) == "GOT ADA IN 24x80", Shown(console));
+            string keys = Path.Combine(directory, "keys.txt");
+            File.WriteAllText(keys, "ADA\r\n");
+            using PseudoTerminal terminal = Start("accept", keys);
+            Assert.True(terminal.WaitForProgramEnd() == 0, terminal.Shown());
+            AssertShows(terminal, s =>
+            {
+                AssertRun(s, 2, 1, "NAME:", ScreenAttributes.Highlight);
+                AssertRun(s, 2, 7, "ADA", ScreenAttributes.Underline);
+                Assert.Equal("NAME: ADA", s.Line(2));
+                Assert.Equal("GOT ADA IN 24x80", s.Line(3));
+                Assert.Equal("PROGRAM ENDED 0", s.Line(4));
+            });
         }
         finally
         {
-            File.Delete(keys);
+            ScratchDirectory.Remove(directory);
         }
     }
 
     /// <summary>Section 5.4 and row I13: while a screen is shown, a device DISPLAY writes at the screen's cursor and a device
-    /// ACCEPT reads the line keyed there, with the editor's keys; the next DISPLAY starts on the line below.</summary>
-    [WindowsFact]
+    /// ACCEPT reads the line keyed there, with the editor's keys; the next DISPLAY starts on the line below. What the program
+    /// writes to standard error is text of the screen as well: it stands on its own line and stays when the screen is shown
+    /// again.</summary>
+    [PseudoTerminalFact]
     public void InScreenMode_ADeviceAcceptReadsItsLineOnTheScreen()
     {
-        if (!OperatingSystem.IsWindows()) return;
-        using PseudoConsole console = Start("line");
-        Assert.True(console.WaitFor(s => s.Line(3) == "NAME?", Limit), Shown(console));
-        console.Send("BOX\u007FB\r");   // B O X, Backspace, B, Enter
-        Assert.True(console.WaitFor(s => s.Text().Contains("LINE BOB", StringComparison.Ordinal), Limit), Shown(console));
-        Assert.Equal(0u, console.WaitForExit(Limit));
-        // What the program writes to standard error is text of the screen as well: it stands on its own line and stays when
-        // the screen is shown again.
-        Assert.True(console.Look(s => s.Line(1) == "TITLE SHOWN AGAIN" && s.Line(3) == "NAME? BOB" && s.Line(4) == "HELLO BOB"
-            && s.Line(5) == "ON STANDARD ERROR" && s.Line(6) == "LINE BOB"), Shown(console));
+        using PseudoTerminal terminal = Start("line");
+        Assert.True(terminal.WaitFor(s => s.Line(3) == "NAME?"), terminal.Shown());
+        terminal.Send("BOX\u007FB\r");   // B O X, Backspace, B, Enter
+        Assert.True(terminal.WaitForProgramEnd() == 0, terminal.Shown());
+        AssertShows(terminal, s =>
+        {
+            Assert.Equal("TITLE SHOWN AGAIN", s.Line(1));
+            Assert.Equal("NAME? BOB", s.Line(3));
+            Assert.Equal("HELLO BOB", s.Line(4));
+            Assert.Equal("ON STANDARD ERROR", s.Line(5));
+            Assert.Equal("LINE BOB", s.Line(6));
+            Assert.Equal("PROGRAM ENDED 0", s.Line(7));
+        });
+    }
+
+    /// <summary>Row I13, the last line: a device DISPLAY there scrolls the screen, and the terminal is scrolled with it. Sixty
+    /// lines are written from line 2 of 24, then one line after the terminal left screen mode, and the shell's line: the
+    /// terminal shows the last 21 of the 60 and those two, in order, as a terminal that was written the same text line by line
+    /// does. A pty also shows that no line cost an erase of the display.</summary>
+    [PseudoTerminalFact]
+    public void MoreDeviceDisplayLinesThanTheTerminalHas_ScrollTheScreen()
+    {
+        using PseudoTerminal terminal = Start("log");
+        Assert.True(terminal.WaitForProgramEnd() == 0, terminal.Shown());
+        AssertShows(terminal, s =>
+        {
+            for (int line = 1; line <= 21; line++) Assert.Equal(string.Create(CultureInfo.InvariantCulture, $"LOG LINE {line + 39}"), s.Line(line));
+            Assert.Equal("AFTER THE LOG", s.Line(22));
+            Assert.Equal("PROGRAM ENDED 0", s.Line(23));
+            Assert.Equal("", s.Line(24));
+        });
+        if (!OperatingSystem.IsWindows())
+        {
+            string sent = terminal.Received;
+            Assert.True(sent.LastIndexOf("\u001B[2J", StringComparison.Ordinal) < sent.IndexOf("LOG LINE 1", StringComparison.Ordinal), terminal.Shown());
+        }
+    }
+
+    /// <summary>Keys typed while the program computes, before it reads a key: they are the keys of its next ACCEPT, and the
+    /// terminal does not show them where its cursor happens to stand (a terminal that echoes shows them on line 10 here). The
+    /// driver waits until the three keys have reached its terminal and only then reads.</summary>
+    [PseudoTerminalFact]
+    public void KeysTypedBeforeTheProgramReads_AreNotShownByTheTerminal_AndAreTheKeysOfTheAccept()
+    {
+        using PseudoTerminal terminal = Start(string.Create(CultureInfo.InvariantCulture, $"ahead {ObservationBudget.UnitMs}"));
+        Assert.True(terminal.WaitFor(s => s.Line(1) == "READY"), terminal.Shown());
+        terminal.Send("AB\r");
+        Assert.True(terminal.WaitForProgramEnd() == 0, terminal.Shown());
+        Assert.True(terminal.Look(s => s.Text()) == "READY\nNAME: AB\nGOT AB IN 24x80\nPROGRAM ENDED 0", terminal.Shown());
+    }
+
+    /// <summary>Keys typed before the program showed its first screen, Enter among them: they are the keys of its first ACCEPT.
+    /// A Unix terminal holds them as a line until then and makes a line feed of the Enter; what it showed of them, and what the
+    /// program wrote before, is above the screen, which begins on an empty display.</summary>
+    [PseudoTerminalFact]
+    public void KeysTypedBeforeTheFirstScreen_AreTheKeysOfTheAccept()
+    {
+        using PseudoTerminal terminal = Start(string.Create(CultureInfo.InvariantCulture, $"early {ObservationBudget.UnitMs}"));
+        Assert.True(terminal.WaitFor(s => s.Text().Contains("WAITING FOR KEYS", StringComparison.Ordinal)), terminal.Shown());
+        terminal.Send("AB\r");
+        Assert.True(terminal.WaitForProgramEnd() == 0, terminal.Shown());
+        Assert.True(terminal.Look(s => s.Text()) == "\nNAME: AB\nGOT AB IN 24x80\nPROGRAM ENDED 0", terminal.Shown());
     }
 
     /// <summary>Test 5: the window is resized during an ACCEPT: the screen is drawn again and the ACCEPT completes.</summary>
-    [WindowsFact]
+    [PseudoTerminalFact]
     public void AResizeDuringAnAccept_DrawsTheScreenAgain_AndTheAcceptCompletes()
     {
-        if (!OperatingSystem.IsWindows()) return;
-        using PseudoConsole console = Start("accept");
-        Assert.True(console.WaitFor(s => s.Line(2).StartsWith("NAME:", StringComparison.Ordinal), Limit), Shown(console));
-        console.Send("AB");
-        Assert.True(console.WaitFor(s => s.Line(2) == "NAME: AB", Limit), Shown(console));
-        console.Resize(new TerminalSize(30, 100));
-        console.Send("C");
-        Assert.True(console.WaitFor(s => s.Line(2) == "NAME: ABC", Limit), Shown(console));
-        Assert.True(console.Look(s => s[2, 1].Attributes == ScreenAttributes.Highlight && s[2, 7].Attributes == ScreenAttributes.Underline), Shown(console));
-        console.Send("\r");
-        Assert.True(console.WaitFor(s => s.Text().Contains("GOT ABC IN 30x100", StringComparison.Ordinal), Limit), Shown(console));
-        Assert.Equal(0u, console.WaitForExit(Limit));
+        using PseudoTerminal terminal = Start("accept");
+        Assert.True(terminal.WaitFor(s => s.Line(2).StartsWith("NAME:", StringComparison.Ordinal)), terminal.Shown());
+        terminal.Send("AB");
+        Assert.True(terminal.WaitFor(s => s.Line(2) == "NAME: AB"), terminal.Shown());
+        terminal.Resize(new TerminalSize(30, 100));
+        terminal.Send("C");
+        Assert.True(terminal.WaitFor(s => s.Line(2) == "NAME: ABC"), terminal.Shown());
+        AssertShows(terminal, s =>
+        {
+            AssertRun(s, 2, 1, "NAME:", ScreenAttributes.Highlight);
+            AssertRun(s, 2, 7, "ABC", ScreenAttributes.Underline);
+        });
+        terminal.Send("\r");
+        Assert.True(terminal.WaitForProgramEnd() == 0, terminal.Shown());
+        Assert.True(terminal.Look(s => s.Line(3)) == "GOT ABC IN 30x100", terminal.Shown());
     }
 
-    /// <summary>Test 6: the program is interrupted during an ACCEPT: the cursor is visible again and the program has ended.</summary>
-    [WindowsFact]
-    public void AnInterruptDuringAnAccept_GivesTheConsoleBack()
+    /// <summary>Test 6: the program is interrupted during an ACCEPT, with the cursor hidden: the cursor is visible again, the
+    /// rendition is the default one, and the program has ended without completing the ACCEPT.</summary>
+    [PseudoTerminalFact]
+    public void AnInterruptDuringAnAccept_GivesTheTerminalBack()
     {
-        if (!OperatingSystem.IsWindows()) return;
-        using PseudoConsole console = Start("interrupt");
-        Assert.True(console.WaitFor(s => s.Line(2).StartsWith("NAME:", StringComparison.Ordinal) && !s.CursorVisible, Limit), Shown(console));
-        // Control and C, as a console host that asked for the keys of the Windows console reads it (key down, then key up),
-        // and as the character every other terminal sends.
-        console.Send("\u001B[67;46;3;1;8;1_\u001B[67;46;3;0;8;1_");
-        if (console.WaitForExit(TimeSpan.FromSeconds(5)) is null) console.Send("\u0003");
-        Assert.True(console.WaitForExit(Limit) is not null, Shown(console));
-        Assert.True(console.WaitFor(s => s.CursorVisible, Limit), Shown(console));
-        Assert.DoesNotContain("GOT", console.Look(s => s.Text()), StringComparison.Ordinal);
+        using PseudoTerminal terminal = Start("interrupt");
+        Assert.True(terminal.WaitFor(s => s.Line(2).StartsWith("NAME:", StringComparison.Ordinal) && !s.CursorVisible), terminal.Shown());
+        terminal.Interrupt();
+        Assert.True(terminal.WaitForExit(), terminal.Shown());
+        Assert.True(terminal.WaitFor(s => s.CursorVisible && s.RenditionIsDefault), terminal.Shown());
+        Assert.DoesNotContain("GOT", terminal.Look(s => s.Text()), StringComparison.Ordinal);
     }
 
     /// <summary>The keys of a console (design section 4.4, rows I8 and I9).</summary>
@@ -212,6 +277,10 @@ public sealed class PseudoTerminalTests
         // AltGr is Control and Alt on a Windows keyboard: the character it types is a character.
         Assert.Equal(TerminalKey.Of('@'), ConsoleTerminal.Translate(new ConsoleKeyInfo('@', ConsoleKey.Q, false, alt: true, control: true)));
         Assert.Equal(new TerminalKey(TerminalKeyKind.Other), ConsoleTerminal.Translate(new ConsoleKeyInfo('\u0001', ConsoleKey.A, false, false, control: true)));
+        // A line feed is Enter, whatever key the console says it came from: the key stream reads it so (design section 5.4).
+        Assert.Equal(new TerminalKey(TerminalKeyKind.Enter), ConsoleTerminal.Translate(new ConsoleKeyInfo('\n', ConsoleKey.J, false, false, control: true)));
+        Assert.Equal(new TerminalKey(TerminalKeyKind.Enter), ConsoleTerminal.Translate(new ConsoleKeyInfo('\n', ConsoleKey.Enter, false, false, control: true)));
+        Assert.Equal(new TerminalKey(TerminalKeyKind.Enter), ConsoleTerminal.Translate(new ConsoleKeyInfo('\n', ConsoleKey.None, false, false, false)));
         Assert.Equal(new TerminalKey(TerminalKeyKind.Other), ConsoleTerminal.Translate(new ConsoleKeyInfo('\0', ConsoleKey.LeftArrow, false, false, control: true)));
     }
 }

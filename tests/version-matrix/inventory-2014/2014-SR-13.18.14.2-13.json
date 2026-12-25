@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-SR-13.18.14.2-13",
  "rule-digest": "d744a75fe839",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.14-COLUMN/a42-screen-column",
- "notes": "The screen facility is optional at 2014 (§2014:A.4.1 item 7, the COLUMN clause format 2) and not claimed (docs/conformance/14/2014-DOC-A.4.1-7); a42-screen-column is refused at --std 2014 with COBOL1560 naming the clause. The rule constrains PLUS and MINUS of the refused clause."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#BindElementary",
+ "test-ref": "conformance:cases/13.16.14@2002-COLUMN-CLAUSE/scr-sr-column-minus-on-the-first-item; conformance:cases/13.16.14@2002-COLUMN-CLAUSE/scr-sr-column-plus-on-the-first-item-of-a-group; conformance:cases/13.16.14@2002-COLUMN-CLAUSE/scr-sr-column-plus-on-the-first-item; conformance:cases/13.16.14@2002-COLUMN-CLAUSE/scr-sr-column-plus-sign-on-the-first-item",
+ "notes": "PLUS and MINUS are refused on the first elementary item of a screen record. The programs scr-sr-column-minus-on-the-first-item, scr-sr-column-plus-on-the-first-item-of-a-group, scr-sr-column-plus-on-the-first-item and scr-sr-column-plus-sign-on-the-first-item, which break the rule, are refused. retired-witness: conformance:wiseowl/cases/13.18.14-COLUMN/a42-screen-column (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

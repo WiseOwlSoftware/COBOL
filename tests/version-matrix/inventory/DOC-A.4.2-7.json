@@ -1,10 +1,10 @@
 {
  "rule-id": "DOC-A.4.2-7",
  "rule-digest": "a35fa00bd6aa",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "docs/CONFORMANCE.md#A.4.2; src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.14-COLUMN/a42-screen-column",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#A.4.2; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolScreen.g4#screenColumnClause; src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#PositionOf",
+ "test-ref": "conformance:cases/13.16.14@2002-COLUMN-CLAUSE/scr-show-column-of-the-leftmost-character",
  "editions": "2014,2023",
- "notes": "Screen handling is not claimed (docs/conformance/5/A.4.2.md); §2023:A.4.1 admits an optional element's syntax only when claimed. COBOL1560 names \"the COLUMN clause, format 2\"; accepting the clause removes that line.",
+ "notes": "WiseOwl COBOL claims and provides the screen-item format of the COLUMN clause (docs/CONFORMANCE.md, the item of the optional screen module). The program scr-show-column-of-the-leftmost-character shows it through what it prints. retired-witness: conformance:wiseowl/cases/13.18.14-COLUMN/a42-screen-column (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)",
  "enumerates": "none"
 }

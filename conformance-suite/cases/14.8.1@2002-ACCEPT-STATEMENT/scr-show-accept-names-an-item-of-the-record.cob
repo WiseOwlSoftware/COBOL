@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: scr-show-accept-names-an-item-of-the-record
-*> rules: [2002-GR-14.8.1.3-22, 2014-GR-14.9.1.3-22, GR-14.9.1.4-22, GR-8.3.2.2.6-p1]
+*> rules: [2002-GR-14.8.1.3-22, 2014-GR-14.9.1.3-22, GR-14.9.1.4-22, GR-8.3.2.2.6-p1, DOC-A.4.2-1, 2014-DOC-A.4.1-1,
+*>     DOC-A.4.2-11, 2014-DOC-A.4.1-11, 2002-DOC-B.3-1]
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> stdin: scr-show-accept-names-an-item-of-the-record.in

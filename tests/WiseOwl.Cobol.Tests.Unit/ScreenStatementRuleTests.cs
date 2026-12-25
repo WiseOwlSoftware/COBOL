@@ -128,10 +128,34 @@ public sealed class ScreenStatementRuleTests
         AssertOne(Program($"ACCEPT S-MAIN AT {phrase}"), edition, "COBOL9812",
             Clause(edition, "§2002:14.8.1.2 SR5", "§2014:14.9.1.2 SR5", "§2023:14.9.1.3 SR5"));
 
-    /// <summary>An integer of a general format is "unsigned and nonzero unless otherwise specified" (§2023:5.5 SR1).</summary>
+    /// <summary>An integer of a general format is "unsigned and nonzero unless otherwise specified" (§2023:5.5 SR1): the rule of
+    /// every integer-n, with its diagnostic, for the integer written and for the constant-name that stands for it
+    /// (§2023:13.10.4 GR1).</summary>
+    [Theory]
+    [InlineData("ACCEPT S-MAIN AT LINE 0")]
+    [InlineData("DISPLAY S-MAIN AT COLUMN 0")]
+    [InlineData("ACCEPT S-MAIN AT LINE ZERO-K")]
+    [InlineData("DISPLAY S-MAIN AT COLUMN ZERO-K")]
+    public void PositionIntegerZero_IsRefused(string statement)
+    {
+        foreach (int edition in new[] { 2002, 2014, 2023 })
+            AssertOne(Program(statement, items: Items + "\n01 ZERO-K CONSTANT AS 0."), edition, "COBOL2386",
+                Clause(edition, "§2002:5.4", "§2014:5.5", "§2023:5.5"));
+    }
+
+    /// <summary>"constant-name-1 may be used anywhere that a format specifies a literal" (§2023:13.10.3 SR2): the integers of
+    /// the AT phrase.</summary>
     [Theory, MemberData(nameof(Editions))]
-    public void Accept_PositionIntegerZero_IsRefused(int edition) =>
-        AssertOne(Program("ACCEPT S-MAIN AT LINE 0"), edition, "COBOL9812", Clause(edition, "§2002:5.4 SR1", "§2014:5.5 SR1", "§2023:5.5 SR1"));
+    public void APositionInteger_MayBeAConstantName(int edition)
+    {
+        string source = Program("ACCEPT S-MAIN AT LINE ROW-K COLUMN COL-K\n    DISPLAY S-OUT AT COLUMN COL-K LINE ROW-K",
+            items: Items + "\n01 ROW-K CONSTANT AS 3.\n01 COL-K CONSTANT AS 12.");
+        var (diagnostics, statements) = Bind(source, edition);
+        Assert.True(diagnostics.Count == 0, string.Join("\n", diagnostics));
+        var accept = Assert.Single(statements.OfType<BoundAcceptScreen>());
+        Assert.Equal("3", Assert.IsType<BoundNumericLiteral>(accept.Line).Text);
+        Assert.Equal("12", Assert.IsType<BoundNumericLiteral>(accept.Column).Text);
+    }
 
     [Theory, MemberData(nameof(Editions))]
     public void Accept_OfADataItemWithAPositionPhrase_IsRefused(int edition) =>
@@ -215,6 +239,31 @@ public sealed class ScreenStatementRuleTests
     public void SetAttribute_AttributeWrittenTwice_IsRefused(int edition, string attributes) =>
         AssertOne(Program($"SET S-NAME ATTRIBUTE {attributes}"), edition, "COBOL9814",
             Clause(edition, "§2002:14.8.35.2 SR15", "§2014:14.9.35.2 SR15", "§2023:14.9.39.3 SR15"));
+
+    /// <summary>"HIGHLIGHT and LOWLIGHT shall not both be specified in the same SET statement" (§2023:14.9.39.3 SR16): in one phrase or
+    /// in two, turned on or off, in either order, and once whatever else the statement names.</summary>
+    [Theory]
+    [InlineData(2002, "HIGHLIGHT LOWLIGHT ON")]
+    [InlineData(2014, "HIGHLIGHT LOWLIGHT ON")]
+    [InlineData(2023, "HIGHLIGHT LOWLIGHT ON")]
+    [InlineData(2002, "LOWLIGHT ON HIGHLIGHT OFF")]
+    [InlineData(2014, "LOWLIGHT ON HIGHLIGHT OFF")]
+    [InlineData(2023, "LOWLIGHT ON HIGHLIGHT OFF")]
+    [InlineData(2002, "HIGHLIGHT OFF BLINK ON LOWLIGHT OFF UNDERLINE ON")]
+    [InlineData(2014, "HIGHLIGHT OFF BLINK ON LOWLIGHT OFF UNDERLINE ON")]
+    [InlineData(2023, "HIGHLIGHT OFF BLINK ON LOWLIGHT OFF UNDERLINE ON")]
+    public void SetAttribute_HighlightAndLowlightInOneStatement_IsRefused(int edition, string attributes) =>
+        AssertOne(Program($"SET S-NAME ATTRIBUTE {attributes}"), edition, "COBOL9819",
+            Clause(edition, "§2002:14.8.35.2 SR16", "§2014:14.9.35.2 SR16", "§2023:14.9.39.3 SR16"));
+
+    /// <summary>The rule is of one statement: each of the two attributes may be named with any other, and by two statements.</summary>
+    [Theory, MemberData(nameof(Editions))]
+    public void SetAttribute_HighlightAndLowlightInTwoStatements_IsAccepted(int edition)
+    {
+        var (diagnostics, statements) = Bind(Program("SET S-NAME ATTRIBUTE HIGHLIGHT BLINK ON\n    SET S-NAME ATTRIBUTE BLINK OFF LOWLIGHT ON"), edition);
+        Assert.Empty(diagnostics);
+        Assert.Equal(2, statements.OfType<BoundSetScreenAttribute>().Count());
+    }
 
     [Theory, MemberData(nameof(Editions))]
     public void SetAttribute_OfADataItem_IsRefused(int edition) =>
@@ -455,6 +504,7 @@ public sealed class ScreenStatementRuleTests
     [InlineData("scr-sr-accept-group-of-value-items", "COBOL9811")]
     [InlineData("scr-sr-accept-at-column-signed", "COBOL9812")]
     [InlineData("scr-sr-display-at-column-signed", "COBOL9813")]
+    [InlineData("2002-SR-14_8_35_2-16-2", "COBOL9819")]
     [InlineData("scr-sr-cursor-of-7-digits", "COBOL9816")]
     [InlineData("scr-sr-cursor-usage-binary", "COBOL9816")]
     [InlineData("scr-sr-cursor-group-of-2-and-4-digits", "COBOL9816")]

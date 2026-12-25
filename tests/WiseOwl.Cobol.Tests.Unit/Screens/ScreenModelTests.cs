@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Screens;
 /// </summary>
 public sealed class ScreenModelTests
 {
-    private static (BoundUnit[] Units, EditionContext Edition) Bind(string source)
+    private static (BoundUnit[] Units, EditionContext Edition) Bind(string source, bool warnings = false)
     {
         string path = Path.Combine(ScratchDirectory.Create("screenmodel"), "SCRMODEL.cob");
         File.WriteAllText(path, source);
@@ -30,7 +30,7 @@ public sealed class ScreenModelTests
             Assert.False(diagnostics.HasErrors, string.Join("\n", diagnostics.Diagnostics));
             var edition = new EditionContext(2023);
             var bound = new BinderDriver().Bind(tree!, edition);
-            Assert.True(edition.Diagnostics.Count == 0, string.Join("\n", edition.Diagnostics));
+            Assert.True(warnings ? !edition.HasErrors : edition.Diagnostics.Count == 0, string.Join("\n", edition.Diagnostics));
             return ([.. bound.Units], edition);
         }
         finally { ScratchDirectory.Remove(Path.GetDirectoryName(path)!); }
@@ -47,6 +47,19 @@ public sealed class ScreenModelTests
                PROCEDURE DIVISION.
                    STOP RUN.
         """).Units[0].Data.Screens;
+
+    /// <summary>The screen records of a program that may draw a warning (a numeric field too narrow for some value).</summary>
+    private static ScreenScope ScreensWithWarnings(string data, string screen) => Bind($"""
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. SCRMODEL.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+        {data}
+               SCREEN SECTION.
+        {screen}
+               PROCEDURE DIVISION.
+                   STOP RUN.
+        """, warnings: true).Units[0].Data.Screens;
 
     private const string Data = """
                01 WS-A PIC X(5).
@@ -105,6 +118,78 @@ public sealed class ScreenModelTests
         Assert.Equal((4, ScreenFieldCategory.Alphabetic), (Item(scope, "L1").Spec.Size, Item(scope, "L1").Spec.Category));
         Assert.Equal(0, Item(scope, "B1").Spec.Size);   // §2023:13.17.3 SR7 admits an item with a BELL clause alone
         Assert.Equal(ScreenAttributes.Bell, Item(scope, "B1").Spec.Attributes);
+    }
+
+    /// <summary>A national literal without a PICTURE and a USAGE clause implies 'PICTURE N(length)' (§2023:13.17.3 SR10), and the
+    /// symbol N implies usage national (§2023:13.18.60.3 SR13 a): the item is national, one character position for each
+    /// character of the literal, also for one outside the basic Latin letters.</summary>
+    [Fact]
+    public void ANationalLiteralWithoutAPicture_MakesANationalItemOfItsLength()
+    {
+        var scope = Screens(Data, """
+               01 S1.
+                 02 N1 LINE 1 COLUMN 1 VALUE N"NÄT".
+                 02 N2 LINE 2 COLUMN 1 PIC N(4) FROM WS-A.
+        """);
+        Assert.Equal((3, ScreenFieldCategory.National), (Item(scope, "N1").Spec.Size, Item(scope, "N1").Spec.Category));
+        Assert.Equal((4, ScreenFieldCategory.National), (Item(scope, "N2").Spec.Size, Item(scope, "N2").Spec.Category));
+    }
+
+    /// <summary>§2023:13.18.26.3 GR3 c: a numeric or numeric-edited item satisfies the FULL clause when "either the value shall be
+    /// zero, or there shall be no digit position in which zero suppression has taken effect". The layout holds the number the
+    /// test needs: the character positions of the PICTURE that show a digit when no zero is suppressed. Those are the digit
+    /// positions 9, Z and *, every symbol but the first of a floating insertion string (the leftmost symbol of the string is
+    /// the sign or the currency symbol), and each 0 insertion position; a sign, B, comma, point, CR or P is none. An item
+    /// that is no number has 0.</summary>
+    [Theory]
+    [InlineData("PIC 9(3)", 3)]
+    [InlineData("PIC 9(3)V99", 5)]
+    [InlineData("PIC S9(3)V99 SIGN IS LEADING SEPARATE", 5)]
+    [InlineData("PIC -9(3)", 3)]
+    [InlineData("PIC 99B99", 4)]
+    [InlineData("PIC ZZ9.99", 5)]
+    [InlineData("PIC $$$9.99", 5)]
+    [InlineData("PIC $$,$$9.99", 6)]
+    [InlineData("PIC +++9", 3)]
+    [InlineData("PIC **9.99CR", 5)]
+    [InlineData("PIC ZZ00", 4)]
+    [InlineData("PIC ZZ9PP", 3)]
+    [InlineData("PIC 9(3) BLANK WHEN ZERO", 3)]
+    [InlineData("PIC X(5)", 0)]
+    [InlineData("PIC A(5)", 0)]
+    public void ANumber_HasTheDigitPlacesOfItsPictureForTheFullClause(string picture, int fullDigits)
+    {
+        string operand = picture is "PIC X(5)" or "PIC A(5)" ? "WS-A" : "WS-BIG";
+        var scope = ScreensWithWarnings("""
+               01 WS-A PIC X(5).
+               01 WS-BIG PIC S9(7)V99.
+        """, $"""
+               01 S1.
+                 02 F1 LINE 1 COLUMN 1 {picture} FULL USING {operand}.
+        """);
+        Assert.Equal(fullDigits, Item(scope, "F1").Spec.FullDigits);
+    }
+
+    /// <summary>A constant-name stands for its literal (§2023:13.10.3 SR2, §2023:13.10.4 GR1, "as if literal-1 … were written where
+    /// constant-name-1 is written"): the model holds the integer of LINE, COLUMN and a color, and the VALUE literal gives the
+    /// implied PICTURE its size (§2023:13.17.3 SR10) and the load its sending operand.</summary>
+    [Fact]
+    public void AConstantName_IsTheIntegerOrTheLiteralItStandsFor()
+    {
+        var scope = Screens(Data + "\n       01 ROW-K CONSTANT AS 5.\n       01 CLR-K CONSTANT AS 3.\n       01 TITLE-K CONSTANT AS \"HELLO\".", """
+               01 S1.
+                 02 K0 LINE 1 COLUMN 1 VALUE "A".
+                 02 K1 LINE ROW-K COLUMN PLUS ROW-K FOREGROUND-COLOR CLR-K VALUE TITLE-K.
+        """);
+        static (ScreenPositionKind, long, int) Of(ScreenOperand o) => (o.Kind, o.Constant, o.Operand);
+        var item = Item(scope, "K1");
+        Assert.Equal((ScreenPositionKind.Absolute, 5, -1), Of(item.Spec.Line));
+        Assert.Equal((ScreenPositionKind.Plus, 5, -1), Of(item.Spec.Column));
+        Assert.Equal((ScreenPositionKind.Absolute, 3, -1), Of(item.Spec.Foreground));
+        Assert.Empty(item.Record.Operands);
+        Assert.Equal(5, item.Spec.Size);
+        Assert.Equal(ScreenFieldCategory.Alphanumeric, item.Spec.Category);
+        Assert.Equal("HELLO", Assert.IsType<BoundStringLiteral>(Assert.IsType<BoundMove>(item.Load!.Steps[0]).Source).Value);
     }
 
     /// <summary>LINE and COLUMN format 2 (§2023:13.18.35.2, §2023:13.18.14.2): an integer, PLUS or + and MINUS or - before it, or an
@@ -371,16 +456,32 @@ public sealed class ScreenModelTests
         Assert.Empty(inner.Resolve("FL", []));
     }
 
-    /// <summary>docs/rearchitecture/DESIGN-screen-facility.md section 2.13: with every position an integer, two output items that
-    /// share a character position overlap at every DISPLAY (§2023:14.9.11.4 GR13). Items side by side do not, and a record with an
-    /// identifier operand has no layout the compiler knows.</summary>
+    /// <summary>docs/rearchitecture/DESIGN-screen-facility.md section 2.13. "If two or more of these elementary screen items
+    /// overlap, the EC-SCREEN-FIELD-OVERLAP exception condition is set to exist" speaks of the items a statement references, those
+    /// subordinate to its screen-name-1: the output items for DISPLAY (§2023:14.9.11.4 GR13), the input items for ACCEPT
+    /// (§2023:14.9.1.4 GR22). With every position an integer the statement that names an entry holding two such items draws the
+    /// warning; a record no statement names whole, a statement that names one of the two, items side by side, and a record with
+    /// an identifier operand draw none.</summary>
     [Theory]
-    [InlineData("02 A1 LINE 1 COLUMN 1 PIC X(5) FROM WS-A.\n         02 A2 LINE 1 COLUMN 5 PIC X(5) FROM WS-A.", true)]
-    [InlineData("02 A1 LINE 1 COLUMN 1 PIC X(5) FROM WS-A.\n         02 A2 LINE 1 COLUMN 6 PIC X(5) FROM WS-A.", false)]
-    [InlineData("02 A1 LINE 1 COLUMN 1 PIC X(5) FROM WS-A.\n         02 A2 LINE 2 COLUMN 5 PIC X(5) FROM WS-A.", false)]
-    [InlineData("02 A1 LINE 1 COLUMN 1 PIC X(5) TO WS-A.\n         02 A2 LINE 1 COLUMN 3 PIC 9(3) TO WS-N.", true)]
-    [InlineData("02 A1 LINE 1 COLUMN 1 PIC X(5) FROM WS-A.\n         02 A2 LINE WS-LINE COLUMN 5 PIC X(5) FROM WS-A.", false)]
-    public void TwoItemsAtOnePosition_DrawTheOverlapWarning(string items, bool overlaps)
+    // Two output items at one position: the DISPLAY of the record, of the group that holds both, and no other statement.
+    [InlineData("02 A1 LINE 1 COLUMN 1 PIC X(5) FROM WS-A.\n         02 A2 LINE 1 COLUMN 5 PIC X(5) FROM WS-A.", "DISPLAY S1", "§2023:14.9.11.4 GR13")]
+    [InlineData("02 A1 LINE 1 COLUMN 1 PIC X(5) FROM WS-A.\n         02 A2 LINE 1 COLUMN 5 PIC X(5) FROM WS-A.", "DISPLAY A1\n           DISPLAY A2", null)]
+    [InlineData("02 A1 LINE 1 COLUMN 1 PIC X(5) FROM WS-A.\n         02 A2 LINE 1 COLUMN 5 PIC X(5) FROM WS-A.", "CONTINUE", null)]
+    [InlineData("02 G1.\n           03 A1 LINE 1 COLUMN 1 PIC X(5) FROM WS-A.\n           03 A2 LINE 1 COLUMN 5 PIC X(5) FROM WS-A.\n         02 A3 LINE 3 COLUMN 1 PIC X(5) FROM WS-A.", "DISPLAY G1", "§2023:14.9.11.4 GR13")]
+    [InlineData("02 G1.\n           03 A1 LINE 1 COLUMN 1 PIC X(5) FROM WS-A.\n         02 A2 LINE 1 COLUMN 5 PIC X(5) FROM WS-A.", "DISPLAY G1", null)]
+    // Two messages for one place, each shown by its own statement.
+    [InlineData("02 MSG-OK LINE 3 COLUMN 1 VALUE \"ALL IS WELL\".\n         02 MSG-BAD LINE 3 COLUMN 1 HIGHLIGHT VALUE \"FAILED     \".", "DISPLAY MSG-OK\n           DISPLAY MSG-BAD", null)]
+    // Items side by side, and on two lines.
+    [InlineData("02 A1 LINE 1 COLUMN 1 PIC X(5) FROM WS-A.\n         02 A2 LINE 1 COLUMN 6 PIC X(5) FROM WS-A.", "DISPLAY S1", null)]
+    [InlineData("02 A1 LINE 1 COLUMN 1 PIC X(5) FROM WS-A.\n         02 A2 LINE 2 COLUMN 5 PIC X(5) FROM WS-A.", "DISPLAY S1", null)]
+    // Two input items: the ACCEPT references them, the DISPLAY does not.
+    [InlineData("02 A1 LINE 1 COLUMN 1 PIC X(5) TO WS-A.\n         02 A2 LINE 1 COLUMN 3 PIC 9(3) TO WS-N.", "ACCEPT S1", "§2023:14.9.1.4 GR22")]
+    [InlineData("02 A1 LINE 1 COLUMN 1 PIC X(5) TO WS-A.\n         02 A2 LINE 1 COLUMN 3 PIC 9(3) TO WS-N.", "DISPLAY S1", null)]
+    // An output item over an input item: neither statement references both.
+    [InlineData("02 A1 LINE 1 COLUMN 1 PIC X(5) FROM WS-A.\n         02 A2 LINE 1 COLUMN 3 PIC 9(3) TO WS-N.", "DISPLAY S1\n           ACCEPT S1", null)]
+    // An identifier operand: the compiler knows no layout.
+    [InlineData("02 A1 LINE 1 COLUMN 1 PIC X(5) FROM WS-A.\n         02 A2 LINE WS-LINE COLUMN 5 PIC X(5) FROM WS-A.", "DISPLAY S1", null)]
+    public void AStatementThatReferencesTwoItemsAtOnePosition_DrawsTheOverlapWarning(string items, string statements, string? rule)
     {
         var (_, edition) = Bind($"""
                IDENTIFICATION DIVISION.
@@ -392,8 +493,11 @@ public sealed class ScreenModelTests
                01 S1.
                  {items}
                PROCEDURE DIVISION.
+                   {statements}
                    STOP RUN.
         """);
-        Assert.Equal(overlaps, edition.Warnings.Any(w => w.Contains("COBOL9795", StringComparison.Ordinal)));
+        var warnings = edition.Warnings.Where(w => w.Contains("COBOL9795", StringComparison.Ordinal)).ToList();
+        if (rule is null) Assert.Empty(warnings);
+        else Assert.Contains(rule, Assert.Single(warnings), StringComparison.Ordinal);
     }
 }

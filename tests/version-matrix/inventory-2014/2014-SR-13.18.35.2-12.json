@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-SR-13.18.35.2-12",
  "rule-digest": "d3b9f5e3034b",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.35-LINE/a42-screen-line",
- "notes": "identifier-1 (SR12) belongs to the screen format of the LINE clause, in the screen module of §2014:A.4.1 declined in docs/conformance/4/SCREEN.md; the clause is refused at 2014 with COBOL1560 (§2014:13.18.35.2)."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenTransferBinder.cs#PositionOrColorOperand",
+ "test-ref": "conformance:cases/13.16.33@2002-LINE-CLAUSE/2002-SR-13_16_33_2-12-2; conformance:cases/13.16.33@2002-LINE-CLAUSE/2002-SR-13_16_33_2-12-3; conformance:cases/13.16.33@2002-LINE-CLAUSE/2002-SR-13_16_33_2-12-4; conformance:cases/13.16.33@2002-LINE-CLAUSE/scr-sr-line-identifier-is-a-group; conformance:cases/13.16.33@2002-LINE-CLAUSE/scr-sr-line-identifier-is-a-screen-item",
+ "notes": "The binder accepts an elementary unsigned integer item of the file, working-storage, local-storage or linkage section and refuses any other. The programs 2002-SR-13_16_33_2-12-2, 2002-SR-13_16_33_2-12-3, 2002-SR-13_16_33_2-12-4, scr-sr-line-identifier-is-a-group and scr-sr-line-identifier-is-a-screen-item, which break the rule, are refused. retired-witness: conformance:wiseowl/cases/13.18.35-LINE/a42-screen-line (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

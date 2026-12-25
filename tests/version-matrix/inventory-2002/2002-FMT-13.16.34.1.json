@@ -1,8 +1,8 @@
 {
  "rule-id": "2002-FMT-13.16.34.1",
  "rule-digest": "3489b5403748",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.36-LOWLIGHT/a42-screen-lowlight",
- "notes": "WiseOwl COBOL does not claim the 2002 screen facility, which §2002:B.3 item 1 makes processor-dependent: \"The decision of whether to claim support for a processor-dependent language element is within an implementor's discretion\" (§2002:3.1.5). The absence is specified in the conformance statement (section 11, B.3 item 1; section 4 item 4), and the construct is refused at compile time by name, the warning mechanism §2002:3.1.5 requires for unsupported syntactically-detectable processor-dependent elements: COBOL1560 for the screen section, a screen description entry and its clauses and the CURSOR and CRT STATUS clauses, COBOL1707 for the screen formats of the ACCEPT and DISPLAY statements. kb/Work PB5581."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolScreen.g4#screenLowlightClause; src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#ReadClauses",
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/scr-show-word-lowlight",
+ "notes": "The grammar rule holds the printed format of the LOWLIGHT clause and the binder reads it into the entry, once in an entry. The program scr-show-word-lowlight shows it through what it prints. retired-witness: conformance:wiseowl/cases/13.18.36-LOWLIGHT/a42-screen-lowlight (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

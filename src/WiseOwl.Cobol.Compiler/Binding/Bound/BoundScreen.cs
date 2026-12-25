@@ -58,7 +58,7 @@ public sealed record BoundAcceptScreen(
 
 /// <summary><c>DISPLAY screen-name-1 [AT LINE … COLUMN …] [ON EXCEPTION …] [NOT ON EXCEPTION …] [END-DISPLAY]</c> (ISO
 /// §2023:14.9.11 format 2). The members are those of <see cref="BoundAcceptScreen"/>; the operands of the AT phrase follow
-/// §2023:14.9.11.3 SR5. The statement stores into no data item of the program.</summary>
+/// §2023:14.9.11.3 SR3. The statement stores into no data item of the program.</summary>
 public sealed record BoundDisplayScreen(
     ScreenModel Record,
     ScreenItemModel Item,

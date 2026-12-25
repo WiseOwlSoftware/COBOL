@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-GR-13.18.14.3-18",
  "rule-digest": "c6bed3258ba3",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause; src/WiseOwl.Cobol.Compiler/Binding/EcNameResolution.cs#Advise",
- "test-ref": "conformance:wiseowl/cases/13.18.14-COLUMN/a42-screen-column; conformance:wiseowl/cases/13.18.14-COLUMN/a42-ec-screen-use",
- "notes": "The screen facility is optional at 2014 (§2014:A.4.1 item 7, the COLUMN clause format 2) and not claimed (docs/conformance/14/2014-DOC-A.4.1-7); a42-screen-column is refused at --std 2014 with COBOL1560 naming the clause. The EC-SCREEN names are refused too (§2014:A.4.1 item 10): a42-ec-screen-use pins EC-SCREEN-STARTING-COLUMN under COBOL1707."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Screens/ScreenPlacement.cs#Field; src/WiseOwl.Cobol.Runtime/Screens/CobolScreen.cs#Display",
+ "test-ref": "conformance:cases/13.16.14@2002-COLUMN-CLAUSE/2002-GR-13_16_14_3-18; conformance:cases/13.16.14@2002-COLUMN-CLAUSE/scr-show-column-zero-takes-part; conformance:wiseowl/cases/13.18.14-COLUMN/scr-dump-outside-the-terminal; conformance:wiseowl/cases/14.9.11-DISPLAY/scr-dump-first-condition-reported",
+ "notes": "A column number of zero sets EC-SCREEN-STARTING-COLUMN and the item is placed in column 1. The programs 2002-GR-13_16_14_3-18 and scr-show-column-zero-takes-part show it through what they print. The cases scr-dump-outside-the-terminal and scr-dump-first-condition-reported show it on the screen or in the data after the statement. retired-witness: conformance:wiseowl/cases/13.18.14-COLUMN/a42-ec-screen-use (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: conformance:wiseowl/cases/13.18.14-COLUMN/a42-screen-column (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

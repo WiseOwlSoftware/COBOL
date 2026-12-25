@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-FMT-13.18.21.1",
  "rule-digest": "5ebc1e077164",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.21-ERASE/a42-screen-erase",
- "notes": "Screen handling is not claimed (§2014:A.4.1 item 12; docs/conformance row 2014-DOC-A.4.1-12). a42-screen-erase is refused by name (COBOL1560) at 2014, rerun. The same holds for every arm of the format, since the clause is refused whole. "
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolScreen.g4#screenEraseClause; src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#ReadClauses",
+ "test-ref": "conformance:cases/13.16.19@2002-ERASE-clause/scr-fmt-erase-optional-words; conformance:cases/13.16.19@2002-ERASE-clause/scr-fmt-erase",
+ "notes": "The grammar rule holds the printed format of the ERASE clause and the binder reads it into the entry, once in an entry. The programs scr-fmt-erase-optional-words and scr-fmt-erase show it through what they print. retired-witness: conformance:wiseowl/cases/13.18.21-ERASE/a42-screen-erase (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }
