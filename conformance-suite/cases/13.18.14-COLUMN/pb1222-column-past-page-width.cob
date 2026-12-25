@@ -17,8 +17,8 @@
       *> unless each of them is subject to a different PRESENT WHEN clause,
       *> in which case this rule applies only to the largest of them."
       *> (§2002:13.16.14.2 SR8 and §2014:13.18.14.2 SR8 say the same.)
-      *> This leg (b): the second absolute item ends in column 14 of a
-      *> 12-column page, the first in column 1.
+      *> This leg (b): the second absolute item ends in column 13 of a
+      *> 12-column page, one past the width, the first in column 1.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W11EPB1222COLUMNPASTPAGE.
        ENVIRONMENT DIVISION.
@@ -37,7 +37,7 @@
        RD  R1 PAGE LIMIT IS 20 LINES 12 COLUMNS.
        01  D1 TYPE DE LINE PLUS 1.
            03  COLUMN 1 PIC X VALUE "A".
-           03  COLUMN 10 PIC X(5) VALUE "ABCDE". *> <<
+           03  COLUMN 9 PIC X(5) VALUE "ABCDE". *> <<
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT RPT.
