@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-GR-9.2.4-p3",
  "rule-digest": "a28dc9b22c45",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportAcceptScreen",
- "test-ref": "conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-minimal",
- "notes": "§2014:A.4.1 item 21 (Screens, 9.2) is an optional element and not claimed (docs/conformance/4/SCREEN.md). Cursor during a screen ACCEPT; ACCEPT format 3 refused with COBOL1707."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Screens/CobolScreen.cs#Accept",
+ "test-ref": "conformance:cases/14.8.1@2002-ACCEPT-STATEMENT/2002-GR-14_8_1_3-18",
+ "notes": "While the ACCEPT waits for a key the cursor is visible and stands where the key is shown. The program 2002-GR-14_8_1_3-18 shows it through what it prints. retired-witness: conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-minimal (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportAcceptScreen (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

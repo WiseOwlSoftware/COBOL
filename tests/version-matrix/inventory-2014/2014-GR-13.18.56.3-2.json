@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-GR-13.18.56.3-2",
  "rule-digest": "bf13b445dd24",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.56-TO/a42-screen-to",
- "notes": "The TO clause belongs to the screen facility (§2014:A.4.1), not claimed and documented so in docs/conformance/4/SCREEN.md; the rule (effect only under ACCEPT screen) is unreachable: the clause is refused COBOL1560 at 2014."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Screens/CobolScreen.cs#Accept",
+ "test-ref": "conformance:cases/13.16.54@2002-TO-clause/2002-GR-13_16_54_3-2; conformance:wiseowl/cases/13.18.56-TO/scr-dump-input-item-not-displayed",
+ "notes": "The store of an item runs at the end of ACCEPT alone; a DISPLAY of the record leaves the destination as it is. The program 2002-GR-13_16_54_3-2 shows it through what it prints. The case scr-dump-input-item-not-displayed shows it on the screen or in the data after the statement. retired-witness: conformance:wiseowl/cases/13.18.56-TO/a42-screen-to (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

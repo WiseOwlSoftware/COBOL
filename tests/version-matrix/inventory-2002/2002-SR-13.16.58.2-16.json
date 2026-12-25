@@ -1,10 +1,10 @@
 {
  "rule-id": "2002-SR-13.16.58.2-16",
  "rule-digest": "f80bfa699057",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.60-USAGE/a42-screen-usage",
- "notes": "§2002:13.16.58.2 SR16: \"In a screen description entry, only DISPLAY or NATIONAL may be specified.\" Screen handling is a processor-dependent element (§2002:B.3 item 1; §2002:3.1.5) not claimed at 2002 (docs/conformance/11/2002-DOC-B.3-1.md). Observed: a program with this construct is refused with COBOL1560, which names the section and the clause.",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#UsageOf",
+ "test-ref": "conformance:cases/13.16.58@2002-USAGE-CLAUSE/2002-SR-13_16_58_2-16-2; conformance:cases/13.16.58@2002-USAGE-CLAUSE/2002-SR-13_16_58_2-16; conformance:cases/13.16.58@2002-USAGE-CLAUSE/scr-sr-usage-packed-decimal-on-a-group",
+ "notes": "A usage other than DISPLAY or NATIONAL is refused. The program 2002-SR-13_16_58_2-16 shows it through what it prints. The programs 2002-SR-13_16_58_2-16-2 and scr-sr-usage-packed-decimal-on-a-group, which break the rule, are refused. retired-witness: conformance:wiseowl/cases/13.18.60-USAGE/a42-screen-usage (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

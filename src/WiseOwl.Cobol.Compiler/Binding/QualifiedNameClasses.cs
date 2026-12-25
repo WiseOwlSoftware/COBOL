@@ -58,8 +58,8 @@ internal static class QualifiedNameClasses
             "§2023:8.4.2.2.3 SR1 + SR6 — counted by DataBinder.UniqueOrReportAmbiguous (kb/Work PB919)"),
         new("qualified-procedure-name", Disposition.Resolved, typeof(ProcedureNames), "ProcedureNamed",
             "§2023:8.4.2.2.3 SR1 + SR7"),
-        new("qualified-screen-name", Disposition.Declined, typeof(ScreenFacility), "ReportSection",
-            "the SCREEN SECTION is the declined Annex A.4.2 module (COBOL1560) — no screen-name is declared"),
+        new("qualified-screen-name", Disposition.Resolved, typeof(ScreenSection.ScreenScope), "Resolve",
+            "§2023:8.4.2.2.3 SR1 — the screen items a qualified-screen-name names; ScreenStatementBinder refuses none and several"),
         new("qualified-record-key-name", Disposition.Resolved, typeof(FileNames), "RecordKeyNamesOf",
             "§2023:8.4.2.2.3 SR1 — every file's record-key-names (Format 6: one file-name qualifier) and the data-name reading "
             + "are one KeyNameReading set, counted by DataBinder.UniqueOrReportAmbiguous (kb/Work PB1099)"),

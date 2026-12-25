@@ -1,10 +1,10 @@
 {
  "rule-id": "2002-GR-13.16.14.3-15",
  "rule-digest": "68f8bef5ffa8",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.14-COLUMN/a42-screen-column",
- "notes": "§2002:13.16.14.3 GR15: \"If the PLUS or MINUS phrase is specified in the COLUMN clause, the column number is ...\" Screen handling is a processor-dependent element (§2002:B.3 item 1; §2002:3.1.5) not claimed at 2002 (docs/conformance/11/2002-DOC-B.3-1.md). Observed: a program with this construct is refused with COBOL1560, which names the section and the clause.",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Screens/ScreenPlacement.cs#PlaceEntry; src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#PositionOf",
+ "test-ref": "conformance:cases/13.16.14@2002-COLUMN-CLAUSE/2002-GR-13_16_14_3-15; conformance:wiseowl/cases/13.18.14-COLUMN/scr-dump-line-and-column-placement",
+ "notes": "A COLUMN clause with PLUS or MINUS counts from the last character of the preceding item of the record. The program 2002-GR-13_16_14_3-15 shows it through what it prints. The case scr-dump-line-and-column-placement shows it on the screen or in the data after the statement. retired-witness: conformance:wiseowl/cases/13.18.14-COLUMN/a42-screen-column (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

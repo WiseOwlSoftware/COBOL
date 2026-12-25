@@ -1,10 +1,10 @@
 {
  "rule-id": "2002-GR-12.2.6.3-16",
  "rule-digest": "1bf5ec594ec8",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportCursorClause",
- "test-ref": "conformance:wiseowl/cases/12.3.7-SPECIAL-NAMES/a42-special-names-cursor; conformance:wiseowl/cases/12.3.7-SPECIAL-NAMES/a42-special-names-crt-status",
- "notes": "§2002:12.2.6.3 GR16: \"Data-name-2 shall be updated during the execution of an ACCEPT screen statement as described in 9.2.3, CRT status\". Observed at --std 2002: every screen construct is refused by name (COBOL1560), so the item does not arise: the screen facility is processor-dependent (§2002:B.3 item 1) and not claimed, §2002:3.1.5 (docs/conformance/10/2002-DOC-B.1-25.md). The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-12.3.7.4-16).",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenSpecialNameClauses.cs#Resolve; src/WiseOwl.Cobol.Lowering/Verbs/ScreenStatementEmitter.cs#Emit",
+ "test-ref": "conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/2002-GR-12_2_6_3-16",
+ "notes": "The ACCEPT stores the CRT status of its completion in the item of the CRT STATUS clause before a phrase or a declarative runs. The program 2002-GR-12_2_6_3-16 shows it through what it prints. retired-witness: conformance:wiseowl/cases/12.3.7-SPECIAL-NAMES/a42-special-names-crt-status (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: conformance:wiseowl/cases/12.3.7-SPECIAL-NAMES/a42-special-names-cursor (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportCursorClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,10 +1,10 @@
 {
  "rule-id": "DOC-A.4.2-10",
  "rule-digest": "4ccbcec677fd",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "docs/CONFORMANCE.md#A.4.2; src/WiseOwl.Cobol.Compiler/Binding/EcNameResolution.cs#EcNameResolution.Advise; src/WiseOwl.Cobol.Compiler/Binding/RaisingPhrase.cs#RaisingPhrase",
- "test-ref": "conformance:wiseowl/cases/13.18.14-COLUMN/a42-ec-screen-use; conformance:wiseowl/cases/13.18.14-COLUMN/a42-ec-screen-perform-when; conformance:wiseowl/cases/13.18.14-COLUMN/a42-ec-screen-raise; conformance:wiseowl/cases/13.18.14-COLUMN/a42-ec-screen-turn; conformance:wiseowl/cases/A.4.2-ACCEPT-and-DISPLAY-screen-handling/a42-ec-screen-exit-raising; conformance:wiseowl/cases/A.4.2-ACCEPT-and-DISPLAY-screen-handling/a42-ec-screen-goback-raising",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#A.4.2; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/scr-show-ec-screen-in-raising-and-raise; conformance:cases/14.9.11-DISPLAY/scr-show-screen-condition-perform-when",
  "editions": "2014,2023",
- "notes": "Screen handling is not claimed (section 5, A.4.2). COBOL1707 names the exception-name in USE, WHEN, RAISE and TURN, and, by the two two refusal programs, in EXIT PROGRAM RAISING and GOBACK RAISING. The procedure division header admits only EC-USER names (§2023:14.2.2 SR7, COBOL0858).",
+ "notes": "WiseOwl COBOL claims and provides the EC-SCREEN exception conditions (docs/CONFORMANCE.md, the item of the optional screen module). The programs scr-show-ec-screen-in-raising-and-raise and scr-show-screen-condition-perform-when show it through what they print. retired-witness: conformance:wiseowl/cases/13.18.14-COLUMN/a42-ec-screen-perform-when (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: conformance:wiseowl/cases/13.18.14-COLUMN/a42-ec-screen-raise (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: conformance:wiseowl/cases/13.18.14-COLUMN/a42-ec-screen-turn (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: conformance:wiseowl/cases/13.18.14-COLUMN/a42-ec-screen-use (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: conformance:wiseowl/cases/A.4.2-ACCEPT-and-DISPLAY-screen-handling/a42-ec-screen-exit-raising (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: conformance:wiseowl/cases/A.4.2-ACCEPT-and-DISPLAY-screen-handling/a42-ec-screen-goback-raising (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)",
  "enumerates": "none"
 }

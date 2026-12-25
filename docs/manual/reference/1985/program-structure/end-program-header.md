@@ -68,7 +68,6 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 
 - **D-RW1** (determination): reserved words added for nonstandard extensions ([§2023:4.2.10](../../../../standard/2023/clause-4/#4-2-10))
 - **D-RW2** (determination): METHOD is reserved at COBOL-2002 and COBOL-2014 and is a user-defined word at COBOL-2023 ([§2023:4.2.8](../../../../standard/2023/clause-4/#4-2-8), [§2023:8.9](../../../../standard/2023/clause-8-9/#8-9))
-- **SCREEN** (documented non-support): Screen handling
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->

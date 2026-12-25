@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-GR-13.18.14.3-19",
  "rule-digest": "adde8251fc39",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause; src/WiseOwl.Cobol.Compiler/Binding/EcNameResolution.cs#Advise",
- "test-ref": "conformance:wiseowl/cases/13.18.14-COLUMN/a42-screen-column; conformance:wiseowl/cases/13.18.14-COLUMN/a42-ec-screen-use; conformance:wiseowl/cases/13.18.14-COLUMN/a42-ec-screen-raise",
- "notes": "The screen facility is optional at 2014 (§2014:A.4.1 item 7, the COLUMN clause format 2) and not claimed (docs/conformance/14/2014-DOC-A.4.1-7); a42-screen-column is refused at --std 2014 with COBOL1560 naming the clause. Both arms raise EC-SCREEN names, which are refused (§2014:A.4.1 item 10): a42-ec-screen-use (STARTING-COLUMN) and a42-ec-screen-raise (ITEM-TRUNCATED)."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Screens/ScreenPlacement.cs#Field; src/WiseOwl.Cobol.Runtime/Screens/CobolScreen.cs#Show",
+ "test-ref": "conformance:wiseowl/cases/13.18.14-COLUMN/scr-dump-outside-the-terminal; conformance:wiseowl/cases/13.18.14-COLUMN/scr-dump-truncated-input-item; conformance:wiseowl/cases/13.18.35-LINE/scr-dump-default-terminal-size; conformance:wiseowl/cases/14.6.13.1.6-Exception-names/GR-14_6_13_1_6-T13_131",
+ "notes": "An item that starts beyond the last column of the terminal sets EC-SCREEN-STARTING-COLUMN and takes no part; one that starts within the line and ends beyond it sets EC-SCREEN-ITEM-TRUNCATED and is cut at the end of the line. The cases scr-dump-outside-the-terminal, scr-dump-truncated-input-item, scr-dump-default-terminal-size and GR-14_6_13_1_6-T13_131 show it on the screen or in the data after the statement. retired-witness: conformance:wiseowl/cases/13.18.14-COLUMN/a42-ec-screen-raise (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: conformance:wiseowl/cases/13.18.14-COLUMN/a42-ec-screen-use (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: conformance:wiseowl/cases/13.18.14-COLUMN/a42-screen-column (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

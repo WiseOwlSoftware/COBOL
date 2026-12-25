@@ -1,10 +1,10 @@
 {
  "rule-id": "2002-SR-13.16.31.2-6",
  "rule-digest": "761aed7e40ae",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportSection",
- "test-ref": "conformance:wiseowl/cases/9.2.3-CRT-status/a42-screen-section",
- "notes": "§2002:13.16.31.2 SR6: \"Screen description entries shall have level-numbers 1 through 49.\" Screen handling is a processor-dependent element (§2002:B.3 item 1; §2002:3.1.5) not claimed at 2002 (docs/conformance/11/2002-DOC-B.3-1.md). Observed: a program with this construct is refused with COBOL1560, which names the section and the clause.",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#ScreenEntryRules",
+ "test-ref": "conformance:cases/13.16.31@2002-LEVEL-NUMBER/2002-SR-13_16_31_2-6-2; conformance:cases/13.16.31@2002-LEVEL-NUMBER/2002-SR-13_16_31_2-6-3; conformance:cases/13.16.31@2002-LEVEL-NUMBER/2002-SR-13_16_31_2-6",
+ "notes": "A level-number outside 1 through 49 is refused, 66, 77 and 88 with it. The program 2002-SR-13_16_31_2-6 shows it through what it prints. The programs 2002-SR-13_16_31_2-6-2 and 2002-SR-13_16_31_2-6-3, which break the rule, are refused. retired-witness: conformance:wiseowl/cases/9.2.3-CRT-status/a42-screen-section (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportSection (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

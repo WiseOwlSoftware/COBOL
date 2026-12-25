@@ -128,7 +128,7 @@ internal static class OoDefinitionRules
     /// whose level-number is 1. d) A file description entry. e) A report description entry." The grammar spells the clause
     /// ONCE and references it from exactly these entries' rules, so the list a)–e) is the grammar's; b)'s
     /// level and section residence is the clause-placement screen's (<c>ClausePlacementRules</c>, §2023:13.16.3 SR6), and
-    /// c)'s entry is refused whole by the screen facility (COBOL1560). <c>OoDefinitionRulesDriftTests</c> holds this list
+    /// c)'s placement is the screen section binder's (§2023:13.17.3, COBOL9772). <c>OoDefinitionRulesDriftTests</c> holds this list
     /// equal to the rules that reference <c>globalClause</c>, so a new host joins SR4 here.</summary>
     internal static readonly IReadOnlyList<GlobalClauseSite> GlobalClauseSites =
     [

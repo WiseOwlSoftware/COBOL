@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-SR-13.18.38.2-13",
  "rule-digest": "6b7be26f004e",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.38-OCCURS/a42-screen-occurs",
- "notes": "§2014:A.4.1 makes the screen module optional and docs/conformance records it as not claimed at 2014 (2014-DOC-A.4.1-*); the TO/FROM/USING table-shape rule governs only a screen description entry, which is refused: a42-screen-occurs draws COBOL1560 naming the OCCURS clause of a screen description entry at --std 2014; it would compile if the refusal broke."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenTransferBinder.cs#Identifier",
+ "test-ref": "conformance:cases/13.16.36@2002-OCCURS-CLAUSE/2002-SR-13_16_36_2-12; conformance:cases/13.16.36@2002-OCCURS-CLAUSE/scr-sr-occurs-destination-has-more-occurrences; conformance:cases/13.16.36@2002-OCCURS-CLAUSE/scr-sr-occurs-group-item-source-is-no-table; conformance:cases/13.16.36@2002-OCCURS-CLAUSE/scr-sr-occurs-operand-under-depending; conformance:cases/13.16.36@2002-OCCURS-CLAUSE/scr-sr-occurs-second-dimension-differs; conformance:cases/13.16.36@2002-OCCURS-CLAUSE/scr-sr-occurs-source-is-no-table",
+ "notes": "The operand of an item in a table must be an item of a table with the same number of dimensions and occurrences; any other is refused. The program 2002-SR-13_16_36_2-12 shows it through what it prints. The programs scr-sr-occurs-destination-has-more-occurrences, scr-sr-occurs-group-item-source-is-no-table, scr-sr-occurs-operand-under-depending, scr-sr-occurs-second-dimension-differs and scr-sr-occurs-source-is-no-table, which break the rule, are refused. retired-witness: conformance:wiseowl/cases/13.18.38-OCCURS/a42-screen-occurs (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

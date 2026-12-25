@@ -146,6 +146,14 @@ public sealed class ConfigurationSlice
                 ? CurrencyDefinition.ImpliedDollar : CurrencyDefinition.DefaultDollar);
     }
 
+    /// <summary>The CURSOR and CRT STATUS clauses that apply to the unit (ISO §2023:12.3.7) and the data items they name: the unit's
+    /// own, or its containing program's, whose one instance a contained program shares (§2023:12.3.4 GR1).</summary>
+    internal ScreenSpecialNameClauses ScreenClauses { get; set; } = new();
+
+    /// <summary>The two items as places of this unit, made once, when its first ACCEPT screen statement binds
+    /// (<c>ScreenStatementBinder</c>), and null until then; each place is null when its clause is not written.</summary>
+    public Bound.ScreenSpecialNames? Screen { get; internal set; }
+
     /// <summary>True when the unit is in WITH DEBUGGING MODE (the X3.23-1985 compile-time debug switch; its own SOURCE-COMPUTER
     /// clause or a containing unit's, §2023:12.3.5.4 GR1). Seeded by <see cref="ConfigurationStep.Produce"/> from the one decision,
     /// <see cref="Frontend.Parsing.DebuggingModeUnits"/> — consumed by the declaratives binder to decide the USE FOR DEBUGGING posture: with the switch the
@@ -174,5 +182,8 @@ public sealed class ConfigurationSlice
     /// programs the program-specifiers name, in the order they were written (<paramref name="programSpecifierNames"/>, the symbol table's,
     /// <see cref="PrototypeNames.ProgramSpecifierExternalizedNames"/>). The declaration tables and the name-use recorder stay with the binder.</summary>
     internal ConfigurationFacts Facts(IReadOnlyList<string> programSpecifierNames) =>
-        new(Options, Classification, CollatingSequence, NationalCollating, DecimalPointIsComma, programSpecifierNames);
+        new(Options, Classification, CollatingSequence, NationalCollating, DecimalPointIsComma, programSpecifierNames)
+        {
+            CurrencyStrings = string.Concat(DeclaredCurrencySigns.OrderBy(static sign => sign.Key).Select(static sign => sign.Value.Text)),
+        };
 }

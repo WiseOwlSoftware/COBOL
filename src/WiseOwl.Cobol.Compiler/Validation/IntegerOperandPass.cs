@@ -118,9 +118,6 @@ internal static class IntegerOperandRules
 
     private static Classifier All(IntegerSlot slot) => (_, _) => slot;
     private static readonly Classifier Nonzero = All(IntegerSlot.Default);
-    private static readonly Classifier ScreenDeclined = All(IntegerSlot.Not(
-        "the SCREEN SECTION is a declined optional module (Annex A.4.2) refused whole by COBOL1560; its "
-        + "clauses never bind, and a color integer may be zero"));
 
     /// <summary>⛔ EVERY grammar rule that writes <c>integerLiteral</c>, classified. Enumerated from the generated
     /// parser by <c>IntegerOperandSlotDriftTests</c> in both directions — a rule missing here, or a row naming a
@@ -167,12 +164,14 @@ internal static class IntegerOperandRules
         [typeof(Core.ReportNextGroupClauseContext)] = Nonzero, // §2023:13.18.37 NEXT GROUP integer-1 / PLUS integer-2
         [typeof(Core.ReportColumnOperandContext)] = Nonzero,   // §2023:13.18.14 Format 1 COLUMN integer-1 / PLUS
 
-        // ── SCREEN SECTION (Annex A.4.2 — declined, refused whole by COBOL1560) ──────────────────────────
-        [typeof(Core.ScreenLineClauseContext)] = ScreenDeclined,
-        [typeof(Core.ScreenColumnClauseContext)] = ScreenDeclined,
-        [typeof(Core.ScreenForegroundColorClauseContext)] = ScreenDeclined,
-        [typeof(Core.ScreenBackgroundColorClauseContext)] = ScreenDeclined,
-        [typeof(Core.ScreenPositionLegContext)] = ScreenDeclined,
+        // ── SCREEN SECTION (Annex A.4.2) ──────────────────────────────────────────────────────────────
+        // §2023:13.18.35.4 GR14 and §2023:13.18.14.4 GR18 speak of a line or column number that is zero when the statement
+        // runs, the value of identifier-1; no syntax rule of format 2 permits a zero integer-1, so the §2023:5.5 default holds.
+        [typeof(Core.ScreenLineClauseContext)] = Nonzero,      // §2023:13.18.35 format 2 integer-1
+        [typeof(Core.ScreenColumnClauseContext)] = Nonzero,    // §2023:13.18.14 format 2 integer-1
+        [typeof(Core.ScreenForegroundColorClauseContext)] = All(IntegerSlot.Zero("ISO §2023:13.18.23.3 SR2")),   // "in the range of 0 to 7"
+        [typeof(Core.ScreenBackgroundColorClauseContext)] = All(IntegerSlot.Zero("ISO §2023:13.18.4.3 SR2")),    // "in the range of 0 to 7"
+        [typeof(Core.ScreenPositionLegContext)] = Nonzero,     // §2023:14.9.1.2 and §2023:14.9.11.2 AT LINE integer / COLUMN integer
 
         // ── STATEMENTS ──────────────────────────────────────────────────────────────────────────────────────
         // §2023:14.9.28 PERFORM integer-1 TIMES: GR9's "equal to zero or is negative" speaks only of identifier-1's
@@ -240,11 +239,11 @@ internal static class IntegerOperandRules
             + "the next symbolic-character-1 and only the constant table tells them apart",
         [typeof(Core.SectionDefinitionContext)] = "the 1985 Segmentation module's priority-number, not an integer-n; deleted at 2002",
         [typeof(Core.DeclarativeSectionContext)] = "the 1985 Segmentation module's priority-number, not an integer-n; deleted at 2002",
-        [typeof(Core.ScreenLineClauseContext)] = ScreenDeclinedReason,
-        [typeof(Core.ScreenColumnClauseContext)] = ScreenDeclinedReason,
-        [typeof(Core.ScreenForegroundColorClauseContext)] = ScreenDeclinedReason,
-        [typeof(Core.ScreenBackgroundColorClauseContext)] = ScreenDeclinedReason,
-        [typeof(Core.ScreenPositionLegContext)] = ScreenDeclinedReason,
+        [typeof(Core.ScreenLineClauseContext)] = DataNameOrInteger,
+        [typeof(Core.ScreenColumnClauseContext)] = DataNameOrInteger,
+        [typeof(Core.ScreenForegroundColorClauseContext)] = DataNameOrInteger,
+        [typeof(Core.ScreenBackgroundColorClauseContext)] = DataNameOrInteger,
+        [typeof(Core.ScreenPositionLegContext)] = DataNameOrInteger,
         [typeof(Core.LinageClauseContext)] = DataNameOrInteger,
         [typeof(Core.LinageFootingPhraseContext)] = DataNameOrInteger,
         [typeof(Core.LinageLinesAtTopPhraseContext)] = DataNameOrInteger,
@@ -257,12 +256,10 @@ internal static class IntegerOperandRules
         "an X3.23-1985 element ISO 2002 deleted; CONSTANT entries first exist at 2002 (constant-entry-2002), so no edition "
         + "holds both the clause and a constant-name to stand in it";
 
-    private const string ScreenDeclinedReason =
-        "the SCREEN SECTION is a declined optional module (Annex A.4.2) refused whole by COBOL1560; its clauses never bind";
-
     private const string DataNameOrInteger =
         "the format prints 'data-name-1 or integer-1': a constant-name parses as the dataReference arm and the binder reads "
-        + "the constant's integer there (LINAGE and PERFORM TIMES: IntegerOperandConstants.ConstantIntegerText; WRITE ADVANCING: "
+        + "the constant's integer there (LINAGE, PERFORM TIMES, the LINE, COLUMN and color clauses of a screen description entry "
+        + "and the AT phrase of ACCEPT and DISPLAY: IntegerOperandConstants.ConstantIntegerText; WRITE ADVANCING: "
         + "ExpressionBinder's constant substitution)";
 
     /// <summary>The largest <c>integer-n</c> value the compiler binds into its own model — an <see cref="int"/>,

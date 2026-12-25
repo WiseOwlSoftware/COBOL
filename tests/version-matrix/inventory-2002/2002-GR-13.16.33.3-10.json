@@ -1,10 +1,10 @@
 {
  "rule-id": "2002-GR-13.16.33.3-10",
  "rule-digest": "ea5e63fb6a62",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.35-LINE/a42-screen-line",
- "notes": "§2002:13.16.33.3 GR10: \"The LINE clause, in conjunction with the COLUMN clause, establishes the starting coordinates for a screen ...\" Screen handling is a processor-dependent element (§2002:B.3 item 1; §2002:3.1.5) not claimed at 2002 (docs/conformance/11/2002-DOC-B.3-1.md). Observed: a program with this construct is refused with COBOL1560, which names the section and the clause.",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Screens/ScreenPlacement.cs#PlaceEntry; src/WiseOwl.Cobol.Runtime/Screens/ScreenPlacement.cs#Place",
+ "test-ref": "conformance:cases/13.16.33@2002-LINE-CLAUSE/2002-GR-13_16_33_3-10; conformance:wiseowl/cases/13.18.35-LINE/scr-dump-group-line-and-column",
+ "notes": "The LINE and COLUMN numbers of an entry give the first position of the item within its screen record; the statement adds the place of the record. The program 2002-GR-13_16_33_3-10 shows it through what it prints. The case scr-dump-group-line-and-column shows it on the screen or in the data after the statement. retired-witness: conformance:wiseowl/cases/13.18.35-LINE/a42-screen-line (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

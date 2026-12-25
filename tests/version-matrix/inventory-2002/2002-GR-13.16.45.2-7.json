@@ -1,10 +1,10 @@
 {
  "rule-id": "2002-GR-13.16.45.2-7",
  "rule-digest": "9787dad0aa0e",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.47-REQUIRED/a42-screen-required",
- "notes": "§2002:13.16.45.2 GR7: \"If a REQUIRED clause is specified in a group screen item, it applies to each elementary ...\" Screen handling is a processor-dependent element (§2002:B.3 item 1; §2002:3.1.5) not claimed at 2002 (docs/conformance/11/2002-DOC-B.3-1.md). Observed: a program with this construct is refused with COBOL1560, which names the section and the clause.",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#InheritedInput",
+ "test-ref": "conformance:cases/13.16.45@2002-REQUIRED-clause/2002-GR-13_16_45_2-7",
+ "notes": "A REQUIRED clause of a group reaches each input item under it. The program 2002-GR-13_16_45_2-7 shows it through what it prints. retired-witness: conformance:wiseowl/cases/13.18.47-REQUIRED/a42-screen-required (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

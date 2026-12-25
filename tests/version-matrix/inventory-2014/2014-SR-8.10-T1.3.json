@@ -3,6 +3,6 @@
  "rule-digest": "8fd79e797fd1",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4#cobolWord; src/WiseOwl.Cobol.Editions/ContextSensitiveWords.Table.cs#ContextSensitiveWords.Entries",
- "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_3; conformance:wiseowl/cases/13.18.3-AUTO/a42-screen-auto; conformance:cases/8.10-Context-sensitive-words/suite14_context_sensitive_words_as_names",
- "notes": "§2014:8.10. Reserving AUTO everywhere would refuse T1_3; not recognizing it in the screen entry would lose a42-screen-auto's 'COBOL1560: the AUTO clause'. Arms: keyword in the screen description entry: a42-screen-auto (screen handling is not claimed, docs/conformance, so the keyword is recognized and refused); user-defined word elsewhere: T1_3. Also suite14_context_sensitive_words_as_names."
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_3; conformance:cases/8.10-Context-sensitive-words/suite14_context_sensitive_words_as_names; conformance:cases/8@2002-Language-fundamentals/scr-show-word-auto",
+ "notes": "§2014:8.10. Reserving AUTO everywhere would refuse T1_3; not recognizing it in the screen entry would refuse scr-show-word-auto. Arms: keyword in the screen description entry: scr-show-word-auto; user-defined word elsewhere: T1_3. Also suite14_context_sensitive_words_as_names. retired-witness: conformance:wiseowl/cases/13.18.3-AUTO/a42-screen-auto (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }
