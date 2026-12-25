@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2df05_single_numeric_literal
-      *> rules: [2002-GR-7.2.9.3-5, 2014-GR-7.3.9.3-5]
-      *> accept: [2002, 2014]
+      *> rules: [2002-GR-7.2.9.3-5, 2014-GR-7.3.9.3-5, GR-7.3.11.4-5]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:7.2.9.3 GR5 - "If the operand of the DEFINE directive
