@@ -458,7 +458,7 @@ WRITTEN BY ADDLINE
 ## Proven by
 
 <!-- generated:proven-by -->
-62 conformance-suite test(s) name a rule of this entry in their header:
+67 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.4.5-File-control/pb773_legal_file_control_entries_85`
 - `conformance-suite/cases/13.18.46-REPORT/c13d-report-file-read`
@@ -485,6 +485,10 @@ WRITTEN BY ADDLINE
 - `conformance-suite/cases/VII.3.2@1985-FILE-DESCRIPTION-ENTRY/g85_f17_02`
 - `conformance-suite/cases/VII.3.2@1985-FILE-DESCRIPTION-ENTRY/pb7031_fd_optional_words_omitted_85`
 - `conformance-suite/cases/VII.3.4@1985-CODE-SET-CLAUSE/pb7031_code_set_data_records_fd_85`
+- `conformance-suite/cases/VII.3.6@1985-LABEL-RECORDS-CLAUSE/1985-GR-VII_3_6_3-1`
+- `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/pb7031_linage_data_names_next_page_85`
+- `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/pb7031_value_of_literal_and_data_name_85`
+- `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VIII_1_3_1-p3`
 - `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/pb7032_relative_access_modes_85`
 - `conformance-suite/cases/VIII.2.6@1985-I-O-CONTROL-PARAGRAPH/1985-GR-VIII_2_6_1-p1`
 - `conformance-suite/cases/VIII.2.6@1985-I-O-CONTROL-PARAGRAPH/1985-GR-VIII_2_6_1-p1-use-85`
@@ -494,6 +498,7 @@ WRITTEN BY ADDLINE
 - `conformance-suite/cases/VIII.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-GR-VIII_3_2_4-6`
 - `conformance-suite/cases/VIII.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-SR-VIII_3_2_3-1`
 - `conformance-suite/cases/VIII.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-SR-VIII_3_2_3-3`
+- `conformance-suite/cases/VIII.3.2@1985-FILE-DESCRIPTION-ENTRY/e85-label-records-omitted-rel-idx`
 - `conformance-suite/cases/VIII.3.2@1985-FILE-DESCRIPTION-ENTRY/g85_bf22_02`
 - `conformance-suite/cases/VIII.3.2@1985-FILE-DESCRIPTION-ENTRY/g85_f17_05`
 - `conformance-suite/cases/VIII.3.2@1985-FILE-DESCRIPTION-ENTRY/pb5299-value-of-table-element-relative`
