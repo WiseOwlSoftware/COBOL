@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: alphanumeric_and_national_order
-*> rules: [GR-8.1.5-p1, GR-8.1.5-p2, 2014-GR-8.1.4-p1, 2002-GR-8.1.4-p1]
+*> rules: [GR-8.1.5-p1, GR-8.1.5-p2, 2014-GR-8.1.4-p1, 2002-GR-8.1.4-p1,
+*>    2002-GR-8.1.4-p2, 2014-GR-8.1.4-p2]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

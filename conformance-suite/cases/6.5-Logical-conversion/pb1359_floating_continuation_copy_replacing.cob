@@ -2,7 +2,8 @@
       *> id: pb1359_floating_continuation_copy_replacing
       *> rules: [GR-6.5-8, SR-7.2.3.3-8, GR-6.5-p1, 2014-GR-6.5-p1,
       *>    2014-GR-7.2-p6, 2014-GR-6.5-8, 2014-SR-7.2.2.2-8,
-      *>    2014-GR-6.5-p3, 2002-SR-7.1.2.2-8]
+      *>    2014-GR-6.5-p3, 2002-SR-7.1.2.2-8, 2002-GR-6.4-9,
+      *>    2002-GR-6.4-p3, GR-6.5-p3]
       *> accept: {from: 2002}
       *> files: [PB1359BK.cpy]
       *> source-format: fixed

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2can06_three_operand_forms
       *> rules: [2002-FMT-14.8.5.1, 2014-FMT-14.9.5.1, FMT-14.9.5.2,
-      *>    2002-GR-14.8.5.3-1]
+      *>    2002-GR-14.8.5.3-1, 2014-GR-14.9.5.3-1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: ord_of_an_alphabetic_and_a_national_character
 *> rules: [AR-15.70.3-1, 2014-AR-15.65.2-1, 2002-AR-15.57.2-1,
-*>    2014-RV-15.65-p1, 2002-RV-15.57-p1]
+*>    2014-RV-15.65-p1, 2002-RV-15.57-p1, RV-15.70.1-p1]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

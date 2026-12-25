@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: FMT-8_4_3_15_2
-      *> rules: [FMT-8.4.3.15.2, 2014-SR-8.4.1.1.2-3, FMT-8.4.3.1.2]
+      *> rules: [FMT-8.4.3.15.2, 2014-SR-8.4.1.1.2-3, FMT-8.4.3.1.2,
+      *>    SR-8.4.2.2.3-3]
       *> accept: {from: 2014}
       *> requires: [A.4.11]
       *> source-format: fixed

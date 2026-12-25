@@ -2,7 +2,7 @@
       *> id: pb7890_global_type_copies_validated_contained
       *> rules: [GR-13.18.57.4-1, 2002-GR-13.16.55.3-1,
       *>    2014-GR-13.18.57.3-1, SR-8.4.2.2.1-5,
-      *>    GR-13.18.27.4-2]
+      *>    GR-13.18.27.4-2, 2002-SR-8.4.1.1-5, 2014-SR-8.4.1.1-5]
       *> accept: {from: 2002}
       *> requires: [A.4.14]
       *> source-format: fixed

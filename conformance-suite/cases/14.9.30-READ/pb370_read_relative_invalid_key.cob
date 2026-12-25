@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb370_read_relative_invalid_key
       *> rules: [GR-14.9.30.4-29, 2014-GR-14.9.29.3-27,
-      *>    1985-GR-VIII.2.5.3-2]
+      *>    1985-GR-VIII.2.5.3-2, 2002-GR-14.8.29.3-26]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

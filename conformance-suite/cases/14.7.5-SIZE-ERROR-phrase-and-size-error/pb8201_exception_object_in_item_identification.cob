@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb8201_exception_object_in_item_identification
 *> rules: [GR-14.7.5-p2, 2014-GR-14.7.4-p2, 2002-GR-14.6.4-p2,
-*>    GR-14.6.13.1.5-L2.2, 2014-GR-14.6.12.1.4-L2.2]
+*>    GR-14.6.13.1.5-L2.2, 2014-GR-14.6.12.1.4-L2.2,
+*>    2002-GR-14.5.12.1.4-L2.2]
 *> accept: {from: 2002}
 *> requires: [A.4.12]
 *> source-format: free

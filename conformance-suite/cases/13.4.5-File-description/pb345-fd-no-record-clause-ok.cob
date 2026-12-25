@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb345-fd-no-record-clause-ok
 *> rules: [2002-SR-13.3.4.2-3, 2014-SR-13.4.4.2-3, SR-13.4.5.3-3,
-*>    SR-13.18.43.3-1, 2014-SR-13.18.43.2-1]
+*>    SR-13.18.43.3-1, 2014-SR-13.18.43.2-1, 2002-SR-13.16.41.2-1]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

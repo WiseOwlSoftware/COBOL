@@ -2,7 +2,7 @@
       *> id: pb5160_apostrophe_quotation_symbol
       *> rules: [SR-8.3.5-5, SR-8.3.3.1-p2, 2014-SR-8.3.1.2-p2,
       *>    2014-GR-7.2.3.3-8, 2014-SR-8.3.2-5, 2014-GR-6.3.4-p5,
-      *>    SR-6.3.5-p4, 2002-GR-6.2.4-p5]
+      *>    SR-6.3.5-p4, 2002-GR-6.2.4-p5, 2002-SR-8.3.2-5]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

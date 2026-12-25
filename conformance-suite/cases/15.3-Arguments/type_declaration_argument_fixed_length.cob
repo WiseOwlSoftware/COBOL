@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: type_declaration_argument_fixed_length
-      *> rules: [AR-15.3-p4, 2014-AR-15.3-p4, AR-15.3-14]
+      *> rules: [AR-15.3-p4, 2014-AR-15.3-p4, AR-15.3-14,
+      *>    2014-AR-15.3-13]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---

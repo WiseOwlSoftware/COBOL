@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb704_sort_duplicates_in_order_2023
-*> rules: [GR-14.9.40.4-3, 2014-GR-14.9.36.3-3, 2002-FMT-14.8.36.1, 2014-FMT-14.9.36.1, FMT-14.9.40.2]
+*> rules: [GR-14.9.40.4-3, 2014-GR-14.9.36.3-3, 2002-FMT-14.8.36.1, 2014-FMT-14.9.36.1, FMT-14.9.40.2,
+*>    2002-GR-14.8.36.3-3]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

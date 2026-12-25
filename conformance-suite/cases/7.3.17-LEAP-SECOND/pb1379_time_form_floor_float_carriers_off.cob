@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb1379_time_form_floor_float_carriers_off
 *> rules: [GR-7.3.17.4-5, 2014-GR-7.3.15.3-5, 2014-AR-15.16.2-2,
-*>    2014-AR-15.50.2-1, AR-15.54.3-1, 2014-RV-15.6-T22.44, RV-15.6-T21.48]
+*>    2014-AR-15.50.2-1, AR-15.54.3-1, 2014-RV-15.6-T22.44, RV-15.6-T21.48,
+*>    AR-15.17.3-2]
 *> accept: {from: 2014}
 *> requires: [A.3-22, A.3-46, A.4.9, A.4.12]
 *> source-format: free

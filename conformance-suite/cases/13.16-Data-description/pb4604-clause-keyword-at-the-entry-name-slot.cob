@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb4604-clause-keyword-at-the-entry-name-slot
       *> rules: [SR-13.16.3-4, GR-8.5.1.2-p2,
-      *>    2014-SR-13.16.2-4, 2002-SR-13.14.2-2, 2014-SR-13.16.2-2, SR-13.16.3-2]
+      *>    2014-SR-13.16.2-4, 2002-SR-13.14.2-2, 2014-SR-13.16.2-2, SR-13.16.3-2,
+      *>    2002-SR-13.14.2-4, 2002-GR-8.5.1.1-p2, 2014-GR-8.5.1.1-p2]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

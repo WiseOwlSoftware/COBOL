@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb5276_sort_giving_same_record_area_2023
       *> rules: [SR-14.9.40.3-10, GR-14.9.40.4-12,
-      *>    2014-SR-14.9.36.2-10, 2002-SR-14.8.36.2-10]
+      *>    2014-SR-14.9.36.2-10, 2002-SR-14.8.36.2-10,
+      *>    2014-GR-14.9.36.3-12]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

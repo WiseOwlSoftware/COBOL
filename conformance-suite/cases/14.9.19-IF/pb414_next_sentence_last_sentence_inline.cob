@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb414_next_sentence_last_sentence_inline
       *> rules: [GR-14.9.19.4-4, GR-14.9.19.4-6, 2002-GR-14.8.18.3-6,
-      *>    2014-GR-14.9.18.3-4, 2014-GR-14.9.18.3-6]
+      *>    2014-GR-14.9.18.3-4, 2014-GR-14.9.18.3-6,
+      *>    2002-GR-14.8.18.3-4]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

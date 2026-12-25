@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: exit-function-raising-universal-reference
-*> rules: [2002-SR-14.8.13.2-5, 2014-SR-14.9.13.2-5]
+*> rules: [2002-SR-14.8.13.2-5, 2014-SR-14.9.13.2-5,
+*>    2014-SR-14.9.17.2-4]
 *> flag: {kind: syntax, at: [2002, 2014]}
 *> control: exit-function-raising-universal-reference-ok
 *> source-format: free

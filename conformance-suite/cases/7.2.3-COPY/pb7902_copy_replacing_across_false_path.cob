@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7902_copy_replacing_across_false_path
       *> rules: [GR-7.2.1-p9, GR-7.2.3.4-9, GR-7.3.16.4-3, GR-7.2.1-p6,
-      *>    2014-GR-7.2-p7]
+      *>    2014-GR-7.2-p7, 2014-GR-7.3.14.3-3]
       *> accept: {from: 2002}
       *> files: [PB7902M.cpy]
       *> source-format: fixed

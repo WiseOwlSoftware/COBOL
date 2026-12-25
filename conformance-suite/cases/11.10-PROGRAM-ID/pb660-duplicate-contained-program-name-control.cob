@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb660-duplicate-contained-program-name-control
       *> rules: [SR-8.4.6.3-p1, SR-11.10.3-3, 2014-SR-11.10.2-3,
-      *>    1985-SR-X.3.1.3-2]
+      *>    1985-SR-X.3.1.3-2, 2002-SR-8.4.5.2-p1, 2014-SR-8.4.5.2-p1]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

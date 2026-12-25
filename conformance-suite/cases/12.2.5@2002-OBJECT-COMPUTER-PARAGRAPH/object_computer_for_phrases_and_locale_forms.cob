@@ -2,7 +2,7 @@
       *> id: object_computer_for_phrases_and_locale_forms
       *> rules: [2002-FMT-12.2.5.1, 2002-GR-12.2.5.3-9,
       *>    2002-SR-12.2.5.2-1, 2002-SR-12.2.5.2-2, 2014-FMT-12.3.5.1,
-      *>    FMT-12.3.6.2]
+      *>    FMT-12.3.6.2, GR-12.3.6.4-9]
       *> accept: {from: 2002}
       *> requires: [A.4.9]
       *> source-format: fixed

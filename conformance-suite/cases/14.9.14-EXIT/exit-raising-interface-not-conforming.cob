@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: exit-raising-interface-not-conforming
       *> rules: [2002-SR-14.8.13.2-5, 2014-SR-14.9.13.2-5,
-      *>    SR-14.9.14.3-5, GR-9.3.8.2.3-p2]
+      *>    SR-14.9.14.3-5, GR-9.3.8.2.3-p2, 2014-SR-14.9.17.2-4]
       *> flag: {kind: syntax, at: {from: 2002}, why: "the conformance
       *>    rules between interfaces are among those the warning
       *>    mechanism checks (§2023:4.2.2)"}

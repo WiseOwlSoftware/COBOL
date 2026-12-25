@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: report_group_definition_order
       *> rules: [SR-13.8.5-p2, SR-13.8.6.2.3-2, 2002-SR-13.7.4-p2,
-      *>    2014-SR-13.8.4-p2]
+      *>    2014-SR-13.8.4-p2, 2002-SR-13.7.5.1.3-2,
+      *>    2014-SR-13.8.5.1.3-2]
       *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed

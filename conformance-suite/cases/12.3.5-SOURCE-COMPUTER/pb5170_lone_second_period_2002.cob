@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb5170_lone_second_period_2002
       *> rules: [SR-12.3.5.3-1, SR-12.3.6.3-4, SR-12.3.7.3-31,
-      *>    2014-FMT-12.3.4.1, 2002-SR-12.2.6.2-27]
+      *>    2014-FMT-12.3.4.1, 2002-SR-12.2.6.2-27,
+      *>    2014-SR-12.3.6.2-31]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

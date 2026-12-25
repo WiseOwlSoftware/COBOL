@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: suite14_test_formatted_datetime_same_type
       *> rules: [2014-AR-15.85.2-3, AR-15.92.3-2, 2014-FMT-15.85.1,
-      *>    FMT-15.92.2]
+      *>    FMT-15.92.2, 2014-AR-15.85.2-2]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---

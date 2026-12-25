@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb4604-entry-name-reserved-non-verb
-      *> rules: [SR-8.3.2.1-1, SR-13.16.3-4, 2014-SR-8.9-T3]
+      *> rules: [SR-8.3.2.1-1, SR-13.16.3-4, 2014-SR-8.9-T3,
+      *>    2014-SR-8.3.1.1-1]
       *> flag: {kind: syntax, at: {from: 85}}
       *> control: pb4604-entry-name-reserved-non-verb-control
       *> source-format: fixed

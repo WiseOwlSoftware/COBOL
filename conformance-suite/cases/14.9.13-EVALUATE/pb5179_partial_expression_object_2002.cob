@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb5179_partial_expression_object_2002
-      *> rules: [SR-14.9.13.3-5, 2014-GR-14.9.12.3-3]
+      *> rules: [SR-14.9.13.3-5, 2014-GR-14.9.12.3-3,
+      *>    2014-SR-14.9.12.2-5, GR-14.9.13.4-3]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

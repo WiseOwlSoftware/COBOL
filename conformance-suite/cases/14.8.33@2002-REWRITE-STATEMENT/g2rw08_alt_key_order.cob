@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2rw08_alt_key_order
       *> rules: [2002-GR-14.8.33.3-23, 2014-GR-14.9.33.3-23,
-      *>    2014-GR-9.1.7.3-p1]
+      *>    2014-GR-9.1.7.3-p1, 2002-GR-9.1.7.3-p1]
       *> accept: [2002, 2014]
       *> requires: [A.3-32, A.3-35]
       *> source-format: fixed

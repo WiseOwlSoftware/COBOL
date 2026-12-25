@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2002_open_sharing_all_lock_mode
       *> rules: [2002-SR-14.8.26.2-6, 2014-SR-14.9.26.2-6,
-      *>    2002-SR-8.10-T1.38, SR-14.9.27.3-8, 2014-FMT-14.9.26.1]
+      *>    2002-SR-8.10-T1.38, SR-14.9.27.3-8, 2014-FMT-14.9.26.1,
+      *>    SR-8.10-T3.2]
       *> accept: {from: 2002}
       *> requires: [A.4.7]
       *> source-format: fixed

@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb136_subscript_expressions
 *> rules: [GR-8.4.2.3.4-1, GR-8.8.1.2-5, FMT-8.4.2.3.2,
-*>    2014-GR-8.4.1.2.3-1, 2002-SR-8.8.1.1-5, 2014-SR-8.8.1.1-5]
+*>    2014-GR-8.4.1.2.3-1, 2002-SR-8.8.1.1-5, 2014-SR-8.8.1.1-5,
+*>    2002-GR-8.4.1.2.3-1]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

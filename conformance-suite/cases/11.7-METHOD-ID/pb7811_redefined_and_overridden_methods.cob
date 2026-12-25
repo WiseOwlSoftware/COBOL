@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb7811_redefined_and_overridden_methods
       *> rules: [2014-GR-9.3.5.1-p1, 2014-SR-9.3.9-p3,
-      *>    2014-GR-9.3.9-p2, SR-11.7.3-3, SR-11.7.3-4]
+      *>    2014-GR-9.3.9-p2, SR-11.7.3-3, SR-11.7.3-4,
+      *>    2014-SR-11.7.2-4, GR-9.3.5.2-p1, SR-9.3.9-p3]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---

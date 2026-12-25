@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g2-median-odd-standard-arithmetic
-      *> rules: [2002-RV-15.49.3-1, 2014-RV-15.57.3-1, 2014-FMT-15.57.1]
+      *> rules: [2002-RV-15.49.3-1, 2014-RV-15.57.3-1, 2014-FMT-15.57.1,
+      *>    2002-FMT-15.49.1]
       *> accept: [2002, 2014]
       *> requires: [arithmetic-standard-2002]
       *> source-format: fixed

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2pg01_comment_text_unchecked
       *> rules: [2002-SR-7.2.16.2-2, 2014-SR-7.3.17.2-2,
-      *>    2014-FMT-7.3.17.1]
+      *>    2014-FMT-7.3.17.1, 2002-FMT-7.2.16.1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb7953_returning_unsigned_binary_every_storage
 *> rules: [FMT-14.9.4.2, 2002-FMT-14.8.4.1, GR-14.9.4.4-4, 2002-GR-14.8.4.3-4,
-*>    2014-GR-14.9.4.3-4, 2002-SR-14.8.4.2-9]
+*>    2014-GR-14.9.4.3-4, 2002-SR-14.8.4.2-9, SR-14.9.4.3-9]
 *> accept: {from: 2002}
 *> requires: [A.3-15, A.3-16]
 *> source-format: free

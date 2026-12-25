@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb450-set-format7-second-receiver-not-pointer-control
       *> rules: [SR-14.9.39.3-17, GR-14.9.39.4-12, FMT-14.9.39.2,
-      *>    2014-SR-14.9.35.2-17, 2002-SR-14.8.35.2-17]
+      *>    2014-SR-14.9.35.2-17, 2002-SR-14.8.35.2-17,
+      *>    2002-GR-14.8.35.3-11, 2014-GR-14.9.35.3-12]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

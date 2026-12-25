@@ -2,7 +2,7 @@
       *> id: pb5580_super_reaches_shadowed_method
       *> rules: [2002-GR-8.4.2.8.3-3, 2002-GR-8.4.2.8.3-4,
       *>    2014-GR-8.4.2.8.3-3, 2014-GR-8.4.2.8.3-4,
-      *>    2014-FMT-8.4.2.8.1]
+      *>    2014-FMT-8.4.2.8.1, 2002-FMT-8.4.2.8.1]
       *> accept: [2002, 2014]
       *> requires: [A.4.10]
       *> source-format: fixed

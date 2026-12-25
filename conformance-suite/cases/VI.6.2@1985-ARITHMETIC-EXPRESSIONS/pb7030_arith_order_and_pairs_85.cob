@@ -2,7 +2,7 @@
       *> id: pb7030_arith_order_and_pairs_85
       *> rules: [1985-GR-VI.6.2.3-2, 1985-SR-VI.6.2.3-3,
       *>    2014-GR-8.8.1.1-2, 2014-GR-8.8.1.1-3, 2014-SR-8.8.1.1-4,
-      *>    GR-8.8.1.2-3]
+      *>    GR-8.8.1.2-3, 2002-GR-8.8.1.1-2]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

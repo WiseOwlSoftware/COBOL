@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2-lk-value-implicit-initialize
       *> rules: [2002-GR-13.6.3-5, 2014-GR-13.7.3-5,
-      *>    2014-GR-13.18.63.3-3, 2002-GR-13.16.61.3-3, GR-13.18.63.4-3]
+      *>    2014-GR-13.18.63.3-3, 2002-GR-13.16.61.3-3, GR-13.18.63.4-3,
+      *>    GR-13.7.4-5]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

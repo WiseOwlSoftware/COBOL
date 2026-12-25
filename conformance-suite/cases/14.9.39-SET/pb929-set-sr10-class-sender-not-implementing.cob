@@ -2,7 +2,7 @@
       *> id: pb929-set-sr10-class-sender-not-implementing
       *> rules: [SR-14.9.39.3-10, GR-9.3.8.2.1-p1,
       *>    2014-SR-14.9.35.2-10, 2014-GR-13.18.60.3-21,
-      *>    2002-SR-14.8.35.2-10]
+      *>    2002-SR-14.8.35.2-10, 2002-GR-13.16.58.3-14]
       *> flag: {kind: syntax, at: {from: 2002},
       *>    why: "the violation is in the words the source writes"}
       *> control: pb929-set-sr10-class-sender-not-implementing-control
