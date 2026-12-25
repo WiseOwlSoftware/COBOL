@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb336_optional_absent_read_46_85-use-85
-      *> rules: [1985-GR-VIII.4.5.4-3]
+      *> rules: [1985-GR-VIII.4.5.4-3, 1985-GR-VIII.4.5.4-4]
       *> accept: [85, 2002]
       *> source-format: fixed
       *>---

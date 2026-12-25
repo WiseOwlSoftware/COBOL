@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7031_external_file_same_clauses_85
       *> rules: [1985-GR-VII.2.4.3-3, 1985-GR-VII.2.7.4-6,
-      *>     1985-GR-VII.2.6.3-1]
+      *>     1985-GR-VII.2.6.3-1, 1985-GR-VII.2.3.4-1]
       *> accept: [85]
       *> requires: [padding-character-removed-2014]
       *> source-format: fixed

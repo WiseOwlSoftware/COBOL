@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: pb7031_linage_data_names_next_page_85
       *> rules: [1985-GR-VII.3.7.4-3, 1985-GR-VII.3.7.4-6,
-      *>     1985-GR-VII.3.7.4-7, 1985-GR-VII.3.7.4-8]
+      *>     1985-GR-VII.3.7.4-7, 1985-GR-VII.3.7.4-8,
+      *>     1985-FMT-VII.3.2.2, 1985-GR-VII.3.7.4-9,
+      *>     1985-GR-VII.4.7.4-18]
       *> accept: [85, 2002]
       *> requires: [A.3-37]
       *> source-format: fixed

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7031_linage_counter_size_85
-      *> rules: [1985-GR-VII.1.3.7-p1]
+      *> rules: [1985-GR-VII.1.3.7-p1, 1985-GR-VII.3.7.4-9]
       *> accept: [85]
       *> requires: [A.3-37]
       *> source-format: fixed
