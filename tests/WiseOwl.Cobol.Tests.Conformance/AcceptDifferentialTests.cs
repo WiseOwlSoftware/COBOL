@@ -817,11 +817,10 @@ public sealed class AcceptDifferentialTests
             stdin: "KLMNOPQRSTUV\nqrstuvwx\n",
             dialect: 2014);
 
-    // An empty DYNAMIC LENGTH item is written like one that is not empty: "the new value becomes the content of the item. The new
-    // length of the dynamic-length elementary item is determined by the length of new content" (§2014:8.5.1.7.3; §2023:8.5.1.10.4).
-    // The new content is one 80-character transfer, cut to the maximum, 20 (docs/conformance/3/D-DL2.md). The
-    // last sentence of §2014:14.9.1.3 GR4b ("If identifier-1 references a zero-length item, all the characters of the transferred data
-    // are ignored") is for zero-length items of the other kinds.
+    // §2014:14.9.1.3 GR4b and §2023:14.9.1.4 GR4b: a transfer above the size of the receiver leaves its leftmost characters there, and "If identifier-1
+    // references a zero-length item, all the characters of the transferred data are ignored". A dynamic-length item of length zero is a zero-length item
+    // (§2014:8.5.4 and §2023:8.5.4, item 4). The transfer is the line as entered (docs/conformance/7/DOC-A.1-5.md): 6 characters, above the maximum, 4.
+    // One that the empty item can hold is its content (§2014:8.5.1.7.3, §2023:8.5.1.10.4), so the last line gives E the length 3.
     [Theory]
     [InlineData(2014)]
     [InlineData(2023)]
@@ -831,19 +830,21 @@ public sealed class AcceptDifferentialTests
             PROGRAM-ID. ACCDYN0.
             DATA DIVISION.
             WORKING-STORAGE SECTION.
-            01 D PIC X DYNAMIC LENGTH LIMIT 20 VALUE "xy".
-            01 E PIC X DYNAMIC LENGTH LIMIT 20.
+            01 D PIC X DYNAMIC LENGTH LIMIT 4 VALUE "xy".
+            01 E PIC X DYNAMIC LENGTH LIMIT 4.
             PROCEDURE DIVISION.
                 DISPLAY FUNCTION LENGTH(E).
                 ACCEPT D.
                 DISPLAY D "]" FUNCTION LENGTH(D).
                 ACCEPT E.
                 DISPLAY E "]" FUNCTION LENGTH(E).
+                ACCEPT E.
+                DISPLAY E "]" FUNCTION LENGTH(E).
                 STOP RUN.
             END PROGRAM ACCDYN0.
             """,
-            expected: "000000000\nabcdef              ]000000020\n]000000000",
-            stdin: "abcdef\nghijkl\n",
+            expected: "000000000\nabcd]000000004\n]000000000\nmno]000000003",
+            stdin: "abcdef\nghijkl\nmno\n",
             dialect: edition);
 
     // §2023:14.9.1.4 GR3: "If a device is capable of transferring data of the same size as the receiving data

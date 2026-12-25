@@ -104,7 +104,7 @@ public static class AcceptSource
         var sb = new StringBuilder(Math.Max(width, RecordSize));
         while (sb.Length < width)
         {
-            string transfer = DeviceTransfer();
+            string transfer = RecordTransfer();
             if (transfer.Length == 0) break;                               // end of input: the tail space-fills (GR4a)
             sb.Append(transfer);   // the transfer's characters beyond the receiver's remaining need are ignored below (GR4b)
         }
@@ -120,12 +120,11 @@ public static class AcceptSource
     }
 
     /// <summary>
-    /// ONE Format 1 device transfer (ISO §2023:14.9.1.4 GR2, docs/conformance DOC-A.1-5): the next line of standard input, padded with
-    /// spaces to a whole number of 80-character card-image records, at least one; the empty string at the end of the input, where nothing
-    /// is transferred. <see cref="Device"/> repeats it until a receiver of fixed size is full (GR4a); a dynamic-length receiver takes one
-    /// (<see cref="DeviceContent"/>).
+    /// ONE Format 1 device transfer to a receiver of fixed size (ISO §2023:14.9.1.4 GR2, docs/conformance DOC-A.1-5): the next line of standard
+    /// input, padded with spaces to a whole number of 80-character card-image records, at least one; the empty string at the end of the input,
+    /// where nothing is transferred. <see cref="Device"/> repeats it until the receiver is full (GR4a).
     /// </summary>
-    public static string DeviceTransfer()
+    private static string RecordTransfer()
     {
         string? line = NextLine();
         if (line is null) return "";
@@ -134,16 +133,18 @@ public static class AcceptSource
     }
 
     /// <summary>
-    /// The new content of a dynamic-length receiver of Format 1, whose current length is <paramref name="length"/>: one transfer (ISO §2023:14.9.1.4 GR2), and
-    /// the item's length is that content's (§2023:8.5.1.10.4, §2014:8.5.1.7.3), so it never requests a second (D-DL2). A transfer that exceeds the item's
-    /// <paramref name="maximum"/> size is GR4b's (§2014:14.9.1.3 GR4b): an item of length zero is a zero-length item (§2023:8.5.4 item 4) and "all the characters of the
-    /// transferred data are ignored"; any other keeps the leftmost characters, which the dynamic-length store cuts at the maximum (<c>CobolDynString.Store</c>).
+    /// The new content of a dynamic-length receiver of Format 1, whose current length is <paramref name="length"/>. Its transfer is the characters of the next
+    /// line as entered, with no padding (ISO §2023:14.9.1.4 GR2, docs/conformance DOC-A.1-5), and the item's length is that content's (§2023:8.5.1.10.4,
+    /// §2014:8.5.1.7.3): zero for an empty line, and at the end of the input, where nothing is transferred. It never requests a second line (D-DL2). A transfer
+    /// that exceeds the item's <paramref name="maximum"/> size is GR4b's (§2014:14.9.1.3 GR4b): an item of length zero is a zero-length item (§2023:8.5.4 item 4)
+    /// and "all the characters of the transferred data are ignored"; any other keeps the leftmost characters, which the dynamic-length store cuts at the maximum
+    /// (<c>CobolDynString.Store</c>).
     /// </summary>
     [GeneratedCodeCallable]
     public static string DeviceContent(int length, int maximum)
     {
-        string transfer = DeviceTransfer();
-        return transfer.Length > maximum && length == 0 ? "" : transfer;
+        string line = NextLine() ?? "";
+        return line.Length > maximum && length == 0 ? "" : line;
     }
 
     /// <summary>The Format 1 device transfer into a FIXED-POINT numeric receiver under the DECIMAL device form

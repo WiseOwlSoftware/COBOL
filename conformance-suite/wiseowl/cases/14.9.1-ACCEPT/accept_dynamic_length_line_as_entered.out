@@ -1,0 +1,12 @@
+E [abc] 3
+E [] 0
+E [] 0
+E [ABCDEFGHIJ]10
+E [abcdefghij]10
+E [xy  ] 4
+N [ab] 4
+N [abcd] 8
+T1 [one] 3
+T2 [three] 5
+X [fix  ]
+E [] 0

@@ -1,4 +1,3 @@
-NONEMPTY [abcdef              ]20
+NONEMPTY [abcd] 4
 EMPTY    [] 0
-EMPTY 90 [mnopqr ]80
-MOVE     [abc] 3
+EMPTY 3  [mno] 3
