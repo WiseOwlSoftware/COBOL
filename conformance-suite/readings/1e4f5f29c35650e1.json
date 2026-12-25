@@ -2,7 +2,9 @@
  "parts": [
   {"id": "input-io", "text": "INPUT and I-O position at the first reel or unit", "observable": "yes", "restricts": "no"},
   {"id": "extend", "text": "EXTEND positions at the reel or unit that contains the last record", "observable": "yes", "restricts": "no"},
-  {"id": "created", "text": "for an unavailable file that is created, the newly created reel or unit", "observable": "yes", "restricts": "no"}],
+  {"id": "created-output", "text": "c) an unavailable file with OUTPUT: the newly created reel or unit", "observable": "yes", "restricts": "no"},
+  {"id": "created-extend", "text": "c) an unavailable file with EXTEND: the newly created reel or unit", "observable": "yes", "restricts": "no"},
+  {"id": "created-io", "text": "c) an unavailable file with I-O: the newly created reel or unit", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_26_3-17", "test-digest": "31d45609144f39c7", "shows": ["input-io", "extend", "created"], "how": "read", "reader": "opus"},
-  {"test": "current_volume_pointer_2023", "test-digest": "a029df1ba2c84e20", "shows": ["input-io", "extend", "created"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-14_8_26_3-17", "test-digest": "31d45609144f39c7", "shows": ["input-io", "extend", "created-output"], "how": "read", "reader": "opus"},
+  {"test": "current_volume_pointer_2023", "test-digest": "a029df1ba2c84e20", "shows": ["input-io", "extend", "created-output"], "how": "read", "reader": "opus"}]}

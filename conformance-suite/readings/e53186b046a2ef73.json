@@ -1,7 +1,11 @@
 {"rule-digest": "e53186b046a2ef73",
  "parts": [
-  {"id": "indexed", "text": "The data description of identifier-1 shall contain an OCCURS clause with an INDEXED phrase", "observable": "yes", "restricts": "yes"},
-  {"id": "subscripted", "text": "identifier-1 shall not be subscripted at the level for which the SEARCH is applicable", "observable": "yes", "restricts": "yes"}],
+  {"id": "no-occurs", "text": "identifier-1 without an OCCURS clause is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "indexed", "text": "identifier-1 whose OCCURS clause has no INDEXED phrase is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "subscripted", "text": "identifier-1 subscripted at the level of the SEARCH is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb443-search-identifier-1-no-indexed-phrase", "test-digest": "3ef7f46aaf915c25", "shows": ["indexed"], "how": "read", "reader": "opus"},
-  {"test": "pb443-search-identifier-1-subscripted", "test-digest": "cde77179dbd9d347", "shows": ["subscripted"], "how": "read", "reader": "opus"}]}
+  {"test": "pb443-search-identifier-1-no-indexed-phrase-control", "test-digest": "a21707e5bdbf1758", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb443-search-identifier-1-subscripted", "test-digest": "cde77179dbd9d347", "shows": ["subscripted"], "how": "read", "reader": "opus"},
+  {"test": "pb443-search-identifier-1-subscripted-control", "test-digest": "8d19f5fc7dad4cb4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb4577_search_enclosing_subscript_2023", "test-digest": "bb923d3636508fff", "shows": [], "how": "read", "reader": "opus"}]}

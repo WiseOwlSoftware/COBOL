@@ -1,9 +1,14 @@
 {"rule-digest": "b1fd363d0e0779bc",
  "parts": [
-  {"id": "subscripted", "text": "Identifier-1 shall not be subscripted", "observable": "yes", "restricts": "yes"},
-  {"id": "reference-modified", "text": "or reference modified", "observable": "yes", "restricts": "yes"},
-  {"id": "indexed", "text": "its data description entry shall contain an OCCURS clause including an INDEXED phrase", "observable": "yes", "restricts": "yes"}],
+  {"id": "subscripted", "text": "a subscripted identifier-1 is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "reference-modified", "text": "a reference-modified identifier-1 is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "no-occurs", "text": "identifier-1 without an OCCURS clause is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "indexed", "text": "identifier-1 whose OCCURS clause has no INDEXED phrase is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "g2-search-nested-unsubscripted", "test-digest": "eca5af010724bccc", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb443-search-identifier-1-no-indexed-phrase", "test-digest": "3ef7f46aaf915c25", "shows": ["indexed"], "how": "read", "reader": "opus"},
+  {"test": "pb443-search-identifier-1-no-indexed-phrase-control", "test-digest": "a21707e5bdbf1758", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb443-search-identifier-1-reference-modified", "test-digest": "a7c8f10eda85fe81", "shows": ["reference-modified"], "how": "read", "reader": "opus"},
-  {"test": "pb443-search-identifier-1-subscripted", "test-digest": "cde77179dbd9d347", "shows": ["subscripted"], "how": "read", "reader": "opus"}]}
+  {"test": "pb443-search-identifier-1-reference-modified-control", "test-digest": "c1f76591ba101441", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb443-search-identifier-1-subscripted", "test-digest": "cde77179dbd9d347", "shows": ["subscripted"], "how": "read", "reader": "opus"},
+  {"test": "pb443-search-identifier-1-subscripted-control", "test-digest": "8d19f5fc7dad4cb4", "shows": [], "how": "read", "reader": "opus"}]}

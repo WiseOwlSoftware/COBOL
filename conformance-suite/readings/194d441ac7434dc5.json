@@ -1,5 +1,10 @@
 {"rule-digest": "194d441ac7434dc5",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "two-sections", "text": "both are in the declaratives, in different sections", "observable": "yes", "restricts": "yes"},
+  {"id": "first-only", "text": "procedure-name-1 is in the declaratives and procedure-name-2 is not", "observable": "yes", "restricts": "yes"},
+  {"id": "second-only", "text": "procedure-name-2 is in the declaratives and procedure-name-1 is not", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "perform-range-across-declarative-sections", "test-digest": "dd6c4037f3e99eb4", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-14_9_28_3-11", "test-digest": "2da072ae6a3df6ab", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb433_perform_range_one_declarative_section", "test-digest": "73ffeb6ec58aa97d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "perform-range-across-declarative-sections", "test-digest": "dd6c4037f3e99eb4", "shows": ["two-sections"], "how": "read", "reader": "opus"},
+  {"test": "perform-range-across-declarative-sections-control", "test-digest": "9c0bcc0438b3dd9b", "shows": [], "how": "read", "reader": "opus"}]}

@@ -4,10 +4,18 @@
   {"id": "literal-by", "text": "format 1 with literal-1", "observable": "yes", "restricts": "no"},
   {"id": "receivers", "text": "format 1 with several receivers", "observable": "yes", "restricts": "no"},
   {"id": "rounded", "text": "format 1 with the rounded-phrase", "observable": "yes", "restricts": "no"},
-  {"id": "size-error", "text": "ON SIZE ERROR and NOT ON SIZE ERROR, in either order, and END-MULTIPLY", "observable": "yes", "restricts": "no"},
-  {"id": "giving", "text": "format 2 with identifiers and literals, several receivers and the rounded-phrase", "observable": "yes", "restricts": "no"}],
+  {"id": "size-error", "text": "format 1 with ON SIZE ERROR", "observable": "yes", "restricts": "no"},
+  {"id": "not-size-error", "text": "format 1 with NOT ON SIZE ERROR", "observable": "yes", "restricts": "no"},
+  {"id": "order", "text": "NOT ON SIZE ERROR written before ON SIZE ERROR", "observable": "yes", "restricts": "no"},
+  {"id": "end-multiply", "text": "END-MULTIPLY", "observable": "yes", "restricts": "no"},
+  {"id": "no-on", "text": "the optional word ON left out of the SIZE ERROR phrases", "observable": "yes", "restricts": "no"},
+  {"id": "giving-identifiers", "text": "format 2 with identifier-1 and identifier-2", "observable": "yes", "restricts": "no"},
+  {"id": "giving-literals", "text": "format 2 with literal-1 and literal-2", "observable": "yes", "restricts": "no"},
+  {"id": "giving-receivers", "text": "format 2 with several identifier-3", "observable": "yes", "restricts": "no"},
+  {"id": "giving-rounded", "text": "format 2 with the rounded-phrase", "observable": "yes", "restricts": "no"},
+  {"id": "giving-size-error", "text": "format 2 with ON SIZE ERROR and NOT ON SIZE ERROR", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_25_3-2", "test-digest": "d8ae63a58c891471", "shows": ["giving"], "how": "read", "reader": "opus"},
-  {"test": "g2mul03_rounded_each_format", "test-digest": "6083a5fd7b598cd0", "shows": ["literal-by", "receivers", "rounded", "size-error", "giving"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_25_3-2", "test-digest": "d8ae63a58c891471", "shows": ["giving-identifiers", "giving-literals", "giving-receivers"], "how": "read", "reader": "opus"},
+  {"test": "g2mul03_rounded_each_format", "test-digest": "6083a5fd7b598cd0", "shows": ["literal-by", "receivers", "rounded", "size-error", "not-size-error", "end-multiply", "giving-literals", "giving-receivers", "giving-rounded", "giving-size-error"], "how": "read", "reader": "opus"},
   {"test": "l1c04_arith_multiple_receivers", "test-digest": "6c878fc13389e410", "shows": ["identifier-by", "receivers"], "how": "read", "reader": "opus"},
-  {"test": "phrase_order_arithmetic", "test-digest": "8ee6647f6da91ecd", "shows": ["literal-by", "size-error"], "how": "read", "reader": "opus"}]}
+  {"test": "phrase_order_arithmetic", "test-digest": "8ee6647f6da91ecd", "shows": ["literal-by", "size-error", "not-size-error", "order", "end-multiply"], "how": "read", "reader": "opus"}]}

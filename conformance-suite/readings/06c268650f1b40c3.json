@@ -4,9 +4,10 @@
   {"id": "ascending", "text": "a) from the lowest value of the contents of the data items identified by the key data-names to the highest value", "observable": "yes", "restricts": "no"},
   {"id": "descending", "text": "b) from the highest value of the contents of the data items identified by the key data-names to the lowest value", "observable": "yes", "restricts": "no"},
   {"id": "comparison", "text": "according to the rules for comparison of operands in a relation condition", "observable": "yes", "restricts": "no"},
-  {"id": "transitive", "text": "The words ASCENDING and DESCENDING are transitive across all occurrences of data-name-1 until another occurrence of the word ASCENDING or DESCENDING is encountered", "observable": "yes", "restricts": "no"}],
+  {"id": "transitive-ascending", "text": "the word ASCENDING applies to every following data-name-1 until another ASCENDING or DESCENDING", "observable": "yes", "restricts": "no"},
+  {"id": "transitive-descending", "text": "the word DESCENDING applies to every following data-name-1 until another ASCENDING or DESCENDING", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_9_24_4-3", "test-digest": "4603546ea4717c9b", "shows": ["significance", "ascending", "descending", "transitive"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "l1c18_merge_key_order_ties", "test-digest": "40387ecf77baa63b", "shows": ["significance", "ascending", "descending", "comparison", "transitive"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb8480_sort_merge_national_numeric_key", "test-digest": "65940e8875fc53a0", "shows": ["ascending", "descending", "comparison"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "w85_l1c18_merge_key_order_ties", "test-digest": "9f9d5721bb4a399c", "shows": ["significance", "ascending", "descending", "comparison", "transitive"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "GR-14_9_24_4-3", "test-digest": "4603546ea4717c9b", "shows": ["significance", "ascending", "descending", "transitive-descending"], "how": "read", "reader": "opus"},
+  {"test": "l1c18_merge_key_order_ties", "test-digest": "40387ecf77baa63b", "shows": ["significance", "ascending", "descending", "comparison", "transitive-descending"], "how": "read", "reader": "opus"},
+  {"test": "pb8480_sort_merge_national_numeric_key", "test-digest": "65940e8875fc53a0", "shows": ["ascending", "descending", "comparison"], "how": "read", "reader": "opus"},
+  {"test": "w85_l1c18_merge_key_order_ties", "test-digest": "9f9d5721bb4a399c", "shows": ["significance", "ascending", "descending", "comparison", "transitive-descending"], "how": "read", "reader": "opus"}]}

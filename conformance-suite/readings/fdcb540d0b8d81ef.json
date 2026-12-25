@@ -1,7 +1,12 @@
 {"rule-digest": "fdcb540d0b8d81ef",
  "parts": [
   {"id": "clause", "text": "the ALL phrase is specified in the SHARING clause of the file control entry", "observable": "yes", "restricts": "yes"},
-  {"id": "statement", "text": "the ALL phrase is specified on the OPEN statement", "observable": "yes", "restricts": "yes"}],
+  {"id": "statement", "text": "the ALL phrase is specified on the OPEN statement", "observable": "yes", "restricts": "yes"},
+  {"id": "other-phrase", "text": "a SHARING phrase other than ALL on the OPEN statement: the LOCK MODE clause is not required, whatever the SHARING clause says", "observable": "yes", "restricts": "no"},
+  {"id": "apply-commit", "text": "a file subject to an APPLY COMMIT clause needs no LOCK MODE clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "SR-14_9_27_3-8", "test-digest": "25dfcdf815c4f1f5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "open-sharing-all-without-lock-mode", "test-digest": "82964d981a3f24ac", "shows": ["statement"], "how": "read", "reader": "opus"},
-  {"test": "sharing-all-no-lockmode", "test-digest": "6870e2b6a8a6db23", "shows": ["clause"], "how": "read", "reader": "opus"}]}
+  {"test": "open-sharing-all-without-lock-mode-control", "test-digest": "4e30bbdedc33873e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "sharing-all-no-lockmode", "test-digest": "6870e2b6a8a6db23", "shows": ["clause"], "how": "read", "reader": "opus"},
+  {"test": "sharing-all-no-lockmode-control", "test-digest": "d5dea51556bbfee6", "shows": [], "how": "read", "reader": "opus"}]}

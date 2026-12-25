@@ -1,11 +1,16 @@
 {"rule-digest": "b55a67ce6ea9c085",
  "parts": [
-  {"id": "not-read", "text": "the immediately previous statement shall have been a successful READ; if not, '43' and unsuccessful", "observable": "yes", "restricts": "no"},
-  {"id": "replaces", "text": "For a successful REWRITE statement, the record that was accessed by the READ statement is logically replaced", "observable": "yes", "restricts": "no"}],
+  {"id": "not-read", "text": "sequential access: the immediately previous statement was no READ: '43' and unsuccessful", "observable": "yes", "restricts": "no"},
+  {"id": "unsuccessful-read", "text": "sequential access: the immediately previous statement was a READ that was not successful: '43' and unsuccessful", "observable": "yes", "restricts": "no"},
+  {"id": "replaces", "text": "a successful REWRITE replaces the record that was accessed by the READ statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VIII_1_3_4-L2_5", "test-digest": "ad31fe334ec8646a", "shows": ["not-read"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "1985-GR-VII_1_3_5-4", "test-digest": "d69556cf731766cc", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "delete_rewrite_without_read_43", "test-digest": "e85236324401694d", "shows": ["not-read", "replaces"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "l1c25_rewrite_position_unaffected", "test-digest": "eeb7d5dc0a07cba9", "shows": ["replaces"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "l1m8_rewrite_unsuccessful_no_update", "test-digest": "e547eb8bba6ac817", "shows": ["not-read"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb5579_indexed_write_rewrite_keys_2002", "test-digest": "79b98cb06eeed84c", "shows": ["replaces"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "1985-GR-VIII_1_3_4-L2_5", "test-digest": "ad31fe334ec8646a", "shows": ["not-read"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VII_1_3_5-4", "test-digest": "d69556cf731766cc", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "delete_rewrite_without_read_43", "test-digest": "e85236324401694d", "shows": ["not-read", "replaces"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf26_01-use-85", "test-digest": "a27bdd5ef4f8ec2c", "shows": ["not-read"], "how": "read", "reader": "opus"},
+  {"test": "l1c25_rewrite_position_unaffected", "test-digest": "eeb7d5dc0a07cba9", "shows": ["replaces"], "how": "read", "reader": "opus"},
+  {"test": "l1m8_rewrite_unsuccessful_no_update", "test-digest": "e547eb8bba6ac817", "shows": ["not-read"], "how": "read", "reader": "opus"},
+  {"test": "pb1190_varying_advancing_bounds-max-indexed-use-85", "test-digest": "43e5aaf1fc3a78d9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1190_varying_advancing_bounds-max-use-85", "test-digest": "310d16a253d254db", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1190_varying_advancing_bounds-min-use-85", "test-digest": "4cadff665040eb07", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5579_indexed_write_rewrite_keys_2002", "test-digest": "79b98cb06eeed84c", "shows": ["replaces"], "how": "read", "reader": "opus"}]}
