@@ -4,13 +4,15 @@
       *>    2002-SR-13.16.61.2-4, SR-13.18.63.3-5,
       *>    2014-SR-13.18.63.2-5, 2002-SR-13.16.61.2-5,
       *>    SR-13.18.63.3-7, SR-13.18.63.3-3, 2014-SR-13.18.63.2-3,
-      *>    2002-SR-13.16.61.2-3]
+      *>    2002-SR-13.16.61.2-3, SR-13.18.63.3-2,
+      *>    2014-SR-13.18.63.2-2, 2002-SR-13.16.61.2-2]
       *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> The control of value-signed-literal-unsigned-report-item,
       *> value-numeric-literal-alphanumeric-report-item,
+      *> value-nonnumeric-literal-numeric-report-item,
       *> value-alphanumeric-literal-national-report-item and
       *> value-national-literal-edited-report-item: each literal fits
       *> its item.

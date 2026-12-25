@@ -1,18 +1,19 @@
       *>--- conformance-case
       *> id: value-object-of-unrelated-class
-      *> rules: [GR-9.3.6-L3.5, 2014-GR-9.3.6-L3.5]
-      *> flag: {kind: syntax, at: {from: 2002}, why: "A syntax rule of
-      *>    INVOKE asks of a typed invocation what this matching rule
-      *>    asks"}
+      *> rules: [2002-SR-14.8.22.2-5, SR-14.9.23.3-5,
+      *>    2014-SR-14.9.22.2-5]
+      *> flag: {kind: syntax, at: {from: 2002}}
       *> control: value_object_of_subclass
       *> source-format: fixed
       *>---
-      *> §2014:9.3.6 GRL3.5: "may be a receiving data item in a SET
-      *> statement with the parameter of the invocation as a sending
-      *> data item"
-      *> The argument is a reference to an object of a class that is not
-      *> the class of the parameter or a subclass of it, so a SET
-      *> statement could not move it there and no method matches.
+      *> §2014:14.9.22.2 SR5 c) (§2023:14.9.23.3 SR5, §2002:14.8.22.2
+      *> SR5): "The rules for conformance as specified in 14.8,
+      *> Conformance for parameters and returning items, apply." For a
+      *> parameter that is an object reference they are those of a SET
+      *> statement with the argument as the sending operand
+      *> (§2014:14.8.1.2.2). The argument is a reference to an object of
+      *> a class that is not the class of the parameter or a subclass
+      *> of it. Fails if any object reference conforms to another.
        IDENTIFICATION DIVISION.
        INTERFACE-ID. VALOBJFA.
        PROCEDURE DIVISION.

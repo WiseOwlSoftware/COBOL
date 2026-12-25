@@ -14,8 +14,8 @@
       *> is a noninteger literal".
       *> 16777217 is 2**24 + 1: 25 significant bits, and binary32 holds
       *> 24. It is an integer literal, so exception b) does not apply.
-      *> The item has no PICTURE clause: its USAGE clause alone gives the
-      *> range.
+      *> The value lies within the range of binary32, so it is refused
+      *> for its trailing digits alone.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7715A.
        DATA DIVISION.

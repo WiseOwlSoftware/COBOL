@@ -1,11 +1,11 @@
       *>--- conformance-case
-      *> id: 2014-GR-9_3_5_2-6-7-control
-      *> rules: [2014-GR-9.3.5.2-6, 2014-GR-9.3.8.1.2-6,
+      *> id: 2014-GR-9_3_5_2-6-12-control
+      *> rules: [2014-GR-9.3.8.1.2-6,
       *>    2002-GR-9.3.7.1.2-6, GR-9.3.8.2.3-6]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
-      *> The control of 2014-GR-9_3_5_2-6-7: the same program without
+      *> The control of 2014-GR-9_3_5_2-6-12: the same program without
       *> the violation.
        IDENTIFICATION DIVISION.
        CLASS-ID. BA INHERITS FROM BASE.
@@ -19,7 +19,7 @@
        METHOD-ID. M.
        DATA DIVISION.
        LINKAGE SECTION.
-       01 P PIC X ANY LENGTH.
+       01 P PIC S9(3) SIGN LEADING SEPARATE.
        PROCEDURE DIVISION RETURNING P.
            CONTINUE.
        END METHOD M.
@@ -37,7 +37,7 @@
        METHOD-ID. M OVERRIDE.
        DATA DIVISION.
        LINKAGE SECTION.
-       01 P PIC X ANY LENGTH.
+       01 P PIC S9(3) SIGN LEADING SEPARATE.
        PROCEDURE DIVISION RETURNING P.
            CONTINUE.
        END METHOD M.
