@@ -6,9 +6,12 @@
       *> source-format: fixed
       *>---
       *> §2002:6.1.2.1 SR8 - "A floating debugging indicator shall not
-      *> be specified on a line that contains a fixed debugging indicator
-      *> or a fixed continuation indicator": >>D on a line whose
-      *> indicator area holds the fixed continuation indicator '-'.
+      *> be specified on a line that contains": the indicator area of
+      *> the marked line holds the fixed continuation indicator. The
+      *> continued line ends with a whole character-string, so the text
+      *> is right but for the two indicators. The control marks a
+      *> floating indicator without the other, because debugging
+      *> indicators are obsolete at 2002.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2FDI05.
        ENVIRONMENT DIVISION.
@@ -16,6 +19,6 @@
        SOURCE-COMPUTER. SUITE-COMPUTER WITH DEBUGGING MODE.
        PROCEDURE DIVISION.
        P1.
-           DISPLAY "A"
-<<    -    >>D DISPLAY "D".
+           IF 5 = FUNCTION ABS(
+<<    -    >>D 5) DISPLAY "D".
            STOP RUN.

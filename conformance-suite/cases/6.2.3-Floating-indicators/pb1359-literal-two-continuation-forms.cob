@@ -2,7 +2,7 @@
       *> id: pb1359-literal-two-continuation-forms
       *> rules: [SR-6.2.3.2-4, 2014-SR-6.2.2.1-4, 2002-SR-6.1.2.1-4]
       *> flag: {kind: syntax, at: {from: 2002}}
-      *> control: floating_continuation_in_fixed_form
+      *> control: pb1359-literal-two-continuation-forms-control
       *> source-format: fixed
       *>---
       *> §2023:6.2.3.2 SR4: "A given literal shall not be continued with

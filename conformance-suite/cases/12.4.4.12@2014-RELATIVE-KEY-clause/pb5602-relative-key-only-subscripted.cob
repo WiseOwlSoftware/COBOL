@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb5602-relative-key-only-subscripted
-*> rules: [2014-SR-12.4.4.7.2-1, 2014-SR-12.4.4.12.2-1]
+*> rules: [2014-SR-12.4.4.12.2-1]
 *> flag: {kind: syntax, at: [2014]}
 *> control: pb5602-relative-key-only-subscripted-control
 *> source-format: free

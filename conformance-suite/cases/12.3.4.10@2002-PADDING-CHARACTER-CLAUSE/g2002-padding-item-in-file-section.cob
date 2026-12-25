@@ -6,8 +6,10 @@
       *> requires: [padding-character-removed-2014]
       *> source-format: fixed
       *>---
-      *> Data-name-1 of the PADDING CHARACTER clause is defined in the file
-      *> section.
+      *> §2002:12.3.4.10.2 SR3 - "defined in the working-storage,
+      *> local-storage, or linkage section": PAD-F is defined in the
+      *> file section. The PADDING CHARACTER clause is obsolete at 2002,
+      *> so the control marks its own.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PADTEST.
        ENVIRONMENT DIVISION.

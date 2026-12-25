@@ -7,7 +7,7 @@
       *> The control of 2014-SR-12_3_7_2-2-4:
       *> the same program without the violation.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. S021PK.
+       PROGRAM-ID. S021PK AS "Z".
        PROCEDURE DIVISION.
            GOBACK.
        END PROGRAM S021PK.
@@ -16,7 +16,7 @@
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
-           PROGRAM S021PK AS "S021PK".
+           PROGRAM S021PK AS "Z".
        PROCEDURE DIVISION.
            STOP RUN.
        END PROGRAM S021L1K.

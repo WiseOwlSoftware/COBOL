@@ -13,5 +13,5 @@
        SOURCE-COMPUTER. SUITE-COMPUTER WITH DEBUGGING MODE.
        PROCEDURE DIVISION.
        P1.
-      D    DISPLAY "D".
+<<    D   DISPLAY "D".
            STOP RUN.

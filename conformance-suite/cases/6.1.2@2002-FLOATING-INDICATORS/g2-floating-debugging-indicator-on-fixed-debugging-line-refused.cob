@@ -6,9 +6,11 @@
       *> source-format: fixed
       *>---
       *> §2002:6.1.2.1 SR8 - "A floating debugging indicator shall not
-      *> be specified on a line that contains a fixed debugging indicator
-      *> or a fixed continuation indicator": >>D on a line whose
-      *> indicator area holds the fixed debugging indicator D.
+      *> be specified on a line that contains a fixed debugging
+      *> indicator": the indicator area of the marked line holds the
+      *> fixed debugging indicator D. The control marks a line with the
+      *> fixed indicator alone, because debugging lines are obsolete at
+      *> 2002.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2FDI04.
        ENVIRONMENT DIVISION.

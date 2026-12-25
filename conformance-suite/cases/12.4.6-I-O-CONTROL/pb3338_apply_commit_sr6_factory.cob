@@ -1,15 +1,13 @@
 *>--- conformance-case
 *> id: pb3338_apply_commit_sr6_factory
 *> rules: [SR-12.4.6.3.3-6, SR-9.1.18.6-p1]
+*> flag: {kind: syntax, at: {from: 2023}}
+*> control: pb3338_apply_commit_sr6_factory-control
+*> requires: [A.3-6, A.4.3]
 *> source-format: free
-*> portable: unverified
 *>---
-*> kb/Work PB3338 - ISO 12.4.6.3.3 SR6: "This clause shall not be specified in a class, factory, or interface
-*> definition." and ISO 9.1.18.6: "APPLY COMMIT clauses, and the COMMIT and ROLLBACK statements are not permitted
-*> in factory and object classes". The shape: a factory definition's I-O-CONTROL paragraph writes the clause over
-*> its own RELATIVE file. A class definition's own environment division has no INPUT-OUTPUT SECTION (12.4.3 SR1),
-*> so a factory or an instance definition is where the clause can be written. The clause is accepted for a
-*> RELATIVE file in a program, so the only refusal this program can draw is SR6's, by name (COBOL4709).
+*> §2023:12.4.6.3.3 SR6 - "This clause shall not be specified in a class, factory, or interface
+*> definition": a factory definition has it.
        IDENTIFICATION DIVISION.
        CLASS-ID. PB3338F6 INHERITS FROM BASE.
        ENVIRONMENT DIVISION.
@@ -25,7 +23,7 @@
                ORGANIZATION IS RELATIVE
                RELATIVE KEY IS RK.
        I-O-CONTROL.
-           APPLY COMMIT ON RELF.
+           APPLY COMMIT ON RELF. *> <<
        DATA DIVISION.
        FILE SECTION.
        FD RELF.
@@ -35,3 +33,8 @@
        PROCEDURE DIVISION.
        END FACTORY.
        END CLASS PB3338F6.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB3338F6M.
+       PROCEDURE DIVISION.
+           STOP RUN.
+       END PROGRAM PB3338F6M.

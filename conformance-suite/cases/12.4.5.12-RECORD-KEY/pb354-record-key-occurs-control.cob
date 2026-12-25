@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb354-record-key-occurs-control
-*> rules: [SR-12.4.5.12.3-1, SR-12.4.5.6.3-1]
+*> rules: [SR-12.4.5.12.3-1]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

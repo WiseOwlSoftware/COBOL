@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 2014-SR-12_4_4_11_2-1
-      *> rules: [2014-SR-12.4.4.11.2-1, 2014-SR-12.4.4.5.2-1]
+      *> rules: [2014-SR-12.4.4.11.2-1]
       *> flag: {kind: syntax, at: [2014]}
       *> control: 2014-SR-12_4_4_11_2-1-control
       *> source-format: fixed

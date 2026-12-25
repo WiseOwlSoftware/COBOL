@@ -2,7 +2,7 @@
       *> id: pb1492-national-literal-fixed-continuation
       *> rules: [SR-6.3.5-1, SR-6.3.5-p5, 2014-SR-6.3.4-p6]
       *> flag: {kind: syntax, at: {from: 2002}}
-      *> control: floating_continuation_in_fixed_form
+      *> control: pb1492-national-literal-fixed-continuation-control
       *> source-format: fixed
       *>---
       *> §2023:6.3.5: "National literals may be continued only with a

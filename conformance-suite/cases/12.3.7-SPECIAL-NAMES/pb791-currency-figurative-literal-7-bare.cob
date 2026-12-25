@@ -6,17 +6,17 @@
       *> control: pb791-currency-figurative-literal-7-bare-control
       *> source-format: fixed
       *>---
-      *> kb/Work PB791 - ISO 12.3.7.3 SR18: "Literal-7 shall be an alphanumeric or national literal that is not a
-      *> figurative constant" (cite.py --check 12.3.7.3 "Literal-7 shall be an alphanumeric or national literal that
-      *> is not a figurative constant"). SPACE is a figurative constant, so the clause is refused UNDER SR18. It used
-      *> to draw SR22's one-character rule, a message false about the source (LiteralCharsOf decoded the word SPACE
-      *> as its own five-letter spelling).
+      *> §2023:12.3.7.3 SR18 - "Literal-7 shall be an alphanumeric or
+      *> national literal that is not a figurative constant": ALL "U" is
+      *> a figurative constant, and the character it stands for is one
+      *> that a currency symbol may be, so nothing but the figurative
+      *> constant is wrong.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. NEGPB791A.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
-<<         CURRENCY SIGN IS SPACE.
+<<         CURRENCY SIGN IS ALL "U".
        DATA DIVISION.
        PROCEDURE DIVISION.
        MAIN-PARA.

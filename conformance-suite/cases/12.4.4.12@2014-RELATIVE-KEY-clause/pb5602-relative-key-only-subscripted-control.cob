@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb5602-relative-key-only-subscripted-control
-*> rules: [2014-SR-12.4.4.7.2-1, 2014-SR-12.4.4.12.2-1]
+*> rules: [2014-SR-12.4.4.12.2-1]
 *> accept: [2014]
 *> source-format: free
 *>---

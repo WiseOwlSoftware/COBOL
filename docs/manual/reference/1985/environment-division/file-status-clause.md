@@ -152,11 +152,19 @@ CLOSE A CLOSED FILE: 42
 ## Proven by
 
 <!-- generated:proven-by -->
-12 conformance-suite test(s) name a rule of this entry in their header:
+20 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.3.4.7@2002-FILE-STATUS-CLAUSE/g2fst02-status-item-in-cd-record`
 - `conformance-suite/cases/12.3.4.7@2002-FILE-STATUS-CLAUSE/g2fst02-status-item-in-cd-record-control`
+- `conformance-suite/cases/12.3.4.7@2002-FILE-STATUS-CLAUSE/g85-file-status-in-file-section`
+- `conformance-suite/cases/12.3.4.7@2002-FILE-STATUS-CLAUSE/g85-file-status-in-file-section-control`
+- `conformance-suite/cases/12.3.4.7@2002-FILE-STATUS-CLAUSE/g85-file-status-numeric`
+- `conformance-suite/cases/12.3.4.7@2002-FILE-STATUS-CLAUSE/g85-file-status-numeric-control`
+- `conformance-suite/cases/12.3.4.7@2002-FILE-STATUS-CLAUSE/g85-file-status-three-characters`
+- `conformance-suite/cases/12.3.4.7@2002-FILE-STATUS-CLAUSE/g85-file-status-three-characters-control`
 - `conformance-suite/cases/VII.2.5@1985-FILE-STATUS-CLAUSE/1985-SR-VII_2_5_3-1`
+- `conformance-suite/cases/VII.2.5@1985-FILE-STATUS-CLAUSE/g85-file-status-in-report-section`
+- `conformance-suite/cases/VII.2.5@1985-FILE-STATUS-CLAUSE/g85-file-status-in-report-section-control`
 - `conformance-suite/cases/VII.2.5@1985-FILE-STATUS-CLAUSE/g85_bf10_06`
 - `conformance-suite/cases/VII.2.5@1985-FILE-STATUS-CLAUSE/g85_bf20_01`
 - `conformance-suite/cases/VII.2.5@1985-FILE-STATUS-CLAUSE/g85_f17_01`

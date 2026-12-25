@@ -1,1 +1,0 @@
-           DISPLAY ADDRESS OF G.

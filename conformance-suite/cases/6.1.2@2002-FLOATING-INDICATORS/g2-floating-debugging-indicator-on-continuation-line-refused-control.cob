@@ -13,6 +13,6 @@
        SOURCE-COMPUTER. SUITE-COMPUTER WITH DEBUGGING MODE.
        PROCEDURE DIVISION.
        P1.
-           DISPLAY "A"
-           >>D DISPLAY "D".
+           IF 5 = FUNCTION ABS(
+<<         >>D 5) DISPLAY "D".
            STOP RUN.

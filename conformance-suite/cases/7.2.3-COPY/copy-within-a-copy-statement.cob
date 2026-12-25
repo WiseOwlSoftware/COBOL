@@ -2,7 +2,7 @@
       *> id: copy-within-a-copy-statement
       *> rules: [SR-7.2.3.3-1, 2014-SR-7.2.2.2-1, 2002-SR-7.1.2.2-1]
       *> flag: {kind: syntax, at: {from: 2002}}
-      *> control: copy_two_statements_partial_word
+      *> control: copy-within-a-copy-statement-control
       *> files: [CPWHOLE.cpy, CPWORD.cpy]
       *> source-format: fixed
       *>---
@@ -14,7 +14,7 @@
        PROGRAM-ID. CPTWO.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-<<     COPY CPWHOLE REPLACING ==AA== BY COPY CPWORD.
+<<     COPY CPWHOLE REPLACING ==AA== BY ==BB== COPY CPWORD.
        01 OWN PIC X.
        COPY CPWORD.
        PROCEDURE DIVISION.

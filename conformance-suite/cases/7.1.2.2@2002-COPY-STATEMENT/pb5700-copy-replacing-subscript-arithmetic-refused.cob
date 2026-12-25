@@ -6,14 +6,11 @@
       *> files: [PB5700S.cpy]
       *> source-format: fixed
       *>---
-      *> §2002:7.1.2.2 SR9 - "If subscripting is specified, it shall not
-      *> include any arithmetic expressions as subscripts with the
-      *> exception of a single literal or identifier, or an identifier
-      *> plus or minus an integer".
-      *> Text-1 is T(I * 2): its subscript is an arithmetic expression,
-      *> so the program is refused at 2002 and at 2014 (§2014:7.2.2.2
-      *> SR9 has the same text). COBOL-2023 removed the identifier
-      *> operand (COBOL0902).
+      *> §2002:7.1.2.2 SR9 - "it shall not include any arithmetic
+      *> expressions as subscripts with the exception of a single
+      *> literal or identifier, or an identifier plus or minus an
+      *> integer": the subscript of text-1 is the expression I * 2.
+      *> Text-1 is archaic, so the control marks its own COPY statement.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5700G.
        ENVIRONMENT DIVISION.

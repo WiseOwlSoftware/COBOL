@@ -182,7 +182,7 @@ FIRSTSECOND
 ## Proven by
 
 <!-- generated:proven-by -->
-63 conformance-suite test(s) name a rule of this entry in their header:
+65 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/6.1.2@2002-FLOATING-INDICATORS/g2002-continued-literal-without-quotation-symbol`
 - `conformance-suite/cases/6.1.2@2002-FLOATING-INDICATORS/g2002-continued-literal-without-quotation-symbol-control`
@@ -194,6 +194,8 @@ FIRSTSECOND
 - `conformance-suite/cases/6.3.5-Continuation-of-lines/pb8148_hyphen_line_between_words`
 - `conformance-suite/cases/IV.7.2@1985-REFERENCE-FORMAT-REPRESENTATION/1985-SR-IV_7_2_3-p1`
 - `conformance-suite/cases/IV.7.2@1985-REFERENCE-FORMAT-REPRESENTATION/1985-SR-IV_7_2_5-p1`
+- `conformance-suite/cases/IV.7.2@1985-REFERENCE-FORMAT-REPRESENTATION/g85-continuation-line-text-in-area-a`
+- `conformance-suite/cases/IV.7.2@1985-REFERENCE-FORMAT-REPRESENTATION/g85-continuation-line-text-in-area-a-control`
 - `conformance-suite/cases/IV.7.2@1985-REFERENCE-FORMAT-REPRESENTATION/pb5924-continuation-literal-area-a-85`
 - `conformance-suite/cases/IV.7.2@1985-REFERENCE-FORMAT-REPRESENTATION/pb5924-continuation-no-quote-85`
 - `conformance-suite/cases/IV.7.2@1985-REFERENCE-FORMAT-REPRESENTATION/pb5924-continuation-quote-85`

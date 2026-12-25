@@ -6,11 +6,11 @@
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *>---
-      *> §2002:10.5.2 SR4 (COBOL compilation group). A refusal: the rule
-      *> forbids line 9 of the program below, and WiseOwl refuses it at
-      *> 2002 with COBOL1519 there; a compiler that accepts it fails.
-      *> Placed from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:10.5.2 SR4 - "The data division of a method in a class
+      *> definition shall not contain a communication section": the
+      *> method M1 of the class has one. A communication section is
+      *> obsolete at 2002, so the control marks the one it writes in a
+      *> program.
        IDENTIFICATION DIVISION.
        CLASS-ID. CLS1.
        IDENTIFICATION DIVISION.
@@ -25,3 +25,9 @@
        END METHOD M1.
        END FACTORY.
        END CLASS CLS1.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. S2SR104M.
+       ENVIRONMENT DIVISION.
+       PROCEDURE DIVISION.
+           STOP RUN.
+       END PROGRAM S2SR104M.

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb773-sd-file-status-clause
-*> rules: [SR-12.4.5.2-13, 2014-SR-12.4.4.2-12, 2002-SR-12.3.4.2-13]
+*> rules: [SR-12.4.5.2-11, 2014-SR-12.4.4.2-11, 2002-SR-12.3.4.2-12]
 *> flag: {kind: syntax, at: {from: 2002}}
 *> control: pb773-sd-file-status-clause-control
 *> source-format: free

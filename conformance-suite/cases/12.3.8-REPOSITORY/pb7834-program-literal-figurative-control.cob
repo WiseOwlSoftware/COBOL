@@ -7,7 +7,7 @@
       *> The control of pb7834-program-literal-figurative:
       *> the same program without the violation.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB7834P1K.
+       PROGRAM-ID. PB7834P1K AS "Z".
        PROCEDURE DIVISION.
            GOBACK.
        END PROGRAM PB7834P1K.
@@ -16,7 +16,7 @@
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
-           PROGRAM PB7834P1K AS "PB7834P1K".
+           PROGRAM PB7834P1K AS "Z".
        PROCEDURE DIVISION.
            STOP RUN.
        END PROGRAM PB7834M1K.

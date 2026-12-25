@@ -14,5 +14,5 @@
        PROCEDURE DIVISION.
        P1.
            DISPLAY "A"
-       >>D DISPLAY "B".
+<<     >>D DISPLAY "B".
            STOP RUN.

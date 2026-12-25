@@ -2,7 +2,7 @@
       *> id: suite23-flag-02-inside-a-statement
       *> rules: [SR-7.3.14.3-1]
       *> flag: {kind: syntax, at: {from: 2023}}
-      *> control: suite23_flag_02_between_clauses_and_statements
+      *> control: suite23-flag-02-inside-a-statement-control
       *> source-format: fixed
       *>---
       *> §2023:7.3.14.3 SR1: "The FLAG-02 directive may be specified

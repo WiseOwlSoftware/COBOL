@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2mid08-set-property-returning-control
-      *> rules: [2002-SR-11.6.2-7, 2014-SR-11.7.2-7]
-      *> accept: [2002, 2014]
+      *> rules: [2002-SR-11.6.2-7, 2014-SR-11.7.2-7, SR-11.7.3-7]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> The control of g2mid08-set-property-returning:
@@ -18,9 +18,10 @@
        METHOD-ID. SET PROPERTY PX.
        DATA DIVISION.
        LINKAGE SECTION.
+       01  LK-A PIC X.
        01  LK-R PIC X.
-       PROCEDURE DIVISION USING LK-R.
-           MOVE "R" TO LK-R.
+       PROCEDURE DIVISION USING LK-A.
+           CONTINUE.
        END METHOD.
        END OBJECT.
        END CLASS G2MIDRK.

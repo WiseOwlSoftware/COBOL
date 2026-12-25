@@ -7,8 +7,9 @@
       *>---
       *> §2002:6.1.2.1 SR7 - "A floating debugging indicator may be
       *> preceded on a line only by zero or more space characters": a
-      *> >>D after the program text DISPLAY "A" on the same line is no
-      *> debugging line, and the line is refused at the '>'.
+      *> DISPLAY statement stands before it on the marked line. The
+      *> indicator is obsolete at 2002, so the control marks the line of
+      *> its own.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2FDI03.
        ENVIRONMENT DIVISION.

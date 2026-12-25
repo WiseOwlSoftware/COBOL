@@ -6,12 +6,10 @@
       *> requires: [padding-character-removed-2014]
       *> source-format: fixed
       *>---
-      *> §2002:12.3.4.10.2 SR3 (PADDING CHARACTER clause). A refusal:
-      *> the rule forbids line 8 of the program below, and WiseOwl
-      *> refuses it at 2002 with COBOL6848 there; a compiler that
-      *> accepts it fails. Placed from the confirmation pass's redraft
-      *> (WRONG original) by scripts/spec/place_witnesses.py (kb/Work
-      *> PB4995).
+      *> §2002:12.3.4.10.2 SR3 - "Data-name-1 shall be a one-character
+      *> data item of category alphanumeric": PAD-CHAR has two
+      *> characters. The PADDING CHARACTER clause is obsolete at 2002,
+      *> so the control marks its own.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PADTEST.
        ENVIRONMENT DIVISION.
