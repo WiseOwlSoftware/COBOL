@@ -870,13 +870,15 @@ obligation table gains the second and third kinds; a row is never counted as sho
 
 ### 6.4 Real-terminal tests, a small set per platform
 
-The scripted tests prove the rules; these prove the device layer. Each runs a compiled program in a pseudo-terminal, types into it, feeds
-everything it wrote to the ECMA-48 interpreter, and compares the interpreter's grid with the expected screen. Windows: a pseudoconsole
-(`CreatePseudoConsole`), whose output is the console host's own re-rendering and not the bytes the program wrote (M2), which is why the
-comparison is on the interpreted grid. Linux and macOS: a pty. The harness asserts that the program never sent a cursor-position request
-(M4).
+The scripted tests prove the rules; these prove the device layer. Each runs a program in a pseudo-terminal, types into it, feeds
+everything the terminal was sent to the ECMA-48 interpreter, and compares the interpreter's grid with the expected screen. Windows: a
+pseudoconsole (`CreatePseudoConsole`), whose output is the console host's own re-rendering and not the bytes the program wrote (M2), which
+is why the comparison is on the interpreted grid. Linux: a pty that the `script` command of util-linux makes; the shell inside it gives
+the pty its size (`stty rows cols`), and a resize is `stty -F` on the pty from outside. The harness asserts that the program never sent a
+cursor-position request (M4).
 
-1. A screen with every attribute and two colors is drawn where it should be, and the program's later device DISPLAY lands below it.
+1. A screen with every attribute and two colors is drawn where it should be; a device DISPLAY after it writes at the screen's cursor (rows
+   U4 and I13); what is written after the run unit ended stands below the screen.
 2. Two fields, text, Tab, text, Enter: the data items, CRT status 0000, the cursor locator.
 3. F3 and Page Down: CRT status 1003 and 2002.
 4. A CJK character and a combining character in a field: the following field starts at its own column.
@@ -886,10 +888,21 @@ comparison is on the interpreted grid. Linux and macOS: a pty. The harness asser
 
 They run on the Windows and Linux legs of CI. macOS is section 9, question 3.
 
-The Windows harness is `PseudoConsole` of the Unit tests, and the program it runs is `tests/WiseOwl.Cobol.Tests.TerminalDriver`, which
-drives the console terminal with no compiler between (`PseudoTerminalTests`: tests 1, 4 for the CJK character, 5, 6 and 7, and a device
-ACCEPT and DISPLAY in screen mode). Tests 2 and 3 are the engine's over the scripted terminal until a compiled program runs in the harness.
-The combining character of test 4 is not judged on Windows (M8). The Linux pty harness is not built.
+The harness is `PseudoTerminal` of the Unit tests: `PseudoConsole` on Windows, over `PseudoConsoleChild` of the shared test code (which
+the console runs of the conformance tests use as well), and `PseudoTty` on Linux. A shell runs the program in it and writes
+`PROGRAM ENDED` with the exit code after it, at the terminal's cursor, which shows where a terminal that left screen mode stands. Every
+wait is bounded by the harness unit.
+
+- `ScreenProgramTerminalTests` compiles COBOL programs and runs each as a process of its own in the pseudo-terminal: tests 1, 2, 3 and 7,
+  and one program on pipes with no terminal at all (a carriage return ends its screen ACCEPT the moment it arrives, and the device ACCEPT
+  after it reads the next line).
+- `PseudoTerminalTests` runs `tests/WiseOwl.Cobol.Tests.TerminalDriver`, which drives the console terminal with no compiler between:
+  tests 1, 4, 5, 6 and 7, a device ACCEPT and DISPLAY in screen mode with standard error, a log of device DISPLAY lines that scrolls the
+  screen, and keys typed before the program reads them, while its screen shows and before its first screen.
+
+Test 6 runs with the driver, because a test host's process tree ignores the keyboard's interrupt and the driver takes it back (M7); it
+shows the cursor and the rendition, and does not read the console mode back. On Windows the blink of test 1 and the combining character
+of test 4 are not judged (M8); on Linux both are.
 
 ## 7. What claiming the module obliges
 
@@ -1033,10 +1046,21 @@ Items 1, 4 and 5 are decided. Items 2 and 3 are open, one bare question each, wi
   the virtual screen's cursor, `Console.In.ReadLine` returned the line keyed there (with Backspace), and the next write started on the
   line below. This is L3's point, on Windows.
 
+- **M10.** In a Linux pty, for as long as the process has asked `System.Console` for no key, the terminal is in its line mode: `AB` and
+  Enter typed while the driver showed a screen appeared at the terminal's cursor, and the three keys read afterwards were `A`, `B` and a
+  line feed that `Console.ReadKey` does not call Enter. After one `Console.KeyAvailable` nothing typed was shown, and Enter was read as
+  Enter.
+- **M11.** In a Linux pty: `stty -F` on the pty from outside changed `Console.WindowHeight` and `Console.WindowWidth` between two keys;
+  the character U+0003 written to the pty ran `Console.CancelKeyPress`; `ESC O R` and `ESC [ 6 ~` were read as F3 and Page Down, as in
+  the Windows pseudoconsole; and with `Console.Out`, `Console.Error` and `Console.In` replaced in screen mode a line was written, read
+  with Backspace and written again as in M9. This is L3's point, on Linux.
+- **M12.** Sixty device DISPLAY lines from line 2 of a pty of 24 by 80, which scroll the screen 38 times: the terminal was sent 2,446
+  bytes in all, with two erases of the display, both before the first line.
+
 **Not measured, and marked as such where used:** macOS; a Native AOT publish; a classic Windows console host without virtual terminal
 processing; `tmux`, `screen` and serial consoles; GnuCOBOL's and Micro Focus's behavior for the rows of section 2.14 other than those a
 kb/Work note names (the numbers 2001, 2002 and 2005 and the handling of a numeric field are recalled, not measured); the licences of the
-libraries of section 5.1; how `Console.ReadKey` and a replaced `Console.In` interleave on a Linux terminal.
+libraries of section 5.1; whether the Linux leg of CI has the `script` command (it is in the essential package `bsdutils` of Ubuntu).
 
 **Least sure.**
 
@@ -1050,6 +1074,7 @@ libraries of section 5.1; how `Console.ReadKey` and a replaced `Console.In` inte
   against the text: that a numeric-edited PICTURE can hold characters NUMVAL-C refuses (which is why its unchanged field is transferred
   from the de-edited value), and that NUMVAL-C reads every form the device item writes, in each of the three editions.
 - **L3. Replacing the console's writer and reader in screen mode (section 5.4).** It keeps one rule for device output, but it is the part
-  with the most interaction with code we do not own, and it is not probed.
-- **L4. The cost of phase 3.** The device layer is small, but its tests need a pseudo-terminal harness on two or three systems, and that
-  harness is new test infrastructure justified only by this module.
+  with the most interaction with code we do not own. The pseudo-terminal tests exercise it on Windows and on Linux (M9, M11); macOS is
+  not measured.
+- **L4. The cost of phase 3.** The device layer is small, but its tests need a pseudo-terminal harness for each system, new test
+  infrastructure that this module and the console runs of the conformance tests use. It exists for Windows and Linux (section 6.4).
