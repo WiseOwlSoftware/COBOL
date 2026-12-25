@@ -83,6 +83,22 @@ public static class ReportLinePlacement
     public static long AnchorSeed(ReportLineKind kind, int value, long target) =>
         target - (kind == ReportLineKind.Step ? value : 0);
 
+    /// <summary>The smallest integer-1 of an absolute line that may be printed above a line described before it, because the earlier
+    /// line is absolute with a greater integer-1, or relative with a number the run decides: ISO §2023:13.18.35.3 SR6 a) and
+    /// e) allow the pair where the two are subject to different PRESENT WHEN clauses, and both can be present.
+    /// <see cref="long.MaxValue"/> when every line follows the one before it.</summary>
+    internal static long LowestReturn(ReportGroupLine[] lines)
+    {
+        long lowest = long.MaxValue, reached = 0;
+        foreach (var line in lines)
+        {
+            if (line.Kind != ReportLineKind.Absolute) { reached = long.MaxValue; continue; }
+            if (line.Value < reached) lowest = Math.Min(lowest, line.Value);
+            reached = Math.Max(reached, line.Value);
+        }
+        return lowest;
+    }
+
     /// <summary>The LINE-COUNTER a report heading's or page footing's NEXT GROUP clause leaves after the group's last line
     /// <paramref name="lastLine"/> (ISO §2023:13.18.37.4 GR3 a)/b) and GR5 a)/b); §1985:XIII.3.10.6 GR5 and
     /// §1985:XIII.3.10.9 GR5): absolute →

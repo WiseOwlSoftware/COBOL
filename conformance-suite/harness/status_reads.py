@@ -2,16 +2,18 @@
 """Run the portable tests under WiseOwl's I-O status trace and record what each does after a critical status (DESIGN-conformance-suite.md
 section 3.3, kb/Work PB6883); the reading itself, and the rule's text, are `critical_status.py`'s.
 
-    python conformance-suite/harness/status_reads.py --edition 85 --record [--cobol <cobol.exe>] [--jobs N]
-                                                                    run every portable test of the edition that declares a file
-                                                                    under WiseOwl with the I-O status trace, write wiseowl/status-reads/85/
+    python conformance-suite/harness/status_reads.py --edition 85 --record [--all] [--cobol <cobol.exe>] [--jobs N]
+                                                                    run the portable tests of the edition that declare a file and have
+                                                                    no current entry (--all: every one) under WiseOwl with the I-O
+                                                                    status trace, write wiseowl/status-reads/85/
     python conformance-suite/harness/status_reads.py --edition 85 --survey OUT.json [--cobol <cobol.exe>]
                                                                     the same run over EVERY test the edition accepts, written to
                                                                     OUT.json and not recorded: the sweep that finds what to withdraw or restore
 
 Each test runs as run.py runs it (its own staged directory, its declared files and standard input, the adapter's environment) with
 `WISEOWL_COBOL_IO_TRACE` naming a file of that directory. The record is a measurement like the coverage record: `--record` on a built
-tree whenever a portable test that declares a file is added or changed.
+tree whenever a portable test that declares a file is added or changed, and `--record --all` when the runtime's I-O changed: an entry is
+current by the digests `generate.py --check` compares (the test's inputs and the classifier), which do not name the runtime.
 """
 from __future__ import annotations
 
@@ -109,6 +111,19 @@ def measure(root: Path, cases: list[Any], edition: str, cobol: str, jobs: int, e
                 traced.workers.close()
 
 
+def current(root: Path, cases: list[Any], edition: str) -> dict[str, dict[str, str]]:
+    """The entries of `cases` that need no run: made by this reading, of the same inputs, by a run that finished."""
+    directory, made_by, kept = reads.path_of(root, edition), reads.reading(), {}
+    for case in cases:
+        try:
+            entry = json.loads((directory / f"{case.test_id}.json").read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            continue
+        if entry["reading"] == made_by and entry["verdict"] != reads.UNRUN and entry["inputs"] == reads.case_inputs(root, case):
+            kept[case.test_id] = {"inputs": entry["inputs"], "verdict": entry["verdict"], "why": entry.get("why", "")}
+    return kept
+
+
 def write(root: Path, edition: str, tests: dict[str, dict[str, str]]) -> Path:
     """Make the edition's record hold exactly `tests`, each entry made by this reading, one file per test."""
     directory = reads.path_of(root, edition)
@@ -123,6 +138,7 @@ def main(argv: list[str]) -> int:
     mode = ap.add_mutually_exclusive_group(required=True)
     mode.add_argument("--record", action="store_true")
     mode.add_argument("--survey", type=Path, metavar="OUT.json")
+    ap.add_argument("--all", action="store_true", help="run every test, also those whose entry is current")
     ap.add_argument("--cobol", help="the cobol command (default: this tree's Debug build)")
     ap.add_argument("--jobs", type=int, default=max(1, min(8, (os.cpu_count() or 2) // 2)))
     args = ap.parse_args(argv)
@@ -138,7 +154,9 @@ def main(argv: list[str]) -> int:
         chosen = sorted((c for c in cases if c.tree == "cases" and args.edition in c.accept and reads.FILE_WORD in c.words), key=lambda c: c.test_id)
     else:
         chosen = reads.population(cases, args.edition)
-    tests = measure(SUITE, chosen, args.edition, cobol, args.jobs, lambda c: generate.entry_for(c, args.edition, inputs))
+    kept = {} if args.all or args.survey else current(SUITE, chosen, args.edition)
+    chosen_now = [c for c in chosen if c.test_id not in kept]
+    tests = kept | measure(SUITE, chosen_now, args.edition, cobol, args.jobs, lambda c: generate.entry_for(c, args.edition, inputs))
     counts = {v: sum(1 for t in tests.values() if t["verdict"] == v) for v in reads.VERDICTS}
     if args.survey:
         args.survey.write_text(json.dumps({"edition": args.edition, "tests": {t: {**e, "portable": next(c.portable for c in chosen if c.test_id == t),
@@ -147,7 +165,7 @@ def main(argv: list[str]) -> int:
         where = str(args.survey)
     else:
         where = str(write(SUITE, args.edition, tests))
-    print(f"{VERDICT}{'SURVEYED' if args.survey else 'RECORDED'} — {args.edition}: {len(tests)} test(s) ({', '.join(f'{v} {n}' for v, n in counts.items())}); written to {where} ===")
+    print(f"{VERDICT}{'SURVEYED' if args.survey else 'RECORDED'} — {args.edition}: {len(tests)} test(s), {len(chosen_now)} run ({', '.join(f'{v} {n}' for v, n in counts.items())}); written to {where} ===")
     return 0
 
 

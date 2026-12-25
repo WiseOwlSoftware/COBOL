@@ -531,6 +531,7 @@ BRAVO IS RECORD 0002
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/g85_f16_08`
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/g85_f22_07`
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/g85_f25_05`
+- `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/indexed-write-keeps-the-file-position-85`
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/pb1190_varying_advancing_bounds-max-indexed-use-85`
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/pb1190_varying_advancing_bounds-use-85`
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/pb6752-idx-write-rewrite-status`

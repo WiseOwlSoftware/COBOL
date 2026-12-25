@@ -120,8 +120,9 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-2 conformance-suite test(s) name a rule of this entry in their header:
+3 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VII_1_3_1-p1`
 - `conformance-suite/cases/VII.2.2@1985-FILE-CONTROL-PARAGRAPH/1985-FMT-VII_2_2_2`
 - `conformance-suite/cases/VII.2.2@1985-FILE-CONTROL-PARAGRAPH/pb5167-file-control-without-entry`
 <!-- /generated:proven-by -->
