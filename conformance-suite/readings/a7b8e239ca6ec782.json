@@ -1,0 +1,4 @@
+{"rule-digest": "a7b8e239ca6ec782",
+ "parts": [
+  {"id": "rule", "text": "it permits and forbids nothing: \"the report description need not contain a DETAIL\"", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

@@ -3,7 +3,8 @@
   {"id": "fixed", "text": "a) Z, *, two floating symbols, or 9 with an insertion symbol", "observable": "yes", "restricts": "no"},
   {"id": "float", "text": "b) a significand and E and an exponent", "observable": "yes", "restricts": "no"},
   {"id": "exponent", "text": "the exponent +9 to +9999 and +9(n)", "observable": "yes", "restricts": "no"},
-  {"id": "significand", "text": "no floating insertion and no suppression in the significand, no other exponent", "observable": "yes", "restricts": "yes"}],
+  {"id": "significand", "text": "neither floating insertion nor zero suppression with replacement in the significand (the precedence table, a syntax rule, forbids both too)", "observable": "yes", "restricts": "yes"},
+  {"id": "other-exponent", "text": "no other exponent: a restriction of the general rule alone", "observable": "implementor", "restricts": "yes", "clause": "§2023:4.2.2", "quote": "An implementation may, but is not required to, flag violations of such rules."}],
  "pairs": [
   {"test": "pb490_simple_insertion_strings_2023", "test-digest": "8ab3467a891738cb", "shows": ["fixed"], "how": "read", "reader": "claude-sonnet-5-6"},
   {"test": "pb66_float_edited_picture", "test-digest": "7481f4163b9b2cad", "shows": ["float"], "how": "read", "reader": "claude-opus-5-6"},

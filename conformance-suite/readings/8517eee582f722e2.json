@@ -1,0 +1,4 @@
+{"rule-digest": "8517eee582f722e2",
+ "parts": [
+  {"id": "rule", "text": "it permits and forbids nothing: \"the second period in the general format may be omitted\"", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1260_seven_nested_tables_are_legal
-*> rules: [SR-13.18.38.3-10, 2014-SR-13.18.38.2-10]
-*> accept: {from: 2014}
+*> rules: [SR-13.18.38.3-10, 2014-SR-13.18.38.2-10, 2002-SR-13.16.36.2-9]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> PB1260 - ISO 13.18.38.3 SR10: tables may nest "as long as the

@@ -1,0 +1,5 @@
+{"rule-digest": "b2bc50cc74f70263",
+ "parts": [
+  {"id": "seven", "text": "an OCCURS clause may be subordinate to another one as long as at most seven subscripts are required", "observable": "yes", "restricts": "no"},
+  {"id": "eight", "text": "one that makes eight subscripts necessary is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": []}

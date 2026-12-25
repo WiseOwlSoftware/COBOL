@@ -1,20 +1,27 @@
       *>--- conformance-case
       *> id: 2002-SR-13_16_38_2-19
-      *> rules: [2002-SR-13.16.38.2-19, 2014-SR-13.18.40.2-20]
+      *> rules: [2002-SR-13.16.38.2-19, 2014-SR-13.18.40.2-20,
+      *>    SR-13.18.40.3-23]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: picture-symbols-mutually-exclusive-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2002:13.16.38.2 SR19 (PICTURE clause). A refusal: the rule
-      *> forbids line 5 of the program below, and WiseOwl refuses it at
-      *> 2002 with COBOL1934 there; a compiler that accepts it fails.
-      *> Placed from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:13.18.40.3 SR23: "The editing sign control symbols '+',
+      *> '-', 'CR', and 'DB' are mutually exclusive in
+      *> character-string-1" (§2014:13.18.40.2 SR20 and
+      *> §2002:13.16.38.2 SR19 likewise). The marked character-string
+      *> has '+' and 'CR' and describes no floating-point item. Another
+      *> rule forbids it too: the precedence table gives the two
+      *> symbols no order (§2023:13.18.40.6 Table 10), so no program
+      *> breaks this rule alone. Each pair of the four symbols has a
+      *> test of its own. Fails if the program is accepted with no
+      *> diagnostic at the marked entry.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. SIGNTEST.
+       PROGRAM-ID. PICEX1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 WS-ED PIC +9(4)CR.
+<<     01 WS-A PIC +9(4)CR.
        PROCEDURE DIVISION.
-           MOVE 12 TO WS-ED
-           DISPLAY WS-ED
+       MAIN-P.
+           DISPLAY "OK".
            STOP RUN.

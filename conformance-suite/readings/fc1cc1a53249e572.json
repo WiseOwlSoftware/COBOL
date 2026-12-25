@@ -1,0 +1,4 @@
+{"rule-digest": "fc1cc1a53249e572",
+ "parts": [
+  {"id": "rule", "text": "it permits and forbids nothing: \"One of the separator periods may be omitted\"", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

@@ -1,0 +1,6 @@
+{"rule-digest": "9bce2fa488504d05",
+ "parts": [
+  {"id": "literal", "text": "a constant-name stands where a format specifies a literal of its class and category", "observable": "yes", "restricts": "no"},
+  {"id": "picture", "text": "an integer constant-name repeats a symbol in a picture character-string", "observable": "yes", "restricts": "no"},
+  {"id": "directive", "text": "a constant-name is not used in a compiler directive", "observable": "yes", "restricts": "yes"}],
+ "pairs": []}

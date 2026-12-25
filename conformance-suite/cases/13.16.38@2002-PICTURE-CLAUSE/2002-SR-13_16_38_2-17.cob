@@ -1,21 +1,25 @@
       *>--- conformance-case
       *> id: 2002-SR-13_16_38_2-17
       *> rules: [2002-SR-13.16.38.2-17, 2014-SR-13.18.40.2-18,
-      *>    2014-SR-13.18.40.2-25]
+      *>    SR-13.18.40.3-21, 2014-SR-13.18.40.2-25]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: picture-symbols-mutually-exclusive-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2002:13.16.38.2 SR17 (PICTURE clause). A refusal: the rule
-      *> forbids line 5 of the program below, and WiseOwl refuses it at
-      *> 2002 with COBOL1934 there; a compiler that accepts it fails.
-      *> Placed from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:13.18.40.3 SR21: "The symbol 'Z' and the symbol '*' are
+      *> mutually exclusive in character-string-1" (§2014:13.18.40.2
+      *> SR18 and §2002:13.16.38.2 SR17 likewise). The marked
+      *> character-string has both. Another rule forbids it too: the
+      *> precedence table gives the two symbols no order
+      *> (§2023:13.18.40.6 Table 10), so no program breaks this rule
+      *> alone. Fails if the program is accepted with no diagnostic at
+      *> the marked entry.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. ZSTAR.
+       PROGRAM-ID. PICEXZ.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 WS-A PIC Z*9.
+<<     01 WS-A PIC Z*9.
        PROCEDURE DIVISION.
-           MOVE 5 TO WS-A.
-           DISPLAY WS-A.
+       MAIN-P.
+           DISPLAY "OK".
            STOP RUN.

@@ -1,21 +1,21 @@
       *>--- conformance-case
       *> id: suite14-picture-floating-significand
       *> rules: [GR-13.18.40.4-13, 2014-GR-13.18.40.3-12]
-      *> flag: {kind: syntax, at: {from: 2014}, why: "the general rule
-      *>    states which character-strings are valid"}
+      *> flag: {kind: syntax, at: {from: 2014}, why: "the precedence
+      *>    rules forbid it too, and they are syntax rules"}
       *> control: suite14_picture_floating_exponent_forms
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> NOT PORTABLE: the rule is a general rule, and of a general rule
-      *> that could have been a syntax rule the standard says "An
-      *> implementation may, but is not required to, flag violations of
-      *> such rules" (§2023:4.2.2, §2014:3.2.1).
       *> §2014:13.18.40.3 GR12: "Neither floating insertion editing nor
       *> zero suppression with replacement shall be specified for the
       *> significand."
-      *> The significand has floating insertion. The general rule states
-      *> the character-strings that are valid.
+      *> The significand has floating insertion. The precedence table
+      *> forbids it too: of the symbols that may stand before E it has
+      *> none for floating insertion (§2023:13.18.40.6 Table 10,
+      *> §2014:13.18.40.5 Table 11, row E), and "The rules of the
+      *> PICTURE clause specified in 13.18.40.6, Precedence rules, are
+      *> syntax rules" (§2023:5.3.2; §2014:5.3.1 likewise), so a flag
+      *> is owed.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W18XEBI.
        DATA DIVISION.
