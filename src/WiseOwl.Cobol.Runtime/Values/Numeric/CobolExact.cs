@@ -205,6 +205,9 @@ public readonly struct CobolExact
     /// approximation a function's NaN is?</summary>
     internal bool IsNaN => _sdidi && _dec.IsNaN;
 
+    /// <summary>Is this a NaN, as against the infinity <see cref="IsNaN"/> also takes in?</summary>
+    internal bool IsNotANumber => IsNaN && !double.IsInfinity(_binary64);
+
     /// <summary>An infinity where a body forms its value from exact ones is farther from zero than any of them, EC-SIZE-OVERFLOW; a NaN is
     /// EC-DATA-INCOMPATIBLE, a fatal condition and no size error, so a SIZE
     /// ERROR phrase does not take it; with checking for it off the run unit ends (§2023:14.6.13.1.3 GR8: the implementor defines
