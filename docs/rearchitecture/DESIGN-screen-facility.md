@@ -323,7 +323,7 @@ practice recalled, not measured for this design, unless a kb/Work note is named;
 | U9 | A key at the last position of a field without AUTO | not stated | The character replaces the last position and the cursor stays. | No rule moves the cursor without AUTO. |
 | U10 | Size of the terminal changing during a statement | not stated | The placement of the statement stands; the screen is redrawn clipped to the new size. | Operands are "evaluated once at the start of execution". |
 | U11 | A line or column number below 1 that is not a written zero: a MINUS phrase that reaches before the record's first line or column, or a record that the statement starts at line or column 0 | not stated beyond §2023:13.18.35.4 GR14, §2023:13.18.14.4 GR18 | As the zero of the same rule: a line below 1 sets EC-SCREEN-LINE-NUMBER and the item does not participate; a column below 1 sets EC-SCREEN-STARTING-COLUMN and the column is 1. | One rule for every number that is not a position. |
-| U12 | SET ATTRIBUTE of HIGHLIGHT or LOWLIGHT for an entry whose own setting is the other | not stated beyond §2023:14.9.39.4 GR11, §2023:13.17.4 GR2 | Turning one intensity on turns the entry's other intensity off, whether a clause or an earlier SET gave it. One phrase that turns both on leaves both on. | An entry has one intensity (§2023:13.17.2 admits one of the two clauses), and "The latest settings of the attributes are used". |
+| U12 | SET ATTRIBUTE of HIGHLIGHT or LOWLIGHT for an entry whose own setting is the other | one statement cannot name both: "HIGHLIGHT and LOWLIGHT shall not both be specified in the same SET statement" (§2023:14.9.39.3 SR16); from one statement to the next not stated beyond §2023:14.9.39.4 GR11, §2023:13.17.4 GR2 | Turning one intensity on turns the entry's other intensity off, whether a clause or an earlier SET statement gave it, so an entry never has both on; between the levels of a hierarchy §2023:13.17.4 GR2 decides as for the clauses. The compiler diagnoses a statement that names both, and the engine refuses such a setting (an `ArgumentException`), because no rule gives it a result. | An entry has one intensity (§2023:13.17.2 admits one of the two clauses), and "The latest settings of the attributes are used". |
 
 ## 3. Binding and lowering
 
@@ -465,9 +465,11 @@ column, visible), and the screen's default colors (§2023:13.18.7.3 GR3). Operat
 of line, clear to end of screen, clear all, BLANK SCREEN (set the default colors a color clause gives, then clear all), scroll one line,
 resize, and the screen as text (`ToText`: the lines without trailing spaces, for the dump setting and the tests). A color of -1 in a put
 is the screen's default color (row I5). Every operation keeps to the grid, so a placement made for a larger terminal is clipped (row
-U10). It records which cells changed since it was last presented, one column range for each line; a new screen, a resized one and one
-that scrolled are changed in every cell. It also records where a run begins (`BeginsRun`): what one put or one clearing wrote is a run,
-the unit a device lays out when a character is wider or narrower than a cell (section 5.6). The runs are no part of the record of changes.
+U10). It records what happened since it was last presented: the lines it scrolled, and one range of changed columns for each line,
+counted from the scrolled lines. A device DISPLAY at the last line (row I13) therefore costs the device one line feed and one line,
+not a redraw. A new screen and a resized one are changed in every cell. It also records where a run begins (`BeginsRun`): what one put
+or one clearing wrote is a run, the unit a device lays out when a character is wider or narrower than a cell (section 5.6). The runs
+move with their cells and are no part of the record of changes.
 
 It exists for four reasons: rules are applied to it with no device present (a service, a test); the device layer writes only differences;
 a resize or a return from another program's output is repaired by presenting it again; and a test reads it directly. One `VirtualScreen`
