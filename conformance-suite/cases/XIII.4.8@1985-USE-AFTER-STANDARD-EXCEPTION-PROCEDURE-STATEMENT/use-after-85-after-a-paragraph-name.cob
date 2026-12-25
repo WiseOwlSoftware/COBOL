@@ -1,7 +1,10 @@
       *>--- conformance-case
       *> id: use-after-85-after-a-paragraph-name
       *> rules: [1985-SR-XIII.4.8.3-1]
-      *> flag: {kind: syntax, at: [85]}
+      *> flag: {kind: syntax, at: [85],
+      *>    conflict: "the section header, which no USE statement
+      *>    follows, and the USE statement, which follows a
+      *>    paragraph-name"}
       *> control: use-after-85-after-a-paragraph-name-ok
       *> requires: [A.4.11]
       *> source-format: fixed
@@ -32,7 +35,7 @@
                10  COLUMN NUMBER IS 1 PIC X(4) VALUE "LINE".
        PROCEDURE DIVISION.
        DECLARATIVES.
-       U-S SECTION.
+<<     U-S SECTION.
 <<     U-P. USE AFTER ERROR PROCEDURE ON RPT-FILE.
            CONTINUE.
        END DECLARATIVES.

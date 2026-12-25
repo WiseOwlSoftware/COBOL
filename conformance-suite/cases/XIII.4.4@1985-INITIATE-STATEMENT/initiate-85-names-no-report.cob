@@ -7,9 +7,9 @@
       *> source-format: fixed
       *>---
       *> §1985:XIII.4.4.3 SR1: report-name-1 of INITIATE shall be
-      *> defined by a report description entry in the report section. DL
-      *> is a report group. The control names the report. Fails if the
-      *> marked line is accepted in silence.
+      *> defined by a report description entry in the report section.
+      *> WS-X is a working-storage item. The control names the report.
+      *> Fails if the marked line is accepted in silence.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RWINIT.
        ENVIRONMENT DIVISION.
@@ -32,7 +32,7 @@
        MAIN-S SECTION.
        MAIN-P.
            OPEN OUTPUT RPT-FILE.
-<<         INITIATE DL.
+<<         INITIATE WS-X.
            GENERATE DL.
            TERMINATE RPT.
            CLOSE RPT-FILE.
