@@ -186,9 +186,10 @@ TOTAL= 47
 ## Proven by
 
 <!-- generated:proven-by -->
-51 conformance-suite test(s) name a rule of this entry in their header:
+52 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.7.7-Arithmetic-statements/l1c04_arith_multiple_receivers`
+- `conformance-suite/cases/14.9.2-ADD/add-giving-later-literal-nonnumeric`
 - `conformance-suite/cases/14.9.2-ADD/add-later-literal-nonnumeric`
 - `conformance-suite/cases/14.9.2-ADD/pb6096-add-corr-two-receivers`
 - `conformance-suite/cases/14.9.2-ADD/pb6113-add-no-receiver`
