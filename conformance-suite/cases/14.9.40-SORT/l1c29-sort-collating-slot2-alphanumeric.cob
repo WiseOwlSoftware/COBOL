@@ -1,9 +1,11 @@
-*>--- conformance-case
-*> id: l1c29-sort-collating-slot2-alphanumeric
-*> rules: [SR-14.9.40.3-2, 2014-SR-14.9.36.2-3]
-*> source-format: free
-*> portable: unverified
-*>---
+      *>--- conformance-case
+      *> id: l1c29-sort-collating-slot2-alphanumeric
+      *> rules: [SR-14.9.40.3-2, 2014-SR-14.9.36.2-3,
+      *>    2002-SR-14.8.36.2-3]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: l1c29-sort-collating-slot2-alphanumeric-control
+      *> source-format: fixed
+      *>---
       *> ISO §2023:14.9.40.3 SR2 — alphabet-name-2 names an ALPHANUMERIC alphabet
       *> Rule: "Alphabet-name-2 shall reference an alphabet that defines a
       *> national collating sequence."
@@ -39,8 +41,13 @@
            05 SV PIC X(3).
        PROCEDURE DIVISION.
        MAIN-PARA.
-           SORT SF ON ASCENDING KEY SK
+           OPEN OUTPUT UF
+           MOVE "B222" TO UF-REC
+           WRITE UF-REC
+           CLOSE UF
+<<         SORT SF ON ASCENDING KEY SK
                COLLATING SEQUENCE IS A-AN A-REV
                USING UF
                GIVING GF.
+           DISPLAY "DONE"
            STOP RUN.

@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: 2002-SR-14_8_36_2-14-object
-      *> rules: [2002-SR-14.8.36.2-14, 2014-SR-14.9.36.2-14]
+      *> rules: [2002-SR-14.8.36.2-14, 2014-SR-14.9.36.2-14,
+      *>    SR-14.9.40.3-14]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2002-SR-14_8_36_2-14-object-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.36.2 SR14 c): "Key data items shall not be of class
       *> boolean, object, or pointer." The key P is of class object; it is
@@ -22,6 +24,6 @@
        01 TBL TYPE TT.
        PROCEDURE DIVISION.
            MOVE 3 TO K (1) MOVE 1 TO K (2) MOVE 2 TO K (3)
-           SORT ELEM ON ASCENDING KEY P.
-           DISPLAY K (1) K (2) K (3).
+<<         SORT ELEM ON ASCENDING KEY P.
+           DISPLAY "DONE".
            STOP RUN.

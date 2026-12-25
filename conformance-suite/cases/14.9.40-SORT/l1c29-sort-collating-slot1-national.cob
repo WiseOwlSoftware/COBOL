@@ -1,9 +1,11 @@
-*>--- conformance-case
-*> id: l1c29-sort-collating-slot1-national
-*> rules: [SR-14.9.40.3-1, 2014-SR-14.9.36.2-2]
-*> source-format: free
-*> portable: unverified
-*>---
+      *>--- conformance-case
+      *> id: l1c29-sort-collating-slot1-national
+      *> rules: [SR-14.9.40.3-1, 2014-SR-14.9.36.2-2,
+      *>    2002-SR-14.8.36.2-2]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: l1c29-sort-collating-slot1-national-control
+      *> source-format: fixed
+      *>---
       *> ISO §2023:14.9.40.3 SR1 — alphabet-name-1 names a FOR NATIONAL alphabet (IS form)
       *> Rule: "Alphabet-name-1 shall reference an alphabet that defines an
       *> alphanumeric collating sequence."
@@ -41,8 +43,13 @@
            05 SV PIC X(3).
        PROCEDURE DIVISION.
        MAIN-PARA.
-           SORT SF ON ASCENDING KEY SK
+           OPEN OUTPUT UF
+           MOVE "B222" TO UF-REC
+           WRITE UF-REC
+           CLOSE UF
+<<         SORT SF ON ASCENDING KEY SK
                COLLATING SEQUENCE IS N-NAT
                USING UF
                GIVING GF.
+           DISPLAY "DONE"
            STOP RUN.

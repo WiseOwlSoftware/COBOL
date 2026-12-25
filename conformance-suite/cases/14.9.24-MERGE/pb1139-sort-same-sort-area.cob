@@ -1,9 +1,12 @@
-*>--- conformance-case
-*> id: pb1139-sort-same-sort-area
-*> rules: [SR-14.9.24.3-11, SR-14.9.40.3-10, 2014-SR-14.9.36.2-10]
-*> source-format: free
-*> portable: unverified
-*>---
+      *>--- conformance-case
+      *> id: pb1139-sort-same-sort-area
+      *> rules: [SR-14.9.24.3-11, SR-14.9.40.3-10,
+      *>    2014-SR-14.9.36.2-10, 2002-SR-14.8.36.2-10,
+      *>    1985-SR-XI.4.4.3-9]
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: pb1139-sort-same-sort-area-control
+      *> source-format: fixed
+      *>---
       *> kb/Work PB1139 - TWO FILE-NAMES OF ONE SORT IN THE SAME SAME SORT AREA CLAUSE ARE REFUSED.
       *>   cite.py --check 14.9.40.3 "No pair of file-names in the same SORT statement may be specified in the same
       *>     SAME SORT AREA or SAME SORT-MERGE AREA clause." -> OK §2023:14.9.40.3 SR10
@@ -25,7 +28,7 @@
        FILE SECTION.
        SD SW.
        01 SR.
-          05 SK PIC X(4).
+          05 SK PIC 9(4).
        SD SW2.
        01 SR2.
           05 SK2 PIC X(4).
@@ -38,5 +41,10 @@
        PROCEDURE DIVISION.
        MAIN SECTION.
        M1.
-           SORT SW ASCENDING KEY SK USING F1 GIVING F2
+           OPEN OUTPUT F1
+           MOVE "1234" TO R1
+           WRITE R1
+           CLOSE F1
+<<         SORT SW ASCENDING KEY SK USING F1 GIVING F2
+           DISPLAY "DONE"
            STOP RUN.

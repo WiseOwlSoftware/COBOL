@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: l1c29-sort-file-not-sd
-      *> rules: [SR-14.9.40.3-4, 2014-SR-14.9.36.2-4, 2014-SR-9.1.16-p2]
+      *> rules: [SR-14.9.40.3-4, 2014-SR-14.9.36.2-4,
+      *>    2014-SR-9.1.16-p2, 2002-SR-14.8.36.2-4, 1985-SR-XI.4.4.3-2]
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: l1c29-sort-file-not-sd-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.40.3 SR4 — SORT file-name-1 described by an FD, not an SD
       *> Rule: "File-name-1 shall be described in a sort-merge file
@@ -34,10 +36,15 @@
            05 WK PIC X(1).
            05 WV PIC X(3).
        SD  SF.
-       01  SR PIC X(4).
+       01  SR PIC 9(4).
        PROCEDURE DIVISION.
        MAIN-PARA.
-           SORT WF ON ASCENDING KEY WK
+           OPEN OUTPUT UF
+           MOVE "1234" TO UF-REC
+           WRITE UF-REC
+           CLOSE UF
+<<         SORT WF ON ASCENDING KEY WK
                USING UF
                GIVING GF.
+           DISPLAY "DONE"
            STOP RUN.
