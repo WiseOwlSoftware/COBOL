@@ -3,6 +3,7 @@
 *> rules: [SR-8.4.3.1.3-1, SR-8.4.3.1.3-7, SR-8.4.3.1.3-8, GR-8.4.3.1.4-1, SR-8.4.3.8.3-3,
 *>    FMT-8.4.3.1.2, FMT-8.4.3.9.2, 2002-SR-8.4.2.1.2-7, 2002-SR-8.4.2.1.2-8, 2002-SR-8.4.2.8.2-3,
 *>    2002-FMT-8.4.2.9.1, 2014-FMT-8.4.2.1.1, 2014-GR-9.3.2-p1,
+*>    2002-SR-8.4.2.1.2-1, 2014-SR-8.4.2.1.2-1,
 *>    2014-GR-10.1-p1, 2014-SR-8.4.2.1.2-8, 2014-GR-8.4.2.1.3-1,
 *>    2014-SR-8.4.2.8.2-3, 2014-FMT-8.4.2.9.1, 2002-GR-8.4.2.1.3-1]
 *> accept: {from: 2002}
@@ -32,6 +33,9 @@
       *>   VIEWQ             GA OF G AS PB1425FA: a qualified data name, so the view is of that item (GR1 a)
       *>                     then c)), and it references the same object as GA OF G.
       *>   FUNC     5        BAL OF FUNCTION PB1425FF (5): the function returns a new object whose BAL is 5.
+      *>   FUNCV     6       BAL OF FUNCTION PB1425FF (6) AS PB1425FA: the identifier before AS is a
+      *>                     function-identifier (SR1), and OF applies to the object-view (GR1 b), c), d)).
+      *>                     A compiler that takes only a data-name before AS refuses it.
       *>   RECV   100        INVOKE NXT OF D "SHOWBAL": a property is an identifier-1 of INVOKE too; the
       *>                     object NXT OF D references (GA's) shows its BAL.
       *>   SELF   100     8  in method SHOW of PB1425FA: BAL OF SELF read, then MOVE 8 TO BAL OF SELF
@@ -116,6 +120,8 @@
            END-IF
            MOVE BAL OF FUNCTION PB1425FF (5) TO E1
            DISPLAY "FUNC " E1
+           MOVE BAL OF FUNCTION PB1425FF (6) AS PB1425FA TO E1
+           DISPLAY "FUNCV " E1
            INVOKE NXT OF D "SHOWBAL"
            INVOKE D "SHOW"
            INVOKE B "SHOW2"

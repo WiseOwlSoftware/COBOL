@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb4919_use_debugging_without_for_85
-      *> rules: []
+      *> rules: [1985-GR-XV.2.1.3-2, 1985-FMT-XV.3.2.2]
       *> accept: [85]
       *> requires: [use-for-debugging-removed-2002]
       *> source-format: fixed
@@ -18,13 +18,18 @@
       *> MODE, so each debugging section is compiled as if it were
       *> comment lines and never runs (VCR row 7.17's '85 posture):
       *> HITS stays 0 and the main body's MOVE is all that changes
-      *> the data.
+      *> the data. §1985:XV.2.1.3 GR2 says it of "any USE FOR DEBUGGING
+      *> statements and all associated debugging sections": both
+      *> sections are comments. A compiler that takes only the first as
+      *> comment executes DBG-2 at the MOVE statement (HITS=1).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. P4919DB.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  W-A   PIC 9(3) VALUE 0.
        01  HITS  PIC 9 VALUE 0.
+       01  W-E   PIC ZZ9.
+       01  H-E   PIC Z9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        DBG-1 SECTION.
@@ -39,5 +44,7 @@
        MAIN SECTION.
        P0.
            MOVE 7 TO W-A.
-           DISPLAY "W-A=" W-A " HITS=" HITS.
+           MOVE W-A TO W-E.
+           MOVE HITS TO H-E.
+           DISPLAY "W-A=" W-E " HITS=" H-E.
            STOP RUN.

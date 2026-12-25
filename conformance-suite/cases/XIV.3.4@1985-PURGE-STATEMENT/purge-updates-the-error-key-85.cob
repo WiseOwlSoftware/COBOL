@@ -14,6 +14,10 @@
       *> unknown destination: the PURGE statement sets the status key to
       *> 20 (Table 1) and the error key to 1 (Table 2). Both hold a Z
       *> before it, which a PURGE that updates nothing leaves.
+      *> An input-output CD has no error key, so the item is not
+      *> applicable to it, and its status key is updated all the same:
+      *> the unknown destination gives 20 there too. A compiler that
+      *> updates the area of an output CD only leaves ZZ.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PRGERRK.
        DATA DIVISION.
@@ -24,6 +28,9 @@
            STATUS KEY IS STAT
            ERROR KEY IS ERR
            SYMBOLIC DESTINATION IS DEST.
+       CD  CIO FOR I-O
+           SYMBOLIC TERMINAL IS IO-TERM
+           STATUS KEY IS IO-STAT.
        PROCEDURE DIVISION.
        M-P.
            MOVE 1 TO CNT.
@@ -32,4 +39,8 @@
            MOVE "QZNODEST" TO DEST.
            PURGE COUT.
            DISPLAY "STATUS " STAT " ERROR " ERR.
+           MOVE "ZZ" TO IO-STAT.
+           MOVE "QZNODEST" TO IO-TERM.
+           PURGE CIO.
+           DISPLAY "I-O STATUS " IO-STAT.
            STOP RUN.
