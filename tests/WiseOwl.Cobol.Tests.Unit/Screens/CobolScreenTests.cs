@@ -1001,14 +1001,40 @@ public sealed class CobolScreenTests
         Assert.Equal(["enter", "present", "key", "present", "key", "bell fails", "leave"], terminal.Calls);
     }
 
+    // The device fails once and works again (a console that was detached and attached). The terminal that enters screen mode
+    // again shows nothing of the screen, so the next statement shows the whole of it and not only what changed since the last
+    // good present: line 1, which no statement touched after it was first shown, is changed in every column again.
+    [Fact]
+    public void AfterADeviceFailureTheWholeScreenIsShownAgain()
+    {
+        var program = new Program(Group(), Item(1, 1, 2, Output), Item(2, 1, 2, Output));
+        var terminal = new FailingTerminal(goodPresents: 1) { Recovers = true };
+        ScreenOutcome failed = default!, shown = default!;
+        RunUnit.Run(runUnit =>
+        {
+            runUnit.Terminal = terminal;
+            program.Engine.Display(1, 1, 1);
+            failed = program.Engine.Display(2, 1, 1);
+            shown = program.Engine.Display(2, 1, 1);
+        });
+        Assert.Equal((ScreenConditions.Implementor, ScreenConditions.None), (failed.Conditions, shown.Conditions));
+        Assert.Equal(["enter", "present", "present fails", "leave", "enter", "present", "leave"], terminal.Calls);
+        Assert.Equal([(1, 20), (1, 20)], terminal.ChangedOfLine1);
+    }
+
     /// <summary>A terminal whose device fails: its <paramref name="goodPresents"/> first presents succeed and every later one
-    /// throws, as a closed pipe does.</summary>
+    /// throws, as a closed pipe does; with <see cref="Recovers"/> only the next one does.</summary>
     private sealed class FailingTerminal(int goodPresents, string keys = "") : ITerminal
     {
         private readonly Queue<TerminalKey> _keys = new(ScriptedTerminal.Keys(keys));
         private int _presents;
 
         public List<string> Calls { get; } = [];
+
+        public bool Recovers { get; init; }
+
+        /// <summary>The first and the last changed column of line 1 at each present that succeeded; (0, 0) when none changed.</summary>
+        public List<(int First, int Last)> ChangedOfLine1 { get; } = [];
 
         public bool BellFails { get; init; }
 
@@ -1020,9 +1046,13 @@ public sealed class CobolScreenTests
 
         public void Present(VirtualScreen screen)
         {
-            if (_presents++ < goodPresents)
+            int number = _presents++;
+            if (number < goodPresents || (Recovers && number > goodPresents))
             {
                 Calls.Add("present");
+                screen.TryGetChanged(1, out int first, out int last);
+                ChangedOfLine1.Add((first, last));
+                screen.MarkPresented();
                 return;
             }
             Calls.Add("present fails");
