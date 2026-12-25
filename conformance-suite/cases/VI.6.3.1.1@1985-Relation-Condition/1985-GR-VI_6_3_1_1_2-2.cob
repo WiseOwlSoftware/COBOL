@@ -11,7 +11,6 @@
       *> WEAK or WRONG record, whose filed defect was fixed; re-run to
       *> MATCH with its expectation unchanged, witnesses-85g) by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-<<<<<<< HEAD
       *> SCALED: the size of PP, 99PP, is two characters, since "the
       *> digit positions specified with the symbol 'P' are ignored and
       *> are not counted in the size of the operand" (§1985:VI.5.9.4
@@ -19,12 +18,10 @@
       *> this comparison, which is not one of two numeric operands. So
       *> 12 is compared with 12 and two spaces: equal. Fails if the
       *> positions P are filled with zeros, 1200.
-=======
       *> §1985:VI.6.3.1.1: "If either of the operands is a group item,
       *> the nonnumeric comparison rules apply." In the last two lines
       *> the group is the subject: " 5" is not "05". Fails if only a
       *> group that is the object is compared so.
->>>>>>> m10-06
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RELGRP.
        ENVIRONMENT DIVISION.
@@ -51,14 +48,11 @@
            MOVE "05" TO H.
            IF SN = H DISPLAY "SIGNED EQUAL"
                ELSE DISPLAY "SIGNED NOT EQUAL".
-<<<<<<< HEAD
            IF PP = GP DISPLAY "SCALED EQUAL"
                ELSE DISPLAY "SCALED NOT EQUAL".
-=======
            IF G = N DISPLAY "SUBJECT EQUAL"
                ELSE DISPLAY "SUBJECT NOT EQUAL".
            MOVE "05" TO G.
            IF G = N DISPLAY "SUBJECT EQUAL"
                ELSE DISPLAY "SUBJECT NOT EQUAL".
->>>>>>> m10-06
            STOP RUN.
