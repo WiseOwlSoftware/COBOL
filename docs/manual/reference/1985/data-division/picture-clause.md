@@ -329,7 +329,7 @@ places: 12345 stores as 12, and its value is 12000 when it is moved to a numeric
 ## Proven by
 
 <!-- generated:proven-by -->
-131 conformance-suite test(s) name a rule of this entry in their header:
+133 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.16-Data-description/item-of-an-index-group-control`
 - `conformance-suite/cases/13.16-Data-description/pb515_index_item_without_value`

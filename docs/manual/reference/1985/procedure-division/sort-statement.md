@@ -323,7 +323,7 @@ WEST100D1
 ## Proven by
 
 <!-- generated:proven-by -->
-102 conformance-suite test(s) name a rule of this entry in their header:
+109 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.24-MERGE/pb994_sort_merge_keyed_using_giving`
 - `conformance-suite/cases/14.9.24-MERGE/pb995_sort_merge_record_size_ranges`
@@ -348,12 +348,18 @@ WEST100D1
 - `conformance-suite/cases/14.9.40-SORT/sort-giving-indexed-key-other-size-control`
 - `conformance-suite/cases/14.9.40-SORT/sort-giving-record-above-fixed`
 - `conformance-suite/cases/14.9.40-SORT/sort-giving-record-above-fixed-control`
+- `conformance-suite/cases/14.9.40-SORT/sort-giving-record-above-fixed-second-description`
+- `conformance-suite/cases/14.9.40-SORT/sort-giving-record-above-fixed-second-description-control`
+- `conformance-suite/cases/14.9.40-SORT/sort-giving-record-above-fixed-second-file`
+- `conformance-suite/cases/14.9.40-SORT/sort-giving-record-above-fixed-second-file-control`
 - `conformance-suite/cases/14.9.40-SORT/sort-giving-record-above-largest`
 - `conformance-suite/cases/14.9.40-SORT/sort-giving-record-above-largest-control`
 - `conformance-suite/cases/14.9.40-SORT/sort-giving-record-below-smallest`
 - `conformance-suite/cases/14.9.40-SORT/sort-giving-record-below-smallest-control`
+- `conformance-suite/cases/14.9.40-SORT/sort-giving-second-file-sort-merge-file`
 - `conformance-suite/cases/14.9.40-SORT/sort-giving-sort-merge-file`
 - `conformance-suite/cases/14.9.40-SORT/sort-giving-sort-merge-file-second`
+- `conformance-suite/cases/14.9.40-SORT/sort-second-file-sort-merge-file-control`
 - `conformance-suite/cases/14.9.40-SORT/sort-second-key-across-the-minimum`
 - `conformance-suite/cases/14.9.40-SORT/sort-second-key-across-the-minimum-control`
 - `conformance-suite/cases/14.9.40-SORT/sort-using-and-giving-same-sort-area`
@@ -363,6 +369,7 @@ WEST100D1
 - `conformance-suite/cases/14.9.40-SORT/sort-using-record-above-largest-control`
 - `conformance-suite/cases/14.9.40-SORT/sort-using-record-below-smallest`
 - `conformance-suite/cases/14.9.40-SORT/sort-using-record-below-smallest-control`
+- `conformance-suite/cases/14.9.40-SORT/sort-using-second-file-sort-merge-file`
 - `conformance-suite/cases/14.9.40-SORT/sort-using-sort-merge-file`
 - `conformance-suite/cases/14.9.40-SORT/sort-using-sort-merge-file-control`
 - `conformance-suite/cases/14.9.40-SORT/sort-using-sort-merge-file-second`

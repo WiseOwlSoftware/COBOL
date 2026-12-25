@@ -277,7 +277,7 @@ conditional variable holds one of the values, or a value within one of the range
 ## Proven by
 
 <!-- generated:proven-by -->
-112 conformance-suite test(s) name a rule of this entry in their header:
+118 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.16.61@2002-VALUE-CLAUSE/g2-value-sr10-sub-ws`
 - `conformance-suite/cases/13.16.61@2002-VALUE-CLAUSE/g2-value-sr10-sub-ws-ok`
@@ -363,11 +363,15 @@ conditional variable holds one of the values, or a value within one of the range
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/r85-value-in-the-file-section-control`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/r85-value-in-the-linkage-section`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/r85-value-in-the-linkage-section-control`
+- `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/r85-value-list-at-a-data-item`
+- `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/r85-value-list-at-a-data-item-control`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/r85-value-numeric-on-alphabetic`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/r85-value-numeric-on-alphabetic-control`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/r85-value-numeric-on-alphanumeric-edited`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/r85-value-numeric-on-numeric-edited`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/r85-value-numeric-on-numeric-edited-control`
+- `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/r85-value-thru-nonnumeric-descending`
+- `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/r85-value-thru-nonnumeric-descending-control`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/r85-value-thru-of-equal-literals`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/r85-value-thru-of-equal-literals-control`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/value-clauses-of-the-communication-section-85`

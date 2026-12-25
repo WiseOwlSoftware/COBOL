@@ -311,7 +311,7 @@ SAME 012 012
 ## Proven by
 
 <!-- generated:proven-by -->
-113 conformance-suite test(s) name a rule of this entry in their header:
+115 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.14@2002-DATA-DESCRIPTION-ENTRY/2002-SR-13_14_2-1`
 - `conformance-suite/cases/13.14@2002-DATA-DESCRIPTION-ENTRY/g2-dde-fd-external-filler-record`
@@ -414,6 +414,8 @@ SAME 012 012
 - `conformance-suite/cases/X.4.3@1985-DATA-DESCRIPTION-ENTRY-IN-THE-INTER/1985-GR-X_4_3_4-1`
 - `conformance-suite/cases/X.4.3@1985-DATA-DESCRIPTION-ENTRY-IN-THE-INTER/1985-SR-X_4_3_3-1`
 - `conformance-suite/cases/X.4.3@1985-DATA-DESCRIPTION-ENTRY-IN-THE-INTER/data-description-entry-unnamed-and-two-keys-85`
+- `conformance-suite/cases/X.4.3@1985-DATA-DESCRIPTION-ENTRY-IN-THE-INTER/external-file-second-record-without-a-data-name-85`
+- `conformance-suite/cases/X.4.3@1985-DATA-DESCRIPTION-ENTRY-IN-THE-INTER/external-file-second-record-without-a-data-name-85-control`
 - `conformance-suite/cases/X.4.3@1985-DATA-DESCRIPTION-ENTRY-IN-THE-INTER/g85_f06_06`
 - `conformance-suite/cases/X.4.3@1985-DATA-DESCRIPTION-ENTRY-IN-THE-INTER/global-record-of-a-file-that-is-not-global-85`
 - `conformance-suite/cases/X.4.3@1985-DATA-DESCRIPTION-ENTRY-IN-THE-INTER/pb7033_dd_forms_85`
