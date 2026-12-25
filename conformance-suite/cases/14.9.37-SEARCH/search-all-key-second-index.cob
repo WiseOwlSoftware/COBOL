@@ -21,9 +21,7 @@
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE ALL "05aaa" TO T
-<<         SEARCH ALL E
-               AT END CONTINUE
-               WHEN K OF E (IY) = 05
+<<         SEARCH ALL E WHEN K OF E (IY) = 05
                    CONTINUE
            END-SEARCH
            DISPLAY "DONE".

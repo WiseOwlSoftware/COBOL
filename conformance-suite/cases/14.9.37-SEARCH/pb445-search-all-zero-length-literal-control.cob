@@ -25,9 +25,7 @@
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE "05aaa06bbb07ccc08ddd09eee" TO T
-           SEARCH ALL E
-               AT END DISPLAY "NONE"
-               WHEN V (IX) = "ccc"
+           SEARCH ALL E WHEN V (IX) = "ccc"
                    DISPLAY "HIT"
            END-SEARCH.
            STOP RUN.

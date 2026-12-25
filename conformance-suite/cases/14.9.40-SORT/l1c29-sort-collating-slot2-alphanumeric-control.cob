@@ -35,8 +35,7 @@
            MOVE "B222" TO UF-REC
            WRITE UF-REC
            CLOSE UF
-           SORT SF ON ASCENDING KEY SK
-               COLLATING SEQUENCE IS A-AN A-REV
+<<         SORT SF ASCENDING SK COLLATING SEQUENCE A-AN A-REV
                USING UF
                GIVING GF.
            DISPLAY "DONE"

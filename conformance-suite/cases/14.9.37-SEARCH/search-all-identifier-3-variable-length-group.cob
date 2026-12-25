@@ -39,9 +39,7 @@
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE ALL "05aaa" TO T
-<<         SEARCH ALL E
-               AT END CONTINUE
-               WHEN KG1 (IX) = VL
+<<         SEARCH ALL E WHEN KG1 (IX) = VL
                 AND KG2 (IX) = FL
                    CONTINUE
            END-SEARCH

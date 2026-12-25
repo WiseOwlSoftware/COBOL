@@ -21,9 +21,7 @@
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE "0505 0606 0707 0808 0909 " TO T
-           SEARCH ALL E
-               AT END DISPLAY "NONE"
-               WHEN K (IX) = V (1)
+           SEARCH ALL E WHEN K (IX) = V (1)
                    DISPLAY "HIT"
            END-SEARCH.
            STOP RUN.

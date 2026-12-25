@@ -18,7 +18,6 @@
        PROCEDURE DIVISION.
        MAIN-P.
            SET IX TO 1
-<<         SEARCH E AT END CONTINUE
-              WHEN K (IX) = 03 NEXT SENTENCE.
+<<         SEARCH E WHEN K (IX) = 03 NEXT SENTENCE.
            DISPLAY "TAIL".
            STOP RUN.

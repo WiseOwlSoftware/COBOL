@@ -34,8 +34,6 @@
            MOVE "1234" TO UF-REC
            WRITE UF-REC
            CLOSE UF
-           SORT SF ON ASCENDING KEY SR
-               USING UF
-               GIVING GF.
+           SORT SF ASCENDING SR USING UF GIVING GF.
            DISPLAY "DONE"
            STOP RUN.

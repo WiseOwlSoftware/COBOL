@@ -43,8 +43,6 @@
            MOVE "1234" TO UF-REC
            WRITE UF-REC
            CLOSE UF
-<<         SORT WF ON ASCENDING KEY WK
-               USING UF
-               GIVING GF.
+<<         SORT WF ASCENDING WK USING UF GIVING GF.
            DISPLAY "DONE"
            STOP RUN.

@@ -24,9 +24,8 @@
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE ALL "0" TO T.
-<<         SEARCH ALL E
-               AT END CONTINUE
-               WHEN CN OF K2 (IX) CONTINUE
+<<         SEARCH ALL E WHEN CN OF K2 (IX)
+               CONTINUE
            END-SEARCH.
            DISPLAY "DONE".
            STOP RUN.

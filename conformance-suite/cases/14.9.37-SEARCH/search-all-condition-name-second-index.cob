@@ -23,9 +23,7 @@
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE ALL "05aaa" TO T
-<<         SEARCH ALL E
-               AT END CONTINUE
-               WHEN K-IS-FIVE OF E (IY)
+<<         SEARCH ALL E WHEN K-IS-FIVE OF E (IY)
                    CONTINUE
            END-SEARCH
            DISPLAY "DONE".

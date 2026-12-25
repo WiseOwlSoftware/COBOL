@@ -19,6 +19,6 @@
              10 TK PIC 9.
        PROCEDURE DIVISION.
        MAIN.
-<<         SORT TE
+<<         SORT TE.
            DISPLAY "DONE"
            STOP RUN.

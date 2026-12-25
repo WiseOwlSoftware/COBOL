@@ -27,9 +27,7 @@
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE ALL "05aaa" TO T
-<<         SEARCH ALL E
-               AT END CONTINUE
-               WHEN K1 (IX) = "05" AND K2 (IX) = ""
+<<         SEARCH ALL E WHEN K1 (IX) = "05" AND K2 (IX) = ""
                    CONTINUE
            END-SEARCH
            DISPLAY "DONE".

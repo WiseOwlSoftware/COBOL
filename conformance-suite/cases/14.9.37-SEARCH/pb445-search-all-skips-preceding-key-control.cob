@@ -23,9 +23,7 @@
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE "0505aaa0606bbb0707ccc0808ddd0909eee" TO T
-           SEARCH ALL E
-               AT END DISPLAY "NONE"
-               WHEN K OF E (IX) = 05 AND K2 OF E (IX) = 05
+           SEARCH ALL E WHEN K OF E (IX) = 05 AND K2 OF E (IX) = 05
                    DISPLAY "HIT"
            END-SEARCH.
            STOP RUN.

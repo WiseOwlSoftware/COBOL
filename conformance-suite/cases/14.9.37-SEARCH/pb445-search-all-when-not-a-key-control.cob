@@ -20,9 +20,7 @@
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE "01aaa02bbb03ccc04ddd05eee" TO T
-           SEARCH ALL E
-               AT END DISPLAY "NONE"
-               WHEN K (IX) = 3
+           SEARCH ALL E WHEN K (IX) = 3
                    DISPLAY "HIT"
            END-SEARCH.
            STOP RUN.

@@ -30,9 +30,7 @@
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE ALL "0505aaa" TO T
-<<         SEARCH ALL E
-               AT END DISPLAY "NONE"
-               WHEN K (IX) = K2 (1)
+<<         SEARCH ALL E WHEN K (IX) = K2 (1)
                    DISPLAY "HIT"
            END-SEARCH.
            STOP RUN.
