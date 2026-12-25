@@ -10,6 +10,9 @@
       *> the lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> F and G: 1900 has 365 days and 2000 has 366, so day 366 gives
+      *> 2 and 0. They fail if every fourth year, or no century year,
+      *> is a leap year.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. TDAY.
        DATA DIVISION.
@@ -32,4 +35,10 @@
            MOVE FUNCTION TEST-DAY-YYYYDDD (2023365) TO R
            MOVE R TO R-E
            DISPLAY "E " R-E
+           MOVE FUNCTION TEST-DAY-YYYYDDD (1900366) TO R
+           MOVE R TO R-E
+           DISPLAY "F " R-E
+           MOVE FUNCTION TEST-DAY-YYYYDDD (2000366) TO R
+           MOVE R TO R-E
+           DISPLAY "G " R-E
            STOP RUN.

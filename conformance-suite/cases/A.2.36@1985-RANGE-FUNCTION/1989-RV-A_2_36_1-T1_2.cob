@@ -11,6 +11,9 @@
       *> requires. Placed from written and run by the PB5453 reader of
       *> lineage-reads-1985/s-21.json by scripts/spec/place_witnesses.py
       *> (kb/Work PB4995).
+      *> RANGE(1 2.5) has an integer first and a later argument that is
+      *> not: the function is numeric and gives 1.5. BAD RGN2 is shown
+      *> if the type of the function is that of its first argument.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S21RNGN.
        DATA DIVISION.
@@ -28,5 +31,8 @@
            IF NOT (R = 2.5)
                DISPLAY "BAD RGN1" MOVE 1 TO E.
            COMPUTE W = FUNCTION RANGE(1.5 4) + 0.
+           COMPUTE R = FUNCTION RANGE(1 2.5).
+           IF NOT (R = 1.5)
+               DISPLAY "BAD RGN2" MOVE 1 TO E.
            IF E = 0 DISPLAY "S21RNGN OK" ELSE DISPLAY "S21RNGN FAIL".
            STOP RUN.

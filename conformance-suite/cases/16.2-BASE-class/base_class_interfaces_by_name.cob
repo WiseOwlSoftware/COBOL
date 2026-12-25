@@ -15,6 +15,11 @@
       *> used through them. The printed 2023 text heads one interface
       *> "Interface-id. Interface."; the name is BaseInterface (p1;
       *> INTERFACE is a reserved word, 8.9).
+      *> X is described with the class BASE and holds the object of CLX:
+      *> FactoryObject "determines the class of the object and returns a
+      *> reference to the factory object associated with that class"
+      *> (§2023:16.2.2.2 GR1), which is the factory object of CLX and
+      *> not that of BASE.
        IDENTIFICATION DIVISION.
        CLASS-ID. CLX INHERITS FROM BASE.
        ENVIRONMENT DIVISION.
@@ -38,6 +43,7 @@
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
+           CLASS BASE
            CLASS CLX
            INTERFACE BaseInterface
            INTERFACE BFI AS "BaseFactoryInterface".
@@ -46,6 +52,7 @@
        01 O USAGE OBJECT REFERENCE CLX.
        01 B USAGE OBJECT REFERENCE BaseInterface.
        01 F USAGE OBJECT REFERENCE BFI.
+       01 X USAGE OBJECT REFERENCE BASE.
        01 U USAGE OBJECT REFERENCE.
        01 G USAGE OBJECT REFERENCE FACTORY OF CLX.
        PROCEDURE DIVISION.
@@ -55,6 +62,14 @@
            INVOKE B "FactoryObject" RETURNING U
            SET G TO CLX
            IF U = G DISPLAY "FACTORY" END-IF
+           SET X TO O
+           SET U TO NULL
+           INVOKE X "FactoryObject" RETURNING U
+           IF U = G
+               DISPLAY "CLASS OF THE OBJECT"
+           ELSE
+               DISPLAY "CLASS OF THE REFERENCE"
+           END-IF
            SET F TO G
            IF F = G DISPLAY "SAME FACTORY" END-IF
            INVOKE F "New" RETURNING U

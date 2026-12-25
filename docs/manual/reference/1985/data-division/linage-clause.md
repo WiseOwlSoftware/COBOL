@@ -270,7 +270,7 @@ WRITE STATUS 48
 ## Proven by
 
 <!-- generated:proven-by -->
-50 conformance-suite test(s) name a rule of this entry in their header:
+51 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.16.32@2002-LINAGE-CLAUSE/2002-SR-13_16_32_2-1`
 - `conformance-suite/cases/13.16.32@2002-LINAGE-CLAUSE/2002-SR-13_16_32_2-1-ok`
@@ -291,6 +291,7 @@ WRITE STATUS 48
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/inspect_linage_counter_85`
 - `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VII_1_3_7-p1`
 - `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VII_1_3_7-p1-control`
+- `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/linage-counter-receives-add-85`
 - `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/pb7031_linage_counter_size_85`
 - `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/1985-GR-VII_3_7_4-2`
 - `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/1985-SR-VII_3_7_3-2`
