@@ -180,14 +180,17 @@ internal sealed class ScreenTransferBinder(BinderContext ctx, StatementBinder ho
     }
 
     /// <summary>The device item of a numeric or numeric-edited item (docs/rearchitecture/DESIGN-screen-facility.md row I4): the
-    /// numeric-edited item <c>-9(i).9(d)</c> with the program's decimal separator, no sign position for an unsigned item and no
+    /// numeric-edited item <c>-9(i).9(d)</c> with the program's decimal separator, no sign position for an item that holds no sign and no
     /// point without decimal places. Null when the PICTURE has no digit position.</summary>
     private Place? DeviceItem(PicInfo picture, string tag)
     {
-        int integers = Math.Max(picture.Digits - picture.Scale, 0), decimals = Math.Max(picture.Scale, 0);
+        // The digit positions each side of the point and the sign are the item's own answers (PicInfo.WidestReceiving, HoldsSign):
+        // an edited PICTURE keeps them in its mask.
+        var (scale, integerDigits) = PicInfo.WidestReceiving([picture]);
+        int integers = Math.Max(integerDigits, 0), decimals = Math.Max(scale, 0);
         if (integers + decimals == 0) return null;
         bool comma = ctx.Data.State.Configuration.DecimalPointIsComma;
-        string text = (picture.PictureIsSignedNumeric || picture.Category is PicCategory.NumericEdited ? "-" : "")
+        string text = (picture.HoldsSign ? "-" : "")
             + (integers > 0 ? $"9({integers})" : "") + (decimals > 0 ? $"{(comma ? ',' : '.')}9({decimals})" : "");
         var device = PictureAnalyzer.Analyze(text, picture.Usage == Usage.National ? Usage.National : Usage.Display, Edition, "the device item of a screen item",
             currencies: ctx.Data.State.Configuration.CurrencySigns, decimalPointIsComma: comma);
