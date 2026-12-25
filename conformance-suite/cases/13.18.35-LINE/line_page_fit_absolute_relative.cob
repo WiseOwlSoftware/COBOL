@@ -1,13 +1,16 @@
 *>--- conformance-case
 *> id: line_page_fit_absolute_relative
-*> rules: [GR-13.18.35.4-4, 2002-GR-13.16.33.3-4, 2014-GR-13.18.35.3-4]
+*> rules: [GR-13.18.35.4-4, 2002-GR-13.16.33.3-4, 2014-GR-13.18.35.3-4,
+*>    FMT-13.18.35.2]
 *> accept: {from: 2002}
 *> requires: [A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
+*> §2023:13.18.35.4 GR4 (§2014:13.18.35.3, §2002:13.16.33.3), the page fit test.
 *> PAGE 10, FIRST DETAIL 2, LAST DETAIL 8. A second LINE 4 group at LINE-COUNTER 4 does not fit; PLUS 3 from 7 is 10,
 *> past LAST DETAIL; a relative first line on a new page prints at FIRST DETAIL; NEXT PAGE always advances.
+*> The words NUMBER, IS and ON are optional (§2023:13.18.35.2): D3 has LINE NEXT PAGE and D4 LINE 6 NEXT PAGE.
+*> Each line is LINE-COUNTER and PAGE-COUNTER after a GENERATE. Fails if ON is asked for, or a group is on another line.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. PF1.
 ENVIRONMENT DIVISION.
@@ -19,9 +22,9 @@ FILE SECTION.
 FD F REPORT R.
 WORKING-STORAGE SECTION.
 01 K PIC 9 VALUE 1.
-01 LC PIC 99.
+01 LC PIC Z9.
 01 PC PIC 9.
-01 N PIC 99 VALUE 3.
+01 PE PIC X.
 REPORT SECTION.
 RD R PAGE 10 FIRST DETAIL 2 LAST DETAIL 8 FOOTING 9.
 01 D1 TYPE DE.
@@ -41,5 +44,5 @@ M.
     TERMINATE R CLOSE F
     STOP RUN.
 T.
-    MOVE LINE-COUNTER TO LC MOVE PAGE-COUNTER TO PC
-    DISPLAY LC "/" PC.
+    MOVE LINE-COUNTER TO LC MOVE PAGE-COUNTER TO PC MOVE PC TO PE
+    DISPLAY LC "/" PE.

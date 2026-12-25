@@ -13,7 +13,10 @@
 *> unit" (§2002:14.5.12.1), so statements that succeed on another file later
 *> leave the value as it was. READ of the empty file Read-F gives status 10;
 *> OPEN and WRITE of Other-F then succeed.
-*> Fails if the functions tell of the file accessed last: 00Other-F.
+*> At last Other-F has an exception too, the second READ at its end, and the
+*> functions tell of Other-F, whose connector the last exception status has.
+*> Fails if the functions tell of the file accessed last: 00Other-F, or if
+*> they keep the file of the first exception: 10Read-F at the end.
 >>TURN EC-I-O CHECKING ON
 IDENTIFICATION DIVISION.
 PROGRAM-ID. EXFLATER.
@@ -38,6 +41,10 @@ D-S SECTION.
     USE AFTER STANDARD EXCEPTION PROCEDURE ON Read-F.
 D-P.
     DISPLAY "READ-F  " FR.
+D-O SECTION.
+    USE AFTER STANDARD EXCEPTION PROCEDURE ON Other-F.
+D-Q.
+    DISPLAY "OTHER-F " FO.
 END DECLARATIVES.
 MAIN-S SECTION.
 MAIN-P.
@@ -50,6 +57,11 @@ MAIN-P.
     PERFORM SHOW-IT
     WRITE O FROM "HELLO"
     DISPLAY "WRITE   " FO
+    PERFORM SHOW-IT
+    CLOSE Other-F
+    OPEN INPUT Other-F
+    READ Other-F
+    READ Other-F
     PERFORM SHOW-IT
     CLOSE Other-F
     CLOSE Read-F

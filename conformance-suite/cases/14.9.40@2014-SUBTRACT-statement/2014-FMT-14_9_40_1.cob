@@ -1,15 +1,17 @@
       *>--- conformance-case
       *> id: 2014-FMT-14_9_40_1
-      *> rules: [2014-FMT-14.9.40.1]
-      *> accept: [2014]
+      *> rules: [2014-FMT-14.9.40.1, FMT-14.9.44.2]
+      *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:14.9.40.1 (SUBTRACT statement). An output test: the
-      *> program must translate and run at 2014 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by inventory-2014 r3 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:14.9.44.2 (§2014:14.9.40.1): the phrases ON SIZE ERROR and NOT
+      *> ON SIZE ERROR stand in choice indicators, and "The alternatives
+      *> may be specified in any order" (§2023:5.2.6.4). Here NOT ON
+      *> SIZE ERROR stands first in each statement.
+      *> Format 2: -9 - 1 = -10 does not fit PIC 9, so ON SIZE ERROR
+      *> runs; 9 - 1 = 8 fits, so NOT ON SIZE ERROR runs. Format 3 (the
+      *> CORRESPONDING phrase): 9 - 3 = 6 fits, NOT ON SIZE ERROR runs.
+      *> Fails if the reversed order is refused, or the wrong phrase runs.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RF077.
        DATA DIVISION.

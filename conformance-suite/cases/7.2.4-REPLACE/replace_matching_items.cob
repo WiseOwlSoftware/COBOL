@@ -43,6 +43,10 @@
       *> 15, b): a partial word matches the leftmost (LEADING) or the
       *> rightmost (TRAILING) characters alone; LX stands last in LA-LX
       *> and TX first in TX-TB, so neither is replaced (else: ac).
+      *> 16, e): the operand X1 Y1 fails at the second X1, and "the next
+      *> successive source text-word is then considered as the leftmost
+      *> source text-word", so the second X1 with Y1 matches (all the
+      *> compared words stepped over: xxy).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RPLMATCH.
        DATA DIVISION.
@@ -105,4 +109,5 @@
            IF NJ = N"z" DISPLAY "14 matched"
            ELSE DISPLAY "14 not matched".
            DISPLAY "15 " LA-LX TX-TB.
+           DISPLAY "16 " X1 X1 Y1.
            STOP RUN.

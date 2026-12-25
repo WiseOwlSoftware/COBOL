@@ -12,9 +12,10 @@
       *> and the collating sequence associated with the MERGE statement,
       *> the EC-SORT-MERGE-SEQUENCE exception condition is set to
       *> exist". The sequence of both statements is REV: C, B, A.
-      *> 1: IN1 has C, A and IN2 has B, both in the order of REV. The
-      *> result is C B A and no condition exists, although C, A is not
-      *> the order of STANDARD-1.
+      *> 1: IN1 has C, A, A and IN2 has B, both in the order of REV. The
+      *> result is C B A A and no condition exists, although C, A is not
+      *> the order of STANDARD-1. The two records of IN1 with the key A
+      *> are in order: equal keys are no sequence error.
       *> 2: IN1 has A, C, which is the order of STANDARD-1 and not of
       *> REV. The USE procedure displays the name of the condition and
       *> stops the run unit.
@@ -58,6 +59,8 @@
        MAIN-P.
            OPEN OUTPUT IN1 IN2
            MOVE "C" TO IN1-R
+           WRITE IN1-R
+           MOVE "A" TO IN1-R
            WRITE IN1-R
            MOVE "A" TO IN1-R
            WRITE IN1-R

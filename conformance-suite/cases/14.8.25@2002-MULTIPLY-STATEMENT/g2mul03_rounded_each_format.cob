@@ -25,9 +25,12 @@
       *>     ROUNDED phrase", and leaves S unchanged -> M2R SE 9
       *>  M1S: MULTIPLY 5 BY S: 45 exceeds PIC 9, S unchanged
       *>                                          -> M1S SE 9
+      *>  NOT ON SIZE ERROR alone, without ON SIZE ERROR, in each format:
+      *>     1 * 1 = 1 fits, so the phrase runs   -> M1N 1 and M2N 1
       *> Why each leg can fail: ROUNDED applied to every receiver or to
       *> none (M1 11 14 / 10 13, M2 08 08 / 07 07), or the size test
-      *> made before rounding (M2R NSE 9).
+      *> made before rounding (M2R NSE 9),
+      *> or the phrase NOT ON SIZE ERROR refused without the other one.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2MUL03.
        DATA DIVISION.
@@ -73,6 +76,18 @@
                NOT ON SIZE ERROR
                MOVE S TO S-E
                DISPLAY "M1S NSE " S-E
+           END-MULTIPLY.
+           MOVE 1 TO S.
+           MULTIPLY 1 BY S
+               NOT ON SIZE ERROR
+               MOVE S TO S-E
+               DISPLAY "M1N " S-E
+           END-MULTIPLY.
+           MOVE 0 TO S.
+           MULTIPLY 1 BY 1 GIVING S
+               NOT ON SIZE ERROR
+               MOVE S TO S-E
+               DISPLAY "M2N " S-E
            END-MULTIPLY.
            STOP RUN.
        END PROGRAM G2MUL03.

@@ -56,6 +56,10 @@
       *> 19, c) 3: a hexadecimal format is not excepted, so NX"004a"
       *> matches NX"004A" (unmatched: the content is the character of
       *> that code and not z).
+      *> 20, e) and f): the operand X1 Y1 fails at the second X1, and
+      *> "The next successive library text-word is then considered as
+      *> the leftmost library text-word", so the second X1 with Y1
+      *> matches (all the compared words stepped over: xxy).
       *> 15, SR1: a COPY statement is no part of a literal; the
       *> characters stay as they are.
        IDENTIFICATION DIVISION.
