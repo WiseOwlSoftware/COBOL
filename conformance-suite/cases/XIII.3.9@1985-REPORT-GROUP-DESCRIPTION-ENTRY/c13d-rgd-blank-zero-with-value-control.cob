@@ -24,7 +24,7 @@
        RD  R1 PAGE LIMIT 30 LINES.
        01  DET TYPE DE.
            02  LINE PLUS 1.
-               03  COLUMN 1 PIC 9 VALUE 1.
+               03  COLUMN 1 PIC Z VALUE "1".
        PROCEDURE DIVISION.
        MAIN-P.
            DISPLAY "OK"

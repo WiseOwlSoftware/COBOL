@@ -1,0 +1,22 @@
+{"rule-digest": "4eccc7e911917331",
+ "parts": [
+  {"id": "picture", "text": "PIC is mandatory in every permissible combination", "observable": "yes", "restricts": "yes"},
+  {"id": "content", "text": "Every permissible combination has a SOURCE, a SUM or a VALUE clause", "observable": "yes", "restricts": "yes"},
+  {"id": "value-column", "text": "COLUMN is mandatory with VALUE", "observable": "yes", "restricts": "yes"},
+  {"id": "just-sum", "text": "A blank indicates that the clause is not permitted: JUST with SUM", "observable": "yes", "restricts": "yes"},
+  {"id": "group-indicate-sum", "text": "A blank indicates that the clause is not permitted: GROUP INDICATE with SUM", "observable": "yes", "restricts": "yes"},
+  {"id": "blank-zero-value", "text": "A blank indicates that the clause is not permitted: BLANK WHEN ZERO with VALUE", "observable": "yes", "restricts": "yes"},
+  {"id": "just-blank-zero", "text": "A blank indicates that the clause is not permitted: JUST with BLANK WHEN ZERO", "observable": "yes", "restricts": "yes"},
+  {"id": "blank-zero-sum-no-column", "text": "A blank indicates that the clause is not permitted: BLANK WHEN ZERO with SUM and no COLUMN", "observable": "yes", "restricts": "yes"},
+  {"id": "usage-sum-no-column", "text": "A blank indicates that the clause is not permitted: USAGE with SUM and no COLUMN", "observable": "yes", "restricts": "yes"},
+  {"id": "permitted", "text": "A 'P' indicates that the presence of the clause is permitted, but not required.", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "c13d-rgd-blank-zero-sum-no-column", "test-digest": "14526aa0cf985d61", "shows": ["blank-zero-sum-no-column"], "how": "read", "reader": "opus"},
+  {"test": "c13d-rgd-column-without-content", "test-digest": "ddc0cfed5436b4d7", "shows": ["content"], "how": "read", "reader": "opus"},
+  {"test": "c13d-rgd-group-indicate-with-sum", "test-digest": "f9c777f0425ad54f", "shows": ["group-indicate-sum"], "how": "read", "reader": "opus"},
+  {"test": "c13d-rgd-justified-with-blank-zero", "test-digest": "630aa01c9d93e002", "shows": ["just-blank-zero"], "how": "read", "reader": "opus"},
+  {"test": "c13d-rgd-source-without-picture", "test-digest": "04c986668eb01f4b", "shows": ["picture"], "how": "read", "reader": "opus"},
+  {"test": "c13d-rgd-sum-without-picture", "test-digest": "136afaf268e70924", "shows": ["picture"], "how": "read", "reader": "opus"},
+  {"test": "c13d-rgd-usage-sum-no-column", "test-digest": "2b7ea7e9deeb742c", "shows": ["usage-sum-no-column"], "how": "read", "reader": "opus"},
+  {"test": "c13d-rgd-value-without-column", "test-digest": "f1e0615c6f9f6ba8", "shows": ["value-column"], "how": "read", "reader": "opus"},
+  {"test": "pb5243_table1_permitted_rows", "test-digest": "bf031a8ca35cfe51", "shows": ["permitted"], "how": "read", "reader": "opus"}]}

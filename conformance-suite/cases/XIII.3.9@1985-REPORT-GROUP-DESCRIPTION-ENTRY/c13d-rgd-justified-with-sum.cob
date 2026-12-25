@@ -26,7 +26,7 @@
                03  COLUMN 1 PIC X VALUE "A".
        01  TYPE CF FINAL.
            02  LINE PLUS 1.
-<<             03  COLUMN 1 PIC 9 SUM N JUSTIFIED.
+<<             03  COLUMN 1 PIC X SUM N JUSTIFIED.
        PROCEDURE DIVISION.
        MAIN-P.
            DISPLAY "OK"

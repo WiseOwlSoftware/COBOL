@@ -1,0 +1,7 @@
+{"rule-digest": "b539e06c623f7be5",
+ "parts": [
+  {"id": "defined", "text": "Each report-name specified in a REPORT clause must be the subject of a report description entry in the Report Section of the same program.", "observable": "yes", "restricts": "yes"},
+  {"id": "order", "text": "The order of appearance of the report-names is not significant.", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "c13d-report-name-without-rd", "test-digest": "3b95d8e249c03e3f", "shows": ["defined"], "how": "read", "reader": "opus"},
+  {"test": "pb7034_report_clause_and_rd_forms_85", "test-digest": "713a2a49b84c2da3", "shows": ["order"], "how": "read", "reader": "opus"}]}
