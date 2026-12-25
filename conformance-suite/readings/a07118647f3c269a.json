@@ -6,4 +6,5 @@
   {"id": "format-4", "text": "format 4", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_6_18_4-5", "test-digest": "a48f9395ac29cd70", "shows": ["rest"], "how": "read", "reader": "opus"},
+  {"test": "inspect_subscript_in_the_item", "test-digest": "c7fc9ace8ea42822", "shows": ["format-3", "format-2", "format-4"], "how": "read", "reader": "opus"},
   {"test": "pb1123_inspect_item_identification_once", "test-digest": "9262963cdf40b96c", "shows": ["rest", "format-3"], "how": "read", "reader": "opus"}]}

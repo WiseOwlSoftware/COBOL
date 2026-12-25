@@ -7,6 +7,8 @@
   {"id": "z", "text": "a string of 'Z' with another of the five", "observable": "yes", "restricts": "yes"},
   {"id": "one", "text": "one such string beside a single + is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2014-SR-13_18_40_2-25-7", "test-digest": "4382899c6b7a2d1d", "shows": ["plus", "star"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_40_2-25-7-control", "test-digest": "746c2541992fd39e", "shows": ["one"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-minus-and-currency-strings-flagged", "test-digest": "b8d89dffdb043338", "shows": ["minus"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-strings-legal", "test-digest": "9cde1198f1e6a513", "shows": ["one"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-two-floating-strings-flagged", "test-digest": "ee781105e527288b", "shows": ["plus", "currency"], "how": "read", "reader": "opus"},

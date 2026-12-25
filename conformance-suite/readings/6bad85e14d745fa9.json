@@ -6,6 +6,8 @@
   {"test": "SR-12_4_5_13_3-1", "test-digest": "6e7bc4a151076899", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-12_4_5_8_3-1", "test-digest": "414520dec3c86f99", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_16_3-3", "test-digest": "2bad98b6772f5a4a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "control-operand-with-an-occurs-clause", "test-digest": "051aedde259ea607", "shows": ["own"], "how": "read", "reader": "opus"},
+  {"test": "control-operand-with-an-occurs-clause-control", "test-digest": "508079ffbf13bc1e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2023-file-status-occurs", "test-digest": "f0625f51135fa662", "shows": ["own"], "how": "read", "reader": "opus"},
   {"test": "g2023-file-status-occurs-control", "test-digest": "3085d8840f6f6c3b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb205-control-operand-subscripted", "test-digest": "abd08044c6f24cc8", "shows": ["superior"], "how": "read", "reader": "opus"},

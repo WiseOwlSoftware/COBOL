@@ -4,5 +4,5 @@
   {"id": "heading", "text": "the page advance before a control heading", "observable": "yes", "restricts": "no"},
   {"id": "footing", "text": "the page advance before a control footing", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "control_groups_interrupted_by_a_page_advance_85", "test-digest": "4d76afc0908beb2c", "shows": ["heading", "footing"], "how": "read", "reader": "opus"},
+  {"test": "control_groups_interrupted_by_a_page_advance_85", "test-digest": "e99fd93403dec769", "shows": ["heading", "footing"], "how": "read", "reader": "opus"},
   {"test": "g85_f29_06", "test-digest": "831fcfb2791b373d", "shows": ["detail"], "how": "read", "reader": "opus"}]}

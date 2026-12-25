@@ -192,12 +192,14 @@ ABCD
 ## Proven by
 
 <!-- generated:proven-by -->
-50 conformance-suite test(s) name a rule of this entry in their header:
+52 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.6.4-Item-identification/pb5119_odo_object_changed_by_statement`
 - `conformance-suite/cases/14.8.39@2002-STRING-STATEMENT/2002-GR-14_8_39_3-6`
 - `conformance-suite/cases/14.8.39@2002-STRING-STATEMENT/g2str02-usage-packed`
 - `conformance-suite/cases/14.8.39@2002-STRING-STATEMENT/g2str02-usage-packed-control`
+- `conformance-suite/cases/14.8.39@2002-STRING-STATEMENT/g2str03-numeric-literal`
+- `conformance-suite/cases/14.8.39@2002-STRING-STATEMENT/g2str03-numeric-literal-control`
 - `conformance-suite/cases/14.9.39@2014-STRING-statement/2014-SR-14_9_39_2-5-2`
 - `conformance-suite/cases/14.9.39@2014-STRING-statement/2014-SR-14_9_39_2-5-2-control`
 - `conformance-suite/cases/14.9.43-STRING/da7-string-into-binary`

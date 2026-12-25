@@ -13,4 +13,7 @@
   {"test": "c13r-type-report-body-group-legal", "test-digest": "2c9f4d7c81395f1a", "shows": ["de-ok"], "how": "read", "reader": "opus"},
   {"test": "c13r-type-report-no-body-group-flagged", "test-digest": "2db0b06f9ee47c67", "shows": ["none"], "how": "read", "reader": "opus"},
   {"test": "pb1299_report_group_census_legal", "test-digest": "4283442bd4cc5163", "shows": ["de-ok"], "how": "read", "reader": "opus"},
-  {"test": "pb1299_report_summary_control_footing_only", "test-digest": "804d84aae3f74aa2", "shows": ["cf-ok"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1299_report_summary_control_footing_only", "test-digest": "804d84aae3f74aa2", "shows": ["cf-ok"], "how": "read", "reader": "opus"},
+  {"test": "type-second-report-without-a-body-group-flagged", "test-digest": "fbe15e71170397a0", "shows": ["second"], "how": "read", "reader": "opus"},
+  {"test": "type-two-reports-with-body-groups", "test-digest": "d2e2fd7c536cfaa7", "shows": ["de-ok"], "how": "read", "reader": "opus"},
+  {"test": "type_control_heading_the_only_body_group", "test-digest": "3b09fbe07637d6e0", "shows": ["ch-ok"], "how": "read", "reader": "opus"}]}

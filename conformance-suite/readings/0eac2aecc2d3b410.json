@@ -7,7 +7,7 @@
   {"id": "overflow-with-before-on-the-medium", "text": "If the BEFORE phrase is specified, the logical record is presented and the device is repositioned to the first line that may be written on the next logical page (overflow with before on the medium)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_47_3-22", "test-digest": "51677eff4aa453d2", "shows": ["footing", "spacing-within-the-footing-area"], "how": "read", "reader": "opus"},
-  {"test": "2014-GR-14_9_47_3-23", "test-digest": "d741b0b919b1a5f8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-14_9_47_3-23", "test-digest": "ad28159cef9475ff", "shows": ["overflow", "after-next-page", "overflow-with-before-on-the-medium"], "how": "read", "reader": "opus"},
   {"test": "g2_write_linage_end_of_page", "test-digest": "a4eec51c49129095", "shows": ["overflow", "footing", "spacing-within-the-footing-area"], "how": "read", "reader": "opus"},
   {"test": "linage-margins-are-read-again-for-the-next-page", "test-digest": "6657ca3b1bd1b6b2", "shows": ["after-next-page"], "how": "read", "reader": "opus"},
   {"test": "pb2306_linage_page_rollback", "test-digest": "cb13e62b4266c7eb", "shows": ["overflow"], "how": "read", "reader": "opus"},

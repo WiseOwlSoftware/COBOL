@@ -7,7 +7,7 @@
   {"id": "declarative", "text": "a MERGE statement may not appear in a declarative procedure", "observable": "yes", "restricts": "yes"},
   {"id": "other-in-line-perform", "text": "a MERGE statement in an in-line PERFORM that is not exception-checking is permitted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "SR-14_9_24_3-1", "test-digest": "2f01b01558b3bd3e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_24_3-1", "test-digest": "d6ceae8b3ff2a87e", "shows": ["other-in-line-perform"], "how": "read", "reader": "opus"},
   {"test": "merge-in-merge-output-procedure", "test-digest": "3a8f6db2e5b7e2f2", "shows": ["merge-output"], "how": "read", "reader": "opus"},
   {"test": "merge-in-merge-output-procedure-control", "test-digest": "bd29372c58958294", "shows": [], "how": "read", "reader": "opus"},
   {"test": "merge-in-sort-output-procedure", "test-digest": "adddb6d77bcc793a", "shows": ["sort-output"], "how": "read", "reader": "opus"},

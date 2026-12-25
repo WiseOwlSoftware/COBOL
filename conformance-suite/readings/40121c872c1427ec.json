@@ -9,6 +9,8 @@
   {"test": "2002-GR-13_16_37_3-4", "test-digest": "8656681090b10f8d", "shows": ["heading"], "how": "read", "reader": "opus"},
   {"test": "c13r-line-paged-report-heading-region-flagged", "test-digest": "176b22ce0238cb9a", "shows": ["shared-report-heading"], "how": "read", "reader": "opus"},
   {"test": "g2-type-group-lower-limits", "test-digest": "93e7e7779e9a6621", "shows": ["heading"], "how": "read", "reader": "opus"},
+  {"test": "page-report-footing-on-the-footing-line", "test-digest": "e8a6fe04206eecce", "shows": ["shared-report-footing"], "how": "read", "reader": "opus"},
+  {"test": "page-report-footing-on-the-footing-line-control", "test-digest": "f4066dc3129de746", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1270-report-heading-above-heading", "test-digest": "f26efaeb542c8d5b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1270-report-heading-after-page-heading", "test-digest": "ce1f7619312e5b68", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1270-report-heading-after-page-heading-control", "test-digest": "61492fd9a3bb057d", "shows": [], "how": "read", "reader": "opus"},

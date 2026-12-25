@@ -4,4 +4,4 @@
   {"id": "unsuccessful", "text": "the I-O status of an unsuccessful WRITE", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_47_3-10", "test-digest": "d95a94c8f5930c51", "shows": ["successful"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "g2_write_open_mode_48", "test-digest": "205ae09248463784", "shows": ["successful", "unsuccessful"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "g2_write_open_mode_48", "test-digest": "c76a74e2f9e6cfad", "shows": ["successful", "unsuccessful"], "how": "read", "reader": "opus"}]}

@@ -21,6 +21,8 @@
   {"test": "sort-key-of-class-boolean", "test-digest": "c8204ea2bda995bc", "shows": ["boolean"], "how": "read", "reader": "opus"},
   {"test": "sort-key-of-variable-length", "test-digest": "43c1ff851665bc16", "shows": ["variable"], "how": "read", "reader": "opus"},
   {"test": "sort-key-under-an-occurs-clause", "test-digest": "d177a089fbff51ec", "shows": ["occurs"], "how": "read", "reader": "opus"},
+  {"test": "sort-second-key-across-the-minimum", "test-digest": "bc6374bb021c2e30", "shows": ["minimum-limit"], "how": "read", "reader": "opus"},
+  {"test": "sort-second-key-across-the-minimum-control", "test-digest": "f8ba6dfc5a9ff709", "shows": [], "how": "read", "reader": "opus"},
   {"test": "sort_key_beside_a_variable_table", "test-digest": "77c5053ce2423a22", "shows": [], "how": "read", "reader": "opus"},
   {"test": "sort_key_in_a_group_without_occurs", "test-digest": "59848aa73cab4fff", "shows": [], "how": "read", "reader": "opus"},
   {"test": "sort_key_not_of_the_pointer_file", "test-digest": "b5491a073dba64fd", "shows": [], "how": "read", "reader": "opus"},

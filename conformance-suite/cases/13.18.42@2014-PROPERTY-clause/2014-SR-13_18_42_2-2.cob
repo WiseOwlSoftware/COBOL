@@ -1,17 +1,16 @@
       *>--- conformance-case
       *> id: 2014-SR-13_18_42_2-2
-      *> rules: [2014-SR-13.18.42.2-2]
+      *> rules: [2014-SR-13.18.42.2-2, 2002-SR-13.16.40.2-2,
+      *>    SR-13.18.42.3-2]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2014-SR-13_18_42_2-2-legal
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:13.18.42.2 SR2 (PROPERTY clause). A refusal: the rule
-      *> forbids line 15 of the program below, and WiseOwl refuses it at
-      *> 2014 with COBOL2563 there; a compiler that accepts it fails.
-      *> Placed from written and run by inventory-2014 r42 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-      *> §2014:13.18.42.2 SR2. A refusal: item E carries an OCCURS
-      *> clause and the PROPERTY clause in its own entry. Conforming
-      *> control: 2014-SR-13_18_42_2-2-legal.
+      *> §2014:13.18.42.2 SR2 (§2002:13.16.40.2 SR2, §2023:13.18.42.3
+      *> SR2): "The PROPERTY clause shall not be specified for data
+      *> items subject to an OCCURS clause." E has the OCCURS clause
+      *> in its own entry. Fails if OCCURS is looked for only in the
+      *> groups above the item.
        IDENTIFICATION DIVISION.
        CLASS-ID. PC2 INHERITS FROM BASE.
        ENVIRONMENT DIVISION.
@@ -23,6 +22,13 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 G.
-          05 E PIC 9 OCCURS 3 PROPERTY.
+<<        05 E PIC 9 OCCURS 3 PROPERTY.
        END OBJECT.
        END CLASS PC2.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PC2CONT.
+       PROCEDURE DIVISION.
+       MAIN-P.
+           DISPLAY "COMPILED"
+           STOP RUN.
+       END PROGRAM PC2CONT.

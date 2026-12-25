@@ -20,4 +20,4 @@
   {"test": "start-operand-not-leftmost", "test-digest": "6c3e9b2bbbe54118", "shows": ["leftmost"], "how": "read", "reader": "opus"},
   {"test": "start-operand-not-leftmost-control", "test-digest": "a81f1e87d4fb12c2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "start-operand-numeric-display", "test-digest": "1854bc801a454bf1", "shows": ["category"], "how": "read", "reader": "opus"},
-  {"test": "start-operand-numeric-display-control", "test-digest": "03c48bfc07f7cc33", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "start-operand-numeric-display-control", "test-digest": "b0d97339b2efbc2f", "shows": ["length-equal"], "how": "read", "reader": "opus"}]}

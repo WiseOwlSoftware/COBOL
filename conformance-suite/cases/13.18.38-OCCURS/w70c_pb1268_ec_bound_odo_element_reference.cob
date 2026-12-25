@@ -24,6 +24,8 @@
       *>   4  N = 3 (in bounds): DISPLAY TX(2) -> B, no condition — the check is a bound test, not a raise on
       *>      every reference.
       *>   5  CNT = 03.
+      *>   6  N = 2 (= integer-1): DISPLAY TX(2) -> B, no condition: integer-1 itself is within the bounds.
+      *>   7  CNT = 03 still.
        >>TURN EC-BOUND-ODO CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W70CPB1268.
@@ -60,4 +62,8 @@
            DISPLAY "4 " TX(2)
            MOVE CNT TO CNT-E
            DISPLAY "5 CNT=" CNT-E
+           MOVE 2 TO N
+           DISPLAY "6 " TX(2)
+           MOVE CNT TO CNT-E
+           DISPLAY "7 CNT=" CNT-E
            STOP RUN.

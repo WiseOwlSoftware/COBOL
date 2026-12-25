@@ -7,4 +7,8 @@
   {"test": "SR-13_18_38_3-5", "test-digest": "14c054766a7c28b0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-key-subscripted", "test-digest": "7041b9512774fdef", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-key-subscripted-control", "test-digest": "18041320c731daf6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "occurs-depending-table-key-with-a-subscript", "test-digest": "8f44222820365160", "shows": ["format-2"], "how": "read", "reader": "opus"},
+  {"test": "occurs-depending-table-rules-kept", "test-digest": "f9d0cf1ed4c617ed", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "occurs-dynamic-table-key-with-a-subscript", "test-digest": "1d87f269ee61811e", "shows": ["format-4"], "how": "read", "reader": "opus"},
+  {"test": "occurs-dynamic-table-rules-kept", "test-digest": "1257d0637d58d60c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "occurs_keys_indexes_and_depending_on", "test-digest": "2d23981bb063e167", "shows": [], "how": "read", "reader": "opus"}]}

@@ -22,6 +22,8 @@
   {"id": "noninteger-ordinal", "text": "b 2) a noninteger numeric literal", "observable": "yes", "restricts": "yes"},
   {"id": "national-noninteger-ordinal", "text": "c 2) a noninteger numeric literal", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "class-national-noninteger-ordinal", "test-digest": "e944781c336ac1f6", "shows": ["national-noninteger-ordinal"], "how": "read", "reader": "opus"},
+  {"test": "class-noninteger-ordinal", "test-digest": "ea5241fa1a2dbd7f", "shows": ["noninteger-ordinal"], "how": "read", "reader": "opus"},
   {"test": "pb1091_class_national_ordinal_in_ucs4", "test-digest": "2f3d7063cc694534", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7726-class-in-alphabet-of-other-class", "test-digest": "955b0efdd3cb4384", "shows": ["alphanumeric-in"], "how": "read", "reader": "opus"},
   {"test": "pb7726_conforming_twins", "test-digest": "2826b21dfc6d4bbd", "shows": ["implied"], "how": "read", "reader": "opus"},

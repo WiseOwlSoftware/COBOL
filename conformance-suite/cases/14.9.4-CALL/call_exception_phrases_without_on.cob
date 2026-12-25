@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: call_exception_phrases_without_on
-      *> rules: [2002-FMT-14.8.4.1, 2014-FMT-14.9.4.1, FMT-14.9.4.2, 2002-SR-14.8.4.2-1, 2014-SR-14.9.4.2-1, SR-14.9.4.3-1]
+      *> rules: [2002-FMT-14.8.4.1, 2014-FMT-14.9.4.1, FMT-14.9.4.2,
+      *>    2002-SR-14.8.4.2-1, 2014-SR-14.9.4.2-1, SR-14.9.4.3-1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
@@ -14,7 +15,9 @@
       *> "identifier-1 AS program-prototype-name-1". Lines 1 and 3 call
       *> a program that is there: it shows its argument, and NOT
       *> EXCEPTION runs. Lines 2 and 4 name a program that is not there:
-      *> EXCEPTION runs.
+      *> EXCEPTION runs. Line 5 is the format with NESTED: the contained
+      *> program moves "XXX" to its parameter, and A, passed with
+      *> CONTENT alone, keeps its value.
       *> Fails if a phrase without ON is refused, or if the two phrases
       *> are bound by their order.
        PROGRAM-ID. K6ONWS IS PROTOTYPE.
@@ -56,7 +59,19 @@
                EXCEPTION MOVE "4 NOT FOUND" TO W
            END-CALL
            DISPLAY W
+           CALL "K6ONWC" AS NESTED USING CONTENT A
+           DISPLAY "5 " A
            STOP RUN.
+       PROGRAM-ID. K6ONWC.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 L PIC X(3).
+       PROCEDURE DIVISION USING L.
+       P1.
+           DISPLAY "CONTAINED " L
+           MOVE "XXX" TO L
+           GOBACK.
+       END PROGRAM K6ONWC.
        END PROGRAM K6ONWM.
        PROGRAM-ID. K6ONWS.
        DATA DIVISION.

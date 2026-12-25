@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb8202-group-by-content-to-index-formal
 *> rules: [SR-14.8.2.2-2, 2014-SR-14.8.1.1-2, 2002-SR-14.7.1.1-2]
+*> flag: {kind: syntax, at: {from: 2002}, why: "the descriptions of the argument and the formal parameter are in the text"}
+*> control: pb8202_group_and_index_by_content
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB8202. 14.8.2.2 rule 2 (14.8.1.1 in 2014, 14.7.1.1 in 2002): an
 *> alphanumeric group passed by content follows "the same" rules "as for a
@@ -22,7 +23,7 @@ WORKING-STORAGE SECTION.
 01 IX USAGE INDEX.
 PROCEDURE DIVISION.
 P1.
-    CALL "PB8202AS" AS NESTED USING BY CONTENT G
+    CALL "PB8202AS" AS NESTED USING BY CONTENT G *> <<
     STOP RUN.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. PB8202AS.

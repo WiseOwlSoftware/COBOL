@@ -5,7 +5,9 @@
 *> requires: [A.4.11]
 *> source-format: free
 *>---
-*> Control of pb1294-sum-data-name-group-types: DT of the detail sums the item WS-A of the working-storage section.
+*> Control of pb1294-sum-data-name-group-types and of the flagged tests sum-in-a-control-heading-of-a-detail-item-flagged
+*> and sum-in-a-page-heading-of-a-detail-item-flagged: DT of the detail and the entries of the two headings sum the item
+*> WS-A of the working-storage section.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. PB1294NC.
 ENVIRONMENT DIVISION.
@@ -18,7 +20,11 @@ FD  PRT REPORT IS R.
 WORKING-STORAGE SECTION.
 01  WS-A PIC 99 VALUE 0.
 REPORT SECTION.
-RD  R CONTROL IS FINAL.
+RD  R CONTROL IS FINAL PAGE LIMIT IS 20 LINES HEADING 1 FIRST DETAIL 3.
+01  TYPE PH LINE 1.
+    05  COLUMN 1 PIC 999 SUM WS-A.
+01  TYPE CH FINAL LINE PLUS 1.
+    05  COLUMN 1 PIC 999 SUM WS-A.
 01  DET TYPE DE LINE PLUS 1.
     05  DA COLUMN 1 PIC 99 SOURCE WS-A.
     05  DT COLUMN 5 PIC 999 SUM WS-A.

@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: GR-13_18_60_4-12
       *> rules: [GR-13.18.60.4-12, SR-8.10-T3.30, SR-8.10-T3.15,
-      *>    DOC-A.3-16]
-      *> accept: {from: 2023}
+      *>    DOC-A.3-16, 2002-SR-13.16.61.2-2]
+      *> accept: {from: 2002}
       *> requires: [A.3-16]
       *> source-format: fixed
       *>---

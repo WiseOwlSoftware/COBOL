@@ -10,4 +10,4 @@
  "pairs": [
   {"test": "1985-GR-XIII_3_19_4-1", "test-digest": "c41f226978975ccd", "shows": ["numeric", "edited", "alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "pb5247_alphanumeric_sum_counter_18_digits", "test-digest": "3a3aa320153b0bfe", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
-  {"test": "rw85-sum-counter-sign-and-edited-size", "test-digest": "1e93cabdbf34d98e", "shows": ["sign", "alphanumeric-edited"], "how": "read", "reader": "opus"}]}
+  {"test": "rw85-sum-counter-sign-and-edited-size", "test-digest": "d652a7808f80c5af", "shows": ["sign", "alphanumeric-edited", "numeric-size", "edited-size"], "how": "read", "reader": "opus"}]}

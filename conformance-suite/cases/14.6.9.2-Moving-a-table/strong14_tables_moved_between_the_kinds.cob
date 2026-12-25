@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: strong14_tables_moved_between_the_kinds
-      *> rules: [GR-14.6.9.2-p1, GR-14.6.9.2-p4]
+      *> rules: [GR-14.6.9.2-p1, GR-14.6.9.2-p4, GR-14.6.9.2-2,
+      *>    2014-GR-8.5.1.6.3.5.1-2]
       *> accept: {from: 2014}
       *> requires: [A.4.4]
       *> source-format: fixed
@@ -16,6 +17,13 @@
       *> 2 or 3: a compiler that only overwrites elements keeps 4. TV's
       *> elements have another decimal point than TN's: 012 becomes
       *> 12.0, where a move of the characters gives 01.2.
+      *> The last group is about a receiving table that is not a
+      *> dynamic-capacity one: "If the sending table has a lower current
+      *> capacity than the receiving table, all the remaining elements
+      *> of the receiving table are space filled". The occurs-depending
+      *> table has 4 elements then, the sending table 2. A compiler that
+      *> fills fixed tables only leaves old, one that fills the first
+      *> remaining element only leaves the last old.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S14TBK.
        DATA DIVISION.
@@ -69,6 +77,11 @@
            DISPLAY HV " " V-ED
            MOVE TV (2) TO V-ED
            DISPLAY HV " " V-ED
+           MOVE 4 TO K
+           MOVE "old" TO TOD (1) TOD (2) TOD (3) TOD (4)
+           MOVE GD TO GO-1
+           DISPLAY "[" TOD (1) "][" TOD (2) "][" TOD (3) "]["
+               TOD (4) "]"
            STOP RUN.
        SHOW-P.
            MOVE CR TO C-ED

@@ -3,7 +3,8 @@
   {"id": "container", "text": "a contained conditional statement ends with the containing statement's termination", "observable": "yes", "restricts": "no"},
   {"id": "phrase", "text": "or at the containing statement's next phrase", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_6_22_4-1", "test-digest": "46fddab38a2092fb", "shows": ["container", "phrase"], "how": "read", "reader": "sonnet"},
+  {"test": "1985-GR-VI_6_22_4-1", "test-digest": "dbd5db398f349401", "shows": ["container", "phrase"], "how": "read", "reader": "opus"},
+  {"test": "l1_if_nested_else_endif_match", "test-digest": "64dc79f5bd6ef623", "shows": ["phrase"], "how": "read", "reader": "opus"},
   {"test": "l1c31_scope_termination", "test-digest": "c8ec2193835195cf", "shows": ["phrase"], "how": "read", "reader": "sonnet"},
   {"test": "pb1528_device_operand_yields_phrase", "test-digest": "efdc4b509fd1c962", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "pb3830_call_on_overflow_2023", "test-digest": "b3e7f64780a7ffdd", "shows": [], "how": "read", "reader": "sonnet"},

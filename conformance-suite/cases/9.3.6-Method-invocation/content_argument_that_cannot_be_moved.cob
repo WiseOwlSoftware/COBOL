@@ -1,0 +1,77 @@
+*>--- conformance-case
+*> id: content_argument_that_cannot_be_moved
+*> rules: [GR-9.3.6-L3.4, 2014-GR-9.3.6-L3.4]
+*> accept: {from: 2014}
+*> requires: [A.4.10]
+*> source-format: free
+*>---
+*> §2023:9.3.6 and §2014:9.3.6: a parameter passed by content matches a parameter of the method that "may be a
+*> receiving data item in a MOVE statement with the parameter of the invocation as a sending data item".
+*> P31MCC inherits a method M from each of two classes. D3 is a noninteger numeric item, which may be moved to the
+*> numeric parameter of the second M and not to the alphanumeric one of the first (§2023:14.9.25.3, Table 16,
+*> "Validity of types of MOVE statements"). Neither M is an exact match: D3 has another PICTURE than both. So the search upward, in
+*> the order of the INHERITS clause, passes over the first M.
+*> Fails if every argument passed by content matches every such parameter: FIRST SUPERCLASS is displayed.
+IDENTIFICATION DIVISION.
+CLASS-ID. P31MCA INHERITS FROM BASE.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS BASE.
+IDENTIFICATION DIVISION.
+OBJECT.
+PROCEDURE DIVISION.
+METHOD-ID. M.
+DATA DIVISION.
+LINKAGE SECTION.
+01 P PIC X(4).
+01 Q PIC X(4).
+PROCEDURE DIVISION USING P Q.
+    DISPLAY "FIRST SUPERCLASS".
+END METHOD M.
+END OBJECT.
+END CLASS P31MCA.
+IDENTIFICATION DIVISION.
+CLASS-ID. P31MCB INHERITS FROM BASE.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS BASE.
+IDENTIFICATION DIVISION.
+OBJECT.
+PROCEDURE DIVISION.
+METHOD-ID. M.
+DATA DIVISION.
+LINKAGE SECTION.
+01 P PIC X(4).
+01 Q PIC 9(4)V99.
+PROCEDURE DIVISION USING P Q.
+    DISPLAY "SECOND SUPERCLASS".
+END METHOD M.
+END OBJECT.
+END CLASS P31MCB.
+IDENTIFICATION DIVISION.
+CLASS-ID. P31MCC INHERITS FROM P31MCA P31MCB.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS P31MCA
+    CLASS P31MCB.
+END CLASS P31MCC.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. P31MCM.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS P31MCC.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 O USAGE OBJECT REFERENCE P31MCC.
+01 X4 PIC X(4) VALUE "ABCD".
+01 D3 PIC 9V99 VALUE 1.25.
+PROCEDURE DIVISION.
+MAIN-PARA.
+    INVOKE P31MCC "NEW" RETURNING O
+    INVOKE O "M" USING BY CONTENT X4 BY CONTENT D3
+    STOP RUN.
+END PROGRAM P31MCM.

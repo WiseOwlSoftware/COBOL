@@ -16,10 +16,19 @@
       *> the first one of PARA-B. A compiler that takes the next
       *> statement in the source every time prints B before AFTER
       *> PERFORM.
+      *> B-P is the last paragraph of the range of two active PERFORM
+      *> statements, A-P THRU B-P and the one in A-P. Rule 1 returns
+      *> control "to the control mechanism of the last executed
+      *> controlling statement": after the first B-P to A-P END, after
+      *> the second to DONE. (A common exit of several active PERFORM
+      *> statements is allowed from 2002.) A compiler that returns to
+      *> the first executed PERFORM prints A-P, B-P, DONE.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. NEXTEXEC.
        PROCEDURE DIVISION.
        MAIN-PARA.
+           PERFORM A-P THRU B-P
+           DISPLAY "DONE"
            PERFORM PARA-A 2 TIMES
            DISPLAY "AFTER PERFORM".
        PARA-A.
@@ -28,3 +37,9 @@
        PARA-B.
            DISPLAY "B"
            STOP RUN.
+       A-P.
+           DISPLAY "A-P"
+           PERFORM B-P
+           DISPLAY "A-P END".
+       B-P.
+           DISPLAY "B-P".

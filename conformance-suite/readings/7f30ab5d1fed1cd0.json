@@ -7,7 +7,7 @@
   {"id": "further", "text": "otherwise the rule applied to further containing source elements", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-8_4_5_1-3", "test-digest": "e94f5b9b2325d984", "shows": ["a"], "how": "read", "reader": "opus"},
-  {"test": "2014-GR-8_4_5_1-3", "test-digest": "08366ddd478f9aa4", "shows": ["containing", "further"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-8_4_5_1-3", "test-digest": "668b8b6b69ce4b62", "shows": ["containing", "further"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-8_4_5_1-3-2", "test-digest": "dc13c2fd64e1b70f", "shows": ["one-local"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-8_4_5_1-3-2-control", "test-digest": "aeabc56571ac0880", "shows": [], "how": "read", "reader": "opus"},
   {"test": "global-record-under-a-redeclared-file-name", "test-digest": "ca11d31fd494f83e", "shows": ["a"], "how": "read", "reader": "opus"},
@@ -20,6 +20,7 @@
   {"test": "pb4432_own_condition_name_beside_container_global_index_name", "test-digest": "9f3e722848ad8e27", "shows": ["a"], "how": "read", "reader": "opus"},
   {"test": "pb5577-default-contained-subscripted", "test-digest": "ffb0b6ca9b9a3663", "shows": ["a"], "how": "read", "reader": "opus"},
   {"test": "pb5577-destination-contained-hidden", "test-digest": "5d12f1d2d1e45cca", "shows": ["a"], "how": "read", "reader": "opus"},
+  {"test": "pb5786_own_data_item_beside_container_global_file_record", "test-digest": "6222b510a875d0a5", "shows": ["a"], "how": "read", "reader": "opus"},
   {"test": "pb5786_own_file_name_beside_container_global_data_item", "test-digest": "3e01bb613e5ba8f4", "shows": ["a"], "how": "read", "reader": "opus"},
   {"test": "pb6277-own-report-name-beside-container-global-report-sum-counter", "test-digest": "af95d2745d3ebbf2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7907_own_data_item_hides_container_global_record_key_name", "test-digest": "a0ffe58427913571", "shows": ["a"], "how": "read", "reader": "opus"},

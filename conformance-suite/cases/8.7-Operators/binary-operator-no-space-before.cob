@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: binary-operator-no-space-before
-      *> rules: [SR-8.7.1-p1, 2014-SR-8.7.1-p1, 2002-SR-8.7.1-p1]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *> rules: [SR-8.7.1-p1, 2014-SR-8.7.1-p1, 2002-SR-8.7.1-p1,
+      *>    1985-SR-VI.6.2.2-p1]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: arithmetic_operators_with_spaces_control
       *> source-format: fixed
       *>---

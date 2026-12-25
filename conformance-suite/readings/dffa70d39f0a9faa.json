@@ -9,6 +9,7 @@
   {"test": "2002-GR-14_5_12_1_5-T14_22", "test-digest": "fc016ddf7a09a044", "shows": ["name", "fatality", "meaning"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_32_3-1", "test-digest": "f3c2ae45aa788cc0", "shows": ["name", "meaning", "in-sort"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_32_3-1-2", "test-digest": "db74717d3cde90e7", "shows": ["name", "meaning", "in-merge"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-14_9_32_3-1", "test-digest": "eb9df698c23d74fb", "shows": ["name", "meaning", "in-sort", "in-merge"], "how": "read", "reader": "opus"},
   {"test": "pb722_return_into_flow_ec", "test-digest": "a2aaa452cd9dc048", "shows": ["meaning", "in-sort"], "how": "read", "reader": "opus"},
   {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": ["name", "fatality"], "how": "read", "reader": "opus"},
   {"test": "table14-fatal", "test-digest": "ce3d89e60ae3667b", "shows": ["name", "fatality"], "how": "read", "reader": "opus"}]}

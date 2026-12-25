@@ -15,4 +15,4 @@
   {"test": "g2_read_selection_fpi", "test-digest": "59edc3d92a462764", "shows": ["invalid", "optional", "after-read", "duplicates", "key-size", "none"], "how": "read", "reader": "opus"},
   {"test": "pb7032_indexed_duplicate_keys_85", "test-digest": "d2a563a4c90a0638", "shows": ["after-read", "duplicates", "duplicates-end"], "how": "read", "reader": "opus"},
   {"test": "read_next_after_failure_46", "test-digest": "b7bd739afb97261f", "shows": ["invalid", "none"], "how": "read", "reader": "opus"},
-  {"test": "read_previous_after_start", "test-digest": "65477cc64500c50d", "shows": ["open-start", "after-read", "none"], "how": "read", "reader": "opus"}]}
+  {"test": "read_previous_after_start", "test-digest": "78c2af4240a11712", "shows": ["open-start", "after-read", "none"], "how": "read", "reader": "opus"}]}

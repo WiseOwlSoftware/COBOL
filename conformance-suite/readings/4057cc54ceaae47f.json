@@ -5,6 +5,7 @@
   {"id": "prototype", "text": "outside the restriction: an ANY LENGTH item is accepted in the prototype format", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-14_9_4_3-11", "test-digest": "e874f798e67d1da0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb240_call_operand_screens", "test-digest": "683117be996db59d", "shows": ["prototype"], "how": "read", "reader": "opus"},
   {"test": "s14anyref", "test-digest": "f7949253c6255d89", "shows": ["identifier-2"], "how": "read", "reader": "opus"},
   {"test": "s14anyref-ok", "test-digest": "7e0df8bea92bc72f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "s14anyret", "test-digest": "6a787228c242312d", "shows": ["identifier-3"], "how": "read", "reader": "opus"},

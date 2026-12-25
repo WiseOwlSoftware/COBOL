@@ -6,7 +6,9 @@
       *> source-format: fixed
       *>---
       *> The control of 2014-SR-12_3_7_2-3:
-      *> the same program without the violation.
+      *> the same program without the violation. IPLAINK, an interface
+      *> definition without a USING clause, does specify the EXPANDS
+      *> phrase: SR3 forbids it only with the clause.
        IDENTIFICATION DIVISION.
        CLASS-ID. ITEMK.
        END CLASS ITEMK.
@@ -26,6 +28,15 @@
            INTERFACE PIFK
            CLASS ITEMK.
        END INTERFACE POUTERK.
+       IDENTIFICATION DIVISION.
+       INTERFACE-ID. IPLAINK.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ITEMK
+           INTERFACE PIFK
+           INTERFACE IOUTK EXPANDS PIFK USING ITEMK.
+       END INTERFACE IPLAINK.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAINP1K.
        PROCEDURE DIVISION.

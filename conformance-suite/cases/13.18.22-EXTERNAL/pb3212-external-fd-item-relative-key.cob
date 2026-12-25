@@ -1,6 +1,8 @@
       *>--- conformance-case
       *> id: pb3212-external-fd-item-relative-key
-      *> rules: [GR-13.18.22.4-4, GR-12.4.5.3-1, 1985-SR-VIII.2.4.3-3]
+      *> rules: [GR-13.18.22.4-4, GR-12.4.5.3-1, 1985-SR-VIII.2.4.3-3,
+      *>    SR-12.4.5.13.3-3, 2014-SR-12.4.4.12.2-3,
+      *>    2002-SR-12.3.4.13.2-3]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

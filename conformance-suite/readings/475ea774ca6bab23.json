@@ -72,6 +72,7 @@
   {"test": "2002-SR-11_8_5_2-1", "test-digest": "c2f769a952cc674f", "shows": ["header", "program", "end-program", "program-prototype", "function-prototype", "function", "class", "class-no-inherits", "interface", "options", "options-prototype", "environment"], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_29_3-2", "test-digest": "d7527e0ef2d73728", "shows": ["object-without-procedure"], "how": "read", "reader": "opus"},
   {"test": "expands_two_parameters_in_order", "test-digest": "74e2f78142c67d44", "shows": ["class-using", "class-using-several", "interface-using", "interface-using-several"], "how": "read", "reader": "opus"},
+  {"test": "g2-file-section-placement", "test-digest": "fe69012faceff91f", "shows": ["factory", "instance", "environment-element", "environment-in-factory-object-function"], "how": "read", "reader": "opus"},
   {"test": "g2002-gr-11-2-3-3-final-class-not-superclass", "test-digest": "1cf54327dd955a10", "shows": ["final-without-is"], "how": "read", "reader": "opus"},
   {"test": "g2rcr01_recursive_attribute", "test-digest": "cda01f846590f5bc", "shows": ["header", "program", "contained", "end-program", "recursive"], "how": "read", "reader": "opus"},
   {"test": "l1c10_function_id_prototype_as_and_is", "test-digest": "49d7f1a2c8d65826", "shows": ["header", "program", "end-program", "function-prototype", "function-prototype-as", "function", "function-as", "environment"], "how": "read", "reader": "opus"},

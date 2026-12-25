@@ -32,12 +32,19 @@
       *>  "the page footing on the last page is immediately followed by
       *>  the report footing" (GR6)         -> "  CF" "  PF" "  RF"
       *>                                    -> "AFTER TERMINATE"
+      *>  R is INITIATEd again: the first GENERATE after that INITIATE
+      *>  prints RH, PH and CH again (GR6a to GR6c 1.), and TERMINATE
+      *>  the three footings          -> up to "AFTER CYCLE 2"
+      *>  R is INITIATEd a third time and TERMINATEd with no GENERATE
+      *>  "after the chronologically last INITIATE statement for the
+      *>  report" (GR6e 2., GR6g): nothing -> "AFTER CYCLE 3" alone
       *>  R2 is INITIATEd and TERMINATEd with no GENERATE: its RH is
       *>  printed only at a first GENERATE (GR6a) and its RF only if a
       *>  GENERATE was executed since INITIATE (GR6g), so nothing
       *>                                    -> "R2 DONE" alone
       *> A leg fails if a group prints at INITIATE, outside a GENERATE or
-      *> TERMINATE, or a detail prints without its own GENERATE.
+      *> TERMINATE, a detail prints without its own GENERATE, or the
+      *> GENERATE of an earlier cycle is remembered.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2TYP13.
        ENVIRONMENT DIVISION.
@@ -131,6 +138,13 @@
            DISPLAY "AFTER GENERATE 2".
            TERMINATE R.
            DISPLAY "AFTER TERMINATE".
+           INITIATE R.
+           GENERATE DA-G.
+           TERMINATE R.
+           DISPLAY "AFTER CYCLE 2".
+           INITIATE R.
+           TERMINATE R.
+           DISPLAY "AFTER CYCLE 3".
            INITIATE R2.
            TERMINATE R2.
            DISPLAY "R2 DONE".

@@ -11,5 +11,5 @@
   {"test": "pb1087-same-plain-file-two-file-areas-control", "test-digest": "d49e9bf2e03d54a2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1087-same-plain-file-two-record-areas", "test-digest": "0ee205b69a9684b0", "shows": ["record-area"], "how": "read", "reader": "opus"},
   {"test": "pb1087-same-plain-file-two-record-areas-control", "test-digest": "495f64619fce1a03", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb1087_same_clauses_legal", "test-digest": "ffc1d4cc03339c79", "shows": ["permitted", "several-sort-areas"], "how": "read", "reader": "opus"},
+  {"test": "pb1087_same_clauses_legal", "test-digest": "bf3429195c383471", "shows": ["permitted", "several-sort-areas"], "how": "read", "reader": "opus"},
   {"test": "same-area-file-in-two-sort-areas-control", "test-digest": "be04052504cee538", "shows": ["several-sort-areas"], "how": "read", "reader": "opus"}]}

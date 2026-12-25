@@ -6,6 +6,8 @@
   {"id": "second-phrase", "text": "For each such phrase: the literal in the second of two phrases is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "initialize-replacing-data-pointer-by-literal", "test-digest": "4317e5718a47d44a", "shows": ["data-pointer"], "how": "read", "reader": "opus"},
+  {"test": "initialize-second-pointer-phrase-with-literal", "test-digest": "84aabb46cb5acd14", "shows": ["program-pointer", "second-phrase"], "how": "read", "reader": "opus"},
+  {"test": "initialize-second-pointer-phrase-with-literal-ok", "test-digest": "e10f0d7ebc84402a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb415-initialize-replacing-pointer-literal", "test-digest": "34c601c471bdd0e1", "shows": ["data-pointer"], "how": "read", "reader": "opus"},
   {"test": "pb415-initialize-replacing-pointer-literal-control", "test-digest": "5ffb71494a0bacfe", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb415_initialize_replacing_set_form", "test-digest": "d28b53aa9d62c328", "shows": [], "how": "read", "reader": "opus"},

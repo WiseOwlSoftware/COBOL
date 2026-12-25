@@ -16,6 +16,9 @@
       *>   C " .5 -"          -> 0 (the control conforms)
       *> D NUMVAL(" . 5") raises EC-ARGUMENT-FUNCTION (§2002:15.2; the
       *> declarative runs); E NUMVAL(" .5 -") is -0.50.
+      *> F NUMVAL("-12-") raises it too: the sign stands before the
+      *> digits in the one format and after them in the other, in none
+      *> on both sides.
       *> Z the argument G has no element, so it is zero-length, which
       *> NOTE 3 of §2002:15.75.3 RV1 names: LENGTH + 1, that is 1.
        >>TURN EC-ARGUMENT-FUNCTION CHECKING ON
@@ -59,6 +62,10 @@
            COMPUTE V = FUNCTION NUMVAL(" .5 -")
            MOVE V TO V-E
            DISPLAY "E " V-E
+           MOVE "-12-" TO S
+           DISPLAY "F"
+           COMPUTE V = FUNCTION NUMVAL(S)
+           DISPLAY "AFTER-F"
            MOVE FUNCTION TEST-NUMVAL(G) TO R
            MOVE R TO R-E
            DISPLAY "Z " R-E

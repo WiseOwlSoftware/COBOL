@@ -4,7 +4,7 @@
   {"id": "other-files", "text": "it is also there as a record of the other files of the clause", "observable": "yes", "restricts": "no"},
   {"id": "relative-and-indexed-files", "text": "The logical record is also available as a record of other files referenced in the same SAME RECORD AREA clause (relative and indexed files)", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2_write_same_record_area", "test-digest": "2058ba5855db917b", "shows": ["own", "other-files"], "how": "read", "reader": "opus"},
+  {"test": "g2_write_same_record_area", "test-digest": "96c4247a07b18b5b", "shows": ["own", "other-files", "relative-and-indexed-files"], "how": "read", "reader": "opus"},
   {"test": "g85_bf07_05", "test-digest": "6f38404d463bbf4b", "shows": ["other-files"], "how": "read", "reader": "opus"},
   {"test": "pb7031_same_clause_forms_85", "test-digest": "c51fc86e55b0d0d8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14_same_record_area_after_output", "test-digest": "e8e46ca120bc399f", "shows": ["other-files"], "how": "read", "reader": "opus"},

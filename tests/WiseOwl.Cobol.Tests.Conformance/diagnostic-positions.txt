@@ -148,9 +148,6 @@ COBOL1998 an _ range: _
 COBOL2024 _ on _
 COBOL2030 _
 COBOL2049 _
-COBOL2075 _
-COBOL2075 _(_): identifier-_ carries _ subscript and _
-COBOL2075 _: the _ clause of _
 COBOL2096 _
 COBOL2097 _
 COBOL2106 the _ phrase _

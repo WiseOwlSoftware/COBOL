@@ -1,8 +1,11 @@
       *>--- conformance-case
       *> id: r85-sort-merge-keep-sizes-occurs-depending
       *> rules: [1985-GR-XI.4.1.4-7, 1985-GR-XI.4.1.4-11,
-      *>    1985-GR-XI.4.4.4-9, 1985-GR-XI.4.4.4-12]
-      *> accept: [85]
+      *>    1985-GR-XI.4.4.4-9, 1985-GR-XI.4.4.4-12,
+      *>    2002-GR-14.8.36.3-11, 2002-GR-14.8.36.3-14,
+      *>    2014-GR-14.9.36.3-12, 2014-GR-14.9.36.3-15,
+      *>    GR-14.9.40.4-12, GR-14.9.40.4-15]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> §1985:XI.4.4.4 GR9 b (MERGE: §1985:XI.4.1.4 GR7 b): the size of
@@ -12,7 +15,9 @@
       *> VARYING clause or an OCCURS clause specified in the sort-merge
       *> file description entry for file-name-1". GR12 b (MERGE: GR11 b)
       *> says the same of the records written on the GIVING file and its
-      *> OCCURS clause.
+      *> OCCURS clause. The later editions keep both sentences:
+      *> §2023:14.9.40.4 GR12 b) and GR15 b), §2014:14.9.36.3 GR12 b) and
+      *> GR15 b), §2002:14.8.36.3 GR11 b) and GR14 b).
       *> The records of SF and G are a key and a table OCCURS 1 TO 5
       *> TIMES DEPENDING ON an item, and neither file has a DEPENDING ON
       *> phrase in its RECORD clause. The records read are 2, 3 and 5

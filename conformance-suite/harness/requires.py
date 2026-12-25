@@ -44,6 +44,9 @@ ignored" (§2023:14.9.51.4 GR25), so what an advance leaves in a file on a disk 
 compiler can promise one form and not the other: GnuCOBOL 4.0 writes a report file as lines and ignores ADVANCING for a record
 sequential file. `A.3-37-page` is the page advance of a WRITE statement (ADVANCING PAGE, no LINAGE clause).
 
+`A.3-17-quad` is the usage FLOAT-BINARY-128, one of the three of A.3 item 17. It is a name of its own because the item makes each depend on
+the processor, and a compiler can provide FLOAT-BINARY-32 and FLOAT-BINARY-64 without it.
+
 `A.1-129`, the fixed file attributes that OPEN validates, is the author's to state too: a test that reads a file under another code
 set than the one it was written with assumes that the code set is not among them (§2023:14.9.27.4 GR10).
 
@@ -103,6 +106,7 @@ ANNEX: dict[str, dict[str, str]] = {
     "A.3-15": {"85": "p.XVII-94 item 2", "2002": "B.3 item 3", "2014": "A.3 item 9", "2023": "A.3 item 15"},
     "A.3-16": {"2002": "B.3 item 4", "2014": "A.3 item 10", "2023": "A.3 item 16"},
     "A.3-17": {"2014": "A.3 item 11", "2023": "A.3 item 17"},
+    "A.3-17-quad": {"2014": "A.3 item 11", "2023": "A.3 item 17"},
     "A.3-18": {"2014": "A.3 item 12", "2023": "A.3 item 18"},
     "A.3-19": {"2014": "A.3 item 13", "2023": "A.3 item 19"},
     "A.3-20": {"2014": "A.3 item 14", "2023": "A.3 item 20"},
@@ -155,7 +159,9 @@ ANNEX: dict[str, dict[str, str]] = {
 #: enumerates is no such name: `implementor-defined.json` has an expected output for each (§3.3).
 READ_BACK, PAGE_MARK, FORMATTED, CODE_SET = "A.1-159", "A.1-159-page", "A.1-84", "A.1-129"
 LINE_ADVANCE, PAGE_ADVANCE = "A.3-37-line", "A.3-37-page"
+QUAD = "A.3-17-quad"
 ASSUMED: dict[str, str] = {
+    QUAD: "the usage FLOAT-BINARY-128 is among the usages of A.3 item 17 that the compiler provides",
     READ_BACK: "a report file is its print lines as text, each line's characters from column 1 and a line end at each line "
                "advance, and a program reads it as a sequential file",
     PAGE_MARK: "a page of a report file ends at a form feed",
@@ -240,7 +246,7 @@ WORDS: dict[str, str] = {
     "FLOAT-BINARY": "A.3-12", "FLOAT-DECIMAL": "A.3-13",
     "BINARY": "A.3-15",
     "BINARY-CHAR": "A.3-16", "BINARY-SHORT": "A.3-16", "BINARY-LONG": "A.3-16", "BINARY-DOUBLE": "A.3-16",
-    "FLOAT-BINARY-32": "A.3-17", "FLOAT-BINARY-64": "A.3-17", "FLOAT-BINARY-128": "A.3-17",
+    "FLOAT-BINARY-32": "A.3-17", "FLOAT-BINARY-64": "A.3-17", "FLOAT-BINARY-128": QUAD,
     "FLOAT-DECIMAL-16": "A.3-19", "FLOAT-DECIMAL-34": "A.3-19",
     "FLOAT-SHORT": "A.3-22", "FLOAT-LONG": "A.3-22", "FLOAT-EXTENDED": "A.3-22",
     "PACKED-DECIMAL": "A.3-23",

@@ -11,6 +11,7 @@
  "pairs": [
   {"test": "2002-GR-14_8_47_3-37", "test-digest": "02f43ddb22f22456", "shows": ["alternate"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_47_3-37-2", "test-digest": "791a7f92df9636b1", "shows": ["sequence"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-14_9_47_3-38", "test-digest": "cce2897a3812b555", "shows": ["prime", "alternate", "locked"], "how": "read", "reader": "opus"},
   {"test": "g2_write_indexed_keys", "test-digest": "0d1b96d5f321130e", "shows": ["prime"], "how": "read", "reader": "opus"},
   {"test": "g85_bf21_06", "test-digest": "6823cf294cdda8cd", "shows": ["sequence-extend"], "how": "read", "reader": "opus"},
   {"test": "l1c38_write_alt_key_dup_order", "test-digest": "6f38ee95d3237a01", "shows": ["alternate", "duplicates"], "how": "read", "reader": "opus"},

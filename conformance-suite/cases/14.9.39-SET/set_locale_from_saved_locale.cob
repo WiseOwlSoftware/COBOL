@@ -4,7 +4,7 @@
       *>    GR-14.9.39.4-27, 2014-GR-14.9.35.3-21, 2014-GR-14.9.35.3-23,
       *>    2014-GR-14.9.35.3-26, 2014-GR-14.9.35.3-27,
       *>    2002-GR-14.8.35.3-18, 2002-GR-14.8.35.3-20,
-      *>    2002-GR-14.8.35.3-23, 2002-GR-14.8.35.3-24]
+      *>    2002-GR-14.8.35.3-23, 2002-GR-14.8.35.3-24, DOC-A.4.9-9]
       *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.9, A.4.12]
       *> source-format: fixed
@@ -19,10 +19,12 @@
       *> category is set to that category in the saved locale, here
       *> LC_TIME alone; then LC_ALL sets both.
       *> GR27 (GR27, GR24): USER-DEFAULT saves the user default locale,
-      *> which is L2 then and L1 when the pointer is used.
+      *> which is L2 then and L1 when the pointer is used; the current
+      *> locale is L1 both times, so saving that one shows.
       *> GR21 (GR21, GR18): with NULL in the pointer
       *> EC-LOCALE-INVALID-PTR is set to exist and the SET is
-      *> unsuccessful.
+      *> unsuccessful. The same with the address of the data item D,
+      *> which is not NULL and references no saved locale.
        >>TURN EC-LOCALE-INVALID-PTR CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SETLOCSV.
@@ -66,15 +68,19 @@
            DISPLAY "LC_ALL OF THE SAVED LOCALE"
            PERFORM SHOW
            SET LOCALE USER-DEFAULT TO L2
+           SET LOCALE LC_ALL TO L1
            SET PU TO LOCALE USER-DEFAULT
            SET LOCALE USER-DEFAULT TO L1
-           SET LOCALE LC_ALL TO L1
            SET LOCALE LC_TIME TO PU
            DISPLAY "LC_TIME OF THE SAVED USER DEFAULT"
            PERFORM SHOW
            SET P TO NULL
            SET LOCALE LC_ALL TO P
            DISPLAY "AFTER NULL"
+           PERFORM SHOW
+           SET P TO ADDRESS OF D
+           SET LOCALE LC_ALL TO P
+           DISPLAY "AFTER THE ADDRESS OF A DATA ITEM"
            PERFORM SHOW
            STOP RUN.
        SHOW.

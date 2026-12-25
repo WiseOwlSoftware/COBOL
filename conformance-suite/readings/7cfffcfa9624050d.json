@@ -25,5 +25,13 @@
   {"test": "perform-index-varying-zero-by-control", "test-digest": "858996d62122d69a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "perform-index-varying-zero-from", "test-digest": "5eb1bbc89ea5ef5f", "shows": ["from-positive"], "how": "read", "reader": "opus"},
   {"test": "perform-index-varying-zero-from-control", "test-digest": "244073d43370bcfc", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "perform-inline-after-index-from-noninteger-item", "test-digest": "b56659c57c04a2b2", "shows": ["format-2"], "how": "read", "reader": "opus"},
+  {"test": "perform-inline-index-by-noninteger-item", "test-digest": "abe1e3d1d3dd6353", "shows": ["format-2"], "how": "read", "reader": "opus"},
+  {"test": "perform-inline-index-by-noninteger-literal", "test-digest": "d8aa9e0066613803", "shows": ["format-2"], "how": "read", "reader": "opus"},
+  {"test": "perform-inline-index-by-zero", "test-digest": "3d6c9b2e23c19857", "shows": ["format-2"], "how": "read", "reader": "opus"},
+  {"test": "perform-inline-index-from-noninteger-item", "test-digest": "3da2e269248070e6", "shows": ["format-2"], "how": "read", "reader": "opus"},
+  {"test": "perform-inline-index-from-noninteger-literal", "test-digest": "c133af994bf86b7e", "shows": ["format-2"], "how": "read", "reader": "opus"},
+  {"test": "perform-inline-index-from-zero", "test-digest": "acca3348808d5584", "shows": ["format-2"], "how": "read", "reader": "opus"},
   {"test": "perform-varying-index-by-fraction", "test-digest": "4fae104aceb99f66", "shows": ["by-integer"], "how": "read", "reader": "opus"},
+  {"test": "perform_inline_varying_operands", "test-digest": "c8d6562290c2a804", "shows": [], "how": "read", "reader": "opus"},
   {"test": "perform_varying_index_by_integer", "test-digest": "85c374297d37a5e2", "shows": [], "how": "read", "reader": "opus"}]}

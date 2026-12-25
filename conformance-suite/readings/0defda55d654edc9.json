@@ -10,7 +10,7 @@
   {"id": "relative-last-line", "text": "b) the integer is added to the last line of a heading of two lines", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "g85_f01_04", "test-digest": "92f0ffc49fd16e66", "shows": ["absolute-ok", "relative-ok", "next-page"], "how": "read", "reader": "opus"},
-  {"test": "rw85-report-heading-next-group-first-detail", "test-digest": "373b9c25cbc00853", "shows": ["not-less"], "how": "read", "reader": "opus"},
-  {"test": "rw85-report-heading-next-group-not-greater", "test-digest": "fe6657dd114cb3bd", "shows": ["not-greater"], "how": "read", "reader": "opus"},
-  {"test": "rw85-report-heading-next-group-ok", "test-digest": "8216f9e344017c60", "shows": ["absolute-ok"], "how": "read", "reader": "opus"},
-  {"test": "rw85-report-heading-next-group-relative-sum", "test-digest": "0b3c35ec5bb402bb", "shows": ["relative"], "how": "read", "reader": "opus"}]}
+  {"test": "rw85-report-heading-next-group-first-detail", "test-digest": "4ce4008bbeeaf17c", "shows": ["not-less"], "how": "read", "reader": "opus"},
+  {"test": "rw85-report-heading-next-group-not-greater", "test-digest": "1a654e5a354a88a1", "shows": ["not-greater", "not-greater-last-line"], "how": "read", "reader": "opus"},
+  {"test": "rw85-report-heading-next-group-ok", "test-digest": "9a5521643b8bf13c", "shows": ["absolute-ok"], "how": "read", "reader": "opus"},
+  {"test": "rw85-report-heading-next-group-relative-sum", "test-digest": "f7e5508dada7c3cb", "shows": ["relative", "relative-last-line"], "how": "read", "reader": "opus"}]}

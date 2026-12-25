@@ -19,6 +19,7 @@
   {"test": "1985-FMT-XIII_4_8_2", "test-digest": "05dea402d0fc758a", "shows": ["extend-opening"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-IX_4_5_4-10", "test-digest": "efe2f90378faeaf5", "shows": ["file-name", "precedence-at-end"], "how": "read", "reader": "opus"},
   {"test": "e85-idx-open-after-close-with-lock", "test-digest": "74929256c7c1de3a", "shows": ["input-opening"], "how": "read", "reader": "opus"},
+  {"test": "e85-rel-use-while-opened-in-the-i-o-mode", "test-digest": "b1602c285b855fc6", "shows": ["i-o-opening"], "how": "read", "reader": "opus"},
   {"test": "g85_bf26_08-use-85", "test-digest": "75162386b736080b", "shows": ["file-name", "input", "output", "i-o", "extend", "except-input"], "how": "read", "reader": "opus"},
   {"test": "g85_bf28_02", "test-digest": "d26627a90eae1b9f", "shows": ["file-name", "input", "output", "i-o", "extend", "except-input", "except-i-o"], "how": "read", "reader": "opus"},
   {"test": "g85_bf28_04", "test-digest": "bcb0a682f90f4f26", "shows": ["file-name", "output", "extend", "except-output"], "how": "read", "reader": "opus"},

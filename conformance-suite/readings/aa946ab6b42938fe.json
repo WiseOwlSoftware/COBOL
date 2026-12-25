@@ -4,4 +4,4 @@
   {"id": "rewrite", "text": "49 for REWRITE", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "l1_delete_invalid_key_transfer_2023", "test-digest": "bfefba1e3eb14818", "shows": ["delete"], "how": "read", "reader": "opus"},
-  {"test": "rewrite_open_mode_49", "test-digest": "1369991f5b546a57", "shows": ["rewrite"], "how": "read", "reader": "opus"}]}
+  {"test": "rewrite_open_mode_49", "test-digest": "58ae0846f9017408", "shows": ["rewrite"], "how": "read", "reader": "opus"}]}

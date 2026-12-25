@@ -9,4 +9,4 @@
  "pairs": [
   {"test": "1985-GR-IV_6_2_1-p1", "test-digest": "19361964e02d5840", "shows": ["computers", "point", "names"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_4_3_1-p1", "test-digest": "2339bb445d5a2bcb", "shows": ["currency"], "how": "read", "reader": "opus"},
-  {"test": "r85_collating_sequence_applies_to_contained_programs", "test-digest": "9e782d7d1584d7e6", "shows": ["alphabet-effect"], "how": "read", "reader": "opus"}]}
+  {"test": "r85_collating_sequence_applies_to_contained_programs", "test-digest": "b8ea308151ec9909", "shows": ["alphabet-effect"], "how": "read", "reader": "opus"}]}

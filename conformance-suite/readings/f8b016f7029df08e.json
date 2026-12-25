@@ -2,4 +2,4 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2clo05_sequential_phrases_non_unit", "test-digest": "23390dde54635be8", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "g2clo05_sequential_phrases_non_unit", "test-digest": "6be2a94bf2185f59", "shows": ["rule"], "how": "read", "reader": "opus"}]}

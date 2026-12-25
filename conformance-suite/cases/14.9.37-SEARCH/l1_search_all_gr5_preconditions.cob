@@ -107,6 +107,10 @@
       *> SET IX/DX TO 1 before each search is harmless under GR9 ("The
       *> initial setting of the search index is ignored"); it is
       *> written so the fixture cannot depend on an unset index.
+      *>   PART=ATEND  GR9, a search in which one condition is not
+      *>               satisfied. In WS-E (2, *) K1 = 2 holds at 2
+      *>               and 3 and K2 = 9 at 4 only, never both: a search
+      *>               that tests one of the two keys alone finds one.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1SRAG5.
        DATA DIVISION.
@@ -158,6 +162,12 @@
            SET R2 TO OX.
            MOVE R2 TO R2-E
            DISPLAY "G5B-OX=" R2-E.
+           SEARCH ALL WS-E (OX)
+               AT END DISPLAY "PART=ATEND"
+               WHEN WS-K1 (OX, IX) = 2
+                AND WS-K2 (OX, IX) = 9
+                   DISPLAY "PART-D=" WS-D (OX, IX)
+           END-SEARCH.
            SET DX TO 1.
            SEARCH ALL WS-DE
                AT END DISPLAY "G5A=ATEND"

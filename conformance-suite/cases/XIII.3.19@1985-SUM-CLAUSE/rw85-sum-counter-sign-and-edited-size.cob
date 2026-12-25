@@ -14,6 +14,12 @@
       *> has 4 digits: 99 eleven times is 1089, which the move to the
       *> item edits to 10/89. Fails if the counter has no sign (4), or
       *> five digits (01/08).
+      *> a. and b.: the counter of a numeric item has the size of the
+      *> item, and that of a numeric edited item "the number of digit
+      *> positions of that data item". CN has the item 9(4) and CE the
+      *> item ZZ,ZZ9. After two details both are 198; moved to an
+      *> alphanumeric item they give four and five digits. Fails if a
+      *> counter has 18 digits or if the comma is counted.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SE85AB03.
        ENVIRONMENT DIVISION.
@@ -32,7 +38,8 @@
        WORKING-STORAGE SECTION.
        01  WS-END  PIC X VALUE "N".
        01  WS-I    PIC 99 VALUE ZERO.
-       01  WS-LINE PIC X(20) VALUE SPACES.
+       01  WS-LINE PIC X(30) VALUE SPACES.
+       01  WS-X    PIC X(20).
        01  WS-A    PIC S9.
        01  WS-B    PIC 99 VALUE 99.
        01  WS-SG   PIC -99.
@@ -43,6 +50,8 @@
        01  TYPE CF FINAL LINE PLUS 1.
            02  SG COLUMN 1 PIC 999 SUM WS-A.
            02  ED COLUMN 5 PIC XX/XX SUM WS-B.
+           02  CN COLUMN 11 PIC 9(4) SUM WS-B.
+           02  CE COLUMN 16 PIC ZZ,ZZ9 SUM WS-B.
        PROCEDURE DIVISION.
        P-1.
            OPEN OUTPUT PRT.
@@ -53,6 +62,10 @@
            GENERATE DE-1.
            MOVE SG TO WS-SG.
            DISPLAY "SUM COUNTER " WS-SG.
+           MOVE CN TO WS-X.
+           DISPLAY "NUMERIC [" WS-X "]".
+           MOVE CE TO WS-X.
+           DISPLAY "EDITED  [" WS-X "]".
            MOVE 1 TO WS-A.
            PERFORM 9 TIMES
                GENERATE DE-1
@@ -63,7 +76,7 @@
            STOP RUN.
        TAKE-LINE.
            IF WS-LINE NOT = SPACES
-               DISPLAY "[" WS-LINE (1:9) "]"
+               DISPLAY "[" WS-LINE (1:21) "]"
            END-IF.
        READ-BACK.
            OPEN INPUT CHK.

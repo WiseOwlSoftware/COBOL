@@ -40,4 +40,4 @@
   {"test": "picture-edited-sender-with-p-to-an-edited-receiver", "test-digest": "929d5c26f63cf68f", "shows": ["p-edited-to-edited"], "how": "read", "reader": "opus"},
   {"test": "picture_31_digit_positions_with_p", "test-digest": "fb8a650ef8fd505f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "picture_category_of_each_character_string", "test-digest": "8b20fb3283b53cac", "shows": ["chars", "b"], "how": "read", "reader": "opus"},
-  {"test": "suite14_picture_symbols_size_and_value", "test-digest": "c41b7a52e632afce", "shows": ["slant", "point", "cr", "db", "p-right", "p-left", "p-not-counted", "p-sending", "p-edited-to-numeric", "p-edited-to-edited", "p-comparison", "p-other", "s-v", "a-any"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_picture_symbols_size_and_value", "test-digest": "e6e6088bc4bad8c6", "shows": ["slant", "point", "cr", "db", "p-right", "p-left", "p-not-counted", "p-sending", "p-edited-to-numeric", "p-edited-to-edited", "p-comparison", "p-other", "s-v", "a-any", "v-redundant"], "how": "read", "reader": "opus"}]}

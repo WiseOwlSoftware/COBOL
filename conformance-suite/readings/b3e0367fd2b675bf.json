@@ -5,4 +5,5 @@
   {"id": "not-all", "text": "a string of all As or all 9s does not define an alphanumeric item", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_5_9_4-4", "test-digest": "321a24a5d18a7415", "shows": ["mixed"], "how": "read", "reader": "opus"},
-  {"test": "g85_bf13_05", "test-digest": "5a3531f47b4e532c", "shows": ["not-all"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf13_05", "test-digest": "5a3531f47b4e532c", "shows": ["not-all"], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-alphanumeric-edited-each-symbol-alone", "test-digest": "fbe5105af3caceb6", "shows": ["without-x"], "how": "read", "reader": "opus"}]}

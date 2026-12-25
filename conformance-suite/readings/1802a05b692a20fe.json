@@ -4,4 +4,4 @@
   {"id": "correspondence", "text": "Correspondence between the characters of literal-4 and the characters of literal-5 is by ordinal position within the data item", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-14_9_22_4-20", "test-digest": "c83344d62ed7e624", "shows": ["all-phrases", "correspondence"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "g85_bf16_01", "test-digest": "f74fa66786932b3b", "shows": ["all-phrases", "correspondence"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "g85_bf16_01", "test-digest": "b62f3e5e8d4a7e3e", "shows": ["all-phrases", "correspondence"], "how": "read", "reader": "opus"}]}

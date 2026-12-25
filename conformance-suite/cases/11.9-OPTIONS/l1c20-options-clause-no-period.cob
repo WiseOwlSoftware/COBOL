@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c20-options-clause-no-period
-      *> rules: [SR-11.9.3-1]
-      *> flag: {kind: syntax, at: {from: 2023}}
+      *> rules: [SR-11.9.3-1, 2014-SR-11.9.2-1, 2002-SR-11.8.2-1]
+      *> flag: {kind: syntax, at: {from: 2002}}
       *> control: l1c20-options-clause-no-period-control
       *> source-format: fixed
       *>---

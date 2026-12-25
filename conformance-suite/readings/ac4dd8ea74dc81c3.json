@@ -4,5 +4,5 @@
   {"id": "outside", "text": "more digits make the result undefined", "observable": "no", "restricts": "no", "clause": "§1989:A.2.2", "quote": "then the result of such a reference is undefined"},
   {"id": "total", "text": "the digits of several strings count together: 18 in all are accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1989-AR-A_2_29_3-2", "test-digest": "d5eb11886e529d00", "shows": ["inside"], "how": "read", "reader": "opus"},
+  {"test": "1989-AR-A_2_29_3-2", "test-digest": "9ea713db51b4d8fe", "shows": ["inside", "total"], "how": "read", "reader": "opus"},
   {"test": "1989-AR-A_2_30_3-3", "test-digest": "2f6f91c1383e30b2", "shows": ["inside", "total"], "how": "read", "reader": "opus"}]}

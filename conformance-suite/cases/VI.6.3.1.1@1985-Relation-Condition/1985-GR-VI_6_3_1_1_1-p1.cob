@@ -13,6 +13,10 @@
       *> from written and run by the PB5453 reader of
       *> lineage-reads-1985/s-10.json by scripts/spec/place_witnesses.py
       *> (kb/Work PB4995).
+      *> VI.6.3.1.1.1: "Zero is considered a unique value regardless of
+      *> the sign." M4 holds a zero with a negative sign, whatever MOVE
+      *> does: its characters are those of X4. It is equal to the
+      *> unsigned zero (N9) and not less (NA).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S10REL.
       * 1985 VI.6.3.1.1: operand kinds, every relational operator of
@@ -25,6 +29,8 @@
        01  P5       PIC S9(5)V99 COMP VALUE 5.
        01  NZ       PIC S9(3)       VALUE ZERO.
        01  NEGZ     PIC S9(3) SIGN LEADING SEPARATE VALUE ZERO.
+       01  X4       PIC X(4)        VALUE "-000".
+       01  M4 REDEFINES X4 PIC S9(3) SIGN LEADING SEPARATE.
        01  U1       PIC 9           VALUE 3.
        01  S1       PIC S9          VALUE -3.
        01  G.
@@ -69,6 +75,8 @@
            IF NZ = -0 DISPLAY "N6 T" ELSE DISPLAY "N6 F".
            IF U1 > S1 DISPLAY "N7 T" ELSE DISPLAY "N7 F".
            IF U1 = 3 DISPLAY "N8 T" ELSE DISPLAY "N8 F".
+           IF NZ = M4 DISPLAY "N9 T" ELSE DISPLAY "N9 F".
+           IF M4 < NZ DISPLAY "NA T" ELSE DISPLAY "NA F".
            IF G = NUM2 DISPLAY "G1 T" ELSE DISPLAY "G1 F".
            IF G = "12 " DISPLAY "G2 T" ELSE DISPLAY "G2 F".
            STOP RUN.

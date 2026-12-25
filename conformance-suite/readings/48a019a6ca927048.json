@@ -4,7 +4,7 @@
   {"id": "outside", "text": "it is accepted as a plain statement", "observable": "yes", "restricts": "no"},
   {"id": "perform-and-when", "text": "it is accepted in an in-line PERFORM without WHEN and in the WHEN phrase", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "SR-14_9_10_3-4", "test-digest": "6e91e81a29108f94", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_10_3-4", "test-digest": "c3d109ec9e6e4ae8", "shows": ["perform-and-when"], "how": "read", "reader": "opus"},
   {"test": "delete_file_each_name_its_own_statement", "test-digest": "f02bb933c8b04b90", "shows": ["outside"], "how": "read", "reader": "opus"},
   {"test": "pb1154-delete-file-multi-in-f3", "test-digest": "5bcbd691ee1f0571", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb1154-delete-file-multi-in-f3-ok", "test-digest": "50d42726baaf9af1", "shows": [], "how": "read", "reader": "opus"}]}

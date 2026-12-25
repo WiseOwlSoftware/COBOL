@@ -26,4 +26,5 @@ order: 20
 > ARGUMENT's description on the dynamic Format-1 lane**: checked in both elements, a formal of a different
 > length than its argument (§2023:14.8.2.3.2 / §2023:14.8.2.3.3 rule 1), or an alphanumeric group paired by reference with a
 > non-alphanumeric item or a longer formal (§2023:14.8.2.2 SR1), is EC-PROGRAM-ARG-MISMATCH at call initiation; unchecked, the call
-> proceeds and the formal's window fits the argument as it always did. Pinned by `conformance:cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb165_dynamic_call_description_check`.
+> proceeds and the formal's window fits the argument as it always did. Pinned by `conformance:cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb165_dynamic_call_description_check`
+> and `conformance:wiseowl/cases/14.8.2.2-Group-items/pb165_group_opposite_a_numeric_item`.

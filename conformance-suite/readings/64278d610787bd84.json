@@ -15,6 +15,7 @@
   {"test": "g85_bf13_05", "test-digest": "5a3531f47b4e532c", "shows": ["classic"], "how": "read", "reader": "opus"},
   {"test": "initialize-message-tag", "test-digest": "bf9fece6aba10c61", "shows": ["message-tag"], "how": "read", "reader": "opus"},
   {"test": "initialize_bit_group", "test-digest": "52f9a2c61c186799", "shows": ["boolean"], "how": "read", "reader": "opus"},
+  {"test": "initialize_replacing_national_edited_only", "test-digest": "5382466b1ea4f791", "shows": ["national", "national-edited"], "how": "read", "reader": "opus"},
   {"test": "pb415_initialize_function_pointer", "test-digest": "d265144ea5173edc", "shows": ["function-pointer"], "how": "read", "reader": "opus"},
   {"test": "pb415_initialize_replacing_set_form", "test-digest": "d28b53aa9d62c328", "shows": ["pointers"], "how": "read", "reader": "opus"},
   {"test": "pb5813_initialize_refmod_alphabetic", "test-digest": "907f7be9d4b60c9c", "shows": [], "how": "read", "reader": "opus"}]}

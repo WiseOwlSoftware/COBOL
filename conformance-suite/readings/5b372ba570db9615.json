@@ -28,4 +28,4 @@
   {"test": "pb7691_boolean_receiver_checks_content_2002", "test-digest": "ce7bf165b02a5b2b", "shows": ["incompatible"], "how": "read", "reader": "opus"},
   {"test": "pb8560_literal_negative_zero", "test-digest": "f77da8f563258d44", "shows": ["sign"], "how": "read", "reader": "opus"},
   {"test": "pb8560_max_min_content_sign", "test-digest": "a3eb4db7d6c7b691", "shows": ["sign"], "how": "read", "reader": "opus"},
-  {"test": "suite14_move_national_group_no_editing", "test-digest": "91cfb6119512a2b3", "shows": ["national-group", "national-edited"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_move_national_group_no_editing", "test-digest": "2d7fbea61abf3f6a", "shows": ["national-group", "national-edited", "numeric-receiver"], "how": "read", "reader": "opus"}]}

@@ -9,12 +9,16 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> WS-C has no uppercase letter, but a digit: the rule says that
+      *> the content "consists entirely of the lowercase letters", and
+      *> space.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ALPLOW.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-A PIC X(6) VALUE "abc de".
        01 WS-B PIC X(6) VALUE "abCde ".
+       01 WS-C PIC X(6) VALUE "abc1de".
        PROCEDURE DIVISION.
        P1.
            IF WS-A IS ALPHABETIC-LOWER
@@ -25,4 +29,8 @@
                DISPLAY "B LOWER"
            ELSE
                DISPLAY "B NOT LOWER".
+           IF WS-C IS ALPHABETIC-LOWER
+               DISPLAY "C LOWER"
+           ELSE
+               DISPLAY "C NOT LOWER".
            STOP RUN.

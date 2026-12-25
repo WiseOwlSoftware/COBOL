@@ -1,7 +1,8 @@
 {"rule-digest": "934d8b19d3e698ab",
  "parts": [
   {"id": "overflow", "text": "a value too large raises the size error condition and EC-SIZE-OVERFLOW", "observable": "yes", "restricts": "no"},
-  {"id": "underflow", "text": "a value too small raises the size error condition and EC-SIZE-UNDERFLOW", "observable": "yes", "restricts": "no"}],
+  {"id": "underflow", "text": "a value too small raises the size error condition and EC-SIZE-UNDERFLOW", "observable": "yes", "restricts": "no"},
+  {"id": "limits", "text": "too large and too small are the limits of decimal128 format", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb145_pow_range", "test-digest": "290728635910c491", "shows": ["overflow", "underflow"], "how": "read", "reader": "opus"},
   {"test": "pb145_round_prohib", "test-digest": "77e59bd69584d96c", "shows": ["underflow"], "how": "read", "reader": "opus"}]}

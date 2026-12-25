@@ -1,17 +1,22 @@
       *>--- conformance-case
       *> id: 2014-GR-14_9_11_3-5
-      *> rules: [2014-GR-14.9.11.3-5]
-      *> accept: [2014]
+      *> rules: [2014-GR-14.9.11.3-5, 2002-GR-14.8.11.3-5,
+      *>    GR-14.9.12.4-5]
+      *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:14.9.11.3 GR5 (DIVIDE statement). An output test: the
-      *> program must translate and run at 2014 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by inventory-2014 r17 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:14.9.11.3 GR5 (§2002:14.8.11.3 GR5, §2023:14.9.12.4
+      *> GR5), FORMATS 2 AND 3: "The initial evaluation is determining
+      *> the divisor and determining the dividend." The quotient is
+      *> then stored in each identifier-3. So a receiving item that is
+      *> also the dividend or the divisor does not change what the next
+      *> one receives: 17 / 3 is 5 in both, each time. Format 2 stores
+      *> first in the dividend, format 3 first in the divisor and then
+      *> first in the dividend.
+      *> Fails if an operand is read again for the second receiving
+      *> item (5 / 3 is 1, 17 / 5 is 3) or only the first is stored.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. PLIASING.
+       PROGRAM-ID. DIVGR5.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 A PIC 99 VALUE 3.

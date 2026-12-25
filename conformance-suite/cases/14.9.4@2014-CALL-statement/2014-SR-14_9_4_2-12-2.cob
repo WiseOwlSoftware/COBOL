@@ -1,30 +1,38 @@
       *>--- conformance-case
       *> id: 2014-SR-14_9_4_2-12-2
-      *> rules: [2014-SR-14.9.4.2-12]
+      *> rules: [2014-SR-14.9.4.2-12, SR-14.9.4.3-12]
+      *> flag: {kind: syntax, at: {from: 2014}}
+      *> control: 2014-SR-14_9_4_2-12-2-ok
+      *> requires: [A.4.4]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:14.9.4.2 SR12 (CALL statement). A refusal: the rule
-      *> forbids line 8 of the program below, and WiseOwl refuses it at
-      *> 2014 with COBOL1680 there; a compiler that accepts it fails.
-      *> Placed from written and run by inventory-2014 r16 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-       identification division.
-       program-id. s12m.
-       data division.
-       working-storage section.
-       01 g.
-          05 d pic x occurs dynamic capacity in k.
-       procedure division.
-           call "s12x" using by content g
-           stop run.
-       identification division.
-       program-id. s12x common.
-       data division.
-       linkage section.
-       01 l pic x(3).
-       procedure division using l.
-           display "called"
-           goback.
-       end program s12x.
-       end program s12m.
+      *> §2014:14.9.4.2 SR12 (§2023:14.9.4.3 SR12): "Identifier-2 shall
+      *> not reference a variable-length group." G on the marked line
+      *> is one because of its dynamic-capacity table, and holds no
+      *> item with the DYNAMIC LENGTH clause. The control has a table
+      *> of three occurrences. Fails if a compiler looks only for a
+      *> DYNAMIC LENGTH item in the group.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. S12M.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 G.
+          05 D PIC X OCCURS DYNAMIC CAPACITY IN K.
+       PROCEDURE DIVISION.
+       MAIN-P.
+           MOVE "A" TO D (1)
+           MOVE "B" TO D (2)
+           MOVE "C" TO D (3)
+<<         CALL "S12X" USING G
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. S12X.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 L PIC X(3).
+       PROCEDURE DIVISION USING L.
+       P1.
+           DISPLAY "CALLED WITH " L
+           GOBACK.
+       END PROGRAM S12X.
+       END PROGRAM S12M.

@@ -15,8 +15,11 @@
  "pairs": [
   {"test": "2002-GR-14_8_23_3-11", "test-digest": "af5fa9e2f995d650", "shows": ["transfer"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_23_3-7", "test-digest": "a7b3ba04ba2d6a26", "shows": ["initiation"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-14_9_23_3-7-7", "test-digest": "9d599e42e076bcf4", "shows": ["transfer", "ignoring-lock"], "how": "read", "reader": "opus"},
   {"test": "merge_closes_its_using_files", "test-digest": "a90e4ef5e6d8cc47", "shows": ["transfer", "termination"], "how": "read", "reader": "opus"},
+  {"test": "merge_files_in_the_open_mode", "test-digest": "b197b5522c84119b", "shows": ["transfer", "open-mode", "open-mode-second"], "how": "read", "reader": "opus"},
   {"test": "merge_keeps_each_record_size", "test-digest": "c49abb355556653c", "shows": ["transfer", "size-kept"], "how": "read", "reader": "opus"},
   {"test": "merge_of_an_open_using_file", "test-digest": "a1a8a66e1b063430", "shows": ["open-mode"], "how": "read", "reader": "opus"},
+  {"test": "merge_opens_a_using_file_with_its_own_sharing", "test-digest": "3eed7bf12e1982b4", "shows": ["initiation", "no-sharing-phrase"], "how": "read", "reader": "opus"},
   {"test": "merge_opens_its_using_files_shared_read_only", "test-digest": "2943d9f61be45cf1", "shows": ["initiation", "read-only", "use-continues", "no-use"], "how": "read", "reader": "opus"},
   {"test": "pb5612_merge_using_open_fatal_2002", "test-digest": "0eed8ece138b568c", "shows": ["open-mode"], "how": "read", "reader": "opus"}]}

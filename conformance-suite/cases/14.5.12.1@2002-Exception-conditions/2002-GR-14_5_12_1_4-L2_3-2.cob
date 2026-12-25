@@ -3,6 +3,7 @@
       *> rules: [2002-GR-14.5.12.1.4-L2.3, 2014-GR-14.6.12.1.4-L2.3,
       *>    GR-14.6.13.1.5-L2.3]
       *> accept: {from: 2002}
+      *> requires: [A.4.12]
       *> source-format: fixed
       *>---
       *> §2002:14.5.12.1.4 GRL2.3 (Exception conditions). An output
@@ -10,7 +11,22 @@
       *> exactly the lines its .out holds, the outcome the rule
       *> requires. Placed from written and run by inventory-2002 w1 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> "However, if no applicable class or interface is specified in
+      *> the RAISING phrase of the procedure division header in the
+      *> activating element, the RAISING phrase is EXCEPTION
+      *> EC-OO-EXCEPTION, instead of LAST EXCEPTION." The header of
+      *> MIDP has no RAISING phrase; the header of MIDP2 names EXCA, a
+      *> class unrelated to EXCB, the class of the object. Each time
+      *> EC-OO-EXCEPTION reaches MAINP. Fails (OBJECT DECLARATIVE) if
+      *> the object is passed on because there is a RAISING phrase.
        >>TURN EC-OO-EXCEPTION CHECKING ON
+       IDENTIFICATION DIVISION.
+       CLASS-ID. EXCA INHERITS BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       END CLASS EXCA.
        IDENTIFICATION DIVISION.
        CLASS-ID. EXCB INHERITS BASE.
        ENVIRONMENT DIVISION.
@@ -35,12 +51,14 @@
            USE AFTER EXCEPTION CONDITION EC-OO-EXCEPTION.
        OO-PARA.
            DISPLAY "EC-OO-EXCEPTION DECLARATIVE"
-           STOP RUN.
+           RESUME AT NEXT STATEMENT.
        END DECLARATIVES.
        MAIN-SEC SECTION.
        MAIN-PARA.
            CALL "MIDP"
-           DISPLAY "NOT REACHED"
+           DISPLAY "AFTER MIDP"
+           CALL "MIDP2"
+           DISPLAY "AFTER MIDP2"
            STOP RUN.
        END PROGRAM MAINP.
        >>PROPAGATE ON
@@ -52,6 +70,18 @@
            DISPLAY "MID CONTINUED"
            GOBACK.
        END PROGRAM MIDP.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MIDP2.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS EXCA.
+       PROCEDURE DIVISION RAISING EXCA.
+       MID-PARA.
+           CALL "LOWP"
+           DISPLAY "MID2 CONTINUED"
+           GOBACK.
+       END PROGRAM MIDP2.
        >>PROPAGATE OFF
        IDENTIFICATION DIVISION.
        PROGRAM-ID. LOWP.

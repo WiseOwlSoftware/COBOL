@@ -1,12 +1,12 @@
       *>--- conformance-case
       *> id: suite14_sort_giving_opened_after_input
       *> rules: [2002-GR-14.8.36.3-14, 2014-GR-14.9.36.3-15,
-      *>    GR-14.9.40.4-15]
-      *> accept: {from: 2002}
+      *>    GR-14.9.40.4-15, 1985-GR-XI.4.4.4-12]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> §2014:14.9.36.3 GR15 a (§2002:14.8.36.3 GR14, §2023:14.9.40.4
-      *> GR15): the initiation of file-name-3 is as an OPEN OUTPUT, and
+      *> GR15, §1985:XI.4.4.4 GR12 a): the initiation of file-name-3 is as an OPEN OUTPUT, and
       *> "This initiation is performed after the execution of any input
       *> procedure."
       *> OU holds the two records 3old and 1old. The input procedure

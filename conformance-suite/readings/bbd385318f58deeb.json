@@ -5,4 +5,5 @@
  "pairs": [
   {"test": "move-index-item-sender", "test-digest": "d34459be1ba18a62", "shows": ["rest"], "how": "read", "reader": "opus"},
   {"test": "move-index-item-sender-control", "test-digest": "81c183974fe47d68", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb7030_move_corresponding_85", "test-digest": "0700d3f579cfd6eb", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb7030_move_corresponding_85", "test-digest": "0700d3f579cfd6eb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-move-of-an-index-data-item", "test-digest": "22926c313194d296", "shows": ["an-index-data-item-as-the-sending-operand"], "how": "read", "reader": "opus"}]}

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: sort-using-giving-record-with-managed-slots
-*> rules: [GR-14.9.40.4-2, GR-14.9.24.4-7, GR-14.9.24.4-12, GR-13.18.60.4-9, DOC-A.1-212, DOC-A.1-216]
+*> rules: [GR-14.9.40.4-2, GR-14.9.24.4-7, GR-14.9.24.4-12, GR-13.18.60.4-9]
 *> accept: {from: 2023}
 *> requires: [A.3-4]
 *> source-format: free
@@ -11,13 +11,12 @@
       *> returned records are written to each GIVING file as if a WRITE statement without optional phrases had been executed, in key
       *> order; 14.9.24.4 GR7 and GR12 say the same of MERGE for its USING files and its GIVING file. A record is whole through all
       *> of it, so the pointer a record was written with is the pointer it comes back with, whichever place the key order gives
-      *> it - a file carries a pointer and a message tag as the 8-position token of DOC-A.1-216 and DOC-A.1-212, which READ and
-      *> RETURN read back as the same reference within the run unit. (cite.py --check OK for 14.9.40.4 and 14.9.24.4.)
+      *> it. (cite.py --check OK for 14.9.40.4 and 14.9.24.4.)
       *> Expected: USING IN-F (keys 3, 1, 2) GIVING OUT-F reads back 1 AAAAA, 2 BBBBB, 3 CCCCC with the tag NULL; the SORT with an
       *> OUTPUT PROCEDURE returns the same order and the based item read through each returned pointer; the MERGE of the sorted
       *> M1 (keys 1, 3) and M2 (keys 2, 4) gives 1 to 4 with AAAAA to DDDDD; a SORT of an empty USING file gives an empty
-      *> GIVING file (its first READ is at end, status 10); and a record whose pointer eight bytes were not produced by this run
-      *> unit crosses the sort byte for byte (the GIVING file holds the same eight bytes) and its pointer is not NULL.
+      *> GIVING file (its first READ is at end, status 10). The bytes in which a file holds the pointer and the tag are the
+      *> implementor's (13.18.60.4 GR9 and GR23) and are not shown.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SORTUSINGSLOTS.
        ENVIRONMENT DIVISION.
@@ -31,10 +30,6 @@
               ORGANIZATION SEQUENTIAL FILE STATUS FS1.
            SELECT M2-F ASSIGN TO "sortusing.m2"
               ORGANIZATION SEQUENTIAL FILE STATUS FS1.
-           SELECT RAW-F ASSIGN TO "sortusing.in"
-              ORGANIZATION SEQUENTIAL FILE STATUS FS1.
-           SELECT RAW-OUT ASSIGN TO "sortusing.out"
-              ORGANIZATION SEQUENTIAL FILE STATUS FS2.
            SELECT SF ASSIGN TO "sortusing.wrk".
        DATA DIVISION.
        FILE SECTION.
@@ -46,13 +41,6 @@
        01 M1-REC TYPE T-REC.
        FD M2-F.
        01 M2-REC TYPE T-REC.
-       FD RAW-F.
-       01 RAW-REC.
-          05 RAW-KEY PIC X(2).
-          05 RAW-PTR PIC X(8).
-          05 RAW-TAG PIC X(8).
-       FD RAW-OUT.
-       01 RAW-OUT-REC PIC X(18).
        SD SF.
        01 SREC TYPE T-REC.
        WORKING-STORAGE SECTION.
@@ -135,28 +123,6 @@
            OPEN INPUT OUT-F
            READ OUT-F
            DISPLAY "EMPTY " FS2
-           CLOSE OUT-F
-           OPEN OUTPUT RAW-F
-           MOVE "05" TO RAW-KEY
-           MOVE X"7F00000000000001" TO RAW-PTR
-           MOVE X"0000000000000000" TO RAW-TAG
-           WRITE RAW-REC
-           CLOSE RAW-F
-           SORT SF ON ASCENDING KEY SKEY OF SREC
-               USING IN-F GIVING OUT-F
-           OPEN INPUT RAW-OUT
-           READ RAW-OUT
-           IF RAW-OUT-REC = "05" & X"7F00000000000001" & X"0000000000000000"
-              DISPLAY "BYTES KEPT"
-           END-IF
-           CLOSE RAW-OUT
-           OPEN INPUT OUT-F
-           READ OUT-F
-           IF SPTR OF OUT-REC = NULL
-              DISPLAY "FOREIGN NULL"
-           ELSE
-              DISPLAY "FOREIGN NOT NULL"
-           END-IF
            CLOSE OUT-F
            STOP RUN.
        OUTP SECTION.

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 1985-SR-VIII_4_9_3-3
-      *> rules: [1985-SR-VIII.4.9.3-3]
-      *> flag: {kind: syntax, at: [85]}
+      *> rules: [1985-SR-VIII.4.9.3-3, 1985-GR-VIII.1.3.5-3]
+      *> flag: {kind: syntax, at: [85], why: "the WRITE statement is in the
+      *>    program, and declaratives are not"}
       *> control: 1985-SR-VIII_4_9_3-3-control
       *> source-format: fixed
       *>---

@@ -1,15 +1,19 @@
       *>--- conformance-case
       *> id: 2014-GR-14_9_35_3-9
-      *> rules: [2014-GR-14.9.35.3-9, 2014-GR-14.9.35.3-10]
-      *> accept: [2014]
+      *> rules: [2014-GR-14.9.35.3-9, 2014-GR-14.9.35.3-10,
+      *>    2002-GR-14.8.35.3-8, 2002-GR-14.8.35.3-9, GR-14.9.39.4-9,
+      *>    GR-14.9.39.4-10]
+      *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:14.9.35.3 GR9; §2014:14.9.35.3 GR10 (SET statement). An
-      *> output test: the program must translate and run at 2014 and
-      *> DISPLAY exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from written and run by inventory-2014 r20 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:14.9.35.3 GR9 and GR10 (§2002:14.8.35.3 GR8 and GR9,
+      *> §2023:14.9.39.4 GR9 and GR10): the reference "is placed into
+      *> each data item referenced by identifier-3 in the order
+      *> specified". The receivers are object properties, whose set
+      *> methods show when each is stored: an object reference goes to
+      *> RIGHTREF and then LEFTREF, a factory object to LEFTREF and then
+      *> RIGHTREF, as each statement writes them.
+      *> Fails if the receivers are stored from right to left.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. GR9ORD.
        ENVIRONMENT DIVISION.

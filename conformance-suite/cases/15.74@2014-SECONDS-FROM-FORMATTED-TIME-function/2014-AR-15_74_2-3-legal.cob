@@ -1,9 +1,8 @@
       *>--- conformance-case
       *> id: 2014-AR-15_74_2-3-legal
-      *> rules: [2014-AR-15.74.2-3]
-      *> accept: [2014]
+      *> rules: [2014-AR-15.74.2-3, AR-15.79.3-3]
+      *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:15.74.2 AR3 (SECONDS-FROM-FORMATTED-TIME function). An
       *> output test: the program must translate and run at 2014 and
@@ -22,7 +21,7 @@
        PROCEDURE DIVISION.
            COMPUTE R =
                FUNCTION SECONDS-FROM-FORMATTED-TIME(
-               N"hhmmss" N)
+<<             N"hhmmss" N)
            MOVE R TO E
            DISPLAY E
            STOP RUN.

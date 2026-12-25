@@ -8,4 +8,4 @@
   {"test": "c13r-file-section-in-method-flagged", "test-digest": "aebdaa00895e8654", "shows": ["method"], "how": "read", "reader": "opus"},
   {"test": "c13r-file-section-in-method-prototype-flagged", "test-digest": "20f214a731edbd20", "shows": ["interface"], "how": "read", "reader": "opus"},
   {"test": "c13r-file-section-in-object-legal", "test-digest": "b0b025b74ec286dd", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "g2-file-section-placement", "test-digest": "7bd90bcfbd32912d", "shows": ["allowed"], "how": "read", "reader": "opus"}]}
+  {"test": "g2-file-section-placement", "test-digest": "fe69012faceff91f", "shows": ["allowed"], "how": "read", "reader": "opus"}]}

@@ -17,4 +17,8 @@
   {"test": "c13d-occurs-key-class-object-control", "test-digest": "37b7d240247d0300", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-key-class-pointer", "test-digest": "53a1e7e89e3ca96f", "shows": ["pointer"], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-key-class-pointer-control", "test-digest": "85dfa688a96e1160", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "g85_bf10_04", "test-digest": "6e5e063b68aa21fe", "shows": ["format-2-accepted"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf10_04", "test-digest": "6e5e063b68aa21fe", "shows": ["format-2-accepted"], "how": "read", "reader": "opus"},
+  {"test": "occurs-depending-table-key-of-class-boolean", "test-digest": "5873964815e925b6", "shows": ["boolean", "format-2"], "how": "read", "reader": "opus"},
+  {"test": "occurs-depending-table-rules-kept", "test-digest": "f9d0cf1ed4c617ed", "shows": ["format-2-accepted"], "how": "read", "reader": "opus"},
+  {"test": "occurs-dynamic-table-key-of-class-boolean", "test-digest": "6086abd0565e7657", "shows": ["boolean", "format-4"], "how": "read", "reader": "opus"},
+  {"test": "occurs-dynamic-table-rules-kept", "test-digest": "1257d0637d58d60c", "shows": ["format-4-accepted"], "how": "read", "reader": "opus"}]}

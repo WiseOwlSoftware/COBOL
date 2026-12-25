@@ -8,5 +8,7 @@
   {"test": "pb5924-debug-line-both-ways-runs-85", "test-digest": "1d5fa621ba82aa89", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5924-debug-line-not-source-syntax-85", "test-digest": "7d0662757a4c4583", "shows": ["as-source"], "how": "read", "reader": "opus"},
   {"test": "pb5924-debug-line-not-source-syntax-85-control", "test-digest": "1928eb8e4747fab7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-incomplete-without-debugging-line-mode-on", "test-digest": "40212db9958030bc", "shows": ["as-comment-mode-on"], "how": "read", "reader": "opus"},
+  {"test": "r85-incomplete-without-debugging-line-mode-on-control", "test-digest": "21c7285af39c90e3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-program-incomplete-without-debugging-line", "test-digest": "2b962331da7267fc", "shows": ["as-comment"], "how": "read", "reader": "opus"},
   {"test": "r85-program-incomplete-without-debugging-line-control", "test-digest": "fdf63576c4fd7d47", "shows": [], "how": "read", "reader": "opus"}]}

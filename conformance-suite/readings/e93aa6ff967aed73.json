@@ -25,6 +25,6 @@
   {"test": "pb1267_dyn_initialized_seed", "test-digest": "c27852a79860e431", "shows": ["dynamic", "f4-in", "f4-no-to", "f4-no-keys"], "how": "read", "reader": "opus"},
   {"test": "pb7029-occurs-clause-forms-85", "test-digest": "8ddc28f944367c5c", "shows": ["fixed", "keys", "indexed", "depending", "words-left-out"], "how": "read", "reader": "opus"},
   {"test": "pb846_sort_table_occurs_keys", "test-digest": "e4466161483c0a2b", "shows": ["keys"], "how": "read", "reader": "opus"},
-  {"test": "report_occurs_intervals", "test-digest": "a53dd7e1e6975494", "shows": ["report"], "how": "read", "reader": "opus"},
+  {"test": "report_occurs_intervals", "test-digest": "193fe1b97649e1ab", "shows": ["report", "f3-no-on"], "how": "read", "reader": "opus"},
   {"test": "suite02_occurs_keys_and_indexes_repeated", "test-digest": "7ca4b8d6b418a19a", "shows": ["keys", "indexed"], "how": "read", "reader": "opus"},
-  {"test": "suite23_dynamic_table_with_keys_and_indexes", "test-digest": "31b6e47136e6032f", "shows": ["keys", "dynamic", "f4-in", "f4-no-initialized"], "how": "read", "reader": "opus"}]}
+  {"test": "suite23_dynamic_table_with_keys_and_indexes", "test-digest": "8b3a7c9840b97783", "shows": ["keys", "indexed", "dynamic", "f4-in", "f4-no-initialized"], "how": "read", "reader": "opus"}]}

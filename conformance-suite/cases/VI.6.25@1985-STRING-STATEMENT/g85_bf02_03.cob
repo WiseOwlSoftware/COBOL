@@ -2,7 +2,9 @@
       *> id: g85_bf02_03
       *> rules: [1985-GR-VI.6.25.4-2, 1985-GR-VI.6.25.4-3,
       *>    1985-GR-VI.6.25.4-4, 1985-GR-VI.6.25.4-8,
-      *>    1985-FMT-VI.6.25.2, FMT-14.9.43.2, 2002-FMT-14.8.39.1, 2002-GR-14.8.39.3-3, 2014-GR-14.9.39.3-3, GR-14.9.43.4-3]
+      *>    1985-FMT-VI.6.25.2, FMT-14.9.43.2, 2002-FMT-14.8.39.1,
+      *>    2002-GR-14.8.39.3-3, 2014-GR-14.9.39.3-3, GR-14.9.43.4-3,
+      *>    2002-GR-14.8.39.3-1, 2014-GR-14.9.39.3-1, GR-14.9.43.4-1]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---
@@ -20,6 +22,12 @@
       *> §1985:VI.6.25.4 GR8 - only the positions referenced change: the
       *> '*' tails and, with POINTER, the positions before and after the
       *> transferred ones (S7).
+      *> §1985:VI.6.25.4 GR2, GR4b - "until the character(s) specified by
+      *> literal-2, or by the content of the data item referenced by
+      *> identifier-2, are encountered": the A of ABACAD at 1 and 3
+      *> only begins the delimiter AD, which stands at 5; ABAC moves
+      *> (S8 identifier-2, S9 literal-2). Fails if the transfer stops at
+      *> the first character of the delimiter, which gives nothing.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G85BF0203.
        DATA DIVISION.
@@ -31,6 +39,7 @@
        01  WS-ZD    PIC X(7) VALUE "1203004".
        01  WS-DL    PIC XX VALUE "CD".
        01  WS-SRC2  PIC X(6) VALUE "ABCDEF".
+       01  WS-AD    PIC XX VALUE "AD".
        01  WS-P     PIC 99.
        01  WS-P-E PIC Z9.
        PROCEDURE DIVISION.
@@ -66,4 +75,10 @@
            STRING "XY" DELIMITED BY SIZE INTO WS-R WITH POINTER WS-P.
            MOVE WS-P TO WS-P-E
            DISPLAY "S7 [" WS-R "] " WS-P-E.
+           MOVE ALL "*" TO WS-R.
+           STRING "ABACAD" DELIMITED BY WS-AD INTO WS-R.
+           DISPLAY "S8 [" WS-R "]".
+           MOVE ALL "*" TO WS-R.
+           STRING "ABACAD" DELIMITED BY "AD" INTO WS-R.
+           DISPLAY "S9 [" WS-R "]".
            STOP RUN.

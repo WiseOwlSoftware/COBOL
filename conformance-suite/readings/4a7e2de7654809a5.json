@@ -9,7 +9,7 @@
   {"id": "every-break", "text": "c) after EVERY control break: a second one", "observable": "yes", "restricts": "no"},
   {"id": "own-group", "text": "each detail group has first presentations of its own", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-XIII_3_13_4-1", "test-digest": "5f2f548b53b73837", "shows": ["spaces-value", "first", "page", "every-page", "break", "every-break"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-XIII_3_13_4-1", "test-digest": "71bb46643d6b27c3", "shows": ["spaces-value", "first", "page", "every-page", "break", "every-break", "own-group"], "how": "read", "reader": "opus"},
   {"test": "g85_f30_02", "test-digest": "da5ac12ba7bba45d", "shows": ["spaces-source", "spaces-value", "first", "break"], "how": "read", "reader": "opus"},
   {"test": "pb5246_group_indicate_suppressed_generate_85", "test-digest": "76187d478e126974", "shows": ["spaces-value", "first", "break"], "how": "read", "reader": "opus"},
   {"test": "pb5495_group_indicate_only_line_85", "test-digest": "2ede74f620bda164", "shows": ["spaces-value"], "how": "read", "reader": "opus"}]}

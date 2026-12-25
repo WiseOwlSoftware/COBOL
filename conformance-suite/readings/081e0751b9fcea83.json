@@ -14,4 +14,4 @@
   {"test": "format_of_a_boolean_literal", "test-digest": "1858ff2b19f0c7d8", "shows": ["literal-boolean"], "how": "read", "reader": "opus"},
   {"test": "format_record_less_external_operand_entry_2002", "test-digest": "ac64191f9d9bcff3", "shows": ["into", "from-write"], "how": "read", "reader": "opus"},
   {"test": "format_record_less_operand_entry_2002", "test-digest": "1d2c9ad7b20452f0", "shows": ["into", "from-write", "literal-alphanumeric", "literal-national"], "how": "read", "reader": "opus"},
-  {"test": "format_selects_the_one_record_or_the_select_when_record", "test-digest": "068a5e01a1e5169f", "shows": ["one", "select-when"], "how": "read", "reader": "opus"}]}
+  {"test": "format_selects_the_one_record_or_the_select_when_record", "test-digest": "5e1e0df625b7e24b", "shows": ["one", "select-when"], "how": "read", "reader": "opus"}]}

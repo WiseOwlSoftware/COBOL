@@ -8,5 +8,7 @@
   {"test": "pb1087-same-file-not-in-file-control", "test-digest": "6aae745d5f5566b0", "shows": ["file-name-2"], "how": "read", "reader": "opus"},
   {"test": "pb1087-same-file-not-in-file-control-control", "test-digest": "d298f2707b7adc2c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7031_same_clause_forms_85", "test-digest": "c51fc86e55b0d0d8", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "same-file-name-1-not-in-file-control", "test-digest": "6c8bbf1c9e97c125", "shows": ["file-name-1"], "how": "read", "reader": "opus"},
-  {"test": "same-file-name-1-not-in-file-control-control", "test-digest": "cf3b807b0c7af890", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "same-area-global-file-of-the-container", "test-digest": "e90984b27d611665", "shows": ["other-element"], "how": "read", "reader": "opus"},
+  {"test": "same-area-global-file-of-the-container-control", "test-digest": "61902dfef36b91fe", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "same-file-name-1-not-in-file-control", "test-digest": "7d6872dbe1dc6d40", "shows": ["file-name-1"], "how": "read", "reader": "opus"},
+  {"test": "same-file-name-1-not-in-file-control-control", "test-digest": "e8b27c21d3e338c1", "shows": [], "how": "read", "reader": "opus"}]}

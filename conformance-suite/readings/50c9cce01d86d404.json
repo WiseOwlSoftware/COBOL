@@ -6,4 +6,4 @@
   {"id": "lines", "text": "d) a group of relative LINEs", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-GR-13_18_38_3-10", "test-digest": "ad4d369beacc5fed", "shows": ["column", "columns", "line", "lines"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "report_occurs_intervals", "test-digest": "a53dd7e1e6975494", "shows": ["column", "columns", "line", "lines"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "report_occurs_intervals", "test-digest": "193fe1b97649e1ab", "shows": ["column", "columns", "line", "lines"], "how": "read", "reader": "opus"}]}

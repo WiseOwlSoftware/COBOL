@@ -1,18 +1,21 @@
       *>--- conformance-case
       *> id: 2014-GR-13_18_63_3-22
-      *> rules: [2014-GR-13.18.63.3-22]
-      *> accept: [2014]
+      *> rules: [2014-GR-13.18.63.3-22, 2002-GR-13.16.61.3-21,
+      *>    GR-13.18.63.4-26]
+      *> accept: {from: 2002}
       *> requires: [A.4.14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:13.18.63.3 GR22 (VALUE clause). An output test: the
-      *> program must translate and run at 2014 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by inventory-2014 r15 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-      *> draft 2014-GR-13.18.63.3-22: a group conditional variable's
-      *> content check runs although a subordinate item fails format
+      *> §2014:13.18.63.3 GR22 (§2002:13.16.61.3 GR21, §2023:13.18.63.4
+      *> GR26): "If the associated conditional variable is an elementary
+      *> item, the content validation entries take effect only if the
+      *> conditional variable's associated internal indicator indicates
+      *> that the item is valid on format." Here the conditional
+      *> variable G is a group, so its entry takes effect although the
+      *> item N in it is invalid on format: ZAB sets both status items.
+      *> 2AB is valid on format and not the value allowed; 1AB is. A
+      *> compiler that skips the entry of a group with an item invalid
+      *> on format shows [E ] in the last line.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G22.
        DATA DIVISION.

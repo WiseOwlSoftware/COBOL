@@ -12,7 +12,7 @@
   {"id": "string-right", "text": "simple insertion characters immediately to the right of the string", "observable": "yes", "restricts": "no"},
   {"id": "signs-zero", "text": "a floating + or - for the value zero", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_5_9_5-7", "test-digest": "ee84970a603b1002", "shows": ["string", "partial", "whole", "signs", "truncation"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_5_9_5-7", "test-digest": "9a87547952f5d9c9", "shows": ["string", "partial", "whole", "signs", "truncation", "string-right", "signs-zero"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-float-right-of-point-flagged", "test-digest": "89594768577eb971", "shows": ["left-of-point"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-floating-part-of-fraction-flagged", "test-digest": "47d3357e21378f93", "shows": ["two-ways"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-minus-and-currency-strings-flagged", "test-digest": "b8d89dffdb043338", "shows": ["exclusive"], "how": "read", "reader": "opus"},

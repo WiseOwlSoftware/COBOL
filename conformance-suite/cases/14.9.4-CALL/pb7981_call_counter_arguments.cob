@@ -1,12 +1,11 @@
       *>--- conformance-case
       *> id: pb7981_call_counter_arguments
-      *> rules: [GR-14.9.4.4-9, SR-14.9.4.3-20,
+      *> rules: [GR-14.9.4.4-9, SR-14.9.4.3-20, 2002-SR-14.8.4.2-17,
       *>     GR-8.4.3.15.4-1, 2014-SR-14.9.4.2-20, 2014-GR-14.9.4.3-9,
       *>    2014-FMT-13.18.46.1]
       *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB7981. LINE-COUNTER and LINAGE-COUNTER as arguments
       *> of a program-prototype CALL. No section defines them, so they
@@ -72,31 +71,41 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7981N.
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 EA PIC Z(5)9.
+       01 EB PIC Z(5)9.
        LINKAGE SECTION.
        01 LA PIC 9(6).
        01 LB PIC 9(6).
        PROCEDURE DIVISION USING LA LB.
        SUB-PARA.
-           DISPLAY "N [" LA "][" LB "]".
+           MOVE LA TO EA.
+           MOVE LB TO EB.
+           DISPLAY "N [" EA "][" EB "]".
            GOBACK.
        END PROGRAM PB7981N.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7981V.
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 EA PIC Z(5)9.
+       01 EB PIC Z(5)9.
        LINKAGE SECTION.
        01 LA PIC 9(6).
        01 LB PIC 9(6).
        PROCEDURE DIVISION USING BY VALUE LA LB.
        SUB-PARA.
-           DISPLAY "V [" LA "][" LB "]".
+           MOVE LA TO EA.
+           MOVE LB TO EB.
+           DISPLAY "V [" EA "][" EB "]".
            GOBACK.
        END PROGRAM PB7981V.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7981X.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 EA PIC 9(6).
-       01 EB PIC 9(6).
+       01 EA PIC Z(5)9.
+       01 EB PIC Z(5)9.
        LINKAGE SECTION.
        01 LA PIC X(20).
        01 LB PIC X(20).
@@ -111,8 +120,8 @@
        PROGRAM-ID. PB7981G.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 EA PIC 9(6).
-       01 EB PIC 9(6).
+       01 EA PIC Z(5)9.
+       01 EB PIC Z(5)9.
        LINKAGE SECTION.
        01 LA.
           05 LA1 PIC X(12).

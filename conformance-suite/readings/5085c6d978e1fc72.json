@@ -39,4 +39,6 @@
   {"test": "report_upper_limits", "test-digest": "ea04c2a5e18c8519", "shows": ["d1", "d3", "e", "f", "g-pf"], "how": "read", "reader": "opus"},
   {"test": "suite02_line_of_each_report_group", "test-digest": "f9397cf090255918", "shows": ["a-rh", "a-ph", "b", "c", "e", "g-pf", "g-none", "b-relative", "g-shared"], "how": "read", "reader": "opus"},
   {"test": "suite23_report_heading_and_footing_region", "test-digest": "dbc12aa870a01499", "shows": ["a-rh", "f", "g-none"], "how": "read", "reader": "opus"},
+  {"test": "type-footing-above-its-limit-below-an-or-page-heading-flagged", "test-digest": "2d54896ea5039fdd", "shows": ["d4-higher"], "how": "read", "reader": "opus"},
+  {"test": "type-footing-at-its-limit-below-an-or-page-heading", "test-digest": "1a946444fdbc5129", "shows": [], "how": "read", "reader": "opus"},
   {"test": "upper_limits_beside_or_page_headings", "test-digest": "55fe99a73ea6999c", "shows": ["d1", "d2", "d3", "d4"], "how": "read", "reader": "opus"}]}

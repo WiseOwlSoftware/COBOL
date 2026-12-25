@@ -5,4 +5,4 @@
   {"id": "avail", "text": "the clauses available depend on the level of the Nucleus module supported", "observable": "implementor", "restricts": "no", "clause": "§1985:XIV.2.1.2", "quote": "The availability of specific clauses in the data description entry is dependent on the level of Nucleus module supported by the implementation."},
   {"id": "unnamed", "text": "an entry of the record has FILLER, or neither data-name nor FILLER", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "w85_pb7035_cd_entry_legal_forms", "test-digest": "2e1b0d07e0bded62", "shows": ["hierarchy"], "how": "read", "reader": "opus"}]}
+  {"test": "w85_pb7035_cd_entry_legal_forms", "test-digest": "59f6f491c293427e", "shows": ["hierarchy", "unnamed"], "how": "read", "reader": "opus"}]}

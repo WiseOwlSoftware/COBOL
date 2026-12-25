@@ -20,7 +20,7 @@
   {"test": "1985-GR-VI_5_3_4-2-synchronized-85", "test-digest": "9c491d96d751fa65", "shows": ["group-synchronized"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_5_3_4-2-usage-85", "test-digest": "ccd8cf3030f32261", "shows": ["group-usage"], "how": "read", "reader": "opus"},
   {"test": "pb488-cond-var-alphanumeric-group-usage", "test-digest": "202f599d77823a93", "shows": ["group-usage"], "how": "read", "reader": "opus"},
-  {"test": "pb488-cond-var-alphanumeric-group-usage-ok", "test-digest": "b99781cae0c0c301", "shows": ["any-entry"], "how": "read", "reader": "opus"},
+  {"test": "pb488-cond-var-alphanumeric-group-usage-ok", "test-digest": "e88fecea3a3a26bb", "shows": ["any-entry", "usage-display"], "how": "read", "reader": "opus"},
   {"test": "pb488-cond-var-class-index", "test-digest": "231e7d6f3044637f", "shows": ["class-index"], "how": "read", "reader": "opus"},
   {"test": "pb488-cond-var-class-index-ok", "test-digest": "91591a90fee737ca", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb488-cond-var-group-justified", "test-digest": "5233acfa845fdd9d", "shows": ["group-justified"], "how": "read", "reader": "opus"},

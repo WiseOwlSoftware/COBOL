@@ -17,12 +17,15 @@
 *> PROGRAM whose RAISING phrase names an EC-I-O exception-name: two
 *> spaces. c) Otherwise the I-O status and the file-name as the SELECT
 *> clause writes it: 10 at the end of Short-File, 35 for the missing
-*> Miss-F.
+*> Miss-F. That OPEN stands before the GOBACK and before the EXIT too, so
+*> the two spaces of each are not those of the statement before.
 *> §2023:15.29.4 RV2, a file named in an FD: two spaces for a file
 *> never accessed, else the status and name of that file, whichever
 *> file the last exception belongs to: Miss-F, whose OPEN failed, and
 *> Shut-F, which was never opened and of which a READ was attempted, with
-*> the I-O status 47 (§2023:9.1.13.7 item 7).
+*> the I-O status 47 (§2023:9.1.13.7 item 7). Short-File after its first
+*> OPEN, which succeeds, has been opened: 00 and the name, though no
+*> exception has occurred.
 *> Fails if the value is the name in capitals, if a file of the
 *> argument is not told from the last one, or if a condition only named
 *> gives the last status.
@@ -73,6 +76,10 @@ MAIN-S SECTION.
 MAIN-P.
     PERFORM SHOW-LAST
     OPEN OUTPUT Short-File
+    MOVE FUNCTION DISPLAY-OF(FUNCTION EXCEPTION-FILE-N(Short-File))
+        TO NX
+    DISPLAY "OPENED [" FUNCTION EXCEPTION-FILE(Short-File)
+        "] [" NX "]"
     MOVE "HELLO" TO SHORT-REC
     WRITE SHORT-REC
     CLOSE Short-File
@@ -101,6 +108,8 @@ MAIN-P.
     OPEN INPUT Miss-F
     DISPLAY "GOBACK"
     CALL "EXCFGOB"
+    DISPLAY "OPEN OF NO FILE"
+    OPEN INPUT Miss-F
     DISPLAY "EXIT"
     CALL "EXCFEXI"
     DISPLAY "SIZE ERROR"

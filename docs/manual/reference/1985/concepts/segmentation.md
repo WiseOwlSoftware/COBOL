@@ -222,11 +222,12 @@ INDEPENDENT: ALTERED PATH
 ## Proven by
 
 <!-- generated:proven-by -->
-81 conformance-suite test(s) name a rule of this entry in their header:
+84 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.2-Procedure-division-structure/pb5084_independent_segment_initial_state_85`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/1985-GR-VI_6_21_4-16`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/e85-merge-proc-other-independent-segment`
+- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/e85-sort-output-proc-partly-independent`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/e85-sort-proc-other-independent-segment`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/e85-sort-procs-two-independent-segments`
 - `conformance-suite/cases/XVI.1.4@1985-ORGANIZATION/1985-GR-XVI_1_4_3-1`
@@ -240,6 +241,7 @@ INDEPENDENT: ALTERED PATH
 - `conformance-suite/cases/XVI.1.4@1985-ORGANIZATION/pb5924-seg-all-sections-85-control`
 - `conformance-suite/cases/XVI.1.4@1985-ORGANIZATION/pb5924-seg-classification-85`
 - `conformance-suite/cases/XVI.1.4@1985-ORGANIZATION/sort-merge-output-procedures-in-independent-segments-85`
+- `conformance-suite/cases/XVI.1.4@1985-ORGANIZATION/transfers-within-one-independent-segment-85`
 - `conformance-suite/cases/XVI.1@1985-INTRODUCTION-TO-THE-SEGMENTATION-MODULE/1985-GR-XVI_1_1-p1`
 - `conformance-suite/cases/XVI.1@1985-INTRODUCTION-TO-THE-SEGMENTATION-MODULE/1985-GR-XVI_1_3-p1`
 - `conformance-suite/cases/XVI.1@1985-INTRODUCTION-TO-THE-SEGMENTATION-MODULE/pb5924-seg-control-transfers-85`
@@ -256,7 +258,6 @@ INDEPENDENT: ALTERED PATH
 - `conformance-suite/cases/XVI.3.2@1985-SEGMENT-NUMBERS/pb5379-section-segment-number-three-digits`
 - `conformance-suite/cases/XVI.3.2@1985-SEGMENT-NUMBERS/pb5379-segment-number-two-digit-form`
 - `conformance-suite/cases/XVI.3.2@1985-SEGMENT-NUMBERS/pb5555-declarative-segment-number-three-digits`
-- `conformance-suite/cases/XVI.3.2@1985-SEGMENT-NUMBERS/section_without_a_number_behind_a_numbered_one`
 - `conformance-suite/cases/XVI.3.2@1985-SEGMENT-NUMBERS/suite02-segment-number-removed-flagged`
 - `conformance-suite/cases/XVI.3.2@1985-SEGMENT-NUMBERS/suite85-section-number-not-an-integer`
 - `conformance-suite/cases/XVI.3.2@1985-SEGMENT-NUMBERS/w85_pb7035_segment_number_range_and_declaratives`
@@ -287,8 +288,10 @@ INDEPENDENT: ALTERED PATH
 - `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_3-p1`
 - `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_3-p2`
 - `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_4-1`
+- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_4-1-control`
 - `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_4-2`
 - `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_4-L2_1`
+- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_4-L2_1-control`
 - `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_4-L2_2`
 - `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/pb5442-reached-section-refused-85`
 - `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/pb5442-reached-section-refused-85-control`

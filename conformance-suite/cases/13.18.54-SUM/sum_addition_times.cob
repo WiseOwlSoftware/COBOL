@@ -19,9 +19,10 @@
 *> §2002:13.16.52.3. The SUM entries are legal under §2023:13.18.54.3 SR4
 *> (§2014:13.18.54.2 SR4, §2002:13.16.52.2 SR3).
 *> D prints its three items and their total: 6 and 7 (b; a compiler that
-*> adds later prints 0 and 6). E has the sum of A over all GENERATE
+*> adds later prints 0 and 6). In G the total stands on the line above its
+*> addends, 2 3 4, and has all three: 09, as the adding is before any line. E has the sum of A over all GENERATE
 *> statements so far, 1 + 4 (c 1). The footing has the total of ROWT, 6 + 7
-*> (a), the sum of A, 1 + 4 + 5 (c 1), of A upon E, 4 (c 2), and the same
+*> (a), the sum of A, 1 + 4 + 5 + 2 (c 1), of A upon E, 4 (c 2), and the same
 *> twice, 8.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. SUMTIME.
@@ -53,6 +54,11 @@ RD  R CONTROL IS FINAL.
 01  E TYPE DETAIL LINE PLUS 1.
     03  COLUMN 1 PIC X VALUE "E".
     03  COLUMN 8 PIC 99 SUM A.
+01  G TYPE DETAIL.
+    03  LINE PLUS 1.
+        05  COLUMN 8 PIC 99 SUM CELL2.
+    03  LINE PLUS 1.
+        05  CELL2 COLUMN 1 PIC 9 OCCURS 3 TIMES STEP 2 SOURCES ARE A B C.
 01  F TYPE CONTROL FOOTING FINAL LINE PLUS 1.
     03  COLUMN 1 PIC 99 SUM ROWT.
     03  COLUMN 4 PIC 99 SUM A.
@@ -72,6 +78,10 @@ MAIN-P.
     MOVE 5 TO A
     MOVE 1 TO B C
     GENERATE D
+    MOVE 2 TO A
+    MOVE 3 TO B
+    MOVE 4 TO C
+    GENERATE G
     TERMINATE R
     CLOSE PRT
     OPEN INPUT CHK

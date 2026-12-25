@@ -10,6 +10,7 @@
  "pairs": [
   {"test": "GR-14_9_41_4-14", "test-digest": "8be3c5875a60c845", "shows": ["zero", "too-long"], "how": "read", "reader": "opus"},
   {"test": "g2st01-indexed-key-operand-length", "test-digest": "927eae40e25e5da5", "shows": ["too-long", "whole-key"], "how": "read", "reader": "opus"},
+  {"test": "pb355_start_length_past_operand", "test-digest": "119e9bf9009ec7c7", "shows": ["too-long", "whole-key", "associated-key"], "how": "read", "reader": "opus"},
   {"test": "pb357_start_length_not_integer", "test-digest": "0e1dafdd22cb7522", "shows": ["noninteger", "too-long"], "how": "read", "reader": "opus"},
   {"test": "start-length-standard-sdidi-amount", "test-digest": "73a7541c5a1c3f5c", "shows": ["negative", "noninteger", "too-long"], "how": "read", "reader": "opus"},
   {"test": "start_length_not_positive", "test-digest": "a95fe9f780d96df1", "shows": ["zero", "negative", "too-long", "one"], "how": "read", "reader": "opus"}]}

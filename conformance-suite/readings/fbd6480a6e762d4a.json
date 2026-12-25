@@ -15,7 +15,7 @@
   {"id": "an-alphanumeric-edited-receiver", "text": "an alphanumeric edited receiver", "observable": "yes", "restricts": "no"},
   {"id": "an-unsigned-numeric-receiver-of-a-negative-value", "text": "an unsigned numeric receiver of a negative value", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-III_2-p74", "test-digest": "4c34ee6697ef51fc", "shows": ["de-editing", "de-edited-sign"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-III_2-p74", "test-digest": "691a155f5206f861", "shows": ["de-editing", "de-edited-sign"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_6_19_4-4", "test-digest": "2f5bd641d823f77f", "shows": ["sign-not-moved", "sign", "integer-sender", "space-fill"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_6_19_4-4-all-literal", "test-digest": "e16e225eb9a23f51", "shows": ["decimal-point", "integer-sender"], "how": "read", "reader": "opus"},
   {"test": "g85_bf12_03", "test-digest": "f0375cdce1a0865e", "shows": ["sign-not-moved", "usage"], "how": "read", "reader": "opus"},

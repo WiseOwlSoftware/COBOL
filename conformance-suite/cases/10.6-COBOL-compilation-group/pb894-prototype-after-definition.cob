@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb894-prototype-after-definition
-*> rules: [SR-10.6.2-1, 2014-SR-10.6.2-1]
+*> rules: [SR-10.6.2-1, 2014-SR-10.6.2-1, 2002-SR-10.5.2-1]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb894-prototype-after-definition-control
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 10.6.2 SR1: "Within a compilation group, function-prototypes
       *> and program-prototypes shall precede all other types of source
@@ -14,6 +15,6 @@
            STOP RUN.
        END PROGRAM PGNOM.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. PGNOP IS PROTOTYPE.
+       PROGRAM-ID. PGNOP IS PROTOTYPE. *> <<
        PROCEDURE DIVISION.
        END PROGRAM PGNOP.

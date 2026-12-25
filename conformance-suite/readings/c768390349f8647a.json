@@ -11,7 +11,9 @@
   {"id": "b-mixed", "text": "b, nor partly in a non-independent segment and partly in that of the statement", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-XI_4_1_4-13", "test-digest": "5286182ec7cc8e34", "shows": ["applies", "a2"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XVI_3_3_3-1", "test-digest": "df5c720b6f1480a2", "shows": ["a-mixed"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-XVI_3_3_3-1-control", "test-digest": "b1526c88681f3489", "shows": ["applies", "a1"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XVI_3_3_3-L2_1", "test-digest": "4f396bd63c2e4b2f", "shows": ["b-mixed"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-XVI_3_3_3-L2_1-control", "test-digest": "1457784139215dd8", "shows": ["applies", "b1"], "how": "read", "reader": "opus"},
   {"test": "e85-merge-proc-other-independent-segment", "test-digest": "ef63a1629899eea1", "shows": ["independent"], "how": "read", "reader": "opus"},
   {"test": "e85-merge-proc-other-independent-segment-control", "test-digest": "abd2e704ccf6ed82", "shows": ["b2"], "how": "read", "reader": "opus"},

@@ -13,7 +13,8 @@
 *> alphanumeric.
 *> Two literals of each class; a figurative constant first, last and between; two figurative constants; a chain, whose first
 *> operand is a concatenation expression. A figurative constant that is an operand is one character long
-*> (§2014:8.3.1.2.5 GR3a). A national or boolean value is compared inside the program: its display form is the
+*> (§2014:8.3.1.2.5 GR3a). A leading figurative constant takes the class of the second operand: QUOTE & N"ABC" is national
+*> and ZERO & B"101" is boolean, not alphanumeric. A national or boolean value is compared inside the program: its display form is the
 *> implementor's. Each comparison names the value the rule gives and a compiler with another value prints OTHER.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. CATCLASS.
@@ -52,6 +53,18 @@ M1.
     MOVE B"1" & ZERO & B"11" TO B
     IF B = B"1011"
         DISPLAY "BOOLEAN 1011"
+    ELSE
+        DISPLAY "BOOLEAN OTHER"
+    END-IF
+    MOVE QUOTE & N"ABC" TO N
+    IF N = N"""ABC"
+        DISPLAY "NATIONAL QUOTE FIRST"
+    ELSE
+        DISPLAY "NATIONAL OTHER"
+    END-IF
+    MOVE ZERO & B"101" TO B
+    IF B = B"0101"
+        DISPLAY "BOOLEAN ZERO FIRST"
     ELSE
         DISPLAY "BOOLEAN OTHER"
     END-IF
