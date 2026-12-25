@@ -7,7 +7,8 @@
 *>---
 *> Argument-1 may hold the first three characters of the locale field
 *> int_curr_symbol (§2023:15.68.3 AR5b3), the three capital letters of a
-*> currency. The program does not know them, so it looks for them: it is
+*> currency; the locale named has such a code (the harness promises it).
+*> The program does not know the letters, so it looks for them: they are
 *> the one combination of three letters, before or behind the number,
 *> that TEST-NUMVAL-C takes. In small letters the string matches with
 *> ANYCASE only (§2023:15.68.3 AR5b1). A compiler that ignores the case
@@ -18,7 +19,7 @@ PROGRAM-ID. NVCANYC.
 ENVIRONMENT DIVISION.
 CONFIGURATION SECTION.
 SPECIAL-NAMES.
-    LOCALE L1 IS SUITE-LOCALE.
+    LOCALE L1 IS SUITE-OTHER-LC-MONETARY.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
 01 ABC PIC X(26) VALUE "ABCDEFGHIJKLMNOPQRSTUVWXYZ".

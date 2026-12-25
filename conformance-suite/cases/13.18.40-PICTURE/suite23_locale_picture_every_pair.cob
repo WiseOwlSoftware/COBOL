@@ -31,7 +31,9 @@
       *> of the same locale, with the place it gives the currency
       *> string (p_cs_precedes, n_cs_precedes), so each edited form
       *> conforms (TEST-NUMVAL-C returns 0) and has the value moved.
-      *> The values leave no zero to be suppressed.
+      *> The values leave no zero to be suppressed. A locale may have
+      *> no decimal separator and no negative sign, so the program
+      *> makes the current locale one that has both.
       *> §2023:13.18.40.4 GR18: 9 is a digit position (N: 1234567.89,
       *> more digits than one group); . brings the decimal separator
       *> and the decimals, without it they are lost (O); + brings the
@@ -47,6 +49,10 @@
       *> locale may have none.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S23LPIC.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           LOCALE LM IS SUITE-OTHER-LC-MONETARY.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  A PIC 99 LOCALE SIZE 40 USAGE NATIONAL.
@@ -73,6 +79,7 @@
        01  BAD-COUNT PIC 99 VALUE 0.
        PROCEDURE DIVISION.
        MAIN-P.
+           SET LOCALE LC_MONETARY TO LM.
            MOVE 25 TO V.
            MOVE V TO A. MOVE A TO X. MOVE "A" TO W. PERFORM CHECK-P.
            MOVE V TO E. MOVE E TO X. MOVE "E" TO W. PERFORM CHECK-P.
