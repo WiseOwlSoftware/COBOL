@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: sum_counter_as_inline_argument
-      *> rules: [SR-13.8.6.2.3-p3]
-      *> accept: {from: 2023}
+      *> rules: [SR-13.8.6.2.3-p3, 2014-SR-13.8.5.1.3-p3,
+      *>    2002-SR-13.7.5.1.3-p3]
+      *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---
