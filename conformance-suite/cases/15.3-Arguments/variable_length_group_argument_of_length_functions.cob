@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: variable_length_group_argument_of_length_functions
-*> rules: [AR-15.3-p3]
+*> rules: [AR-15.3-p3, RV-15.50.4-7]
 *> accept: {from: 2023}
 *> requires: [A.4.4, A.4.5]
 *> source-format: free

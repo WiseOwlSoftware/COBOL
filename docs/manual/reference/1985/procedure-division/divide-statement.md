@@ -228,9 +228,20 @@ AMOUNT=02.5
 ## Proven by
 
 <!-- generated:proven-by -->
-15 conformance-suite test(s) name a rule of this entry in their header:
+26 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.7.7-Arithmetic-statements/pb5386_arith_receiver_identified_at_store`
+- `conformance-suite/cases/14.9.11@2014-DIVIDE-statement/2014-SR-14_9_11_2-1`
+- `conformance-suite/cases/14.9.11@2014-DIVIDE-statement/2014-SR-14_9_11_2-1-2`
+- `conformance-suite/cases/14.9.11@2014-DIVIDE-statement/2014-SR-14_9_11_2-1-3`
+- `conformance-suite/cases/14.9.11@2014-DIVIDE-statement/2014-SR-14_9_11_2-2`
+- `conformance-suite/cases/14.9.11@2014-DIVIDE-statement/2014-SR-14_9_11_2-2-2`
+- `conformance-suite/cases/14.9.11@2014-DIVIDE-statement/2014-SR-14_9_11_2-3`
+- `conformance-suite/cases/14.9.12-DIVIDE/pb155-divide-into-alpha`
+- `conformance-suite/cases/14.9.12-DIVIDE/pb8105-divide-operand-identifier`
+- `conformance-suite/cases/14.9.12-DIVIDE/pb8105-divide-operand-literal`
+- `conformance-suite/cases/14.9.12-DIVIDE/strong14-divide-giving-group`
+- `conformance-suite/cases/14.9.12-DIVIDE/strong14-divide-operands-legal`
 - `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/1985-FMT-VI_6_11_2`
 - `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/1985-FMT-VI_6_11_2-function-operand-d3`
 - `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/1985-FMT-VI_6_11_2-function-operand-d4`

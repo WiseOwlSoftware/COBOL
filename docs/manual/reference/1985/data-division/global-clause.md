@@ -125,6 +125,8 @@ LINES 002
 
 - `conformance-suite/cases/13.18.27-GLOBAL/global-clause-at-level-77`
 - `conformance-suite/cases/13.18.27-GLOBAL/global-clause-below-level-1`
+- `conformance-suite/cases/13.18.27-GLOBAL/global-fd-with-same-record-area`
+- `conformance-suite/cases/13.18.27-GLOBAL/global-record-with-same-record-area`
 - `conformance-suite/cases/13.18.27-GLOBAL/pb1523_global_fd_records_and_redefiners`
 - `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/w85_pb7024_global_local_names`
 - `conformance-suite/cases/X.4.4@1985-REPORT-DESCRIPTION-ENTRY-IN-THE-INTER/pb7033_global_report_scope_85`

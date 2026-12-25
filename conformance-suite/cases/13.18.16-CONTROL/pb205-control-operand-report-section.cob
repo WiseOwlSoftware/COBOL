@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb205-control-operand-report-section
-      *> rules: [2002-SR-13.16.15.2-2, 2014-SR-13.18.16.2-2, SR-13.18.16.3-2]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *> rules: [2002-SR-13.16.15.2-2, 2014-SR-13.18.16.2-2, SR-13.18.16.3-2,
+      *>    1985-SR-XIII.3.7.3-1]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: pb205-control-operand-report-section-ok
       *> requires: [A.4.11]
       *> source-format: fixed

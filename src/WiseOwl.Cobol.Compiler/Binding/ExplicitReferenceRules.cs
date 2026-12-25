@@ -1,40 +1,142 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using Antlr4.Runtime;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Editions.Diagnostics;
+using WiseOwl.Cobol.Frontend.Parsing;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
-/// <summary>The USAGE syntax rules that list the only places a data item may be referenced explicitly: a program-pointer
-/// (§2023:13.18.60.3 SR8), a data-pointer (SR9) and an index data item (SR10; §1985:VI.5.14.3 SR5). "An explicit reference in
-/// a procedure division statement occurs when the name of the item is written in that procedure division statement"
-/// (§2023:8.4.5), so a statement outside the list that names such an elementary item breaks the rule, whatever the statement's
-/// own rules say of its operand. No such list is printed for a function-pointer or a message-tag data item, and a group that
-/// holds any of them is referenced by its own name.</summary>
-/// <remarks>Asked by the statements whose own rules admit an operand of any class: WRITE, REWRITE and RELEASE of a
-/// record-name, and SEARCH of its table. Every other statement's class rules refuse these operands where the list does.
-/// EVALUATE is not one of them: it forms a relation condition from each pair of subject and object
-/// (§2023:14.9.13.4 GR4a.6).</remarks>
+using Core = CobolParserCore;
+
+/// <summary>Where a statement may name an elementary index data item, data-pointer or program-pointer
+/// (<see cref="ExplicitReferenceLists"/>). "An explicit reference in a procedure division statement occurs when the name of the
+/// item is written in that procedure division statement" (§2023:8.4.5), so the question is asked of the WRITTEN name and its
+/// place in the statement, once, at the statement funnel (<c>StatementBinder.BindStatement</c>), for every reference the
+/// statement identified. No verb binder asks it, and a verb or a phrase added later is refused until it is listed here.
+/// A group that holds such items is referenced by its own name and is none of them.</summary>
 internal static class ExplicitReferenceRules
 {
-    /// <summary>Why <paramref name="statement"/> may not name <paramref name="item"/>, or null when it may.</summary>
-    public static string? Refusal(EditionInfo edition, DataItem item, string statement)
+    /// <summary>Which list governs an item.</summary>
+    private enum Listed { Index, DataPointer, ProgramPointer }
+
+    /// <summary>Report every reference <paramref name="statement"/> itself writes (a nested statement is asked at its own
+    /// bind) to a listed item at a place its list does not name. Asked after the statement bound without an error, so an
+    /// operand that a rule of the statement already refused is reported once.</summary>
+    public static void Screen(Core.StatementContext statement, ResolvedOperands operands, EditionContext edition)
     {
-        if (item.IsGroup) return null;
-        if (item.OperandPic?.Category is PicCategory.ProgramPointer)
-            return "a program-pointer data item may be referenced explicitly only in a CALL, INITIALIZE, INVOKE or SET "
-                + "statement, a relation condition, a procedure division header, the argument list of an inline method "
-                + $"invocation or a function-identifier, and {statement} is none of these ("
-                + edition.CiteFrom2002("§2002:13.16.58.2 SR7", "§2023:13.18.60.3 SR8", y2014: "§2014:13.18.60.2 SR8") + ")";
-        if (item.OperandPic?.Category is PicCategory.Pointer)
-            return "a data-pointer data item may be referenced explicitly only in a CALL, INITIALIZE, INVOKE, SET or FREE "
-                + "statement, a relation condition, a procedure division header, the argument list of an inline method "
-                + $"invocation, a function-identifier or the RETURNING phrase of ALLOCATE, and {statement} is none of these ("
-                + edition.CiteFrom2002("§2002:13.16.58.2 SR8", "§2023:13.18.60.3 SR9", y2014: "§2014:13.18.60.2 SR9") + ")";
-        // The index list alone names SEARCH.
-        if (IntrinsicArgumentRules.ClassOfItem(item) == CobolClass.Index && !statement.StartsWith("SEARCH", StringComparison.Ordinal))
-            return $"an index data item may be referenced explicitly only where its rule lists, and {statement} is not there ("
-                + edition.IndexDataItemRule() + ")";
-        return null;
+        var pending = new Stack<ParserRuleContext>();
+        pending.Push(statement);
+        while (pending.TryPop(out var node))
+        {
+            if (node is Core.DataReferenceContext dref && operands.ItemOf(dref) is { } item && ListOf(item) is { } list
+                // Below the introduction of the pointer usages the gate's report is the whole answer.
+                && (list == Listed.Index || !edition.GateRefuses(Constructs.UsagePointer2002))
+                && Refusal(statement, dref, list, operands) is { } where)
+            {
+                using var _ = edition.At(dref);
+                var info = edition.Edition;
+                edition.Error(list == Listed.Index ? DiagnosticCatalog.IndexDataItemContext : DiagnosticCatalog.StatementOperandRule,
+                    $"'{WrittenSource.Of(dref)}' may not be referenced {where}: "
+                    + list switch
+                    {
+                        Listed.Index => info.IndexDataItemRule(),
+                        Listed.DataPointer => info.DataPointerRule(),
+                        _ => info.ProgramPointerRule(),
+                    });
+            }
+            // Pushed last to first, so that the references are reported in the order they are written.
+            for (int i = node.ChildCount - 1; i >= 0; i--)
+                if (node.GetChild(i) is ParserRuleContext child and not Core.StatementContext)
+                    pending.Push(child);
+        }
     }
+
+    private static Listed? ListOf(DataItem item) =>
+        item.IsGroup ? null
+        : item.OperandPic?.Category switch
+        {
+            PicCategory.Pointer => Listed.DataPointer,
+            PicCategory.ProgramPointer => Listed.ProgramPointer,
+            _ => IntrinsicArgumentRules.ClassOfItem(item) == CobolClass.Index ? Listed.Index : null,
+        };
+
+    /// <summary>Where <paramref name="dref"/> is written, in words, when <paramref name="list"/> does not name that place;
+    /// null when it does. The nearest construct that decides, from the reference outward, is the place: a subscript, a
+    /// reference modifier or an argument list; a relation condition; and otherwise the statement and its phrase.</summary>
+    private static string? Refusal(Core.StatementContext statement, Core.DataReferenceContext dref, Listed list,
+        ResolvedOperands operands)
+    {
+        bool usingPhrase = false, returningOfAllocate = false;
+        for (RuleContext node = dref; node != statement && node.Parent is { } parent; node = parent)
+        {
+            switch (parent)
+            {
+                case Core.RefModPartContext:
+                    return "in a reference modifier";
+                // A subscript list, or the argument list of a function written without the word FUNCTION (or of a
+                // reserved intrinsic name), which the parser reads as one.
+                case Core.SubscriptPartContext:
+                {
+                    RuleContext owner = parent;
+                    while (owner is not (Core.DataReferenceContext or Core.FunctionCallContext)
+                        && owner.Parent is { } above) owner = above;
+                    if (operands.IntrinsicOf((ParserRuleContext)owner) is not null) return null;
+                    return operands.IsActivation((ParserRuleContext)owner)
+                        ? UserFunctionArgument(list) : "in a subscript";
+                }
+                case Core.FunctionCallContext call:
+                    return operands.IntrinsicOf(call) is not null ? null : UserFunctionArgument(list);
+                case Core.InlineMethodInvocationContext:
+                    return null;
+                // A comparison with no class or sign test is a relation condition, its subject or operator carried over
+                // where it is abbreviated (§2023:8.8.4.12.1). The omitted-argument condition (§2023:8.8.4.8), which asks
+                // whether an argument was passed and reads nothing of the item, is admitted with it (kb/Work PB9354).
+                case Core.ComparisonExpressionContext comparison when node is Core.ComparisonOperandContext
+                    && (comparison.comparisonOperator() is not null || comparison.OMITTED() is not null
+                        || comparison.ChildCount == 1):
+                case Core.AbbreviatedRelationContext:
+                    return null;
+                // Each selection subject and object are compared as a relation condition (§2023:14.9.13.4 GR4a.6).
+                case Core.EvaluateSubjectContext or Core.EvaluateWhenItemContext:
+                    return null;
+                case Core.CallUsingPhraseContext or Core.UsingClauseContext:
+                    usingPhrase = true;
+                    break;
+                case Core.ReceivingIdentifierContext when parent.Parent is Core.AllocateStatementContext:
+                    returningOfAllocate = true;
+                    break;
+            }
+        }
+
+        var verb = statement.GetChild(0);
+        bool admitted = verb switch
+        {
+            Core.SetStatementContext => true,
+            Core.SearchStatementContext or Core.SearchAllStatementContext => list == Listed.Index,
+            Core.CallStatementContext => list != Listed.Index || usingPhrase,
+            // The index list names INVOKE's USING phrase; a method may return an index data item (§2023:9.3.6 GRL3.6,
+            // and the GET method of a PROPERTY clause has the RETURNING phrase, §2023:13.18.42.4 GR1), so the RETURNING
+            // phrase of INVOKE names one too (kb/Work PB7882).
+            Core.InvokeStatementContext => true,
+            // The formal parameters of an entry point, as of a procedure division header.
+            Core.EntryStatementContext => usingPhrase,
+            Core.InitializeStatementContext => list != Listed.Index,
+            Core.FreeStatementContext => list == Listed.DataPointer,
+            Core.AllocateStatementContext => list == Listed.DataPointer && returningOfAllocate,
+            _ => false,
+        };
+        if (admitted) return null;
+        return verb is Core.CallStatementContext ? "outside the USING phrase of the CALL statement" : $"in {Verb(statement)}";
+    }
+
+    private static string Verb(Core.StatementContext statement) =>
+        statement.GetChild(0) is Core.SearchAllStatementContext ? "the SEARCH ALL statement"
+        : $"the {statement.Start.Text.ToUpperInvariant()} statement";
+
+    /// <summary>The pointer lists name "an argument in a function-identifier"; the index list names the argument of an
+    /// intrinsic function alone (§2023:13.18.60.3 SR8, SR9, SR10).</summary>
+    private static string? UserFunctionArgument(Listed list) =>
+        list == Listed.Index ? "in an argument of a user-defined function" : null;
 }

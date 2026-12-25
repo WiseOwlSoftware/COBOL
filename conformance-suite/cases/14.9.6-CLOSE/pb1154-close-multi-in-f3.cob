@@ -1,17 +1,14 @@
       *>--- conformance-case
       *> id: pb1154-close-multi-in-f3
       *> rules: [SR-14.9.6.3-3]
+      *> flag: {kind: syntax, at: {from: 2023}}
+      *> control: pb1154-close-multi-in-f3-ok
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> ISO §2023:14.9.6.3 SR3 — "A CLOSE statement that specifies more than one
-      *> file-name shall not be specified in imperative-statement-1 in an
-      *> exception-checking PERFORM statement."
-      *>   cite.py: OK  §2023:14.9.6.3 SR3  (Syntax rules)
-      *> The statement is the only violation; the program is otherwise legal.
-      *> Expected: COBOL1612, positioned at the offending statement (kb/Work PB1154).
-      *> ONLY 2023 is named: the exception-checking PERFORM is new in
-      *> COBOL-2023 (Annex E.3.3 item 36).
+      *> §2023:14.9.6.3 SR3: a CLOSE statement that specifies more than
+      *> one file-name shall not be specified in imperative-statement-1
+      *> of an exception-checking PERFORM. The control writes one CLOSE
+      *> for each file. Fails if the marked line is accepted in silence.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1154G.
        ENVIRONMENT DIVISION.
@@ -33,7 +30,7 @@
        MAIN-P.
            OPEN OUTPUT F1 F2.
            PERFORM
-               CLOSE F1 F2
+<<             CLOSE F1 F2
            WHEN EC-I-O
                DISPLAY "A"
            END-PERFORM.

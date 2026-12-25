@@ -126,7 +126,8 @@ public sealed class ByteWindowResidueDriftTests
     /// <para>What must stay true is a THREE-PART fact, and each part fails independently:</para>
     /// <list type="number">
     /// <item>the level-1 <c>USAGE POINTER BASED</c> shape — §2023:13.18.60.3 SR14's first arm, the one the
-    /// pointer third implements — COMPILES AND RUNS, and reads NULL after a plain ALLOCATE (§2023:14.9.3.4 GR9);</item>
+    /// pointer third implements — COMPILES AND RUNS, based by SET ADDRESS OF over zeroed allocated storage (a
+    /// data-pointer is no data-name-1 of ALLOCATE, §2023:13.18.60.3 SR9), and reads NULL there;</item>
     /// <item><c>USAGE OBJECT REFERENCE BASED</c> is REFUSED, by §2023:13.18.5.3 SR1 ("The subject of the entry shall
     /// not be of class object") — COBOL1797, not a residue;</item>
     /// <item><c>USAGE POINTER EXTERNAL</c> is REFUSED, by §2023:13.18.22.3 SR4 ("The EXTERNAL clause shall not be
@@ -149,15 +150,16 @@ public sealed class ByteWindowResidueDriftTests
             01 WS-P USAGE POINTER.
             PROCEDURE DIVISION.
             MAIN.
-                ALLOCATE P RETURNING WS-P
+                ALLOCATE 8 CHARACTERS INITIALIZED RETURNING WS-P
+                SET ADDRESS OF P TO WS-P
                 IF P = NULL DISPLAY "NULL" ELSE DISPLAY "SET" END-IF
                 FREE WS-P
                 STOP RUN.
             """);
         Assert.True(carried, "a level-1 USAGE POINTER BASED item is legal source — §2023:13.18.5.3 SR1 bars only "
-            + "class OBJECT from a BASED entry, and §2023:14.9.3.3 SR1 asks only for the BASED clause. It rides the "
+            + "class OBJECT from a BASED entry, and SET ADDRESS OF may name it (§2023:13.18.60.3 SR9). It rides the "
             + $"storage area's managed slot (kb/Work PB231): {carriedOut}");
-        Assert.Contains("NULL", carriedOut, StringComparison.Ordinal);   // §2023:14.9.3.4 GR9
+        Assert.Contains("NULL", carriedOut, StringComparison.Ordinal);   // §2023:14.9.3.4 GR6; NULL is the zero address (DOC-A.1-216)
 
         var (objOk, objDetail) = Run("""
             IDENTIFICATION DIVISION.

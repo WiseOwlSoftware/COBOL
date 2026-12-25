@@ -2,7 +2,7 @@
 *> id: pb1282-redefines-in-strong-typedef
 *> rules: [SR-13.18.44.3-14, 2014-SR-13.18.44.2-14,
 *>    2002-SR-13.16.42.2-14]
-*> flag: {kind: syntax, at: {from: 2002}}
+*> flag: {kind: syntax, at: {from: 2002}, conflict: "the REDEFINES entry SB and the entry S1, whose TYPE clause makes the group that holds SA strongly typed"}
 *> control: redefines_inside_a_weak_typedef
 *> source-format: free
 *>---
@@ -22,7 +22,7 @@
        01 STRT IS TYPEDEF STRONG.
           05 SA PIC X(4) VALUE "abcd".
           05 SB REDEFINES SA PIC X(2). *> <<
-       01 S1 TYPE STRT.
+       01 S1 TYPE STRT. *> <<
        PROCEDURE DIVISION.
        MAIN.
            DISPLAY "SA=" SA IN S1 " SB=" SB IN S1.

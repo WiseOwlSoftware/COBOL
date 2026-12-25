@@ -1,31 +1,50 @@
       *>--- conformance-case
       *> id: 2002-SR-A_2_6_2-4-2
       *> rules: [2002-SR-A.2.6.2-4]
+      *> flag: {kind: syntax, at: [2002]}
+      *> control: comm-send-refusal-control-advancing
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2002:A.2.6.2 SR4 (SEND statement). A refusal: the rule forbids
-      *> line 19 of the program below, and WiseOwl refuses it at 2002
-      *> with COBOL6171 there; a compiler that accepts it fails. Placed
-      *> from written and run by inventory-2002 w4 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:A.2.6.2 SR4: "Identifier-3 shall reference an integer
+      *> data item." The marked line breaks it: LV is not an integer.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. SENDNI.
+       PROGRAM-ID. C4SA0.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 MSG   PIC X(10) VALUE "HELLO".
-       01 ADV   PIC 9V9 VALUE 1.0.
+       01 MSG PIC X(10) VALUE "HELLO".
+       01 NI PIC 9(3) VALUE 1.
+       01 NA PIC N(5) VALUE N"HELLO".
+       01 BO PIC 1(8) VALUE B"1".
+       01 IX USAGE INDEX.
+       01 K1 PIC 9 VALUE 1.
+       01 KS PIC S9 VALUE 1.
+       01 K2 PIC 99 VALUE 1.
+       01 KV PIC V9 VALUE 0.1.
+       01 KX PIC X VALUE "1".
+       01 LN PIC 9 VALUE 1.
+       01 LV PIC 9V9 VALUE 1.5.
        COMMUNICATION SECTION.
-       CD OUT-CD FOR OUTPUT
-           DESTINATION COUNT IS OUT-COUNT
-           TEXT LENGTH IS OUT-LEN
-           STATUS KEY IS OUT-STATUS
-           SYMBOLIC DESTINATION IS OUT-DEST.
+       CD CIN FOR INPUT SYMBOLIC QUEUE IS IN-Q STATUS KEY IS IST.
+       CD CIO FOR I-O SYMBOLIC TERMINAL IS IOT STATUS KEY IS IOS.
+       CD COUT FOR OUTPUT DESTINATION TABLE OCCURS 2 TIMES
+           ERROR KEY IS EK
+           SYMBOLIC DESTINATION IS SD1
+           STATUS KEY IS OS.
        PROCEDURE DIVISION.
-       MAIN-PARA.
-           MOVE 1 TO OUT-COUNT
-           MOVE 5 TO OUT-LEN
-           MOVE "TERM1" TO OUT-DEST
-           SEND OUT-CD FROM MSG WITH EMI
-               AFTER ADVANCING ADV LINES
+       MAIN-P.
+           GO TO DONE-P.
+       NEVER-P.
+           SEND
+               COUT FROM MSG WITH EMI.
+           SEND COUT FROM
+               MSG WITH EMI.
+           SEND COUT FROM MSG
+               WITH K1.
+           SEND COUT FROM MSG WITH EMI AFTER ADVANCING
+<<             LV LINES.
+           SEND COUT FROM
+               FUNCTION UPPER-CASE (MSG) WITH EMI.
+       DONE-P.
+           DISPLAY "OK".
            STOP RUN.

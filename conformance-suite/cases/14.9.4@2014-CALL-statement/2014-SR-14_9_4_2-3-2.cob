@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: 2014-SR-14_9_4_2-3-2
-      *> rules: [2014-SR-14.9.4.2-3]
+      *> rules: [2014-SR-14.9.4.2-3, 2002-SR-14.8.4.2-3, SR-14.9.4.3-3]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2014-SR-14_9_4_2-3-2-ok
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:14.9.4.2 SR3 (CALL statement). A refusal: the rule
       *> forbids line 23 of the program below, and WiseOwl refuses it at
@@ -31,7 +32,10 @@
        METHOD-ID. M1.
        PROCEDURE DIVISION.
        P1.
-           CALL "SUB" USING BY REFERENCE OBJ-R
+           OPEN OUTPUT F
+           MOVE "data" TO OBJ-R
+<<         CALL "SUB" USING BY REFERENCE OBJ-R
+           CLOSE F
            GOBACK.
        END METHOD M1.
        END OBJECT.

@@ -1,8 +1,11 @@
       *>--- conformance-case
       *> id: 2014-SR-14_9_9_2-2
-      *> rules: [2014-SR-14.9.9.2-2]
+      *> rules: [2002-SR-14.8.9.2-2, 2014-SR-14.9.9.2-2,
+      *>    SR-14.9.10.3-2, 1985-SR-IX.4.3.3-1]
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: 2014-SR-14_9_9_2-2-ok
+      *> requires: [A.3-31, A.3-32]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:14.9.9.2 SR2 (DELETE statement). A refusal: the rule
       *> forbids line 23 of the program below, and WiseOwl refuses it at
@@ -27,11 +30,10 @@
        MAIN.
            OPEN OUTPUT F
            MOVE "AAAA" TO REC
-           WRITE REC
+           WRITE REC INVALID KEY CONTINUE END-WRITE
            CLOSE F
            OPEN I-O F
            READ F AT END CONTINUE END-READ
-           DELETE F RECORD
-               NOT INVALID KEY CONTINUE
-           END-DELETE
+<<         DELETE F RECORD NOT INVALID KEY CONTINUE END-DELETE
+           DISPLAY "DONE"
            STOP RUN.

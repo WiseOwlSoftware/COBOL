@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb515-value-on-index-item
-      *> rules: [2002-SR-13.14.2-10, 2014-SR-13.16.2-10, SR-13.16.3-10]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *> rules: [2002-SR-13.14.2-10, 2014-SR-13.16.2-10, SR-13.16.3-10,
+      *>    1985-SR-VI.5.14.3-6]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: pb515-value-on-index-item-ok
       *> source-format: fixed
       *>---

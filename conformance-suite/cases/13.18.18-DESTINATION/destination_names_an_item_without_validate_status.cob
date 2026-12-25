@@ -17,7 +17,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 REC.
-           05 A PIC 9 DESTINATION
+<<         05 A PIC 9 DESTINATION
                M.
        01 M PIC 9.
        PROCEDURE DIVISION.

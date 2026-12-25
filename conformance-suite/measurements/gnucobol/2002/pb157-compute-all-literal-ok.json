@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "output: 14.9.8-COMPUTE", "cause": "gnucobol-nonconformance", "citation": "§2002:8.8.4.1.1.7 p1", "defects": ["PB3924"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.8-COMPUTE"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.8-COMPUTE"}}}

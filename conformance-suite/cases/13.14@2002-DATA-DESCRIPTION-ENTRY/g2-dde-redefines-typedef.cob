@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: g2-dde-redefines-typedef
-      *> rules: [2002-SR-13.14.2-3, 2014-SR-13.16.2-3]
+      *> rules: [2002-SR-13.14.2-3, 2014-SR-13.16.2-3, SR-13.16.3-3]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: g2-dde-redefines-typedef-ok
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.14.2 SR3 - "The REDEFINES clause shall not be
       *> specified in the same data description entry as the TYPEDEF or
@@ -15,7 +16,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  A PIC X(4) VALUE "ABCD".
-       01  B REDEFINES A IS TYPEDEF PIC X(4).
+<<     01  B REDEFINES A IS TYPEDEF PIC X(4).
        PROCEDURE DIVISION.
            DISPLAY A
            STOP RUN.

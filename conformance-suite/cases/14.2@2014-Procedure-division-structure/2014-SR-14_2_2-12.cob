@@ -1,34 +1,66 @@
       *>--- conformance-case
       *> id: 2014-SR-14_2_2-12
-      *> rules: [2014-SR-14.2.2-12]
+      *> rules: [2014-SR-14.2.2-12, SR-14.2.2-12, 2002-SR-14.1.2-12]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: strong14-pd-object-format-legal
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:14.2.2 SR12 (Procedure division structure). A refusal:
-      *> the rule forbids line 10 of the program below, and WiseOwl
-      *> refuses it at 2014 with COBOL0001 there; a compiler that
-      *> accepts it fails. Placed from written and run by inventory-2014
-      *> r15 by scripts/spec/place_witnesses.py (kb/Work PB4995).
-      *> draft 2014-SR-14.2.2-12: format 3 in a function definition is
-      *> refused
+      *> §2023:14.2.2 SR12: "Format 3 may be specified in a source
+      *> element if and only if that source element is a factory
+      *> definition, an instance definition, or an interface
+      *> definition, but not in a method definition." (§2014:14.2.2 and
+      *> §2002:14.1.2 likewise.) A function definition holds a method
+      *> definition, which only the object-oriented format writes.
+      *> Fails if the marked line is accepted in silence.
        IDENTIFICATION DIVISION.
-       FUNCTION-ID. S44F12.
+       PROGRAM-ID. S14OOM.
+       PROCEDURE DIVISION.
+           DISPLAY "OBJECT-ORIENTED FORMAT"
+           GOBACK.
+       END PROGRAM S14OOM.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. S14OOP.
+       PROCEDURE DIVISION.
+           CONTINUE.
+       END PROGRAM S14OOP.
+       IDENTIFICATION DIVISION.
+       FUNCTION-ID. S14OOF.
        DATA DIVISION.
        LINKAGE SECTION.
        01 R PIC 9.
        PROCEDURE DIVISION RETURNING R.
-       METHOD-ID. M.
-       PROCEDURE DIVISION.
-           DISPLAY "M".
-       END METHOD M.
-       END FUNCTION S44F12.
+<<     METHOD-ID. IN1. PROCEDURE DIVISION. END METHOD IN1.
+       END FUNCTION S14OOF.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. S44F12M.
-       ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       REPOSITORY.
-           FUNCTION S44F12.
+       INTERFACE-ID. S14OOI.
        PROCEDURE DIVISION.
-           DISPLAY "R=" FUNCTION S44F12
-           STOP RUN.
-       END PROGRAM S44F12M.
+       END INTERFACE S14OOI.
+       IDENTIFICATION DIVISION.
+       INTERFACE-ID. S14OOJ.
+       PROCEDURE DIVISION.
+       METHOD-ID. SAY.
+       PROCEDURE DIVISION.
+       END METHOD SAY.
+       END INTERFACE S14OOJ.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. S14OOC.
+       IDENTIFICATION DIVISION.
+       FACTORY.
+       PROCEDURE DIVISION.
+       END FACTORY.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       END OBJECT.
+       END CLASS S14OOC.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. S14OOD.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       METHOD-ID. OM.
+       PROCEDURE DIVISION.
+           CONTINUE.
+       END METHOD OM.
+       END OBJECT.
+       END CLASS S14OOD.

@@ -1,14 +1,12 @@
       *>--- conformance-case
       *> id: 2002-RV-15_73-p2
-      *> rules: [2002-RV-15.73-p2]
+      *> rules: [2002-RV-15.66-p2, 2014-RV-15.76-p2]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
-      *> §2002:15.73 p2 (Intrinsic functions). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WEAK original) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> Type integer of SIGN (§2002:15.66 p2): SIGN (5) + 6 stands as
+      *> argument-1 of MOD, which shall be an integer. Of type numeric
+      *> the reference is refused.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SIGNTEST.
        DATA DIVISION.

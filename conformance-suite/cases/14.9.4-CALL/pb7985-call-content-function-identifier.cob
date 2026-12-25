@@ -1,8 +1,11 @@
       *>--- conformance-case
       *> id: pb7985-call-content-function-identifier
-      *> rules: [SR-14.9.4.3-3, 2002-SR-14.8.4.2-3, 2014-SR-14.9.4.2-3]
+      *> rules: [SR-14.9.4.3-3, 2002-SR-14.8.4.2-3, 2014-SR-14.9.4.2-3,
+      *>    1985-SR-X.5.2.3-4]
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: pb7985-call-content-function-identifier-ok
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB7985. "A function-identifier references a temporary
       *> data item" (§2023:8.4.3.2.4 GR1), which no section defines.
@@ -21,8 +24,7 @@
        01 X PIC X(4) VALUE "abcd".
        PROCEDURE DIVISION.
        MAIN.
-           CALL "PB7985AS" USING BY CONTENT
-               FUNCTION UPPER-CASE (X).
+<<         CALL "PB7985AS" USING BY CONTENT FUNCTION UPPER-CASE (X).
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7985AS.

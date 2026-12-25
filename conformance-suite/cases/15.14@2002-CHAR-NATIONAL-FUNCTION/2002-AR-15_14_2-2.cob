@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: 2002-AR-15_14_2-2
-      *> rules: [2002-AR-15.14.2-2]
-      *> accept: [2002]
+      *> rules: [2002-AR-15.14.2-2, AR-15.16.3-2, 2014-AR-15.15.2-2]
+      *> accept: {from: 2002}
       *> source-format: fixed
+      *> requires: [A.3-46, A.4.12]
       *>---
       *> §2002:15.14.2 AR2: "The value of argument-1 shall be greater
       *> than zero and less than or equal to the number of positions

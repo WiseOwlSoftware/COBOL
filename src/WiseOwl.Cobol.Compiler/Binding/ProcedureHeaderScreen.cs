@@ -105,7 +105,7 @@ internal sealed class ProcedureHeaderScreen(EditionContext edition, string where
         // COBOL-85 has no RETURNING phrase: its edition gate is the one report there.
         if (ConstructRegistry.IsAvailable(edition.Edition, Constructs.ProcedureReturning2002) && IntrinsicArgumentRules.ClassOfItem(item) is CobolClass.Index)
             edition.Error(DiagnosticCatalog.IndexDataItemContext, $"{subject} is an index data item "
-                + $"({EditionInfo.Designated(MoveTable16.IndexExplicitReferenceRule(edition.Edition, procedureDivisionStatement: true))})");
+                + $"({edition.Edition.IndexDataItemRule()})");
     }
 
     /// <summary>§2023:14.2.2 SR2 — "Each data-name-1 specified in a BY VALUE phrase shall be defined as a data item of class

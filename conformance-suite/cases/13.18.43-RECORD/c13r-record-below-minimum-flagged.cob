@@ -2,7 +2,9 @@
       *> id: c13r-record-below-minimum-flagged
       *> rules: [2002-SR-13.16.41.2-3, 2014-SR-13.18.43.2-3,
       *>     SR-13.18.43.3-4, 1985-SR-VII.3.8.3-2]
-      *> flag: {kind: syntax, at: {from: 85}}
+      *> flag: {kind: syntax, at: {from: 85}, conflict: "the RECORD
+      *>     clause of the file description entry N, whose integer-2 is 5,
+      *>     and the record description entry N1, which has 4 bytes"}
       *> control: c13r-record-clause-legal
       *> source-format: fixed
       *>---
@@ -30,7 +32,7 @@
        FD  P.
        01  P-LN PIC 9(3).
 <<     FD  N RECORD VARYING FROM 5 TO 8.
-       01  N1 PIC X(4).
+<<     01  N1 PIC X(4).
        01  N2 PIC X(8).
        FD  G RECORD CONTAINS 4 TO 8 CHARACTERS.
        01  G-1 PIC X(4).

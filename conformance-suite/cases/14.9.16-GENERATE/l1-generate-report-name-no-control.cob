@@ -1,16 +1,17 @@
-*>--- conformance-case
-*> id: l1-generate-report-name-no-control
-*> rules: [SR-14.9.16.3-2, 2014-SR-14.9.15.2-2]
-*> source-format: free
-*> portable: unverified
-*>---
-*> ISO §2023:14.9.16.3 SR2 (cite.py OK): "Report-name-1 may be used only if the referenced report description entry
-*> contains a CONTROL clause." RD L1GNR has NO CONTROL clause, so the report-name form GENERATE L1GNR (summary
-*> reporting, §2023:14.9.16.4) is a syntax-rule violation and must be rejected at compile time. The data-name form
-*> GENERATE L1GNR-D on the same report is legal (SR1) and is included so the ONLY violation is SR2's.
-*> Report Writer and both GENERATE forms exist in every edition, so every edition rejects.
-*> The .err pins the clause citation the diagnostic carries, not its code: the code is COBOL0899 today and
-*> kb/Work PB1028 owes it a syntax-rule code of its own.
+      *>--- conformance-case
+      *> id: l1-generate-report-name-no-control
+      *> rules: [1985-SR-XIII.4.3.3-2, 2002-SR-14.8.15.2-2,
+      *>    2014-SR-14.9.15.2-2, SR-14.9.16.3-2]
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: l1-generate-report-name-no-control-ok
+      *> requires: [A.4.11]
+      *> source-format: fixed
+      *>---
+      *> §2023:14.9.16.3 (§2014:14.9.15.2, §2002:14.8.15.2) SR2
+      *> (§1985:XIII 4.3.3 SR2a): report-name-1 may be used only if the
+      *> report description entry contains a CONTROL clause. L1GNR has
+      *> none. The control writes CONTROL IS FINAL. Fails if the marked
+      *> line is accepted in silence.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1GNRNC.
        ENVIRONMENT DIVISION.
@@ -29,7 +30,7 @@
            OPEN OUTPUT PRT.
            INITIATE L1GNR.
            GENERATE L1GNR-D.
-           GENERATE L1GNR.
+<<         GENERATE L1GNR.
            TERMINATE L1GNR.
            CLOSE PRT.
            STOP RUN.

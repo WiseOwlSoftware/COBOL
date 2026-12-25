@@ -1,14 +1,13 @@
       *>--- conformance-case
       *> id: 2002-RV-15_72-p2
-      *> rules: [2002-RV-15.72-p2]
+      *> rules: [2002-RV-15.79-p2, 2002-RV-15.79.3-1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
-      *> §2002:15.72 p2 (Intrinsic functions). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> VARIANCE is a numeric operand (§2002:15.79 p2): the mean of
+      *> the squared differences from the mean (§2002:15.79.3 RV1), 32
+      *> / 8 = 4 and 10 / 5 = 2. Divided by one argument less, the
+      *> variance of a sample, they are 4.57 and 2.5.
       * VARIANCE IS A NUMERIC FUNCTION USED IN ARITHMETIC
        IDENTIFICATION DIVISION.
        PROGRAM-ID. VARTYPE.

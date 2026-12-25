@@ -1,0 +1,112 @@
+*>--- conformance-case
+*> id: table_integer_functions_from_2002
+*> rules: [2002-RV-15.5-T22.30, 2014-RV-15.6-T22.35, RV-15.6-T21.39,
+*>    2002-RV-15.5-T22.68, 2014-RV-15.6-T22.77, RV-15.6-T21.84,
+*>    2002-RV-15.5-T22.69, 2014-RV-15.6-T22.78, RV-15.6-T21.85,
+*>    2002-RV-15.5-T22.32, 2014-RV-15.6-T22.37, RV-15.6-T21.41,
+*>    2002-RV-15.5-T22.14, 2014-RV-15.6-T22.15, RV-15.6-T21.18,
+*>    2002-RV-15.5-T22.15, 2014-RV-15.6-T22.16, RV-15.6-T21.19,
+*>    2002-RV-15.5-T22.13, 2014-RV-15.6-T22.14, RV-15.6-T21.17,
+*>    2002-RV-15.5-T22.76, 2014-RV-15.6-T22.87, RV-15.6-T21.94,
+*>    2002-RV-15.5-T22.61, 2014-RV-15.6-T22.70, RV-15.6-T21.75,
+*>    2002-RV-15.5-T22.26, 2014-RV-15.6-T22.27, RV-15.6-T21.30,
+*>    2002-RV-15.5-T22.29, 2014-RV-15.6-T22.34, RV-15.6-T21.38,
+*>    2002-RV-15.5-T22.33, 2014-RV-15.6-T22.39, RV-15.6-T21.43,
+*>    2002-RV-15.5-T22.53, 2014-RV-15.6-T22.60, RV-15.6-T21.65,
+*>    2002-RV-15.5-T22.54, 2014-RV-15.6-T22.61, RV-15.6-T21.66,
+*>    2002-RV-15.5-T22.70, 2014-RV-15.6-T22.80, RV-15.6-T21.87,
+*>    2002-RV-15.5-T22.71, 2014-RV-15.6-T22.81, RV-15.6-T21.88,
+*>    2002-RV-15.5-T22.72, 2014-RV-15.6-T22.82, RV-15.6-T21.89,
+*>    2002-RV-15.5-T22.41, 2014-RV-15.6-T22.48, RV-15.6-T21.52,
+*>    2002-RV-15.5-T22.28, 2014-RV-15.6-T22.33, RV-15.6-T21.37,
+*>    2002-RV-15.5-T22.1, 2014-RV-15.6-T22.1, RV-15.6-T21.1,
+*>    2002-RV-15.5-T22.66, 2014-RV-15.6-T22.75, RV-15.6-T21.82,
+*>    2002-RV-15.5-T22.58, 2014-RV-15.6-T22.65, RV-15.6-T21.70,
+*>    2002-RV-15.5-T22.42, RV-15.6-T21.53, RV-15.6-T21.57, GR-15.6-p4,
+*>    2002-GR-15.5-p4]
+*> accept: {from: 2002}
+*> source-format: free
+*>---
+*> Table 21 of §2023:15.6 (table 22 of §2014:15.6 and §2002:15.5): each
+*> function below has "Int" in the 'type' column, which "defines the type
+*> of the function".
+*> FACTORIAL and both arguments of MOD take an integer, and "A numeric
+*> function shall not be specified where an integer operand is required"
+*> (§2023:8.4.3.2.3 SR11, §2014:8.4.2.2.2 SR11, §2002:8.4.2.2.2 SR9). A
+*> compiler that types one of these functions numeric refuses the program.
+*> ABS, SUM, RANGE, MAX, MIN and the algebraic functions have "Int or Num":
+*> "Both Int and Num are listed in the arguments column when the type of
+*> the argument determines the type of the function." Their arguments here
+*> are integers. "Num in the arguments column includes Int": SQRT takes the
+*> integer item 16.
+*> Values:
+*>   B"101" is 5, and 5! = 120.
+*>   2023-02-30: the day is in error, 3; day 366 of 2023: the day, 2.
+*>   Day 5 of 1601 is integer date 5, and the reverse is 1601005.
+*>   95 in the hundred years that end in 2000 + 50 is 1995.
+*>   SIGN(-5.5) = -1, INTEGER(-1.5) = -2, INTEGER-PART(-1.5) = -1;
+*>   modulo 7 they are 6, 5 and 6.
+*>   The third argument is the greatest, and the least.
+*>   The X stands at 4, 3 and 3.
+*>   PIC S9 holds -9 (modulo 7: 5) to 9 (modulo 7: 2).
+*>   1 - 2 + 5 = 4; 5 - 2 = 3; the greatest is 5, the least 4.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. TABINT02.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 S1 PIC S9 VALUE 0.
+01 N16 PIC 99 VALUE 16.
+01 E PIC ZZZZZ9.
+PROCEDURE DIVISION.
+MAIN-P.
+    MOVE FUNCTION FACTORIAL(FUNCTION INTEGER-OF-BOOLEAN(B"101")) TO E
+    DISPLAY "INTEGER-OF-BOOLEAN=" E
+    MOVE FUNCTION FACTORIAL(FUNCTION TEST-DATE-YYYYMMDD(20230230)) TO E
+    DISPLAY "TEST-DATE-YYYYMMDD=" E
+    MOVE FUNCTION FACTORIAL(FUNCTION TEST-DAY-YYYYDDD(2023366)) TO E
+    DISPLAY "TEST-DAY-YYYYDDD  =" E
+    MOVE FUNCTION FACTORIAL(FUNCTION INTEGER-OF-DAY(1601005)) TO E
+    DISPLAY "INTEGER-OF-DAY    =" E
+    MOVE FUNCTION MOD(FUNCTION DAY-OF-INTEGER(5) 1000000) TO E
+    DISPLAY "DAY-OF-INTEGER    =" E
+    MOVE FUNCTION MOD(FUNCTION DAY-TO-YYYYDDD(95032 50 2000) 1000000) TO E
+    DISPLAY "DAY-TO-YYYYDDD    =" E
+    MOVE FUNCTION MOD(FUNCTION DATE-TO-YYYYMMDD(950307 50 2000) 1000000) TO E
+    DISPLAY "DATE-TO-YYYYMMDD  =" E
+    MOVE FUNCTION MOD(FUNCTION YEAR-TO-YYYY(95 50 2000) 1000) TO E
+    DISPLAY "YEAR-TO-YYYY      =" E
+    MOVE FUNCTION FACTORIAL(FUNCTION MOD(FUNCTION SIGN(-5.5) 7)) TO E
+    DISPLAY "SIGN              =" E
+    MOVE FUNCTION FACTORIAL(FUNCTION FACTORIAL(3)) TO E
+    DISPLAY "FACTORIAL         =" E
+    MOVE FUNCTION FACTORIAL(FUNCTION MOD(FUNCTION INTEGER(-1.5) 7)) TO E
+    DISPLAY "INTEGER           =" E
+    MOVE FUNCTION FACTORIAL(FUNCTION MOD(FUNCTION INTEGER-PART(-1.5) 7)) TO E
+    DISPLAY "INTEGER-PART      =" E
+    MOVE FUNCTION FACTORIAL(FUNCTION ORD-MAX(3 5 9.5)) TO E
+    DISPLAY "ORD-MAX           =" E
+    MOVE FUNCTION FACTORIAL(FUNCTION ORD-MIN(9.5 5 3)) TO E
+    DISPLAY "ORD-MIN           =" E
+    MOVE FUNCTION FACTORIAL(FUNCTION TEST-NUMVAL("123X")) TO E
+    DISPLAY "TEST-NUMVAL       =" E
+    MOVE FUNCTION FACTORIAL(FUNCTION TEST-NUMVAL-C("12X" "$")) TO E
+    DISPLAY "TEST-NUMVAL-C     =" E
+    MOVE FUNCTION FACTORIAL(FUNCTION TEST-NUMVAL-F("12X")) TO E
+    DISPLAY "TEST-NUMVAL-F     =" E
+    MOVE FUNCTION FACTORIAL(FUNCTION MOD(FUNCTION LOWEST-ALGEBRAIC(S1) 7)) TO E
+    DISPLAY "LOWEST-ALGEBRAIC  =" E
+    MOVE FUNCTION MOD(FUNCTION HIGHEST-ALGEBRAIC(S1) 7) TO E
+    DISPLAY "HIGHEST-ALGEBRAIC =" E
+    MOVE FUNCTION FACTORIAL(FUNCTION ABS(-3)) TO E
+    DISPLAY "ABS               =" E
+    MOVE FUNCTION FACTORIAL(FUNCTION SUM(1 -2 5)) TO E
+    DISPLAY "SUM               =" E
+    MOVE FUNCTION FACTORIAL(FUNCTION RANGE(2 5 3)) TO E
+    DISPLAY "RANGE             =" E
+    MOVE FUNCTION FACTORIAL(FUNCTION MAX(2 5 3)) TO E
+    DISPLAY "MAX               =" E
+    MOVE FUNCTION FACTORIAL(FUNCTION MIN(4 6 5)) TO E
+    DISPLAY "MIN               =" E
+    MOVE FUNCTION SQRT(N16) TO E
+    DISPLAY "SQRT OF AN INTEGER=" E
+    STOP RUN.

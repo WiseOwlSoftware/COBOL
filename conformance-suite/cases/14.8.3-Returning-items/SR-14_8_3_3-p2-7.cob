@@ -1,22 +1,25 @@
       *>--- conformance-case
       *> id: SR-14_8_3_3-p2-7
-      *> rules: [SR-14.8.3.3-p2]
+      *> rules: [2002-SR-14.7.2.2-p2, 2014-SR-14.8.2.2-p2,
+      *>    SR-14.8.3.3-p2]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: SR-14_8_3_3-p2-7-ok
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2023:14.8.3.3 (Returning items). A refusal: the rule forbids
-      *> line 7 of the program below, and WiseOwl refuses it at 2023
-      *> with COBOL1736 there; a compiler that accepts it fails. Placed
-      *> from written and run by inventory-2023 new-09 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:14.8.3.3 (§2014:14.8.2.2, §2002:14.7.2.2), returning
+      *> items: the receiving operand shall have the same PICTURE clause
+      *> as a sending operand that is no object reference. They have
+      *> three and four digits. The control gives both four. Fails if
+      *> the marked line is accepted in silence.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAINP.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 X PIC 999.
        PROCEDURE DIVISION.
-           CALL "SUBP" AS NESTED RETURNING X
+<<         CALL "SUBP" AS NESTED RETURNING X
            DISPLAY "OK"
+           DISPLAY "DONE".
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUBP.

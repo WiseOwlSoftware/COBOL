@@ -11,6 +11,9 @@ and NO VERDICT its BUCKET and CAUSE, one file per test (config.py, ONE FILE PER 
 
     <edition>/<test id>.json   {"verdict": PASS | FAIL | NOT APPLICABLE | NO VERDICT, "bucket", "cause"[, "citation"]}
                                (run.py's vocabulary, config.VERDICTS; the bucket and cause of a FAIL or NO VERDICT only)
+                               or {"verdict": "UNLOCATED", "diagnostics": [...]}: the compiler diagnosed the test away from its
+                               marked line (decision 9), which is no pass and no failure: no bucket, cause or citation, and what
+                               it said, line for line, for a reader to see whether it spoke of something else
                                [, "defects": ["PB<number>", ...]]: the kb/Work `upstream` notes the failure shows
                                [, "versions", "judged"]: the same test on the compiler's other versions (below)
     record.json                {"version": the compiler's version line, "complete": the editions whose record is complete,
@@ -108,6 +111,10 @@ CAUSES = (UNCLASSIFIED, NONCONFORMANCE, EDITION_UNCLAIMED, NON_PORTABLE, "wiseow
 #: its `defects`.
 COMPILER_CAUSES = frozenset({NONCONFORMANCE, EDITION_UNCLAIMED})
 DEFECTS = "defects"
+#: What the compiler said of a test it is UNLOCATED on.
+DIAGNOSTICS = "diagnostics"
+#: The parts of one edition's record of one version, each by test.
+PARTS = ("verdicts", "failures", "unlocated")
 #: The compilers whose record holds only their failures (the module docstring), by the name `measurements/` holds them under.
 FAILURES_ONLY = frozenset({"wiseowl"})
 TEST_DEFECT = "test-defect"
@@ -243,21 +250,32 @@ def bucket_of(result: dict[str, Any], own: bool = False) -> str:
     raise ValueError(f"{result['id']}: a FAIL of no known kind: {reason!r}")
 
 
+def own_result(result: dict[str, Any]) -> dict[str, Any]:
+    """A result of a failures-only compiler as its record judges it: UNLOCATED is a FAIL, since WiseOwl's own diagnostic belongs
+    at the marked line."""
+    return {**result, "verdict": config.FAIL} if result["verdict"] == config.UNLOCATED else result
+
+
 def record_results(results: Iterable[dict[str, Any]], previous: dict[str, Any] | None, own: bool = False,
                    others: Iterable[dict[str, Any]] = ()) -> dict[str, Any]:
-    """The `{verdicts, failures}` of one edition from run.py's `tests` entries; an adjudicated cause of an earlier
+    """The `{verdicts, failures, unlocated}` of one edition from run.py's `tests` entries; an adjudicated cause of an earlier
     record, with its citation and links, is kept for a test whose bucket is the same, and taken from another version's record
     of the edition (`others`) that holds the test in that bucket."""
     verdicts: dict[str, str] = {}
     failures: dict[str, dict[str, str]] = {}
+    unlocated: dict[str, list[str]] = {}
     held = [body.get("failures", {}) for body in (previous or {}, *others)]
     for r in results:
+        r = own_result(r) if own else r
         verdicts[r["id"]] = r["verdict"]
+        if r["verdict"] == config.UNLOCATED:
+            unlocated[r["id"]] = list(r.get(DIAGNOSTICS, ()))
         if r["verdict"] in FAILED:
             bucket = bucket_of(r, own)
             kept = next((f for old in held if (f := old.get(r["id"])) and f["bucket"] == bucket), None)
             failures[r["id"]] = dict(kept) if kept else {"bucket": bucket, "cause": UNCLASSIFIED}
-    return {"verdicts": dict(sorted(verdicts.items())), "failures": dict(sorted(failures.items()))}
+    return {"verdicts": dict(sorted(verdicts.items())), "failures": dict(sorted(failures.items())),
+            "unlocated": dict(sorted(unlocated.items()))}
 
 
 # ── reading and checking ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -297,7 +315,7 @@ def load(root: Path, compiler: str) -> tuple[dict[str, Any] | None, list[tuple[s
                                             f"the editions whose first measurement is finished, and {OWED}, its counts"))
         header = {"version": "", COMPLETE: []}
     ceilings = header.get(OWED, {})
-    others: dict[str, Any] = {v: {e: {"verdicts": {}, "failures": {}, OWED: n, **({COMPLETE: True} if e in h[COMPLETE] else {})}
+    others: dict[str, Any] = {v: {e: {**{p: {} for p in PARTS}, OWED: n, **({COMPLETE: True} if e in h[COMPLETE] else {})}
                                   for e, n in h[OWED].items()} for v, h in header.get(VERSIONS, {}).items()}
     problems += [(f"{rel}/{HEADER}", f"{key} names {e}, of which the record holds no test")
                  for key in (COMPLETE, OWED) for e in header.get(key, ()) if e not in record]
@@ -305,9 +323,11 @@ def load(root: Path, compiler: str) -> tuple[dict[str, Any] | None, list[tuple[s
     for edition, entries in record.items():
         verdicts: dict[str, str] = {}
         failures: dict[str, dict[str, Any]] = {}
+        unlocated: dict[str, list[str]] = {}
         for t, entry in entries.items():
             where = f"{rel}/{edition}/{config.sidecar_name(t)}"
-            if not isinstance(entry, dict) or "verdict" not in entry or set(entry) - {"verdict", *FAILURE_FIELDS, VERSIONS, JUDGED}:
+            if not isinstance(entry, dict) or "verdict" not in entry \
+                    or set(entry) - {"verdict", *FAILURE_FIELDS, DIAGNOSTICS, VERSIONS, JUDGED}:
                 problems.append((where, "an entry holds its verdict and, for a FAIL or NO VERDICT, its bucket, cause and, "
                                         f"for a fault of the compiler, citation and {DEFECTS}"))
                 continue
@@ -317,6 +337,11 @@ def load(root: Path, compiler: str) -> tuple[dict[str, Any] | None, list[tuple[s
                 problems.append((where, f"{v!r} is not one of {', '.join(config.VERDICTS)}"))
                 continue
             problems += [(where, why) for why in read_versions(edition, t, entry, others)]
+            if (v == config.UNLOCATED) != (DIAGNOSTICS in entry) or (v == config.UNLOCATED and not are_lines(entry[DIAGNOSTICS])):
+                problems.append((where, f"{DIAGNOSTICS}, the lines the compiler reported, go with {config.UNLOCATED} and only with it"))
+                continue
+            if v == config.UNLOCATED:
+                unlocated[t] = entry[DIAGNOSTICS]
             if v not in FAILED:
                 if failure:
                     problems.append((where, "a bucket for a test that did not FAIL"))
@@ -327,9 +352,14 @@ def load(root: Path, compiler: str) -> tuple[dict[str, Any] | None, list[tuple[s
             failures[t] = failure
             if why := failure_problem(edition, failure):
                 problems.append((where, why))
-        editions[edition] = {"verdicts": verdicts, "failures": failures, OWED: ceilings.get(edition, 0),
+        editions[edition] = {"verdicts": verdicts, "failures": failures, "unlocated": unlocated, OWED: ceilings.get(edition, 0),
                              **({COMPLETE: True} if edition in header[COMPLETE] else {})}
     return (None if problems else {"version": header["version"], "editions": editions, VERSIONS: others}), problems
+
+
+def are_lines(diagnostics: Any) -> bool:
+    """Is `diagnostics` the lines a compiler reported: one or more, each a string that says something?"""
+    return isinstance(diagnostics, list) and bool(diagnostics) and all(isinstance(line, str) and line for line in diagnostics)
 
 
 def read_versions(edition: str, test: str, entry: dict[str, Any], others: dict[str, Any]) -> list[str]:
@@ -344,10 +374,16 @@ def read_versions(edition: str, test: str, entry: dict[str, Any], others: dict[s
         body = others.get(version, {}).get(edition)
         if body is None:
             out.append(f"{version} is no version the header counts the failures of at {edition}")
-        elif e.get("verdict") not in config.VERDICTS or set(e) != ({"verdict", "bucket"} if e["verdict"] in FAILED else {"verdict"}):
-            out.append(f"{version}: an entry holds its verdict and, for a FAIL or NO VERDICT, its bucket")
+        elif e.get("verdict") not in config.VERDICTS or set(e) != (
+                {"verdict", "bucket"} if e["verdict"] in FAILED else
+                {"verdict", DIAGNOSTICS} if e["verdict"] == config.UNLOCATED else {"verdict"}) \
+                or (e["verdict"] == config.UNLOCATED and not are_lines(e[DIAGNOSTICS])):
+            out.append(f"{version}: an entry holds its verdict and, for a FAIL or NO VERDICT, its bucket, for "
+                       f"{config.UNLOCATED} its {DIAGNOSTICS}")
         else:
             body["verdicts"][test] = e["verdict"]
+            if e["verdict"] == config.UNLOCATED:
+                body["unlocated"][test] = e[DIAGNOSTICS]
             if e["verdict"] not in FAILED:
                 continue
             used.add(e["bucket"])
@@ -439,16 +475,20 @@ def test_entry(raw: dict[str, Any], edition: str, test: str) -> dict[str, Any]:
     body = raw["editions"][edition]
     own = body["failures"].get(test)
     entry = entry_of(body["verdicts"][test], own)
+    if test in body.get("unlocated", {}):
+        entry[DIAGNOSTICS] = body["unlocated"][test]
     judged: dict[str, Any] = {}
-    said: dict[str, Any] = {}
+    told: dict[str, Any] = {}
     for version, editions in sorted(raw.get(VERSIONS, {}).items()):
         other = editions.get(edition, {"verdicts": {}})
         if test in other["verdicts"]:
             failure = other["failures"].get(test)
-            said[version] = entry_of(other["verdicts"][test], failure, ("bucket",))
+            told[version] = entry_of(other["verdicts"][test], failure, ("bucket",))
+            if test in other.get("unlocated", {}):
+                told[version][DIAGNOSTICS] = other["unlocated"][test]
             if failure and failure["bucket"] != (own or {}).get("bucket"):
                 judged[failure["bucket"]] = {k: failure[k] for k in FAILURE_FIELDS[1:] if k in failure}
-    return {**entry, **({VERSIONS: said} if said else {}), **({JUDGED: dict(sorted(judged.items()))} if judged else {})}
+    return {**entry, **({VERSIONS: told} if told else {}), **({JUDGED: dict(sorted(judged.items()))} if judged else {})}
 
 
 def bodies(raw: dict[str, Any] | None) -> list[tuple[str, str, dict[str, Any]]]:
@@ -660,7 +700,9 @@ def clearing_holds(measured: Measured, case: Any, populations: dict[str, set[str
     when it does not: at every edition the test accepts whose population holds it, each second compiler (every compiler not
     in `FAILURES_ONLY`) has a recorded verdict, and a FAIL or NO VERDICT among them has a cause of `CLEARING_CAUSES`. A PASS
     corroborates the expected output; NOT APPLICABLE is a recorded verdict of a compiler that lacks what the test needs
-    (run.py). One rule for every edition: the evidence a 1985 test clears on is the evidence a 2002 test clears on."""
+    (run.py). UNLOCATED is a recorded verdict that names no failure: it corroborates nothing and holds nothing, having no
+    cause that could ever lift a hold. One rule for every edition: the evidence a 1985 test clears on is the evidence a 2002
+    test clears on."""
     holds: list[str] = []
     for compiler, (raw, _) in sorted(measured.items()):
         if compiler in FAILURES_ONLY:
@@ -790,6 +832,7 @@ def verify(root: Path, compiler: str, edition: str, results_files: list[Path],
     covered: a failure with no file, a file on a test the run passes, a file whose bucket is not the run's. It is the one check
     that sees a failure no file of the tree can show; `record` makes the files agree."""
     merged, _ = select(results_files, edition, population_ids)
+    merged = {t: own_result(r) for t, r in merged.items()}
     previous, problems = load(root, compiler)
     if problems:
         raise ValueError("; ".join(f"{where}: {why}" for where, why in problems))
@@ -824,17 +867,17 @@ def record(root: Path, compiler: str, edition: str, version: str, results_files:
     if problems:
         raise ValueError("; ".join(f"{where}: {why}" for where, why in problems))
     editions = dict((previous or {}).get("editions", {}))
-    prior = editions.get(edition) or {"verdicts": {}, "failures": {}}
+    prior = editions.get(edition) or {p: {} for p in PARTS}
     others = (previous or {}).get(VERSIONS, {})
     fresh = record_results(merged.values(), prior, others=[eds[edition] for eds in others.values() if edition in eds])
     for eds in others.values():
-        for part in ("verdicts", "failures"):
+        for part in PARTS:
             if edition in eds:
                 eds[edition][part] = {t: x for t, x in eds[edition][part].items() if t in population_ids and not (replaced and t in merged)}
     # A run of some tests re-measures those and keeps the others' recorded verdicts (a test that left the population
     # goes), so a re-measure of the tests a clearing rewrote needs no run of the whole population.
     body = {key: dict(sorted({**{t: v for t, v in prior[key].items() if t not in merged and t in population_ids},
-                              **fresh[key]}.items())) for key in ("verdicts", "failures")}
+                              **fresh[key]}.items())) for key in PARTS}
     if prior.get(COMPLETE) or population_ids <= set(body["verdicts"]):
         body[COMPLETE] = True
     # the first measurement of an edition is what its count starts from; a later one never raises it
@@ -867,9 +910,9 @@ def record_version(root: Path, compiler: str, edition: str, version: str, result
     base = raw["editions"][edition]
     merged, aside = select(results_files, edition, set(base["verdicts"]))
     versions = raw[VERSIONS]
-    prior = versions.setdefault(version, {}).get(edition) or {"verdicts": {}, "failures": {}}
+    prior = versions.setdefault(version, {}).get(edition) or {p: {} for p in PARTS}
     fresh = record_results(merged.values(), prior, others=[base, *(eds[edition] for v, eds in versions.items() if v != version and edition in eds)])
-    body = {key: {**{t: x for t, x in prior[key].items() if t not in merged}, **fresh[key]} for key in ("verdicts", "failures")}
+    body = {key: {**{t: x for t, x in prior[key].items() if t not in merged}, **fresh[key]} for key in PARTS}
     new = set() if prior.get(COMPLETE) else {t for t in merged if t not in prior["verdicts"]}
     body[OWED] = prior.get(OWED, 0) + sum(t in new for tests in owed(body) for t in tests)
     if prior.get(COMPLETE) or set(base["verdicts"]) <= set(body["verdicts"]):

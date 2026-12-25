@@ -1,1 +1,0 @@
-{"verdict": "FAIL", "bucket": "compile: Control field CT is not referenced in report", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.16.4 GR3", "defects": ["PB8834"]}

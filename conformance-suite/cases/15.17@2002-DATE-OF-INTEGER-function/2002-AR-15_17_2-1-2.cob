@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: 2002-AR-15_17_2-1-2
-      *> rules: [2002-AR-15.17.2-1]
-      *> accept: [2002]
+      *> rules: [2002-AR-15.17.2-1, AR-15.22.3-1, 2014-AR-15.19.2-1]
+      *> accept: {from: 2002}
       *> source-format: fixed
+      *> requires: [A.3-46, A.4.12]
       *>---
       *> §2002:15.17.2 AR1 (DATE-OF-INTEGER function). An output test:
       *> the program must translate and run at 2002 and DISPLAY exactly

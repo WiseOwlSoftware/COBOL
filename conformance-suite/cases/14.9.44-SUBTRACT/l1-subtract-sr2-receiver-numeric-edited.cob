@@ -1,42 +1,38 @@
       *>--- conformance-case
       *> id: l1-subtract-sr2-receiver-numeric-edited
-      *> rules: [SR-14.9.44.3-2, 2014-SR-14.9.40.2-2]
+      *> rules: [SR-14.9.44.3-2, 2014-SR-14.9.40.2-2,
+      *>     2002-SR-14.8.40.2-2, 1985-SR-VI.6.26.3-1]
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: subtract-operand-refusal-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> ISO §2023:14.9.44.3 SR2 (FORMATS 1 AND 2) — "Identifier-1 and
-      *> identifier-2 shall reference numeric data items."
-      *> THE RECEIVING ARM, and the axis that separates SR2 from SR4.
-      *> In format 1 identifier-2 is the in-place receiver.  NE is
-      *> described PIC ZZZ9, which §2023:8.5.2.13 makes "a data item of
-      *> category numeric-edited … referred to as a numeric-edited
-      *> data item"; §2023:8.5.2.12's closed list of what is a numeric data
-      *> item does not contain it.  SR2 says NUMERIC, full stop, so
-      *> `SUBTRACT 1 FROM NE` is illegal.
-      *> THE DERIVATION IS INTERNAL TO THE CLAUSE AND NEEDS NO OTHER
-      *> AUTHORITY: SR4, three rules later in the same syntax-rule
-      *> list, says "Identifier-3 shall reference a numeric data item
-      *> OR A NUMERIC-EDITED DATA ITEM" for the GIVING resultant.  A
-      *> standard that spells the second category out at SR4 and omits
-      *> it at SR2 has excluded it at SR2.  The positive control for
-      *> the admitting side is 2023/l1_subtract_giving_resultant_-
-      *> categories, whose `SUBTRACT 1 FROM 20 GIVING G NE` stores
-      *> into this very PICTURE and must COMPILE AND RUN.
-      *> Its sibling arms are
-      *> negative/l1-subtract-sr2-sending-alphanumeric (format 1's
-      *> identifier-1) and
-      *> negative/l1-subtract-sr2-format2-minuend-alphanumeric
-      *> (format 2's SENDING identifier-2, which SR2's "FORMATS 1
-      *> AND 2" heading also governs).
-      *> Reject-at names every edition: SR2 carries no edition
-      *> condition.
+      *> ISO 14.9.44.3 SR2: "Identifier-1 and identifier-2 shall
+      *> reference numeric data items." The marked line breaks it:
+      *> identifier-2, the receiver of format 1, is numeric-edited,
+      *> which is not numeric.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1SBSR2B.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
+       01 XN PIC 9(4) VALUE 12.
+       01 XA PIC X(4) VALUE "0012".
+       01 N PIC 9(4) VALUE 50.
+       01 M PIC 9(4) VALUE 20.
        01 NE PIC ZZZ9.
+       01 G PIC 9(4).
+       01 GE PIC ZZZ9 VALUE ZERO.
+       01 XG PIC X(4).
+       01 PN PIC Z9.
+       01 PG PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
-           MOVE 20 TO NE.
-           SUBTRACT 1 FROM NE.
+           SUBTRACT XN FROM N.
+           SUBTRACT 1 FROM M GIVING G.
+<<         SUBTRACT 1 FROM NE.
+           SUBTRACT 12 FROM N.
+           SUBTRACT 1 FROM 20 GIVING G.
+           SUBTRACT 1 FROM 20 GIVING GE.
+           MOVE N TO PN.
+           MOVE G TO PG.
+           DISPLAY PN " " PG " " GE.
            STOP RUN.

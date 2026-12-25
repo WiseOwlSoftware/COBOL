@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-AR-15_39_2-1
-      *> rules: [2002-AR-15.39.2-1, 2002-RV-15.39.3-2]
-      *> accept: [2002]
+      *> rules: [2002-AR-15.39.2-1, 2002-RV-15.39.3-2, AR-15.50.3-1,
+      *>    2014-AR-15.46.2-1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:15.39.2 1): "Argument-1 shall be an alphanumeric,

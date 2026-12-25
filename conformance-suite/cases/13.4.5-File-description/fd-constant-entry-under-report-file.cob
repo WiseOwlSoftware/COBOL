@@ -17,8 +17,8 @@
            SELECT RPF ASSIGN TO "fdrptk.rpt".
        DATA DIVISION.
        FILE SECTION.
-<<     FD  RPF REPORT IS RPT.
-       01  K CONSTANT AS 5.
+       FD  RPF REPORT IS RPT.
+<<     01  K CONSTANT AS 5.
        REPORT SECTION.
        RD  RPT PAGE LIMIT 60.
        01  DL TYPE DETAIL LINE PLUS 1.

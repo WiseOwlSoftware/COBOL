@@ -1,8 +1,15 @@
 *>--- conformance-case
 *> id: lower_max_min_type_by_argument_class
 *> rules: [RV-15.57.1-T1.1, RV-15.57.1-T1.2, RV-15.57.1-T1.3,
-*>    RV-15.59.1-T1.1, RV-15.63.1-T1.1, RV-15.6-T21.91]
-*> accept: {from: 2023}
+*>    RV-15.59.1-T1.1, RV-15.63.1-T1.1, RV-15.6-T21.91,
+*>    2002-RV-15.45-T1.1, 2002-RV-15.45-T1.2, 2002-RV-15.45-T1.3,
+*>    2002-RV-15.47-T1.1, 2002-RV-15.51-T1.1, 2002-RV-15.78-T1.1,
+*>    2002-RV-15.78-T1.2, 2002-RV-15.78-T1.3, 2002-RV-15.78.3-1,
+*>    2014-RV-15.53-T1.1, 2014-RV-15.53-T1.2, 2014-RV-15.53-T1.3,
+*>    2014-RV-15.55-T1.1, 2014-RV-15.59-T1.1, 2014-RV-15.90-T1.1,
+*>    2014-RV-15.90-T1.2, 2014-RV-15.90-T1.3, RV-15.97.1-T1.1,
+*>    RV-15.97.1-T1.2, RV-15.97.1-T1.3]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
 *> LOWER-CASE, MAX and MIN of alphabetic arguments are alphanumeric,

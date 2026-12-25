@@ -9,13 +9,18 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the confirmation pass's redraft (WRONG original) by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> The pointer is a member of a strongly typed based group: a
+      *> data-pointer is referenced in ALLOCATE only in its RETURNING
+      *> phrase (§2002:13.16.58.2 SR8), so it is not data-name-1.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ALLOC1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 P USAGE POINTER BASED.
+       01 T IS TYPEDEF STRONG.
+          05 P USAGE POINTER.
+       01 G TYPE T BASED.
        PROCEDURE DIVISION.
-           ALLOCATE P
+           ALLOCATE G
            IF P = NULL
               DISPLAY "NULL"
            ELSE
