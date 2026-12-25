@@ -71,7 +71,16 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
         var written = new List<Written>(entries.Length);
         foreach (var syntax in entries)
         {
-            var w = new Written { Syntax = syntax, Level = syntax.levelNumber().Value() ?? 0, Name = syntax.dataName().NameOrNull() };
+            int level = syntax.levelNumber().Value() ?? 0;
+            // A level-number outside 1 through 49 is refused by the level-number clause (§2023:13.18.33.3 SR6, COBOL1746), and that
+            // is the one report of the entry: it has no place in the hierarchy and is not bound. The entry before it stays what
+            // it was written as: an elementary item when it has a clause of one, else the group its subordinate would make it.
+            if (level is < 1 or > 49)
+            {
+                if (written.Count > 0 && !ElementaryOnly.Any(written[^1].Has)) written[^1].IsGroup = true;
+                continue;
+            }
+            var w = new Written { Syntax = syntax, Level = level, Name = syntax.dataName().NameOrNull() };
             for (int p = written.Count - 1; p >= 0; p = written[p].Parent)
                 if (written[p].Level < w.Level) { w.Parent = p; break; }
             if (written.Count > 0 && w.Parent == written.Count - 1) written[^1].IsGroup = true;
@@ -79,6 +88,7 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
             written.Add(w);
         }
 
+        if (written.Count == 0) return;
         var first = written[0];
         bool global = first.Has(Core.RULE_globalClause) && first.Level == 1 && first.Name is not null;
         var record = new ScreenModel { Name = first.Name, Ordinal = ordinal, IsGlobal = global };
@@ -93,34 +103,6 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
             scope.Register(entry);
         }
         scope.Add(record);
-        OverlapWarning(record, written);
-    }
-
-    /// <summary>docs/rearchitecture/DESIGN-screen-facility.md section 2.13: when every LINE and COLUMN operand of the record is an
-    /// integer its layout is the same at every execution, so two output items or two input items that share a character position
-    /// set EC-SCREEN-FIELD-OVERLAP whenever a statement names the whole record (§2023:14.9.11.4 GR13, §2023:14.9.1.4 GR22). The
-    /// positions are the runtime's own (<see cref="ScreenPlacement"/>), on a screen without an edge.</summary>
-    private void OverlapWarning(ScreenModel record, List<Written> written)
-    {
-        var layout = record.Items.Select(item => item.Spec).ToArray();
-        if (!ScreenPlacement.HasConstantPositions(layout)) return;
-        var log = new ScreenConditionLog();
-        var fields = ScreenPlacement.Place(layout, 1, 1, _ => 0, new TerminalSize(int.MaxValue, int.MaxValue), ref log);
-        foreach (var (behavior, statement, rule) in new[]
-        {
-            (ScreenBehavior.Output, "DISPLAY", Rule("§2002:14.8.10.3 GR12", "§2014:14.9.10.3 GR13", "§2023:14.9.11.4 GR13")),
-            (ScreenBehavior.Input, "ACCEPT", Rule("§2002:14.8.1.3 GR22", "§2014:14.9.1.3 GR22", "§2023:14.9.1.4 GR22")),
-        })
-        {
-            var (earlier, later) = ScreenPlacement.FindOverlap(layout, fields, 0, behavior);
-            if (earlier < 0) continue;
-            using var at = Edition.At(written[fields[later].Item].Syntax);
-            Edition.Warning(DiagnosticCatalog.ScreenItemsOverlap, $"screen record '{record.Name ?? "FILLER"}': the item "
-                + $"'{written[fields[later].Item].Display}' at line {fields[later].Line}, column {fields[later].Column} occupies a "
-                + $"character position of '{written[fields[earlier].Item].Display}' at line {fields[earlier].Line}, column "
-                + $"{fields[earlier].Column}, so every {statement} of the record sets EC-SCREEN-FIELD-OVERLAP ({rule})");
-            return;
-        }
     }
 
     /// <summary>Read the clauses of one entry; a clause written twice is reported once (the general format has each clause once).</summary>
@@ -331,7 +313,8 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
                 var classified = FigurativeConstants.Classify(valueRaw, includeNull: true);
                 bool figurative = classified.Kind is not null || classified.AllLiteral is not null;
                 var implied = DataBinder.Sr9ImpliedFor(valueRaw, usage);
-                valueIsNumeric = !figurative && valueOperand.nonNumericLiteral() is null;
+                // The literal is the one written or the one a constant-name stands for (§2023:13.10.4 GR1).
+                valueIsNumeric = !figurative && !CobolLiteral.IsStringLiteral(valueRaw);
                 // A literal the rule refuses is no source of a transfer: the rule of the MOVE is not asked of it as well.
                 if (figurative || implied is { Class: LiteralClass.National } && usage != Usage.National
                     || implied is { Class: LiteralClass.Alphanumeric } && usage == Usage.National)
@@ -541,18 +524,22 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
     {
         if (clause is null) return default;
         using var at = Edition.At(clause);
-        if (reference is not null)
+        // A constant-name stands where the format has integer-1 (§2023:13.10.3 SR2): the word parses as the identifier, and the
+        // one reader of an integer constant-name gives the integer it stands for, held to the rules of the literal.
+        bool constant = reference is not null && host.Constants.ConstantOf(reference) is not null;
+        if (reference is not null && !constant)
         {
             int index = _pending.Record.Items.Sum(i => scope.EntryOf(i).Operands.Count) + _pending.Operands.Count;
             _pending.Operands.Add((reference, clause));
             return new ScreenOperand(kind, 0, index);
         }
-        long value = integer is null ? 0 : WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.HostValue(integer);
+        long value = constant ? host.IntegerOperands.ConstantOperandValue(reference!, where) ?? (color ? 0 : IntegerOperandConstants.RecoveredIntegerOperand)
+            : integer is null ? 0 : WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.HostValue(integer);
         if (color && value is < 0 or > 7)
         {
             bool foreground = clause is Core.ScreenForegroundColorClauseContext;
             Edition.Error(DiagnosticCatalog.ScreenColorRange, $"{where}: the {(foreground ? "FOREGROUND-COLOR" : "BACKGROUND-COLOR")} "
-                + $"clause writes {integer?.GetText()}; integer-1 shall have a value in the range of 0 to 7 ("
+                + $"clause writes {(constant ? $"{WrittenSource.Of(reference!)}, the integer {value}" : integer?.GetText())}; integer-1 shall have a value in the range of 0 to 7 ("
                 + (foreground ? Rule("§2002:13.16.21.2 SR2", "§2014:13.18.23.2 SR2", "§2023:13.18.23.3 SR2")
                               : Rule("§2002:13.16.4.2 SR2", "§2014:13.18.4.2 SR2", "§2023:13.18.4.3 SR2")) + ")");
         }
