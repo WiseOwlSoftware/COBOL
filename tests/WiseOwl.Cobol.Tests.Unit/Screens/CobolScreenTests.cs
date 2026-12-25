@@ -458,6 +458,21 @@ public sealed class CobolScreenTests
         Assert.Equal("AB....", terminal.Last.Line(1));
     }
 
+    // The later item shows over the earlier whatever their kinds: an output item declared after an input item that it overlaps
+    // stays in front while the operator keys (design section 2.4 rule 5). Items of different kinds set no condition
+    // (§2023:14.9.1.4 GR22 names the input items).
+    [Fact]
+    public void AnOutputItemDeclaredLaterStaysOverAnInputItemWhileTheOperatorKeys()
+    {
+        var program = new Program(Group(), Item(1, 1, 4, Input), Item(1, 3, 2, Output));
+        program.Data[(2, 0, 0)] = "##";
+        var terminal = new ScriptedTerminal(2, 10, "ABCD{Enter}");
+        ScreenOutcome outcome = Run(terminal, () => program.Engine.Accept(0, 1, 1, 0));
+        Assert.Equal(ScreenConditions.None, outcome.Conditions);
+        Assert.All(terminal.Presented, screen => Assert.Equal("##", screen.Text(1, 3, 2)));
+        Assert.Equal([(1, 0, 0, "ABCD")], program.Stores);
+    }
+
     // §2023:13.18.50.3 GR3: with SECURE "any data keyed by the terminal operator will not be displayed", and for an item that
     // is also an output item the contents of its screen location "remain unchanged". Row I10: the cursor moves. The keyed data
     // is transferred.
