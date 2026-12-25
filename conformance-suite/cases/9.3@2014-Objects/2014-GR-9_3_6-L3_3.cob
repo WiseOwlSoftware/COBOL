@@ -14,6 +14,10 @@
       *> the comma of TQ and the period of TP match in MXC only. TL has a
       *> LOCALE phrase with a locale-name and TN one without: L4, without
       *> one, matches TN alone, and L1, with one, does not.
+      *> MXQ: DECIMAL-POINT IS COMMA is in effect for the program that
+      *> invokes and not for MXC, so neither TQ nor TP of MXC matches.
+      *> A compiler that looks for the clause in the program only when
+      *> the class has it binds both.
        >>TURN EC-OO CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MX.
@@ -65,9 +69,39 @@
            INVOKE U "TL" USING L4
            INVOKE U "TN" USING L4
            INVOKE U "TN" USING L1
+           DISPLAY "DECIMAL-POINT OF THE PROGRAM"
+           CALL "MXQ"
            DISPLAY "END"
            STOP RUN.
        END PROGRAM MX.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MXQ.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           DECIMAL-POINT IS COMMA.
+       REPOSITORY.
+           CLASS MXC.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 U USAGE OBJECT REFERENCE.
+       01 Q PIC ZZ9,99.
+       01 W PIC ZZ9.99.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       H SECTION.
+           USE AFTER EXCEPTION CONDITION EC-OO.
+       H-P.
+           DISPLAY "NOMATCH " FUNCTION TRIM (FUNCTION EXCEPTION-STATUS).
+           RESUME AT NEXT STATEMENT.
+       END DECLARATIVES.
+       M SECTION.
+       MP.
+           INVOKE MXC "NEW" RETURNING U
+           INVOKE U "TQ" USING Q
+           INVOKE U "TP" USING W
+           GOBACK.
+       END PROGRAM MXQ.
        IDENTIFICATION DIVISION.
        CLASS-ID. MXC INHERITS FROM BASE.
        ENVIRONMENT DIVISION.

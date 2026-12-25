@@ -11,10 +11,14 @@
       *> below is refused at 2002 and 2014 and legal at 2023, where the
       *> run unit's main displays OK (the prototype itself runs nothing).
       *> The paragraph holds the SYMBOLIC CHARACTERS clause too.
+      *> §2023:10.6.2 SR4 b): "The environment division shall not contain an object-computer paragraph." The
+      *> prototype has a SOURCE-COMPUTER paragraph, which no item forbids: a compiler that takes only the
+      *> SPECIAL-NAMES and REPOSITORY paragraphs in a prototype refuses it.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PRAL IS PROTOTYPE.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
+       SOURCE-COMPUTER. SUITE-COMPUTER.
        SPECIAL-NAMES.
            ALPHABET AL IS NATIVE
            SYMBOLIC CHARACTERS SC IS 66.
