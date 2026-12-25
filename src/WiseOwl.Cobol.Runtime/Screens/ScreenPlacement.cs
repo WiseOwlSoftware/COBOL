@@ -7,8 +7,9 @@ namespace WiseOwl.Cobol.Runtime.Screens;
 
 /// <summary>
 /// One field of a placed screen record: one occurrence of an elementary screen item (ISO/IEC 1989:2023 §2023:9.2.1).
-/// <paramref name="Item"/> is the entry's index in the layout; <paramref name="Occurrence1"/> and <paramref name="Occurrence2"/> count
-/// from 1 and are 0 for a dimension the item does not have; <paramref name="Line"/> and <paramref name="Column"/> are positions of the
+/// <paramref name="Item"/> is the entry's index in the layout; <paramref name="Occurrence1"/> is the occurrence number in the
+/// outermost entry of the item's hierarchy that writes an OCCURS clause and <paramref name="Occurrence2"/> the number in the next
+/// one: each counts from 1, also for <c>OCCURS 1 TIMES</c>, and is 0 when the hierarchy has no such entry; <paramref name="Line"/> and <paramref name="Column"/> are positions of the
 /// terminal, valid when <paramref name="Participates"/>; <paramref name="VisibleLength"/> is the number of character positions that fit
 /// on the line (§2023:13.18.14.4 GR19), 0 for a field that does not participate; <paramref name="Conditions"/> are the conditions this
 /// field's position sets to exist.
@@ -172,14 +173,16 @@ public static class ScreenPlacement
         public int PlaceEntry(int index, int occurrence1, int occurrence2)
         {
             int occurs = layout[index].Occurs;
-            if (occurs <= 1) return PlaceOccurrence(index, occurrence1, occurrence2);
+            if (occurs == 0) return PlaceOccurrence(index, occurrence1, occurrence2);
             int end = index + 1;
             for (int occurrence = 1; occurrence <= occurs; occurrence++)
             {
-                // The outer table is the first dimension (§2023:13.18.38.3 SR12 admits two).
-                end = occurrence1 == 0
-                    ? PlaceOccurrence(index, occurrence, 0)
-                    : PlaceOccurrence(index, occurrence1, occurrence);
+                // Every entry that writes OCCURS is a dimension, the outermost the first (§2023:13.18.38.3 SR12 admits two). A
+                // number of 0 says that no entry above this one writes the clause. A third dimension, which the compiler
+                // refuses, repeats its entry under the numbers of the first two.
+                end = occurrence1 == 0 ? PlaceOccurrence(index, occurrence, 0)
+                    : occurrence2 == 0 ? PlaceOccurrence(index, occurrence1, occurrence)
+                    : PlaceOccurrence(index, occurrence1, occurrence2);
             }
             return end;
         }

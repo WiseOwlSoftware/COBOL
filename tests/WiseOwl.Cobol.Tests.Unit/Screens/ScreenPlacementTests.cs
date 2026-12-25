@@ -20,12 +20,12 @@ public sealed class ScreenPlacementTests
 
     private static ScreenOperand Minus(long value) => new(ScreenPositionKind.Minus, value, -1);
 
-    private static ScreenFieldSpec Group(int parent, ScreenOperand line = default, ScreenOperand column = default, int occurs = 1) =>
+    private static ScreenFieldSpec Group(int parent, ScreenOperand line = default, ScreenOperand column = default, int occurs = 0) =>
         new(parent, isGroup: true, 0, ScreenFieldCategory.Alphanumeric, ScreenAttributes.None, ScreenBehavior.None, line, column,
             default, default, occurs);
 
     private static ScreenFieldSpec Item(int parent, int size, ScreenOperand line = default, ScreenOperand column = default,
-        int occurs = 1, ScreenBehavior behavior = ScreenBehavior.Output) =>
+        int occurs = 0, ScreenBehavior behavior = ScreenBehavior.Output) =>
         new(parent, isGroup: false, size, ScreenFieldCategory.Alphanumeric, ScreenAttributes.None, behavior, line, column, default,
             default, occurs);
 
@@ -442,6 +442,48 @@ public sealed class ScreenPlacementTests
         Assert.Equal(
             [(0, 0), (1, 1), (1, 2), (1, 3), (2, 1), (2, 2), (2, 3)], fields.Select(f => (f.Occurrence1, f.Occurrence2)));
     }
+
+    /// <summary>§2023:13.18.38.4 GR5: "the data values for corresponding table elements are moved from the data table element to
+    /// the screen table element or from the screen table element to the data table element". The corresponding element of a
+    /// field is named by its number in each entry of its hierarchy that writes OCCURS, the outermost first, and a table of one
+    /// occurrence is a dimension like any other: under G1 OCCURS <paramref name="outer"/> and G2 OCCURS
+    /// <paramref name="inner"/> the fields are F(1,1), F(1,2), ... in declaration order.</summary>
+    [Theory]
+    [InlineData(1, 3)]
+    [InlineData(3, 1)]
+    [InlineData(1, 1)]
+    [InlineData(2, 3)]
+    public void EveryWrittenOccurs_IsADimension_NumberedFrom1(int outer, int inner)
+    {
+        // 01 S.  03 G1 OCCURS outer.  05 G2 OCCURS inner.  07 F PIC X USING T.
+        PlacedField[] fields = Place([Group(-1), Group(0, occurs: outer), Group(1, occurs: inner), Item(2, 1)]);
+
+        var expected = new List<(int, int)>();
+        for (int first = 1; first <= outer; first++)
+            for (int second = 1; second <= inner; second++)
+                expected.Add((first, second));
+        Assert.Equal(expected, fields.Select(f => (f.Occurrence1, f.Occurrence2)));
+        // No LINE or COLUMN clause anywhere: the fields follow each other on line 1 (§2023:13.18.14.4 GR17).
+        Assert.Equal(Enumerable.Range(1, outer * inner).Select(column => (1, column)), Positions(fields));
+    }
+
+    /// <summary>One dimension: the number is the first, whether the item or a group above it writes the clause, and
+    /// OCCURS 1 TIMES gives the number 1. An item whose hierarchy writes no OCCURS has no number.</summary>
+    [Fact]
+    public void OneDimension_IsTheFirstNumber_AlsoForOccurs1()
+    {
+        // 01 S.  05 A PIC X.  05 B PIC X OCCURS 1.  05 G OCCURS 1.  10 C PIC X.  05 K OCCURS 2.  10 D PIC X OCCURS 1.
+        PlacedField[] fields = Place(
+            [Group(-1), Item(0, 1), Item(0, 1, occurs: 1), Group(0, occurs: 1), Item(3, 1), Group(0, occurs: 2), Item(5, 1, occurs: 1)]);
+
+        Assert.Equal(
+            [(1, 0, 0), (2, 1, 0), (4, 1, 0), (6, 1, 1), (6, 2, 1)], fields.Select(f => (f.Item, f.Occurrence1, f.Occurrence2)));
+    }
+
+    /// <summary>A layout says "no OCCURS clause" with 0; a negative number is no layout.</summary>
+    [Fact]
+    public void ANegativeOccursNumber_IsRefused() =>
+        Assert.Throws<ArgumentOutOfRangeException>(() => Item(0, 1, occurs: -1));
 
     // ---- the referenced item and the overlap -----------------------------------------------------------------------
 

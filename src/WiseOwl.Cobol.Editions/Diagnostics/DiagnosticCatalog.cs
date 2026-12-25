@@ -4541,13 +4541,6 @@ public static class DiagnosticCatalog
         DiagnosticSeverity severity = DiagnosticSeverity.Error) =>
         new(code, id, severity, title, iso, No1985Rule: NoScreenSectionIn1985);
 
-    /// <summary>COBOL9771: the level-number of a screen description entry.</summary>
-    public static readonly DiagnosticDescriptor ScreenLevelNumber = ScreenRule("COBOL9771", "screen-level-number",
-        "The level-number of a screen description entry is outside its range. ISO §2023:13.17.3 SR3, of a group screen item: "
-        + "\"Level-number shall be a number from 1 through 48.\" SR5, of an elementary screen item: \"Level-number shall be a number "
-        + "from 1 through 49.\"",
-        "ISO §2023:13.17.3 SR3 / §2023:13.17.3 SR5");
-
     /// <summary>COBOL9772: GLOBAL on an entry that is not a level-1 entry with a screen-name.</summary>
     public static readonly DiagnosticDescriptor ScreenGlobalPlacement = ScreenRule("COBOL9772", "screen-global-placement",
         "The GLOBAL clause of a screen description entry is written on an entry that is not a level 1 entry with a screen-name. ISO "
@@ -4694,13 +4687,6 @@ public static class DiagnosticCatalog
         + "clause also contains the COLUMN clause, then the COLUMN clause shall include the PLUS or MINUS phrase, unless the screen "
         + "description entry also includes a LINE clause with a PLUS or MINUS phrase.\" SR15 says the same of the LINE clause.",
         "ISO §2023:13.18.38.3 SR14 / §2023:13.18.38.3 SR15");
-
-    /// <summary>COBOL9793: a word that is neither PLUS nor MINUS before the operand of LINE or COLUMN.</summary>
-    public static readonly DiagnosticDescriptor ScreenPositionSign = ScreenRule("COBOL9793", "screen-position-sign",
-        "The LINE or COLUMN clause of a screen description entry writes a word before its operand that is neither PLUS nor MINUS. "
-        + "Format 2 of the LINE clause (ISO §2023:13.18.35.2) and of the COLUMN clause (§2023:13.18.14.2) admit PLUS, +, MINUS or - "
-        + "there.",
-        "ISO §2023:13.18.35.2 / §2023:13.18.14.2");
 
     /// <summary>COBOL9795 (warning): two items of a screen record overlap at every execution.</summary>
     public static readonly DiagnosticDescriptor ScreenItemsOverlap = ScreenRule("COBOL9795", "screen-items-overlap",
@@ -8640,8 +8626,8 @@ public static class DiagnosticCatalog
     /// cannot take: it opens a record at a level other than 1 (§2023:13.11.1, §2023:13.18.33.4 GR1) — a
     /// section or FD whose first entry is level 2-49, or a level 2-49 entry written after a level-77 item, which is
     /// not itself subdivided (§2023:8.5.1.3.2) — or it joins a group whose other immediate members carry a different
-    /// level-number (§2023:8.5.1.3.2: "numerically equal level-numbers"), which a report group description entry obeys too
-    /// (§2023:13.18.33.1). The set of level-numbers a SECTION admits is
+    /// level-number (§2023:8.5.1.3.2: "numerically equal level-numbers"), which a report group description entry and a screen
+    /// description entry obey too (§2023:13.18.33.1). The set of level-numbers a SECTION admits is
     /// COBOL1746, the FORMAT axis is COBOL1747; this is the POSITION axis, which only the binder's nesting
     /// walk can decide. One code for the family; the message names the rule.</summary>
     public static readonly DiagnosticDescriptor LevelNumberHierarchy = new(
@@ -8653,8 +8639,8 @@ public static class DiagnosticCatalog
         + "level 2 through 49 entry has to follow an entry it is subordinate to. \"All items that are immediately "
         + "subordinate to a given group item shall be described using numerically equal level-numbers greater than "
         + "the level-number used to describe that group item\" (§2023:8.5.1.3.2), in a record description and in a report "
-        + "group description alike (§2023:13.18.33.1: level-numbers 1 through 49 indicate position in the hierarchy of "
-        + "a data description entry or a report group description entry).",
+        + "group description alike, and in a screen record (§2023:13.18.33.1: level-numbers 1 through 49 indicate position in "
+        + "the hierarchy of a data description entry, a report group description entry or a screen description entry).",
         "ISO §2023:13.11.1 / §2023:13.18.33.4 GR1 / §2023:8.5.1.3.2 / §2023:13.18.33.1",
         Rule1985: "§1985:IV.4.3.2.1 / §1985:VI.5.7.4 GR1");
 

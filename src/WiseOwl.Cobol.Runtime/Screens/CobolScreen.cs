@@ -5,7 +5,7 @@ namespace WiseOwl.Cobol.Runtime.Screens;
 
 /// <summary>
 /// The engine of one screen record (docs/rearchitecture/DESIGN-screen-facility.md section 4.3): it places the record, draws its fields
-/// on the run unit's <see cref="VirtualScreen"/>, runs the field editor, and answers what happened. The program's callbacks are the only
+/// on the terminal's <see cref="VirtualScreen"/>, runs the field editor, and answers what happened. The program's callbacks are the only
 /// code that touches COBOL data. An item number is the entry's index in the layout; occurrence numbers count from 1, and are 0 for a
 /// dimension the item does not have.
 /// </summary>
@@ -21,9 +21,10 @@ public sealed class CobolScreen
     private const string NoInputItem = "8000";          // §2023:9.2.3 item 3 a
     private const string InconsistentData = "8001";     // §2023:9.2.3 item 3 b
     private const string NoKeyboard = "9001";           // row I7
-    private const string NoScreenMode = "9002";         // row I7
+    private const string NoScreenMode = "9002";         // row I7: the terminal does not show the screen
 
     private readonly ScreenFieldSpec[] _layout;
+    private readonly ScreenAttributeSettings _attributes;
     private readonly Func<int, int, int, string> _load;
     private readonly Func<int, int, int, string, bool> _store;
     private readonly Func<int, string, bool> _consistent;
@@ -32,11 +33,10 @@ public sealed class CobolScreen
     private readonly bool _decimalPointIsComma;
     private readonly string _currencySigns;
 
-    // What SET ATTRIBUTE changed, one setting for each entry; empty until the first SET (§2023:14.9.39.4 GR11). A new engine has
-    // the attributes "as specified in the screen description entry" (§2023:14.6.2.3.2).
-    private ScreenAttributeSetting[] _settings = [];
-
-    /// <summary>The engine of a layout. <paramref name="load"/> (item, occurrence 1, occurrence 2) runs the item's MOVE from its source,
+    /// <summary>The engine of a layout. <paramref name="attributes"/> holds what the SET ATTRIBUTE statements changed for the
+    /// record's entries: it is the generated code's, which keeps it where the source element's static items are, because several
+    /// engines of one record (an activation each of a function or of a recursive program) share the one copy
+    /// (<see cref="ScreenAttributeSettings"/>). <paramref name="load"/> (item, occurrence 1, occurrence 2) runs the item's MOVE from its source,
     /// or for an item without a source the fill of its category (§2023:14.9.1.4 GR13), and returns the whole device form (row I4);
     /// <paramref name="store"/> transfers the field's characters to the receiving item and answers false when the argument rule of
     /// NUMVAL or NUMVAL-C refuses them; <paramref name="consistent"/> is that rule alone, for the editor; <paramref name="operand"/>
@@ -45,11 +45,12 @@ public sealed class CobolScreen
     /// does not change the field: for a numeric-edited item the numeric form of its de-edited value (row I4), for every other
     /// item the device form <paramref name="load"/> returned.</summary>
     [GeneratedCodeCallable]
-    public CobolScreen(ScreenFieldSpec[] layout, Func<int, int, int, string> load, Func<int, int, int, string, bool> store,
-        Func<int, string, bool> consistent, Func<int, long> operand, Func<int, string> unchanged, bool decimalPointIsComma,
-        string currencySigns)
+    public CobolScreen(ScreenFieldSpec[] layout, ScreenAttributeSettings attributes, Func<int, int, int, string> load,
+        Func<int, int, int, string, bool> store, Func<int, string, bool> consistent, Func<int, long> operand,
+        Func<int, string> unchanged, bool decimalPointIsComma, string currencySigns)
     {
         ArgumentNullException.ThrowIfNull(layout);
+        ArgumentNullException.ThrowIfNull(attributes);
         ArgumentNullException.ThrowIfNull(load);
         ArgumentNullException.ThrowIfNull(store);
         ArgumentNullException.ThrowIfNull(consistent);
@@ -57,6 +58,7 @@ public sealed class CobolScreen
         ArgumentNullException.ThrowIfNull(unchanged);
         ArgumentNullException.ThrowIfNull(currencySigns);
         _layout = layout;
+        _attributes = attributes;
         _load = load;
         _store = store;
         _consistent = consistent;
@@ -79,7 +81,7 @@ public sealed class CobolScreen
         foreach (PlacedField field in statement.Range)
         {
             if (!field.Participates || (Attributes(field.Item) & ScreenAttributes.Bell) == 0) continue;
-            statement.Terminal.Bell();
+            statement.Bell();
             break;
         }
 
@@ -89,7 +91,7 @@ public sealed class CobolScreen
         foreach (PlacedField field in statement.Range)
         {
             if (!field.Participates) continue;
-            Clear(statement, field, cleared);
+            Clear(statement, item, field, cleared);
             ScreenFieldSpec entry = _layout[field.Item];
             if ((entry.Behavior & ScreenBehavior.Output) == 0 || entry.Size == 0) continue;
             Shown shown = Show(statement, field);
@@ -109,7 +111,7 @@ public sealed class CobolScreen
     {
         Statement statement = Begin(item, line, column);
         VirtualScreen screen = statement.Screen;
-        if (!statement.InScreenMode) return statement.End(NoScreenMode, cursor: false);
+        if (!statement.Showing) return statement.End(NoScreenMode, cursor: false);
 
         // §2023:9.2.3 item 3 a: "no input screen item was located at a valid screen position".
         bool hasInput = false;
@@ -138,7 +140,7 @@ public sealed class CobolScreen
         }
         statement.TestOverlap(_layout, item, ScreenBehavior.Input);
 
-        if (!statement.Terminal.HasKeyboard) return statement.End(NoKeyboard, cursor: false);
+        if (!statement.HasKeyboard) return statement.End(NoKeyboard, cursor: false);
 
         var fields = new EditorField[inputs.Count];
         for (int i = 0; i < fields.Length; i++)
@@ -147,7 +149,7 @@ public sealed class CobolScreen
             ScreenFieldSpec entry = _layout[shown.Field.Item];
             int visible = shown.Field.VisibleLength;
             fields[i] = new EditorField(shown.Field.Line, shown.Field.Column, entry.Category, entry.Behavior,
-                shown.Fitted[..visible], shown.Fitted[visible..]);
+                shown.Fitted[..visible], shown.Fitted[visible..], entry.FullDigits, shown.Unchanged);
         }
         var editor = new FieldEditor(fields, (number, text) => _consistent(inputs[number].Field.Item, text), _decimalPointIsComma,
             _currencySigns);
@@ -160,13 +162,15 @@ public sealed class CobolScreen
         while (editor.CrtStatus is null)
         {
             statement.PlaceCursor(editor.CursorLine, editor.CursorColumn);
-            statement.Terminal.Present(screen);
-            if (statement.Terminal.ReadKey() is not { } key)
+            statement.Present();
+            // Row I7: the device failed, so the operator sees nothing of what the keys do. Nothing is transferred.
+            if (!statement.Showing) return statement.End(NoScreenMode, cursor: false);
+            if (statement.ReadKey() is not { } key)
             {
                 editor.EndOfInput();
                 break;
             }
-            if (editor.Apply(key) == EditorAnswer.Refused) statement.Terminal.Bell();
+            if (editor.Apply(key) == EditorAnswer.Refused) statement.Bell();
             // The later field shows over the earlier where two overlap (row I1), so every field is drawn again in order.
             foreach ((Shown shown, int input) in shownFields)
             {
@@ -177,15 +181,14 @@ public sealed class CobolScreen
 
         // §2023:14.9.1.4 GR22: each input field is transferred to its TO or USING item, in declaration order (row I1). A field the
         // operator changed gives its characters; any other gives the whole device form of its value, for a numeric-edited item
-        // the numeric form of that value, so it returns the value even when its positions could not show it. GR21: "the fields
-        // with inconsistent data are not transferred".
+        // the numeric form of that value, so it returns the value even when its positions could not show it
+        // (EditorField.Transfer). GR21: "the fields with inconsistent data are not transferred".
         string crtStatus = editor.CrtStatus!;
         bool terminatorPressed = crtStatus[0] is '0' or '1' or '2';
         for (int i = 0; i < fields.Length; i++)
         {
             PlacedField field = inputs[i].Field;
-            string text = fields[i].Changed ? fields[i].Text : inputs[i].Unchanged;
-            if (_store(field.Item, field.Occurrence1, field.Occurrence2, text)) continue;
+            if (_store(field.Item, field.Occurrence1, field.Occurrence2, fields[i].Transfer)) continue;
             crtStatus = InconsistentData;
         }
         if (crtStatus == InconsistentData) statement.Log.Add(ScreenConditions.DataIncompatible);
@@ -198,11 +201,12 @@ public sealed class CobolScreen
     [GeneratedCodeCallable]
     public void SetAttribute(int item, ScreenAttributes attributes, bool on)
     {
-        if (_settings.Length == 0) _settings = new ScreenAttributeSetting[_layout.Length];
-        _settings[item].Set(attributes, on);
+        ArgumentOutOfRangeException.ThrowIfNegative(item);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(item, _layout.Length);
+        _attributes.Set(_layout.Length, item, attributes, on);
     }
 
-    private ScreenAttributes Attributes(int item) => ScreenAppearance.Attributes(_layout, item, _settings);
+    private ScreenAttributes Attributes(int item) => ScreenAppearance.Attributes(_layout, item, _attributes.Entries);
 
     /// <summary>The start of a screen statement: the run unit's screen and terminal, the operands read at most once, and the whole
     /// record placed (§2023:14.9.1.4 GR15: "evaluated once at the start of execution of the statement").</summary>
@@ -210,7 +214,8 @@ public sealed class CobolScreen
     {
         ArgumentOutOfRangeException.ThrowIfNegative(item);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(item, _layout.Length);
-        bool inScreenMode = RunUnit.Current.Screen.Begin(out VirtualScreen screen, out ITerminal terminal);
+        RunUnitScreen owner = RunUnit.Current.Screen;
+        bool showing = owner.Begin(out VirtualScreen screen, out ITerminal terminal);
         var values = new Dictionary<int, long>();
         long Operand(int index)
         {
@@ -224,43 +229,46 @@ public sealed class CobolScreen
         while (from < fields.Length && fields[from].Item < item) from++;
         int to = from;
         while (to < fields.Length && fields[to].Item < end) to++;
-        var statement = new Statement(screen, terminal, inScreenMode, fields, from, to, Operand) { Log = log };
+        var statement = new Statement(owner, screen, terminal, showing, fields, from, to, Operand) { Log = log };
         // Row I7: the terminal could not be put in screen mode.
-        if (!inScreenMode) statement.Log.Add(ScreenConditions.Implementor);
+        if (!showing) statement.Log.Add(ScreenConditions.Implementor);
         return statement;
     }
 
-    /// <summary>BLANK, then ERASE, before the data of a field (§2023:13.18.7.3 GR1 and GR2, §2023:13.18.21.4 GR1). A clause that a
-    /// group writes acts once in the statement, at the first participating field of the group; a clause of the item acts for each
-    /// of its fields.</summary>
-    private void Clear(Statement statement, PlacedField field, bool[] cleared)
+    /// <summary>BLANK, then ERASE, before the data of a field (§2023:13.18.7.3 GR1 and GR2, §2023:13.18.21.4 GR1). The entries that
+    /// act are those the statement references: <paramref name="named"/> and its subordinates (§2023:14.9.11.4 GR13). A group above
+    /// the named entry is not referenced, and no rule of the BLANK clause carries a group's clause to its items, so its BLANK SCREEN
+    /// does nothing in a statement that names an entry below it. A group writes BLANK SCREEN only (§2023:13.17.2 format 1): it acts
+    /// once in the statement, at the first participating field of the group. A clause of the item acts for each of its fields, at
+    /// the field's own line and column.</summary>
+    private void Clear(Statement statement, int named, PlacedField field, bool[] cleared)
     {
-        ClearGroups(statement, field, _layout[field.Item].Parent, cleared);
-        ClearAt(statement, field, field.Item);
-    }
-
-    private void ClearGroups(Statement statement, PlacedField field, int group, bool[] cleared)
-    {
-        if (group < 0 || cleared[group]) return;
-        cleared[group] = true;
-        ClearGroups(statement, field, _layout[group].Parent, cleared);   // the outer group first
-        ClearAt(statement, field, group);
-    }
-
-    private void ClearAt(Statement statement, PlacedField field, int entry)
-    {
-        ScreenBehavior behavior = _layout[entry].Behavior;
+        BlankGroups(statement, named, _layout[field.Item].Parent, cleared);
+        ScreenBehavior behavior = _layout[field.Item].Behavior;
         VirtualScreen screen = statement.Screen;
-        // §2023:13.18.7.3 GR3 and GR4: BLANK SCREEN with a color clause in the hierarchy sets the screen's default colors.
-        if ((behavior & ScreenBehavior.BlankScreen) != 0)
-        {
-            screen.BlankScreen(ScreenAppearance.Foreground(_layout, entry, statement.Operand),
-                ScreenAppearance.Background(_layout, entry, statement.Operand));
-        }
+        if ((behavior & ScreenBehavior.BlankScreen) != 0) BlankScreen(statement, field.Item);
         if ((behavior & ScreenBehavior.BlankLine) != 0) screen.ClearToEndOfLine(field.Line, 1);
         if ((behavior & ScreenBehavior.EraseScreen) != 0) screen.ClearToEndOfScreen(field.Line, field.Column);
         if ((behavior & ScreenBehavior.EraseLine) != 0) screen.ClearToEndOfLine(field.Line, field.Column);
     }
+
+    /// <summary>The BLANK SCREEN of the groups from <paramref name="named"/> down to <paramref name="group"/>, the outer first, each
+    /// once in the statement. An entry of the named entry's hierarchy has an index of at least <paramref name="named"/>.</summary>
+    private void BlankGroups(Statement statement, int named, int group, bool[] cleared)
+    {
+        if (group < named || cleared[group]) return;
+        cleared[group] = true;
+        BlankGroups(statement, named, _layout[group].Parent, cleared);
+        if ((_layout[group].Behavior & ScreenBehavior.BlankScreen) != 0) BlankScreen(statement, group);
+    }
+
+    /// <summary>§2023:13.18.7.3 GR3 and GR4: BLANK SCREEN "in combination with the BACKGROUND-COLOR clause for the same screen item, or
+    /// for a screen item to which it is subordinate" sets the screen's default color, and the same for the foreground. The color is
+    /// the one the whole hierarchy above <paramref name="entry"/> gives it, also above the entry the statement names: a color
+    /// clause of a group belongs to every item of the group, whichever statement shows the item.</summary>
+    private void BlankScreen(Statement statement, int entry) =>
+        statement.Screen.BlankScreen(ScreenAppearance.Foreground(_layout, entry, statement.Operand),
+            ScreenAppearance.Background(_layout, entry, statement.Operand));
 
     /// <summary>The device form of a field (row I4), whole and fitted to its character positions, and how the field looks.</summary>
     private Shown Show(Statement statement, PlacedField field)
@@ -312,17 +320,45 @@ public sealed class CobolScreen
     private readonly record struct Shown(PlacedField Field, string Fitted, string Unchanged, ScreenAttributes Attributes,
         int Foreground, int Background, bool Secure);
 
-    /// <summary>One execution of a screen statement.</summary>
-    private sealed class Statement(VirtualScreen screen, ITerminal terminal, bool inScreenMode, PlacedField[] fields, int from, int to,
-        Func<int, long> operand)
+    /// <summary>One execution of a screen statement. Every call of the device goes through it.</summary>
+    private sealed class Statement(RunUnitScreen owner, VirtualScreen screen, ITerminal terminal, bool showing, PlacedField[] fields,
+        int from, int to, Func<int, long> operand)
     {
         public ScreenConditionLog Log;
 
         public VirtualScreen Screen => screen;
 
-        public ITerminal Terminal => terminal;
+        /// <summary>The terminal shows the screen: it is in screen mode and its device has not failed in this statement.</summary>
+        public bool Showing { get; private set; } = showing;
 
-        public bool InScreenMode => inScreenMode;
+        public bool HasKeyboard => terminal.HasKeyboard;
+
+        /// <summary>The next key, or null when the input has ended.</summary>
+        public TerminalKey? ReadKey() => terminal.ReadKey();
+
+        /// <summary>Make the device show the screen.</summary>
+        public void Present() => Device(static (device, shown) => device.Present(shown));
+
+        /// <summary>Sound the bell.</summary>
+        public void Bell() => Device(static (device, _) => device.Bell());
+
+        /// <summary>A call of the device. An <see cref="IOException"/> is the device failing (a closed pipe, a console that is
+        /// gone): the statement stops showing, EC-SCREEN-IMP is among its conditions (row I7), and the terminal leaves screen
+        /// mode until the next screen statement asks it to enter again.</summary>
+        private void Device(Action<ITerminal, VirtualScreen> call)
+        {
+            if (!Showing) return;
+            try
+            {
+                call(terminal, screen);
+            }
+            catch (IOException)
+            {
+                Showing = false;
+                Log.Add(ScreenConditions.Implementor);
+                owner.DeviceFailed();
+            }
+        }
 
         public Func<int, long> Operand => operand;
 
@@ -350,7 +386,7 @@ public sealed class CobolScreen
         public ScreenOutcome End(string crtStatus, bool cursor)
         {
             if (crtStatus[0] == '9') Log.Add(ScreenConditions.Implementor);
-            if (inScreenMode) terminal.Present(screen);
+            Present();
             ScreenDump.AfterStatement(screen);
             cursor = cursor && screen.CursorLine <= 999 && screen.CursorColumn <= 999;
             return new ScreenOutcome(crtStatus, Log.All, Log.First, cursor ? screen.CursorLine : 0, cursor ? screen.CursorColumn : 0);

@@ -697,4 +697,389 @@ public sealed class ScreenProgramTests
         Assert.Equal("NOT", enter.Last.Line(5));
         Assert.Equal("0000", enter.Last.Line(6));
     }
+
+    /// <summary>A numeric-edited field the operator does not change. Its positions show the edited characters of the MOVE (§2023:14.9.1.4 GR13), here with check
+    /// protection, which are no argument of NUMVAL-C; the field stands for the whole device form of its value (design row I4), so the transfer of GR22 gives the
+    /// receiving item the value the item had, the statement ends normally and NOT ON EXCEPTION is taken (GR24).</summary>
+    [Theory]
+    [MemberData(nameof(BackEnds))]
+    public async Task AnUnchangedNumericEditedField_ReturnsTheValueItShows(string backend)
+    {
+        ScriptedTerminal terminal = await Run(backend, "SUNC", Head + """
+            01 PRICE PIC 9(3)V99 VALUE 12.5.
+            SCREEN SECTION.
+            01 S1.
+               05 LINE 1 COLUMN 1 PIC **9.99 USING PRICE.
+            01 R1.
+               05 LINE 5 COLUMN 1 PIC 9(3).99 FROM PRICE.
+               05 LINE 6 COLUMN 1 PIC X(4) FROM CRT-ST.
+               05 LINE 7 COLUMN 1 PIC X(3) FROM WHICH.
+            PROCEDURE DIVISION.
+            P1.
+                ACCEPT S1
+                    ON EXCEPTION MOVE "ON " TO WHICH
+                    NOT ON EXCEPTION MOVE "NOT" TO WHICH
+                END-ACCEPT.
+                DISPLAY R1.
+                GOBACK.
+            """, keys: "{Enter}");
+        Assert.Contains("*12.50", Shown(terminal, 1, 1, 6));
+        Assert.Equal("012.50", terminal.Last.Text(5, 1, 6));
+        Assert.Equal("0000", terminal.Last.Text(6, 1, 4));
+        Assert.Equal("NOT", terminal.Last.Text(7, 1, 3));
+    }
+
+    /// <summary>Items with TO and no FROM, USING or VALUE clause: "the initial value is as if a MOVE statement were executed with the screen item as the receiving
+    /// field", the sending item alphanumeric SPACES for an alphanumeric item and ZEROS for a numeric and a numeric-edited one (§2023:14.9.1.4 GR13). The fields show
+    /// spaces, <c>000</c> and the edited zero, and with no key but the terminator each receiving item gets that initial value (GR22).</summary>
+    [Theory]
+    [MemberData(nameof(BackEnds))]
+    public async Task AnItemWithNoSource_StartsAsTheMoveOfItsFigurativeConstant(string backend)
+    {
+        ScriptedTerminal terminal = await Run(backend, "SINI", Head + """
+            01 A PIC X(3) VALUE "QQQ".
+            01 N PIC 9(3) VALUE 7.
+            01 P PIC 9(3)V99 VALUE 1.5.
+            SCREEN SECTION.
+            01 S1.
+               05 LINE 1 COLUMN 1 VALUE "[".
+               05 LINE 1 COLUMN 2 PIC X(3) TO A.
+               05 LINE 1 COLUMN 5 VALUE "]".
+               05 LINE 2 COLUMN 1 PIC 9(3) TO N.
+               05 LINE 3 COLUMN 1 PIC ZZ9.99 TO P.
+            01 R1.
+               05 LINE 5 COLUMN 1 VALUE "[".
+               05 LINE 5 COLUMN 2 PIC X(3) FROM A.
+               05 LINE 5 COLUMN 5 VALUE "]".
+               05 LINE 6 COLUMN 1 PIC 9(3) FROM N.
+               05 LINE 7 COLUMN 1 PIC 9(3).99 FROM P.
+            PROCEDURE DIVISION.
+            P1.
+                ACCEPT S1.
+                DISPLAY R1.
+                GOBACK.
+            """, keys: "{Enter}");
+        Assert.Contains("[   ]", Shown(terminal, 1, 1, 5));
+        Assert.Contains("000", Shown(terminal, 2, 1, 3));
+        Assert.Contains("  0.00", Shown(terminal, 3, 1, 6));
+        Assert.Equal("[   ]", terminal.Last.Text(5, 1, 5));
+        Assert.Equal("000", terminal.Last.Text(6, 1, 3));
+        Assert.Equal("000.00", terminal.Last.Text(7, 1, 6));
+    }
+
+    /// <summary>A numeric screen item whose TO item is alphanumeric, which §2023:13.18.56.3 SR1 allows: the field's characters are read by NUMVAL into the screen
+    /// item (§2023:14.9.1.4 GR22 a) and the screen item is moved to the receiving item, a numeric integer to an alphanumeric item, aligned at the left and filled
+    /// with spaces. <c> 42</c> keyed in the field gives the item <c>042</c>.</summary>
+    [Theory]
+    [MemberData(nameof(BackEnds))]
+    public async Task ANumericItem_IsTransferredToAnAlphanumericItemThroughTheScreenItem(string backend)
+    {
+        ScriptedTerminal terminal = await Run(backend, "SN2A", Head + """
+            01 ALPHA PIC X(5) VALUE "QQQQQ".
+            SCREEN SECTION.
+            01 S1.
+               05 LINE 1 COLUMN 1 PIC 9(3) TO ALPHA.
+            01 R1.
+               05 LINE 5 COLUMN 1 VALUE "[".
+               05 LINE 5 COLUMN 2 PIC X(5) FROM ALPHA.
+               05 LINE 5 COLUMN 7 VALUE "]".
+            PROCEDURE DIVISION.
+            P1.
+                ACCEPT S1.
+                DISPLAY R1.
+                GOBACK.
+            """, keys: " 42{Enter}");
+        Assert.Equal("[042  ]", terminal.Last.Text(5, 1, 7));
+    }
+
+    /// <summary>Two conditions in one ACCEPT with no ON EXCEPTION phrase and no procedure: an item on a line the terminal does not have
+    /// (EC-SCREEN-LINE-NUMBER, §2023:13.18.35.4 GR14, nonfatal) and inconsistent data that remains. "If the EC-DATA-INCOMPATIBLE exception condition exists,
+    /// execution continues as specified in 14.6.13.1.3, Fatal exception conditions" (§2023:14.9.1.4 GR25 c 1): the run unit ends abnormally by that condition,
+    /// though the other was detected first.</summary>
+    [Theory]
+    [MemberData(nameof(BackEnds))]
+    public async Task InconsistentDataIsFatal_ThoughANonfatalScreenConditionWasDetectedFirst(string backend)
+    {
+        (_, RunUnitEndedException? ended) = await RunToItsEnd(backend, "STWO", ">>TURN EC-SCREEN-LINE-NUMBER EC-DATA-INCOMPATIBLE CHECKING ON\n" + Head + """
+            01 N PIC 9(3) VALUE 7.
+            SCREEN SECTION.
+            01 S1.
+               05 LINE 30 COLUMN 1 VALUE "LOW".
+               05 LINE 1 COLUMN 1 PIC 9(3) USING N.
+            PROCEDURE DIVISION.
+            P1.
+                ACCEPT S1.
+                GOBACK.
+            """, keys: "1-");
+        Assert.NotNull(ended);
+        Assert.True(ended.Abnormal, ended.Message);
+        Assert.Contains("EC-DATA-INCOMPATIBLE", ended.Message, StringComparison.Ordinal);
+    }
+
+    /// <summary>Each back end at each edition that has the screen section.</summary>
+    public static TheoryData<string, int> BackEndsAndEditions
+    {
+        get
+        {
+            var data = new TheoryData<string, int>();
+            foreach (string backend in CilWitness.All.Select(BackendNames.Of))
+                foreach (int edition in new[] { 2002, 2014, 2023 })
+                    data.Add(backend, edition);
+            return data;
+        }
+    }
+
+    /// <summary>The attributes of each screen the terminal was asked to present, at one position.</summary>
+    private static ScreenAttributes[] AttributesAt(ScriptedTerminal terminal, int line, int column) =>
+        [.. terminal.Presented.Select(screen => screen[line, column].Attributes)];
+
+    /// <summary>The attributes of a screen item of a recursive program are static: "screen item attributes in a source element that is not an initial program are
+    /// treated as static items", and "For static items that are not object data, there is one copy in a run unit" (§2023:8.6.4). The first activation shows the item,
+    /// turns REVERSE-VIDEO on and calls the program again; the second activation, active at the same time, shows the item with "The latest settings of the
+    /// attributes" (§2023:14.9.39.4 GR11). After CANCEL the program's static data is in the initial state, in which "The attributes of screen items are set as
+    /// specified in the screen description entry" (§2023:14.6.2.3.2), and so is the count in working storage beside them: the next first activation shows the
+    /// item with no attribute and the count 1.</summary>
+    [Theory]
+    [MemberData(nameof(BackEndsAndEditions))]
+    public async Task TheAttributesOfARecursiveProgram_AreOneCopyForEveryActivation_AndInitialAfterCancel(string backend, int edition)
+    {
+        ScriptedTerminal terminal = await Run(backend, "SREC" + edition, """
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. PROGID.
+            PROCEDURE DIVISION.
+            P1.
+                CALL "PROGIDR".
+                CANCEL "PROGIDR".
+                CALL "PROGIDR".
+                GOBACK.
+            END PROGRAM PROGID.
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. PROGIDR IS RECURSIVE.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 CNT PIC 9 VALUE 0.
+            SCREEN SECTION.
+            01 S1.
+               05 FLD LINE 1 COLUMN 1 VALUE "X".
+               05 LINE 1 COLUMN 3 PIC 9 FROM CNT.
+            PROCEDURE DIVISION.
+            P1.
+                ADD 1 TO CNT.
+                DISPLAY S1.
+                IF CNT = 1
+                    SET FLD ATTRIBUTE REVERSE-VIDEO ON
+                    CALL "PROGIDR"
+                END-IF.
+                EXIT PROGRAM.
+            END PROGRAM PROGIDR.
+            """, edition: edition);
+        Assert.Equal(["X 1", "X 2", "X 1", "X 2"], terminal.Presented.Select(screen => screen.Line(1)));
+        Assert.Equal([ScreenAttributes.None, ScreenAttributes.ReverseVideo, ScreenAttributes.None, ScreenAttributes.ReverseVideo], AttributesAt(terminal, 1, 1));
+    }
+
+    /// <summary>The attributes of a screen item of a function are static as its working storage is (§2023:8.6.4; §2023:13.5.4 GR1 names the function), and static
+    /// data is placed in the initial state "The first time the function, method, or program in which it is described is activated in a run unit"
+    /// (§2023:14.6.2.3.2). The function shows its item and then turns UNDERLINE on: its first activation shows the item as its entry describes it, the second
+    /// with the latest setting (§2023:14.9.39.4 GR11) and the count 2.</summary>
+    [Theory]
+    [MemberData(nameof(BackEndsAndEditions))]
+    public async Task TheAttributesOfAFunction_AreLastUsedAtItsNextActivation(string backend, int edition)
+    {
+        ScriptedTerminal terminal = await Run(backend, "SFUN" + edition, """
+            IDENTIFICATION DIVISION.
+            FUNCTION-ID. PROGIDF.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 CNT PIC 9 VALUE 0.
+            LINKAGE SECTION.
+            01 R PIC 9.
+            SCREEN SECTION.
+            01 S1.
+               05 FLD LINE 1 COLUMN 1 VALUE "X".
+               05 LINE 1 COLUMN 3 PIC 9 FROM CNT.
+            PROCEDURE DIVISION RETURNING R.
+            P1.
+                ADD 1 TO CNT.
+                DISPLAY S1.
+                SET FLD ATTRIBUTE UNDERLINE ON.
+                MOVE CNT TO R.
+                GOBACK.
+            END FUNCTION PROGIDF.
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. PROGID.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+                FUNCTION PROGIDF.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 N PIC 9.
+            PROCEDURE DIVISION.
+            P1.
+                COMPUTE N = PROGIDF.
+                COMPUTE N = PROGIDF.
+                GOBACK.
+            END PROGRAM PROGID.
+            """, edition: edition);
+        Assert.Equal(["X 1", "X 2"], terminal.Presented.Select(screen => screen.Line(1)));
+        Assert.Equal([ScreenAttributes.None, ScreenAttributes.Underline], AttributesAt(terminal, 1, 1));
+    }
+
+    /// <summary>Static data is placed in the initial state "The first time the program in which it is described is activated after the execution of an activating
+    /// statement referencing a program that possesses the initial attribute and directly or indirectly contains the program" (§2023:14.6.2.3.2, case 2), and in
+    /// the initial state "The attributes of screen items are set as specified in the screen description entry". The program contained in an initial program
+    /// keeps its REVERSE-VIDEO setting between its two activations within one activation of the container, and starts without it at the next activation of the
+    /// container, as its count does. (A recursive program is not contained in an initial one, §2023:11.10.3 SR6.)</summary>
+    [Theory]
+    [MemberData(nameof(BackEnds))]
+    public async Task TheAttributesOfAProgramInAnInitialProgram_AreInitialAtEachActivationOfTheContainer(string backend)
+    {
+        ScriptedTerminal terminal = await Run(backend, "SICP", """
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. PROGID.
+            PROCEDURE DIVISION.
+            P1.
+                CALL "PROGIDI".
+                CALL "PROGIDI".
+                GOBACK.
+            END PROGRAM PROGID.
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. PROGIDI IS INITIAL.
+            PROCEDURE DIVISION.
+            P1.
+                CALL "PROGIDR".
+                CALL "PROGIDR".
+                EXIT PROGRAM.
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. PROGIDR.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 CNT PIC 9 VALUE 0.
+            SCREEN SECTION.
+            01 S1.
+               05 FLD LINE 1 COLUMN 1 VALUE "X".
+               05 LINE 1 COLUMN 3 PIC 9 FROM CNT.
+            PROCEDURE DIVISION.
+            P1.
+                ADD 1 TO CNT.
+                DISPLAY S1.
+                SET FLD ATTRIBUTE REVERSE-VIDEO ON.
+                EXIT PROGRAM.
+            END PROGRAM PROGIDR.
+            END PROGRAM PROGIDI.
+            """);
+        Assert.Equal(["X 1", "X 2", "X 1", "X 2"], terminal.Presented.Select(screen => screen.Line(1)));
+        Assert.Equal([ScreenAttributes.None, ScreenAttributes.ReverseVideo, ScreenAttributes.None, ScreenAttributes.ReverseVideo], AttributesAt(terminal, 1, 1));
+    }
+
+    /// <summary>A GLOBAL screen record of a recursive program is one record for the program and the programs it contains (§2023:13.18.27.4 GR2), and its attributes
+    /// are one copy in the run unit (§2023:8.6.4): the attribute the contained program turns on during the first activation of its container is on when the
+    /// second activation of the container shows the record.</summary>
+    [Theory]
+    [MemberData(nameof(BackEnds))]
+    public async Task TheAttributesOfAGlobalRecordOfARecursiveProgram_AreTheOnesItsContainedProgramSet(string backend)
+    {
+        ScriptedTerminal terminal = await Run(backend, "SGRC", """
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. PROGID IS RECURSIVE.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 CNT PIC 9 VALUE 0.
+            SCREEN SECTION.
+            01 S1 GLOBAL.
+               05 FLD LINE 1 COLUMN 1 VALUE "X".
+               05 LINE 1 COLUMN 3 PIC 9 FROM CNT.
+            PROCEDURE DIVISION.
+            P1.
+                ADD 1 TO CNT.
+                DISPLAY S1.
+                IF CNT = 1
+                    CALL "PROGIDN"
+                    CALL "PROGID"
+                END-IF.
+                GOBACK.
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. PROGIDN.
+            PROCEDURE DIVISION.
+            P1.
+                SET FLD ATTRIBUTE BLINK ON.
+                EXIT PROGRAM.
+            END PROGRAM PROGIDN.
+            END PROGRAM PROGID.
+            """);
+        Assert.Equal(["X 1", "X 2"], terminal.Presented.Select(screen => screen.Line(1)));
+        Assert.Equal([ScreenAttributes.None, ScreenAttributes.Blink], AttributesAt(terminal, 1, 1));
+    }
+
+    /// <summary>The attributes of the screen items of a factory and of an instance are object data: "In the factory object of a given class, there is one copy of
+    /// each static item" and "In each instance object of a given class, there is one copy of each static item" (§2023:8.6.4), and a new object has them as the
+    /// entries describe them (§2023:14.6.2.4). The factory's UNDERLINE is on at the next invocation of its method. The first object's HIGHLIGHT is on when that
+    /// object shows its record again, and the second object, created after it was set, shows its own record without it.</summary>
+    [Theory]
+    [MemberData(nameof(BackEnds))]
+    public async Task TheAttributesOfAFactoryAndOfEachObject_AreTheirOwn(string backend)
+    {
+        ScriptedTerminal terminal = await Run(backend, "SOBJ", """
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. PROGID.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+                CLASS PROGIDC.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 O1 USAGE OBJECT REFERENCE PROGIDC.
+            01 O2 USAGE OBJECT REFERENCE PROGIDC.
+            PROCEDURE DIVISION.
+            P1.
+                INVOKE PROGIDC "FSHOW".
+                INVOKE PROGIDC "FSHOW".
+                INVOKE PROGIDC "NEW" RETURNING O1.
+                INVOKE O1 "SHOW".
+                INVOKE PROGIDC "NEW" RETURNING O2.
+                INVOKE O2 "SHOW".
+                INVOKE O1 "SHOW".
+                GOBACK.
+            END PROGRAM PROGID.
+            IDENTIFICATION DIVISION.
+            CLASS-ID. PROGIDC INHERITS FROM BASE.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+                CLASS BASE.
+            IDENTIFICATION DIVISION.
+            FACTORY.
+            DATA DIVISION.
+            SCREEN SECTION.
+            01 FS.
+               05 FF LINE 1 COLUMN 1 VALUE "F".
+            PROCEDURE DIVISION.
+            IDENTIFICATION DIVISION.
+            METHOD-ID. FSHOW.
+            PROCEDURE DIVISION.
+            P1.
+                DISPLAY FS.
+                SET FF ATTRIBUTE UNDERLINE ON.
+            END METHOD FSHOW.
+            END FACTORY.
+            IDENTIFICATION DIVISION.
+            OBJECT.
+            DATA DIVISION.
+            SCREEN SECTION.
+            01 OS.
+               05 OFLD LINE 2 COLUMN 1 VALUE "O".
+            PROCEDURE DIVISION.
+            IDENTIFICATION DIVISION.
+            METHOD-ID. SHOW.
+            PROCEDURE DIVISION.
+            P1.
+                DISPLAY OS.
+                SET OFLD ATTRIBUTE HIGHLIGHT ON.
+            END METHOD SHOW.
+            END OBJECT.
+            END CLASS PROGIDC.
+            """);
+        Assert.Equal([ScreenAttributes.None, ScreenAttributes.Underline], AttributesAt(terminal, 1, 1)[..2]);
+        Assert.Equal([ScreenAttributes.None, ScreenAttributes.None, ScreenAttributes.Highlight], AttributesAt(terminal, 2, 1)[2..]);
+    }
 }

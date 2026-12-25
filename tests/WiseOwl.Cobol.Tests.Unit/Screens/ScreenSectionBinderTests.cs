@@ -11,17 +11,19 @@ namespace WiseOwl.Cobol.Tests.Unit.Screens;
 
 /// <summary>
 /// The syntax rules of the screen description entry and its clauses (docs/rearchitecture/DESIGN-screen-facility.md sections 2.2, 2.3
-/// and 2.6), with the construction switch on: each rule refuses its violation with its own diagnostic and the rule of the edition in
-/// force (2002 numbers the entry 13.15 and the clauses 13.16.n; 2014 and 2023 13.17 and 13.18.n). With the switch off the same source
-/// draws the refusal of the declined module and none of these.
+/// and 2.6): each rule refuses its violation with its own diagnostic and the rule of the edition in force (2002 numbers the entry
+/// 13.15 and the clauses 13.16.n; 2014 and 2023 13.17 and 13.18.n). At COBOL-85 the same source draws the gate of the SCREEN SECTION
+/// and none of these.
 /// </summary>
 public sealed class ScreenSectionBinderTests
 {
-    private static CompilerDriver.Result Check(int edition, string data, string screen)
-    {
-        string source = string.Join("\n",
+    private static CompilerDriver.Result Check(int edition, string data, string screen) =>
+        CheckSource(edition, string.Join("\n",
             "IDENTIFICATION DIVISION.", "PROGRAM-ID. SCRBIND.", "DATA DIVISION.", "WORKING-STORAGE SECTION.", data,
-            "SCREEN SECTION.", screen, "PROCEDURE DIVISION.", "    STOP RUN.") + "\n";
+            "SCREEN SECTION.", screen, "PROCEDURE DIVISION.", "    STOP RUN.") + "\n");
+
+    private static CompilerDriver.Result CheckSource(int edition, string source)
+    {
         string dir = ScratchDirectory.Create("screenbind");
         try
         {
@@ -38,8 +40,10 @@ public sealed class ScreenSectionBinderTests
     /// <summary>Each row: the code, the screen entries, and the rule the message cites at 2002, 2014 and 2023.</summary>
     public static TheoryData<string, string, string, string, string> Refusals => new()
     {
-        // §2023:13.17.3 SR5: an elementary item's level-number is 1 through 49.
-        { "COBOL9771", "01 S1.\n  50 F1 PIC X(5) FROM WS-A.", "§2002:13.15.2 SR5", "§2014:13.17.2 SR5", "§2023:13.17.3 SR5" },
+        // §2023:8.5.1.3.2: "level-numbers for records start at 1", and the items immediately subordinate to a group have
+        // "numerically equal level-numbers" (COBOL2771, the rule of every level-number hierarchy).
+        { "COBOL2771", "05 F1 PIC X(5) FROM WS-A.", "§2002:8.5.1.2.1", "§2014:8.5.1.2.1", "§2023:8.5.1.3.2" },
+        { "COBOL2771", "01 S1.\n  05 F1 LINE 1 PIC X(5) FROM WS-A.\n  03 F2 LINE 2 PIC X(5) FROM WS-A.", "§2002:8.5.1.2.1", "§2014:8.5.1.2.1", "§2023:8.5.1.3.2" },
         // §2023:13.17.3 SR2: GLOBAL on a level 1 entry with a screen-name.
         { "COBOL9772", "01 S1.\n  02 F1 GLOBAL PIC X(5) FROM WS-A.", "§2002:13.15.2 SR2", "§2014:13.17.2 SR2", "§2023:13.17.3 SR2" },
         // §2023:13.17.2 format 1: a group has no PICTURE and no BLANK LINE.
@@ -55,9 +59,6 @@ public sealed class ScreenSectionBinderTests
         { "COBOL9776", "01 S1.\n  02 F1 PIC X(5) USING WS-A FULL JUSTIFIED.", "§2002:13.15.2 SR8", "§2014:13.17.2 SR8", "§2023:13.17.3 SR8" },
         // §2023:13.17.3 SR9: "If the LOCALE phrase of the PICTURE clause is specified, the SIGN clause shall not be specified."
         { "COBOL9777", "01 S1.\n  02 F1 PIC +9(3) LOCALE SIZE IS 5 SIGN IS LEADING SEPARATE FROM WS-N.", "§2002:13.15.2 SR9", "§2014:13.17.2 SR9", "§2023:13.17.3 SR9" },
-        // LINE and COLUMN format 2: before the operand stands PLUS, +, MINUS or -, and no other word.
-        { "COBOL9793", "01 S1.\n  02 FILLER LINE 1 VALUE \"T\".\n  02 F1 LINE BELOW 2 PIC X(5) FROM WS-A.", "§2002:13.16.33.1", "§2014:13.18.35.1", "§2023:13.18.35.2" },
-        { "COBOL9793", "01 S1.\n  02 FILLER LINE 1 VALUE \"T\".\n  02 F1 COLUMN BEYOND 2 PIC X(5) FROM WS-A.", "§2002:13.16.14.1", "§2014:13.18.14.1", "§2023:13.18.14.2" },
         // The general format has each clause once, and HIGHLIGHT or LOWLIGHT.
         { "COBOL9778", "01 S1.\n  02 F1 PIC X(5) FROM WS-A BELL BELL.", "§2002:13.15.1", "§2014:13.17.1", "§2023:13.17.2" },
         { "COBOL9778", "01 S1.\n  02 F1 PIC X(5) FROM WS-A HIGHLIGHT LOWLIGHT.", "§2002:13.15.1", "§2014:13.17.1", "§2023:13.17.2" },
@@ -102,6 +103,8 @@ public sealed class ScreenSectionBinderTests
             Assert.False(result.Success, $"{edition}: accepted\n{screen}");
             Assert.True(result.Errors.Any(e => e.Contains(code, StringComparison.Ordinal) && e.Contains(rule, StringComparison.Ordinal)),
                 $"{edition}: no {code} citing {rule}\n{string.Join("\n", result.Errors)}");
+            // One violation, one diagnostic.
+            Assert.True(result.Errors.Count == 1, $"{edition}: {result.Errors.Count} diagnostics\n{string.Join("\n", result.Errors)}");
         }
     }
 
@@ -115,6 +118,38 @@ public sealed class ScreenSectionBinderTests
         var result = Check(85, Data, screen);
         Assert.Contains(result.Errors, e => e.Contains("COBOL0900", StringComparison.Ordinal) && e.Contains("the SCREEN SECTION", StringComparison.Ordinal));
         Assert.DoesNotContain(result.Errors, e => e.Contains(code, StringComparison.Ordinal) || e.Contains(y2023, StringComparison.Ordinal));
+    }
+
+    /// <summary>§2023:13.18.33.3 SR6: "Screen description entries shall have level-numbers 1 through 49." The rule of the
+    /// level-number clause is the one report (COBOL1746); §2023:13.17.3 SR5 states the same range for the entry and adds none.</summary>
+    [Theory]
+    [InlineData(2002, "§2002:13.16.31.2 SR6")]
+    [InlineData(2014, "§2014:13.18.33.2 SR6")]
+    [InlineData(2023, "§2023:13.18.33.3 SR6")]
+    public void ALevelNumberAbove49IsRefusedOnce(int edition, string rule)
+    {
+        var result = Check(edition, Data, "01 S1.\n  50 F1 PIC X(5) FROM WS-A.");
+        var only = Assert.Single(result.Errors);
+        Assert.Contains("COBOL1746", only, StringComparison.Ordinal);
+        Assert.Contains(rule, only, StringComparison.Ordinal);
+    }
+
+    /// <summary>§2023:13.18.52.3 SR1: "The SIGN clause may be specified only for: a numeric data or screen description entry whose
+    /// picture character-string contains the symbol 'S'" (2002: §2002:13.16.50.2 SR1; 2014: §2014:13.18.52.2 SR1). The rule is the
+    /// data description entry's, with its diagnostic.</summary>
+    [Theory]
+    [InlineData("PIC X(5) SIGN IS LEADING SEPARATE FROM WS-A")]
+    [InlineData("PIC 9(3) SIGN IS TRAILING FROM WS-N")]
+    [InlineData("PIC ZZ9 SIGN IS LEADING FROM WS-N")]
+    public void ASignClauseOnAnItemWithoutAnSIsRefused(string clauses)
+    {
+        foreach (var (edition, rule) in new[] { (2002, "§2002:13.16.50.2 SR1"), (2014, "§2014:13.18.52.2 SR1"), (2023, "§2023:13.18.52.3 SR1") })
+        {
+            var result = Check(edition, Data, $"01 S1.\n  02 F1 {clauses}.");
+            var only = Assert.Single(result.Errors);
+            Assert.Contains("COBOL2422", only, StringComparison.Ordinal);
+            Assert.Contains(rule, only, StringComparison.Ordinal);
+        }
     }
 
     /// <summary>§2023:13.18.38.3 SR12 (2002: SR11): two dimensions at most.</summary>
@@ -156,8 +191,52 @@ public sealed class ScreenSectionBinderTests
     {
         var result = Check(edition, Data + "\n01 WS-V.\n  02 WS-C PIC 9.\n  02 WS-D PIC X DYNAMIC LENGTH LIMIT 10.",
             $"01 S1.\n  02 F1 PIC X(6) {clause} WS-V.");
-        Assert.True(result.Errors.Any(e => e.Contains("COBOL9787", StringComparison.Ordinal) && e.Contains(rule, StringComparison.Ordinal)),
-            string.Join("\n", result.Errors));
+        Assert.True(result.Errors.Count == 1 && result.Errors[0].Contains("COBOL9787", StringComparison.Ordinal)
+            && result.Errors[0].Contains(rule, StringComparison.Ordinal), string.Join("\n", result.Errors));
+    }
+
+    /// <summary>"Identifier-1 shall be defined in the file, working-storage, local-storage, or linkage section" (§2023:13.18.25.3
+    /// SR1 of FROM, §2023:13.18.56.3 SR2 of TO, §2023:13.18.61.3 SR3 of USING), and for LINE, COLUMN and the colors "described in
+    /// the file, working-storage, local-storage, or linkage section as an (elementary) unsigned integer data item"
+    /// (§2023:13.18.35.3 SR12, §2023:13.18.14.3 SR12, §2023:13.18.23.3 SR1, §2023:13.18.4.3 SR1). A screen item is defined in the
+    /// screen section, so the clause's own rule refuses it, once.</summary>
+    [Theory]
+    [InlineData("PIC X(5) FROM F0", "COBOL9787", "§2002:13.16.23.2 SR1", "§2014:13.18.25.2 SR1", "§2023:13.18.25.3 SR1")]
+    [InlineData("PIC X(5) TO F0", "COBOL9787", "§2002:13.16.54.2 SR2", "§2014:13.18.56.2 SR2", "§2023:13.18.56.3 SR2")]
+    [InlineData("PIC X(5) USING F0", "COBOL9787", "§2002:13.16.59.2 SR3", "§2014:13.18.61.2 SR3", "§2023:13.18.61.3 SR3")]
+    [InlineData("PIC X(5) USING F0 OF S1", "COBOL9787", "§2002:13.16.59.2 SR3", "§2014:13.18.61.2 SR3", "§2023:13.18.61.3 SR3")]
+    [InlineData("LINE F0 PIC X(5) FROM WS-A", "COBOL9781", "§2002:13.16.33.2 SR12", "§2014:13.18.35.2 SR12", "§2023:13.18.35.3 SR12")]
+    [InlineData("LINE 2 COLUMN F0 PIC X(5) FROM WS-A", "COBOL9781", "§2002:13.16.14.2 SR12", "§2014:13.18.14.2 SR12", "§2023:13.18.14.3 SR12")]
+    [InlineData("LINE 2 FOREGROUND-COLOR F0 PIC X(5) FROM WS-A", "COBOL9783", "§2002:13.16.21.2 SR1", "§2014:13.18.23.2 SR1", "§2023:13.18.23.3 SR1")]
+    [InlineData("LINE 2 BACKGROUND-COLOR F0 PIC X(5) FROM WS-A", "COBOL9783", "§2002:13.16.4.2 SR1", "§2014:13.18.4.2 SR1", "§2023:13.18.4.3 SR1")]
+    public void AScreenItemAsTheIdentifierOfAClauseIsRefusedByTheClausesRule(string clauses, string code, string y2002, string y2014, string y2023)
+    {
+        foreach (var (edition, rule) in new[] { (2002, y2002), (2014, y2014), (2023, y2023) })
+        {
+            var result = Check(edition, Data, $"01 S1.\n  02 F0 LINE 1 PIC 9(2) FROM WS-N.\n  02 F1 {clauses}.");
+            Assert.True(result.Errors.Count == 1 && result.Errors[0].Contains(code, StringComparison.Ordinal)
+                && result.Errors[0].Contains(rule, StringComparison.Ordinal), $"{edition}:\n" + string.Join("\n", result.Errors));
+        }
+    }
+
+    /// <summary>The same rules admit an item of each of the four sections: the file, working-storage, local-storage and linkage
+    /// sections.</summary>
+    [Theory]
+    [InlineData(2002)]
+    [InlineData(2014)]
+    [InlineData(2023)]
+    public void AnItemOfEachOfTheFourSectionsIsAnOperand(int edition)
+    {
+        string source = string.Join("\n",
+            "IDENTIFICATION DIVISION.", "PROGRAM-ID. SCRBIND.", "ENVIRONMENT DIVISION.", "INPUT-OUTPUT SECTION.", "FILE-CONTROL.",
+            "    SELECT F ASSIGN TO \"F.DAT\".", "DATA DIVISION.", "FILE SECTION.", "FD F.", "01 F-REC.", "  02 F-A PIC X(5).",
+            "  02 F-N PIC 99.", "WORKING-STORAGE SECTION.", "01 WS-A PIC X(5).", "01 WS-N PIC 99.", "LOCAL-STORAGE SECTION.",
+            "01 LS-A PIC X(5).", "01 LS-N PIC 99.", "LINKAGE SECTION.", "01 LK-A PIC X(5).", "01 LK-N PIC 99.", "SCREEN SECTION.",
+            "01 S1.", "  02 LINE F-N COLUMN WS-N PIC X(5) FROM F-A.", "  02 LINE LS-N COLUMN LK-N PIC X(5) TO WS-A.",
+            "  02 LINE 3 FOREGROUND-COLOR LS-N BACKGROUND-COLOR LK-N PIC X(5) USING LS-A.", "  02 LINE 4 PIC X(5) USING LK-A.",
+            "PROCEDURE DIVISION USING LK-A LK-N.", "    STOP RUN.") + "\n";
+        var result = CheckSource(edition, source);
+        Assert.True(result.Success, string.Join("\n", result.Errors));
     }
 
     /// <summary>A record that follows every rule binds with no diagnostic at the three editions: groups, FILLER, the four sources,
@@ -179,6 +258,27 @@ public sealed class ScreenSectionBinderTests
             + "  02 F5 LINE PLUS 1 PIC X(2) FROM WS-P ERASE EOL BELL.");
         Assert.True(result.Success, string.Join("\n", result.Errors));
         Assert.Empty(result.Warnings);
+    }
+
+    /// <summary>"The remaining clauses may be specified in any order" (§2023:13.17.3 SR1; §2002:13.15.2 SR1, §2014:13.17.2 SR1), so
+    /// a clause that is one word follows the identifier of a LINE or COLUMN clause, and the identifier is the operand: the only
+    /// words the format has before the operand are PLUS and MINUS (§2023:13.18.35.2, §2023:13.18.14.2, format 2).</summary>
+    [Theory]
+    [InlineData("02 FILLER LINE WS-LINE COL WS-N LOWLIGHT VALUE \"A\".")]
+    [InlineData("02 LINE 1 COL WS-N BELL VALUE \"A\".")]
+    [InlineData("02 FILLER LINE WS-LINE HIGHLIGHT COL 1 VALUE \"A\".")]
+    [InlineData("02 LINE 1 COL WS-N SECURE PIC X(2) USING WS-P.")]
+    [InlineData("02 F1 LINE WS-LINE AUTO COLUMN WS-N FULL PIC X(5) USING WS-A.")]
+    [InlineData("02 F1 LINE WS-LINE REQUIRED COLUMN WS-N UNDERLINE PIC X(5) USING WS-A.")]
+    [InlineData("02 F1 LINE WS-LINE BLINK COLUMN WS-N REVERSE-VIDEO PIC X(5) FROM WS-A.")]
+    [InlineData("02 FILLER LINE 1 VALUE \"T\".\n  02 F1 LINE MINUS WS-N COLUMN PLUS WS-N BELL PIC X(5) FROM WS-A.")]
+    public void AOneWordClauseFollowsTheIdentifierOfLineOrColumn(string entries)
+    {
+        foreach (int edition in new[] { 2002, 2014, 2023 })
+        {
+            var result = Check(edition, Data + "\n01 WS-LINE PIC 99.", "01 S1.\n  " + entries);
+            Assert.True(result.Success, $"{edition}:\n{string.Join("\n", result.Errors)}");
+        }
     }
 
     /// <summary>docs/rearchitecture/DESIGN-screen-facility.md section 2.13: a numeric item with decimal places after an assumed
