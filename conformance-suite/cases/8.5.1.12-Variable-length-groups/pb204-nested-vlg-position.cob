@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb204-nested-vlg-position
       *> rules: [GR-8.5.1.12.1-p4, GR-8.5.1.12.1-3, 2014-GR-8.5.1.9-3,
-      *>    SR-14.8.2.2-p3, 2014-SR-14.8.1.1-p3, SR-14.9.4.3-25]
+      *>    SR-14.8.2.2-p3, 2014-SR-14.8.1.1-p3, SR-14.9.4.3-25,
+      *>    2014-GR-8.5.1.9.1-p1]
       *> flag: {kind: syntax, at: {from: 2014}, why: "Both group
       *>    descriptions and the CALL are in the source text"}
       *> control: call_with_compatible_variable_length_groups

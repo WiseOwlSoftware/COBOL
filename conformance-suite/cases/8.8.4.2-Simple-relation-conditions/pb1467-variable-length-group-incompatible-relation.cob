@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb1467-variable-length-group-incompatible-relation
       *> rules: [SR-8.5.1.12.1-p2, GR-8.5.1.12.1-p1, GR-8.8.4.2.1-p6,
-      *>    GR-8.8.4.2.1-13, 2014-SR-8.8.4.1.1-12, 2014-GR-8.5.1.9-p2]
+      *>    GR-8.8.4.2.1-13, 2014-SR-8.8.4.1.1-12, 2014-GR-8.5.1.9-p2,
+      *>    2014-GR-8.5.1.9-p1]
       *> flag: {kind: syntax, at: {from: 2014}, why: "The operands of
       *>    the relation are in the source text"}
       *> control: relation_of_two_compatible_variable_length_groups
