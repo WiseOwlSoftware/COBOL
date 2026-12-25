@@ -21,7 +21,7 @@ public sealed class CobolScreen
     private const string NoInputItem = "8000";          // §2023:9.2.3 item 3 a
     private const string InconsistentData = "8001";     // §2023:9.2.3 item 3 b
     private const string NoKeyboard = "9001";           // row I7
-    private const string NoScreenMode = "9002";         // row I7
+    private const string NoScreenMode = "9002";         // row I7: the terminal does not show the screen
 
     private readonly ScreenFieldSpec[] _layout;
     private readonly Func<int, int, int, string> _load;
@@ -79,7 +79,7 @@ public sealed class CobolScreen
         foreach (PlacedField field in statement.Range)
         {
             if (!field.Participates || (Attributes(field.Item) & ScreenAttributes.Bell) == 0) continue;
-            statement.Terminal.Bell();
+            statement.Bell();
             break;
         }
 
@@ -109,7 +109,7 @@ public sealed class CobolScreen
     {
         Statement statement = Begin(item, line, column);
         VirtualScreen screen = statement.Screen;
-        if (!statement.InScreenMode) return statement.End(NoScreenMode, cursor: false);
+        if (!statement.Showing) return statement.End(NoScreenMode, cursor: false);
 
         // §2023:9.2.3 item 3 a: "no input screen item was located at a valid screen position".
         bool hasInput = false;
@@ -138,7 +138,7 @@ public sealed class CobolScreen
         }
         statement.TestOverlap(_layout, item, ScreenBehavior.Input);
 
-        if (!statement.Terminal.HasKeyboard) return statement.End(NoKeyboard, cursor: false);
+        if (!statement.HasKeyboard) return statement.End(NoKeyboard, cursor: false);
 
         var fields = new EditorField[inputs.Count];
         for (int i = 0; i < fields.Length; i++)
@@ -160,13 +160,15 @@ public sealed class CobolScreen
         while (editor.CrtStatus is null)
         {
             statement.PlaceCursor(editor.CursorLine, editor.CursorColumn);
-            statement.Terminal.Present(screen);
-            if (statement.Terminal.ReadKey() is not { } key)
+            statement.Present();
+            // Row I7: the device failed, so the operator sees nothing of what the keys do. Nothing is transferred.
+            if (!statement.Showing) return statement.End(NoScreenMode, cursor: false);
+            if (statement.ReadKey() is not { } key)
             {
                 editor.EndOfInput();
                 break;
             }
-            if (editor.Apply(key) == EditorAnswer.Refused) statement.Terminal.Bell();
+            if (editor.Apply(key) == EditorAnswer.Refused) statement.Bell();
             // The later field shows over the earlier where two overlap (row I1), so every field is drawn again in order.
             foreach ((Shown shown, int input) in shownFields)
             {
@@ -209,7 +211,8 @@ public sealed class CobolScreen
     {
         ArgumentOutOfRangeException.ThrowIfNegative(item);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(item, _layout.Length);
-        bool inScreenMode = RunUnit.Current.Screen.Begin(out VirtualScreen screen, out ITerminal terminal);
+        RunUnitScreen owner = RunUnit.Current.Screen;
+        bool showing = owner.Begin(out VirtualScreen screen, out ITerminal terminal);
         var values = new Dictionary<int, long>();
         long Operand(int index)
         {
@@ -223,9 +226,9 @@ public sealed class CobolScreen
         while (from < fields.Length && fields[from].Item < item) from++;
         int to = from;
         while (to < fields.Length && fields[to].Item < end) to++;
-        var statement = new Statement(screen, terminal, inScreenMode, fields, from, to, Operand) { Log = log };
+        var statement = new Statement(owner, screen, terminal, showing, fields, from, to, Operand) { Log = log };
         // Row I7: the terminal could not be put in screen mode.
-        if (!inScreenMode) statement.Log.Add(ScreenConditions.Implementor);
+        if (!showing) statement.Log.Add(ScreenConditions.Implementor);
         return statement;
     }
 
@@ -314,17 +317,45 @@ public sealed class CobolScreen
     private readonly record struct Shown(PlacedField Field, string Fitted, string Unchanged, ScreenAttributes Attributes,
         int Foreground, int Background, bool Secure);
 
-    /// <summary>One execution of a screen statement.</summary>
-    private sealed class Statement(VirtualScreen screen, ITerminal terminal, bool inScreenMode, PlacedField[] fields, int from, int to,
-        Func<int, long> operand)
+    /// <summary>One execution of a screen statement. Every call of the device goes through it.</summary>
+    private sealed class Statement(RunUnitScreen owner, VirtualScreen screen, ITerminal terminal, bool showing, PlacedField[] fields,
+        int from, int to, Func<int, long> operand)
     {
         public ScreenConditionLog Log;
 
         public VirtualScreen Screen => screen;
 
-        public ITerminal Terminal => terminal;
+        /// <summary>The terminal shows the screen: it is in screen mode and its device has not failed in this statement.</summary>
+        public bool Showing { get; private set; } = showing;
 
-        public bool InScreenMode => inScreenMode;
+        public bool HasKeyboard => terminal.HasKeyboard;
+
+        /// <summary>The next key, or null when the input has ended.</summary>
+        public TerminalKey? ReadKey() => terminal.ReadKey();
+
+        /// <summary>Make the device show the screen.</summary>
+        public void Present() => Device(static (device, shown) => device.Present(shown));
+
+        /// <summary>Sound the bell.</summary>
+        public void Bell() => Device(static (device, _) => device.Bell());
+
+        /// <summary>A call of the device. An <see cref="IOException"/> is the device failing (a closed pipe, a console that is
+        /// gone): the statement stops showing, EC-SCREEN-IMP is among its conditions (row I7), and the terminal leaves screen
+        /// mode until the next screen statement asks it to enter again.</summary>
+        private void Device(Action<ITerminal, VirtualScreen> call)
+        {
+            if (!Showing) return;
+            try
+            {
+                call(terminal, screen);
+            }
+            catch (IOException)
+            {
+                Showing = false;
+                Log.Add(ScreenConditions.Implementor);
+                owner.DeviceFailed();
+            }
+        }
 
         public Func<int, long> Operand => operand;
 
@@ -352,7 +383,7 @@ public sealed class CobolScreen
         public ScreenOutcome End(string crtStatus, bool cursor)
         {
             if (crtStatus[0] == '9') Log.Add(ScreenConditions.Implementor);
-            if (inScreenMode) terminal.Present(screen);
+            Present();
             ScreenDump.AfterStatement(screen);
             cursor = cursor && screen.CursorLine <= 999 && screen.CursorColumn <= 999;
             return new ScreenOutcome(crtStatus, Log.All, Log.First, cursor ? screen.CursorLine : 0, cursor ? screen.CursorColumn : 0);

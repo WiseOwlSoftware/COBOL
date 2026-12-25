@@ -300,6 +300,11 @@ public sealed class ProgramTable
     /// <see cref="RunUnit.ExitStatus"/>; it overrides a STATUS an earlier STOP RUN wrote, as the exit code always did.</summary>
     private void AbnormalTermination(Exception ending)
     {
+        // The report belongs on the terminal as the run unit found it, not in the screen the program was showing: written in
+        // screen mode it lands at the screen's cursor, over the screen's text, and is gone when the terminal leaves the mode
+        // (docs/rearchitecture/DESIGN-screen-facility.md section 4.2). RunUnit.Terminate, the caller's finally, leaves again
+        // and finds nothing to do.
+        _owner.Screen.Leave();
         RunUnitReport.Write(AbnormalTerminationReport(ending));
         _owner.ExitStatus = RunUnit.ErrorTerminationStatus;
     }
