@@ -9,9 +9,10 @@
 *> condition is true is referenced in a called program, except as an argument or in the omitted-argument
 *> condition, the EC-PROGRAM-ARG-OMITTED exception condition is set to exist."
 *> COPAS has checking of the condition. It names its omitted parameter X in the omitted-argument condition, then
-*> as an argument, which sets no condition, and then in a MOVE statement, which does.
-*> A compiler that takes no notice of the exception displays RAISED before the MOVE statement; one that sets no
-*> condition never displays it.
+*> as an argument, which sets no condition, and then in two MOVE statements, as the sending and as the receiving
+*> operand, which both do.
+*> A compiler that takes no notice of the exception displays RAISED before the first MOVE statement; one that sets no
+*> condition never displays it, and one that checks only where the value is read displays it once.
 >>TURN EC-PROGRAM-ARG-OMITTED CHECKING ON
 IDENTIFICATION DIVISION.
 PROGRAM-ID. COPAM.
@@ -42,6 +43,8 @@ P2.
     CALL "COPAT" AS NESTED USING X
     DISPLAY "MOVE"
     MOVE X TO W
+    DISPLAY "STORE"
+    MOVE "ABC" TO X
     DISPLAY "END"
     GOBACK.
 IDENTIFICATION DIVISION.
