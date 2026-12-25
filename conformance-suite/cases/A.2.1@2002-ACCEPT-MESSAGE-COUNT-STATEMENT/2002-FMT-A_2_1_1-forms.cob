@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-FMT-A_2_1_1-forms
-      *> rules: [2002-FMT-A.2.1.1]
-      *> accept: [2002]
+      *> rules: [2002-FMT-A.2.1.1, 1985-FMT-XIV.3.1.2]
+      *> accept: [85, 2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *>---

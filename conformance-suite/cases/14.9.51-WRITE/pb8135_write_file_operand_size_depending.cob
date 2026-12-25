@@ -1,11 +1,11 @@
       *>--- conformance-case
       *> id: pb8135_write_file_operand_size_depending
       *> rules: [GR-14.9.51.4-14, 2014-GR-14.9.47.3-15,
-      *>    2002-GR-14.8.47.3-14, GR-13.18.43.4-13]
+      *>    2002-GR-14.8.47.3-14, GR-13.18.43.4-13, 2014-GR-14.9.47.3-6,
+      *>    2002-GR-14.8.47.3-5, GR-14.9.51.4-8]
       *> accept: {from: 2002}
-      *> requires: [A.4.13]
+      *> requires: [A.4.12, A.4.13]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB8135 - WRITE FILE file-name-1 FROM an operand whose
       *> size is outside the RECORD IS VARYING range, on a file whose
@@ -86,12 +86,20 @@
        01 RK PIC 9.
        01 L PIC 99.
        01 M PIC 99.
+       01 L-E PIC Z9.
        01 N PIC 9 VALUE 7.
        01 W1 PIC X VALUE "Z".
        01 W4 PIC X(4) VALUE "ABCD".
        01 W7 PIC X(7) VALUE "BCDEFGH".
        01 W9 PIC X(9) VALUE "MNOPQRSTU".
        PROCEDURE DIVISION.
+       DECLARATIVES.
+       IO-USE SECTION.
+           USE AFTER STANDARD EXCEPTION PROCEDURE ON F K S X.
+       IO-USE-P.
+           RESUME AT NEXT STATEMENT.
+       END DECLARATIVES.
+       IO-MAIN SECTION.
        MAIN.
            PERFORM RECORD-SEQUENTIAL
            PERFORM KEYED-RANDOM
@@ -137,7 +145,8 @@
                    NOT AT END
                        MOVE L TO M
                        IF M = 6 MOVE 4 TO M END-IF
-                       DISPLAY "F " L " [" R (1:M) "]"
+                       MOVE L TO L-E
+                       DISPLAY "F " L-E " [" R (1:M) "]"
                END-READ
            END-PERFORM
            CLOSE F.
@@ -161,10 +170,12 @@
            OPEN INPUT K X
            MOVE 0 TO L
            READ K INVALID KEY DISPLAY "K NONE" END-READ
-           DISPLAY "K " L " [" KR (1:4) "]"
+           MOVE L TO L-E
+           DISPLAY "K " L-E " [" KR (1:4) "]"
            MOVE 0 TO L
            READ X NEXT AT END DISPLAY "X NONE" END-READ
-           DISPLAY "X " L " [" XR (1:4) "]"
+           MOVE L TO L-E
+           DISPLAY "X " L-E " [" XR (1:4) "]"
            READ X NEXT AT END DISPLAY "X END" END-READ
            CLOSE K X.
        KEYED-SEQUENTIAL.
@@ -180,6 +191,7 @@
            OPEN INPUT S
            MOVE 0 TO L
            READ S AT END DISPLAY "S NONE" END-READ
-           DISPLAY "S " L " [" SR (1:4) "]"
+           MOVE L TO L-E
+           DISPLAY "S " L-E " [" SR (1:4) "]"
            READ S AT END DISPLAY "S END" END-READ
            CLOSE S.

@@ -2,7 +2,7 @@
       *> id: l1c33_terminate_resume_next_implicit
       *> rules: [GR-14.9.46.4-4, 2002-GR-14.8.42.3-4,
       *>    2014-GR-14.9.42.3-4]
-      *> accept: [2002, 2014]
+      *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.11, A.4.12]
       *> source-format: fixed
       *>---

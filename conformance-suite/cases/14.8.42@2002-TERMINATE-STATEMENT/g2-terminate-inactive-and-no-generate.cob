@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: g2-terminate-inactive-and-no-generate
       *> rules: [2002-GR-14.8.42.3-1, 2002-GR-14.8.42.3-2,
-      *>    2014-GR-14.9.42.3-1, 2014-GR-14.9.42.3-2]
-      *> accept: [2002, 2014]
+      *>    2014-GR-14.9.42.3-1, 2014-GR-14.9.42.3-2, GR-14.9.46.4-2]
+      *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.11, A.4.12]
       *> source-format: fixed
       *>---
