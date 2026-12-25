@@ -42,6 +42,10 @@
       *> R32 1010 B-AND 1000 = 1000 T, R33 B-NOT 1010 = 0101 T,
       *> R34 same address T, R35 F, R36 T, R37 F, R38 same object T,
       *> R39 different objects F, R40 T, R41 F.
+      *> R42-R55: the optional words IS, THAN and TO left out, in format
+      *> 1 (R42-R49), 2 (R50, R51) and 3 (R52-R55): R42 5>7 F, R43 5<7
+      *> T, R44 5=5 T, R45 F, R46 5>=5 T, R47 5>=7 F, R48 7<=5 F, R49
+      *> 5<=5 T, R50 T, R51 T, R52 T, R53 F, R54 T, R55 T.
       *> A leg fails if an operator spelling is refused or mis-mapped,
       *> NOT does not reverse its one operator, an index-name is
       *> compared by displacement rather than occurrence number, or a
@@ -143,5 +147,34 @@
            IF O1 IS NOT EQUAL TO O3 DISPLAY "R40 T"
            ELSE DISPLAY "R40 F".
            IF O1 IS NOT = O2 DISPLAY "R41 T" ELSE DISPLAY "R41 F".
+      *> Every format without its optional words.
+           IF A GREATER B
+               DISPLAY "R42 T" ELSE DISPLAY "R42 F".
+           IF A LESS B
+               DISPLAY "R43 T" ELSE DISPLAY "R43 F".
+           IF A EQUAL D
+               DISPLAY "R44 T" ELSE DISPLAY "R44 F".
+           IF A NOT EQUAL D
+               DISPLAY "R45 T" ELSE DISPLAY "R45 F".
+           IF A GREATER OR EQUAL D
+               DISPLAY "R46 T" ELSE DISPLAY "R46 F".
+           IF A GREATER THAN OR EQUAL B
+               DISPLAY "R47 T" ELSE DISPLAY "R47 F".
+           IF B LESS OR EQUAL A
+               DISPLAY "R48 T" ELSE DISPLAY "R48 F".
+           IF A LESS OR EQUAL TO D
+               DISPLAY "R49 T" ELSE DISPLAY "R49 F".
+           IF BB EQUAL BC
+               DISPLAY "R50 T" ELSE DISPLAY "R50 F".
+           IF BB NOT EQUAL BD
+               DISPLAY "R51 T" ELSE DISPLAY "R51 F".
+           IF P1 EQUAL P2
+               DISPLAY "R52 T" ELSE DISPLAY "R52 F".
+           IF P1 NOT EQUAL P2
+               DISPLAY "R53 T" ELSE DISPLAY "R53 F".
+           IF O1 EQUAL O2
+               DISPLAY "R54 T" ELSE DISPLAY "R54 F".
+           IF O1 NOT EQUAL O3
+               DISPLAY "R55 T" ELSE DISPLAY "R55 F".
            STOP RUN.
        END PROGRAM G2REL05.

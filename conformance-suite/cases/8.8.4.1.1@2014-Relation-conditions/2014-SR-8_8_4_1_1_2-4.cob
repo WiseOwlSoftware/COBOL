@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: 2014-SR-8_8_4_1_1_2-4
-      *> rules: [2014-SR-8.8.4.1.1.2-4]
+      *> rules: [2014-SR-8.8.4.1.1.2-4, 2002-SR-8.8.4.1.1.2-4,
+      *>    SR-8.8.4.2.3-4]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2014-SR-8_8_4_1_1_2-4-legal
       *>---
       *> §2014:8.8.4.1.1.2 SR4 (Relation conditions). A refusal: the
       *> rule forbids line 14 of the program below, and WiseOwl refuses
@@ -22,7 +24,7 @@
        MAIN-PARA.
            MOVE B"0101" TO BL OF A BL OF B
            MOVE 1 TO N OF A N OF B
-           IF A < B
+<<         IF A < B
                DISPLAY "LT T"
            ELSE
                DISPLAY "LT F"
