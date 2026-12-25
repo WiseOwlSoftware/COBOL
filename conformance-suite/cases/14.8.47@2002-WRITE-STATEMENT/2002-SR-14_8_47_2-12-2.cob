@@ -1,9 +1,10 @@
       *>--- conformance-case
       *> id: 2002-SR-14_8_47_2-12-2
-      *> rules: [2002-SR-14.8.47.2-12, 2014-SR-13.4.5.2-4,
-      *>    2014-SR-14.9.47.2-12, 2014-SR-9.1.16-p2, 2014-SR-9.1.17-p2]
+      *> rules: [2002-SR-13.3.5.2-4, 2002-SR-14.8.47.2-12,
+      *>    2014-SR-13.4.5.2-4, SR-13.4.6.3-4]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2002-SR-14_8_47_2-12-2-ok
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.47.2 SR12 (WRITE statement). A refusal: the rule
       *> forbids line 13 of the program below, and WiseOwl refuses it at
@@ -22,5 +23,5 @@
 001000 01  SREC PIC X(10).
 001100 PROCEDURE DIVISION.
 001200 MAIN-PARA.
-001300     WRITE SREC.
+<<1300     WRITE SREC.
 001400     STOP RUN.
