@@ -277,7 +277,7 @@ conditional variable holds one of the values, or a value within one of the range
 ## Proven by
 
 <!-- generated:proven-by -->
-81 conformance-suite test(s) name a rule of this entry in their header:
+85 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.16.61@2002-VALUE-CLAUSE/g2-value-sr10-sub-ws`
 - `conformance-suite/cases/13.16.61@2002-VALUE-CLAUSE/g2-value-sr10-sub-ws-ok`
@@ -329,6 +329,9 @@ conditional variable holds one of the values, or a value within one of the range
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/1985-SR-VI_5_15_3-4`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/c13n2-value-numeric-on-alphanumeric`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/c13n2-value-numeric-on-alphanumeric-ok`
+- `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/cond-name-without-value-in-cd-85`
+- `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/cond-name-without-value-in-ws-85`
+- `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/cond-name-without-value-in-ws-85-control`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/g85_bf08_03`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/g85_f11_01`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/pb5181_value_through_figurative_1985`
@@ -348,6 +351,7 @@ conditional variable holds one of the values, or a value within one of the range
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/r85-value-in-the-linkage-section-control`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/r85-value-numeric-on-numeric-edited`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/r85-value-numeric-on-numeric-edited-control`
+- `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/value-clauses-of-the-communication-section-85`
 - `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/pb7029-data-description-entry-forms-85`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/g85_f02_03`
 - `conformance-suite/cases/XIII.3.22@1985-VALUE-CLAUSE/1985-FMT-XIII_3_22_2`

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: SR-14_9_23_3-9
-      *> rules: [SR-14.9.23.3-9, 2014-SR-14.9.22.2-9]
-      *> accept: {from: 2014}
+      *> rules: [SR-14.9.23.3-9, 2014-SR-14.9.22.2-9, 2002-FMT-12.2.7.1,
+      *>    2014-FMT-12.3.7.1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2023:14.9.23.3 SR9 (INVOKE statement). An output test: the

@@ -1,8 +1,10 @@
 {"rule-digest": "20b408ea20fbd2da",
  "parts": [
-  {"id": "guaranteed", "text": "access to formal parameters and the returning item is guaranteed when the program is called and the CALL contains a USING phrase", "observable": "yes", "restricts": "no"},
+  {"id": "formal", "text": "access to the formal parameters is guaranteed in a program under the control of a CALL statement with a USING phrase", "observable": "yes", "restricts": "no"},
+  {"id": "returning", "text": "access to the returning item is guaranteed there", "observable": "yes", "restricts": "no"},
   {"id": "not-called", "text": "access in a program that is not called", "observable": "no", "restricts": "no", "clause": "§2023:13.7.4", "quote": "such as a program that is activated by the operating system, the effect is undefined"},
   {"id": "non-cobol", "text": "activated by a non-COBOL element", "observable": "implementor", "restricts": "no", "clause": "§2023:13.7.4", "quote": "the implementor defines whether access to formal parameters and the returning item is guaranteed"}],
  "pairs": [
-  {"test": "GR-13_7_4-3", "test-digest": "ff8c13722f419d0f", "shows": ["guaranteed"], "how": "read", "reader": "opus"},
-  {"test": "g2-lk-call-using-access", "test-digest": "5aeba84609c1b41d", "shows": ["guaranteed"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-13_7_4-3", "test-digest": "ff8c13722f419d0f", "shows": ["formal"], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_4_3-18", "test-digest": "6f46a132fae7a8cb", "shows": ["formal", "returning"], "how": "read", "reader": "opus"},
+  {"test": "g2-lk-call-using-access", "test-digest": "5aeba84609c1b41d", "shows": ["formal", "returning"], "how": "read", "reader": "opus"}]}
