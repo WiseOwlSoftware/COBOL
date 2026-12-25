@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb7751_36_digit_literal_standard
       *> rules: [2014-GR-8.8.1.3.1-1,
-      *>     2014-GR-8.8.1.3.1.3.1-1, 2014-GR-8.8.1.3.1.3.1-3]
+      *>     2014-GR-8.8.1.3.1.3.1-1, 2014-GR-8.8.1.3.1.3.1-3,
+      *>    2014-GR-8.8.4.1.1.3-p3]
       *> accept: [2014]
       *> requires: [A.3-1, arithmetic-standard-2002]
       *> source-format: fixed

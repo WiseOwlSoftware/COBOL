@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: property_of_a_class_and_of_an_object
       *> rules: [2002-FMT-8.4.2.9.1, 2002-SR-8.4.2.1.2-8,
-      *>    2002-SR-13.14.2-19, FMT-8.4.3.9.2, 2014-FMT-8.4.2.9.1]
+      *>    2002-SR-13.14.2-19, FMT-8.4.3.9.2, 2014-FMT-8.4.2.9.1,
+      *>    2002-FMT-8.4.2.1.1, 2014-FMT-8.4.2.1.1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

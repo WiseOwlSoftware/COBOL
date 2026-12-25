@@ -12,6 +12,8 @@
       *> space and are equal. V has the length zero. It is not equal to
       *> S3; truncated to nothing, S3 would have the length zero too,
       *> and two zero-length operands are equal.
+      *> The comparison is the locale's; L1 is one that gives a single
+      *> space another place than no character.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W7B1B8F3.
        ENVIRONMENT DIVISION.
@@ -19,7 +21,8 @@
        OBJECT-COMPUTER.
            PROGRAM COLLATING SEQUENCE FOR NATIONAL IS LOC-N.
        SPECIAL-NAMES.
-           ALPHABET LOC-N FOR NATIONAL IS LOCALE.
+           ALPHABET LOC-N FOR NATIONAL IS LOCALE L1
+           LOCALE L1 IS SUITE-OTHER-LC-COLLATE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  S3 PIC N(3) VALUE SPACES.

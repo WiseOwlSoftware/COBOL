@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2rcr01_recursive_attribute
       *> rules: [2002-GR-11.9.3-4, 2014-GR-11.10.3-4, 2014-GR-8.6.5-p6,
-      *>    2014-GR-8.6.5-p4, 2002-FMT-10.5.1]
+      *>    2014-GR-8.6.5-p4, 2002-FMT-10.5.1, 2002-GR-8.6.5-p6]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

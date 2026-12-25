@@ -5,6 +5,7 @@
       *> flag: {kind: syntax, at: {from: 2002}, why: "Both type
       *>    declarations and the CALL are in the source text"}
       *> control: one_type_in_a_program_and_its_contained_program
+      *> requires: [A.3-23]
       *> source-format: fixed
       *>---
       *> §2023:14.8.2.2 (§2014:14.8.1.1, §2002:14.7.1.1): "If either
@@ -16,7 +17,8 @@
       *> elementary item in the other type declaration", at the same
       *> position, of the same length and with the same clauses.
       *> On the marked line the two declarations of T differ in this
-      *> alone: the USAGE clause of E.
+      *> alone: the USAGE clause of E, the last item, so no other item
+      *> has another position.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ETYP6.
        DATA DIVISION.
@@ -26,9 +28,9 @@
            05  B PIC ZZ9.
            05  C PIC X(3).
            05  D PIC S9(3) SIGN IS TRAILING SEPARATE.
-           05  E PIC 9(4) USAGE COMPUTATIONAL.
            05  F PIC X.
            05  H PIC X(3).
+           05  E PIC 9(2) USAGE PACKED-DECIMAL.
        01  X TYPE T.
        PROCEDURE DIVISION.
        MAIN-P.
@@ -45,9 +47,9 @@
            05  B PIC ZZ9.
            05  C PIC X(3).
            05  D PIC S9(3) SIGN IS TRAILING SEPARATE.
-           05  E PIC 9(4) USAGE DISPLAY.
            05  F PIC X.
            05  H PIC X(3).
+           05  E PIC 9(2) USAGE DISPLAY.
        01  P TYPE T.
        PROCEDURE DIVISION USING P.
        MAIN-P.
