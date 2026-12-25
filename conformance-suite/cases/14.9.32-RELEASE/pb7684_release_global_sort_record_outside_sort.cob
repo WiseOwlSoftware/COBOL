@@ -40,7 +40,6 @@
        01  SW PIC X VALUE "N".
        PROCEDURE DIVISION.
        M-P.
-           MOVE "ZZZ" TO SK
            CALL "RGOUT"
            SORT SF ON ASCENDING KEY SK
                INPUT PROCEDURE IS IN-P

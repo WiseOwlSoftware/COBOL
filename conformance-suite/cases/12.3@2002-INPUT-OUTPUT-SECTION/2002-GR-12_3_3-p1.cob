@@ -25,8 +25,8 @@
            MOVE "ABC" TO R1
            WRITE R1
            CLOSE F1
-           MOVE SPACES TO R1
            OPEN INPUT F1
+           MOVE SPACES TO R1
            READ F1
                AT END DISPLAY "EOF"
                NOT AT END DISPLAY R1

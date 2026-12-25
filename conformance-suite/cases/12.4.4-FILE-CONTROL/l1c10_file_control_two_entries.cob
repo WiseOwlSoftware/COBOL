@@ -45,8 +45,8 @@
            MOVE "BBBB" TO R2.
            WRITE R2.
            CLOSE L1C10F1 L1C10F2.
-           MOVE SPACES TO R1 R2.
            OPEN INPUT L1C10F1 L1C10F2.
+           MOVE SPACES TO R1 R2.
            READ L1C10F1.
            READ L1C10F2.
            DISPLAY "F1=" R1.

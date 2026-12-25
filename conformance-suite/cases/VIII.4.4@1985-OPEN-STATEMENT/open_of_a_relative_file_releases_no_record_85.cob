@@ -31,8 +31,8 @@
        01  ST PIC XX.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           MOVE "TEN" TO RR.
            OPEN OUTPUT RELF.
+           MOVE "TEN" TO RR.
            CLOSE RELF.
            OPEN INPUT RELF.
            READ RELF AT END DISPLAY "EMPTY " ST.
@@ -43,8 +43,8 @@
            MOVE "TWO" TO RR.
            WRITE RR INVALID KEY DISPLAY "BAD WRITE".
            CLOSE RELF.
-           MOVE "TEN" TO RR.
            OPEN I-O RELF.
+           MOVE "TEN" TO RR.
            CLOSE RELF.
            OPEN INPUT RELF.
            PERFORM 3 TIMES

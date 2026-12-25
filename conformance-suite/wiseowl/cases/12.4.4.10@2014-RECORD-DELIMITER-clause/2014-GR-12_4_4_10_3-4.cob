@@ -51,8 +51,8 @@
            MOVE 2 TO WS-W
            WRITE BW-REC
            CLOSE BW
-           MOVE SPACES TO LR-REC
            OPEN INPUT LR
+           MOVE SPACES TO LR-REC
            READ LR AT END DISPLAY "L EOF" END-READ
            IF LR-REC (1:2) = "AB"
                DISPLAY "LINE READER SAW THE RECORD"

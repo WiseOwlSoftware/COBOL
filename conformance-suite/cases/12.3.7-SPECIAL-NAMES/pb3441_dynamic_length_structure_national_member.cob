@@ -78,9 +78,9 @@ OBJECT-COMPUTER.
            PERFORM DUMP-RAW
            MOVE "pb3441d2.seq" TO RAW-NAME
            PERFORM DUMP-RAW
+           OPEN INPUT F-SHORT F-DELIM
            MOVE N"QQQQ" TO SA DA
            MOVE "WW" TO SK DK
-           OPEN INPUT F-SHORT F-DELIM
            READ F-SHORT
            MOVE FUNCTION BYTE-LENGTH (SA) TO L1
            MOVE L1 TO L1-E

@@ -45,8 +45,8 @@
            WRITE F-REC.
            DISPLAY "WRITE " FS.
            CLOSE F.
-           MOVE LOW-VALUES TO F-REC.
            OPEN INPUT F.
+           MOVE LOW-VALUES TO F-REC.
            READ F AT END DISPLAY "END" END-READ.
            DISPLAY "READ " FS.
            IF G1 (1:1) = HIGH-VALUE AND G1 (2:1) = "1"

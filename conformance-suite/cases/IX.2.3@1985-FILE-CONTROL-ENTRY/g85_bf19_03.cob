@@ -122,8 +122,8 @@
            WRITE OPT-EX-REC
                INVALID KEY DISPLAY "BAD WRITE".
            CLOSE OPT-EX.
-           MOVE SPACES TO OPT-EX-KEY.
            OPEN INPUT OPT-EX.
+           MOVE SPACES TO OPT-EX-KEY.
            DISPLAY "OPT EXTEND REOPEN " ST-EX.
            READ OPT-EX AT END
                DISPLAY "OPT EXTEND NO RECORD".

@@ -150,15 +150,12 @@
            PERFORM XD-I-O
            STOP RUN.
        BEFORE-OPEN.
-           MOVE "K001" TO XD-KEY
            READ XD
            MOVE "READ" TO OP
            PERFORM ADD-STATUS
-           MOVE "K001" TO XD-KEY
            START XD KEY IS EQUAL TO XD-KEY
            MOVE "START" TO OP
            PERFORM ADD-STATUS
-           MOVE "K001V01" TO XD-REC
            WRITE XD-REC
            MOVE "WRITE" TO OP
            PERFORM ADD-STATUS

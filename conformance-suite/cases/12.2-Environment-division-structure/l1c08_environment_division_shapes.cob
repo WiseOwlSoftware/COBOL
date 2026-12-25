@@ -76,8 +76,8 @@
            MOVE "IREC" TO IR.
            WRITE IR.
            CLOSE IF1.
-           MOVE SPACES TO IR.
            OPEN INPUT IF1.
+           MOVE SPACES TO IR.
            READ IF1 AT END CONTINUE END-READ
            .
            DISPLAY "I REC=" IR.
@@ -108,8 +108,8 @@
            MOVE "JREC" TO JR.
            WRITE JR.
            CLOSE JF1.
-           MOVE SPACES TO JR.
            OPEN INPUT JF1.
+           MOVE SPACES TO JR.
            READ JF1 AT END CONTINUE END-READ
            .
            MOVE N TO ED.

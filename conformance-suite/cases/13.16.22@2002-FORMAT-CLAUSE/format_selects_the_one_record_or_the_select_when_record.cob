@@ -61,9 +61,9 @@
            MOVE 12.34 TO G3
            WRITE R1
            CLOSE F1
+           OPEN INPUT F1
            MOVE SPACES TO G1
            MOVE 0 TO G2 G3
-           OPEN INPUT F1
            READ F1
            IF G1 = "ABC" AND G2 = -1234 AND G3 = 12.34
                DISPLAY "ONE RECORD"

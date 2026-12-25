@@ -82,7 +82,6 @@
            CLOSE SF.
            DISPLAY "L42 " FS " KEY1 " FS-1.
        M-48.
-           MOVE "REC2" TO SREC.
            WRITE SREC.
            DISPLAY "L48 " FS " KEY1 " FS-1.
        M-49.

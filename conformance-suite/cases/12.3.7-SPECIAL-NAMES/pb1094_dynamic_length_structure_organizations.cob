@@ -149,8 +149,8 @@
            MOVE "ZZ" TO E2.
            WRITE RR.
            CLOSE RL.
-           MOVE "QQ" TO E1.
            OPEN INPUT RL.
+           MOVE "QQ" TO E1.
            MOVE 3 TO RK.
            READ RL.
            DISPLAY "RL 3 [" E1 "] " E2.

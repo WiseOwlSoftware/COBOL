@@ -62,7 +62,6 @@
            READ F AT END DISPLAY "AT-END" END-READ
            DISPLAY "CHECK=" ST
            CLOSE F
-           MOVE "XXXX" TO F-REC
            WRITE F-REC
            DISPLAY "UNREACHED"
            STOP RUN.

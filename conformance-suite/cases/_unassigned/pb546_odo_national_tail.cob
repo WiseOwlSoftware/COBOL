@@ -59,8 +59,8 @@
            MOVE G TO R
            WRITE R
            CLOSE F
-           MOVE NX"5A5A" TO RNT(1)
            OPEN INPUT F
+           MOVE NX"5A5A" TO RNT(1)
            READ F
            DISPLAY "R=[" R "]"
            DISPLAY "LENGTH-R=" FUNCTION LENGTH(R)

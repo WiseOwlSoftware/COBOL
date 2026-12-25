@@ -24,7 +24,6 @@
        PROCEDURE DIVISION.
        MAIN-PARA.
            DISPLAY "BEFORE"
-           MOVE "A" TO SORT-REC
            RELEASE SORT-REC
            DISPLAY "AFTER"
            STOP RUN.

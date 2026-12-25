@@ -74,15 +74,15 @@
            WRITE F1-REC
            DISPLAY "F1 W=" WS-ST
            CLOSE F1
-           MOVE SPACES TO F1-REC
            OPEN INPUT F1
+           MOVE SPACES TO F1-REC
            READ F1 AT END CONTINUE END-READ
            DISPLAY "F1 R=" WS-ST " [" F1-REC "]"
            CLOSE F1
 
            MOVE 4 TO WS-LEN
-           MOVE "WXYZ" TO F2-REC
            OPEN OUTPUT F2
+           MOVE "WXYZ" TO F2-REC
            WRITE F2-REC
            DISPLAY "F2 W=" WS-ST
            CLOSE F2

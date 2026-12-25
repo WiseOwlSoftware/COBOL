@@ -7,7 +7,7 @@
 *>---
       *> §2023:14.9.51.4 GR15: "If the execution of a WRITE statement is unsuccessful, the write operation does not take place, the
       *> content of the record area is unaffected, and the I-O status of the write file connector is set to a value indicating
-      *> the cause of the condition". Each leg shows the status, then the record area; the reads at the end show the files.
+      *> the cause of the condition". Each leg shows the status, then the record area (of an open file); the reads at the end show the files.
       *>   INDEXED    48 (not open; open INPUT), 22 (key exists: the file keeps aOLD)
       *>   RELATIVE   sequential access, RELATIVE KEY PIC 9: record 10 does not fit it => 24 (GR29 a)), the key keeps 9
       *>   SEQUENTIAL RECORD VARYING 2 TO 4 DEPENDING ON L: L = 5 and L = 1 => 44 (GR14), L unchanged
@@ -41,7 +41,7 @@ working-storage section.
 procedure division.
 main-p.
     write fr from "aNEW"
-    display "closed " fs " " fr
+    display "closed " fs
     open output f
     write fr from "aOLD"
     display "first " fs

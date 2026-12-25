@@ -50,6 +50,7 @@
        END DECLARATIVES.
        MAIN SECTION.
        M1.
+           OPEN OUTPUT F
            MOVE "HA1B2C3D4E5" TO R2
            MOVE 7 TO N
            DISPLAY "1 " UX(1)
@@ -60,4 +61,5 @@
            DISPLAY "3 " UX(2)
            MOVE CNT TO CNT-E
            DISPLAY "4 CNT=" CNT-E
+           CLOSE F
            STOP RUN.

@@ -38,8 +38,8 @@
            DISPLAY "WRITE1 " WS-FS
            CLOSE BITF
            MOVE 0 TO WS-LEN
-           MOVE B"000" TO BREC
            OPEN INPUT BITF
+           MOVE B"000" TO BREC
            READ BITF
            DISPLAY "READ " WS-FS " " WS-LEN
            IF BREC = B"101"

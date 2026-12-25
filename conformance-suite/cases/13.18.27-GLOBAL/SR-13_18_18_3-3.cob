@@ -1,14 +1,16 @@
       *>--- conformance-case
       *> id: SR-13_18_18_3-3
-      *> rules: [SR-13.18.18.3-3]
+      *> rules: [GR-13.18.27.4-1, GR-13.18.27.4-2]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---
-      *> §2023:13.18.18.3 SR3 (DESTINATION clause). An output test: the
-      *> program must translate and run at 2023 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:13.18.27.4 GR1: "All data-names subordinate to a global
+      *> name are global names." GR2: a statement in a contained program
+      *> "may reference that name without describing it again."
+      *> TBL and CNT are global; ELT is subordinate to TBL. The contained
+      *> program shows TBL (three occurrences, as CNT says), its length 3
+      *> and ELT (2), which is B. Fails if a name is not found there or
+      *> the DEPENDING ON item of the global table is not.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OUTERP.
        DATA DIVISION.

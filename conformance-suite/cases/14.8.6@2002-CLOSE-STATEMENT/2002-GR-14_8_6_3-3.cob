@@ -26,8 +26,8 @@
            MOVE "ABCDE" TO R
            WRITE R
            CLOSE F WITH NO REWIND
-           MOVE SPACES TO R
            OPEN INPUT F
+           MOVE SPACES TO R
            READ F
            DISPLAY R
            CLOSE F

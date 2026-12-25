@@ -69,7 +69,6 @@
            MOVE WC (20:2) TO I-OFF-M.
            OPEN INPUT LISTING-FILE.
            READ LISTING-FILE AT END MOVE SPACES TO LISTING-LINE.
-           CLOSE LISTING-FILE.
            INSPECT LISTING-LINE TALLYING FOUND
                FOR ALL INSTANT-TEXT.
            IF FOUND = 1
@@ -78,4 +77,5 @@
                DISPLAY "FAIL THE HEADING PRINTS " LISTING-LINE
                DISPLAY "     WHEN-COMPILED IS " WC
            END-IF.
+           CLOSE LISTING-FILE.
            STOP RUN.

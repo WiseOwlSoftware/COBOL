@@ -40,7 +40,6 @@
        P-NOT-OPEN.
            READ SQ-FILE.
            DISPLAY "NOT OPEN READ    " SQ-STATUS.
-           MOVE "REC-0000" TO SQ-REC.
            WRITE SQ-REC.
            DISPLAY "NOT OPEN WRITE   " SQ-STATUS.
        P-OUTPUT.

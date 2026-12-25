@@ -98,9 +98,9 @@
                DISPLAY " "
            END-PERFORM.
            CLOSE FXRAW.
+           OPEN INPUT FX.
            MOVE "ZZ" TO K.
            MOVE "QQQQQQ" TO D1 D2.
-           OPEN INPUT FX.
            READ FX.
            DISPLAY K "[" D1 "][" D2 "]" Z " " FUNCTION LENGTH(D1)
                "/" FUNCTION LENGTH(D2).
@@ -127,10 +127,10 @@
            END-PERFORM.
            DISPLAY " ".
            CLOSE VFRAW.
-           MOVE "ZZ" TO VK.
-           MOVE "QQQQQQ" TO V1 V2.
            MOVE 0 TO VLEN.
            OPEN INPUT VF.
+           MOVE "ZZ" TO VK.
+           MOVE "QQQQQQ" TO V1 V2.
            READ VF.
            DISPLAY VK "[" V1 "][" V2 "] " VLEN.
            CLOSE VF.
