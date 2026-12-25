@@ -321,7 +321,7 @@ WEST100D1
 ## Proven by
 
 <!-- generated:proven-by -->
-74 conformance-suite test(s) name a rule of this entry in their header:
+75 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.24-MERGE/pb994_sort_merge_keyed_using_giving`
 - `conformance-suite/cases/14.9.24-MERGE/pb995_sort_merge_record_size_ranges`
@@ -348,6 +348,7 @@ WEST100D1
 - `conformance-suite/cases/14.9.40-SORT/sort-giving-record-above-largest-control`
 - `conformance-suite/cases/14.9.40-SORT/sort-giving-record-below-smallest`
 - `conformance-suite/cases/14.9.40-SORT/sort-giving-record-below-smallest-control`
+- `conformance-suite/cases/14.9.40-SORT/sort-giving-sort-merge-file`
 - `conformance-suite/cases/14.9.40-SORT/sort-using-record-above-fixed`
 - `conformance-suite/cases/14.9.40-SORT/sort-using-record-above-fixed-control`
 - `conformance-suite/cases/14.9.40-SORT/sort-using-record-above-largest`
