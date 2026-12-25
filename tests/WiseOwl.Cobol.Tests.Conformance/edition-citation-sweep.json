@@ -26,7 +26,49 @@
       "COBOL1566": {
         "reason": "The WITH NO SIGN phrase is COBOL-2023's alone, so the rule it breaks has no number in an earlier edition; the phrase's own edition gate refuses it beside this message.",
         "witness": "pb570-group-no-sign-signed-picture"
+      },
+      "COBOL6169": {
+        "reason": "COBOL-2014 removed the communication facility, whose own edition gate refuses it beside this message, so the message names the last edition that has the rule.",
+        "witness": "pb5290-cd-later-record-condition-value"
       }
+    },
+    "2023": {
+      "COBOL6169": {
+        "reason": "COBOL-2014 removed the communication facility, whose own edition gate refuses it beside this message, so the message names the last edition that has the rule.",
+        "witness": "pb5290-cd-later-record-condition-value"
+      }
+    }
+  },
+  "no-rule": {
+    "COBOL0001": {
+      "reason": "The parser met a token that no format admits there, and the message names the token: no one rule is broken by name.",
+      "edition": "85",
+      "witness": "pb2729-float-significand-point-compute"
+    },
+    "COBOL0305": {
+      "reason": "The parser met a token that no format admits there, and the message names the token: no one rule is broken by name.",
+      "edition": "2002",
+      "witness": "2002-FMT-12_2_6_1"
+    },
+    "COBOL0306": {
+      "reason": "The parser met a token that no format admits there, and the message names the token: no one rule is broken by name.",
+      "edition": "2023",
+      "witness": "pb4438-stray-end-if-directly-after-a-recovered-end-if"
+    },
+    "COBOL0307": {
+      "reason": "The parser met a token that no format admits there, and the message names the token: no one rule is broken by name.",
+      "edition": "2014",
+      "witness": "l1c10-file-control-no-period"
+    },
+    "COBOL0312": {
+      "reason": "The parser met a token that no format admits there, and the message names the token: no one rule is broken by name.",
+      "edition": "2002",
+      "witness": "2002-FMT-12_3_4_10_1"
+    },
+    "COBOL1756": {
+      "reason": "A form this compiler does not implement yet, named as such: the program breaks no rule.",
+      "edition": "85",
+      "witness": "1985-SR-VI_5_11_3-3"
     }
   }
 }

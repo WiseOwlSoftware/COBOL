@@ -1,6 +1,6 @@
 ---
 title: "COBOL3620"
-description: "COPY copybook '{0}' not found."
+description: "COPY copybook '{0}' not found ({2})."
 sidebar:
   order: 652
 ---
@@ -16,7 +16,7 @@ sidebar:
 - **Severity:** error
 - **Reported by:** the parser descriptor `COBOL3620`
 
-COPY copybook '{0}' not found. Searched: {1}
+COPY copybook '{0}' not found ({2}). Searched: {1}
 <!-- /generated:summary -->
 
 ## Cause and fix

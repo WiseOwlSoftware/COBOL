@@ -661,9 +661,9 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL3407](cobol3407/) | error | A separator period is written between two entries of an I-O-CONTROL, SPECIAL-NAMES or REPOSITORY paragraph, or an… |
 | [COBOL3408](cobol3408/) | error | An I-O-CONTROL, SPECIAL-NAMES, REPOSITORY, SOURCE-COMPUTER or OBJECT-COMPUTER paragraph that holds entries ends without… |
 | [COBOL3473](cobol3473/) | error | A debugging line (indicator D or &gt;&gt;D) stands between the parts of a continued literal. |
-| [COBOL3620](cobol3620/) | error | COPY copybook '{0}' not found. |
-| [COBOL3621](cobol3621/) | error | Circular COPY: copybook '{0}' is already being included |
-| [COBOL3622](cobol3622/) | error | COPY nesting too deep (limit {0}); possible recursive include |
+| [COBOL3620](cobol3620/) | error | COPY copybook '{0}' not found ({2}). |
+| [COBOL3621](cobol3621/) | error | Circular COPY: copybook '{0}' is already being included ({1}) |
+| [COBOL3622](cobol3622/) | error | COPY nesting too deep (limit {0}); possible recursive include ({1}) |
 | [COBOL3710](cobol3710/) | error | NOT is written before ANY, TRUE or FALSE in an EVALUATE selection object. |
 | [COBOL3734](cobol3734/) | error | COBOL-85 fixed-form reference format places a division, section or paragraph header, a level indicator, level-number 01… |
 | [COBOL3735](cobol3735/) | error | COBOL-85 fixed-form reference format reserves area A (character positions 8-11) for division, section and paragraph… |
@@ -737,7 +737,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL6002](cobol6002/) | error | SELF or SUPER stands where it has no object to reference: outside a method definition, or SUPER in a class that… |
 | [COBOL6003](cobol6003/) | error | A NUMERIC class condition is written over a data item whose usage is neither display nor national and whose category is… |
 | [COBOL6085](cobol6085/) | warning | A syntax error stands at, or right after, a word that a &gt;&gt;COBOL-WORDS directive of the compilation group made a synonym… |
-| [COBOL6169](cobol6169/) | error | A communication section or communication description entry breaks a syntax rule of the communication facility: ISO/IEC… |
+| [COBOL6169](cobol6169/) | error | A communication section or communication description entry breaks a syntax rule of the communication facility: ISO… |
 | [COBOL6170](cobol6170/) | error | A statement of the communication facility names something other than a cd-name, or a cd-name of a format its syntax… |
 | [COBOL6171](cobol6171/) | error | An operand of a statement of the communication facility is not of the class or category its syntax rule requires… |
 | [COBOL6265](cobol6265/) | error | An operand of SEND or RECEIVE is not of the class its syntax rule requires: SEND's literal-1 an alphanumeric or… |

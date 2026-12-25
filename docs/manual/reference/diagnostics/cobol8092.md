@@ -15,10 +15,10 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `directive-on-debugging-line`
-- **Rule:** ISO/IEC 1989:2002 clause 7.2.2 SR8 d)
+- **Rule:** ISO [§2002:7.2.2 SR8](../../../standard/2002/clause-7/#7-2-2-sr8) d)
 - **At `--std 85`:** ANSI X3.23-1985 has no compiler directive written with the &gt;&gt; indicator (&gt;&gt;DEFINE, &gt;&gt;IF, &gt;&gt;TURN, &gt;&gt;FLAG-..., &gt;&gt;COBOL-WORDS, &gt;&gt;DISPLAY and the others), so the 1985 text has no rule of the directive this rule governs.
 
-A compiler directive is written on a debugging line (indicator D, or the floating indicator &gt;&gt;D). ISO/IEC 1989:2002 clause 7.2.2 SR8: "A compiler directive may be specified anywhere in a compilation group, in source text or in library text, except ... d) on a debugging line." Write the directive on a line of its own.
+A compiler directive is written on a debugging line (indicator D, or the floating indicator &gt;&gt;D). ISO [§2002:7.2.2 SR8](../../../standard/2002/clause-7/#7-2-2-sr8): "A compiler directive may be specified anywhere in a compilation group, in source text or in library text, except ... d) on a debugging line." Write the directive on a line of its own.
 <!-- /generated:summary -->
 
 ## Cause and fix
