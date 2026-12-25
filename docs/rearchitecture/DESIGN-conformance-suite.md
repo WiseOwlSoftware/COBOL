@@ -731,6 +731,8 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   | `SUITE-LOCALE-NATIONAL` | a national literal the LOCALE clause accepts, of the locale `SUITE-LOCALE` gives |
   | `SUITE-ORDER-TABLE-NATIONAL` | a national literal the ORDER TABLE clause accepts, of the table `SUITE-ORDER-TABLE` names |
   | `SUITE-CODE-NAME` | a code-name the ALPHABET clause accepts for an alphanumeric alphabet, whose collating sequence puts the letter A and the digit 0 in the other order than NATIVE does, and whose coded character set represents each of A, B, 1 to 4, + and - by another character code than the native set (§2023:12.3.7.3 SR15); the sets the standard names may all be the native one (§2023:12.3.7.4 GR7), so only such a name shows that a CODE-SET clause converts |
+  | `SUITE-OTHER-MONETARY-GROUPS` | a literal of a locale whose LC_MONETARY has a grouping separator and does not put it after the digit 1 of 1234567.89, for its groups are not all of three digits |
+  | `SUITE-OTHER-MONETARY-SIGNS` | the same for a locale that edits -123 by the picture `+9(3)` in another way than `SUITE-LOCALE`'s; whether a locale has a sign for a positive number is not promised, a test asks TEST-NUMVAL-C |
 
   Each adapter's `implementor-names` (§5) holds the names its compiler has. Every one is optional: a test whose program writes
   a placeholder the adapter gives no name is NOT APPLICABLE for that compiler, the reason naming the placeholder (the
@@ -815,7 +817,8 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   and returns from is as much a continuation as one the program displays. The reading's output is a RECORD of one file per test
   (§4), `wiseowl/status-reads/<edition>/<test id>.json`, for each portable test the edition accepts whose program declares a file:
   the digest of its source, declared files and standard input, the reading that made it (a digest of the classifier), its verdict
-  and why. It is recorded with `status_reads.py --edition E --record` on a built tree (it runs the tests) and read by
+  and why. It is recorded with `status_reads.py --edition E --record` on a built tree (it runs the tests without a current
+  entry; `--all` runs every one, for a change of the runtime's I-O) and read by
   `generate.py --check` (`critical_status.check_tree`, as the coverage record is read): a portable test with no current entry, a
   stale one, an entry another reading made, or a verdict of `continues` is refused, so a new test cannot enter a portable suite
   in this shape. `--survey OUT.json`

@@ -175,7 +175,7 @@ HELLO
 ## Proven by
 
 <!-- generated:proven-by -->
-15 conformance-suite test(s) name a rule of this entry in their header:
+17 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.13-CODE-SET/code-set-alphanumeric-over-a-binary-item`
 - `conformance-suite/cases/13.18.13-CODE-SET/code-set-alphanumeric-signed-not-separate`
@@ -185,11 +185,13 @@ HELLO
 - `conformance-suite/cases/VII.3.4@1985-CODE-SET-CLAUSE/1985-GR-VII_3_4_4-3`
 - `conformance-suite/cases/VII.3.4@1985-CODE-SET-CLAUSE/1985-SR-VII_3_4_3-1`
 - `conformance-suite/cases/VII.3.4@1985-CODE-SET-CLAUSE/1985-SR-VII_3_4_3-2`
+- `conformance-suite/cases/VII.3.4@1985-CODE-SET-CLAUSE/1985-SR-VII_3_4_3-2-control`
 - `conformance-suite/cases/VII.3.4@1985-CODE-SET-CLAUSE/g85_bf03_05`
 - `conformance-suite/cases/VII.3.4@1985-CODE-SET-CLAUSE/pb5202-report-code-set-sign-separate`
 - `conformance-suite/cases/VII.3.4@1985-CODE-SET-CLAUSE/pb5202-report-code-set-signed-item-refused`
 - `conformance-suite/cases/VII.3.4@1985-CODE-SET-CLAUSE/pb5300-external-code-set-differs`
 - `conformance-suite/cases/VII.3.4@1985-CODE-SET-CLAUSE/pb7031_code_set_data_records_fd_85`
 - `conformance-suite/cases/VII.3.4@1985-CODE-SET-CLAUSE/suite85_code_set_and_the_native_medium`
+- `conformance-suite/cases/VII.3.4@1985-CODE-SET-CLAUSE/suite85_code_set_converts_both_ways`
 - `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/w85_pb7024_native_media_round_trip`
 <!-- /generated:proven-by -->

@@ -489,7 +489,7 @@ BRAVO IS RECORD 0002
 ## Proven by
 
 <!-- generated:proven-by -->
-132 conformance-suite test(s) name a rule of this entry in their header:
+134 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.5.3.2-Explicit-scope-termination/l1c31_scope_termination`
 - `conformance-suite/cases/14.8.47@2002-WRITE-STATEMENT/2002-SR-14_8_47_2-13`
@@ -531,6 +531,7 @@ BRAVO IS RECORD 0002
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/g85_f16_08`
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/g85_f22_07`
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/g85_f25_05`
+- `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/indexed-write-keeps-the-file-position-85`
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/pb1190_varying_advancing_bounds-max-indexed-use-85`
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/pb1190_varying_advancing_bounds-use-85`
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/pb6752-idx-write-rewrite-status`
@@ -605,6 +606,7 @@ BRAVO IS RECORD 0002
 - `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/1985-GR-VIII_4_9_4-9`
 - `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/1985-SR-VIII_4_9_3-1`
 - `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/1985-SR-VIII_4_9_3-3`
+- `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/1985-SR-VIII_4_9_3-3-control`
 - `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/e85-rel-write-record-not-of-file`
 - `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/e85-rel-write-record-not-of-file-control`
 - `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/e85-rel-write-size-not-allowed`

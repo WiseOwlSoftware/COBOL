@@ -272,7 +272,7 @@ public struct CheckingFlags
     /// cancelled program, which has no statement of its own to say whether the condition is checked.</summary>
     public bool ReportNotTerminated;
 
-    /// <summary>EC-REPORT-LINE-OVERLAP — a report line printed on or above a line already printed on the page,
+    /// <summary>EC-REPORT-LINE-OVERLAP — a report line printed on a line number the page already holds,
     /// other than a relative line with an integer-2 of zero (§2023:13.18.35.4 GR3).</summary>
     public bool ReportLineOverlap;
 
