@@ -1,14 +1,18 @@
 *>--- conformance-case
 *> id: pb1270-report-heading-after-page-heading
 *> rules: [GR-13.18.39.4-4, GR-13.18.57.4-8, 2014-GR-13.18.39.3-4,
-*>    2014-GR-13.18.57.3-8]
+*>    2014-GR-13.18.57.3-8, 2002-GR-13.16.55.3-8,
+*>    2002-SR-13.16.33.2-6, 2014-SR-13.18.35.2-6, SR-13.18.35.3-6]
+*> flag: {kind: syntax, at: {from: 2002}, why: "SR6 c) of the LINE
+*>    clause: the line numbers of both headings are in the source"}
+*> control: pb1270-report-heading-after-page-heading-control
+*> requires: [A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1270 - ISO 13.18.35.3 SR6 c) with 13.18.57.4 GR8 b): "The lower limit for a report heading that does not appear
       *> on a page by itself is the line preceding the first line of the page heading."   cite.py: OK  13.18.35.3 6) c)  (Syntax
       *> rules)  and  13.18.57.4 8)  (General rules)
-      *> The page heading starts on line 3, so a report heading that shares its page with it ends by line 2; RH LINE 4 lies below
+      *> The page heading starts on line 3, so a report heading that shares its page with it ends by line 2; RH LINE 3 lies below
       *> that lower limit. (The report heading has no NEXT GROUP NEXT PAGE, so it is not on a page by itself, GR8 a.)
       *> Refused from 2002 only: at 85 the limit is FIRST DETAIL minus 1 whatever the page heading (§1985:XIII.3.10.6 GR2a,
       *> kb/Work PB5981; XIII.3.8@1985-PAGE-CLAUSE/pb5981_report_heading_lower_limit_first_detail_85).
@@ -28,7 +32,7 @@
        01  WS-ON PIC 9 VALUE 1.
        REPORT SECTION.
        RD  R1 PAGE LIMIT IS 20 LINES HEADING 2 FIRST DETAIL 8.
-       01  RH1 TYPE RH LINE 4.
+       01  RH1 TYPE RH LINE 3. *> <<
            03  COLUMN 1 PIC X VALUE "R".
        01  PH1 TYPE PH LINE 3.
            03  COLUMN 1 PIC X VALUE "H".
@@ -41,4 +45,5 @@
            GENERATE D1.
            TERMINATE R1.
            CLOSE RPT.
+           DISPLAY "DONE".
            STOP RUN.

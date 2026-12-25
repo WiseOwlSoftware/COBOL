@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 1985-FMT-VII_2_11_2
-      *> rules: [1985-FMT-VII.2.11.2]
+      *> rules: [1985-FMT-VII.2.11.2, 1985-FMT-VII.2.10.2]
       *> accept: [85]
       *> requires: [multiple-file-tape-removed-2002]
       *> source-format: fixed
