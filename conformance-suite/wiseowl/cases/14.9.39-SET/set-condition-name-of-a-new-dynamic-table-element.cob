@@ -10,10 +10,10 @@
       *> the length of the conditional variable is zero, the SET
       *> statement leaves it unchanged."
       *> The conditional variable is a receiving item, so a subscript
-      *> above the capacity of the table makes the capacity larger
-      *> (§2023:8.5.1.9.3, §2014:8.5.1.6.3.2), and the new element has
-      *> the length zero of its initial state: the SET creates it and
-      *> stores no literal in it.
+      *> above the capacity of the table creates the element
+      *> (§2023:8.5.1.9.3, §2014:8.5.1.6.3.2). No rule gives the length
+      *> that the item has there before the SET (§2023:8.5.1.9.5); that
+      *> it is zero is the choice of WiseOwl COBOL (D-DL2).
       *> The capacity is 1, then 3 after the SET of the third element,
       *> whose length is zero. After the MOVE it holds a character, and
       *> the SET stores "AB".

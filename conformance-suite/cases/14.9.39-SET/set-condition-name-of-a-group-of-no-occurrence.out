@@ -1,4 +1,4 @@
-abcde
-abcde
-UVcde
-PQcde
+0 TRUE  abcde
+0 FALSE abcde
+5 TRUE  UVWXY
+5 FALSE PQRST

@@ -2,7 +2,7 @@
  "rule-id": "2014-DOC-A.1-5",
  "rule-digest": "967b45abaf15",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-5; src/WiseOwl.Cobol.Runtime/IO/AcceptSource.cs#Device; src/WiseOwl.Cobol.Runtime/IO/AcceptSource.cs#DeviceTransfer; src/WiseOwl.Cobol.Lowering/Verbs/AcceptNodes.cs#Device",
- "test-ref": "conformance:cases/VI.6.5@1985-ACCEPT-STATEMENT/g85_z06; conformance:cases/VI.6.5@1985-ACCEPT-STATEMENT/g85_z08; conformance:cases/14.9.1-ACCEPT/pb8091_accept_dynamic_length",
- "notes": "§2014:A.1 item 5. Both 1985 cases MATCH at 2014 with their standard input; a different transfer size changes the receivers' lines. The dynamic-length receiver takes one transfer (pb8091); the ANY LENGTH and zero-length receiver sentences have unit tests only."
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-5; src/WiseOwl.Cobol.Runtime/IO/AcceptSource.cs#Device; src/WiseOwl.Cobol.Lowering/Verbs/AcceptNodes.cs#Device; src/WiseOwl.Cobol.Runtime/IO/AcceptSource.cs#DeviceContent",
+ "test-ref": "conformance:cases/VI.6.5@1985-ACCEPT-STATEMENT/g85_z06; conformance:cases/VI.6.5@1985-ACCEPT-STATEMENT/g85_z08; conformance:cases/14.9.1-ACCEPT/pb8091_accept_dynamic_length; conformance:wiseowl/cases/14.9.1-ACCEPT/accept_dynamic_length_line_as_entered",
+ "notes": "§2014:A.1 item 5. Both 1985 cases MATCH at 2014 with their standard input; a different transfer size changes the receivers' lines. The dynamic-length receiver takes one line as entered (pb8091, accept_dynamic_length_line_as_entered); the ANY LENGTH and zero-length receiver sentences have unit tests only. retired-witness: src/WiseOwl.Cobol.Runtime/IO/AcceptSource.cs#DeviceTransfer (renamed AcceptSource.RecordTransfer and private: it is the transfer to a receiver of fixed size; a dynamic-length receiver takes the line as entered (AcceptSource.DeviceContent))"
 }
