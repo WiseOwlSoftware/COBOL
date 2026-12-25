@@ -38,8 +38,10 @@ public sealed class ScreenSectionBinderTests
     /// <summary>Each row: the code, the screen entries, and the rule the message cites at 2002, 2014 and 2023.</summary>
     public static TheoryData<string, string, string, string, string> Refusals => new()
     {
-        // §2023:13.17.3 SR5: an elementary item's level-number is 1 through 49.
-        { "COBOL9771", "01 S1.\n  50 F1 PIC X(5) FROM WS-A.", "§2002:13.15.2 SR5", "§2014:13.17.2 SR5", "§2023:13.17.3 SR5" },
+        // §2023:8.5.1.3.2: "level-numbers for records start at 1", and the items immediately subordinate to a group have
+        // "numerically equal level-numbers" (COBOL2771, the rule of every level-number hierarchy).
+        { "COBOL2771", "05 F1 PIC X(5) FROM WS-A.", "§2002:8.5.1.2.1", "§2014:8.5.1.2.1", "§2023:8.5.1.3.2" },
+        { "COBOL2771", "01 S1.\n  05 F1 LINE 1 PIC X(5) FROM WS-A.\n  03 F2 LINE 2 PIC X(5) FROM WS-A.", "§2002:8.5.1.2.1", "§2014:8.5.1.2.1", "§2023:8.5.1.3.2" },
         // §2023:13.17.3 SR2: GLOBAL on a level 1 entry with a screen-name.
         { "COBOL9772", "01 S1.\n  02 F1 GLOBAL PIC X(5) FROM WS-A.", "§2002:13.15.2 SR2", "§2014:13.17.2 SR2", "§2023:13.17.3 SR2" },
         // §2023:13.17.2 format 1: a group has no PICTURE and no BLANK LINE.
@@ -112,6 +114,38 @@ public sealed class ScreenSectionBinderTests
         var result = Check(85, Data, screen);
         Assert.Contains(result.Errors, e => e.Contains("COBOL0900", StringComparison.Ordinal) && e.Contains("the SCREEN SECTION", StringComparison.Ordinal));
         Assert.DoesNotContain(result.Errors, e => e.Contains(code, StringComparison.Ordinal) || e.Contains(y2023, StringComparison.Ordinal));
+    }
+
+    /// <summary>§2023:13.18.33.3 SR6: "Screen description entries shall have level-numbers 1 through 49." The rule of the
+    /// level-number clause is the one report (COBOL1746); §2023:13.17.3 SR5 states the same range for the entry and adds none.</summary>
+    [Theory]
+    [InlineData(2002, "§2002:13.16.31.2 SR6")]
+    [InlineData(2014, "§2014:13.18.33.2 SR6")]
+    [InlineData(2023, "§2023:13.18.33.3 SR6")]
+    public void ALevelNumberAbove49IsRefusedOnce(int edition, string rule)
+    {
+        var result = Check(edition, Data, "01 S1.\n  50 F1 PIC X(5) FROM WS-A.");
+        var only = Assert.Single(result.Errors);
+        Assert.Contains("COBOL1746", only, StringComparison.Ordinal);
+        Assert.Contains(rule, only, StringComparison.Ordinal);
+    }
+
+    /// <summary>§2023:13.18.52.3 SR1: "The SIGN clause may be specified only for: a numeric data or screen description entry whose
+    /// picture character-string contains the symbol 'S'" (2002: §2002:13.16.50.2 SR1; 2014: §2014:13.18.52.2 SR1). The rule is the
+    /// data description entry's, with its diagnostic.</summary>
+    [Theory]
+    [InlineData("PIC X(5) SIGN IS LEADING SEPARATE FROM WS-A")]
+    [InlineData("PIC 9(3) SIGN IS TRAILING FROM WS-N")]
+    [InlineData("PIC ZZ9 SIGN IS LEADING FROM WS-N")]
+    public void ASignClauseOnAnItemWithoutAnSIsRefused(string clauses)
+    {
+        foreach (var (edition, rule) in new[] { (2002, "§2002:13.16.50.2 SR1"), (2014, "§2014:13.18.52.2 SR1"), (2023, "§2023:13.18.52.3 SR1") })
+        {
+            var result = Check(edition, Data, $"01 S1.\n  02 F1 {clauses}.");
+            var only = Assert.Single(result.Errors);
+            Assert.Contains("COBOL2422", only, StringComparison.Ordinal);
+            Assert.Contains(rule, only, StringComparison.Ordinal);
+        }
     }
 
     /// <summary>§2023:13.18.38.3 SR12 (2002: SR11): two dimensions at most.</summary>

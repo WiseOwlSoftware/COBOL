@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.ScreenSection;
+using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
@@ -43,9 +44,10 @@ public sealed partial class DataBinder
         SignSpec? inheritedSign, bool blankWhenZero, string? valueRaw, string where)
     {
         PicInfo? pic = null;
+        string? written = null;
         if (picture?.PIC_STRING() is { } text)
         {
-            string picText = Symbols.Constants.UnitHasConstants ? IntegerOperands.ExpandPicConstants(text.Symbol, where) : text.GetText();
+            string picText = written = Symbols.Constants.UnitHasConstants ? IntegerOperands.ExpandPicConstants(text.Symbol, where) : text.GetText();
             pic = PictureAnalyzer.Analyze(picText, usage, Edition, where, ownSign, currencies: State.Configuration.CurrencySigns,
                 blankWhenZero: blankWhenZero, explicitUsage: explicitUsage, editing: BuildEditingSpecs(picture, where),
                 localeFormat2: PictureLocaleOf(picture, where), decimalPointIsComma: State.Configuration.DecimalPointIsComma);
@@ -53,6 +55,16 @@ public sealed partial class DataBinder
         else if (valueRaw is not null && Sr9ImpliedFor(valueRaw, usage) is { } implied)
             pic = PictureAnalyzer.Analyze(implied.Text, usage, Edition, where, ownSign, currencies: State.Configuration.CurrencySigns,
                 explicitUsage: explicitUsage, decimalPointIsComma: State.Configuration.DecimalPointIsComma);
+        // §2023:13.18.52.3 SR1 and SR2, the one test of the data and the report group description entry: "a numeric data or screen
+        // description entry whose picture character-string contains the symbol 'S'", of usage display or national. The clause
+        // and the PICTURE contradict each other, so the description is a refused one. Beside the LOCALE phrase of the PICTURE
+        // the clause is refused by the entry's own rule (§2023:13.17.3 SR9, ScreenSectionBinder), and that is the one report.
+        if (ownSign is not null && pic is not { LocaleEdit: not null }
+            && ClauseSubjectRules.SignClauseElementaryDefect(pic, written, "screen description entry", Edition.Edition, reportGroup: false) is { } defect)
+        {
+            Edition.Error(DiagnosticCatalog.SignClauseSubject, $"{where}: {defect}");
+            return PicInfo.Recovery(pic!.Length);
+        }
         return pic is not null && ownSign is null && inheritedSign is { } inherited ? DescriptionInheritance.WithInheritedSign(pic, inherited) : pic;
     }
 }

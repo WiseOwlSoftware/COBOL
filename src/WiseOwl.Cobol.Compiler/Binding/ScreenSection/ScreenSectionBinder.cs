@@ -87,7 +87,7 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
         {
             var w = written[i];
             using var at = Edition.At(w.Syntax);
-            ScreenEntryRules(w, isRecord: i == 0);
+            ScreenEntryRules(written, i);
             var entry = w.IsGroup ? BindGroup(record, written, i) : BindElementary(record, written, i, i == firstElementary);
             record.Items.Add(entry.Model);
             scope.Register(entry);
@@ -158,19 +158,22 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
         Core.RULE_screenUsingClause, Core.RULE_valueClause, Core.RULE_blankWhenZeroClause, Core.RULE_justifiedClause,
     ];
 
-    /// <summary>The rules of the entry that read its own clauses alone.</summary>
-    private void ScreenEntryRules(Written w, bool isRecord)
+    /// <summary>The rules of the entry that read its own clauses and its place in the record.</summary>
+    private void ScreenEntryRules(List<Written> written, int index)
     {
+        var w = written[index];
         string where = $"screen description entry '{w.Display}'";
-        // §2023:13.17.3 SR3 and SR5. A screen record begins with a level 1 entry (§2023:13.9.2: the section holds screen
-        // description entries, each a record), so a first entry of another level has no record to belong to.
-        int highest = w.IsGroup ? 48 : 49;
-        if (w.Level < 1 || w.Level > highest || isRecord && w.Level != 1)
-            Edition.Error(DiagnosticCatalog.ScreenLevelNumber, isRecord && w.Level is >= 1 and <= 49
-                ? $"{where}: level-number {w.Level} begins the screen section or follows no level 1 entry; a screen record begins "
-                  + $"with a level 1 entry ({EntryRule(w.IsGroup ? 3 : 5)})"
-                : $"{where}: level-number {w.Level} of {(w.IsGroup ? "a group" : "an elementary")} screen item; it shall be a number "
-                  + $"from 1 through {highest} ({EntryRule(w.IsGroup ? 3 : 5)})");
+        // The place of the level-number in the hierarchy is the rule of every level-number hierarchy (COBOL2771; the set of
+        // level-numbers the section admits is LevelNumberPass's, §2023:13.18.33.3 SR6). "Since records are the most inclusive data
+        // items, level-numbers for records start at 1", and "all items that are immediately subordinate to a given group item
+        // shall be described using numerically equal level-numbers" (§2023:8.5.1.3.2).
+        if (index == 0 && w.Level != 1)
+            Edition.Error(DiagnosticCatalog.LevelNumberHierarchy, $"{where}: level-number {w.Level} opens no screen record; level-numbers "
+                + $"for records start at 1 ({Rule("§2002:8.5.1.2.1", "§2014:8.5.1.2.1", "§2023:8.5.1.3.2")}), so a level-number 2 through 49 "
+                + "entry shall follow an entry it can be subordinate to");
+        else if (w.Parent >= 0)
+            host.ScreenImmediateMemberLevel(written.Find(other => other.Parent == w.Parent)!.Level, w.Level, where,
+                $"the group screen item '{written[w.Parent].Display}'");
         // §2023:13.17.3 SR2.
         if (w.Clause<Core.GlobalClauseContext>(Core.RULE_globalClause) is { } global && (w.Level != 1 || w.Name is null))
         {
