@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: ec_range_perform_varying
 *> rules: [GR-14.9.28.4-3, 2014-GR-14.9.27.3-10, 2014-GR-14.9.27.3-1,
-*>    2014-GR-14.6.12.1.5-T14.87]
+*>    2014-GR-14.6.12.1.5-T14.87, 2002-GR-14.8.27.3-1]
 *> accept: {from: 2002}
 *> requires: [A.3-46, A.4.12]
 *> source-format: free

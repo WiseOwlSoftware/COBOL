@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1_move_numeric_sign_rules
-*> rules: [GR-14.9.25.4-6, GR-14.9.25.4-9, 2014-GR-14.9.24.3-6]
+*> rules: [GR-14.9.25.4-6, 2014-GR-14.9.24.3-6]
 *> accept: {from: 2014}
 *> requires: [A.3-22]
 *> source-format: free

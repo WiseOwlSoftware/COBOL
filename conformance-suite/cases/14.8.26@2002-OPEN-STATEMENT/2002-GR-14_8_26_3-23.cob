@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: 2002-GR-14_8_26_3-23
-      *> rules: [2002-GR-14.8.26.3-23]
-      *> accept: [2002]
-      *> requires: [A.4.7]
+      *> rules: [2002-GR-14.8.26.3-23, 2014-GR-14.9.26.3-23,
+      *>    GR-14.9.27.4-24]
+      *> accept: {from: 2002}
+      *> requires: [A.4.7, A.4.12]
       *> source-format: fixed
       *>---
       *> §2002:14.8.26.3 GR23: "The RETRY phrase is used to control
@@ -21,7 +22,9 @@
       *> the same status. How long the attempts take is not looked
       *> at: the interval between them, and the greatest number of
       *> seconds that has a meaning, which may be zero, are the
-      *> implementor's (GR1, GR2).
+      *> implementor's (GR1, GR2). The later texts have the same
+      *> rules: §2014:14.9.26.3 GR23, §2023:14.9.27.4 GR24, and
+      *> §2014:14.7.8.2, §2023:14.7.9.3 for the phrase.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OPNRTRY.
        ENVIRONMENT DIVISION.

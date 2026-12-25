@@ -1,9 +1,19 @@
       *>--- conformance-case
       *> id: pb5785_read_into_varying_depending_larger
-      *> rules: [GR-13.18.43.4-16, GR-14.9.30.4-14, GR-9.1.13.2-3]
-      *> accept: {from: 85}
+      *> rules: [GR-13.18.43.4-16, GR-9.1.13.2-3]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: READ truncates a record longer than "the maximum
+      *> size specified by the record description entries", and "The
+      *> standard is ambiguous as to when and under what circumstances
+      *> an I-O status 04 is returned" (§2002:H.2 item 3, §2014:G.2
+      *> item 1). The 1985 rule has the same words (§1985:VII.4.4.4
+      *> GR13). The output is that of the reading in which the sizes
+      *> of the RECORD clause decide. At 2023 the test is
+      *> pb5785_read_into_varying_depending_larger_2023
+      *> (§2023:9.1.13.2 GR3).
       *> READ ... INTO of a RECORD IS VARYING ... DEPENDING ON file whose record descriptions (6 and 10
       *> positions) are all shorter than the clause's maximum (20) and than the record read (15).
       *> §1985:VII.3.8.4 GR11: the DEPENDING ON item "will indicate the number of character positions in the
