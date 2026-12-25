@@ -175,7 +175,7 @@ LAST RELEASED: BRAVO
 ## Proven by
 
 <!-- generated:proven-by -->
-26 conformance-suite test(s) name a rule of this entry in their header:
+34 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.32-RELEASE/suite14_release_from_converts`
 - `conformance-suite/cases/9.1@2002-Files/pb7681-release-of-merge-file-2002`
@@ -199,6 +199,14 @@ LAST RELEASED: BRAVO
 - `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/pb5768_release_in_declarative_performed_io_85`
 - `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/pb5768_release_in_declarative_reached_by_call_85`
 - `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/pb6008-release-in-unreached-section-after-85`
+- `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/release-from-integer-function`
+- `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/release-from-integer-function-control`
+- `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/release-from-own-record-area`
+- `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/release-from-own-record-area-control`
+- `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/release-outside-input-procedure`
+- `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/release-outside-input-procedure-control`
+- `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/release-subordinate-item-of-sort-record`
+- `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/release-subordinate-item-of-sort-record-control`
 - `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/w85_l1_release_from_sender_available`
 - `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/w85_l1_release_same_record_area`
 - `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/pb7033_release_return_paths_85`
