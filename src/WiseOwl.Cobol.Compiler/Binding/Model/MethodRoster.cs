@@ -13,14 +13,14 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// <para>Every reader that selects a method by name — an invocation through a typed receiver, SELF or SUPER, a property's
 /// accessor, the diagnostic-free probe of the statement funnel and the conformance walks — asks <see cref="Find"/>, never a
 /// <c>factory ? FindFactoryMethod : FindMethod</c> of its own.</para></summary>
-public readonly record struct MethodRoster(OoClassSymbol? Class, IReadOnlyList<OoMethodSymbol>? Prototypes, bool Factory)
+public readonly record struct MethodRoster(OoClassSymbol? Class, OoInterfaceSymbol? Interface, IReadOnlyList<OoMethodSymbol>? Prototypes, bool Factory)
 {
     /// <summary>The factory (<paramref name="factory"/>) or instance interface of <paramref name="cls"/> (§2023:9.3.6).</summary>
-    public static MethodRoster Of(OoClassSymbol cls, bool factory) => new(cls, null, factory);
+    public static MethodRoster Of(OoClassSymbol cls, bool factory) => new(cls, null, null, factory);
 
-    /// <summary>An interface's prototype closure (§2023:9.3.8.2.2), which has no factory half: the surface the symbol table's name
-    /// tier presents for it, one prototype per method-name (<c>ObjectClassNames.AllPrototypes</c>).</summary>
-    public static MethodRoster Of(IReadOnlyList<OoMethodSymbol> prototypes) => new(null, prototypes, false);
+    /// <summary>The prototype closure of <paramref name="iface"/> (§2023:9.3.8.2.2), which has no factory half: <paramref name="presented"/>, the surface the symbol
+    /// table's name tier presents for it, one prototype per method-name (<c>ObjectClassNames.AllPrototypes</c>), and beside each the others of its name.</summary>
+    public static MethodRoster Of(OoInterfaceSymbol iface, IReadOnlyList<OoMethodSymbol> presented) => new(null, iface, presented, false);
 
     /// <summary>The method this roster holds under the externalized name <paramref name="key"/>, or null.</summary>
     public OoMethodSymbol? Find(ExternalizedMethodName key) =>
@@ -51,11 +51,14 @@ public readonly record struct MethodRoster(OoClassSymbol? Class, IReadOnlyList<O
     /// and as exactly. At COBOL-2002 every method of the name has one signature, so the first is the only one (§2002:9.3.5). A
     /// lineage in which each redefinition is an OVERRIDE has one candidate at every edition (§2023:11.7.3 SR3: the same signature);
     /// more than one comes of several superclasses, or of a subclass's method of another signature, declared without
-    /// OVERRIDE (§2023:11.7.3 SR4a). An interface presents one prototype per name.</summary>
+    /// OVERRIDE (§2023:11.7.3 SR4a). An interface "has all the method specifications defined for the inherited interface definition or
+    /// definitions" (§2023:9.3.10), so its candidates are the prototype it presents, which conforms to every other, then the others, the
+    /// nearest first (§2023:11.7.3 SR4b, §2023:11.6.3 SR5).</summary>
     public IReadOnlyList<OoMethodSymbol> Candidates(ExternalizedMethodName key)
     {
         bool factory = Factory;
-        return Class is { } cls ? Distinct(cls.Lineage().Select(c => c.OwnMethod(key, factory))) : Find(key) is { } prototype ? [prototype] : [];
+        return Class is { } cls ? Distinct(cls.Lineage().Select(c => c.OwnMethod(key, factory)))
+            : Interface is { } iface ? Distinct(iface.InheritedClosure(includeSelf: true).Select(i => i.FindOwnPrototype(key)).Prepend(Find(key))) : [];
     }
 
     /// <summary>The methods of <paramref name="inspected"/>, the classes' own methods of one name in the order they are inspected, that an

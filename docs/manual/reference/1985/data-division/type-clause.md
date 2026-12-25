@@ -317,7 +317,7 @@ the two details, then the page footing and, last, the report footing ([§1985:XI
 ## Proven by
 
 <!-- generated:proven-by -->
-74 conformance-suite test(s) name a rule of this entry in their header:
+75 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.57-TYPE/c13r-type-report-body-group-legal`
 - `conformance-suite/cases/13.18.57-TYPE/c13r-type-report-groups-legal`
@@ -389,6 +389,7 @@ the two details, then the page footing and, last, the report footing ([§1985:XI
 - `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/type-85-page-footing-source-renames-control-ok`
 - `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/type-85-report-footing-source-part-of-control`
 - `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/type-85-report-footing-source-part-of-control-ok`
+- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/use-procedure-runs-before-the-lines-are-formatted-85`
 - `conformance-suite/cases/XIII.3.7@1985-CONTROL-CLAUSE/pb5573_qualified_control_name_85`
 - `conformance-suite/cases/XIII.4.3@1985-GENERATE-STATEMENT/g85_bf35_02`
 - `conformance-suite/cases/XIII.4.3@1985-GENERATE-STATEMENT/g85_f29_05`

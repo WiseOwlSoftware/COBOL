@@ -160,7 +160,7 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-9 conformance-suite test(s) name a rule of this entry in their header:
+10 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/IV.6.2.3@1985-Structure/1985-FMT-IV_6_2_3_1`
 - `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/pb7029-computer-paragraph-forms-85`
@@ -168,6 +168,7 @@ No diagnostic's descriptor cites a rule of this entry.
 - `conformance-suite/cases/XV.2.1@1985-WITH-DEBUGGING-MODE-CLAUSE/1985-FMT-XV_2_1_2`
 - `conformance-suite/cases/XV.2.1@1985-WITH-DEBUGGING-MODE-CLAUSE/1985-GR-XV_2_1_3-1`
 - `conformance-suite/cases/XV.2.1@1985-WITH-DEBUGGING-MODE-CLAUSE/1985-GR-XV_2_1_3-2`
+- `conformance-suite/cases/XV.2.1@1985-WITH-DEBUGGING-MODE-CLAUSE/pb4919_use_debugging_without_for_85`
 - `conformance-suite/cases/XV.2.1@1985-WITH-DEBUGGING-MODE-CLAUSE/pb5291_debug_section_is_comment_without_mode_85`
 - `conformance-suite/cases/XV.2.1@1985-WITH-DEBUGGING-MODE-CLAUSE/pb5588_floating_text_in_debugging_comment_85`
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/1985-GR-XV_3_2_4-2-use-85`

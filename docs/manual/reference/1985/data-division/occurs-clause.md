@@ -263,7 +263,7 @@ a receiver it takes only `XXYY` of the six characters sent.
 ## Proven by
 
 <!-- generated:proven-by -->
-89 conformance-suite test(s) name a rule of this entry in their header:
+105 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-depending-external-outer`
 - `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-depending-external-outer-control`
@@ -304,6 +304,17 @@ a receiver it takes only `XXYY` of the six characters sent.
 - `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-over-depending-table`
 - `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-over-depending-table-control`
 - `conformance-suite/cases/13.18.38-OCCURS/l1c20_occurs_clauses_per_occurrence`
+- `conformance-suite/cases/13.18.38-OCCURS/occurs-depending-counter-after-the-record`
+- `conformance-suite/cases/13.18.38-OCCURS/occurs-depending-entry-after-its-group`
+- `conformance-suite/cases/13.18.38-OCCURS/occurs-depending-entry-after-its-group-ok`
+- `conformance-suite/cases/13.18.38-OCCURS/occurs-depending-on-the-counter-of-a-container`
+- `conformance-suite/cases/13.18.38-OCCURS/occurs-depending-table-key-outside-the-table`
+- `conformance-suite/cases/13.18.38-OCCURS/occurs-depending-table-key-with-a-subscript`
+- `conformance-suite/cases/13.18.38-OCCURS/occurs-depending-table-key-with-occurs`
+- `conformance-suite/cases/13.18.38-OCCURS/occurs-depending-table-later-key-is-the-table`
+- `conformance-suite/cases/13.18.38-OCCURS/occurs-depending-table-level-01`
+- `conformance-suite/cases/13.18.38-OCCURS/occurs-depending-table-over-a-depending-table`
+- `conformance-suite/cases/13.18.38-OCCURS/occurs-depending-table-rules-kept`
 - `conformance-suite/cases/13.18.38-OCCURS/pb1261_depending_attributes_and_area`
 - `conformance-suite/cases/13.18.38-OCCURS/pb1263_occurs_key_items_admitted`
 - `conformance-suite/cases/13.18.38-OCCURS/suite14_odo_ends_the_record`
@@ -327,6 +338,9 @@ a receiver it takes only `XXYY` of the six characters sent.
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/occurs-depending-on-the-last-position-of-the-range-85`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/occurs-depending-on-the-last-position-of-the-range-85-control`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/pb2041-occurs-key-subscripted-cites-1985`
+- `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/pb5073-index-name-declared-twice-85`
+- `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/pb5073-index-name-declared-twice-85-ok`
+- `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/pb5192-occurs-after-the-keys-1985`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/pb5192-occurs-between-subject-and-key-1985`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/pb5192-occurs-between-two-keys-1985`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/pb5192-occurs-group-between-subject-and-key-1985`
@@ -347,6 +361,8 @@ a receiver it takes only `XXYY` of the six characters sent.
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/pb9231-occurs-variable-subordinate-85`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/r85-index-name-of-a-record`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/r85-index-name-of-a-record-control`
+- `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/r85-indexing-without-indexed-by-subordinate-item`
+- `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/r85-indexing-without-indexed-by-subordinate-item-ok`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/r85-occurs-depending-on-an-item-of-the-table`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/r85-occurs-depending-on-item-not-external`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/r85-occurs-depending-on-item-not-global`
