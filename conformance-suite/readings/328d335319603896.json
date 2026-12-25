@@ -3,9 +3,11 @@
   {"id": "occurs", "text": "an item with OCCURS does not correspond", "observable": "yes", "restricts": "no"},
   {"id": "redefines", "text": "an item with REDEFINES does not correspond", "observable": "yes", "restricts": "no"},
   {"id": "renames", "text": "an item with RENAMES does not correspond", "observable": "yes", "restricts": "no"},
-  {"id": "class", "text": "index, object, pointer and message-tag items do not correspond: the move and numeric conditions exclude them already", "observable": "no", "restricts": "no", "clause": "§2023:14.7.6", "quote": "the resulting move is valid according to the rules for the MOVE statement"}],
+  {"id": "index", "text": "an index item does not correspond", "observable": "yes", "restricts": "no"},
+  {"id": "object", "text": "an object reference does not correspond", "observable": "yes", "restricts": "no"},
+  {"id": "pointer", "text": "a pointer does not correspond", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_6_5-4", "test-digest": "a49ec0446270a822", "shows": ["occurs"], "how": "read", "reader": "sonnet"},
-  {"test": "g85_bf04_05", "test-digest": "7f31b96cb37b5815", "shows": ["redefines"], "how": "read", "reader": "sonnet"},
-  {"test": "pb229_corresponding_filler_group_rule4", "test-digest": "5da5b2fc9abf1579", "shows": ["occurs", "redefines"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_corresponding_ignores_renames", "test-digest": "ffb415f74af894a0", "shows": ["renames"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-14_6_5-4", "test-digest": "a49ec0446270a822", "shows": ["occurs"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf04_05", "test-digest": "7f31b96cb37b5815", "shows": ["occurs", "redefines", "renames", "index"], "how": "read", "reader": "opus"},
+  {"test": "pb229_corresponding_filler_group_rule4", "test-digest": "5da5b2fc9abf1579", "shows": ["occurs", "redefines"], "how": "read", "reader": "opus"},
+  {"test": "suite14_corresponding_ignores_renames", "test-digest": "ffb415f74af894a0", "shows": ["renames"], "how": "read", "reader": "opus"}]}

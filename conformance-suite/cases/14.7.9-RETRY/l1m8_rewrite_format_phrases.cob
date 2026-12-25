@@ -46,7 +46,8 @@
       *>      KEY then NOT INVALID KEY                     -> 00 N
       *>   R3 RETRY FOREVER NO LOCK (no WITH), both key phrases, key K9
       *>      absent                                        -> 23 I
-      *>   R4 LOCK alone (no WITH), no key phrase, no END  -> 00 -
+      *>   R4 RETRY 1 SECONDS (no FOR), LOCK (no WITH), no key
+      *>      phrase, no END                               -> 00 -
       *>   R5 bare REWRITE record-name                      -> 00 -
       *>   R6 RECORD, NOT INVALID KEY alone                 -> 00 N
       *>   R7 INVALID KEY alone, key K8 absent              -> 23 I
@@ -108,7 +109,7 @@
            DISPLAY "R3 " F-ST " " W-BR.
            MOVE "-" TO W-BR.
            MOVE "K3LOCK-003" TO F-REC.
-           REWRITE F-REC LOCK.
+           REWRITE F-REC RETRY 1 SECONDS LOCK.
            DISPLAY "R4 " F-ST " " W-BR.
            MOVE "K4BARE-004" TO F-REC.
            REWRITE F-REC.

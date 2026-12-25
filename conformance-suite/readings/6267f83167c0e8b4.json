@@ -4,8 +4,9 @@
   {"id": "simple-rounded", "text": "format 1: ROUNDED", "observable": "yes", "restricts": "no"},
   {"id": "giving", "text": "format 2: literals and identifiers, several receivers, ROUNDED", "observable": "yes", "restricts": "no"},
   {"id": "giving-size", "text": "format 2: ON SIZE ERROR, NOT ON SIZE ERROR, END-SUBTRACT", "observable": "yes", "restricts": "no"},
-  {"id": "corresponding", "text": "format 3: CORRESPONDING and CORR, ROUNDED, ON SIZE ERROR, NOT ON SIZE ERROR, END-SUBTRACT", "observable": "yes", "restricts": "no"}],
+  {"id": "corresponding", "text": "format 3: CORRESPONDING and CORR, ROUNDED, ON SIZE ERROR, NOT ON SIZE ERROR, END-SUBTRACT", "observable": "yes", "restricts": "no"},
+  {"id": "without-on", "text": "the optional word ON left out of both SIZE ERROR phrases", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-FMT-VI_6_26_2", "test-digest": "078ac78ae50bf747", "shows": ["simple", "giving", "corresponding"], "how": "read", "reader": "sonnet"},
-  {"test": "2002-FMT-14_8_40_1", "test-digest": "2637a74dd4218ac2", "shows": ["simple", "giving", "corresponding"], "how": "read", "reader": "sonnet"},
-  {"test": "subtract_formats_with_both_phrases", "test-digest": "9b959d21e0ef0ad4", "shows": ["simple", "simple-rounded", "giving", "giving-size", "corresponding"], "how": "read", "reader": "sonnet"}]}
+  {"test": "1985-FMT-VI_6_26_2", "test-digest": "078ac78ae50bf747", "shows": ["simple", "giving", "corresponding"], "how": "read", "reader": "opus"},
+  {"test": "2002-FMT-14_8_40_1", "test-digest": "2637a74dd4218ac2", "shows": ["simple", "giving", "corresponding"], "how": "read", "reader": "opus"},
+  {"test": "subtract_formats_with_both_phrases", "test-digest": "9b959d21e0ef0ad4", "shows": ["simple", "simple-rounded", "giving", "giving-size", "corresponding"], "how": "read", "reader": "opus"}]}

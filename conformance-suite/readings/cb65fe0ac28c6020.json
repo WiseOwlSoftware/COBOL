@@ -2,7 +2,8 @@
  "parts": [
   {"id": "phrases", "text": "both formats, with several receivers, ROUNDED, ON SIZE ERROR, NOT ON SIZE ERROR and END-MULTIPLY", "observable": "yes", "restricts": "no"},
   {"id": "literals", "text": "literals as operands", "observable": "yes", "restricts": "no"},
-  {"id": "identifiers", "text": "identifiers as operands", "observable": "yes", "restricts": "no"}],
+  {"id": "identifiers", "text": "identifiers as operands", "observable": "yes", "restricts": "no"},
+  {"id": "without-on", "text": "the optional word ON left out of both SIZE ERROR phrases", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_25_3-3", "test-digest": "e60a223ff3824d2f", "shows": ["identifiers"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-14_8_25_3-3", "test-digest": "e60a223ff3824d2f", "shows": ["identifiers"], "how": "read", "reader": "opus"},
   {"test": "g2mul03_rounded_each_format", "test-digest": "6083a5fd7b598cd0", "shows": ["phrases", "literals"], "how": "read", "reader": "opus"}]}

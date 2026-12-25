@@ -2,7 +2,9 @@
  "parts": [
   {"id": "sum", "text": "the sum of all operands before GIVING is stored", "observable": "yes", "restricts": "no"},
   {"id": "each", "text": "in each identifier-3", "observable": "yes", "restricts": "no"},
-  {"id": "standard", "text": "standard arithmetic: the operands are added in the order specified", "observable": "yes", "restricts": "no"}],
+  {"id": "standard", "text": "standard arithmetic: the operands are added in the order specified", "observable": "yes", "restricts": "no"},
+  {"id": "standard-decimal", "text": "standard-decimal arithmetic: the operands are added in the order specified", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "ca4_giving_composite", "test-digest": "1540bd805dde1b78", "shows": ["sum"], "how": "read", "reader": "opus"},
   {"test": "g2-add-three-formats", "test-digest": "ef741ce65883eb8d", "shows": ["sum", "each"], "how": "read", "reader": "opus"},
-  {"test": "pb228_add_standard_decimal", "test-digest": "9ccec662f999baf5", "shows": ["sum", "standard"], "how": "read", "reader": "opus"}]}
+  {"test": "pb228_add_standard_decimal", "test-digest": "9ccec662f999baf5", "shows": ["sum", "standard-decimal"], "how": "read", "reader": "opus"}]}

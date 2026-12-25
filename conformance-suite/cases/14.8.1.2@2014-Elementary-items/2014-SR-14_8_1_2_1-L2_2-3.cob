@@ -1,14 +1,20 @@
       *>--- conformance-case
       *> id: 2014-SR-14_8_1_2_1-L2_2-3
-      *> rules: [2014-SR-14.8.1.2.1-L2.2]
+      *> rules: [2014-SR-14.8.1.2.1-L2.2, GR-14.8.2.3.2-L2.2]
+      *> flag: {kind: syntax, at: {from: 2014},
+      *>    why: "The argument and the formal parameter are both
+      *>    described in the compilation group."}
+      *> control: 2014-SR-14_8_1_2_1-L2_2-3-control
+      *> requires: [A.4.5]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:14.8.1.2.1 SRL2.2 (Elementary items). A refusal: the rule
-      *> forbids line 8 of the program below, and WiseOwl refuses it at
-      *> 2014 with COBOL1688 there; a compiler that accepts it fails.
-      *> Placed from written and run by inventory-2014 repair-r2 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:14.8.1.2.1 SR2: for an argument of a program called AS
+      *> NESTED "the definition of the formal parameter and the
+      *> definition of the argument shall have the same BLANK WHEN
+      *> ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN, and USAGE
+      *> clauses". The argument has the DYNAMIC LENGTH clause and the
+      *> formal parameter has none; the control has it in both. Fails
+      *> if the marked line is accepted in silence.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DYN1.
        DATA DIVISION.
@@ -16,7 +22,7 @@
        01 A PIC X DYNAMIC LENGTH.
        PROCEDURE DIVISION.
        MAIN.
-           CALL "SDYN1" AS NESTED USING A
+<<         CALL "SDYN1" AS NESTED USING A
            DISPLAY "DONE"
            STOP RUN.
        IDENTIFICATION DIVISION.

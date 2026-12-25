@@ -1,7 +1,12 @@
 {"rule-digest": "a436e3be20bd4b42",
  "parts": [
-  {"id": "function", "text": "it shall reference an alphanumeric or national function", "observable": "yes", "restricts": "yes"},
-  {"id": "storage", "text": "shall not reference the same storage area", "observable": "yes", "restricts": "yes"}],
+  {"id": "function", "text": "a function of another class than alphanumeric and national is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "alphanumeric", "text": "an alphanumeric function is accepted and its value released", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "a national function is accepted and its value released", "observable": "yes", "restricts": "no"},
+  {"id": "storage", "text": "the record-name and identifier-1 shall not reference the same storage area", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-14_8_30_2-2-legal", "test-digest": "778f32934efd1073", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "release-from-numeric-function", "test-digest": "c746bd2496acd410", "shows": ["function"], "how": "read", "reader": "opus"},
-  {"test": "release-from-own-record-area", "test-digest": "6a8b4b4083317aa9", "shows": ["storage"], "how": "read", "reader": "opus"}]}
+  {"test": "release-from-numeric-function-control", "test-digest": "9d39aab68c73093d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "release-from-own-record-area", "test-digest": "6a8b4b4083317aa9", "shows": ["storage"], "how": "read", "reader": "opus"},
+  {"test": "release-from-own-record-area-control", "test-digest": "6b8fb4b7484dd051", "shows": [], "how": "read", "reader": "opus"}]}

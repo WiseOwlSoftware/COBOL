@@ -2,6 +2,7 @@
  "parts": [
   {"id": "ignored", "text": "with no size error the SIZE ERROR phrase is ignored", "observable": "yes", "restricts": "no"},
   {"id": "notse", "text": "the NOT SIZE ERROR phrase runs", "observable": "yes", "restricts": "no"},
-  {"id": "end", "text": "control then goes to the end of the statement", "observable": "yes", "restricts": "no"}],
+  {"id": "end", "text": "control then goes to the end of the statement", "observable": "yes", "restricts": "no"},
+  {"id": "alone", "text": "a SIZE ERROR phrase without a NOT SIZE ERROR phrase: control goes to the end of the statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "suite14_size_error_phrases", "test-digest": "8f2b1d7b5193d2ec", "shows": ["ignored", "notse", "end"], "how": "read", "reader": "sonnet"}]}
+  {"test": "suite14_size_error_phrases", "test-digest": "8f2b1d7b5193d2ec", "shows": ["ignored", "notse", "end"], "how": "read", "reader": "opus"}]}

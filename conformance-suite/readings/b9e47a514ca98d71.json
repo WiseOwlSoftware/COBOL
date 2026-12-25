@@ -3,9 +3,11 @@
   {"id": "record", "text": "record-name-1, and FILE file-name-1, FROM an identifier and FROM a literal, END-REWRITE", "observable": "yes", "restricts": "no"},
   {"id": "retry", "text": "the retry-phrase", "observable": "yes", "restricts": "no"},
   {"id": "lock", "text": "WITH LOCK and WITH NO LOCK", "observable": "yes", "restricts": "no"},
-  {"id": "invalid", "text": "INVALID KEY and NOT INVALID KEY; RECORD written", "observable": "yes", "restricts": "no"}],
+  {"id": "invalid", "text": "INVALID KEY and NOT INVALID KEY; RECORD written", "observable": "yes", "restricts": "no"},
+  {"id": "without-with", "text": "LOCK and NO LOCK without the optional word WITH", "observable": "yes", "restricts": "no"},
+  {"id": "without-key", "text": "INVALID and NOT INVALID without the optional word KEY", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-14_8_33_1", "test-digest": "d827af6513074d83", "shows": ["record"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-14_8_33_3-10-2", "test-digest": "844bef9f2d338a98", "shows": ["record", "retry"], "how": "read", "reader": "sonnet"},
-  {"test": "2002-GR-14_8_33_3-11", "test-digest": "50331aa91bd41b0a", "shows": ["lock"], "how": "read", "reader": "sonnet"},
-  {"test": "pb5579_rewrite_file_2002", "test-digest": "769ac4992de29a67", "shows": ["record", "invalid"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-14_8_33_3-10-2", "test-digest": "844bef9f2d338a98", "shows": ["record", "retry"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_33_3-11", "test-digest": "50331aa91bd41b0a", "shows": ["lock"], "how": "read", "reader": "opus"},
+  {"test": "pb5579_rewrite_file_2002", "test-digest": "769ac4992de29a67", "shows": ["record", "invalid"], "how": "read", "reader": "opus"}]}

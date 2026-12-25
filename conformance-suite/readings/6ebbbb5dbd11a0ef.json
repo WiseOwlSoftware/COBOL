@@ -2,5 +2,6 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-14_8_28_2-1", "test-digest": "e3c8544ceed215da", "shows": [], "how": "read", "reader": "calibration: fable, opus and sonnet agree"},
-  {"test": "raise-level-2-exception-name", "test-digest": "9fe9f4c534ee9235", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-14_8_28_2-1", "test-digest": "e3c8544ceed215da", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "raise-level-2-exception-name", "test-digest": "9fe9f4c534ee9235", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "raise-level-2-exception-name-control", "test-digest": "e690292b760c3a46", "shows": [], "how": "read", "reader": "opus"}]}

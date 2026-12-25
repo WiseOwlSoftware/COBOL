@@ -3,8 +3,9 @@
   {"id": "simple", "text": "Format 1 (simple), every phrase", "observable": "yes", "restricts": "no"},
   {"id": "giving", "text": "Format 2 (giving) with identifier-1, TO, literal-2, ROUNDED and the SIZE ERROR phrases", "observable": "yes", "restricts": "no"},
   {"id": "giving-literal", "text": "Format 2 (giving), literal-1 before TO or GIVING", "observable": "yes", "restricts": "no"},
-  {"id": "corresponding", "text": "Format 3 (corresponding), CORRESPONDING and CORR and every phrase", "observable": "yes", "restricts": "no"}],
+  {"id": "corresponding", "text": "Format 3 (corresponding), CORRESPONDING and CORR and every phrase", "observable": "yes", "restricts": "no"},
+  {"id": "on-omitted", "text": "SIZE ERROR and NOT SIZE ERROR without the optional word ON", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-14_8_2_1", "test-digest": "cf80a93ab4c360cb", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-13_16_58_3-4", "test-digest": "8daa0c9832ccc240", "shows": ["giving-literal"], "how": "read", "reader": "sonnet"},
-  {"test": "g2-add-three-formats", "test-digest": "ef741ce65883eb8d", "shows": ["simple", "giving", "corresponding"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-13_16_58_3-4", "test-digest": "8daa0c9832ccc240", "shows": ["giving-literal"], "how": "read", "reader": "opus"},
+  {"test": "g2-add-three-formats", "test-digest": "ef741ce65883eb8d", "shows": ["simple", "giving", "corresponding"], "how": "read", "reader": "opus"}]}

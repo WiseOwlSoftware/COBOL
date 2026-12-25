@@ -1,6 +1,12 @@
 {"rule-digest": "0a963d9e97dc4c1a",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "without FILE an intrinsic function of another class than alphanumeric, boolean and national is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "alphanumeric", "text": "an alphanumeric intrinsic function is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "boolean", "text": "a boolean intrinsic function is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "a national intrinsic function is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-SR-14_8_47_2-11", "test-digest": "a7f45af9e2c127c6", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "g2rw09_from_user_defined_numeric_function", "test-digest": "76dd2f6482f3339d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb348-rewrite-from-integer-function", "test-digest": "a59a16d9206f0c81", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb348-rewrite-from-integer-function-control", "test-digest": "dd55c9db52ad265b", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "w-from-numeric-function", "test-digest": "4ea4087a1cba3a13", "shows": ["rule"], "how": "read", "reader": "opus"}]}

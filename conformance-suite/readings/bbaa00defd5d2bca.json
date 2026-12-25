@@ -1,7 +1,8 @@
 {"rule-digest": "bbaa00defd5d2bca",
  "parts": [
   {"id": "added", "text": "each item of identifier-4 is added to and stored in the corresponding item of identifier-5", "observable": "yes", "restricts": "no"},
-  {"id": "standard", "text": "standard arithmetic: operand-1 + operand-2", "observable": "yes", "restricts": "no"}],
+  {"id": "standard", "text": "standard arithmetic: operand-1 + operand-2", "observable": "yes", "restricts": "no"},
+  {"id": "standard-decimal", "text": "standard-decimal arithmetic: operand-1 + operand-2", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_2_3-3", "test-digest": "3a10087ada1ac1a1", "shows": ["standard"], "how": "read", "reader": "opus"},
   {"test": "GR-14_9_2_4-3", "test-digest": "963ceaa768499a4c", "shows": ["added"], "how": "read", "reader": "opus"},

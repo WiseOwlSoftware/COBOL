@@ -2,6 +2,7 @@
  "parts": [
   {"id": "times", "text": "arithmetic-expression-1 TIMES", "observable": "yes", "restricts": "no"},
   {"id": "seconds", "text": "FOR arithmetic-expression-2 SECONDS", "observable": "yes", "restricts": "no"},
-  {"id": "forever", "text": "FOREVER", "observable": "yes", "restricts": "no"}],
+  {"id": "forever", "text": "FOREVER", "observable": "yes", "restricts": "no"},
+  {"id": "for-omitted", "text": "SECONDS without the optional word FOR", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "l1m8_rewrite_format_phrases", "test-digest": "af95edd0f1ccb6b4", "shows": ["times", "seconds", "forever"], "how": "read", "reader": "opus"}]}
