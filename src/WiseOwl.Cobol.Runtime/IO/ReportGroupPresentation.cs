@@ -316,6 +316,10 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
         // it (§2023:13.18.37.4 GR4a 3); §2023:13.18.35.4 GR7 for the rest. An absent line leaves the next relative one on LINE-COUNTER.
         bool whole = PresentLines(group, firstTarget);
         _page.FirstBodySinceInitiate = false;
+        // The save location is for the body group after the one that filled it (§1985:XIII.3.16.4 GR4), so this group's presentation ends it, and only its
+        // own NEXT GROUP clause (ApplyNextGroup) sets it again: §1985:XIII.3.10.8 GR3 asks whether it "was set when the final body group was
+        // presented on the preceding page". It is still filled here at --std 85 alone, for a group that fitted on the page of the one that filled it.
+        _page.NextGroupSave = 0;
         _reprintedHeadingEnd = reprint ? _page.LineCounter : null;
         if (!whole) return true;   // a raised EC-REPORT-PAGE-LIMIT — resume at the next report group (PresentLine)
         if (applyNextGroup) ApplyNextGroup(group, reprint);   // §2023:13.18.37.4 GR2 — after the group's last line is printed

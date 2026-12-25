@@ -12,18 +12,22 @@
       *> group's lower limit integer, then the report group is presented on the current page"; only "If no body group has yet been presented on
       *> the page" does the RWCS read the saved integer (§1985:XIII.3.10.8 GR3b second paragraph), and §1985:XIII.3.10.8 GR4b (cite.py: OK)
       *> puts the group on "the line that is obtained by adding the content of LINE-COUNTER and the integer of the first LINE NUMBER clause".
+      *> The saved integer places the first group of the next page only if it "was set when the final body group was presented on the preceding
+      *> page" (§1985:XIII.3.10.8 GR3b second paragraph, cite.py: OK); "If saved next group integer was not so set, the body group shall be
+      *> presented on the page to which the report is currently positioned" (kb/Work PB9540).
       *> DERIVATION. PAGE LIMIT 15, HEADING 1, FIRST DETAIL 3, LAST DETAIL 10, FOOTING 12. DE-A is LINE PLUS 1 NEXT GROUP 8.
       *> GENERATE 1: DE-A prints on line 3 (FIRST DETAIL); NEXT GROUP 8 against line 3: LINE-COUNTER becomes 8. GENERATE 2: 8 + 1 = 9 does not
       *> pass LAST DETAIL 10, DE-A prints on line 9; its NEXT GROUP 8 is not above line 9, so 8 goes into the save location and LINE-COUNTER
       *> is FOOTING, 12. The control K changes to 2: the control footing CF-K is LINE PLUS 0 and prints first (the break).
       *>   COBOL-85: a body group is on page 1, so the trial sum 12 + 0 = 12 is not greater than FOOTING 12 and CF-K prints on page 1, line 12
-      *>   (LINE-COUNTER 12). DE-A (LINE PLUS 1) then has trial sum 13, which passes LAST DETAIL 10: the page advances (PAGE-COUNTER 2), the saved
-      *>   8 goes into LINE-COUNTER and DE-A prints on line 9; its NEXT GROUP 8 saves 8 again and LINE-COUNTER is 12. TERMINATE: the
-      *>   control footing CF-K (LINE PLUS 0) fits on line 12 of page 2: PAGE-COUNTER 2, LINE-COUNTER 12.
+      *>   (LINE-COUNTER 12). DE-A (LINE PLUS 1) then has trial sum 13, which passes LAST DETAIL 10: the page advances (PAGE-COUNTER 2,
+      *>   LINE-COUNTER 0). The final body group of page 1 is CF-K, which has no NEXT GROUP clause and set nothing, so DE-A prints on FIRST DETAIL,
+      *>   line 3 (§1985:XIII.3.10.8 GR4b); 3 is less than its NEXT GROUP 8: LINE-COUNTER 8. TERMINATE: CF-K (LINE PLUS 0) has trial sum 8
+      *>   and prints on line 8 of page 2: PAGE-COUNTER 2, LINE-COUNTER 8.
       *>   COBOL-2002 and later: the saved integer forces the page advance before CF-K, which prints on line 9 of page 2 (saved 8 + 1), and DE-A
       *>   follows on line 10; the TERMINATE footing discards the saved integer. PAGE-COUNTER 2, LINE-COUNTER 10.
-      *> The program shows PAGE-COUNTER and LINE-COUNTER after each statement. Each leg can fail: a forced advance at COBOL-85 or a footing
-      *> that stays on page 1 from 2002 on changes the fourth line (the page the TERMINATE footing lands on: 3 against 2).
+      *> The program shows PAGE-COUNTER and LINE-COUNTER after each statement. Each leg can fail: at COBOL-85 a forced advance, or DE-A placed
+      *> after the saved 8, leaves LINE-COUNTER 12 in the third line; from 2002 on a footing that stays on page 1 leaves 8 there.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5823T.
        ENVIRONMENT DIVISION.
