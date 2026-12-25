@@ -1,2 +1,6 @@
 F2 AT END [                               ]
 F1 AT END [EC-I-O-AT-END                  ]
+F2 AGAIN
+USE [                               ]
+F1 AGAIN
+USE [EC-I-O-LOGIC-ERROR             ]

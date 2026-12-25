@@ -21,6 +21,10 @@
       *> is read is greater than the maximum size", so the status of its
       *> READ is '00', and the third READ gives the third line, not the
       *> empty rest of the second.
+      *> M has record description entries of three and of eight
+      *> characters. Its line has two, fewer than the minimum size, and
+      *> all of the record area to the right of them is spaces, not only
+      *> the part up to the minimum size.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RDLSPAD.
        ENVIRONMENT DIVISION.
@@ -29,10 +33,15 @@
            SELECT L ASSIGN TO "rdlspad.txt"
                ORGANIZATION IS LINE SEQUENTIAL
                FILE STATUS IS ST.
+           SELECT M ASSIGN TO "rdlspadm.txt"
+               ORGANIZATION IS LINE SEQUENTIAL.
        DATA DIVISION.
        FILE SECTION.
        FD L.
        01 L-R PIC X(5).
+       FD M.
+       01 M-S PIC X(3).
+       01 M-L PIC X(8).
        WORKING-STORAGE SECTION.
        01 ST PIC XX.
        PROCEDURE DIVISION.
@@ -54,4 +63,13 @@
            READ L
            DISPLAY ST " [" L-R "]"
            CLOSE L
+           OPEN OUTPUT M
+           MOVE "AB" TO M-S
+           WRITE M-S
+           CLOSE M
+           OPEN INPUT M
+           MOVE ALL "*" TO M-L
+           READ M
+           DISPLAY "[" M-L "]"
+           CLOSE M
            STOP RUN.

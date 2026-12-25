@@ -23,6 +23,8 @@
       *>    through identifier-1: "IVAL=5"
       *>  - IRO, an instance property WITH NO SET, used as a sender:
       *>    "IRO=4"; IWO, WITH NO GET, used as a receiver; no output
+      *>  - IVAL of an object of G2OPR03D, whose get and set property
+      *>    methods G2OPR03D inherits from G2OPR03C: "INHERITED=6"
       *> The refusals of the missing-method uses are g2opr04 to g2opr07.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2OPR03.
@@ -30,6 +32,7 @@
        CONFIGURATION SECTION.
        REPOSITORY.
            CLASS G2OPR03C
+           CLASS G2OPR03D
            PROPERTY FCNT
            PROPERTY FRO
            PROPERTY FWO
@@ -39,6 +42,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  O USAGE OBJECT REFERENCE G2OPR03C.
+       01  OD USAGE OBJECT REFERENCE G2OPR03D.
        01  W PIC 9.
        01  W-E PIC X.
        PROCEDURE DIVISION.
@@ -60,6 +64,11 @@
            MOVE W TO W-E
            DISPLAY "IRO=" W-E.
            MOVE 8 TO IWO OF O.
+           INVOKE G2OPR03D "NEW" RETURNING OD.
+           MOVE 6 TO IVAL OF OD.
+           MOVE IVAL OF OD TO W.
+           MOVE W TO W-E
+           DISPLAY "INHERITED=" W-E.
            STOP RUN.
        END PROGRAM G2OPR03.
 
@@ -88,3 +97,11 @@
        PROCEDURE DIVISION.
        END OBJECT.
        END CLASS G2OPR03C.
+
+       IDENTIFICATION DIVISION.
+       CLASS-ID. G2OPR03D INHERITS FROM G2OPR03C.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS G2OPR03C.
+       END CLASS G2OPR03D.

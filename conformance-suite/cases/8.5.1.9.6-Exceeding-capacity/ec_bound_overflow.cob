@@ -16,6 +16,8 @@
       *> FUNCTION EXCEPTION-STATUS (§2023:15.33); SET LAST EXCEPTION TO OFF clears it (§2023:14.9.39
       *> Format 13). The growth proceeds regardless (nonfatal), so with checking OFF the
       *> observable result is identical.
+      *> S4: a table without the TO phrase has no expected capacity, so growth past its FROM value raises nothing.
+      *> S5: a group MOVE that takes a table past its expected capacity (3) by a sending table of 5 raises the condition.
       >>TURN EC-BOUND-OVERFLOW CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. EC-BOUND-OVF.
@@ -23,6 +25,12 @@
        WORKING-STORAGE SECTION.
        01 WS-TABLE.
           05 WS-E PIC 9(3) OCCURS DYNAMIC CAPACITY IN WS-CAP FROM 2 TO 4.
+       01 WS-FREE.
+          05 WS-F PIC 9(3) OCCURS DYNAMIC CAPACITY IN WS-CF FROM 2.
+       01 WS-SRC.
+          05 WS-S PIC 9(3) OCCURS DYNAMIC CAPACITY IN WS-CS FROM 1 INITIALIZED.
+       01 WS-RCV.
+          05 WS-R PIC 9(3) OCCURS DYNAMIC CAPACITY IN WS-CR FROM 1 TO 3 INITIALIZED.
        PROCEDURE DIVISION.
        MAIN-PARA.
       *> grow 2 -> 3: 3 not past expected 4 -> no EC.
@@ -35,4 +43,11 @@
       *> grow 5 -> 7: already exceeded before an implicit change -> GR1 no exception.
            MOVE 33 TO WS-E (7).
            DISPLAY "S3=" FUNCTION EXCEPTION-STATUS.
+           SET LAST EXCEPTION TO OFF.
+           MOVE 44 TO WS-F (9).
+           DISPLAY "S4=" FUNCTION EXCEPTION-STATUS.
+           MOVE 55 TO WS-S (5).
+           SET LAST EXCEPTION TO OFF.
+           MOVE WS-SRC TO WS-RCV.
+           DISPLAY "S5=" FUNCTION EXCEPTION-STATUS.
            STOP RUN.

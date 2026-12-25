@@ -14,6 +14,9 @@
       *> it is one of the two, so exactly one condition-name is true.
       *> SWSTATC has the condition-names without a mnemonic-name, as
       *> the general format allows (§2014:12.3.6.1).
+      *> SWSTATD associates a condition-name with the off status alone:
+      *> it is false when SET has turned the switch on, and true when
+      *> SET has turned it off.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SWSTAT.
        ENVIRONMENT DIVISION.
@@ -45,6 +48,7 @@
                DISPLAY "NOT EXCLUSIVE"
            END-IF
            CALL "SWSTATC"
+           CALL "SWSTATD"
            STOP RUN.
        END PROGRAM SWSTAT.
        IDENTIFICATION DIVISION.
@@ -62,3 +66,25 @@
            END-IF
            GOBACK.
        END PROGRAM SWSTATC.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SWSTATD.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           SUITE-SWITCH IS SW-D OFF STATUS IS D-OFF.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           SET SW-D TO ON
+           IF D-OFF
+               DISPLAY "SET ON: OFF"
+           ELSE
+               DISPLAY "SET ON: NOT OFF"
+           END-IF
+           SET SW-D TO OFF
+           IF D-OFF
+               DISPLAY "SET OFF: OFF"
+           ELSE
+               DISPLAY "SET OFF: NOT OFF"
+           END-IF
+           GOBACK.
+       END PROGRAM SWSTATD.

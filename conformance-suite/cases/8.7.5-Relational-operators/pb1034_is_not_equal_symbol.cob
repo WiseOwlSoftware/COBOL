@@ -14,7 +14,8 @@
       *>   cite.py --check 8.8.4.2.4 "For operands whose class is numeric, a comparison is made with respect to
       *>     the algebraic value of the operands" -> OK
       *> A = 5, B = 3, C = 5. 5 and 3 differ, so A IS <> B is true; 5 and 5 are equal, so A IS <> C is false;
-      *> the omitted IS spelling `A <> B` agrees with the printed one.
+      *> the omitted IS spelling `A <> B` agrees with the printed one. B <> A, with the smaller operand on the left,
+      *> is true as well.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1034ISNE.
        DATA DIVISION.
@@ -27,4 +28,5 @@
            IF A IS <> B DISPLAY "01T" ELSE DISPLAY "01F".
            IF A IS <> C DISPLAY "02T" ELSE DISPLAY "02F".
            IF A <> B DISPLAY "03T" ELSE DISPLAY "03F".
+           IF B <> A DISPLAY "04T" ELSE DISPLAY "04F".
            STOP RUN.

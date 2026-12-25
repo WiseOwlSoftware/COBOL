@@ -50,6 +50,12 @@
            MOVE RE TO RE-E
            DISPLAY "LOW R=" RE-E
            COMPUTE R = ((((T ** 4) ** 4) ** 2) * (T ** 4)) * T * T
+      *> 10**-1000 is the first power of ten below the range
+           COMPUTE R = ((((T ** 4) ** 4) ** 2) * (T ** 4)) * T / 10
+               ON SIZE ERROR
+                   DISPLAY "LOW 1000 " FUNCTION EXCEPTION-STATUS
+               NOT ON SIZE ERROR DISPLAY "LOW 1000 HELD"
+           END-COMPUTE
       *> 10**999 is in range: back to 1
            MOVE 7 TO R
            COMPUTE R = ((((U ** 4) ** 4) ** 2) * (U ** 4)) * U
@@ -57,6 +63,13 @@
            MOVE R TO RE
            MOVE RE TO RE-E
            DISPLAY "HIGH-OK R=" RE-E
+           MOVE 7 TO R
+      *> 9 * 10**999 is above 10**999 and still in range: back to 9
+           COMPUTE R = ((((U ** 4) ** 4) ** 2) * (U ** 4)) * U * 9
+               * ((((T ** 4) ** 4) ** 2) * (T ** 4)) * T
+           MOVE R TO RE
+           MOVE RE TO RE-E
+           DISPLAY "HIGH 9 R=" RE-E
            MOVE 7 TO R
       *> 10**1000 exceeds 10**1000 - 10**968: overflow
            COMPUTE R = ((((U ** 4) ** 4) ** 2) * (U ** 4)) * U * 10
