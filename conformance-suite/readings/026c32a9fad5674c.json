@@ -1,5 +1,7 @@
 {"rule-digest": "026c32a9fad5674c",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "all", "text": "the state of more than one directive is saved by one PUSH ALL", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb941_push_pop_directive_state", "test-digest": "c8d427e33c54a94c", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c4-7"}]}
+  {"test": "pb8026_directives_pushed_and_popped_across_copy", "test-digest": "5e4a16cdb420629e", "shows": ["all"], "how": "read", "reader": "opus"},
+  {"test": "pb8340_false_path_in_library_text_and_all", "test-digest": "877c16b9fd85ae37", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb941_push_pop_directive_state", "test-digest": "c8d427e33c54a94c", "shows": [], "how": "read", "reader": "opus"}]}

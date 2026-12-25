@@ -10,4 +10,4 @@
  "pairs": [
   {"test": "pb1354_copy_header_2002", "test-digest": "17bc5e26895c7750", "shows": ["replacing", "repeated"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb1357_replace_also_last", "test-digest": "c033f69ef2a66874", "shows": ["replacing", "also", "off", "last-off"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "replace_matching_items", "test-digest": "779a034534b93e2f", "shows": ["repeated", "leading", "trailing"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "replace_matching_items", "test-digest": "43156c477813e449", "shows": ["repeated", "leading", "trailing"], "how": "read", "reader": "opus"}]}

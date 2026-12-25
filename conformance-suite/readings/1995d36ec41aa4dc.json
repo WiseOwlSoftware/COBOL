@@ -1,6 +1,8 @@
 {"rule-digest": "1995d36ec41aa4dc",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "text-name-1", "text": "text-name-1: identifies the library text to be processed", "observable": "yes", "restricts": "no"},
+  {"id": "literal-1", "text": "literal-1: identifies the library text to be processed", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-7_1_2_3-1", "test-digest": "68015b5a82d5a941", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "copy-library-text", "test-digest": "1cb951b3c0feb1b8", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-GR-7_1_2_3-1", "test-digest": "68015b5a82d5a941", "shows": ["text-name-1"], "how": "read", "reader": "opus"},
+  {"test": "copy-library-text", "test-digest": "1cb951b3c0feb1b8", "shows": ["text-name-1"], "how": "read", "reader": "opus"},
+  {"test": "pb1354_copy_header_2002", "test-digest": "17bc5e26895c7750", "shows": ["text-name-1", "literal-1"], "how": "read", "reader": "opus"}]}

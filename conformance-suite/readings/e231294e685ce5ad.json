@@ -1,5 +1,8 @@
 {"rule-digest": "e231294e685ce5ad",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "specified", "text": "Fixed indicators may be specified in the indicator area of fixed-form reference format", "observable": "yes", "restricts": "no"},
+  {"id": "no-other", "text": "The following are fixed indicators", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-6_1_1-p1", "test-digest": "13ffcbe692a669e7", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-6_1_1-p1", "test-digest": "13ffcbe692a669e7", "shows": ["specified"], "how": "read", "reader": "opus"},
+  {"test": "fixed_form_indicators", "test-digest": "98dc5fa76d48e87c", "shows": ["specified"], "how": "read", "reader": "opus"},
+  {"test": "letter-in-the-indicator-area", "test-digest": "8244ed539c052aec", "shows": ["no-other"], "how": "read", "reader": "opus"}]}

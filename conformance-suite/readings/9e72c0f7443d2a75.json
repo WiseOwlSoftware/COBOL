@@ -1,5 +1,11 @@
 {"rule-digest": "9e72c0f7443d2a75",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "instruction", "text": "the indicator is followed by compiler-instruction", "observable": "yes", "restricts": "yes"},
+  {"id": "space", "text": "optionally followed by a space: the space written", "observable": "yes", "restricts": "no"},
+  {"id": "no-space", "text": "treated as though it were followed by a space if none is specified", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2002-directive-without-instruction", "test-digest": "88c149f38497c868", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-7_2_2-5", "test-digest": "adcc307c122b7968", "shows": ["space", "no-space"], "how": "read", "reader": "opus"},
+  {"test": "g2002-directive-without-instruction", "test-digest": "88c149f38497c868", "shows": ["instruction"], "how": "read", "reader": "opus"},
+  {"test": "g2002-directive-without-instruction-control", "test-digest": "0917a52e47abb0b1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2dir01_every_directive_spacing", "test-digest": "0cb7ff7fbc1880f6", "shows": ["space", "no-space"], "how": "read", "reader": "opus"},
+  {"test": "pb794_directive_operands", "test-digest": "6b184187268484de", "shows": ["space", "no-space"], "how": "read", "reader": "opus"}]}

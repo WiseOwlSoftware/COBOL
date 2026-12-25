@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1c17-paren-extra-close-control
-      *> rules: [SR-8.3.5-4, 2014-SR-8.3.2-4, 2014-SR-8.8.1.1-5]
-      *> accept: {from: 2014}
+      *> rules: [SR-8.3.5-4, 2014-SR-8.3.2-4, 2014-SR-8.8.1.1-5,
+      *>    2002-SR-8.8.1.1-5, GR-8.8.1.2-5]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> The control of

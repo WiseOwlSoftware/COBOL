@@ -1,9 +1,11 @@
 *>--- conformance-case
 *> id: w66g-pb1475-strong-type-dpc-differs
 *> rules: [GR-8.5.3.1-2, GR-8.5.3.1-p6, 2014-GR-8.5.3-p6,
-*>    2014-GR-8.5.3-2]
+*>    2014-GR-8.5.3-2, 2002-GR-8.5.3-2]
+*> flag: {kind: syntax, at: {from: 2002}, why: "the two type
+*>    declarations and the SPECIAL-NAMES paragraphs show it"}
+*> control: strong-type-dpc-in-both-control
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1475 -- §2023:8.5.3.1 exception 2): period and comma
       *> picture symbols match only when DECIMAL-POINT IS COMMA is in
@@ -17,7 +19,7 @@
       *>   shall be of the same type" -> OK §2023:14.8.2.2 SR2
       *> Both T1 declarations write F PIC 9.99, but only the callee has
       *> DECIMAL-POINT IS COMMA, where '.' is an insertion character
-      *> and 1.50 would read as 150,00. The declarations are therefore
+      *> and "2.34" would read as 234. The declarations are therefore
       *> not equivalent, A and L are not of the same type, and the CALL
       *> is rejected (COBOL1688, call-argument-conformance). An
       *> implementation comparing the picture TEXT alone accepts it.
@@ -50,8 +52,8 @@
            05  F           PIC 9.99.
        01  A TYPE T1.
        PROCEDURE DIVISION.
-           MOVE 1.5 TO F OF A.
-           CALL W66GDS USING A.
+           MOVE 234 TO F OF A.
+           CALL W66GDS USING A. *> <<
            STOP RUN.
        END PROGRAM W66GDC.
 
@@ -65,11 +67,9 @@
        WORKING-STORAGE SECTION.
        01  T1 TYPEDEF STRONG.
            05  F           PIC 9.99.
-       01  N               PIC 9(5)V99.
        LINKAGE SECTION.
        01  L TYPE T1.
        PROCEDURE DIVISION USING L.
-           MOVE F OF L TO N.
-           DISPLAY N.
+           DISPLAY F OF L.
            GOBACK.
        END PROGRAM W66GDS.
