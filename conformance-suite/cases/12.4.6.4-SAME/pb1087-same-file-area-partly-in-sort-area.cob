@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: pb1087-same-file-area-partly-in-sort-area
-*> rules: [SR-12.4.6.4.3-10, 2014-SR-12.4.6.2-10]
+*> rules: [SR-12.4.6.4.3-10, 2014-SR-12.4.6.2-10, 2002-SR-12.3.6.2-10]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb1087-same-file-area-partly-in-sort-area-control
+*> requires: [A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1087 - F1 is in a file-area clause with F2 and in a sort-merge-area clause WITHOUT F2.
       *>   cite.py --check 12.4.6.4.3 "If a file-name that represents a file other than a sort or merge file is specified in a file-area format SAME clause and in one or more" -> OK
@@ -19,7 +21,7 @@
            SELECT R1 ASSIGN TO "PB1087N11r.dat".
        I-O-CONTROL.
            SAME AREA FOR F1 F2
-           SAME SORT AREA FOR S1 F1.
+           SAME SORT AREA FOR S1 F1. *> <<
        DATA DIVISION.
        FILE SECTION.
        FD F1.

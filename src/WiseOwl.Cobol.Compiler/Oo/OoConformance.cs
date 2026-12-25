@@ -177,6 +177,11 @@ public static class OoConformance
             // The interfaces this class's own IMPLEMENTS clause brings in: its superclasses' are implemented in their types, whose
             // members call the object's override.
             var listed = (factory ? cls.FactoryImplements : cls.Implements).SelectMany(i => i.InheritedClosure(includeSelf: true)).ToHashSet();
+            // Where a diagnostic about the class, and not about one method of it, stands: at the IMPLEMENTS clause that brings the interface
+            // in (§2023:11.4.3 SR2, §2023:11.8.3 SR2), or at the class-name where a superclass implements it.
+            var written = factory ? sources.Of(cls).factoryParagraph()?.implementsClause() : sources.Of(cls).objectParagraph()?.implementsClause();
+            ParserRuleContext SiteOf(OoInterfaceSymbol iface) =>
+                written is not null && listed.Contains(iface) ? written : sources.Of(cls).classIdParagraph().className(0);
             foreach (var iface in closure)
                 foreach (var proto in table.Names.AllPrototypes(iface))
                 {
@@ -192,7 +197,7 @@ public static class OoConformance
                         // expansion (§2023:9.3.8.2.4): a prototype it does not define may be the actual's, so the missing-method
                         // question is each expansion's, as ResolveOverrides leaves the override question.
                         if (cls.FormalBaseName is not null || cls.LineageUndecided) continue;
-                        using var atClass = edition.At(sources.Of(cls).classIdParagraph().className(0));
+                        using var atClass = edition.At(SiteOf(iface));
                         edition.Error(DiagnosticCatalog.InterfaceNotImplemented,
                             $"class '{cls.DisplayName}': the {side}interface '{iface.DisplayName}' requires a method "
                             + $"'{proto.SourceName}' and none is defined or inherited ({edition.Edition.CiteRule("§2023:9.3.11", "§2023:9.3.11", y2002: "§2002:9.3.11", y2014: "§2014:9.3.11")} — a class "
@@ -204,7 +209,7 @@ public static class OoConformance
                     // The implementation is found through INHERITS, so it may be no METHOD-ID of the group — the standard class BASE's,
                     // one imported from the external repository, or a PROPERTY clause's accessor: the diagnostic about it stands
                     // at the class that must implement the prototype, as the not-implemented one above does.
-                    ParserRuleContext at = impl.Origin is OoSymbolOrigin.Source ? sources.Of(impl) : sources.Of(cls).classIdParagraph().className(0);
+                    ParserRuleContext at = impl.Origin is OoSymbolOrigin.Source ? sources.Of(impl) : SiteOf(iface);
                     using (edition.At(at))
                         foreach (var err in Mismatches(cls, iface, impl, proto))
                         {

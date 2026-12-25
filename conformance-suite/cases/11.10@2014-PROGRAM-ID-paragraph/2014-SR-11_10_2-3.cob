@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: 2014-SR-11_10_2-3
-      *> rules: [2014-SR-11.10.2-3, 2014-SR-8.4.5.2-p1]
+      *> rules: [2014-SR-11.10.2-3, 2014-SR-8.4.5.2-p1,
+      *>    2002-SR-11.9.2-3, SR-11.10.3-3]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2014-SR-11_10_2-3-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:11.10.2 SR3 (PROGRAM-ID paragraph). A refusal: the rule
       *> forbids line 17 of the program below, and WiseOwl refuses it at
@@ -25,7 +27,7 @@
        END PROGRAM S19DLEAF.
        END PROGRAM S19DMID.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. S19DLEAF.
+<<     PROGRAM-ID. S19DLEAF.
        PROCEDURE DIVISION.
            GOBACK.
        END PROGRAM S19DLEAF.

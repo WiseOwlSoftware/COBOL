@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb850-file-status-alphanumeric-edited
 *> rules: [SR-12.4.5.8.3-2, 2014-SR-12.4.4.7.2-2]
+*> flag: {kind: syntax, at: {from: 2014}}
+*> control: pb850-file-status-alphanumeric-edited-control
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO 1989:2023 12.4.5.8.3 SR2: "Data-name-1 shall reference a two-character data item of the
 *> category alphanumeric". PIC X0 is two characters long but category ALPHANUMERIC-EDITED (8.5.2.4),
@@ -15,7 +16,7 @@ INPUT-OUTPUT SECTION.
 FILE-CONTROL.
     SELECT SQF ASSIGN TO "pb850fsae.dat"
         ORGANIZATION IS SEQUENTIAL
-        FILE STATUS IS SQ-STATUS.
+        FILE STATUS IS SQ-STATUS. *> <<
 DATA DIVISION.
 FILE SECTION.
 FD SQF.

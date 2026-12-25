@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: 2014-SR-10_6_2-4-2
-      *> rules: [2014-SR-10.6.2-4]
+      *> rules: [2014-SR-10.6.2-4, 2002-SR-10.5.2-5, SR-10.6.2-4]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2014-SR-10_6_2-4-2-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:10.6.2 SR4 (COBOL compilation group). A refusal: the rule
       *> forbids line 4 of the program below, and WiseOwl refuses it at
@@ -12,7 +13,7 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G1624P IS PROTOTYPE.
        OPTIONS.
-           ARITHMETIC IS NATIVE.
+<<         ARITHMETIC IS NATIVE.
        DATA DIVISION.
        LINKAGE SECTION.
        01 L PIC 9(4).

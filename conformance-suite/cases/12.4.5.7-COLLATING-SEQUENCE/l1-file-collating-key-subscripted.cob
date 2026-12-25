@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: l1-file-collating-key-subscripted
 *> rules: [SR-12.4.5.7.3-6, FMT-12.4.5.7.2, 2014-SR-12.4.4.6.2-6]
+*> flag: {kind: syntax, at: {from: 2014}}
+*> control: l1-file-collating-key-subscripted-control
+*> requires: [A.3-41]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:12.4.5.7.3 SR6 — a Format-2 (key-level) COLLATING SEQUENCE
       *> operand shall not be subscripted.
@@ -32,7 +34,7 @@
                ORGANIZATION IS INDEXED
                ACCESS MODE IS DYNAMIC
                RECORD KEY IS IX-KEY
-               COLLATING SEQUENCE OF IX-KEY (1) IS REV.
+               COLLATING SEQUENCE OF IX-KEY (1) IS REV. *> <<
        DATA DIVISION.
        FILE SECTION.
        FD IXF.

@@ -161,8 +161,10 @@ WRITTEN AND READ
 ## Proven by
 
 <!-- generated:proven-by -->
-7 conformance-suite test(s) name a rule of this entry in their header:
+9 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/12.2@2002-CONFIGURATION-SECTION/2002-SR-12_2_2-1`
+- `conformance-suite/cases/12.2@2002-CONFIGURATION-SECTION/2002-SR-12_2_2-1-control`
 - `conformance-suite/cases/IV.6.2.3@1985-Structure/1985-FMT-IV_6_2_3_1`
 - `conformance-suite/cases/IV.6.2.3@1985-Structure/pb5167-empty-repository`
 - `conformance-suite/cases/IV.6.2.3@1985-Structure/pb5167-input-output-without-file-control`

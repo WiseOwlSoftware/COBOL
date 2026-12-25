@@ -156,8 +156,10 @@ STARTS 1
 ## Proven by
 
 <!-- generated:proven-by -->
-12 conformance-suite test(s) name a rule of this entry in their header:
+14 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/11.10-PROGRAM-ID/l1c21-common-outermost-program`
+- `conformance-suite/cases/11.10-PROGRAM-ID/l1c21-common-outermost-program-control`
 - `conformance-suite/cases/11.10-PROGRAM-ID/l1c21_common_program_visibility`
 - `conformance-suite/cases/11.10-PROGRAM-ID/l1c21_initial_program_state`
 - `conformance-suite/cases/14.6.2.3.2-Initial-state/l1c15_initial_container_resets_nested`

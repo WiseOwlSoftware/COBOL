@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: pb5700-replace-pseudo-text-word-323-refused
       *> rules: [2002-SR-7.1.3.2-9]
+      *> flag: {kind: syntax, at: [2002]}
+      *> control: pb5700-replace-pseudo-text-word-323-refused-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.1.3.2 SR9 - "The length of a text-word within
       *> pseudo-text shall be from 1 through 322 characters".
@@ -16,7 +17,7 @@
        01 ZZ1 PIC X VALUE "Q".
        PROCEDURE DIVISION.
        MAIN-P.
-           REPLACE ==ZZ1 "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+<<         REPLACE ==ZZ1 "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
       -    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
       -    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
       -    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA

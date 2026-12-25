@@ -2,7 +2,7 @@
       *> id: pb1359-floating-on-fixed-continuation
       *> rules: [SR-6.2.3.2-5, 2014-SR-6.2.2.1-5, 2002-SR-6.1.2.1-5]
       *> flag: {kind: syntax, at: {from: 2002}}
-      *> control: floating_continuation_in_fixed_form
+      *> control: pb1359-floating-on-fixed-continuation-control
       *> source-format: fixed
       *>---
       *> §2023:6.2.3.2 SR5: "A floating literal continuation indicator

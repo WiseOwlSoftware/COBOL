@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: currency-symbol-alphanumeric-under-national-group
 *> rules: [SR-12.3.7.3-28, 2002-SR-12.2.6.2-24, 2014-SR-12.3.6.2-28]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: currency-symbol-alphanumeric-under-national-group-control
 *> source-format: free
-*> portable: unverified
 *>---
 *> 12.3.7.3 SR28 (2002 12.2.6.2 SR24, 2014 12.3.6.2 SR28): "If literal-7 is of class alphanumeric, the associated
 *> currency symbol may be used only to define a numeric-edited item with usage display." The USAGE clause of the group
@@ -16,6 +17,6 @@ SPECIAL-NAMES.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
 01 G1 USAGE NATIONAL.
-   02 G2 PIC Y99.
+   02 G2 PIC Y99. *> <<
 PROCEDURE DIVISION.
     STOP RUN.

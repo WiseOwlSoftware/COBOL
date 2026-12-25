@@ -1,8 +1,13 @@
       *>--- conformance-case
       *> id: pb1025-alternate-key-beyond-minimum
-      *> rules: [SR-12.4.5.6.3-5, 2014-SR-12.4.4.5.2-5]
+      *> rules: [SR-12.4.5.6.3-5, 2014-SR-12.4.4.5.2-5,
+      *>    2002-SR-12.3.4.5.2-5]
+      *> flag: {kind: syntax, at: {from: 2002}, conflict: "the
+      *>    file control entry names the key, the file description entry
+      *>    has the minimum record size, and the entry of FK stands
+      *>    behind that minimum"}
+      *> control: pb1025-alternate-key-beyond-minimum-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1025 - ISO 12.4.5.6.3 SR5: "If the indexed file
       *> contains variable-length records, each data-name-1 and
@@ -20,14 +25,14 @@
                ORGANIZATION IS INDEXED
                ACCESS MODE IS DYNAMIC
                RECORD KEY IS FH
-               ALTERNATE RECORD KEY IS FK.
+<<             ALTERNATE RECORD KEY IS FK.
        DATA DIVISION.
        FILE SECTION.
        FD F
-           RECORD IS VARYING IN SIZE FROM 10 TO 50 CHARACTERS.
+<<         RECORD IS VARYING IN SIZE FROM 10 TO 50 CHARACTERS.
        01 FR.
           05 FH PIC X(10).
-          05 FK PIC X(2).
+<<        05 FK PIC X(2).
           05 FT PIC X(38).
        PROCEDURE DIVISION.
        MAIN.

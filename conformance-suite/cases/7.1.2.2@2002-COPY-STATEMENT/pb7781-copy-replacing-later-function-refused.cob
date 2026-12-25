@@ -1,18 +1,15 @@
       *>--- conformance-case
       *> id: pb7781-copy-replacing-later-function-refused
       *> rules: [2002-SR-7.1.2.2-9, 2014-SR-7.2.2.2-9]
-      *> files: [PB7781D.cpy]
+      *> flag: {kind: syntax, at: [2002, 2014]}
+      *> control: pb7781-copy-replacing-later-function-refused-control
+      *> files: [CPYIDFMT.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2002:7.1.2.2 SR9 (§2014:7.2.2.2 SR9, the same words) -
-      *> "Function identifiers in text-1 or text-2 shall be
-      *> intrinsic function references only"
-      *> CONCAT is an intrinsic function of COBOL-2023 and in neither
-      *> list of names before it (§2002:8.11, §2014:8.11).
-      *> The words of the operand show it, with no declaration known, so
-      *> the COPY statement is refused (kb/Work PB7781). ==pseudo-text==
-      *> has no such rule: see pb7781_copy_replacing_identifier_formats.
+      *> §2002:7.1.2.2 SR9 - "Function identifiers in text-1 or text-2
+      *> shall be intrinsic function references only": neither edition
+      *> has an intrinsic function CONCAT. Text-1 is archaic, so the
+      *> control marks its own COPY statement.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7781D.
        DATA DIVISION.
@@ -22,7 +19,6 @@
        01 I PIC 9 VALUE 1.
        PROCEDURE DIVISION.
        MAIN-P.
-           COPY PB7781D REPLACING
-             FUNCTION CONCAT (G G)
-             BY G.
+<<         COPY CPYIDFMT REPLACING FUNCTION CONCAT (G G)
+               BY G.
            STOP RUN.
