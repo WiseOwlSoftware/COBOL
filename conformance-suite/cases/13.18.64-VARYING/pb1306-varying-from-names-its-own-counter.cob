@@ -27,8 +27,7 @@
        RD  R1.
        01  DET-A TYPE DE.
            02  LINE PLUS 1.
-               03  COLUMN 1 PIC 9 OCCURS 3 TIMES STEP 3 *> <<
-                   VARYING K FROM K SOURCE K.
+               03  COLUMN 1 PIC 9 OCCURS 3 TIMES STEP 3 VARYING K FROM K SOURCE K. *> <<
        PROCEDURE DIVISION.
            OPEN OUTPUT RPT.
            INITIATE R1.

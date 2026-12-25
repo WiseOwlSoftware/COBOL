@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: 2002-SR-13_16_58_2-3
       *> rules: [SR-13.18.60.3-3, 2014-SR-13.18.60.2-3,
-      *>    2002-SR-13.16.58.2-3]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>    2002-SR-13.16.58.2-3, 1985-SR-VI.5.14.3-3]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: usage_binary_numeric_picture
       *> requires: [A.3-15]
       *> source-format: fixed

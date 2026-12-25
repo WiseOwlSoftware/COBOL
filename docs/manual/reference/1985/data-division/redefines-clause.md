@@ -162,12 +162,33 @@ separate record, is untouched.
 ## Proven by
 
 <!-- generated:proven-by -->
-24 conformance-suite test(s) name a rule of this entry in their header:
+45 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/13.16.42@2002-REDEFINES-CLAUSE/2002-SR-13_16_42_2-9`
+- `conformance-suite/cases/13.16.42@2002-REDEFINES-CLAUSE/g2-redefines-cd-level-01`
+- `conformance-suite/cases/13.16.42@2002-REDEFINES-CLAUSE/redefines_below_level_1_in_communication`
 - `conformance-suite/cases/13.18.44-REDEFINES/pb1279_redefines_within_occurs`
+- `conformance-suite/cases/13.18.44-REDEFINES/pb1280-redefines-external-larger`
+- `conformance-suite/cases/13.18.44-REDEFINES/pb1280-redefines-level-01-file-section`
+- `conformance-suite/cases/13.18.44-REDEFINES/pb1280-redefines-level-77-target`
+- `conformance-suite/cases/13.18.44-REDEFINES/pb1281-redefines-odo-in-redefinition`
+- `conformance-suite/cases/13.18.44-REDEFINES/pb1281-redefines-subscripted`
 - `conformance-suite/cases/13.18.44-REDEFINES/pb1281_redefines_data_name_2_bare`
+- `conformance-suite/cases/13.18.44-REDEFINES/pb177-redefines-target-occurs`
+- `conformance-suite/cases/13.18.44-REDEFINES/pb2518-redefines-past-intervening-storage`
 - `conformance-suite/cases/13.18.44-REDEFINES/pb2518_redefines_only_redefinitions_between`
+- `conformance-suite/cases/13.18.44-REDEFINES/pb550-value-in-redefining-entry`
 - `conformance-suite/cases/13.18.44-REDEFINES/pb8319_table_of_one_redefines`
+- `conformance-suite/cases/13.18.44-REDEFINES/pb93-redefines-of-redefinition`
+- `conformance-suite/cases/13.18.44-REDEFINES/redefines-after-picture-clause`
+- `conformance-suite/cases/13.18.44-REDEFINES/redefines-after-picture-unnamed`
+- `conformance-suite/cases/13.18.44-REDEFINES/redefines-at-level-66`
+- `conformance-suite/cases/13.18.44-REDEFINES/redefines-before-the-entry-it-names`
+- `conformance-suite/cases/13.18.44-REDEFINES/redefines-of-condition-name-at-level-88`
+- `conformance-suite/cases/13.18.44-REDEFINES/redefines-qualified-data-name`
+- `conformance-suite/cases/13.18.44-REDEFINES/redefines-value-in-subordinate-entry`
+- `conformance-suite/cases/13.18.44-REDEFINES/redefines_after_the_entry_it_names`
+- `conformance-suite/cases/13.18.44-REDEFINES/renames_without_redefines`
 - `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/1985-SR-VI_5_10_3-4`
 - `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/g85_bf09_03`
 - `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/g85_f09_01`

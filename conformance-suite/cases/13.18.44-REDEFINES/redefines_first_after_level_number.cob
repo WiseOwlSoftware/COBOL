@@ -2,7 +2,7 @@
       *> id: redefines_first_after_level_number
       *> rules: [SR-13.18.44.3-1, 2014-SR-13.18.44.2-1,
       *>    2002-SR-13.16.42.2-1]
-      *> accept: {from: 2002}
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> §2023:13.18.44.3 SR1: "The REDEFINES clause shall immediately

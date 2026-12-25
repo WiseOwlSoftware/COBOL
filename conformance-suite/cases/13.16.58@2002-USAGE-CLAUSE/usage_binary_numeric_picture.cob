@@ -2,7 +2,7 @@
       *> id: usage_binary_numeric_picture
       *> rules: [SR-13.18.60.3-3, 2014-SR-13.18.60.2-3,
       *>    2002-SR-13.16.58.2-3]
-      *> accept: {from: 2002}
+      *> accept: {from: 85}
       *> requires: [A.3-15]
       *> source-format: fixed
       *>---

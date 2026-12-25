@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: usage-subordinate-contradicts-group
       *> rules: [SR-13.18.60.3-2, 2014-SR-13.18.60.2-2,
-      *>    2002-SR-13.16.58.2-2]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>    2002-SR-13.16.58.2-2, 1985-SR-VI.5.14.3-2]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: usage_group_and_subordinate_agree
       *> source-format: fixed
       *>---

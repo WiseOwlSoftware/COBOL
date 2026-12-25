@@ -2,7 +2,7 @@
       *> id: destination_without_a_validate_status
       *> rules: [SR-13.18.18.3-2, 2014-SR-13.18.18.2-2,
       *>    2002-SR-13.16.17.2-2]
-      *> accept: [2002, 2014]
+      *> accept: {from: 2002}
       *> requires: [A.4.14]
       *> source-format: fixed
       *>---

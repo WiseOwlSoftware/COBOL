@@ -2,7 +2,7 @@
       *> id: usage_index_item_without_condition_name
       *> rules: [SR-13.18.60.3-11, 2014-SR-13.18.60.2-11,
       *>    2002-SR-13.16.58.2-10]
-      *> accept: {from: 2002}
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> §2023:13.18.60.3 SR11: "An elementary data item of class

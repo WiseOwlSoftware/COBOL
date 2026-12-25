@@ -2,7 +2,7 @@
       *> id: global_clause_at_level_1
       *> rules: [SR-13.18.27.3-1, 2014-SR-13.18.27.2-1,
       *>    2002-SR-13.16.25.2-1]
-      *> accept: {from: 2002}
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> §2023:13.18.27.3 SR1: "The GLOBAL clause may be specified only

@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: usage-condition-name-on-index-item
       *> rules: [SR-13.18.60.3-11, 2014-SR-13.18.60.2-11,
-      *>    2002-SR-13.16.58.2-10]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>    2002-SR-13.16.58.2-10, 1985-SR-VI.5.14.3-7]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: usage_index_item_without_condition_name
       *> source-format: fixed
       *>---

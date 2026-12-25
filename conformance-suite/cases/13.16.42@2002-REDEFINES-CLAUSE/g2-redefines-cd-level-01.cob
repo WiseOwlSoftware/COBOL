@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-redefines-cd-level-01
-      *> rules: [2002-SR-13.16.42.2-4]
-      *> flag: {kind: syntax, at: [2002]}
+      *> rules: [2002-SR-13.16.42.2-4, 1985-SR-VI.5.10.3-4]
+      *> flag: {kind: syntax, at: [85, 2002]}
       *> control: redefines_below_level_1_in_communication
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed

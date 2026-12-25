@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: code-set-alphanumeric-signed-not-separate
       *> rules: [SR-13.18.13.3-3, 2014-SR-13.18.13.2-3,
-      *>    2002-SR-13.16.13.2-3]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>    2002-SR-13.16.13.2-3, 1985-SR-VII.3.4.3-1]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: code_set_alphanumeric_signed_separate
       *> requires: [A.3-27]
       *> source-format: fixed
