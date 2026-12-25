@@ -2,7 +2,11 @@
       *> id: c13n2-any-length-function-returning
       *> rules: [SR-13.18.2.3-4, 2014-SR-13.18.2.2-4,
       *>    2002-SR-13.16.2.2-3]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *> flag: {kind: syntax, at: {from: 2002}, conflict: "the data
+      *>     description entry of L-R, which has the ANY LENGTH clause and
+      *>     is the returning item of a function, and the procedure
+      *>     division header, which names L-R after RETURNING and not as a
+      *>     BY REFERENCE formal parameter"}
       *> control: c13n2-any-length-function-returning-ok
       *> source-format: fixed
       *>---
@@ -18,7 +22,7 @@
        LINKAGE SECTION.
        01 L PIC X.
 <<     01 L-R PIC X ANY LENGTH.
-       PROCEDURE DIVISION USING L RETURNING L-R.
+<<     PROCEDURE DIVISION USING L RETURNING L-R.
        F-MAIN.
            MOVE L TO L-R
            GOBACK.
