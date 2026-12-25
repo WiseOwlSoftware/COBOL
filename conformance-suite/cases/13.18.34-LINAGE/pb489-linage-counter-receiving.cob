@@ -1,10 +1,10 @@
 *>--- conformance-case
 *> id: pb489-linage-counter-receiving
 *> rules: [GR-13.18.34.4-7, 2014-GR-13.18.34.3-7, SR-8.4.3.14.3-2,
-*>    2014-SR-8.4.2.14.2-2]
-*> flag: {kind: syntax, at: {from: 2014}, why: "LINAGE-COUNTER is the
+*>    2014-SR-8.4.2.14.2-2, 2002-GR-13.16.32.3-7]
+*> flag: {kind: syntax, at: {from: 2002}, why: "LINAGE-COUNTER is the
 *>    receiving operand of the MOVE statement, which the source text shows"}
-*> control: suite14_linage_four_data_names
+*> control: suite14_linage_end_of_page
 *> requires: [A.4.11]
 *> source-format: free
 *>---

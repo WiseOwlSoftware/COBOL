@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -24,16 +25,27 @@ internal static class ExplicitReferenceRules
     /// <summary>Report every reference <paramref name="statement"/> itself writes (a nested statement is asked at its own
     /// bind) to a listed item at a place its list does not name. Asked after the statement bound without an error, so an
     /// operand that a rule of the statement already refused is reported once.</summary>
-    public static void Screen(Core.StatementContext statement, ResolvedOperands operands, EditionContext edition)
+    public static void Screen(Core.StatementContext statement, DataBinder data)
     {
+        ResolvedOperands operands = data.State.ResolvedOperands;
+        EditionContext edition = data.Edition;
         var pending = new Stack<ParserRuleContext>();
         pending.Push(statement);
         while (pending.TryPop(out var node))
         {
+            // The completeness check (EditionContext.UnrecordedReferences): a reference whose name a data item of the scope bears and
+            // the bind recorded as nothing would be passed over in silence here.
+            if (edition.UnrecordedReferences is not null && node is Core.DataReferenceContext written && !operands.Records(written)
+                && WrittenQualifiedName.Of(written) is { } name && data.Symbols.IdentifyDataName(name, report: false).Count > 0)
+            {
+                using var _ = edition.At(written);
+                edition.UnrecordedReferences.Add($"{edition.SourceFile}({edition.Cursor.Line},{edition.Cursor.Column}): "
+                    + $"'{WrittenSource.Of(written)}' in {Verb(statement)}");
+            }
             if (node is Core.DataReferenceContext dref && operands.ItemOf(dref) is { } item && ListOf(item) is { } list
                 // Below the introduction of the pointer usages the gate's report is the whole answer.
                 && (list == Listed.Index || !edition.GateRefuses(Constructs.UsagePointer2002))
-                && Refusal(statement, dref, list, operands) is { } where)
+                && Refusal(statement, dref, list, operands, edition.Edition) is { } where)
             {
                 using var _ = edition.At(dref);
                 var info = edition.Edition;
@@ -66,7 +78,7 @@ internal static class ExplicitReferenceRules
     /// null when it does. The nearest construct that decides, from the reference outward, is the place: a subscript, a
     /// reference modifier or an argument list; a relation condition; and otherwise the statement and its phrase.</summary>
     private static string? Refusal(Core.StatementContext statement, Core.DataReferenceContext dref, Listed list,
-        ResolvedOperands operands)
+        ResolvedOperands operands, EditionInfo edition)
     {
         bool usingPhrase = false, returningOfAllocate = false;
         for (RuleContext node = dref; node != statement && node.Parent is { } parent; node = parent)
@@ -82,12 +94,12 @@ internal static class ExplicitReferenceRules
                     RuleContext owner = parent;
                     while (owner is not (Core.DataReferenceContext or Core.FunctionCallContext)
                         && owner.Parent is { } above) owner = above;
-                    if (operands.IntrinsicOf((ParserRuleContext)owner) is not null) return null;
+                    if (operands.IntrinsicOf((ParserRuleContext)owner) is not null) return IntrinsicArgument(list, edition);
                     return operands.IsActivation((ParserRuleContext)owner)
                         ? UserFunctionArgument(list) : "in a subscript";
                 }
                 case Core.FunctionCallContext call:
-                    return operands.IntrinsicOf(call) is not null ? null : UserFunctionArgument(list);
+                    return operands.IntrinsicOf(call) is not null ? IntrinsicArgument(list, edition) : UserFunctionArgument(list);
                 case Core.InlineMethodInvocationContext:
                     return null;
                 // A comparison with no class or sign test is a relation condition, its subject or operator carried over
@@ -101,7 +113,7 @@ internal static class ExplicitReferenceRules
                 // Each selection subject and object are compared as a relation condition (§2023:14.9.13.4 GR4a.6).
                 case Core.EvaluateSubjectContext or Core.EvaluateWhenItemContext:
                     return null;
-                case Core.CallUsingPhraseContext or Core.UsingClauseContext:
+                case Core.CallUsingPhraseContext:
                     usingPhrase = true;
                     break;
                 case Core.ReceivingIdentifierContext when parent.Parent is Core.AllocateStatementContext:
@@ -117,11 +129,9 @@ internal static class ExplicitReferenceRules
             Core.SearchStatementContext or Core.SearchAllStatementContext => list == Listed.Index,
             Core.CallStatementContext => list != Listed.Index || usingPhrase,
             // The index list names INVOKE's USING phrase; a method may return an index data item (§2023:9.3.6 GRL3.6,
-            // and the GET method of a PROPERTY clause has the RETURNING phrase, §2023:13.18.42.4 GR1), so the RETURNING
-            // phrase of INVOKE names one too (kb/Work PB7882).
+            // and the GET method of a PROPERTY clause has the RETURNING phrase, §2002:13.16.40.3 GR1, §2023:13.18.42.4 GR1), so the
+            // RETURNING phrase of INVOKE names one too (kb/Work PB7882).
             Core.InvokeStatementContext => true,
-            // The formal parameters of an entry point, as of a procedure division header.
-            Core.EntryStatementContext => usingPhrase,
             Core.InitializeStatementContext => list != Listed.Index,
             Core.FreeStatementContext => list == Listed.DataPointer,
             Core.AllocateStatementContext => list == Listed.DataPointer && returningOfAllocate,
@@ -134,6 +144,11 @@ internal static class ExplicitReferenceRules
     private static string Verb(Core.StatementContext statement) =>
         statement.GetChild(0) is Core.SearchAllStatementContext ? "the SEARCH ALL statement"
         : $"the {statement.Start.Text.ToUpperInvariant()} statement";
+
+    /// <summary>The index list names "an intrinsic function argument" from COBOL-2002 on; the COBOL-85 list
+    /// (§1985:VI.5.14.3 SR5) does not. A class rule keeps a pointer out of an intrinsic function's argument.</summary>
+    private static string? IntrinsicArgument(Listed list, EditionInfo edition) =>
+        list == Listed.Index && !edition.IndexItemMayBeFunctionArgument ? "in an argument of an intrinsic function" : null;
 
     /// <summary>The pointer lists name "an argument in a function-identifier"; the index list names the argument of an
     /// intrinsic function alone (§2023:13.18.60.3 SR8, SR9, SR10).</summary>

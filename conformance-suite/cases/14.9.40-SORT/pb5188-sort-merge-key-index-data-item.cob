@@ -8,7 +8,7 @@
       *> or SET statement, a relation condition, an intrinsic function argument, an inline method invocation
       *> argument, the USING phrase of a procedure division header, or the USING phrase of a CALL or INVOKE
       *> statement." A KEY phrase references its key data item explicitly and is none of them, so the SORT key
-      *> and the MERGE key SK, an index data item, are each refused (COBOL1757). §1985:VI.5.14.3 SR5's shorter
+      *> and the MERGE key SK, an index data item, are each refused (COBOL6979). §1985:VI.5.14.3 SR5's shorter
       *> list names no key either, so the refusal holds at every edition.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5188K.

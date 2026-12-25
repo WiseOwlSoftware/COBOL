@@ -5,17 +5,17 @@
       *> requires: [A.1-159, A.3-37]
       *> source-format: fixed
       *>---
-      *> §1985:VII.3.7.4 GR1: "If the LINES AT TOP or LINES AT
-      *> BOTTOM phrases are not specified, the values of these
-      *> items are zero. If the FOOTING phrase is not specified, no
-      *> end-of-page condition independent of the page overflow
-      *> condition exists." The page has three lines. A is on line
-      *> 2, B does not fit and starts the next page on its first
-      *> line, which is line 4 of the file, and C is on line 5. The
-      *> end-of-page condition exists for B only.
-      *> A compiler with a margin of one line writes B on line 5 or
-      *> later, and one that takes the last line as the footing
-      *> area reports the condition for A or C.
+      *> §1985:VII.3.7.4 GR1: "If the LINES AT TOP or LINES AT BOTTOM
+      *> phrases are not specified, the values of these items are zero.
+      *> If the FOOTING phrase is not specified, no end-of-page
+      *> condition independent of the page overflow condition exists."
+      *> The page has three lines. A is on line 2 and D on line 3, the
+      *> last one: neither overflows the page, so no condition exists. B
+      *> does not fit and starts the next page on its first line, which
+      *> is line 4 of the file, and C is on line 5. A compiler with a
+      *> margin of one line writes B on line 5 or later, and one that
+      *> takes the last line as the footing area reports the condition
+      *> for D.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S85LNM.
        ENVIRONMENT DIVISION.
@@ -42,6 +42,9 @@
            MOVE "A" TO P-REC.
            WRITE P-REC AFTER ADVANCING 1 LINE
                AT END-OF-PAGE DISPLAY "PAGE END A".
+           MOVE "D" TO P-REC.
+           WRITE P-REC AFTER ADVANCING 1 LINE
+               AT END-OF-PAGE DISPLAY "PAGE END D".
            MOVE "B" TO P-REC.
            WRITE P-REC AFTER ADVANCING 2 LINES
                AT END-OF-PAGE DISPLAY "PAGE END B".
@@ -59,6 +62,6 @@
            IF W-EOF = "N" AND CHK-REC = SYM-X0A
                ADD 1 TO W-LINE.
            IF W-EOF = "N" AND
-                   (CHK-REC = "A" OR CHK-REC = "B" OR CHK-REC = "C")
+                   (CHK-REC = "A" OR "B" OR "C" OR "D")
                MOVE W-LINE TO W-E
                DISPLAY CHK-REC W-E.

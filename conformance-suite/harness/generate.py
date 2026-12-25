@@ -597,6 +597,8 @@ class Reader:
         self.inputs = inputs
         self.refusals: list[Refusal] = []
         self.stale: list[Refusal] = []   # a record naming a test no longer held: reported, never a reason to write nothing
+        #: What the measurement of a second compiler owes: a count, never a fault of the tree (§5). A test of ours lands without it.
+        self.owed: list[Refusal] = []
         self.cases: list[Case] = []
         self.sources: dict[str, str] = {}
         #: The host's kept readings, for the repository's own suite; a planted tree is always read.
@@ -1990,7 +1992,7 @@ def removed_corpus_files(repo: Path) -> list[str]:
 
 
 def generate(root: Path, inputs: Inputs, problems: list[Problem], out: Path | None,
-             echo: bool = True, report: bool = True) -> tuple[int, Reader]:
+             echo: bool = True, report: bool = True, list_owed: bool = False) -> tuple[int, Reader]:
     """Read and refuse; when nothing is refused and `out` is given, write the manifests there, and with `report` the
     completeness report beside them (it reads docs/CONFORMANCE.md's registers; the manifests do not, so a compiler test
     that generates them reads no Markdown: kb/Work PB4453)."""
@@ -2029,23 +2031,28 @@ def generate(root: Path, inputs: Inputs, problems: list[Problem], out: Path | No
     for rel, message in measurements.stale_records(measured, held_populations):
         reader.stale.append(Refusal(rel, 1, message))
     for rel, message in measurements.unrecorded_verdicts(measured, held_populations):
-        reader.stale.append(Refusal(rel, 1, message))
+        reader.owed.append(Refusal(rel, 1, message))
     for rel, message in measurements.over_ceiling(measured):
-        reader.stale.append(Refusal(rel, 1, message))
+        reader.owed.append(Refusal(rel, 1, message))
     # What a recorded verdict says of the test's applicability is what its text, the profile and the adapter say now (§5).
     profiles = {name: p for name in measured if (p := config.load_profile(root / "profiles" / f"{name}.json")[0]) is not None}
     adapters = {name: a for name in measured if (a := config.load_adapter(root / "adapters" / f"{name}.json")[0]) is not None}
     judged = {e: [applicability(c, e, inputs) for c in reader.cases if c.tree == "cases" and measurements.judged_at(c, e)]
               for e in held_populations}
     for rel, message in measurements.misapplied(measured, profiles, adapters, judged):
-        reader.stale.append(Refusal(rel, 1, message))
+        reader.owed.append(Refusal(rel, 1, message))
     for rel, message in measurements.failure_records(measured, reader.cases):
         reader.stale.append(Refusal(rel, 1, message))
     for rel, message in measurements.unbaselined_verdicts(measured, recorded, held_suites):
-        reader.stale.append(Refusal(rel, 1, message))
+        reader.owed.append(Refusal(rel, 1, message))
     if echo:
         for r in sorted(reader.refusals + reader.stale, key=lambda r: (r.path, r.line, r.message)):
             print(f"  REFUSED {r}")
+        for r in sorted(reader.owed, key=lambda r: (r.path, r.line, r.message)) if list_owed else ():
+            print(f"  OWED {r}")
+        if reader.owed:
+            print(f"  NOTE {len(reader.owed)} result(s) of a second compiler are owed (`generate.py --check --owed` names them): "
+                  f"`run.py --compiler` and `measurements.py record` settle them; no test of ours waits for them (§5)")
     if reader.refusals:
         print(f"{VERDICT}RED — {len(reader.refusals)} refusal(s) over {len(reader.cases)} test(s) ===")
         return 1, reader
@@ -2071,8 +2078,8 @@ def generate(root: Path, inputs: Inputs, problems: list[Problem], out: Path | No
               f"its control {case.control} marks no line, so a report of the element alone passes it (§3.2)")
     suites = sum(1 for c in reader.cases if c.in_suite)
     if reader.stale:
-        print(f"{VERDICT}RED — {len(reader.stale)} record(s) are out of date (a test no longer held, a test with no "
-              f"recorded verdict, or a failure with no cause or link), over {len(reader.cases)} test(s); "
+        print(f"{VERDICT}RED — {len(reader.stale)} record(s) are out of date (they name a test no longer held), "
+              f"over {len(reader.cases)} test(s); "
               f"{'the suites are written, ' if out is not None else ''}`run.py --record-baseline` and "
               f"`measurements.py record` bring them up to date ===")
         return 1, reader
@@ -2084,6 +2091,7 @@ def generate(root: Path, inputs: Inputs, problems: list[Problem], out: Path | No
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--check", action="store_true", help="the refusals only, writing nothing (the gate audit)")
+    ap.add_argument("--owed", action="store_true", help="also name every result a second compiler's measurement owes")
     ap.add_argument("--self-test", action="store_true",
                     help="prove every refusal and the manifests on planted trees, then run every case file of selftests/")
     ap.add_argument("--out", type=Path, metavar="DIR", help="write the manifests to DIR (default: suites/, with the report)")
@@ -2095,7 +2103,7 @@ def main(argv: list[str]) -> int:
         ap.error("--check writes nothing, so it takes no --out")
     inputs, problems = repository_inputs()
     rc, _ = generate(SUITE, inputs, problems, None if args.check else (args.out or OUT),
-                     report=args.report or args.out is None)
+                     report=args.report or args.out is None, list_owed=args.owed)
     return rc
 
 
@@ -2567,17 +2575,18 @@ def self_test() -> int:
               rc_np == 1 and np_paths == ["measurements/stub/85/accepted.json"],
               [str(r) for r in np_reader.refusals][:4])
         shutil.rmtree(root / "measurements")
-        # A second compiler's failure with no cause or no link beyond the edition's stored count leaves the tree RED, the suites
-        # written, and one within it is no fault (§5).
+        # A second compiler's failure with no cause or no link beyond the edition's stored count is owed, and one within it is not (§5).
         linkless = {"verdict": "FAIL", "bucket": "compile: x", "cause": "gnucobol-nonconformance", "citation": "§1985:I.1.5.1"}
         ceilings: dict[int, tuple[int, list[str]]] = {}
+        blocked = False
         for ceiling in (0, 1):
             _plant(root, {"measurements/stub/record.json": json.dumps({"version": "stub 1", "complete": [], "owed": {"85": ceiling}}),
                           "measurements/stub/85/unverified.json": json.dumps(linkless)})
             _, owed_reader = generate(root, inputs, [], None, echo=False)
-            ceilings[ceiling] = (len(owed_reader.refusals), [r.path for r in owed_reader.stale if "upstream note" in r.message])
-        check("arm: a failure linked to no upstream note beyond the edition's stored count is reported at the header, one within it is not",
-              ceilings == {0: (0, ["measurements/stub/record.json"]), 1: (0, [])}, str(ceilings))
+            ceilings[ceiling] = (len(owed_reader.refusals), [r.path for r in owed_reader.owed if "upstream note" in r.message])
+            blocked |= any("upstream note" in r.message for r in owed_reader.stale)
+        check("arm: a failure linked to no upstream note beyond the edition's stored count is owed at the header and no fault of the tree, one within it is not",
+              ceilings == {0: (0, ["measurements/stub/record.json"]), 1: (0, [])} and not blocked, str(ceilings))
         shutil.rmtree(root / "measurements")
         # WiseOwl's own recorded failure reaches the wiseowl manifest as `recorded-failure` on that test's entry at that edition, and
         # on no other entry: the one place a runner reads it (§5).
@@ -2622,18 +2631,18 @@ def self_test() -> int:
         check("arm: a cleared test measured with no baseline entry is an out-of-date record against the baseline file it lacks, "
               "and an uncleared measured test is not",
               rc_unb == 1 and not unb_reader.refusals
-              and [r.path for r in unb_reader.stale if r.path.startswith("baselines/")] == ["baselines/stub/85/accepted.json"],
-              [str(r) for r in unb_reader.refusals + unb_reader.stale][:4])
+              and [r.path for r in unb_reader.owed if r.path.startswith("baselines/")] == ["baselines/stub/85/accepted.json"],
+              [str(r) for r in unb_reader.refusals + unb_reader.owed][:4])
         _plant(root, {"baselines/stub/85/accepted.json": json.dumps({"verdict": "FAIL"})})
         _, unb_differs = generate(root, inputs, [], None, echo=False)
         check("arm: ... and so is a baseline entry that says another verdict",
-              [r.path for r in unb_differs.stale if r.path.startswith("baselines/")] == ["baselines/stub/85/accepted.json"]
-              and any("says FAIL" in r.message for r in unb_differs.stale), [str(r) for r in unb_differs.stale][:4])
+              [r.path for r in unb_differs.owed if r.path.startswith("baselines/")] == ["baselines/stub/85/accepted.json"]
+              and any("says FAIL" in r.message for r in unb_differs.owed), [str(r) for r in unb_differs.owed][:4])
         _plant(root, {"baselines/stub/85/accepted.json": json.dumps({"verdict": "PASS"})})
         _, carried_reader = generate(root, inputs, [], None, echo=False)
         check("arm: ... and a baseline that carries the verdict reports nothing against it (the fixture's catalog has no "
               "row for the test, so its measurement is a stale record of its own)",
-              not [r for r in carried_reader.stale if r.path.startswith("baselines/")], [str(r) for r in carried_reader.stale][:4])
+              not [r for r in carried_reader.owed if r.path.startswith("baselines/")], [str(r) for r in carried_reader.owed][:4])
         shutil.rmtree(root / "measurements")
         (root / "suites").mkdir()
         for stub in ("profiles", "adapters"):

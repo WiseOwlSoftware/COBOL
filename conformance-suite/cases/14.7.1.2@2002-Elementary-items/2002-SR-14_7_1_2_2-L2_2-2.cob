@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: 2002-SR-14_7_1_2_2-L2_2-2
       *> rules: [2002-SR-14.7.1.2.2-L2.2, 2014-SR-14.8.1.2.2-L2.2]
+      *> flag: {kind: syntax, at: [2002, 2014]}
+      *> control: suite02_index_argument_by_content
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.7.1.2.2 SRL2.2 (Elementary items). A refusal: the rule
       *> forbids line 18 of the program below, and WiseOwl refuses it at
@@ -26,6 +27,6 @@
        WORKING-STORAGE SECTION.
        01 N PIC 9 VALUE 3.
        PROCEDURE DIVISION.
-           CALL SP USING BY CONTENT N
+<<         CALL SP USING BY CONTENT N
            STOP RUN.
        END PROGRAM MAINP.

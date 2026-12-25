@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: suite02_report_usage_national_as_in_data_description
-      *> rules: [GR-13.15.4-2]
+      *> rules: [GR-13.15.4-2, 2002-GR-13.13.3-2, 2014-GR-13.15.3-2]
       *> accept: {from: 2002}
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
