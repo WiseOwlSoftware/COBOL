@@ -138,8 +138,12 @@ BOLTS 006 00072
 ## Proven by
 
 <!-- generated:proven-by -->
-10 conformance-suite test(s) name a rule of this entry in their header:
+14 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/X.4.1@1985-LINKAGE-SECTION/1985-SR-X_4_1_1-2-filler-85`
+- `conformance-suite/cases/X.4.1@1985-LINKAGE-SECTION/1985-SR-X_4_1_1-2-nameless-85`
+- `conformance-suite/cases/X.4.1@1985-LINKAGE-SECTION/1985-SR-X_4_1_1-p2-control-85`
+- `conformance-suite/cases/X.4.1@1985-LINKAGE-SECTION/1985-SR-X_4_1_1-p2-no-picture-85`
 - `conformance-suite/cases/X.4.1@1985-LINKAGE-SECTION/1985-SR-X_4_1_1-p3`
 - `conformance-suite/cases/X.4.1@1985-LINKAGE-SECTION/pb5924-linkage-77-filler-85`
 - `conformance-suite/cases/X.4.1@1985-LINKAGE-SECTION/pb5924-linkage-77-no-name-85`
