@@ -3,11 +3,14 @@
 
 namespace WiseOwl.Cobol.Runtime.Screens;
 
-/// <summary>The terminal of a run unit a host embeds and gives none: no screen device and no keyboard
-/// (docs/rearchitecture/DESIGN-screen-facility.md section 5.2).</summary>
+/// <summary>The terminal of a run unit that has none (docs/rearchitecture/DESIGN-screen-facility.md section 5.2): no screen and no
+/// keyboard. DISPLAY of a screen does everything but draw, and ACCEPT of a screen completes with CRT status 9001 (row I7). Its
+/// size is 24 lines of 80 columns (row I12).</summary>
 public sealed class NoTerminal : ITerminal
 {
-    private NoTerminal() { }
+    private NoTerminal()
+    {
+    }
 
     /// <summary>The one instance.</summary>
     public static NoTerminal Instance { get; } = new();
@@ -19,17 +22,25 @@ public sealed class NoTerminal : ITerminal
     public bool HasKeyboard => false;
 
     /// <inheritdoc/>
-    public void EnterScreenMode(VirtualScreen screen) { }
+    public void EnterScreenMode(VirtualScreen screen)
+    {
+    }
 
     /// <inheritdoc/>
-    public void Present(VirtualScreen screen) { }
+    public void Present(VirtualScreen screen)
+    {
+    }
 
     /// <inheritdoc/>
     public TerminalKey? ReadKey() => null;
 
     /// <inheritdoc/>
-    public void Bell() { }
+    public void Bell()
+    {
+    }
 
     /// <inheritdoc/>
-    public void LeaveScreenMode() { }
+    public void LeaveScreenMode()
+    {
+    }
 }
