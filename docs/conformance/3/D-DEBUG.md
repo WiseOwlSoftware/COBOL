@@ -63,7 +63,7 @@
   `) TO B` is `A(1 + 2)`; a `D` line holding the PICTURE string supplies it) and a comment without it. `USE FOR
   DEBUGGING` keeps its own row (accepted at 85, rejected from 2002) and its `--std 85` posture is unchanged. Witnesses:
   `conformance:cases/_unassigned/pb1913_debugging_lines_in_open_regions`, `conformance:cases/_unassigned/pb1913_debugging_lines_in_open_regions_comment`,
-  `conformance:cases/_unassigned/pb1705_debugging_lines_compiled`, `conformance:cases/_unassigned/pb1705_debugging_lines_per_unit`,
+  `conformance:cases/_unassigned/pb1705_debugging_lines_compiled`, `conformance:cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb1705_debugging_lines_per_unit`,
   `conformance:cases/_unassigned/pb1705_debugging_lines_copy_replacing`, `conformance:cases/_unassigned/pb1494_debugging_line_85` (no clause: a
   comment), `conformance:cases/_unassigned/pb1705_debugging_mode_obsolete_2002`, `conformance:cases/_unassigned/debugging-mode`,
   `conformance:cases/_unassigned/pb1494-debugging-line-at-2014`, `unit:DebuggingLineRewriterTests`.
