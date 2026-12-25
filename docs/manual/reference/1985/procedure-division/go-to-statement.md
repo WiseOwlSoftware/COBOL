@@ -154,13 +154,15 @@ CHOICE 3: NO TRANSFER
 ## Proven by
 
 <!-- generated:proven-by -->
-30 conformance-suite test(s) name a rule of this entry in their header:
+32 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.14-EXIT/pb397_sequence_placement_legal`
 - `conformance-suite/cases/14.9.16@2014-GO-TO-statement/2014-SR-14_9_16_2-1`
 - `conformance-suite/cases/14.9.16@2014-GO-TO-statement/2014-SR-14_9_16_2-1-3`
 - `conformance-suite/cases/14.9.16@2014-GO-TO-statement/2014-SR-14_9_16_2-1-3-ok`
 - `conformance-suite/cases/14.9.16@2014-GO-TO-statement/2014-SR-14_9_16_2-1-ok`
+- `conformance-suite/cases/14.9.17-GO-TO/go-to-not-last-in-an-if`
+- `conformance-suite/cases/14.9.17-GO-TO/go-to-not-last-in-an-if-ok`
 - `conformance-suite/cases/14.9.17-GO-TO/pb2610_go_to_before_conditional`
 - `conformance-suite/cases/14.9.17-GO-TO/pb3491_go_to_depending_out_of_perform_range`
 - `conformance-suite/cases/14.9.17-GO-TO/pb412_go_to_general_formats`
