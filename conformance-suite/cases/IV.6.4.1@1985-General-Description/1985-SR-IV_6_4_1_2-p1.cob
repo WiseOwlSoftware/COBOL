@@ -13,7 +13,8 @@
       * 1985-SR-IV.6.4.1.2-p1: a procedure is a paragraph, successive
       * paragraphs, a section or successive sections; a procedure-name
       * is a paragraph-name (which may be qualified) or a section-name.
-      * Expect: S1-P / S2-P / S1-P / S1-Q / S2-P / S2-Q / NAMES OK
+      * Expect: S1-P / S2-P / S1-P / S1-Q / S2-P / S2-Q, then the four
+      * lines of the sections S1 and S2 performed as one / NAMES OK
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PNAMES.
        PROCEDURE DIVISION.
@@ -23,6 +24,7 @@
            PERFORM P IN S2.
            PERFORM P OF S1 THRU Q OF S1.
            PERFORM S2.
+           PERFORM S1 THRU S2.
            DISPLAY "NAMES OK".
            STOP RUN.
        S1 SECTION.

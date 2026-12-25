@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c09_sort_merge_procedure_transfer
       *> rules: [GR-14.6.3-2, 1985-GR-II.6.5.1-3, 1985-GR-IV.4.4.2-2,
-      *>    2014-GR-14.6.3-p3]
+      *>    2014-GR-14.6.3-p3, 1985-GR-IV.4.4.2-1]
       *> accept: [85, 2014]
       *> source-format: fixed
       *>---

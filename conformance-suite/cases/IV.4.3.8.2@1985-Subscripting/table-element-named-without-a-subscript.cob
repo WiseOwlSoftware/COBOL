@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: table-element-named-without-a-subscript
-      *> rules: [1985-SR-IV.4.3.8.2.3-4]
+      *> rules: [1985-SR-IV.4.3.8.2.3-4, 1985-SR-IV.4.3.8.5.1-p2]
       *> source-format: fixed
       *> flag: {kind: syntax, at: [85]}
       *> control: table-element-named-without-a-subscript-control
