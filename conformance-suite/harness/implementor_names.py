@@ -50,6 +50,7 @@ SUITE_LOCALE_NAME = "SUITE-LOCALE-NAME"
 SUITE_LOCALE_MISSING = "SUITE-LOCALE-MISSING"
 SUITE_ORDER_TABLE = "SUITE-ORDER-TABLE"
 SUITE_ORDER_TABLE_MISSING = "SUITE-ORDER-TABLE-MISSING"
+SUITE_OTHER_ORDER_TABLE = "SUITE-OTHER-ORDER-TABLE"
 SUITE_RECORD_DELIMITER = "SUITE-RECORD-DELIMITER"
 SUITE_ENTRY_CONVENTION = "SUITE-ENTRY-CONVENTION"
 SUITE_SEND_FEATURE = "SUITE-SEND-FEATURE"
@@ -133,6 +134,9 @@ PLACEHOLDERS: dict[str, Placeholder] = {
     SUITE_ORDER_TABLE: Placeholder(LITERAL, "a literal of an ORDER TABLE clause that names an ordering table the compiler has"),
     SUITE_ORDER_TABLE_MISSING: Placeholder(LITERAL, "a literal the ORDER TABLE clause accepts though no ordering table of it is available "
                                                     "when the program runs"),
+    SUITE_OTHER_ORDER_TABLE: Placeholder(LITERAL, "a literal the ORDER TABLE clause accepts, of an ordering table that is available "
+                                                  "when the program runs and, at its highest level, puts a^b before a-b, which the "
+                                                  "default table of STANDARD-COMPARE at 2023 puts after it"),
     SUITE_RECORD_DELIMITER: Placeholder(SYSTEM_NAME, "a feature-name the RECORD DELIMITER clause accepts for a sequential file of "
                                                      "variable-length records, whose program may write and read the file; its "
                                                      "method of determining a record's length is not the one of a file control "

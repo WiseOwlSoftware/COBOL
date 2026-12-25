@@ -14,9 +14,12 @@
       *> COMPILE-ONLY on purpose (no .out): what the statement DOES at
       *> run time is §2023:14.9.14.4 GR2/GR3, a different rule. This pins
       *> only the acceptance half of SR3.
+      *> The name is the second one of the RAISING phrase of the header, so
+      *> a compiler that reads only the first one refuses the statement.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1EXT04.
-       PROCEDURE DIVISION RAISING EC-USER-L1LISTED.
+       PROCEDURE DIVISION RAISING EC-USER-L1OTHER
+               EC-USER-L1LISTED.
        MAIN-P.
            EXIT PROGRAM RAISING EXCEPTION EC-USER-L1LISTED.
            STOP RUN.

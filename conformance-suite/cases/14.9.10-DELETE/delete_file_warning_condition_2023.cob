@@ -11,7 +11,8 @@
 *> exception processing statements are executed". The condition of a successful status other than 00 is EC-I-O-WARNING
 *> (§2023:9.1.13.1).
 *> The first DELETE FILE deletes the file, 00; the second finds none, 05, and the USE procedure of the condition runs.
-*> Fails if the condition is not set for 05, is set for 00, or does not run the USE procedure.
+*> "If it is enabled": for the third one checking is off, so no condition exists and the USE procedure does not run.
+*> Fails if the condition is not set for 05, is set without checking, is set for 00, or does not run the USE procedure.
 >>TURN EC-I-O-WARNING CHECKING ON
 IDENTIFICATION DIVISION.
 PROGRAM-ID. DELWARN23.
@@ -40,4 +41,12 @@ MAIN-P.
     DISPLAY "PRESENT " ST
     DELETE FILE F
     DISPLAY "ABSENT " ST
+>>TURN EC-I-O-WARNING CHECKING OFF
+    SET LAST EXCEPTION TO OFF
+    DELETE FILE F
+    IF FUNCTION EXCEPTION-STATUS = SPACES
+        DISPLAY "UNCHECKED " ST " NO CONDITION"
+    ELSE
+        DISPLAY "UNCHECKED " ST " A CONDITION"
+    END-IF
     STOP RUN.

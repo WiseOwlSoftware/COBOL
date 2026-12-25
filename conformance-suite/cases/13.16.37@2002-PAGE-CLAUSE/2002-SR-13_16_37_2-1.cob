@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: 2002-SR-13_16_37_2-1
       *> rules: [2002-SR-13.16.37.2-1, 2014-FMT-13.14.1,
-      *>    2014-GR-13.18.57.3-8, 2002-GR-13.16.55.3-8]
-      *> accept: [2002, 2014]
+      *>    GR-13.18.57.4-8, 2014-GR-13.18.57.3-8,
+      *>    2002-GR-13.16.55.3-8]
+      *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---
@@ -15,6 +16,10 @@
       *> holds LC 15, PC 1, but WS-LC/WS-PC PIC 99 are unedited
       *> numerics, DISPLAYed against the suite rule; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:13.18.57.4 GR8 d): "The lower limit for a control heading
+      *> is the line given by the LAST CONTROL HEADING integer." The
+      *> heading is on that line, 10, and the detail on the line of the
+      *> LAST DETAIL integer (GR8 e).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PAGEABBR.
        ENVIRONMENT DIVISION.

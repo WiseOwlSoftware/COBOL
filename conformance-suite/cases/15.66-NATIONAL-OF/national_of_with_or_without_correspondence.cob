@@ -1,7 +1,11 @@
       *>--- conformance-case
       *> id: national_of_with_or_without_correspondence
-      *> rules: [RV-15.66.4-2, RV-15.66.4-3, 2002-RV-15.53.3-2,
-      *>    2002-RV-15.53.3-3, 2014-RV-15.61.3-2, 2014-RV-15.61.3-3,
+      *> rules: [RV-15.66.4-2,
+      *>    RV-15.66.4-3,
+      *>    2002-RV-15.53.3-2,
+      *>    2002-RV-15.53.3-3,
+      *>    2014-RV-15.61.3-2,
+      *>    2014-RV-15.61.3-3,
       *>    2002-RV-15.5-T22.48]
       *> accept: {from: 2002}
       *> source-format: fixed
@@ -29,6 +33,9 @@
       *> N"*" for each of the two where the character has no
       *> correspondence. A compiler that replaces the first one only,
       *> or the whole value by one character, shows another result.
+      *> MX holds the character twice, each time after a letter: "each
+      *> character" without a correspondence is replaced, and A and B
+      *> are kept.
        >>TURN EC-DATA-CONVERSION CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. C14E19.
@@ -47,6 +54,12 @@
        01  XM PIC N(16).
        01  E0 PIC X(31).
        01  E1 PIC X(31).
+       01  R3 PIC N(4).
+       01  MX.
+           05  MA PIC X VALUE "A".
+           05  M1 PIC X.
+           05  MB PIC X VALUE "B".
+           05  M2 PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE LOW-VALUE TO AC.
@@ -74,6 +87,14 @@
                PERFORM NO-CORRESPONDENCE
            ELSE
                PERFORM CORRESPONDENCE.
+           MOVE AC TO M1.
+           MOVE AC TO M2.
+           MOVE FUNCTION NATIONAL-OF (MX N"#") TO R3.
+           IF R3 (1:1) = N"A" AND R3 (3:1) = N"B"
+                   AND R3 (2:1) = R2 (1:1) AND R3 (4:1) = R2 (1:1)
+               DISPLAY "EACH CHARACTER OK"
+           ELSE
+               DISPLAY "EACH CHARACTER WRONG".
        NO-CORRESPONDENCE.
            IF R1 = N"*" AND R2 = N"#"
                DISPLAY "CONVERSION OK"
