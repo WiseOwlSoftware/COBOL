@@ -6,9 +6,10 @@
   {"id": "c", "text": "subject not TRUE or FALSE: the object is a boolean expression", "observable": "yes", "restricts": "no"},
   {"id": "d", "text": "object not TRUE or FALSE: the subject is a boolean expression", "observable": "yes", "restricts": "no"},
   {"id": "e", "text": "a partial-expression with a boolean or numeric item: the subject is an identifier", "observable": "yes", "restricts": "no"},
-  {"id": "wide", "text": "a boolean expression of more than one boolean character is not reclassified under TRUE or FALSE", "observable": "yes", "restricts": "yes"}],
+  {"id": "wide", "text": "a boolean expression of more than one boolean character is not reclassified under TRUE or FALSE", "observable": "yes", "restricts": "yes"},
+  {"id": "per-phrase", "text": "the classification is for a particular WHEN phrase: one subject is a condition for one phrase and a boolean expression for another", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "SR-14_9_13_3-6", "test-digest": "f9db81a3312875aa", "shows": ["a-true", "a-false", "b", "c"], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_13_3-6", "test-digest": "f3309542f1a413e8", "shows": ["a-true", "a-false", "b", "c", "d", "per-phrase"], "how": "read", "reader": "opus"},
   {"test": "evaluate-boolean-object-against-false-subject", "test-digest": "677073f2edb99baa", "shows": ["wide"], "how": "read", "reader": "opus"},
   {"test": "evaluate-false-object-against-boolean-subject", "test-digest": "6f38dfc8fef9bbdd", "shows": ["wide"], "how": "read", "reader": "opus"},
   {"test": "pb1412_evaluate_boolean_expression_operands", "test-digest": "e005f20d7a7f9599", "shows": ["b", "c", "d"], "how": "read", "reader": "opus"},

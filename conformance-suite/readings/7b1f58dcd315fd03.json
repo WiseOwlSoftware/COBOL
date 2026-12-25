@@ -7,6 +7,8 @@
   {"id": "format-4", "text": "ALL FORMATS: a signed literal for an unsigned printable item is refused", "observable": "yes", "restricts": "yes"},
   {"id": "format-5", "text": "ALL FORMATS: a signed literal in a content-validation entry of an unsigned item is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2014-SR-13_18_63_2-3-2", "test-digest": "b146dd7e5787aeba", "shows": ["format-3"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_63_2-3-3", "test-digest": "87fcebf8fb7046d0", "shows": ["format-3"], "how": "read", "reader": "opus"},
   {"test": "c13n2-value-signed-unsigned-edited", "test-digest": "e5ab35ad08705014", "shows": ["numeric-edited-item"], "how": "read", "reader": "opus"},
   {"test": "c13n2-value-signed-unsigned-edited-ok", "test-digest": "5e10bd61ec1d0820", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb3567-value-plus-literal-unsigned-subject", "test-digest": "75b43f26dff0f53a", "shows": ["numeric-item"], "how": "read", "reader": "opus"},

@@ -8,4 +8,6 @@
   {"test": "2002-GR-14_3_2-p1", "test-digest": "2c17e19b3a4fbefb", "shows": ["paragraphs"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_3-p1", "test-digest": "58bb82860b960127", "shows": ["sections", "name"], "how": "read", "reader": "opus"},
   {"test": "SR-8_4_2_2_3-7", "test-digest": "3e8211fdbccf36ca", "shows": ["name"], "how": "read", "reader": "opus"},
+  {"test": "pb1146-paragraph-after-declaratives", "test-digest": "13e52071959f3981", "shows": ["all-in-sections"], "how": "read", "reader": "opus"},
+  {"test": "perform-paragraph-of-contained-program", "test-digest": "7d5167317d5448ec", "shows": [], "how": "read", "reader": "opus"},
   {"test": "s14-paragraph-outside-section", "test-digest": "6e84ac1ccf0e36ab", "shows": ["all-in-sections"], "how": "read", "reader": "opus"}]}

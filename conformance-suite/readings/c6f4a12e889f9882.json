@@ -2,11 +2,13 @@
  "parts": [
   {"id": "numeric", "text": "an elementary numeric item is accepted", "observable": "yes", "restricts": "no"},
   {"id": "edited", "text": "an elementary numeric-edited item is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "refused", "text": "any other item is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "refused", "text": "any other item is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "later-receiver", "text": "a later receiver that is no numeric or numeric-edited item is refused though the first complies", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "compute-alphanumeric-receiver", "test-digest": "e07f8de80b266fdf", "shows": ["refused"], "how": "read", "reader": "opus"},
+  {"test": "compute-later-receiver-alphanumeric", "test-digest": "254d045d5641c539", "shows": ["refused", "later-receiver"], "how": "read", "reader": "opus"},
   {"test": "compute-numeric-receiver", "test-digest": "ad16adb6e70d632e", "shows": ["numeric"], "how": "read", "reader": "opus"},
-  {"test": "compute_assigns_each_receiver", "test-digest": "0123cc8e84ede6e7", "shows": ["numeric", "edited"], "how": "read", "reader": "sonnet"},
+  {"test": "compute_assigns_each_receiver", "test-digest": "0123cc8e84ede6e7", "shows": ["numeric", "edited"], "how": "read", "reader": "opus"},
   {"test": "float_edited", "test-digest": "87bd1e0918667687", "shows": ["edited"], "how": "read", "reader": "opus"},
   {"test": "g2cmp01_numeric_receivers", "test-digest": "6227b7b50ff9e06f", "shows": ["numeric", "edited"], "how": "read", "reader": "opus"},
   {"test": "pb128_resultant_categories", "test-digest": "0221154a3b9dc1d4", "shows": [], "how": "read", "reader": "opus"},

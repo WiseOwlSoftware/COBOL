@@ -8,7 +8,7 @@
   {"test": "SR-14_2_2-8", "test-digest": "bf7ca78d60174185", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_49_3-16", "test-digest": "bfb06de23e5c0a98", "shows": [], "how": "read", "reader": "opus"},
   {"test": "interface_conforms_to_itself_2023", "test-digest": "f6fc785ec99b94dd", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb1121_object_propagation_boundary", "test-digest": "7a6a677b4a8f8555", "shows": ["format-1"], "how": "read", "reader": "opus"},
+  {"test": "pb1121_object_propagation_boundary", "test-digest": "7a6a677b4a8f8555", "shows": ["format-1"], "how": "read", "reader": "opus", "places": 2},
   {"test": "pb365_use_eo_interface_two_pass", "test-digest": "33bd73b3bdebd7a5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb815_raising_factory_interface", "test-digest": "2737000fb77589ea", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pd-raising-class-not-in-repository-with-sections", "test-digest": "cfded61ef0ca1507", "shows": ["rule", "format-1-refused"], "how": "read", "reader": "opus"},

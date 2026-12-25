@@ -1,13 +1,15 @@
 {"rule-digest": "913da0006bf04185",
  "parts": [
   {"id": "identifier-3", "text": "Identifier-3 shall reference an elementary data item of category numeric or numeric-edited", "observable": "yes", "restricts": "yes"},
-  {"id": "identifier-4", "text": "identifier-4 shall reference an elementary data item of category numeric or numeric-edited", "observable": "yes", "restricts": "yes"}],
+  {"id": "identifier-4", "text": "identifier-4 shall reference an elementary data item of category numeric or numeric-edited", "observable": "yes", "restricts": "yes"},
+  {"id": "later-identifier-3", "text": "a later identifier-3 of the GIVING list is refused though the first complies", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-14_9_11_2-2", "test-digest": "5cc4807957451422", "shows": ["identifier-3"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_11_2-2-2", "test-digest": "7e893a6d8973a34a", "shows": ["identifier-4"], "how": "read", "reader": "opus"},
+  {"test": "divide-second-giving-receiver-alphanumeric", "test-digest": "68ce8686b67b4543", "shows": ["later-identifier-3"], "how": "read", "reader": "opus"},
   {"test": "g2div04_cd_operand_categories", "test-digest": "36da1477dbcda023", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb128_resultant_categories", "test-digest": "0221154a3b9dc1d4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb2923_divide_remainder_float_edited", "test-digest": "a5a536ab024e4e28", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7030_divide_operands_and_forms_85", "test-digest": "bb0b3880936e47b4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "strong14-divide-giving-group", "test-digest": "3c0035582fb8effc", "shows": ["identifier-3"], "how": "read", "reader": "opus"},
-  {"test": "strong14-divide-operands-legal", "test-digest": "8c64896ffe4c5050", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "strong14-divide-operands-legal", "test-digest": "f73ade99474eda52", "shows": [], "how": "read", "reader": "opus"}]}

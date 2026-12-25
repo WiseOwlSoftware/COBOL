@@ -4,4 +4,4 @@
   {"id": "elementary", "text": "and elementary items", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb5189_sync_index_item_2002", "test-digest": "cd0b010a767132f1", "shows": ["elementary"], "how": "read", "reader": "opus"},
-  {"test": "synchronized_group_applies_to_its_items", "test-digest": "2c1b4a5a84a578f9", "shows": ["group"], "how": "read", "reader": "claude-sonnet-5-6"}]}
+  {"test": "synchronized_group_applies_to_its_items", "test-digest": "a6f507d4578c0656", "shows": ["group", "elementary"], "how": "read", "reader": "opus"}]}

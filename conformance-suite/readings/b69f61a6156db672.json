@@ -10,7 +10,7 @@
   {"id": "range-short", "text": "RECORD integer-4 TO integer-5 without CONTAINS and CHARACTERS", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_3_5_3-1-2", "test-digest": "5d73fb661a0eabb5", "shows": ["contains"], "how": "read", "reader": "opus"},
-  {"test": "g2002-record-formats-accepted", "test-digest": "9b807fb09ac456d7", "shows": ["varying", "contains-short"], "how": "read", "reader": "opus"},
+  {"test": "g2002-record-formats-accepted", "test-digest": "fd6825aa5d25126d", "shows": ["varying", "contains-short"], "how": "read", "reader": "opus"},
   {"test": "pb5250_same_record_area_partly_in_sort_area", "test-digest": "c1d9aad7afe555bd", "shows": ["none"], "how": "read", "reader": "opus"},
   {"test": "pb5658_sd_depending_subscripted", "test-digest": "6d61ea2316c01592", "shows": ["varying"], "how": "read", "reader": "opus"},
   {"test": "pb5731_sort_sd_format3_odo_sized_at_maximum", "test-digest": "f936c3662720ded3", "shows": ["range"], "how": "read", "reader": "opus"},

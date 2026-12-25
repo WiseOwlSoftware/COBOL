@@ -6,6 +6,8 @@
   {"id": "format-4", "text": "the rule in format 4", "observable": "yes", "restricts": "yes"},
   {"id": "format-5", "text": "the rule in format 5", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2014-SR-13_18_63_2-3-2", "test-digest": "b146dd7e5787aeba", "shows": ["format-3"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_63_2-3-3", "test-digest": "87fcebf8fb7046d0", "shows": ["format-3"], "how": "read", "reader": "opus"},
   {"test": "g2-value-sr3-signed-cd-ws", "test-digest": "edb7b0538492b4de", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb3567-value-plus-literal-unsigned-subject", "test-digest": "75b43f26dff0f53a", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb3567-value-plus-literal-unsigned-subject-ok", "test-digest": "b45d00f0b5901136", "shows": [], "how": "read", "reader": "opus"},

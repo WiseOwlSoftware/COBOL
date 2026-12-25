@@ -1,10 +1,13 @@
 {"rule-digest": "9cb36bc5d027b8a1",
  "parts": [
   {"id": "upper-limit", "text": "more than 36 digit positions refused", "observable": "yes", "restricts": "yes"},
-  {"id": "no-digit-position", "text": "a significand without a digit position is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "no-digit-position", "text": "a significand without a digit position is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "both-sides", "text": "the number is that of the whole significand: 36 digit positions before its point and one after it are refused", "observable": "yes", "restricts": "yes"},
+  {"id": "limits", "text": "1 and 36 digit positions are accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-SR-13_18_40_2-12", "test-digest": "9f90e443d8646c7b", "shows": ["no-digit-position"], "how": "read", "reader": "opus"},
-  {"test": "2014-SR-13_18_40_2-12-control", "test-digest": "6a102305d0ef602a", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "SR-13_18_40_3-15", "test-digest": "989d6714102723aa", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_40_2-12-2", "test-digest": "68351a2dd2a45465", "shows": ["upper-limit", "both-sides"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_40_2-12-control", "test-digest": "6a102305d0ef602a", "shows": ["limits"], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_40_3-15", "test-digest": "989d6714102723aa", "shows": ["limits"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-significand-37-flagged", "test-digest": "70df1e78865f367f", "shows": ["upper-limit"], "how": "read", "reader": "opus"},
-  {"test": "c13r-picture-significand-legal", "test-digest": "154319b266028dbb", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "c13r-picture-significand-legal", "test-digest": "154319b266028dbb", "shows": ["limits"], "how": "read", "reader": "opus"}]}

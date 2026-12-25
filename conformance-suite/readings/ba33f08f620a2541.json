@@ -2,13 +2,19 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
   {"id": "as-name", "text": "the name given by AS literal-1 is the externalized name that shall not be repeated", "observable": "yes", "restricts": "yes"},
-  {"id": "other-source-element", "text": "In the same source element: another source element may repeat the name", "observable": "yes", "restricts": "no"}],
+  {"id": "other-source-element", "text": "In the same source element: another source element may repeat the name", "observable": "yes", "restricts": "no"},
+  {"id": "file-and-record", "text": "any other entry: a file description entry and a data description entry have the same externalized name", "observable": "yes", "restricts": "yes"},
+  {"id": "as-and-data-name", "text": "the AS literal of one entry is the data-name of another entry without AS", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-13_16_20_2-2", "test-digest": "ea531c67813d3f58", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_22_2-2-2", "test-digest": "f4940b8b51830431", "shows": ["rule", "as-name", "file-and-record"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_22_2-2-2-control", "test-digest": "3d3ae123d49c5922", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_22_3-2", "test-digest": "b317421222413e09", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-external-name-twice", "test-digest": "368ed3307a5f283f", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "c13d-external-name-twice-control", "test-digest": "103c095381e9acbc", "shows": [], "how": "read", "reader": "opus"},
   {"test": "external_names_of_basic_letters", "test-digest": "f8a7a5d5d2c4dc03", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2-external-name-not-unique", "test-digest": "b1a3dc4350b28aea", "shows": ["rule", "as-name", "as-and-data-name"], "how": "read", "reader": "opus"},
+  {"test": "g2-external-name-not-unique-control", "test-digest": "9810cf2606c94752", "shows": [], "how": "read", "reader": "opus"},
   {"test": "l1_cancel_external_unchanged", "test-digest": "90ad76207bdb29d0", "shows": ["other-source-element"], "how": "read", "reader": "opus"},
   {"test": "pb511-externalized-name-not-unique", "test-digest": "1cb882be2a692569", "shows": ["rule", "as-name"], "how": "read", "reader": "opus"},
   {"test": "pb511-externalized-name-not-unique-control", "test-digest": "6b5ad77eaae3f2d0", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,8 +1,10 @@
 {"rule-digest": "77f4fac47b101f07",
  "parts": [
   {"id": "nonzero", "text": "shall be greater than zero", "observable": "yes", "restricts": "yes"},
-  {"id": "ascending", "text": "they shall be in ascending order, with equality allowed", "observable": "yes", "restricts": "yes"}],
+  {"id": "ascending", "text": "they shall be in ascending order, with equality allowed", "observable": "yes", "restricts": "yes"},
+  {"id": "equal", "text": "equal integers are accepted (\"with equality allowed\")", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2014-SR-13_18_39_2-6-legal", "test-digest": "b95af9e08ffabd33", "shows": ["equal"], "how": "read", "reader": "opus"},
   {"test": "c13r-page-first-detail-before-heading-flagged", "test-digest": "917b899ea891d594", "shows": ["ascending"], "how": "read", "reader": "opus"},
   {"test": "c13r-page-first-detail-zero-flagged", "test-digest": "771bf98151dd0143", "shows": ["nonzero"], "how": "read", "reader": "opus"},
   {"test": "c13r-page-footing-before-last-detail-flagged", "test-digest": "c983d4bfe836e354", "shows": ["ascending"], "how": "read", "reader": "opus"},

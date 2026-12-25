@@ -21,4 +21,5 @@
   {"test": "occurs-depending-table-key-of-class-boolean", "test-digest": "5873964815e925b6", "shows": ["boolean", "format-2"], "how": "read", "reader": "opus"},
   {"test": "occurs-depending-table-rules-kept", "test-digest": "f9d0cf1ed4c617ed", "shows": ["format-2-accepted"], "how": "read", "reader": "opus"},
   {"test": "occurs-dynamic-table-key-of-class-boolean", "test-digest": "6086abd0565e7657", "shows": ["boolean", "format-4"], "how": "read", "reader": "opus"},
-  {"test": "occurs-dynamic-table-rules-kept", "test-digest": "1257d0637d58d60c", "shows": ["format-4-accepted"], "how": "read", "reader": "opus"}]}
+  {"test": "occurs-dynamic-table-rules-kept", "test-digest": "1257d0637d58d60c", "shows": ["format-4-accepted"], "how": "read", "reader": "opus"},
+  {"test": "occurs-later-key-of-class-boolean", "test-digest": "f3fd8762374eb46f", "shows": ["boolean"], "how": "read", "reader": "opus"}]}

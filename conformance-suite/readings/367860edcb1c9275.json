@@ -6,6 +6,8 @@
   {"test": "SR-13_18_38_3-32", "test-digest": "d0a80419190d0654", "shows": ["set"], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-capacity-received", "test-digest": "b91bb3611ebed597", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-capacity-received-control", "test-digest": "5a00ba287a5cdd39", "shows": ["set"], "how": "read", "reader": "opus"},
+  {"test": "l1c20-capacity-register-add-receiver", "test-digest": "68ca9134a8886af7", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1c20-capacity-register-add-receiver-control", "test-digest": "e3aa34d6062d3732", "shows": [], "how": "read", "reader": "opus"},
   {"test": "l1c20-capacity-register-move-receiver", "test-digest": "14940bd8616e65fc", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "l1c20_capacity_register_set_and_read", "test-digest": "63a71f4bce9a0b2d", "shows": ["set"], "how": "read", "reader": "opus"},
   {"test": "pb7865_set_amounts_through_integer_items", "test-digest": "c9b8fc25e99f5d18", "shows": ["set"], "how": "read", "reader": "opus"}]}

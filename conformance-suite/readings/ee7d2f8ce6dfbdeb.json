@@ -7,6 +7,7 @@
  "pairs": [
   {"test": "2002-GR-13_16_60_3-3", "test-digest": "39caa54cfcad3823", "shows": ["a", "b", "a-no-error-without-on-when-the-item-is-invalid"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-13_18_62_3-3", "test-digest": "f91d0283415fc463", "shows": ["b-several"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-13_18_62_3-3-3", "test-digest": "2b5d25edd344ef01", "shows": ["a", "a-no-error-without-on-when-the-item-is-invalid"], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_62_3-2", "test-digest": "75523dff7d50a1be", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-status-stages", "test-digest": "b191c3fa3fd98763", "shows": ["a"], "how": "read", "reader": "opus"},
   {"test": "validate_status_no_error_of_several_items", "test-digest": "44caefe4d8d5f98c", "shows": ["b"], "how": "read", "reader": "opus"}]}

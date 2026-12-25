@@ -3,4 +3,5 @@
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-13_16_61_2-21-2", "test-digest": "703fd8ea9c2279bb", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "c13n2-content-thru-boolean", "test-digest": "86d94508b084fbb7", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "c13n2-content-thru-boolean", "test-digest": "86d94508b084fbb7", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb728-cond-name-bit-group-through", "test-digest": "378abecd7a56c7f3", "shows": ["rule"], "how": "read", "reader": "opus"}]}

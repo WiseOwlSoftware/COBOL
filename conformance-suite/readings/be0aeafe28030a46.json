@@ -1,8 +1,10 @@
 {"rule-digest": "be0aeafe28030a46",
  "parts": [
   {"id": "elementary", "text": "The COLUMN clause may be specified only in an elementary entry", "observable": "yes", "restricts": "yes"},
-  {"id": "line", "text": "The entry shall also contain a LINE clause or shall be subordinate to an entry containing a LINE clause", "observable": "yes", "restricts": "yes"}],
+  {"id": "line", "text": "The entry shall also contain a LINE clause or shall be subordinate to an entry containing a LINE clause", "observable": "yes", "restricts": "yes"},
+  {"id": "subordinate", "text": "subordinate to an entry containing a LINE clause: a LINE clause of an earlier entry that is not above it does not do", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-13_18_14_2-3", "test-digest": "47b3d87345ece6a6", "shows": ["elementary"], "how": "read", "reader": "opus"},
   {"test": "c13n2-column-on-group-entry", "test-digest": "4bb803601d0c4218", "shows": ["elementary"], "how": "read", "reader": "opus"},
-  {"test": "pb1224-report-column-without-line", "test-digest": "ab6be8674accb22f", "shows": ["line"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1224-report-column-without-line", "test-digest": "ab6be8674accb22f", "shows": ["line"], "how": "read", "reader": "opus"},
+  {"test": "pb1288-report-column-sibling-of-line", "test-digest": "79d855098117e8cb", "shows": ["subordinate"], "how": "read", "reader": "opus"}]}

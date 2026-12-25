@@ -13,5 +13,6 @@
   {"test": "c13r-type-report-two-control-headings-flagged", "test-digest": "52e131c9f2b1b5ba", "shows": ["heading"], "how": "read", "reader": "opus"},
   {"test": "c13r-type-report-two-final-footings-flagged", "test-digest": "699ba829e96113e3", "shows": ["footing"], "how": "read", "reader": "opus"},
   {"test": "c13r-type-report-two-final-headings-flagged", "test-digest": "7d78fa90314ba7b0", "shows": ["heading"], "how": "read", "reader": "opus"},
+  {"test": "pb1299-control-heading-final-and-omitted", "test-digest": "b3f7dbb673baf3d1", "shows": ["heading"], "how": "read", "reader": "opus"},
   {"test": "pb1299_report_group_census_legal", "test-digest": "4283442bd4cc5163", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5602-control-subscripted-2002", "test-digest": "ccaedc3eed824f43", "shows": ["heading-omitted"], "how": "read", "reader": "opus"}]}

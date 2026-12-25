@@ -1,10 +1,12 @@
 {"rule-digest": "926100ba7cb25594",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "later-receiver", "text": "a later receiver that is no boolean item is refused though the first complies", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-14_8_7_3-3", "test-digest": "6493238357ef47a7", "shows": [], "how": "read", "reader": "opus"},
   {"test": "boolean_ops", "test-digest": "9245c640e261d16b", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb157_compute_bit_group", "test-digest": "64453a1c45fe24bb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "compute-boolean-later-receiver-alphanumeric", "test-digest": "88710fcd552df5db", "shows": ["rule", "later-receiver"], "how": "read", "reader": "opus"},
+  {"test": "pb157_compute_bit_group", "test-digest": "1880ec8650fcd6af", "shows": [], "how": "read", "reader": "opus"},
   {"test": "s14-compute-boolean-into-alphanumeric", "test-digest": "c8da1ce04eb1e987", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "s14-compute-boolean-into-alphanumeric-ok", "test-digest": "7709bc4013a26317", "shows": [], "how": "read", "reader": "opus"},
   {"test": "s14-compute-boolean-into-group", "test-digest": "cf82975c30527956", "shows": ["rule"], "how": "read", "reader": "opus"},

@@ -1,5 +1,7 @@
 {"rule-digest": "00e9c1bc084b80d9",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "dynamic-capacity", "text": "a group that is of variable length because of a dynamic-capacity table", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2014-SR-13_18_16_2-7", "test-digest": "1d121af5db8d818e", "shows": ["rule", "dynamic-capacity"], "how": "read", "reader": "opus"},
   {"test": "pb177-control-variable-length-group", "test-digest": "2dcf322cfeb09103", "shows": ["rule"], "how": "read", "reader": "opus"}]}

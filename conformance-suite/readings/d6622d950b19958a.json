@@ -1,7 +1,10 @@
 {"rule-digest": "d6622d950b19958a",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "second-phrase", "text": "the character-1 of a second EDITING phrase that is absent from the character-string is refused though that of the first appears", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "c13r-picture-editing-character-absent-flagged", "test-digest": "5983b02f9d7e6deb", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-editing-legal", "test-digest": "5b437b2fe372833a", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb491_editing_variable_width", "test-digest": "509ce09e8d5026bc", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb491_editing_variable_width", "test-digest": "509ce09e8d5026bc", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "picture-editing-second-phrase-character-absent", "test-digest": "f7d15240fe0c75da", "shows": ["second-phrase"], "how": "read", "reader": "opus"},
+  {"test": "picture_editing_lowercase_character_1", "test-digest": "987ee1805a9ac8c4", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,7 +1,9 @@
 {"rule-digest": "aff91c3b057685ac",
  "parts": [
-  {"id": "rule", "text": "the whole rule: the characters are permitted in a user-defined word", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule: the characters are permitted in a user-defined word", "observable": "yes", "restricts": "no"},
+  {"id": "outside", "text": "only the listed characters: a character that is in no list of the annex is refused in a user-defined word", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "b3_item_1_characters", "test-digest": "d05c0948fd09be4d", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "b3_item_1_first_characters", "test-digest": "d339e0c25bc345d7", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "pb1402-not-an-annex-b-character", "test-digest": "2349ac2417761995", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "b3_item_1_characters", "test-digest": "d05c0948fd09be4d", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "b3_item_1_first_characters", "test-digest": "d339e0c25bc345d7", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "character_outside_annex_c_in_a_word", "test-digest": "e591a6380675c510", "shows": ["outside"], "how": "read", "reader": "opus"},
+  {"test": "pb1402-not-an-annex-b-character", "test-digest": "2349ac2417761995", "shows": ["outside"], "how": "read", "reader": "opus"}]}

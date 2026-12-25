@@ -1,6 +1,10 @@
 {"rule-digest": "abf98b962995d18e",
  "parts": [
   {"id": "nine", "text": "only 9", "observable": "yes", "restricts": "no"},
-  {"id": "others", "text": "with P, S, V", "observable": "yes", "restricts": "no"}],
+  {"id": "others", "text": "with P, S, V", "observable": "yes", "restricts": "no"},
+  {"id": "nine-required", "text": "it shall include at least one symbol 9: a string of S and V, or of P, S and V, without a 9 is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "g2002-pic-cd-p-scaling-legal-forms-ws", "test-digest": "6708332931e8d710", "shows": ["nine", "others"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-GR-13_16_38_3-11", "test-digest": "88dcd45fbd00a759", "shows": ["nine-required"], "how": "read", "reader": "opus"},
+  {"test": "g2002-pic-cd-p-scaling-legal-forms-ws", "test-digest": "6708332931e8d710", "shows": ["nine", "others"], "how": "read", "reader": "opus"},
+  {"test": "picture-sign-point-and-p-without-a-9", "test-digest": "7a70138262d24497", "shows": ["nine-required"], "how": "read", "reader": "opus"},
+  {"test": "picture_sign_point_and_p_with_a_9", "test-digest": "c6ae3084d11d49d0", "shows": ["others"], "how": "read", "reader": "opus"}]}

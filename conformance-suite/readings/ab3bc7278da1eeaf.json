@@ -1,8 +1,10 @@
 {"rule-digest": "ab3bc7278da1eeaf",
  "parts": [
   {"id": "product", "text": "the product of the multiplier and the multiplicand is formed from literals or items", "observable": "yes", "restricts": "no"},
-  {"id": "each", "text": "the product is stored in each identifier-3", "observable": "yes", "restricts": "no"}],
+  {"id": "each", "text": "the product is stored in each identifier-3", "observable": "yes", "restricts": "no"},
+  {"id": "once", "text": "the product is formed before it is stored: a receiving item that is also an operand does not change what the next one gets", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_25_3-2", "test-digest": "d8ae63a58c891471", "shows": ["product", "each"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf14_05", "test-digest": "5417e16d82e52929", "shows": ["product", "each", "once"], "how": "read", "reader": "opus"},
   {"test": "pb1143_native_product_beyond_scaled_int128", "test-digest": "79898d02917b8729", "shows": ["product"], "how": "read", "reader": "opus"},
   {"test": "pb134_giving_sending_operands", "test-digest": "770bc83a7b3df33a", "shows": ["product"], "how": "read", "reader": "opus"}]}

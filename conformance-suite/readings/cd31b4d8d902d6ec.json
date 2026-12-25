@@ -6,7 +6,8 @@
   {"id": "strong", "text": "the group is a strongly-typed group item", "observable": "yes", "restricts": "yes"},
   {"id": "outer-table", "text": "an OCCURS group above the entry does not matter", "observable": "yes", "restricts": "no"},
   {"id": "format-2", "text": "a key under a group with an OCCURS clause is refused, in an occurs-depending table (format 2)", "observable": "yes", "restricts": "yes"},
-  {"id": "format-4", "text": "a key under a group with an OCCURS clause is refused, in a dynamic-capacity table (format 4)", "observable": "yes", "restricts": "yes", "open-at": ["2002"], "clause": "§2002:13.16.36.3 GR7", "quote": "The value of the data item referenced by data-name-1 represents the current number of occurrences of the subject of the entry.", "reason": "The dynamic-capacity table (format 4) is of 2014. At 2002 a table whose number of occurrences varies is of format 2, and rules 3 to 8 stand under FORMATS 1 AND 2."}],
+  {"id": "format-4", "text": "a key under a group with an OCCURS clause is refused, in a dynamic-capacity table (format 4)", "observable": "yes", "restricts": "yes", "open-at": ["2002"], "clause": "§2002:13.16.36.3 GR7", "quote": "The value of the data item referenced by data-name-1 represents the current number of occurrences of the subject of the entry.", "reason": "The dynamic-capacity table (format 4) is of 2014. At 2002 a table whose number of occurrences varies is of format 2, and rules 3 to 8 stand under FORMATS 1 AND 2."},
+  {"id": "higher-group", "text": "the group with the OCCURS clause is not the immediate group of the key, but a higher one within the table: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "c13d-occurs-key-under-occurs-group", "test-digest": "f84b5d27566b2706", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-key-under-occurs-group-control", "test-digest": "4f715e36be7ad4a4", "shows": [], "how": "read", "reader": "opus"},
@@ -15,6 +16,8 @@
   {"test": "occurs-depending-table-rules-kept", "test-digest": "f9d0cf1ed4c617ed", "shows": [], "how": "read", "reader": "opus"},
   {"test": "occurs-dynamic-table-key-in-a-group-with-occurs", "test-digest": "c2e871b53103de67", "shows": ["format-4"], "how": "read", "reader": "opus"},
   {"test": "occurs-dynamic-table-rules-kept", "test-digest": "1257d0637d58d60c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "occurs-key-two-levels-below-an-occurs-group", "test-digest": "40c6358365588dea", "shows": ["rule", "higher-group"], "how": "read", "reader": "opus"},
+  {"test": "occurs-key-two-levels-below-an-occurs-group-control", "test-digest": "664e51a256cede87", "shows": [], "how": "read", "reader": "opus"},
   {"test": "occurs-key-under-a-national-occurs-group", "test-digest": "6a17e8ae7c7fb546", "shows": ["national"], "how": "read", "reader": "opus"},
   {"test": "occurs-key-under-a-national-occurs-group-control", "test-digest": "ee25031ab439be67", "shows": [], "how": "read", "reader": "opus"},
   {"test": "occurs-key-under-a-strongly-typed-occurs-group", "test-digest": "d72af83c10f4bf5f", "shows": ["strong"], "how": "read", "reader": "opus"},

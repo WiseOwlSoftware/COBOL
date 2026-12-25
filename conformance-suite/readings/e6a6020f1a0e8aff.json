@@ -5,6 +5,9 @@
   {"id": "alphabetic", "text": "class alphabetic is formatted", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.24.4", "quote": "The implementor shall specify the representation produced as a result of processing the FORMAT clause"},
   {"id": "alphanumeric", "text": "class alphanumeric is formatted", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.24.4", "quote": "The implementor shall specify the representation produced as a result of processing the FORMAT clause"},
   {"id": "boolean", "text": "class boolean with usage display is formatted", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.24.4", "quote": "The implementor shall specify the representation produced as a result of processing the FORMAT clause"},
-  {"id": "national", "text": "class national is formatted", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.24.4", "quote": "The implementor shall specify the representation produced as a result of processing the FORMAT clause"}],
+  {"id": "national", "text": "class national is formatted", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.24.4", "quote": "The implementor shall specify the representation produced as a result of processing the FORMAT clause"},
+  {"id": "not-binary", "text": "a numeric item of another usage (binary) is not selected", "observable": "yes", "restricts": "no"},
+  {"id": "not-bit", "text": "a boolean item of usage bit is not selected", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "format_character_leaves_binary_and_bit_items", "test-digest": "bdbca52723ea9fe4", "shows": ["not-binary", "not-bit"], "how": "read", "reader": "opus"},
   {"test": "format_presents_the_sign_ahead", "test-digest": "1de55d9f29e85d4f", "shows": ["numeric-display", "numeric-national"], "how": "read", "reader": "opus"}]}

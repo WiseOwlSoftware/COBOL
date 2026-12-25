@@ -8,7 +8,9 @@
   {"id": "float-exempt", "text": "for a float usage a value that needs truncation is accepted", "observable": "yes", "restricts": "no"},
   {"id": "p-position", "text": "This value shall have the digit zero in each position that corresponds to a picture character symbol 'P'", "observable": "yes", "restricts": "yes"},
   {"id": "accepted", "text": "values that keep the rules are accepted", "observable": "yes", "restricts": "no"},
-  {"id": "usage-range-accepted", "text": "a value within the range that the USAGE clause alone indicates is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "usage-range-accepted", "text": "a value within the range that the USAGE clause alone indicates is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "thru-literal", "text": "all literals: the literal after THRU", "observable": "yes", "restricts": "yes"},
+  {"id": "false-literal", "text": "all literals: the literal of WHEN SET TO FALSE", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-13_16_61_2-2-legal", "test-digest": "a9ad3482793d301f", "shows": ["accepted"], "how": "read", "reader": "opus"},
   {"test": "GR-13_18_60_4-12", "test-digest": "feb969915468afce", "shows": ["accepted", "usage-range-accepted"], "how": "read", "reader": "opus"},
@@ -20,9 +22,11 @@
   {"test": "pb586-level88-literal-out-of-range-ok", "test-digest": "1142374ba5a82beb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb94-value-alphanumeric-on-numeric", "test-digest": "b172402b893f1010", "shows": ["numeric"], "how": "read", "reader": "opus"},
   {"test": "pb94-value-alphanumeric-on-numeric-ok", "test-digest": "ecb8074d46270e17", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "value-false-literal-beyond-the-picture", "test-digest": "afdc2f74e6e226e6", "shows": ["false-literal"], "how": "read", "reader": "opus"},
   {"test": "value-later-literals-comply-ok", "test-digest": "6cfa21e6d3e9eb81", "shows": ["accepted"], "how": "read", "reader": "opus"},
   {"test": "value-of-a-float-item-is-not-exact", "test-digest": "1c6ff8949cadaa37", "shows": ["float-exempt"], "how": "read", "reader": "opus"},
   {"test": "value-one-of-several-literals-not-numeric", "test-digest": "d8b858ceaaf7d859", "shows": ["each-literal"], "how": "read", "reader": "opus"},
   {"test": "value-one-of-several-literals-not-numeric-control", "test-digest": "d2b012f045809c18", "shows": [], "how": "read", "reader": "opus"},
   {"test": "value-second-literal-nonnumeric", "test-digest": "448a2ee6bde14256", "shows": ["numeric", "each-literal"], "how": "read", "reader": "opus"},
-  {"test": "value-second-literal-out-of-range", "test-digest": "7571e18e894a1155", "shows": ["each-literal", "picture-range"], "how": "read", "reader": "opus"}]}
+  {"test": "value-second-literal-out-of-range", "test-digest": "7571e18e894a1155", "shows": ["each-literal", "picture-range"], "how": "read", "reader": "opus"},
+  {"test": "value-thru-end-beyond-the-picture", "test-digest": "881a3351cee3fb03", "shows": ["thru-literal"], "how": "read", "reader": "opus"}]}
