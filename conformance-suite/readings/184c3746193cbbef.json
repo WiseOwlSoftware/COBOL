@@ -9,6 +9,7 @@
   {"test": "2002-SR-13_14_2-1", "test-digest": "7a9ee6f62cf6e2eb", "shows": ["above"], "how": "read", "reader": "opus"},
   {"test": "g2-dde-cd-record-levels", "test-digest": "b31512e83503135c", "shows": ["one", "49", "77"], "how": "read", "reader": "opus"},
   {"test": "g2-dde-cd-record-levels-ws", "test-digest": "f1836e74fa634e8a", "shows": ["one", "49", "77"], "how": "read", "reader": "opus"},
+  {"test": "level-00-in-working-storage", "test-digest": "08a6d799e2cbf01c", "shows": ["below"], "how": "read", "reader": "opus"},
   {"test": "level-50-in-working-storage", "test-digest": "8a849f9db0c6359b", "shows": ["above"], "how": "read", "reader": "opus"},
   {"test": "level-50-in-working-storage-ok", "test-digest": "7d92ec06aecf5bfb", "shows": ["one"], "how": "read", "reader": "opus"},
   {"test": "level_number_49_of_an_elementary_item", "test-digest": "f6c67549d2b08b5c", "shows": ["one", "49"], "how": "read", "reader": "opus"},

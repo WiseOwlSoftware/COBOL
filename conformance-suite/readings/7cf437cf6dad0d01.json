@@ -5,6 +5,7 @@
   {"id": "mixed", "text": "VALUE with ARE, or VALUES with IS, is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-13_16_61_3-23", "test-digest": "1276797ff04f9308", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-13_16_61_2-20", "test-digest": "2f27c389422eae4e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-SR-13_16_61_2-29", "test-digest": "2ddedbee6188211e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "content-entry-values-is-valid", "test-digest": "e24a6fb02841730d", "shows": ["mixed"], "how": "read", "reader": "opus"},
   {"test": "content-entry-values-is-valid-control", "test-digest": "068e27f00ec9e1c6", "shows": ["are"], "how": "read", "reader": "opus"},

@@ -19,4 +19,5 @@
   {"test": "fd-unlock-of-a-report-file", "test-digest": "f0eaa64050b6af39", "shows": ["statements"], "how": "read", "reader": "opus"},
   {"test": "fd-unlock-of-a-report-file-ok", "test-digest": "3f687939bf8c67f2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1171-sort-merge-report-file", "test-digest": "1e55f5aeb345120b", "shows": ["statements"], "how": "read", "reader": "opus", "places": 2},
-  {"test": "pb1171-sort-merge-report-file-control", "test-digest": "1ad437de4ffca348", "shows": [], "how": "read", "reader": "opus", "places": 2}]}
+  {"test": "pb1171-sort-merge-report-file-control", "test-digest": "1ad437de4ffca348", "shows": [], "how": "read", "reader": "opus", "places": 2},
+  {"test": "report_file_named_by_use_open_close_and_when", "test-digest": "0091dc35ae848b27", "shows": ["close-output", "use-extend", "perform-when"], "how": "read", "reader": "opus", "places": 2}]}

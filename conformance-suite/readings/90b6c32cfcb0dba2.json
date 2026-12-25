@@ -7,7 +7,7 @@
   {"id": "detail", "text": "FIRST DETAIL, FIRST DE, LAST DETAIL, LAST DE", "observable": "yes", "restricts": "no"},
   {"id": "control", "text": "LAST CONTROL HEADING, LAST CH", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-FMT-13_12_1-2", "test-digest": "bd05328c24bf0062", "shows": ["edges"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2002-FMT-13_12_1-2", "test-digest": "d785e6d11499c368", "shows": ["edges"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-13_16_37_2-4", "test-digest": "388f58fef8cb6247", "shows": ["edges"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "page_regions_of_each_group_type", "test-digest": "ca12547bc2cbb20e", "shows": ["limit", "lines", "columns", "edges", "detail", "control"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb3751_page_limit_optional_words", "test-digest": "b777196ebc4b14aa", "shows": ["limit"], "how": "read", "reader": "claude-opus-5-6"},

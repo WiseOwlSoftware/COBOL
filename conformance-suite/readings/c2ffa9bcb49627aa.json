@@ -5,6 +5,7 @@
   {"id": "range", "text": "a range of values", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_14_3-3", "test-digest": "dcd50df34c6cf553", "shows": ["values", "range"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-13_14_2-21", "test-digest": "d5b1017b02bdff69", "shows": ["value"], "how": "read", "reader": "opus"},
   {"test": "GR-13_16_4-3", "test-digest": "091e9ea519686f55", "shows": ["values", "value", "range"], "how": "read", "reader": "opus"},
   {"test": "pb485-level-88-not-condition-name", "test-digest": "c49a2d251da4e324", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb501_condition_name_entry_format", "test-digest": "b01d76e3acfb14ab", "shows": ["values", "value", "range"], "how": "read", "reader": "opus"}]}

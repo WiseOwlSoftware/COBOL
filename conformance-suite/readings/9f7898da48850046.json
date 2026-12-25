@@ -19,6 +19,8 @@
  "pairs": [
   {"test": "alphabet-literals-control", "test-digest": "f32af14279afba4e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "alphabet-national-literal", "test-digest": "4cfa3663884745a0", "shows": ["alnum-literal"], "how": "read", "reader": "opus"},
+  {"test": "alphabet-national-ordinal-above-the-native-set", "test-digest": "36b9998e84bdf6e4", "shows": ["national-above"], "how": "read", "reader": "opus"},
+  {"test": "alphabet-ordinal-above-the-native-set", "test-digest": "eca962432079a9ff", "shows": ["alnum-above"], "how": "read", "reader": "opus"},
   {"test": "alphabet-ordinal-with-a-sign", "test-digest": "0381de08b3a8a6d9", "shows": ["alnum-unsigned"], "how": "read", "reader": "opus"},
   {"test": "alphabet-two-characters-after-also", "test-digest": "ff020edb0cf00786", "shows": ["alnum-also"], "how": "read", "reader": "opus"},
   {"test": "alphabet-two-characters-after-through", "test-digest": "f3eaa9ba37aa5ee5", "shows": ["alnum-through"], "how": "read", "reader": "opus"},

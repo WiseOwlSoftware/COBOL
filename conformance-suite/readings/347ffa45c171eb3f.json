@@ -13,6 +13,8 @@
   {"id": "external-strong", "text": "with a strongly typed TYPE it is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-13_16_3-13", "test-digest": "62b6425b4196bee4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "constant-record-external-of-a-weak-type", "test-digest": "0636625cecb7c12c", "shows": ["external-weak"], "how": "read", "reader": "opus"},
+  {"test": "constant-record-external-of-a-weak-type-ok", "test-digest": "18a0998982a5724f", "shows": ["external-strong"], "how": "read", "reader": "opus"},
   {"test": "dde-constant-record-any-length", "test-digest": "f2212d0852c8d892", "shows": ["any-length"], "how": "read", "reader": "opus"},
   {"test": "dde-constant-record-any-length-ok", "test-digest": "2d37b540cec7db10", "shows": [], "how": "read", "reader": "opus"},
   {"test": "dde-constant-record-based", "test-digest": "abfefadf3a27ba36", "shows": ["based"], "how": "read", "reader": "opus"},
@@ -27,6 +29,7 @@
   {"test": "dde-constant-record-synchronized-ok", "test-digest": "a380ff294747c02d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "dde-constant-record-typedef", "test-digest": "bf97699a82cc73bb", "shows": ["typedef"], "how": "read", "reader": "opus"},
   {"test": "dde-constant-record-typedef-ok", "test-digest": "5aa8255573d5cfa3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "external_constant_record_is_initialized", "test-digest": "a17ed82339a9dba6", "shows": ["external-strong"], "how": "read", "reader": "opus"},
   {"test": "pb1262-constant-record-subordinate-dynamic-length", "test-digest": "fc505d835811adf0", "shows": ["dynamic-length"], "how": "read", "reader": "opus"},
   {"test": "pb1262-constant-record-subordinate-dynamic-length-ok", "test-digest": "963432f52e6f76f0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7705-constant-record-class", "test-digest": "cf1cdcaeaa9dccac", "shows": ["validation-clauses"], "how": "read", "reader": "opus"},

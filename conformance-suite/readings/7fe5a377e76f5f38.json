@@ -6,13 +6,18 @@
   {"id": "unpaged-limit", "text": "or 9999 if the report is not divided into pages", "observable": "yes", "restricts": "yes"},
   {"id": "zero", "text": "Integer-2 may be zero", "observable": "yes", "restricts": "no"},
   {"id": "integer-1-unsigned", "text": "Integer-1 shall be unsigned", "observable": "yes", "restricts": "yes"},
-  {"id": "integer-2-unsigned", "text": "integer-2 shall be unsigned", "observable": "yes", "restricts": "yes"}],
+  {"id": "integer-2-unsigned", "text": "integer-2 shall be unsigned", "observable": "yes", "restricts": "yes"},
+  {"id": "at-limit-integer-1", "text": "integer-1 equal to the page limit is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "at-limit-integer-2", "text": "integer-2 equal to the page limit is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "at-limit-unpaged", "text": "integer-2 of 9999 is accepted in a report without pages", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "SR-13_18_35_3-3", "test-digest": "5bac39f58ebfde59", "shows": ["meaning", "zero"], "how": "read", "reader": "sonnet"},
-  {"test": "c13r-line-clause-paged-legal", "test-digest": "fcfd4169519daa4e", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "c13r-line-clause-unpaged-legal", "test-digest": "05856d89bb2834f7", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "SR-13_18_35_3-3", "test-digest": "5bac39f58ebfde59", "shows": ["meaning", "zero"], "how": "read", "reader": "opus"},
+  {"test": "c13r-line-clause-paged-legal", "test-digest": "fcfd4169519daa4e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13r-line-clause-unpaged-legal", "test-digest": "05856d89bb2834f7", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13r-line-paged-integer-1-beyond-limit-flagged", "test-digest": "c2fab8653165a128", "shows": ["integer-1-limit"], "how": "read", "reader": "opus"},
   {"test": "c13r-line-paged-integer-1-signed-flagged", "test-digest": "c0d96e6c5f477fa8", "shows": ["integer-1-unsigned"], "how": "read", "reader": "opus"},
   {"test": "c13r-line-paged-integer-2-beyond-limit-flagged", "test-digest": "d6946a1ea740ea89", "shows": ["integer-2-limit"], "how": "read", "reader": "opus"},
   {"test": "c13r-line-paged-integer-2-signed-flagged", "test-digest": "aced4ad0333b2137", "shows": ["integer-2-unsigned"], "how": "read", "reader": "opus"},
-  {"test": "c13r-line-unpaged-integer-2-beyond-9999-flagged", "test-digest": "ab66c63e6b0bb5d8", "shows": ["unpaged-limit"], "how": "read", "reader": "opus"}]}
+  {"test": "c13r-line-unpaged-integer-2-beyond-9999-flagged", "test-digest": "ab66c63e6b0bb5d8", "shows": ["unpaged-limit"], "how": "read", "reader": "opus"},
+  {"test": "line_integers_at_their_limits", "test-digest": "5fd9c026018cf3b2", "shows": ["meaning", "at-limit-integer-1", "at-limit-integer-2", "at-limit-unpaged"], "how": "read", "reader": "opus"},
+  {"test": "pb1299_report_group_census_legal", "test-digest": "4283442bd4cc5163", "shows": ["meaning", "at-limit-integer-1"], "how": "read", "reader": "opus"}]}

@@ -4,6 +4,7 @@
   {"id": "alphanumeric", "text": "when literal-5 is of class alphanumeric, and the runtime collating sequence is known, its value shall be less than the value of literal-6", "observable": "yes", "restricts": "yes"},
   {"id": "national", "text": "so it is when literal-5 is of class national", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-13_16_61_2-20", "test-digest": "2f27c389422eae4e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-SR-13_16_61_2-28", "test-digest": "0dc5c37a2e8277af", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13n2-content-thru-alnum-descending", "test-digest": "b92b17fc561b11cd", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "c13n2-content-thru-alnum-descending-ok", "test-digest": "ccd2412b14af395a", "shows": [], "how": "read", "reader": "opus"},

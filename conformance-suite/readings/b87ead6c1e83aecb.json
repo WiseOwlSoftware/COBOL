@@ -12,10 +12,15 @@
   {"id": "validation", "text": "DEFAULT, DESTINATION and VARYING are allowed", "observable": "yes", "restricts": "no"},
   {"id": "status", "text": "VALIDATE-STATUS is allowed", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-SR-13_16_2-14", "test-digest": "44ce21e5a98caf46", "shows": ["occurs", "class", "validation", "status"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_16_2-14", "test-digest": "44ce21e5a98caf46", "shows": ["class", "validation", "status"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_16_2-14-2", "test-digest": "022afe8bd8018d14", "shows": ["present"], "how": "read", "reader": "opus"},
   {"test": "dde-type-with-justified", "test-digest": "18a1df9fde894165", "shows": ["refused"], "how": "read", "reader": "opus"},
   {"test": "dde-type-with-justified-ok", "test-digest": "39eb5feb897265bb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "external_constant_record_is_initialized", "test-digest": "a17ed82339a9dba6", "shows": ["external"], "how": "read", "reader": "opus"},
+  {"test": "pb1212_composed_entry_class_rules_legal", "test-digest": "745e6cbf502b7eac", "shows": ["based", "external"], "how": "read", "reader": "opus"},
   {"test": "pb1650_property_typed", "test-digest": "1a8f06c30dc088d4", "shows": ["property"], "how": "read", "reader": "opus"},
   {"test": "pb513_type_entry_composition", "test-digest": "b5151e4d09702079", "shows": ["based", "global", "occurs"], "how": "read", "reader": "opus"},
-  {"test": "pb7890_type_validation_beside_own_clauses", "test-digest": "9043b4e5f6637518", "shows": ["class"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7866_constant_record_from_type_or_same_as", "test-digest": "c3c4870b91bf495e", "shows": ["constant"], "how": "read", "reader": "opus"},
+  {"test": "pb7890_type_copies_validation_clauses", "test-digest": "1dae583db77b8b97", "shows": ["status"], "how": "read", "reader": "opus"},
+  {"test": "pb7890_type_validation_beside_own_clauses", "test-digest": "9043b4e5f6637518", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "present_when_on_a_group_item_of_a_weak_type", "test-digest": "d12948aea7dbceb5", "shows": ["present"], "how": "read", "reader": "opus"}]}

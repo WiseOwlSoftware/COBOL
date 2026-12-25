@@ -3,8 +3,10 @@
   {"id": "without", "text": "DYNAMIC LENGTH alone", "observable": "yes", "restricts": "no"},
   {"id": "structure", "text": "dynamic-length-structure-name-1", "observable": "yes", "restricts": "no"},
   {"id": "limit", "text": "LIMIT IS integer-1", "observable": "yes", "restricts": "no"},
-  {"id": "is-left-out", "text": "LIMIT without the optional word IS", "observable": "yes", "restricts": "no"}],
+  {"id": "is-left-out", "text": "LIMIT without the optional word IS", "observable": "yes", "restricts": "no"},
+  {"id": "length-left-out", "text": "DYNAMIC without the optional word LENGTH", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "FMT-13_18_19_2", "test-digest": "dd206dcc8f86be11", "shows": ["limit"], "how": "read", "reader": "opus"},
   {"test": "GR-13_18_19_4-1", "test-digest": "4282bbcb31b18faf", "shows": ["without"], "how": "read", "reader": "opus"},
-  {"test": "SR-13_18_19_3-2", "test-digest": "b68180c3c7401ce6", "shows": ["structure", "limit"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-13_18_19_3-2", "test-digest": "b68180c3c7401ce6", "shows": ["structure", "limit"], "how": "read", "reader": "opus"},
+  {"test": "pb695_dynamic_length_omitted", "test-digest": "bb71adbd5d219c38", "shows": ["is-left-out", "length-left-out"], "how": "read", "reader": "opus"}]}

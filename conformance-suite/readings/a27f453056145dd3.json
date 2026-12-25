@@ -17,4 +17,6 @@
   {"test": "pb486-typedef-not-first-ok", "test-digest": "a0d434e99333763a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb488-typedef-filler", "test-digest": "5f840d8a40ea6dce", "shows": ["typedef-data-name"], "how": "read", "reader": "opus"},
   {"test": "pb488-typedef-filler-ok", "test-digest": "7590cf46142d2279", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "redefines-after-picture-unnamed", "test-digest": "b8ed7f4c28a4ff81", "shows": ["redefines-unnamed"], "how": "read", "reader": "opus"},
+  {"test": "redefines_first_after_level_number", "test-digest": "6dafaf992b536b8a", "shows": ["redefines-unnamed"], "how": "read", "reader": "opus"},
   {"test": "suite02-replace-to-end-of-compilation-group-control", "test-digest": "fcd25b1b2a771a57", "shows": [], "how": "read", "reader": "opus"}]}

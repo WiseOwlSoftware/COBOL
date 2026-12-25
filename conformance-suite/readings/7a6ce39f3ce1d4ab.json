@@ -19,4 +19,6 @@
   {"test": "c13r-line-paged-integer-1-signed-flagged", "test-digest": "c0d96e6c5f477fa8", "shows": ["integer-1-unsigned"], "how": "read", "reader": "opus"},
   {"test": "c13r-line-paged-integer-2-beyond-limit-flagged", "test-digest": "d6946a1ea740ea89", "shows": ["integer-2-limit"], "how": "read", "reader": "opus"},
   {"test": "c13r-line-paged-integer-2-signed-flagged", "test-digest": "aced4ad0333b2137", "shows": ["integer-2-unsigned"], "how": "read", "reader": "opus"},
-  {"test": "c13r-line-unpaged-integer-2-beyond-9999-flagged", "test-digest": "ab66c63e6b0bb5d8", "shows": ["unpaged-limit"], "how": "read", "reader": "opus"}]}
+  {"test": "c13r-line-unpaged-integer-2-beyond-9999-flagged", "test-digest": "ab66c63e6b0bb5d8", "shows": ["unpaged-limit"], "how": "read", "reader": "opus"},
+  {"test": "line_integers_at_their_limits", "test-digest": "5fd9c026018cf3b2", "shows": ["meaning", "at-limit-integer-1", "at-limit-integer-2", "at-limit-unpaged"], "how": "read", "reader": "opus"},
+  {"test": "pb1299_report_group_census_legal", "test-digest": "4283442bd4cc5163", "shows": ["meaning", "at-limit-integer-1"], "how": "read", "reader": "opus"}]}
