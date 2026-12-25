@@ -155,9 +155,9 @@ public static class ConditionalPhrases
 /// Format 1 by the CATEGORY of their operand (screen-name-1 where Format 1 writes identifier-1), which the parser cannot
 /// see. Their phrases join the statement outright only when the positioning phrase proves the format
 /// (<see cref="Format.ProvedBy"/>); otherwise only when no enclosing open statement may take the phrase, exactly as the
-/// superset reading does. A legal program never loses a phrase this way: a phrase after a device ACCEPT / DISPLAY belongs
-/// to an enclosing statement or the program is in error, and an inner screen statement that yields its phrase to an
-/// enclosing one is refused by name all the same (Annex A.4.2 is declined; AcceptDisplayBinder.ScreenFormatOf).</para>
+/// superset reading does. A device ACCEPT / DISPLAY never loses a phrase this way: a phrase after one belongs to an
+/// enclosing statement or the program is in error. A screen statement without the positioning phrase does: it yields its
+/// phrase to an enclosing statement that may take it, where §2023:14.5.3.3 makes it the phrase of the inner statement.</para>
 /// </summary>
 public static class ConditionalPhraseAssociation
 {
