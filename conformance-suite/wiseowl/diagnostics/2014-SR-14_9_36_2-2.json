@@ -1,1 +1,1 @@
-{"refuse-at": ["2014"], "expect": "COBOL5989"}
+{"refuse-at": {"from": "2002"}, "expect": "COBOL5989"}

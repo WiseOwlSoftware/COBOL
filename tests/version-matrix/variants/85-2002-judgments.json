@@ -18404,6 +18404,20 @@
     "reached": false,
     "why": "DATE-OF-INTEGER (2) and DAY-OF-INTEGER (2) are far below the 2002 limit 3067671, and the dates of INTEGER-OF-DATE and INTEGER-OF-DAY are of the year 1601."
    }
+  },
+  "search-varying-subscripted-by-first-of-two-indexes-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "I and J are written unqualified everywhere; no index-name reference has OF or IN, so the qualification of an index-name is not reached."
+   },
+   "R:1985-GR-VI.6.22.4-10": {
+    "reached": false,
+    "why": "SET I TO 1 stands before the one SEARCH, and I is the first index-name of E, OCCURS 3: the search starts at the first occurrence, neither below 1 nor past the last."
+   },
+   "VCR-7.56": {
+    "reached": false,
+    "why": "The one SEARCH is serial and starts after SET I TO 1, at the first occurrence, so not with an index below it."
+   }
   }
  }
 }

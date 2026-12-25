@@ -22,6 +22,9 @@
       *> characters ("each character in the literal is included in the
       *> set of characters identified by class-name-1", GR10), so G is
       *> outside it under every native set. H1 reads only HEXD's ends.
+      *> CC, A3 and H4: NOT and the next key word are one class test
+      *> (p4), false for an operand that is numeric, alphabetic, of the
+      *> class. Fails if every test with NOT is true.
       *> §1985:VI.6.3.1.2 p1; §1985:VI.6.3.1.2 p4; §1985:VI.6.3.1.2 p5;
       *> §1985:VI.6.3.1.2 p3 (Simple Conditions). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -55,6 +58,7 @@
        P0.
            MOVE "1234" TO X4.
            IF X4 IS NUMERIC DISPLAY "C1 T" ELSE DISPLAY "C1 F".
+           IF X4 IS NOT NUMERIC DISPLAY "CC T" ELSE DISPLAY "CC F".
            MOVE "12A4" TO X4.
            IF X4 IS NUMERIC DISPLAY "C2 T" ELSE DISPLAY "C2 F".
            IF X4 IS NOT NUMERIC DISPLAY "C3 T" ELSE DISPLAY "C3 F".
@@ -74,6 +78,7 @@
            IF ST IS NUMERIC DISPLAY "CB T" ELSE DISPLAY "CB F".
            MOVE "Ab z" TO AL.
            IF AL IS ALPHABETIC DISPLAY "A1 T" ELSE DISPLAY "A1 F".
+           IF AL IS NOT ALPHABETIC DISPLAY "A3 T" ELSE DISPLAY "A3 F".
            MOVE "Ab1z" TO X4.
            IF X4 IS ALPHABETIC DISPLAY "A2 T" ELSE DISPLAY "A2 F".
            MOVE "ab z" TO X4.
@@ -92,6 +97,7 @@
                ELSE DISPLAY "U3 F".
            MOVE "09AF" TO X4.
            IF X4 IS HEXD DISPLAY "H1 T" ELSE DISPLAY "H1 F".
+           IF X4 IS NOT HEXL DISPLAY "H4 T" ELSE DISPLAY "H4 F".
            MOVE "09AG" TO X4.
            IF X4 IS HEXL DISPLAY "H2 T" ELSE DISPLAY "H2 F".
            IF X4 IS NOT HEXL DISPLAY "H3 T" ELSE DISPLAY "H3 F".

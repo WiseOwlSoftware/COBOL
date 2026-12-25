@@ -11,6 +11,10 @@
       *> the lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> R, Q and S have the lowest position, and "the first character
+      *> specified is associated with the figurative constant
+      *> LOW-VALUE": R. Fails if it is the lowest of the three in the
+      *> native sequence, Q, or the last specified, S.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. LOWVAL.
        ENVIRONMENT DIVISION.
@@ -18,7 +22,7 @@
        OBJECT-COMPUTER. SUITE-COMPUTER
            PROGRAM COLLATING SEQUENCE IS MY-ALPHA.
        SPECIAL-NAMES.
-           ALPHABET MY-ALPHA IS "Q" ALSO "R" "S".
+           ALPHABET MY-ALPHA IS "R" ALSO "Q" ALSO "S" "P".
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  WS-X PIC X.
