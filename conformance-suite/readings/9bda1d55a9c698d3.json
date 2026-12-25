@@ -1,7 +1,8 @@
 {"rule-digest": "9bda1d55a9c698d3",
  "parts": [
-  {"id": "compiled", "text": "with DEBUGGING MODE a debugging line is compiled as if the indicator were three spaces", "observable": "yes", "restricts": "no"},
-  {"id": "obsolete", "text": "the DEBUGGING MODE clause is an obsolete element, which the compiler can flag", "observable": "yes", "restricts": "no"}],
+  {"id": "one", "text": "a debugging line of the fixed indicator D is compiled", "observable": "yes", "restricts": "no"},
+  {"id": "floating", "text": "a debugging line of the floating indicator >>D is compiled", "observable": "yes", "restricts": "no"},
+  {"id": "each", "text": "all debugging lines of the source unit, not the first alone", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-12_2_4_3-4", "test-digest": "6f82fce118ef087f", "shows": ["compiled"], "how": "read", "reader": "opus"},
-  {"test": "obsolete-2002-debugging-mode", "test-digest": "97ec6a01ab96b40a", "shows": ["obsolete"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-12_2_4_3-4", "test-digest": "6f82fce118ef087f", "shows": ["one"], "how": "read", "reader": "opus"},
+  {"test": "g2src01_debugging_mode_contained", "test-digest": "03d42819361e6743", "shows": ["one", "floating", "each"], "how": "read", "reader": "opus"}]}

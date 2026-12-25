@@ -1,16 +1,12 @@
 {"rule-digest": "a29533eb9fce117f",
  "parts": [
-  {"id": "beginning", "text": "the area of data-name-3 begins to the left of that of data-name-2: refused", "observable": "yes", "restricts": "yes"},
-  {"id": "beginning-same", "text": "it begins at the same position and ends later: accepted", "observable": "yes", "restricts": "no"},
-  {"id": "beginning-after", "text": "it begins to the right and ends later: accepted", "observable": "yes", "restricts": "no"},
-  {"id": "end-before", "text": "it ends to the left of the end of data-name-2: refused", "observable": "yes", "restricts": "yes"},
-  {"id": "end-same", "text": "it ends at the end of data-name-2: refused, because the end must be to the right", "observable": "yes", "restricts": "yes"}],
+  {"id": "beginning", "text": "The beginning of the area described by data-name-3 must not be to the left of the beginning of the area described by data-name-2", "observable": "yes", "restricts": "yes"},
+  {"id": "end", "text": "The end of the area described by data-name-3 must be to the right of the end of the area described by data-name-2", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb1283-renames-thru-precedes", "test-digest": "9e981cc739fed8bf", "shows": ["beginning"], "how": "read", "reader": "opus"},
   {"test": "pb1283-renames-thru-precedes-ok", "test-digest": "cc143c464add92f7", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb1283-renames-thru-subordinate", "test-digest": "67b88d0b5182bb7a", "shows": ["end-before"], "how": "read", "reader": "opus"},
+  {"test": "pb1283-renames-thru-subordinate", "test-digest": "67b88d0b5182bb7a", "shows": ["end"], "how": "read", "reader": "opus"},
   {"test": "pb1283-renames-thru-subordinate-ok", "test-digest": "01cd9a5bb5bb1b3e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1283_renames_legal", "test-digest": "65509bdf896492ac", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "renames-thru-item-ending-with-the-first", "test-digest": "77b4f4573be0abd9", "shows": ["end-same"], "how": "read", "reader": "opus"},
-  {"test": "renames-thru-item-ending-with-the-first-control", "test-digest": "78c96cccec7a0a94", "shows": ["beginning-same"], "how": "read", "reader": "opus"},
+  {"test": "renames-thru-item-of-the-same-end-flagged", "test-digest": "9aca8e339a425669", "shows": ["end"], "how": "read", "reader": "opus"},
   {"test": "renames_thru_item_of_the_same_beginning", "test-digest": "8e139713e4ef2add", "shows": [], "how": "read", "reader": "opus"}]}

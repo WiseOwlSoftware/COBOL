@@ -17,12 +17,10 @@
   {"id": "unnamed", "text": "an entry without an entry-name", "observable": "yes", "restricts": "no"},
   {"id": "typedef-no-is", "text": "TYPEDEF without IS", "observable": "yes", "restricts": "no"},
   {"id": "varying-short", "text": "VARYING without FROM and without BY", "observable": "yes", "restricts": "no"},
-  {"id": "invalid-many", "text": "INVALID WHEN written twice", "observable": "yes", "restricts": "no"},
-  {"id": "obsolete", "text": "the validation format, format 4, is an obsolete element, which the compiler can flag", "observable": "yes", "restricts": "no"}],
+  {"id": "invalid-many", "text": "INVALID WHEN written twice", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-13_18_22_3-2", "test-digest": "b317421222413e09", "shows": ["external-short"], "how": "read", "reader": "opus"},
   {"test": "justified-on-a-dynamic-length-item-ok", "test-digest": "6d936154411077ed", "shows": ["limit-short"], "how": "read", "reader": "opus"},
-  {"test": "obsolete-2023-content-validation-entry", "test-digest": "483d0c688d94cd01", "shows": ["obsolete"], "how": "read", "reader": "opus"},
   {"test": "pb163_global_local_storage", "test-digest": "ff993c862a3754ec", "shows": ["global-short"], "how": "read", "reader": "opus"},
   {"test": "pb486-typedef-not-first-ok", "test-digest": "a0d434e99333763a", "shows": ["typedef"], "how": "read", "reader": "opus"},
   {"test": "pb695_dynamic_length_omitted", "test-digest": "bb71adbd5d219c38", "shows": ["limit-short", "dynamic-short"], "how": "read", "reader": "opus"},
