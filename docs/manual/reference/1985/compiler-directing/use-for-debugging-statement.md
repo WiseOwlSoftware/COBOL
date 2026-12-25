@@ -248,7 +248,7 @@ FINAL 002
 ## Proven by
 
 <!-- generated:proven-by -->
-107 conformance-suite test(s) name a rule of this entry in their header:
+108 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/XV.1@1985-INTRODUCTION-TO-THE-DEBUG-MODULE/w85_pb7024_debug_level2_forms`
 - `conformance-suite/cases/XV.2.1@1985-WITH-DEBUGGING-MODE-CLAUSE/pb4919_use_debugging_without_for_85`
@@ -303,6 +303,7 @@ FINAL 002
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/1985-SR-XV_3_2_3-9-ok`
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/debugging-85-all-procedures-and-name-in-statement`
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/debugging-85-all-procedures-and-name-in-statement-ok`
+- `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/debugging-85-all-procedures-in-each-program`
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/debugging-85-all-procedures-in-two-statements`
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/debugging-85-all-procedures-in-two-statements-ok`
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/debugging-85-cd-name-in-two-statements`
