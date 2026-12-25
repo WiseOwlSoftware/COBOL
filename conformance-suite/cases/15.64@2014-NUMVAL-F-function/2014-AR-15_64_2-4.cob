@@ -1,10 +1,9 @@
       *>--- conformance-case
       *> id: 2014-AR-15_64_2-4
-      *> rules: [2014-AR-15.64.2-4]
-      *> accept: [2014]
-      *> requires: [A.4.12]
+      *> rules: [2014-AR-15.64.2-4, 2002-AR-15.56.2-3, AR-15.69.3-4]
+      *> accept: {from: 2002}
+      *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:15.64.2 AR4 (NUMVAL-F function). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the
