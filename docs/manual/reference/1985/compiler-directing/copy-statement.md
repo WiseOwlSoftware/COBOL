@@ -239,7 +239,7 @@ receiving item is aligned by its decimal point and truncated on the left
 ## Proven by
 
 <!-- generated:proven-by -->
-67 conformance-suite test(s) name a rule of this entry in their header:
+70 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/7.2.2.5-Text-words/pb1350_text_words_85`
 - `conformance-suite/cases/7.2.2@2014-COPY-statement/suite14-copy-replacing-copy-by-word`
@@ -294,6 +294,9 @@ receiving item is aligned by its decimal point and truncated on the left
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/pb5803-copy-pseudo-text-1-line-initial-gt-at-85`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/pb6963-pseudo-text-2-separator-space`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/pb7033_copy_position_85`
+- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/r85-copy-and-replace-inside-comment-entries`
+- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/r85-copy-for-closing-quotation-mark`
+- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/r85-copy-for-closing-quotation-mark-control`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/r85-copy-gives-separators`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/r85-copy-long-literals-continued`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/r85-copy-pseudo-text-1-comma`

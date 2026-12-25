@@ -277,7 +277,7 @@ conditional variable holds one of the values, or a value within one of the range
 ## Proven by
 
 <!-- generated:proven-by -->
-90 conformance-suite test(s) name a rule of this entry in their header:
+94 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.16.61@2002-VALUE-CLAUSE/g2-value-sr10-sub-ws`
 - `conformance-suite/cases/13.16.61@2002-VALUE-CLAUSE/g2-value-sr10-sub-ws-ok`
@@ -360,6 +360,10 @@ conditional variable holds one of the values, or a value within one of the range
 - `conformance-suite/cases/XIII.3.22@1985-VALUE-CLAUSE/1985-SR-XIII_3_22_3-2`
 - `conformance-suite/cases/XIII.3.22@1985-VALUE-CLAUSE/1985-SR-XIII_3_22_3-2-control`
 - `conformance-suite/cases/XIII.3.22@1985-VALUE-CLAUSE/g85_f07_07`
+- `conformance-suite/cases/XIII.3.22@1985-VALUE-CLAUSE/r85-numeric-literal-for-a-numeric-edited-item`
+- `conformance-suite/cases/XIII.3.22@1985-VALUE-CLAUSE/r85-numeric-literal-for-an-alphabetic-item`
+- `conformance-suite/cases/XIII.3.22@1985-VALUE-CLAUSE/r85-numeric-literal-for-an-alphabetic-item-control`
+- `conformance-suite/cases/XIII.3.22@1985-VALUE-CLAUSE/r85-numeric-literal-for-an-alphanumeric-edited-item`
 - `conformance-suite/cases/XIII.3.22@1985-VALUE-CLAUSE/r85-report-value-out-of-range`
 - `conformance-suite/cases/XIII.3.22@1985-VALUE-CLAUSE/r85-report-value-out-of-range-control`
 - `conformance-suite/cases/XIII.3.22@1985-VALUE-CLAUSE/r85-report-value-truncated`
