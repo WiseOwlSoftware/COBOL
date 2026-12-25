@@ -394,7 +394,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// <item>a REPOSITORY entry (<see cref="Antlr4.Runtime.ParserRuleContext"/>) — a class, interface, program or function specifier
     /// refused by its AS literal (§2023:12.3.8.3 SR2) or answered by no provider (REPO-1);</item>
     /// <item>a <see cref="BoundUnit"/> — a function definition or prototype written without RETURNING (§2023:14.2.2 SR3);</item>
-    /// <item>a declined SCREEN SECTION; a property method symbol.</item>
+    /// <item>a SCREEN SECTION the gate of its edition refused; a property method symbol.</item>
     /// </list>
     /// A data item whose DESCRIPTION is refused needs no entry: the marker its profile carries (<see cref="Model.PicInfo.IsRecovery"/>) is
     /// the record, through every copy of the description (<see cref="IsEntryRefusalReported"/>).</summary>

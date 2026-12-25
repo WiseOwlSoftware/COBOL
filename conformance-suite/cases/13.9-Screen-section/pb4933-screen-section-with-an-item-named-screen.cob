@@ -5,9 +5,8 @@
       *> portable: unverified
       *>---
       *> kb/Work PB4933 - at COBOL-85, where 8.9 leaves SCREEN free, a screen item named SCREEN
-      *> is a user-defined word, and the SCREEN SECTION (§2023:13.9.2), a COBOL-2002 facility this
-      *> compiler declines (Annex A.4.2, docs/CONFORMANCE.md section 5), draws the same named
-      *> refusal COBOL1560 as without the item.
+      *> is a user-defined word, and the SCREEN SECTION (§2023:13.9.2), which begins with COBOL-2002,
+      *> draws the same introduction gate COBOL0900 as without the item.
       *> The reservation gate retypes the declared free word to a user-defined word, but gives
       *> the header back its keyword where its user-word reading fails (kb/Work PB4933, PB4958).
       *> Fails if the header draws COBOL0001 "unexpected 'SCREEN'".

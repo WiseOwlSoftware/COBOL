@@ -21,9 +21,9 @@
        CONFIGURATION SECTION.
       *> 8.3.2.1 rule 1 bars a reserved word from BOTH slots it names - "user-defined words OR
       *> SYSTEM-NAMES" - so the implementor-name of a 12.3.7 SPECIAL-NAMES entry is refused too. CRT
-      *> without STATUS is not the declined CRT STATUS clause (12.3.7 spells that CRT STATUS IS), so this
+      *> without STATUS is not the CRT STATUS clause (12.3.7 spells that CRT STATUS IS), so this
       *> is the ordinary implementor-name entry the COBOL-85 lane compiles - and the same text at 2002+
-      *> must draw COBOL0901, not the screen module's COBOL1560.
+      *> must draw COBOL0901, not a diagnostic of the CRT STATUS clause.
        SPECIAL-NAMES.
            CRT IS SCR-MNEM.
        DATA DIVISION.
