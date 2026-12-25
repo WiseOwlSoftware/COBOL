@@ -165,12 +165,13 @@ def _spec(edition: int) -> tuple[list[str], list]:
 
 
 def _clause_words(edition: int) -> dict[str, list[str]]:
-    """locator -> its own region as a WORD LIST, normalized the way `cite.py` compares. Built once per edition."""
+    """locator -> its own region as a WORD LIST, normalized the way `cite.py` compares, the
+    line break a table cell prints (`<br>`) a space. Built once per edition."""
     if edition not in _WORDS:
         lines, regions = _spec(edition)
         out: dict[str, list[str]] = {}
         for n, _t, s, e in regions:
-            out.setdefault(n, []).extend(cite_mod.norm(" ".join(lines[s:e])).split())
+            out.setdefault(n, []).extend(cite_mod.norm(" ".join(lines[s:e]).replace("<br>", " ")).split())
         _WORDS[edition] = out
     return _WORDS[edition]
 
@@ -224,7 +225,8 @@ def verdict_of(cited: citation.Citation, quote: str) -> tuple[str, str | int | N
     if code == 0 and head.startswith("§"):
         return "misfiled", head
     if (w := elided_window(cited, quote)) is not None:
-        return "elided", w
+        # A window no longer than the quotation is the quotation: a table cell broke it over the lines it prints.
+        return ("ok", None) if w == len(cite_mod.norm(quote).split()) else ("elided", w)
     return "absent", None
 
 
@@ -331,6 +333,8 @@ def citations(line: str):
     are available for one quoted fragment the citation written next to it wins, which is what makes
     `"a" §1.2.3, "b" §4.5.6` read as two citations rather than as one misfiling (citation-audit: example). A quote neither
     reads, in a table row, is paired with the citation in the cell after it (`_table_pairs`)."""
+    if "§" not in line or ('"' not in line and "“" not in line):
+        return   # no form without both marks, and most of the repository's three million lines have neither
     claimed: dict[tuple[int, int], tuple[citation.Citation | None, str, str]] = {}
     for m in POST.finditer(line):
         claimed[m.span("q")] = (_cited(m), m.group("q"), "postfix")
@@ -482,6 +486,8 @@ SELF_TEST = [
     # ⛔ THE TABLE FORM: the quotation in one cell, its citation in the next. A row whose citation is
     # the wrong clause is a misfiling like any other; the repaired twin is silent; a cell that quotes twice is
     # ambiguous and read as neither, and a citation in the cell BEFORE the quote keeps the order rule's prefix reading.
+    ("a cell that breaks its line inside the quotation", None,
+     'A name (§2014:5.2.3) "including qualification and subscription if needed" is one'),
     ("table form, misfiled", "misfiled",
      '| 85-9 | "shall not be specified in the input or output procedure of a MERGE" | §2023:8.6.6 | x |'),
     ("table form, correct", None,

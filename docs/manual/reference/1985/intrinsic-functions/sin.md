@@ -42,7 +42,9 @@ equal to +1 ([§1989:A.2.39.4 RV1](../../../../standard/1985/amendment-1/#a-2-39
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement records no implementor-defined determination for this entry.
+These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
+
+- **D-FLOAT-TO-SDIDI** (determination): Floating-point data item → standard-decimal intermediate data item: the conversion mechanism ([§2023:8.8.1.5.1](../../../../standard/2023/clause-8-8/#8-8-1-5-1))
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->

@@ -57,26 +57,27 @@ namespace WiseOwl.Cobol.Runtime;
 /// </remarks>
 public static partial class CobolIntrinsics
 {
-    /// <summary>§2023:15.7 ABS — the absolute value of a floating-point argument.</summary>
+    /// <summary>§2023:15.7 ABS — the absolute value of a floating-point argument. A NaN has none (<see cref="NoReturnedValue"/>).</summary>
     [GeneratedCodeCallable, CorrectlyRounded]
-    public static double AbsReal(double v) => Math.Abs(v);
+    public static double AbsReal(double v) => NoReturnedValue(double.IsNaN(v), "ABS", "§2023:15.7.4 RV1") ? 0 : Math.Abs(v);
 
     /// <summary>§2023:15.81 SIGN — −1 / 0 / +1. Mirrors the exact body: only a value that IS zero returns 0, so a
     /// negative zero reports 0 rather than −1 (IEEE −0.0 compares equal to 0.0).</summary>
     [GeneratedCodeCallable]
-    public static long SignOfReal(double v) => v > 0 ? 1 : v < 0 ? -1 : 0;
+    public static long SignOfReal(double v) =>
+        NoReturnedValue(double.IsNaN(v), "SIGN", "§2023:15.81.4 RV1") ? 0 : v > 0 ? 1 : v < 0 ? -1 : 0;
 
     /// <summary>§2023:15.44 INTEGER — the greatest integer not greater than the argument (a FLOOR, so −3.5 gives −4).</summary>
     [GeneratedCodeCallable, CorrectlyRounded]
-    public static double FloorReal(double v) => Math.Floor(v);
+    public static double FloorReal(double v) => Returned(Math.Floor(v), "INTEGER", "§2023:15.44.4 RV1");
 
     /// <summary>§2023:15.49 INTEGER-PART — truncation toward zero (so −3.5 gives −3, unlike §2023:15.44).</summary>
     [GeneratedCodeCallable, CorrectlyRounded]
-    public static double TruncateReal(double v) => Math.Truncate(v);
+    public static double TruncateReal(double v) => Returned(Math.Truncate(v), "INTEGER-PART", "§2023:15.49.4 RV1");
 
     /// <summary>§2023:15.42 FRACTION-PART — argument minus its integer part, keeping the argument's sign.</summary>
     [GeneratedCodeCallable, CorrectlyRounded]
-    public static double FractionPartReal(double v) => v - Math.Truncate(v);
+    public static double FractionPartReal(double v) => Returned(v - Math.Truncate(v), "FRACTION-PART", "§2023:15.42.4 RV1");
 
     /// <summary>§2023:15.77 REM — the TRUNCATED remainder, whose result takes the sign of argument-1
     /// (§2023:15.77.4: <c>argument-1 − (argument-2 × FUNCTION INTEGER-PART (argument-1 / argument-2))</c>).
@@ -87,7 +88,7 @@ public static partial class CobolIntrinsics
     /// remainder, which IS §2023:15.77.4's value; the literal <c>a − (b × truncate(a / b))</c> cancels catastrophically
     /// once <c>b·⌊a/b⌋</c> passes 2⁵³.</summary>
     [GeneratedCodeCallable, CorrectlyRounded]
-    public static double RemReal(double a, double b) => b == 0 ? RemZeroDivisor() : a % b;
+    public static double RemReal(double a, double b) => b == 0 ? RemZeroDivisor() : Returned(a % b, "REM", "§2023:15.77.4 RV1");
 
     /// <summary>§2023:15.59 MAX — the leftmost argument with the greatest value (the one selection rule).</summary>
     [GeneratedCodeCallable, CorrectlyRounded]

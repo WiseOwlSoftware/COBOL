@@ -278,7 +278,7 @@ SECOND
 ## Proven by
 
 <!-- generated:proven-by -->
-100 conformance-suite test(s) name a rule of this entry in their header:
+101 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.27-GLOBAL/pb5073-global-data-name-duplicated`
 - `conformance-suite/cases/13.18.27-GLOBAL/pb5073-global-data-name-duplicated-control`
@@ -375,6 +375,7 @@ SECOND
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/1985-SR-X_1_3_8_2-p5`
 - `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/1985-SR-X_1_3_8-3`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-FMT-XII_2_2-named-libraries`
+- `conformance-suite/cases/XIII.1.2@1985-LANGUAGE-CONCEPTS/rw85-special-registers-ok`
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/g85_f29_03`
 - `conformance-suite/cases/XIII.3.5@1985-REPORT-DESCRIPTION-ENTRY/rw85-line-counter-of-no-report`
 - `conformance-suite/cases/XIII.3.5@1985-REPORT-DESCRIPTION-ENTRY/rw85-page-counter-of-no-report`

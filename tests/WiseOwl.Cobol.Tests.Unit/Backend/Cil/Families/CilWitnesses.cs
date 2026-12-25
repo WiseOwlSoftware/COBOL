@@ -2621,7 +2621,7 @@ internal static class CilWitnesses
         """), "§2002:9.3.9, §2002:13.16.40.3 GR1, GR2", "FA-M1\nN=4\nN=7\n");
 
     /// <summary>A strongly typed group holding a dynamic-length item, a pointer and a dynamic-capacity table, moved to another item of its type: the move recreates the
-    /// receiving table "with a copy of the sending table" (§2023:14.9.25.4 GR9a, §2023:14.6.9.2), so C's table has G's two occurrences, its dynamic-length TA "the current
+    /// receiving table "with a copy of the sending table" (§2023:14.6.9.2, by §2023:14.9.25.4 GR9a), so C's table has G's two occurrences, its dynamic-length TA "the current
     /// content" hello (§2023:14.9.25.4 GR8), TN 05, and TT-P (2) the address of W; the later MOVE to G's first occurrence does not reach the copy:
     /// <c>hello 05 2 abcd WWWW</c>.</summary>
     public static readonly CilWitnessProgram DynamicTableGroupMove = new("dyntablemove", 2023, Fixed("""

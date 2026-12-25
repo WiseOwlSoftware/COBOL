@@ -3,8 +3,8 @@
  "rule-digest": "e16a803ccfa4",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SourceUnitShape.cs#Screen; src/WiseOwl.Cobol.Compiler/Validation/EndMarkerPass.cs#ScreenPrograms",
- "test-ref": "conformance:cases/10.7-End-markers/pb988-end-program-missing-container; conformance:cases/10.7-End-markers/pb988-end-program-missing-precedes; conformance:cases/10.7-End-markers/pb988-end-program-order-reversed",
- "notes": "§1985:X.2.3.2 SR1: \"End-program-header must be present if:\" Observed at --std 85: a container without its header is refused, the other cases by the test-refs; a lone program may omit it. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (SR-10.7.3-1, SR-10.7.3-3).",
+ "test-ref": "conformance:cases/10.7-End-markers/pb988-end-program-missing-container; conformance:cases/10.7-End-markers/pb988-end-program-order-reversed; conformance:cases/X.2.3@1985-STRUCTURE/1985-SR-X_2_3_2-1",
+ "notes": "§1985:X.2.3.2 SR1: \"End-program-header must be present if:\" Observed at --std 85: a container without its header is refused, the other cases by the test-refs; a lone program may omit it. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (SR-10.7.3-1, SR-10.7.3-3). retired-witness: conformance:cases/10.7-End-markers/pb988-end-program-missing-precedes (the case does not run at COBOL-85: it is a test of the later editions, and the 1985 suite has its own)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

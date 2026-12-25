@@ -918,6 +918,12 @@ public enum DialectBehavior
     /// (<see cref="ActiveClassRaisingAgreesOnFactory"/>); its GOBACK rule names the class and its superclasses and not the FACTORY phrase
     /// (§2014:14.9.17.2 SR4c), and the disagreement raises EC-OO-EXCEPTION at run time (§2014:14.6.12.1.4 item 1).</summary>
     ActiveClassGobackRaisingAgreesOnFactory = 105,
+
+    /// <summary>§2023:15.3 AR14: an argument that "results in an incorrect value for that argument or for the returned value according to the
+    /// rules specified in the function definition" sets EC-ARGUMENT-FUNCTION. §2014:15.3 AR13 and §2002:15.2 AR13 say "for that argument" alone, so
+    /// SIN of an infinity, which breaks no argument rule, sets no condition there (VCR row 7.162). The consumer is
+    /// <c>ExceptionEngine.ReturnedValueError</c>, asked by <c>CobolIntrinsics.NoReturnedValue</c>.</summary>
+    IncorrectReturnedValueIsArgumentError = 106,
 }
 
 /// <summary>
@@ -1416,6 +1422,11 @@ public static class DialectBehaviors
             "a GOBACK RAISING identifier-1 described with ACTIVE-CLASS must agree with the header's RAISING phrase on the FACTORY "
             + "phrase only from COBOL-2023; before, the disagreement is accepted and the statement raises EC-OO-EXCEPTION instead "
             + "of the object"),
+        new(DialectBehavior.IncorrectReturnedValueIsArgumentError, "incorrect-returned-value-is-argument-error", 2023,
+            "7.162", "§2023:15.3 AR14", "§2014:15.3 AR13",
+            "a function whose returned-value rule gives no value for its argument (SIN or INTEGER of an infinity) sets "
+            + "EC-ARGUMENT-FUNCTION only from COBOL-2023; before, only an argument that breaks an argument rule does, and the "
+            + "function returns the infinity or the NaN its operations give"),
     ];
 
     static DialectBehaviors()
