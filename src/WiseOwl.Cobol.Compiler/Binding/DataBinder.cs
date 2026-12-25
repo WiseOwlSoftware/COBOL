@@ -3356,7 +3356,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // becomes a bit group by INHERITANCE too (§2023:13.16.4 GR1), which is not settled until UsageInheritancePass
         // has run. Exactly the placement argument CheckUsageDeclarations records for §2023:13.18.60.3 SR14.
         item.IsAligned = isAligned;
-        if (selectWhen is not null) BindSelectWhen(item, selectWhen);
+        if (selectWhen is not null) BindSelectWhen(item, selectWhen, section);
         if (validation is not null) item.Validation = new ValidationClauses(item, validation) { BeforeTypeClause = validationBeforeType };
 
         // ANY LENGTH declaration-shape validation (ISO §2023:13.18.2; the COBOL1542 SR band — the 08xx declaration

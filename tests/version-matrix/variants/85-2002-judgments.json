@@ -4547,6 +4547,26 @@
     "why": "The only exponentiation is 2 ** 3 ** 2: positive bases, integer exponents."
    }
   },
+  "g2-dde-fd-external-filler-record-ok": {
+   "R:1985-GR-VII.3.3.3-5": {
+    "reached": false,
+    "why": "The program has one FD for its one external file connector and writes no BLOCK CONTAINS clause, so no FD lacks the clause beside one that has it."
+   },
+   "R:1985-GR-VII.3.4.4-3": {
+    "reached": false,
+    "why": "The program has one FD for its one external file connector and writes no CODE-SET clause, so no FD lacks the clause beside one that has it."
+   }
+  },
+  "g2-dde-ws-filler-external-ok": {
+   "R:1985-GR-VII.3.3.3-5": {
+    "reached": false,
+    "why": "The program declares no file: its EXTERNAL clause is on a working-storage item, so there is no file connector and no BLOCK CONTAINS clause."
+   },
+   "R:1985-GR-VII.3.4.4-3": {
+    "reached": false,
+    "why": "The program declares no file: its EXTERNAL clause is on a working-storage item, so there is no file connector and no CODE-SET clause."
+   }
+  },
   "g85_bf01_01": {
    "F.1-7": {
     "reached": false,
@@ -8379,6 +8399,12 @@
     "why": "RD R-CNT gives PAGE LIMIT IS 12 LINES with no width; columns used are 1 to 6."
    }
   },
+  "level-77-in-a-report-group-ok": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The program displays OK and never opens the report file or issues INITIATE, GENERATE or TERMINATE, so no page width changes anything it prints."
+   }
+  },
   "nested_special_names_inheritance": {
    "R:1985-SR-VI.4.5.3-11": {
     "reached": false,
@@ -8627,6 +8653,54 @@
    "R:1985-GR-VII.1.3.5-L2.4": {
     "reached": false,
     "why": "F and G assign to different files (pb1168rs.dat, pb1168rg.dat)."
+   }
+  },
+  "pb1171-report-fd-record-entry-ok": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The one printable item is five characters at COLUMN 1 and PAGE LIMIT 60 sets no page width (no COLUMNS), so the default width changes nothing printed."
+   }
+  },
+  "pb1285-report-in-no-clause-ok": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "No RD has a page width (a PAGE clause with COLUMNS); every printable item is one character at COLUMN 1, so the default width changes nothing printed."
+   }
+  },
+  "pb1285-report-in-two-clauses-ok": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The one printable item is at COLUMN 1 and the RD has no page width (no PAGE clause with COLUMNS), so the default width changes nothing printed."
+   }
+  },
+  "pb177-control-occurs-depending-ok": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The one printable item is at COLUMN 1 and the RD has no page width (no PAGE clause with COLUMNS), so the default width changes nothing printed."
+   },
+   "VCR-7.92": {
+    "reached": false,
+    "why": "CONTROL IS CG names CG once, so no data item and no written reference recurs."
+   }
+  },
+  "pb205-control-operand-not-unique-ok": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The one printable item is at COLUMN 1 and the RD has no page width (no PAGE clause with COLUMNS), so the default width changes nothing printed."
+   },
+   "VCR-7.92": {
+    "reached": false,
+    "why": "CONTROLS ARE CX names CX once, so no data item and no written reference recurs."
+   }
+  },
+  "pb205-control-operand-report-section-ok": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The one printable item is at COLUMN 1 and the RD has no page width (no PAGE clause with COLUMNS), so the default width changes nothing printed."
+   },
+   "VCR-7.92": {
+    "reached": false,
+    "why": "CONTROL IS WS-SRC names WS-SRC once, so no data item and no written reference recurs."
    }
   },
   "pb6966_rewrite_fixed_file_shorter_description": {
