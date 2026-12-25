@@ -1069,8 +1069,8 @@ public sealed class ScreenProgramTests
     }
 
     /// <summary>A size error and inconsistent data in one ACCEPT whose input ends, both checked, with an ON EXCEPTION phrase. The phrase takes the unsuccessful
-    /// completion (§2023:14.9.1.4 GR25 a) and does not take the size error, which "proceeds as specified in 14.6.13.1.3, Fatal exception conditions"
-    /// (§2023:14.7.5): the statement raises the size error (design row U7), so the run unit ends abnormally by it and the phrase does not hide it.</summary>
+    /// completion (§2023:14.9.1.4 GR25 a) and does not take the size error, whose processing
+    /// "proceeds as specified in 14.6.13.1.3, Fatal exception conditions" (§2023:14.7.5 GRL3.5). The statement raises the size error (design row U7), so the run unit ends abnormally by it and the phrase does not hide it.</summary>
     [Theory]
     [MemberData(nameof(BackEnds))]
     public async Task ASizeErrorIsRaised_ThoughInconsistentDataRemainsInAnotherField(string backend)
