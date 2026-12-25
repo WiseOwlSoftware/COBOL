@@ -269,7 +269,7 @@ NOSUCHPG IS NOT AVAILABLE
 ## Proven by
 
 <!-- generated:proven-by -->
-32 conformance-suite test(s) name a rule of this entry in their header:
+41 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.4-CALL/pb131_gr5_transitivity`
 - `conformance-suite/cases/14.9.4-CALL/pb8220-call-exception-then-overflow`
@@ -287,11 +287,20 @@ NOSUCHPG IS NOT AVAILABLE
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-GR-X_5_2_4-8`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-GR-X_5_2_4-9`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-SR-X_5_2_3-1`
+- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-SR-X_5_2_3-1-ok`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-SR-X_5_2_3-2`
+- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-SR-X_5_2_3-2-ok`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-SR-X_5_2_3-3`
+- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-SR-X_5_2_3-3-ok`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-SR-X_5_2_3-3-refmod`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-SR-X_5_2_3-3-renames`
+- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-SR-X_5_2_3-3-renames-ok`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-SR-X_5_2_3-4`
+- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-SR-X_5_2_3-4-ok`
+- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/call-85-using-by-reference-function`
+- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/call-85-using-by-reference-function-ok`
+- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/call-85-using-report-section-item`
+- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/call-85-using-report-section-item-ok`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/g85_bf31_08`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/g85_f02_03`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/g85_f02_04`

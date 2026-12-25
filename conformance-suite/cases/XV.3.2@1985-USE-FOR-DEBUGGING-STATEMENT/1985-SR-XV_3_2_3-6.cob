@@ -1,35 +1,32 @@
       *>--- conformance-case
       *> id: 1985-SR-XV_3_2_3-6
       *> rules: [1985-SR-XV.3.2.3-6]
+      *> flag: {kind: syntax, at: [85]}
+      *> control: 1985-SR-XV_3_2_3-6-ok
+      *> requires: [use-for-debugging-removed-2002]
       *> source-format: fixed
       *>---
-      *> §1985:XV.3.2.3 SR6: "Any given identifier, cd-name, file-name,
-      *> or procedure-name may appear in only one USE FOR DEBUGGING
-      *> statement and may appear only once in that statement." The
-      *> statement below names the procedure-name P1 twice.
-      *> WITH DEBUGGING MODE is specified, so the USE FOR DEBUGGING
-      *> statements are compiled (§1985:XV.2.1.3 GR1). A refusal at
-      *> 85 (COBOL6335): a compiler that accepts it fails (kb/Work
-      *> PB5081).
+      *> §1985:XV.3.2.3 SR6: an identifier, cd-name, file-name or
+      *> procedure-name may appear in only one USE FOR DEBUGGING
+      *> statement, and only once in it. P1 is written twice in one
+      *> statement. The control writes it once. Fails if the marked line
+      *> is accepted in silence.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. N5081S6.
+       PROGRAM-ID. DBGTWP.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SOURCE-COMPUTER. ANY-COMPUTER WITH DEBUGGING MODE.
-       INPUT-OUTPUT SECTION.
-       FILE-CONTROL.
-           SELECT F1 ASSIGN TO "N5081S6".
+       SOURCE-COMPUTER. SUITE-COMPUTER WITH DEBUGGING MODE.
        DATA DIVISION.
-       FILE SECTION.
-       FD  F1.
-       01  R1 PIC X(10).
        PROCEDURE DIVISION.
        DECLARATIVES.
        D1 SECTION.
-           USE FOR DEBUGGING ON P1 P1.
+<<         USE FOR DEBUGGING ON P1 P1.
        D1-PARA.
-           EXIT.
+           CONTINUE.
        END DECLARATIVES.
        MAIN-SECT SECTION.
        P1.
+           CONTINUE.
+       P2.
+           DISPLAY "DONE".
            STOP RUN.

@@ -170,9 +170,13 @@ GRAND  750
 ## Proven by
 
 <!-- generated:proven-by -->
-3 conformance-suite test(s) name a rule of this entry in their header:
+7 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/XIII.4.6@1985-SUPPRESS-STATEMENT/g85_bf35_08`
 - `conformance-suite/cases/XIII.4.6@1985-SUPPRESS-STATEMENT/g85_f31_03`
+- `conformance-suite/cases/XIII.4.6@1985-SUPPRESS-STATEMENT/suppress-85-in-exception-procedure`
+- `conformance-suite/cases/XIII.4.6@1985-SUPPRESS-STATEMENT/suppress-85-in-exception-procedure-ok`
+- `conformance-suite/cases/XIII.4.6@1985-SUPPRESS-STATEMENT/suppress-85-outside-declaratives`
+- `conformance-suite/cases/XIII.4.6@1985-SUPPRESS-STATEMENT/suppress-85-outside-declaratives-ok`
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/pb7034_use_before_reporting_and_suppress_85`
 <!-- /generated:proven-by -->
