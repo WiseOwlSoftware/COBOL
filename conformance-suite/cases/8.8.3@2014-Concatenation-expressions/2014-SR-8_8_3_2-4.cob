@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: 2014-SR-8_8_3_2-4
-      *> rules: [2014-SR-8.8.3.2-4]
+      *> rules: [2014-SR-8.8.3.2-4, SR-8.8.3.2-4]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2014}}
+      *> control: 2014-SR-8_8_3_2-4-control
       *>---
       *> §2014:8.8.3.2 SR4 (Concatenation expressions). A refusal: the
       *> rule forbids line 8 of the program below, and WiseOwl refuses
@@ -16,7 +17,7 @@
        01 W PIC N(8).
        PROCEDURE DIVISION.
            MOVE
-           N"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" &
+<<         N"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" &
            N"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" &
            N"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" &
            N"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" &
@@ -222,5 +223,5 @@
            N"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" &
            N"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
            TO W.
-           DISPLAY W(1:1)
+           IF W(1:1) = N"A" DISPLAY "OK" END-IF
            STOP RUN.

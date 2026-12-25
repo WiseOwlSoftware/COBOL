@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: pb1551-object-view-initialize
-*> rules: [SR-8.4.3.5.3-2, 2014-SR-8.4.2.5.2-2]
+*> rules: [SR-8.4.3.5.3-2, 2014-SR-8.4.2.5.2-2,
+*>    2002-SR-8.4.2.5.2-2]
 *> source-format: free
-*> portable: unverified
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb1551-object-view-initialize-control
 *>---
       *> kb/Work PB1551 - ISO 8.4.3.5.3 SR2: "An object-view shall not be
       *> specified as a receiving operand." (cite.py: OK 8.4.3.5.3 2))
@@ -21,7 +23,7 @@
        PROCEDURE DIVISION.
        MAIN-P.
            INITIALIZE U
-           INITIALIZE U AS PB1551VC
+           INITIALIZE U AS PB1551VC  *> <<
            STOP RUN.
        END PROGRAM PB1551VM.
 

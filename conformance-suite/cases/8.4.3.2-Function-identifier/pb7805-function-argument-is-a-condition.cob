@@ -3,7 +3,8 @@
       *> rules: [SR-8.4.3.2.3-8, 2002-SR-8.4.2.2.2-6,
       *>    2014-SR-8.4.2.2.2-8]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: [2002, 2014]}
+      *> control: pb7805-function-argument-is-a-condition-control
       *>---
       *> ISO rule on argument-1 of a function-identifier (2002
       *> 8.4.2.2.2 SR6, 2014 8.4.2.2.2 SR8, 2023 8.4.3.2.3 SR8):
@@ -34,7 +35,7 @@
        01 R PIC 9(4).
        PROCEDURE DIVISION.
            SET IX TO 2
-           COMPUTE R = FUNCTION ADD1F(A = 1)
-           DISPLAY R
+<<         COMPUTE R = FUNCTION ADD1F(A = 1)
+           DISPLAY "OK"
            STOP RUN.
        END PROGRAM ARGCND.
