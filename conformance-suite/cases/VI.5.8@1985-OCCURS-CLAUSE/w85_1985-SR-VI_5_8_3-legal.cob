@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: w85_1985-SR-VI_5_8_3-legal
       *> rules: [1985-SR-VI.5.8.3-1, 1985-SR-VI.5.8.3-4,
-      *>    1985-SR-VI.5.8.3-6, 1985-SR-VI.5.8.3-12]
+      *>    1985-SR-VI.5.8.3-6, 1985-SR-VI.5.8.3-12,
+      *>    1985-GR-VI.5.8.4-2]
       *> accept: [85]
       *> source-format: fixed
       *>---

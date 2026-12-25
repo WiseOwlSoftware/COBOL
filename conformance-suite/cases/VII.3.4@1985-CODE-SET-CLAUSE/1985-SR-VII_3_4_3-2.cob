@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 1985-SR-VII_3_4_3-2
-      *> rules: [1985-SR-VII.3.4.3-2]
+      *> rules: [1985-SR-VII.3.4.3-2, 1985-GR-VI.4.5.4-4]
       *> flag: {kind: syntax, at: [85], conflict: "the CODE-SET
       *>    clause names an alphabet that specifies literals"}
       *> control: 1985-SR-VII_3_4_3-2-control

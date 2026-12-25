@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb5853_unpaged_first_line_zero_85
-      *> rules: [1985-GR-XIII.3.10.8-4, 1985-GR-XIII.3.10.8-6]
+      *> rules: [1985-GR-XIII.3.10.8-4, 1985-GR-XIII.3.10.8-6,
+      *>    1985-GR-VI.5.3.4-3, 1985-GR-VI.5.7.4-3]
       *> accept: [85, 2002]
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
