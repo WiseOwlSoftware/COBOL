@@ -4,8 +4,10 @@
   {"id": "then-statement", "text": "format 2 with statement-1", "observable": "yes", "restricts": "no"},
   {"id": "then-next", "text": "format 2 with NEXT SENTENCE in the THEN phrase", "observable": "yes", "restricts": "no"},
   {"id": "else-statement", "text": "format 2 with ELSE statement-2", "observable": "yes", "restricts": "no"},
-  {"id": "else-next", "text": "format 2 with ELSE NEXT SENTENCE", "observable": "yes", "restricts": "no"}],
+  {"id": "else-next", "text": "format 2 with ELSE NEXT SENTENCE", "observable": "yes", "restricts": "no"},
+  {"id": "archaic", "text": "NEXT SENTENCE is an archaic feature, which the compiler can flag", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "archaic-2002-next-sentence-if", "test-digest": "f1dccc3804fdcaf4", "shows": ["then-next", "else-statement", "archaic"], "how": "read", "reader": "opus"},
   {"test": "l1_if_format1_arms", "test-digest": "9cf7a5709a77375e", "shows": ["format-1"], "how": "read", "reader": "sonnet"},
   {"test": "pb492_national_edited_2014", "test-digest": "f2db6d0aaa3e1f9c", "shows": ["format-1", "then-statement", "else-statement"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb5723_if_next_sentence_archaic", "test-digest": "5963ae4582f756a5", "shows": ["then-statement", "then-next", "else-statement", "else-next"], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -1,0 +1,11 @@
+{"rule-digest": "b27ea153687d2df5",
+ "parts": [
+  {"id": "different", "text": "two or more different methods of one name are inherited: none of them may be FINAL", "observable": "yes", "restricts": "yes"},
+  {"id": "same", "text": "one method inherited from one superclass through two or more intermediate superclasses may be FINAL", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-11_2_2-6", "test-digest": "29182f9b923905b3", "shows": ["same"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "oo-inherits-diamond", "test-digest": "43c798f831a19bbd", "shows": ["same"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1505_final_method_through_intermediates", "test-digest": "54198522c3099578", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5580-final-inherited-twice", "test-digest": "6914d98ea82ca6f4", "shows": ["different"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5580-final-inherited-twice-control", "test-digest": "4dbc1309f4bffcdf", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5580_multiple_inheritance", "test-digest": "e78106fad21395ac", "shows": ["same"], "how": "read", "reader": "claude-opus-5-6"}]}

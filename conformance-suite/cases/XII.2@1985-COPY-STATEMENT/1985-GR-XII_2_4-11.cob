@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 1985-GR-XII_2_4-11
-      *> rules: [1985-GR-XII.2.4-11]
+      *> rules: [1985-GR-XII.2.4-11, 1985-GR-XII.2.4-9]
       *> accept: [85]
       *> files: [TXT11.cpy]
       *> source-format: fixed

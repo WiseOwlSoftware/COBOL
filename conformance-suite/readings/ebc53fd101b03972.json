@@ -3,4 +3,11 @@
   {"id": "page-counter", "text": "of PAGE-COUNTER", "observable": "yes", "restricts": "yes"},
   {"id": "line-counter", "text": "of LINE-COUNTER", "observable": "yes", "restricts": "yes"},
   {"id": "data-name", "text": "of a data-name of the Report Section", "observable": "yes", "restricts": "yes"}],
- "pairs": []}
+ "pairs": [
+  {"test": "1985-SR-XIII_3_19_3-5", "test-digest": "4c2eee3088caaedb", "shows": ["data-name"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XIII_3_19_3-5-control", "test-digest": "d0287c4f140cd088", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XIII_3_5_3-3", "test-digest": "6fe3fd67a644cbdb", "shows": ["page-counter"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XIII_3_5_3-3-control", "test-digest": "fdc2ae7e021d86f8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7034_report_clause_and_rd_forms_85", "test-digest": "713a2a49b84c2da3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-line-counter-qualified-by-file", "test-digest": "de0def8b59268b53", "shows": ["line-counter"], "how": "read", "reader": "opus"},
+  {"test": "r85-line-counter-qualified-by-file-control", "test-digest": "2a42597dc102dd1c", "shows": [], "how": "read", "reader": "opus"}]}

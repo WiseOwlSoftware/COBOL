@@ -1,12 +1,15 @@
-*>--- conformance-case
-*> id: pb1087-same-plain-file-two-record-areas
-*> rules: [SR-12.4.6.4.3-7, 2014-SR-12.4.6.2-7]
-*> source-format: free
-*> portable: unverified
-*>---
-      *> kb/Work PB1087 - the plain file F1 in TWO record-area format clauses.
-      *>   cite.py --check 12.4.6.4.3 "A given file-name that represents a file other than a report file or a sort or merge file may be specified in one file-area format" -> OK
-      *> COBOL2738 (same-clause-rule). The positive twin is conformance/2002/pb1087_same_clauses_legal.cob.
+      *>--- conformance-case
+      *> id: pb1087-same-plain-file-two-record-areas
+      *> rules: [SR-12.4.6.4.3-7, 2014-SR-12.4.6.2-7,
+      *>    2002-SR-12.3.6.2-7]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb1087-same-plain-file-two-record-areas-control
+      *> source-format: fixed
+      *>---
+      *> kb/Work PB1087. §2023:12.4.6.4.3 SR7 lets a plain file be
+      *> named in one record-area format SAME clause. The file F1 is in
+      *> TWO of them. The legal twin, one clause of each format, is
+      *> pb1087_same_clauses_legal.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1087N8.
        ENVIRONMENT DIVISION.
@@ -15,11 +18,10 @@
            SELECT F1 ASSIGN TO "PB1087N81.dat".
            SELECT F2 ASSIGN TO "PB1087N82.dat".
            SELECT F3 ASSIGN TO "PB1087N83.dat".
-           SELECT S1 ASSIGN TO "PB1087N8s.dat".
-           SELECT R1 ASSIGN TO "PB1087N8r.dat".
+           SELECT F4 ASSIGN TO "PB1087N84.dat".
        I-O-CONTROL.
            SAME RECORD AREA FOR F1 F2
-           SAME RECORD AREA FOR F1 F3.
+<<         SAME RECORD AREA FOR F1 F3.
        DATA DIVISION.
        FILE SECTION.
        FD F1.
@@ -28,13 +30,9 @@
        01 F2-REC PIC X(6).
        FD F3.
        01 F3-REC PIC X(6).
-       SD S1.
-       01 S1-REC PIC X(6).
-       FD R1 REPORT IS RPT.
-       REPORT SECTION.
-       RD RPT.
-       01 TYPE DETAIL LINE PLUS 1.
-          05 COLUMN 1 PIC X VALUE "A".
+       FD F4.
+       01 F4-REC PIC X(6).
        PROCEDURE DIVISION.
+       MAIN-PARA.
            DISPLAY "RAN".
            STOP RUN.

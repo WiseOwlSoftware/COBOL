@@ -1,7 +1,8 @@
 {"rule-digest": "571f99c0db6e6be9",
  "parts": [
-  {"id": "detail", "text": "a detail group may cause a page advance before it is presented", "observable": "yes", "restricts": "no"},
-  {"id": "heading", "text": "a control heading may cause a page advance before it is presented", "observable": "yes", "restricts": "no"},
-  {"id": "footing", "text": "a control footing may cause a page advance before it is presented", "observable": "yes", "restricts": "no"}],
+  {"id": "detail", "text": "the page advance before a detail", "observable": "yes", "restricts": "no"},
+  {"id": "heading", "text": "the page advance before a control heading", "observable": "yes", "restricts": "no"},
+  {"id": "footing", "text": "the page advance before a control footing", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_f29_06", "test-digest": "831fcfb2791b373d", "shows": ["detail"], "how": "read", "reader": "sonnet"}]}
+  {"test": "control_groups_interrupted_by_a_page_advance_85", "test-digest": "4d76afc0908beb2c", "shows": ["heading", "footing"], "how": "read", "reader": "opus"},
+  {"test": "g85_f29_06", "test-digest": "831fcfb2791b373d", "shows": ["detail"], "how": "read", "reader": "opus"}]}

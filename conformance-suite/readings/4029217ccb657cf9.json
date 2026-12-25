@@ -5,5 +5,6 @@
   {"id": "filler", "text": "Implicit filler positions, if any, are included in the size", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g2-record-contains-odo-maximum", "test-digest": "f1083779d351b615", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2-record-contains-odo-maximum-over-control", "test-digest": "e5ade0e72cc4dc0b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "record_size_in_bytes_of_bit_items", "test-digest": "fc3a85f300fe3d8d", "shows": ["bytes", "filler"], "how": "read", "reader": "claude-sonnet-5-6"},
   {"test": "record_varying_maximum_of_a_table", "test-digest": "63b8e3a0c8615678", "shows": ["bytes", "maximum"], "how": "read", "reader": "claude-sonnet-5-6"}]}

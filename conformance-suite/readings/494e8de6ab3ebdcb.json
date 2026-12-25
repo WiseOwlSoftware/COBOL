@@ -1,10 +1,14 @@
 {"rule-digest": "494e8de6ab3ebdcb",
  "parts": [
   {"id": "any-section", "text": "may be defined in any section of the Data Division", "observable": "yes", "restricts": "no"},
-  {"id": "report-item", "text": "a PAGE-COUNTER, a LINE-COUNTER or a sum counter", "observable": "yes", "restricts": "yes"},
-  {"id": "same-report", "text": "part of the report within which the SOURCE clause appears", "observable": "yes", "restricts": "yes"}],
+  {"id": "page-counter", "text": "PAGE-COUNTER may be named", "observable": "yes", "restricts": "no"},
+  {"id": "line-counter", "text": "LINE-COUNTER may be named", "observable": "yes", "restricts": "no"},
+  {"id": "sum-counter", "text": "a sum counter of the report may be named", "observable": "yes", "restricts": "no"},
+  {"id": "report-item", "text": "a report section item that is none of these may not be named", "observable": "yes", "restricts": "yes"},
+  {"id": "same-report", "text": "a sum counter is part of the report within which the SOURCE clause appears", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "c13r-source-clause-legal", "test-digest": "fc9d050eefe72da1", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "c13r-source-clause-legal", "test-digest": "fc9d050eefe72da1", "shows": ["line-counter", "sum-counter"], "how": "read", "reader": "opus"},
   {"test": "c13r-source-report-item-flagged", "test-digest": "44cb9ada063b1f82", "shows": ["report-item"], "how": "read", "reader": "opus"},
   {"test": "c13r-source-sum-counter-of-other-report-flagged", "test-digest": "ce531dc29cb2cd45", "shows": ["same-report"], "how": "read", "reader": "opus"},
-  {"test": "pb7034_report_group_entry_formats_85", "test-digest": "518233be379c73e1", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb7034_report_group_entry_formats_85", "test-digest": "518233be379c73e1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "source_from_file_and_linkage_section_85", "test-digest": "19fbe0a8f24ae2c2", "shows": ["any-section"], "how": "read", "reader": "opus"}]}

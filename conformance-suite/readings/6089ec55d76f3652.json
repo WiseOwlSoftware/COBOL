@@ -1,5 +1,5 @@
 {"rule-digest": "6089ec55d76f3652",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "with FOREVER the attempts go on until the input-output operation has been completed (another run unit releases the lock)", "observable": "no", "restricts": "no", "clause": "§2002:14.6.8.2 GR3", "quote": "until the input-output operation has been completed"}],
  "pairs": [
-  {"test": "2002-GR-14_6_8_2-3", "test-digest": "e5a320cf52ea5228", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-14_6_8_2-3", "test-digest": "e5a320cf52ea5228", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

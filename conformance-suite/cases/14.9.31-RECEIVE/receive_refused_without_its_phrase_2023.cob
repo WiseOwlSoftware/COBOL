@@ -14,13 +14,11 @@
       *> "Otherwise, control is transferred to the end of the RECEIVE
       *> statement."
       *> The tags are made as in the test
-      *> receive_from_a_tag_of_no_requestor_2023: a message tag filled
-      *> with one character is refused. Where the implementor's MCS
-      *> holds such a tag to be NULL (§2023:3.131), a RECEIVE statement
-      *> would wait, so none is executed and the counts are zero. Each
-      *> leg is counted once for each tag that is not NULL. In the WHEN
-      *> leg the USE procedure is applicable as well, and is not
-      *> executed.
+      *> receive_from_a_tag_of_no_requestor_2023: a message tag
+      *> filled with one character is refused, and with two
+      *> characters at least one is not NULL. Each leg is counted
+      *> once for each tag that is not NULL. In the WHEN leg the USE
+      *> procedure is applicable as well, and is not executed.
        >>TURN EC-MCS CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RCVNOPH.
@@ -39,6 +37,7 @@
            CALL "RCVNOPHB" USING CNT
            CALL "RCVNOPHC" USING CNT
            CALL "RCVNOPHD" USING CNT
+           IF TAGS = 0 DISPLAY "NO TAG: WRONG" END-IF
            IF WHENS = TAGS
                DISPLAY "WHEN PHRASE EXECUTED"
            ELSE

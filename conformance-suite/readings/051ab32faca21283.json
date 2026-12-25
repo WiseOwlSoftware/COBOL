@@ -12,6 +12,7 @@
   {"test": "merge_files_in_the_open_mode", "test-digest": "d16659b2c9caf608", "shows": ["open"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "merge_keeps_each_record_size", "test-digest": "c49abb355556653c", "shows": ["transferred", "record-size"], "how": "read", "reader": "sonnet"},
   {"test": "merge_keeps_the_size_of_the_record_read", "test-digest": "866e59ff7cbc2cb0", "shows": ["record-size"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "merge_of_a_record_of_a_size_not_allowed", "test-digest": "6ea31292c45ad542", "shows": ["release"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "merge_of_an_open_using_file", "test-digest": "a1a8a66e1b063430", "shows": ["open"], "how": "read", "reader": "opus"},
   {"test": "merge_opens_a_shared_file_with_read_only", "test-digest": "1f1b3ffa5004d41e", "shows": ["initiation"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "merge_opens_its_using_files_shared_read_only", "test-digest": "2943d9f61be45cf1", "shows": ["initiation"], "how": "read", "reader": "opus"},

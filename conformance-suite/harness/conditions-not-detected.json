@@ -102,7 +102,9 @@
   "suite14_level_2_names_select_declaratives",
   "suite14_locale_exception_names",
   "suite14_validate_level_3_names_raised",
-  "table13-fatal"
+  "table13-fatal",
+  "table14-fatal",
+  "table14-fatal-2014"
  ],
  "its result is the same whether or not the condition is raised: a conditional phrase or the statement itself gives it": [
   "2002-FMT-7_2_19_1",

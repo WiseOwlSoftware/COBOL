@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb9112_saved_next_group_line_counter_85
-      *> rules: [1985-GR-XIII.3.10.8-3]
+      *> rules: [1985-GR-XIII.3.10.8-3, 1985-SR-XIII.3.8.3-9]
       *> accept: [85]
       *> requires: [A.4.11]
       *> source-format: fixed

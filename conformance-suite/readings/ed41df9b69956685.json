@@ -1,5 +1,11 @@
 {"rule-digest": "ed41df9b69956685",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "modes", "text": "INPUT, OUTPUT, I-O and EXTEND are written", "observable": "yes", "restricts": "no"},
+  {"id": "sharing", "text": "SHARING WITH ALL OTHER, NO OTHER and READ ONLY are written", "observable": "yes", "restricts": "no"},
+  {"id": "retry", "text": "a retry-phrase is written", "observable": "yes", "restricts": "no"},
+  {"id": "no-rewind", "text": "WITH NO REWIND after a file-name", "observable": "yes", "restricts": "no"},
+  {"id": "files", "text": "several file-names in one group", "observable": "yes", "restricts": "no"},
+  {"id": "groups", "text": "several groups in one statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "suite02-open-reversed-control", "test-digest": "73669edf190c1a9b", "shows": [], "how": "read", "reader": "calibration: fable, opus and sonnet agree"}]}
+  {"test": "open_every_phrase_of_the_format", "test-digest": "66d43df31863e906", "shows": ["modes", "sharing", "retry", "no-rewind", "files", "groups"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite02-open-reversed-control", "test-digest": "73669edf190c1a9b", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

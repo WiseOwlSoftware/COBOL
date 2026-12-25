@@ -1,5 +1,10 @@
 {"rule-digest": "ac8c32a6df4e0831",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "local-money", "text": "currency_symbol, mon_decimal_point, mon_thousands_sep, mon_grouping, positive_sign, negative_sign, frac_digits, p_cs_precedes and n_cs_precedes", "observable": "yes", "restricts": "no"},
+  {"id": "international-money", "text": "int_curr_symbol is the international currency symbol", "observable": "yes", "restricts": "no"},
+  {"id": "international-digits", "text": "int_frac_digits: no rule says what it changes beside frac_digits", "observable": "no", "restricts": "no", "clause": "§2002:15.55.2 AR6b", "quote": "Argument-1 may contain a decimal separator in accordance with locale fields mon_decimal_point, int_frac_digits, and frac_digits."},
+  {"id": "d-fmt", "text": "d_fmt is the date representation", "observable": "yes", "restricts": "no"},
+  {"id": "t-fmt", "text": "t_fmt is the time representation", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-8_2_1-T1", "test-digest": "60dd8cdaa2505dac", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-8_2_1-T1", "test-digest": "60dd8cdaa2505dac", "shows": ["local-money", "d-fmt", "t-fmt"], "how": "read", "reader": "opus"},
+  {"test": "international_currency_of_two_locales", "test-digest": "0be746a91b569f0a", "shows": ["international-money"], "how": "read", "reader": "opus"}]}

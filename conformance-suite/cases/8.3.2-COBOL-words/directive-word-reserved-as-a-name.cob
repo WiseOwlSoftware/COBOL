@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: directive-word-reserved-as-a-name
-*> rules: [SR-8.3.2.1-2]
-*> flag: {kind: syntax, at: {from: 2023}}
+*> rules: [SR-8.3.2.1-2, 2014-SR-8.3.1.1-2, 2002-SR-8.3.1.1-2]
+*> flag: {kind: syntax, at: {from: 2002}}
 *> control: directive-word-not-reserved-as-a-name
 *> source-format: free
 *>---

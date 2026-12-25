@@ -1,4 +1,8 @@
 {"rule-digest": "de18aa41bc47be69",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
- "pairs": []}
+  {"id": "without", "text": "a group without a LINE NUMBER clause has no NEXT GROUP clause", "observable": "yes", "restricts": "yes"},
+  {"id": "with", "text": "a group with one may have it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-SR-XIII_3_16_3-1", "test-digest": "0bb7ff59ef2a343c", "shows": ["without"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XIII_3_16_3-1-control", "test-digest": "859cc940e7083ab4", "shows": ["with"], "how": "read", "reader": "opus"},
+  {"test": "pb7034_line_and_next_group_forms_85", "test-digest": "41958fbcff1a001b", "shows": ["with"], "how": "read", "reader": "opus"}]}

@@ -1,10 +1,12 @@
 {"rule-digest": "ebecdba4f2333657",
  "parts": [
-  {"id": "absolute", "text": "If LEFT, CENTER, or RIGHT is specified, all the operands shall be absolute", "observable": "yes", "restricts": "yes"},
-  {"id": "left-assumed", "text": "If any of the operands is absolute and neither LEFT, CENTER, nor RIGHT is specified, LEFT is assumed", "observable": "yes", "restricts": "no"}],
+  {"id": "absolute-left", "text": "with LEFT, all the operands are absolute", "observable": "yes", "restricts": "yes"},
+  {"id": "absolute-center", "text": "with CENTER, all the operands are absolute", "observable": "yes", "restricts": "yes"},
+  {"id": "absolute-right", "text": "with RIGHT, all the operands are absolute", "observable": "yes", "restricts": "yes"},
+  {"id": "left-assumed", "text": "with an absolute operand and neither LEFT, CENTER nor RIGHT, LEFT is assumed", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-13_16_14_3-1", "test-digest": "c9bfdc096fc0c809", "shows": ["left-assumed"], "how": "read", "reader": "sonnet"},
-  {"test": "2002-SR-13_16_14_2-9-legal", "test-digest": "076f07df305ca8b8", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "SR-13_18_14_3-9", "test-digest": "c670c5f06560a562", "shows": ["left-assumed"], "how": "read", "reader": "sonnet"},
-  {"test": "pb1220-column-alignment-relative", "test-digest": "0095a1cfe5c55112", "shows": ["absolute"], "how": "read", "reader": "opus"},
-  {"test": "pb1220-column-alignment-relative-ok", "test-digest": "301e65313d0edaad", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-13_16_14_3-1", "test-digest": "c9bfdc096fc0c809", "shows": ["left-assumed"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-13_16_14_2-9-legal", "test-digest": "076f07df305ca8b8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_14_3-9", "test-digest": "c670c5f06560a562", "shows": ["left-assumed"], "how": "read", "reader": "opus"},
+  {"test": "pb1220-column-alignment-relative", "test-digest": "0095a1cfe5c55112", "shows": ["absolute-right"], "how": "read", "reader": "opus"},
+  {"test": "pb1220-column-alignment-relative-ok", "test-digest": "301e65313d0edaad", "shows": [], "how": "read", "reader": "opus"}]}

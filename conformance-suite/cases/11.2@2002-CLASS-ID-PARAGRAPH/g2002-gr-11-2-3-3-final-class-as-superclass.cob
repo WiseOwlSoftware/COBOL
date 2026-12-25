@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2002-gr-11-2-3-3-final-class-as-superclass
       *> rules: [2002-GR-11.2.3-3, 2014-SR-11.3.2-5, 2014-GR-11.3.3-3,
-      *>    2014-GR-11.3-p1, 2002-SR-11.2.2-5, SR-11.3.3-5]
+      *>    2014-GR-11.3-p1, 2002-SR-11.2.2-5, SR-11.3.3-5,
+      *>    GR-11.3.4-3]
       *> flag: {kind: syntax, at: {from: 2002},
       *>    why: "the violation stands in the source text of the paragraph"}
       *> control: g2002-gr-11-2-3-3-final-class-as-superclass-control

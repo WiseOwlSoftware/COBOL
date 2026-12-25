@@ -21,6 +21,39 @@ using WiseOwl.Cobol.Runtime;
 /// </summary>
 public sealed partial class FileControlBinder
 {
+    /// <summary>The 1985 rule that a file-name has one file control entry and a description is its module's: a relative or an
+    /// indexed file's by its organization, a report file's and a sort or merge file's by its description. A file with no
+    /// description is one of no known kind where its entry leaves the organization sequential, so the three rules are named.</summary>
+    private static string SelectRule1985(FileModel file) => file switch
+    {
+        { IsSortMerge: true } => "§1985:XI.2.3.3 SR1",
+        { IsReportFile: true } => "§1985:XIII.2.3.3 SR2",
+        { Organization: FileOrganization.Relative } => "§1985:VIII.2.3.3 SR2",
+        { Organization: FileOrganization.Indexed } => "§1985:IX.2.3.3 SR2",
+        { HasFd: false } => "§1985:VII.2.3.3 SR2 (of a report file §1985:XIII.2.3.3 SR2, of a sort or merge file §1985:XI.2.3.3 SR1)",
+        _ => "§1985:VII.2.3.3 SR2",
+    };
+
+    /// <summary>Each file control entry of a file-name an earlier one specifies: its place, and the file of the first entry.</summary>
+    private readonly List<(DiagnosticCursor At, FileModel First)> _selectedAgain = [];
+
+    /// <summary>ISO §2023:12.4.5.2 SR2 — one SELECT per file-name. Asked once every FD and SD has attached: the 1985 rule is that of
+    /// the file's module, and a report file and a sort or merge file are known by their descriptions (<see cref="SelectRule1985"/>).</summary>
+    internal void ScreenFileNamesSelectedOnce()
+    {
+        foreach (var (at, first) in _selectedAgain)
+        {
+            using var _ = Edition.At(at);
+            string subject = first.IsSortMerge ? "Each sort or merge file described" : first.IsReportFile ? "Each report file described" : "Each file-name";
+            Edition.Error(DiagnosticCatalog.FileNameSelectedTwice, $"file-name '{first.CobolName}' is specified in a second "
+                + "SELECT clause; "
+                + Edition.Edition.CiteRule($"{SelectRule1985(first)}: \"{subject} in the Data Division must be specified only once in the FILE-CONTROL paragraph.\"",
+                    "§2023:12.4.5.2 SR2: \"A given file-name may be specified in only one SELECT clause within a factory, function, object, or program.\"",
+                    y2002: "§2002:12.3.4.2 SR2: \"A given file-name may be specified in only one SELECT clause within a factory, function, object, or program.\"",
+                    y2014: "§2014:12.4.4.2 SR2: \"A given file-name may be specified in only one SELECT clause within a factory, function, object, or program.\""));
+        }
+    }
+
     /// <summary>ISO §2023:12.4.5.2 SR3 — <i>"For each file-name specified in a SELECT clause, there shall be a file
     /// description entry or a sort-merge file description entry in the file section of the factory, function,
     /// object, or program in which the SELECT clause is specified."</i> Asked once every FD and SD has attached
@@ -36,12 +69,7 @@ public sealed partial class FileControlBinder
             using var _ = Edition.At(file.EntryAt);
             Edition.Error(DiagnosticCatalog.SelectWithoutFileDescription, $"file '{name}' is specified in a SELECT "
                 + "clause but has no file description entry (FD) or sort-merge file description entry (SD); "
-                + Edition.Edition.CiteRule(file.Organization switch
-                    {
-                        FileOrganization.Relative => "§1985:VIII.2.3.3 SR2",
-                        FileOrganization.Indexed => "§1985:IX.2.3.3 SR2",
-                        _ => "§1985:VII.2.3.3 SR2",
-                    }, "§2023:12.4.5.2 SR3",
+                + Edition.Edition.CiteRule(SelectRule1985(file), "§2023:12.4.5.2 SR3",
                     y2002: "§2002:12.3.4.2 SR3",
                     y2014: "§2014:12.4.4.2 SR3"));
         }

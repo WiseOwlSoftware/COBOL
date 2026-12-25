@@ -10,4 +10,5 @@
   {"test": "pb5612_merge_giving_open_fatal_2002", "test-digest": "dabb5927f77762e6", "shows": ["name", "fatality", "meaning"], "how": "read", "reader": "sonnet"},
   {"test": "pb5612_merge_using_open_fatal_2002", "test-digest": "0eed8ece138b568c", "shows": ["name", "fatality", "meaning"], "how": "read", "reader": "sonnet"},
   {"test": "pb5612_sort_file_open_fatal_by_edition", "test-digest": "521ef0dd02aeda80", "shows": ["name", "fatality", "meaning"], "how": "read", "reader": "sonnet"},
-  {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": ["name", "fatality"], "how": "read", "reader": "sonnet"}]}
+  {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": ["name", "fatality"], "how": "read", "reader": "sonnet"},
+  {"test": "table14-fatal", "test-digest": "ce3d89e60ae3667b", "shows": ["name", "fatality"], "how": "read", "reader": "claude-opus-5-6"}]}

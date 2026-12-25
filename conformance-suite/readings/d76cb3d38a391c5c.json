@@ -1,5 +1,7 @@
 {"rule-digest": "d76cb3d38a391c5c",
  "parts": [
-  {"id": "term", "text": "says what the clause specifies, on a reel device", "observable": "no", "restricts": "no", "clause": "§1985:VII.2.11.1 p1", "quote": "The MULTIPLE FILE TAPE clause specifies the location of files on a multiple file reel"}],
+  {"id": "term", "text": "says what the clause specifies, on a reel device", "observable": "no", "restricts": "no", "clause": "§1985:VII.2.11.1 p1", "quote": "The MULTIPLE FILE TAPE clause specifies the location of files on a multiple file reel"},
+  {"id": "obsolete", "text": "the MULTIPLE FILE TAPE clause is an obsolete element, which the compiler can flag", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VII_2_11_3-1", "test-digest": "b6d3449ce7311f72", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VII_2_11_3-1", "test-digest": "b6d3449ce7311f72", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "obsolete-85-multiple-file-tape", "test-digest": "c50f19445376a215", "shows": ["obsolete"], "how": "read", "reader": "opus"}]}

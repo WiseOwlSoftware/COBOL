@@ -1,24 +1,23 @@
       *>--- conformance-case
       *> id: 1985-SR-VI_6_15_3-3
       *> rules: [1985-SR-VI.6.15.3-3]
+      *> flag: {kind: syntax, at: [85]}
+      *> control: 1985-SR-VI_6_15_3-3-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §1985:VI.6.15.3 SR3 (THE GO TO STATEMENT). A refusal: the rule
-      *> forbids line 8 of the program below, and WiseOwl refuses it at
-      *> 85 with COBOL6818 there; a compiler that accepts it fails.
-      *> Placed from written and run by the 1985 audit's drafts pass (a
-      *> draft that mismatched on an older build, re-run to MATCH with
-      *> its expectation unchanged, witnesses-85g) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §1985:VI.6.15.3 SR3: "A format 1 GO TO statement, without
+      *> procedure-name-1, can only appear in a single statement
+      *> paragraph." The paragraph P1 has a DISPLAY statement before
+      *> it.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. GOTEST.
+       PROGRAM-ID. R85WBQF.
        PROCEDURE DIVISION.
-       P0.
+       MAIN-P.
            DISPLAY "START".
+           GO TO P2.
        P1.
            DISPLAY "IN P1".
-           GO TO.
+<<         GO TO.
        P2.
-           DISPLAY "END".
+           DISPLAY "DONE".
            STOP RUN.

@@ -1,0 +1,10 @@
+{"rule-digest": "ada3ff5cf03b99a6",
+ "parts": [
+  {"id": "permitted", "text": "a combination marked Y is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "refused", "text": "a combination left blank is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb1412_evaluate_boolean_expression_operands", "test-digest": "e005f20d7a7f9599", "shows": ["permitted"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb398-evaluate-partial-condition-subject", "test-digest": "de992ecbda08564a", "shows": ["refused"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb398-evaluate-partial-condition-subject-ok", "test-digest": "0097139341205055", "shows": ["permitted"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb398_evaluate_partial_expression", "test-digest": "2424e21b547ebb84", "shows": ["permitted"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb8102_evaluate_single_literal_operands", "test-digest": "b70dc328a7552b78", "shows": ["permitted"], "how": "read", "reader": "claude-opus-5-6"}]}

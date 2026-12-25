@@ -2,4 +2,5 @@
  "parts": [
   {"id": "size", "text": "without the clause the record description gives the size of the record", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VII_3_8_4-1", "test-digest": "a9f3f6ad5553b659", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "1985-GR-VII_3_8_4-1", "test-digest": "a9f3f6ad5553b659", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "record_size_moved_by_read_into_85", "test-digest": "eb7186847da86fbc", "shows": ["size"], "how": "read", "reader": "opus"}]}

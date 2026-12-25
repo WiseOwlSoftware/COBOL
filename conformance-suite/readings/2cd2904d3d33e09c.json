@@ -3,5 +3,5 @@
   {"id": "access", "text": "the library text is found in the library named", "observable": "yes", "restricts": "no"},
   {"id": "selects", "text": "library-name-1 chooses between libraries that hold the same text-name", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-7_1_2_3-2", "test-digest": "69468aacb9177cd0", "shows": ["access"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-7_1_2_3-2", "test-digest": "69468aacb9177cd0", "shows": ["access"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "suite23_copy_library_name_gives_the_library", "test-digest": "5a9dfdcb9b62bfb8", "shows": ["selects"], "how": "read", "reader": "opus"}]}

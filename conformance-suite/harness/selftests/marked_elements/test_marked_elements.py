@@ -114,6 +114,8 @@ def case_07_a_move_of_a_figurative_constant_to_a_numeric_item(expect):
         expect.equal(operand, move(operand), archaic)
     expect.equal("ALL of a literal", move("ALL \"AB\""), {"85": ["obsolete: C.1(2)"], **archaic})
     expect.equal("ALL of a symbolic character", move("ALL SC"), {**archaic, "2023": ["obsolete: F.2(2)"]})
+    expect.equal("ALL in INSPECT and UNSTRING, a word of the format", [_run(s) for s in (
+        "<<INSPECT X REPLACING ALL \"AB\" BY \"CD\"", "<<UNSTRING X DELIMITED BY ALL \"AB\" INTO Y")], [{}, {}])
     expect.equal("QUOTES", move("QUOTES"), {"2002": ["archaic: G.1(2)"], "2014": ["obsolete: F.2(3)"]})
     for operand in ("ZERO", "ALL ZEROS", "X", "\"AB\""):
         expect.equal(f"{operand} is none", move(operand), {})

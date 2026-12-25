@@ -19,7 +19,7 @@
       *>       unit being CHARACTERS when no unit is written
       *>       (§1985:VII.3.3.2), holding a 6-position logical record
       *>       (§1985:VII.3.8.4 GR3, format 1); CODE-SET ALPHA-STD
-      *>       (STANDARD-1); VALUE OF FILE-ID names an implementor-name
+      *>       (STANDARD-1); VALUE OF SUITE-LABEL-ITEM names an implementor-name
       *>       and WiseOwl provides it.
       *>   FB  RECORD VARYING 3 TO 8 DEPENDING REC-LEN: variable length
       *>       records of 3 to 8 positions (GR4); REC-LEN is 3 for BBB.
@@ -57,7 +57,7 @@
            BLOCK 24
            RECORD 6
            LABEL RECORD STANDARD
-           VALUE OF FILE-ID "pb7031qa.dat"
+           VALUE OF SUITE-LABEL-ITEM "pb7031qa.dat"
            DATA RECORD FA-REC
            CODE-SET ALPHA-STD.
        01  FA-REC PIC X(6).

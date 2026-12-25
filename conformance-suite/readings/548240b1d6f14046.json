@@ -20,6 +20,7 @@
   {"test": "subtract-corresponding-elementary-target", "test-digest": "dd85421f7c468ed2", "shows": ["other"], "how": "read", "reader": "opus"},
   {"test": "subtract-corresponding-refusal-control", "test-digest": "7ec8eafb4fb95aca", "shows": [], "how": "read", "reader": "opus"},
   {"test": "subtract-corresponding-renames-target", "test-digest": "0a8bf96f045aec9c", "shows": ["level-66"], "how": "read", "reader": "opus"},
+  {"test": "subtract_corresponding_strong_and_national_groups", "test-digest": "eb381af68a21f30e", "shows": ["kinds"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "suite14-add-corresponding-receiving-national-elementary", "test-digest": "0d93a40b0d2dba7c", "shows": ["other"], "how": "read", "reader": "opus"},
   {"test": "suite14-add-corresponding-receiving-reference-modified", "test-digest": "6366f9e5445da045", "shows": ["other"], "how": "read", "reader": "opus"},
   {"test": "suite14-add-corresponding-sending-national-elementary", "test-digest": "43e45d7ae61cf574", "shows": ["other"], "how": "read", "reader": "opus"},

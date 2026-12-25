@@ -20,8 +20,8 @@
        FILE SECTION.
        FD  F
            LABEL RECORDS ARE STANDARD
-           VALUE OF FILE-ID IS "E85C36.DAT"
-               OWNER "SUITE".
+           VALUE OF SUITE-LABEL-ITEM IS "E85C36.DAT"
+               SUITE-LABEL-ITEM-2 "SUITE".
        01  F-R PIC X(4).
        PROCEDURE DIVISION.
        P1.

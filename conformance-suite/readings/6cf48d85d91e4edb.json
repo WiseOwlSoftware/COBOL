@@ -3,4 +3,5 @@
   {"id": "transfer", "text": "GO TO transfers control to another part of the Procedure Division", "observable": "yes", "restricts": "no"},
   {"id": "obsolete", "text": "the optionality of procedure-name-1 in the GO TO statement is an obsolete element, which the compiler can flag", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "obsolete-85-go-to-without-name", "test-digest": "a24d442bfa0eedc3", "shows": ["obsolete"], "how": "read", "reader": "opus"},
   {"test": "pb412_go_to_general_formats", "test-digest": "35e9efb4316d7373", "shows": ["transfer"], "how": "read", "reader": "opus"}]}

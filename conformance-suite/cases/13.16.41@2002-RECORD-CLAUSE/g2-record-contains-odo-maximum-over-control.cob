@@ -18,7 +18,8 @@
        DATA DIVISION.
        FILE SECTION.
 <<     FD  F RECORD CONTAINS 12 CHARACTERS.
-       01  FR.
+       01  FR2 PIC X(5).
+<<     01  FR.
            05 C  PIC 99.
            05 T  PIC X OCCURS 1 TO 10 DEPENDING ON C.
        PROCEDURE DIVISION.

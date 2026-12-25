@@ -3,5 +3,5 @@
   {"id": "static", "text": "A table index is treated as a static item if the associated table is static", "observable": "yes", "restricts": "no"},
   {"id": "automatic", "text": "and as an automatic item if the associated table is automatic", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-8_6_3-p11", "test-digest": "95a059bc8ba4f3bb", "shows": ["static"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-8_6_3-p11", "test-digest": "95a059bc8ba4f3bb", "shows": ["static"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "GR-8_6_4-p11", "test-digest": "a2627f7b38ea79de", "shows": ["automatic"], "how": "read", "reader": "opus"}]}

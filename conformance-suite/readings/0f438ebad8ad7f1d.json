@@ -1,8 +1,10 @@
 {"rule-digest": "0f438ebad8ad7f1d",
  "parts": [
-  {"id": "overlap", "text": "lines that overlap set EC-REPORT-LINE-OVERLAP", "observable": "yes", "restricts": "no"},
+  {"id": "overlap", "text": "two lines that overlap set EC-REPORT-LINE-OVERLAP", "observable": "yes", "restricts": "no"},
+  {"id": "groups", "text": "two groups of lines that overlap set EC-REPORT-LINE-OVERLAP", "observable": "yes", "restricts": "no"},
   {"id": "zero", "text": "the nonspace characters of a line PLUS 0 overwrite the preceding line", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-13_18_35_4-3", "test-digest": "abde85ec9fcb47f4", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb1130_report_sum_size_line_overlap", "test-digest": "f8dfca2f898b31e8", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_line_plus_zero_overwrites", "test-digest": "369e3c65f5206238", "shows": ["zero"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "GR-13_18_35_4-3", "test-digest": "abde85ec9fcb47f4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1130_report_sum_size_line_overlap", "test-digest": "abbea95bb6387c0f", "shows": ["overlap"], "how": "read", "reader": "opus"},
+  {"test": "pb9610_line_above_the_line_before_it", "test-digest": "1ec29c8c75dc68f5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_line_plus_zero_overwrites", "test-digest": "369e3c65f5206238", "shows": ["zero"], "how": "read", "reader": "opus"}]}

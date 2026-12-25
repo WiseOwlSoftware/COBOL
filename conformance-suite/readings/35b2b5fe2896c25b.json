@@ -1,4 +1,7 @@
 {"rule-digest": "35b2b5fe2896c25b",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
- "pairs": []}
+ "pairs": [
+  {"test": "pb1238_fd_formats_admitted", "test-digest": "22c4f14b254cbd03", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-report-file-entry-without-indicator", "test-digest": "ba4924ab2403b7e1", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "r85-report-file-entry-without-indicator-control", "test-digest": "bce5d362d0b8c1eb", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,5 +1,11 @@
 {"rule-digest": "8316eddca7ceba82",
  "parts": [
   {"id": "format-3", "text": "a format 3 entry with USAGE defines a printable item", "observable": "yes", "restricts": "yes"},
-  {"id": "format-2", "text": "a format 1 or 2 entry with USAGE has a printable item below it", "observable": "yes", "restricts": "yes"}],
- "pairs": []}
+  {"id": "format-1", "text": "a format 1 entry with USAGE has a printable item below it", "observable": "yes", "restricts": "yes"},
+  {"id": "format-2", "text": "a format 2 entry with USAGE has a printable item below it", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-SR-XIII_3_9_3-8", "test-digest": "565428a9fee8fedb", "shows": ["format-3"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XIII_3_9_3-8-control", "test-digest": "867f8badacd9d36a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7034_report_group_entry_formats_85", "test-digest": "518233be379c73e1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-usage-over-no-printable-item", "test-digest": "23153a414f3d5b41", "shows": ["format-2"], "how": "read", "reader": "opus"},
+  {"test": "r85-usage-over-no-printable-item-control", "test-digest": "43cee44015e76384", "shows": [], "how": "read", "reader": "opus"}]}

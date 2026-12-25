@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: constant_entry
 *> rules: [SR-13.10.3-1, GR-13.10.4-1, GR-13.10.4-2, GR-13.10.4-3,
-*>    2014-SR-13.10.2-1, 2014-GR-13.10.3-1, 2014-SR-13.10.2-2]
-*> accept: [2002, 2014]
+*>    2014-SR-13.10.2-1, 2014-GR-13.10.3-1, 2014-SR-13.10.2-2,
+*>    SR-13.10.3-2]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> ISO §2023:13.10 constant entries (2002). A constant is a COMPILE-TIME

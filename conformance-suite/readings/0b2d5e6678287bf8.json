@@ -1,0 +1,7 @@
+{"rule-digest": "0b2d5e6678287bf8",
+ "parts": [
+  {"id": "rule", "text": "the program-name must be identical to one declared in a preceding PROGRAM-ID paragraph", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb7029-end-program-header-85", "test-digest": "4ad7697236c1960f", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "r85-end-program-name-of-no-program", "test-digest": "900aad8e4ca37b91", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "r85-end-program-name-of-no-program-control", "test-digest": "a23fa477e89a19ed", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

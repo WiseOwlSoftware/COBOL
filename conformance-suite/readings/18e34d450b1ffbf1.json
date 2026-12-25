@@ -1,4 +1,7 @@
 {"rule-digest": "18e34d450b1ffbf1",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
- "pairs": []}
+ "pairs": [
+  {"test": "r85-replace-without-period", "test-digest": "8379830e32af4537", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "r85-replace-without-period-control", "test-digest": "6a9468343be44397", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "w73a_separator_context_conforming", "test-digest": "29198786287345c3", "shows": [], "how": "read", "reader": "opus"}]}

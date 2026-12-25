@@ -1,0 +1,6 @@
+{"rule-digest": "4b305b690f715edc",
+ "parts": [
+  {"id": "implied", "text": "the FLOAT-BINARY clause and the endianness-phrase may both be left out; one of the two phrases is then implied", "observable": "yes", "restricts": "no"},
+  {"id": "which", "text": "which of the two phrases is implied", "observable": "implementor", "restricts": "no", "clause": "§2023:11.9.8.3 SR1", "quote": "the implementor shall specify whether the HIGH-ORDER-LEFT phrase or the HIGH-ORDER-RIGHT phrase is implied"}],
+ "pairs": [
+  {"test": "float_binary_clause_omitted", "test-digest": "1a6fa37ce73d8ad4", "shows": ["implied"], "how": "read", "reader": "claude-opus-5-6"}]}

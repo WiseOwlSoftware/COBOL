@@ -3,4 +3,5 @@
   {"id": "documentation", "text": "the clause is accepted and changes nothing", "observable": "yes", "restricts": "no"},
   {"id": "obsolete", "text": "the clause is an obsolete element", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VII_2_12-p1-use-85", "test-digest": "bedd679e40150f9f", "shows": ["documentation"], "how": "read", "reader": "sonnet"}]}
+  {"test": "1985-GR-VII_2_12-p1-use-85", "test-digest": "1e75c27d66358529", "shows": ["documentation"], "how": "read", "reader": "opus"},
+  {"test": "obsolete-85-data-records", "test-digest": "dc2754b53743e459", "shows": ["obsolete"], "how": "read", "reader": "opus"}]}

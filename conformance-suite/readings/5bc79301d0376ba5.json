@@ -3,4 +3,12 @@
   {"id": "once", "text": "a file-name has one file control entry only", "observable": "yes", "restricts": "yes"},
   {"id": "specified", "text": "a file-name of the Data Division has a file control entry", "observable": "yes", "restricts": "yes"},
   {"id": "described", "text": "a file of a SELECT clause has an FD with a REPORT clause", "observable": "yes", "restricts": "yes"}],
- "pairs": []}
+ "pairs": [
+  {"test": "pb1238_fd_formats_admitted", "test-digest": "22c4f14b254cbd03", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb773_legal_file_control_entries_85", "test-digest": "8739cbb7688a5216", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-report-file-in-two-entries", "test-digest": "f1f720757f1d0c9a", "shows": ["once"], "how": "read", "reader": "opus"},
+  {"test": "r85-report-file-in-two-entries-control", "test-digest": "168ad53a3aaee5c4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-report-file-without-description", "test-digest": "0c6e4da9717f3e1e", "shows": ["described"], "how": "read", "reader": "opus"},
+  {"test": "r85-report-file-without-description-control", "test-digest": "7ed55522684f8e62", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-report-file-without-entry", "test-digest": "5ec7a8791df94e8d", "shows": ["specified"], "how": "read", "reader": "opus"},
+  {"test": "r85-report-file-without-entry-control", "test-digest": "8474db161605d261", "shows": [], "how": "read", "reader": "opus"}]}

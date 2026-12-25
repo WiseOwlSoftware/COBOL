@@ -1,0 +1,10 @@
+{"rule-digest": "2e30879b1778554b",
+ "parts": [
+  {"id": "native", "text": "the ordinal position must exist in the native character set", "observable": "yes", "restricts": "yes"},
+  {"id": "in-phrase", "text": "with the IN phrase it must exist in the character set named by alphabet-name-2", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb7029-symbolic-characters-class-currency-85", "test-digest": "853d7fa02d2dae8e", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "r85-symbolic-character-beyond-alphabet", "test-digest": "743d618a24d5b62b", "shows": ["in-phrase"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "r85-symbolic-character-beyond-alphabet-control", "test-digest": "5cbfc50dd160be96", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "r85-symbolic-character-beyond-native", "test-digest": "464d8a936b815bed", "shows": ["native"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "r85-symbolic-character-beyond-native-control", "test-digest": "c81157410d529877", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

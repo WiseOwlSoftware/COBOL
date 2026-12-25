@@ -1,0 +1,7 @@
+{"rule-digest": "e9a44137a71662c1",
+ "parts": [
+  {"id": "sort-merge", "text": "a file control entry of Format 4 is accepted for a file with a sort-merge file description entry", "observable": "yes", "restricts": "no"},
+  {"id": "only", "text": "for no other file: an entry with the words of Format 4 whose file has another file description entry is an entry of Format 3", "observable": "no", "restricts": "yes", "clause": "§2023:12.4.5.2 SR11", "quote": "The associated file description entry shall not be a sort-merge file description entry"}],
+ "pairs": [
+  {"test": "pb5071_sort_merge_entry_organization", "test-digest": "dd94233a9f6e7267", "shows": ["sort-merge"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb773_legal_file_control_entries_85", "test-digest": "8739cbb7688a5216", "shows": ["sort-merge"], "how": "read", "reader": "claude-opus-5-6"}]}

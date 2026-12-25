@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3338_apply_commit_sr2_sort_file
-*> rules: [SR-12.4.6.3.3-2]
-*> flag: {kind: syntax, at: {from: 2023}}
+*> rules: [SR-12.4.6.3.3-2, GR-9.1.18.2-p1]
+*> flag: {kind: syntax, at: {from: 2023}, why: "the clause names a file that the text of the program describes as a sort-merge file"}
 *> control: pb3338_apply_commit_sr2_sort_file-control
 *> requires: [A.3-6, A.4.3]
 *> source-format: free

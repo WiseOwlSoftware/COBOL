@@ -2,4 +2,9 @@
  "parts": [
   {"id": "container", "text": "a program that contains another has the header", "observable": "yes", "restricts": "yes"},
   {"id": "contained", "text": "a contained program has the header", "observable": "yes", "restricts": "yes"}],
- "pairs": []}
+ "pairs": [
+  {"test": "pb7033_program_id_forms_85", "test-digest": "28c2e8d4a8f2e445", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb988-end-program-missing-container", "test-digest": "53d00399344acff2", "shows": ["container"], "how": "read", "reader": "opus"},
+  {"test": "pb988-end-program-missing-container-control", "test-digest": "f4bb126967cbb4dd", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14-contained-program-without-end-marker", "test-digest": "53d18bc8520d37d1", "shows": ["contained"], "how": "read", "reader": "opus"},
+  {"test": "suite14_contained_program_with_end_marker", "test-digest": "b16bb26fd1d73fc8", "shows": [], "how": "read", "reader": "opus"}]}

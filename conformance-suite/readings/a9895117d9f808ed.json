@@ -4,4 +4,5 @@
   {"id": "temporary", "text": "the suspension by STOP literal", "observable": "implementor", "restricts": "no", "clause": "§1985:VI.6.24.4", "quote": "when the implementor-defined procedure governing run unit reinitiation is instituted"},
   {"id": "obsolete", "text": "the literal variation of the STOP statement is an obsolete element, which the compiler can flag", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "obsolete-85-stop-literal", "test-digest": "35fe0bb08a7b496b", "shows": ["obsolete"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_stop_forms", "test-digest": "d3643604d8eb248b", "shows": ["permanent"], "how": "read", "reader": "opus"}]}

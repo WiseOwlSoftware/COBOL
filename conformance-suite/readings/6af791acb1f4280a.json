@@ -1,4 +1,8 @@
 {"rule-digest": "6af791acb1f4280a",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
- "pairs": []}
+ "pairs": [
+  {"test": "pb1238_fd_formats_admitted", "test-digest": "22c4f14b254cbd03", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb773_legal_file_control_entries_85", "test-digest": "8739cbb7688a5216", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-report-file-of-relative-organization", "test-digest": "a0178a65e501bbc7", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "r85-report-file-of-relative-organization-control", "test-digest": "bfa1bb5305be8acc", "shows": [], "how": "read", "reader": "opus"}]}

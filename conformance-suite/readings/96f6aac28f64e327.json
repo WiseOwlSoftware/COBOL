@@ -1,4 +1,14 @@
 {"rule-digest": "96f6aac28f64e327",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
- "pairs": []}
+ "pairs": [
+  {"test": "1985-SR-IX_3_2_3-1", "test-digest": "f9270e48dc57f909", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-IX_3_2_3-1-control", "test-digest": "d101672b11196b11", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-VIII_3_2_3-1", "test-digest": "9f710eb775129ff1", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-VIII_3_2_3-1-control", "test-digest": "6b07d3d68185fa32", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-VII_3_2_3-1", "test-digest": "cbd021a5f0c667f2", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-VII_3_2_3-1-control", "test-digest": "b8813d82a07090fb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7031_code_set_data_records_fd_85", "test-digest": "33d590b8a41d3234", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7032_indexed_fd_record_forms_85", "test-digest": "3f4e20bb8d36cc5d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7032_relative_access_modes_85", "test-digest": "ae5024236fdc4682", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7032_relative_fd_record_forms_85", "test-digest": "0e326f7b1076badb", "shows": [], "how": "read", "reader": "opus"}]}

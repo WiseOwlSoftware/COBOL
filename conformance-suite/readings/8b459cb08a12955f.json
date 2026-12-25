@@ -2,7 +2,8 @@
  "parts": [
   {"id": "name", "text": "the exception-name is an exception-name", "observable": "yes", "restricts": "no"},
   {"id": "category", "text": "its category, as the Cat column gives it", "observable": "yes", "restricts": "no"},
-  {"id": "condition", "text": "the condition of the Description column is what raises it", "observable": "yes", "restricts": "no"}],
+  {"id": "condition", "text": "the condition of the Description column is what raises it", "observable": "implementor", "restricts": "no", "clause": "§2002:14.8.24.3 GR4", "quote": "in accordance with a correspondence defined by the implementor"}],
  "pairs": [
-  {"test": "2002-GR-14_5_12_1_5-T14_12", "test-digest": "b90d7b385df439ee", "shows": ["name"], "how": "read", "reader": "sonnet"},
-  {"test": "table13-nonfatal", "test-digest": "5dde1127075aebc0", "shows": ["name", "category"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-14_5_12_1_5-T14_12", "test-digest": "b90d7b385df439ee", "shows": ["name"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "table13-nonfatal", "test-digest": "5dde1127075aebc0", "shows": ["name", "category"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "table14-nonfatal", "test-digest": "273cf720b3041d7b", "shows": ["name", "category"], "how": "read", "reader": "claude-opus-5-6"}]}

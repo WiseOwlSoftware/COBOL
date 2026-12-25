@@ -8,7 +8,7 @@
   {"test": "SR-8_4_6-parameterized-class", "test-digest": "fd2d56c920021fb0", "shows": ["within", "interface"], "how": "read", "reader": "opus"},
   {"test": "SR-8_4_6_10-p1", "test-digest": "31e1b7a5f4827dea", "shows": ["outside-class"], "how": "read", "reader": "opus"},
   {"test": "SR-8_4_6_10-p1-control", "test-digest": "442d036847f40675", "shows": ["within"], "how": "read", "reader": "opus"},
-  {"test": "SR-8_4_6_10-p1-interface", "test-digest": "367645ba1addba5b", "shows": ["outside-interface"], "how": "read", "reader": "opus"},
-  {"test": "SR-8_4_6_10-p1-interface-control", "test-digest": "19eaf8ea0480bd92", "shows": ["interface"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_4_6_10-p1-interface", "test-digest": "367645ba1addba5b", "shows": ["outside-interface"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "SR-8_4_6_10-p1-interface-control", "test-digest": "19eaf8ea0480bd92", "shows": ["interface"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "parameter-name-outside-its-class", "test-digest": "79293444073d26d8", "shows": ["outside-class"], "how": "read", "reader": "opus"},
   {"test": "parameter-name-outside-its-class-control", "test-digest": "0a6dd402b825746e", "shows": ["within"], "how": "read", "reader": "opus"}]}

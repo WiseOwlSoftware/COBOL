@@ -17,7 +17,7 @@
            05 A PIC 9.
            05 T PIC 9 OCCURS 3.
        01  M PIC X VALIDATE-STATUS "E" WHEN ERROR FOR
-               T (1).
+<<             T (1).
        PROCEDURE DIVISION.
            VALIDATE R
            DISPLAY "OK"

@@ -1,0 +1,6 @@
+{"rule-digest": "364b2f4c20c002ef",
+ "parts": [
+  {"id": "dependent", "text": "the clause depends on whether the device type has padding characters", "observable": "implementor", "restricts": "no", "clause": "§2002:12.3.4.10.3 GR2", "quote": "If the PADDING CHARACTER clause is not applicable to the device type to which the file is assigned, the creation or recognition of padding characters shall not occur."},
+  {"id": "obsolete", "text": "the PADDING CHARACTER clause is an obsolete element, which the compiler can flag", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "obsolete-2002-padding-character", "test-digest": "fa60c3a5dcc2e10d", "shows": ["obsolete"], "how": "read", "reader": "opus"}]}

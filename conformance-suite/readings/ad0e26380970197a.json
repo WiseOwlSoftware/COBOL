@@ -4,6 +4,13 @@
   {"id": "destination", "text": "the symbolic destination is not subscripted", "observable": "yes", "restricts": "yes"},
   {"id": "error-key", "text": "the error key is not subscripted", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "1985-SR-XIV_2_2_3-11", "test-digest": "8d83bed36a635a5b", "shows": ["destination"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XIV_2_2_3-11-control", "test-digest": "172a78ebbebe27df", "shows": ["one"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-A_1_2_2-11", "test-digest": "2361582d30f4d9ea", "shows": ["one"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-A_1_2_2-11-2", "test-digest": "89987c8236dc0b4f", "shows": ["destination"], "how": "read", "reader": "opus"},
-  {"test": "2002-SR-A_1_2_2-11-2-control", "test-digest": "c979908866fb6357", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-A_1_2_2-11-2-control", "test-digest": "c979908866fb6357", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-A_1_2_2-11-3", "test-digest": "235b6d659c7c8200", "shows": ["error-key"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-A_1_2_2-11-3-control", "test-digest": "ec505708b7398445", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-cd-error-key-subscripted", "test-digest": "cc9f82f261c0c5ca", "shows": ["error-key"], "how": "read", "reader": "opus"},
+  {"test": "r85-cd-error-key-subscripted-control", "test-digest": "9b626dbf412aab94", "shows": ["one"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7035_cd_entry_legal_forms", "test-digest": "2e1b0d07e0bded62", "shows": [], "how": "read", "reader": "opus"}]}

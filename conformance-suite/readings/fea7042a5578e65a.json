@@ -3,4 +3,5 @@
   {"id": "a", "text": "the external media hold the data in the character set of alphabet-name-1", "observable": "yes", "restricts": "no"},
   {"id": "b", "text": "input and output convert from and to the native character set", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VII_3_4_4-1", "test-digest": "0133fc7170d1862f", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VII_3_4_4-1", "test-digest": "0133fc7170d1862f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite85_code_set_converts_both_ways", "test-digest": "87445fb261a35feb", "shows": ["a", "b"], "how": "read", "reader": "opus"}]}

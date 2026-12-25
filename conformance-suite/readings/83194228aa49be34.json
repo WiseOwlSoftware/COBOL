@@ -3,4 +3,5 @@
   {"id": "no-rewind", "text": "NO REWIND is ignored on a disk file", "observable": "yes", "restricts": "no"},
   {"id": "reversed", "text": "REVERSED is ignored where it does not apply", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VII_4_3_4-10", "test-digest": "913b588e08945b63", "shows": ["no-rewind"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VII_4_3_4-10", "test-digest": "913b588e08945b63", "shows": ["no-rewind"], "how": "read", "reader": "opus"},
+  {"test": "suite85_reversed_where_it_may_not_apply", "test-digest": "1ed66ea6e107f237", "shows": ["reversed"], "how": "read", "reader": "opus"}]}

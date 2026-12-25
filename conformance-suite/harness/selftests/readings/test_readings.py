@@ -97,6 +97,9 @@ def case_02_a_malformed_file_is_refused(expect):
             "a clause on an observable part": (_file([_part(clause="§2023:4.2.2")], []), "is observable, so it cites no clause"),
             "a violation the text does not show with no clause": (
                 _file([_part(restricts="yes", distinguishable="no")], []), "`distinguishable: no` with no `clause` and `quote`"),
+            "a reason that is no text": (_file([_part(**{**CLOSED, "reason": ["a", "b"]})], []), "its reason is a text"),
+            "a reason beside no clause": (_file([_part(observable="no", reason="r")], []), "no `clause` and `quote`"),
+            "a reason of an observable part": (_file([_part(reason="r")], []), "so it states no reason"),
             "a distinguishable that is no `no`": (_file([_part(**{**HIDDEN, "distinguishable": "yes"})], []), "stated only as `no`"),
             "an indistinguishable violation of a part that restricts nothing": (
                 _file([_part(**{**HIDDEN, "restricts": "no"})], []), "stated only as `no`"),
@@ -226,12 +229,13 @@ def case_08_a_line_is_refused(expect):
 def case_09_a_written_file_reads_back(expect):
     root = scratch_dir("readings-")
     parts = (T.Part("a", "x", "yes", False), T.Part("b", "y", "implementor", False, "§2023:4.2.2", "words"),
-             T.Part("c", "z", "yes", True, "§1985:I.1.5.2.5.2", "words", distinguishable=False))
+             T.Part("c", "z", "yes", True, "§1985:I.1.5.2.5.2", "words", distinguishable=False),
+             T.Part("d", "w", "no", False, "§2023:4.2.2", "words", reason="No format of the text shows it."))
     held = {RULE: T.Reading(parts, (T.Pair("t-acc", OLD, ("a",), "mutation", "opus", 2), T.Pair("t-ref", NEW, (), "read", "sonnet")))}
     expect.equal("one file is written", T.write(root, held), 1)
     expect.equal("and reads back as it was", T.load(root), (held, []))
     text = (root / T.DIRECTORY / f"{RULE}.json").read_text(encoding="utf-8")
-    expect.equal("each part and pair has a line of its own", len(text.splitlines()), 8)
+    expect.equal("each part and pair has a line of its own", len(text.splitlines()), 9)
     T.write(root, {RULE: None})
     expect.equal("None deletes the file", list((root / T.DIRECTORY).iterdir()), [])
 

@@ -3,5 +3,5 @@
   {"id": "numeric", "text": "a numeric", "observable": "yes", "restricts": "yes"},
   {"id": "numeric-edited", "text": "numeric-edited item", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "move-space-to-numeric", "test-digest": "a63fa5b088ffecad", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "move-space-to-numeric", "test-digest": "8bc5882a4f03bca2", "shows": ["numeric"], "how": "read", "reader": "opus"},
   {"test": "move-space-to-numeric-edited", "test-digest": "dfb06f1cfb5362dc", "shows": ["numeric-edited"], "how": "read", "reader": "opus"}]}
