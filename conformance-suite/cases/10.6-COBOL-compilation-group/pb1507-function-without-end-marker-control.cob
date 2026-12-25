@@ -4,13 +4,21 @@
 *> accept: {from: 2002}
 *> source-format: free
 *>---
-*> The control of pb1507-function-without-end-marker: the same function with its end marker.
+*> The control of pb1507-function-without-end-marker: the function definition ends with its END FUNCTION marker.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. FNE1507MK.
+PROCEDURE DIVISION.
+MAIN-P.
+    DISPLAY "RAN"
+    STOP RUN.
+END PROGRAM FNE1507MK.
 IDENTIFICATION DIVISION. *> <<
 FUNCTION-ID. FNE1507K.
 DATA DIVISION.
 LINKAGE SECTION.
 01 R PIC 9.
 PROCEDURE DIVISION RETURNING R.
+MAIN-P.
     MOVE 1 TO R
     GOBACK.
 END FUNCTION FNE1507K.
