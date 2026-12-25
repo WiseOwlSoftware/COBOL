@@ -13,7 +13,10 @@
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
       *> KD is a reference of MUD, a subclass of MUC, so its class-name is
       *> not the same; KF has the FACTORY phrase and the parameter of TK
-      *> has not. N3 and N4 are numeric display items that differ in the
+      *> has not. The parameter of TKO has the ONLY phrase and that of
+      *> TKF the FACTORY phrase: KO and KF, described with the same
+      *> phrase, match them; K, which has neither phrase, matches
+      *> neither of them. N3 and N4 are numeric display items that differ in the
       *> PICTURE clause alone. JFR is described with MUJ, an interface that
       *> inherits from MUI: a SET statement could store it in the parameter
       *> of TI, but the interface-name is not the same, so TI does not
@@ -72,6 +75,12 @@
            INVOKE U "TK" USING U2
            INVOKE U "TK" USING KD
            INVOKE U "TK" USING KF
+           DISPLAY "D3 ONLY"
+           INVOKE U "TKO" USING KO
+           INVOKE U "TKO" USING K
+           DISPLAY "D3 FACTORY"
+           INVOKE U "TKF" USING KF
+           INVOKE U "TKF" USING K
            DISPLAY "E BWZ"
            INVOKE U "TB" USING B
            INVOKE U "TB" USING A
@@ -133,6 +142,20 @@
        PROCEDURE DIVISION USING P.
            DISPLAY " bound TK".
        END METHOD TK.
+       METHOD-ID. TKO.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 P USAGE OBJECT REFERENCE MUC ONLY.
+       PROCEDURE DIVISION USING P.
+           DISPLAY " bound TKO".
+       END METHOD TKO.
+       METHOD-ID. TKF.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 P USAGE OBJECT REFERENCE FACTORY OF MUC.
+       PROCEDURE DIVISION USING P.
+           DISPLAY " bound TKF".
+       END METHOD TKF.
        METHOD-ID. TB.
        DATA DIVISION.
        LINKAGE SECTION.

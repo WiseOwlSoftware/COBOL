@@ -1,0 +1,11 @@
+       IDENTIFICATION DIVISION.
+       FUNCTION-ID. C8BREPF.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 N PIC X(4).
+       01 R PIC 9(4).
+       PROCEDURE DIVISION USING N RETURNING R.
+       P1.
+           MOVE 1 TO R
+           GOBACK.
+       END FUNCTION C8BREPF.

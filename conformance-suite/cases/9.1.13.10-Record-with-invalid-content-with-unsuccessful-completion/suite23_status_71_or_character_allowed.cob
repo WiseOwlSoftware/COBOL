@@ -11,11 +11,12 @@
 *> The character set is the implementor's, so no character is known to be outside it. The program writes and
 *> rewrites a record of three characters with each of the 128 characters of STANDARD-1 between A and B. Either the
 *> character is in the set, and the statement is successful (00); or it is not, and then the status is 71 and no
-*> other, and the record area still holds the three characters. The WRITE and the REWRITE of one character have
+*> other, the record area still holds the three characters, and the file is as it was before the statement: empty after
+*> the WRITE, with the line ABC after the REWRITE. The WRITE and the REWRITE of one character have
 *> the same outcome, for a file has one set. The REWRITE replaces a line of the same length. 71 is a fatal status,
 *> so the USE procedure goes on with the next statement.
 *> Fails if one of the statements sets another status (OTHER), if the two differ, if an unsuccessful one changes
-*> the record area, or if one of the letters and digits is refused.
+*> the record area or puts the record into the file, or if one of the letters and digits is refused.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. S23ST71.
 ENVIRONMENT DIVISION.
@@ -69,6 +70,16 @@ ONE-CHARACTER.
     MOVE ST TO ST-W
     PERFORM JUDGE
     CLOSE F
+    IF ST-W = "71"
+        OPEN INPUT F
+        READ F
+            AT END CONTINUE
+            NOT AT END
+                ADD 1 TO WRONG
+                DISPLAY "THE REFUSED RECORD IS WRITTEN"
+        END-READ
+        CLOSE F
+    END-IF
     OPEN OUTPUT F
     MOVE "ABC" TO F-REC
     WRITE F-REC
@@ -80,6 +91,15 @@ ONE-CHARACTER.
     MOVE ST TO ST-R
     PERFORM JUDGE
     CLOSE F
+    IF ST-R = "71"
+        OPEN INPUT F
+        READ F AT END MOVE "???" TO F-REC END-READ
+        IF F-REC NOT = "ABC"
+            ADD 1 TO WRONG
+            DISPLAY "THE LINE HAS CHANGED"
+        END-IF
+        CLOSE F
+    END-IF
     IF ST-W NOT = ST-R
         ADD 1 TO WRONG
         DISPLAY "WRITE " ST-W " REWRITE " ST-R
