@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: SR-13_18_42_3-6
-      *> rules: [SR-13.18.42.3-6, GR-9.3.2-p1]
-      *> accept: {from: 2023}
+      *> rules: [SR-13.18.42.3-6, GR-9.3.2-p1, 2014-GR-9.3.2-p1,
+      *>    2002-GR-9.3.2-p1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2023:13.18.42.3 SR6 (PROPERTY clause). An output test: the

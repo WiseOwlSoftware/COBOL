@@ -1,10 +1,10 @@
 *>--- conformance-case
 *> id: pb8071_use_procedure_of_a_sort
-*> rules: [GR-14.9.36.4-2, GR-14.9.7.4-2, GR-12.4.6.3.4-4]
+*> rules: [GR-14.9.36.4-2, GR-14.9.7.4-2, GR-12.4.6.3.4-4,
+*>    GR-9.1.18.7-p2]
 *> accept: {from: 2023}
-*> requires: [A.3-6, A.4.3, A.4.12]
+*> requires: [A.3-6, A.3-46, A.4.3, A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:14.9.36.4 GR2 and §2023:14.9.7.4 GR2: a ROLLBACK or COMMIT executed "under the control of ... a file SORT or MERGE statement"
 *> sets EC-FLOW-ROLLBACK or EC-FLOW-COMMIT to exist; §2023:9.1.18.7: "in a procedure or runtime element that is invoked while a merge

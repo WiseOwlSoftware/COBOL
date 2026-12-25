@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: invocation_forms_bind_runtime_class
-      *> rules: [GR-9.3.6-p1]
-      *> accept: {from: 2023}
+      *> rules: [GR-9.3.6-p1, 2014-GR-9.3.6-p1, 2002-GR-9.3.5-p1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> ISO/IEC 1989:2023 §2023:9.3.6 p1 (GR-9.3.6-p1): "The procedural

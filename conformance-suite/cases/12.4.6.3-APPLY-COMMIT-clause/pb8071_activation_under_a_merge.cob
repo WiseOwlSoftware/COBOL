@@ -1,10 +1,9 @@
 *>--- conformance-case
 *> id: pb8071_activation_under_a_merge
-*> rules: [GR-12.4.6.3.4-4]
+*> rules: [GR-12.4.6.3.4-4, GR-9.1.18.7-p1]
 *> accept: {from: 2023}
-*> requires: [A.3-6, A.4.3, A.4.12]
+*> requires: [A.3-6, A.3-46, A.4.3, A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:12.4.6.3.4 GR4 "under the control of a file sort or a merge": the merge arm. A15S is not executed. D2 resumes
 *> at the statement after the CALL statement.

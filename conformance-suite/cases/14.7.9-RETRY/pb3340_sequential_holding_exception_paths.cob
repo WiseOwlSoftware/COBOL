@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3340_sequential_holding_exception_paths
 *> rules: [GR-9.1.18.2-p1, GR-14.9.7.4-3, GR-14.7.9.3-4, GR-9.1.13.8-1, GR-9.1.13.8-2, GR-9.1.16-p4, GR-9.1.16-p7, GR-9.1.16-p9,
-*>    GR-14.7.9.1-p1]
+*>    GR-14.7.9.1-p1, GR-9.1.18.3-p1]
 *> accept: {from: 2023}
 *> requires: [A.3-6, A.3-31, A.3-32, A.3-34, A.3-35, A.4.3, A.4.7]
 *> source-format: free

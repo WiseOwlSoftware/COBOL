@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb3492_keyed_file_replaced_or_removed
-*> rules: [GR-9.1.18.4-p1, GR-9.1.18.5-p1, GR-14.9.36.4-3, GR-14.9.7.4-3, GR-14.9.27.4-18, GR-14.9.10.4-15]
+*> rules: [GR-9.1.18.4-p1, GR-9.1.18.5-p1, GR-14.9.36.4-3, GR-14.9.7.4-3, GR-14.9.27.4-18, GR-14.9.10.4-15,
+*>    GR-9.1.18.2-p1]
 *> accept: {from: 2023}
 *> requires: [A.3-6, A.3-31, A.3-32, A.4.3]
 *> source-format: free

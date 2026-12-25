@@ -3,14 +3,17 @@
 *> rules: [GR-9.3.1-p1, 2014-GR-16.2.1.1-1, 2014-GR-8.6.3-p8,
 *>    2014-GR-9.3.1-p1]
 *> accept: {from: 2002}
+*> requires: [A.4.7]
 *> source-format: free
-*> portable: unverified
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OOOF2.
       *> M2-OO-1i inc 4: per-object connector INDEPENDENCE. Two objects of
       *> one class open the SAME file on their OWN connectors; A holds its
-      *> read position across B's open (distinct __fkey#n per object, §2023:9.1.4).
+      *> read position across B's open. SHARING WITH READ ONLY lets the
+      *> two connectors have the file open for input at the same time
+      *> (§2023:9.1.15); one connector for both objects would refuse the
+      *> second OPEN and read BBB for B.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
@@ -41,7 +44,8 @@
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT OFILE ASSIGN TO "oo-two.dat".
+           SELECT OFILE ASSIGN TO "oo-two.dat"
+               SHARING WITH READ ONLY.
        DATA DIVISION.
        FILE SECTION.
        FD OFILE.
