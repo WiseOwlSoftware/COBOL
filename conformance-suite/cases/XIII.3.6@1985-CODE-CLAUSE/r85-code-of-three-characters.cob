@@ -19,8 +19,7 @@
        FILE SECTION.
        FD  PRT REPORT IS R1.
        REPORT SECTION.
-       RD  R1
-<<         CODE "ABC"
+<<     RD  R1 CODE "ABC"
            PAGE LIMIT 30 LINES.
        01  DE-1 TYPE DE LINE PLUS 1.
            02  COLUMN 1 PIC X VALUE "A".
