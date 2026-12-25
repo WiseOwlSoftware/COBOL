@@ -1,12 +1,13 @@
       *>--- conformance-case
       *> id: 2002-GR-14_8_33_3-16-2
-      *> rules: [2002-GR-14.8.33.3-16]
-      *> accept: [2002]
-      *> requires: [A.3-32, A.3-35]
+      *> rules: [2002-GR-14.8.33.3-16, 2014-GR-14.9.33.3-16,
+      *>    GR-14.9.35.4-16]
+      *> accept: {from: 2002}
+      *> requires: [A.3-32, A.3-35, A.4.13, A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2002:14.8.33.3 GR16: "If the number of bytes in the data
+      *> §2002:14.8.33.3 GR16 (§2014:14.9.33.3 GR16; §2023:14.9.35.4
+      *> GR16, for a record sequential file): "If the number of bytes in the data
       *> item referenced by identifier-1, the runtime representation
       *> of literal-1, or the record referenced by record-name-1 is
       *> not equal to the number of bytes in the record being
@@ -18,7 +19,8 @@
       *> tried with 3 and with 6 characters: 44 each time, and the
       *> USE procedure resumes after the statement. The same three
       *> with 4 characters replace their records. The file is then
-      *> read back.
+      *> read back. Fails if an operand that is smaller is filled with
+      *> spaces, or one that is larger is cut, and the status is 00.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RWSIZES.
        ENVIRONMENT DIVISION.

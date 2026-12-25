@@ -35,6 +35,12 @@
       *> E, F — As A, with a value below every key and one above every
       *>     key: the search ends at the first or the last element and
       *>     does not go beyond it.
+      *> G, H — As D, with the key of the first and of the last element.
+      *>     A search that never tests an end of the table is at end.
+      *> I, L — §2023:13.18.38.4 GR7 as in C: 7 is the key of the element
+      *>     4. While the count is 3 that element is no part of the
+      *>     table and the search is at end; while it is 5, 7 is found.
+      *>     A search up to the maximum of 5 finds it both times.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB447IX.
        DATA DIVISION.
@@ -119,4 +125,36 @@
                WHEN K (KX) = 10
                    DISPLAY "F=FOUND"
            END-SEARCH.
+           SEARCH ALL EL
+               AT END DISPLAY "G=ATEND"
+               WHEN K (KX) = 1
+                   SET N TO KX
+                   MOVE N TO N-E
+                   DISPLAY "G=" N-E
+           END-SEARCH.
+           SEARCH ALL EL
+               AT END DISPLAY "H=ATEND"
+               WHEN K (KX) = 9
+                   SET N TO KX
+                   MOVE N TO N-E
+                   DISPLAY "H=" N-E
+           END-SEARCH.
+           MOVE 5 TO C.
+           PERFORM FILL-4-5.
+           MOVE 3 TO C.
+           SEARCH ALL EY
+               AT END DISPLAY "I=ATEND"
+               WHEN J (JX) = 7
+                   DISPLAY "I=FOUND"
+           END-SEARCH.
+           MOVE 5 TO C.
+           PERFORM FILL-4-5.
+           SEARCH ALL EY
+               AT END DISPLAY "L=ATEND"
+               WHEN J (JX) = 7
+                   DISPLAY "L=FOUND"
+           END-SEARCH.
            STOP RUN.
+       FILL-4-5.
+           MOVE 7 TO J (4).
+           MOVE 9 TO J (5).

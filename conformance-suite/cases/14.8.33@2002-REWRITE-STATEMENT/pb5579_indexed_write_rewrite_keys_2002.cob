@@ -45,6 +45,9 @@
 *>     that physical file, the I-O status associated with the rewrite file connector is set to '22'": record 03 given
 *>     the B key of record 05 (R2); the record area keeps what the program moved to it ("the content of the record area is
 *>     unaffected") and the file still holds 03's own B key (R2-FILE).
+*>     Outside that condition there is no invalid key: record 03 given the A key of the records 05, 09 and 01, which allows
+*>     duplicates, with its own B key as before (R3). The REWRITE is successful, '02' for the duplicate made
+*>     (§2002:9.1.12.1 GR2). A compiler that gives '22' for each alternate key value found in the file fails R3.
 *>   §2002:14.8.33.3 GR21 "the value of the prime record key of the record to be replaced shall be equal to the value of
 *>     the prime record key of the last record read using this file connector. If it is not, the execution of the REWRITE
 *>     statement is unsuccessful and the I-O status in the rewrite file connector is set to the invalid key condition,
@@ -164,6 +167,11 @@ MAIN.
     MOVE "03" TO DY-K
     READ DY KEY IS DY-K
     DISPLAY "R2-FILE " DY-K DY-A DY-B DY-D " " FS-DY
+    MOVE "X" TO DY-A
+    REWRITE DY-REC
+        INVALID KEY DISPLAY "R3 INVALID " FS-DY
+        NOT INVALID KEY DISPLAY "R3 NOT INVALID " FS-DY
+    END-REWRITE
     CLOSE DY
 *> REWRITE GR2: open mode INPUT, then not open.
     OPEN I-O SQ
