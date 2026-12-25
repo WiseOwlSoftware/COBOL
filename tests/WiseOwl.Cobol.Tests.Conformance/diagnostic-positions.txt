@@ -9,6 +9,7 @@ COBOL0719 >>_: file-name _
 COBOL0817 _
 COBOL0818 _ receiver _
 COBOL0821 class _
+COBOL0821 parameterized class _
 COBOL0823 _
 COBOL0824 _
 COBOL0825 _
