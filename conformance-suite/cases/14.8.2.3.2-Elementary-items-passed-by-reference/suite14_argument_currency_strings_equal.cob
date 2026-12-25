@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: suite14_argument_currency_strings_equal
       *> rules: [GR-14.8.2.3.2-L2.2, 2014-SR-14.8.1.2.1-L2.2,
-      *>    2002-SR-14.7.1.2.1-L2.2]
+      *>    2002-SR-14.7.1.2.1-L2.2, 2002-GR-12.2.6.3-1,
+      *>    2014-GR-12.3.6.3-1, GR-12.3.7.4-1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

@@ -8,7 +8,9 @@
   {"id": "delimiter", "text": "If any of ... identifier-4 ... literal-2 ... references an elementary data item or literal of class boolean or national, then all shall (delimiter)", "observable": "yes", "restricts": "yes"},
   {"id": "converting-operands", "text": "If any of ... identifier-6, identifier-7 ... literal-4, or literal-5 ... then all shall (converting operands)", "observable": "yes", "restricts": "yes"},
   {"id": "identifiers", "text": "If any of ... identifier-3, identifier-4, identifier-5, identifier-6, identifier-7 (identifiers)", "observable": "yes", "restricts": "yes"},
-  {"id": "boolean-operand-over-other", "text": "class boolean or national (boolean operand over other)", "observable": "yes", "restricts": "yes"}],
+  {"id": "boolean-operand-over-other", "text": "class boolean or national (boolean operand over other)", "observable": "yes", "restricts": "yes"},
+  {"id": "tallying-replacing", "text": "the rule in the format with TALLYING and REPLACING", "observable": "yes", "restricts": "yes"},
+  {"id": "boolean-with-national", "text": "one operand of class boolean and another of class national", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_8_21_2-4", "test-digest": "5e9a406fb5a49996", "shows": ["all-national", "all-boolean"], "how": "read", "reader": "opus"},
   {"test": "inspect-boolean-with-alnum-literal", "test-digest": "c1045fcfd661f23f", "shows": ["boolean"], "how": "read", "reader": "opus"},

@@ -1,0 +1,13 @@
+{
+  "code": "COBOL9784",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "screen-color-range",
+      "severity": "error",
+      "title": "The integer of the FOREGROUND-COLOR or BACKGROUND-COLOR clause is not a color number. ISO §2023:13.18.23.3 SR2 and §2023:13.18.4.3 SR2: \"Integer-1 shall have a value in the range of 0 to 7.\"",
+      "rule": "ISO §2023:13.18.23.3 SR2 / §2023:13.18.4.3 SR2",
+      "no1985Rule": "ANSI X3.23-1985 has no Screen Section (§1985:VI.4.5.2 lists the sections of its Data Division), so there is no 1985 rule to cite; the message names the rule of the edition where the screen description entry begins (COBOL-2002)."
+    }
+  ]
+}

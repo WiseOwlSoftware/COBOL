@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb110-symbolic-locale-alphabet
 *> rules: [SR-12.3.7.3-16, 2014-SR-12.3.6.2-16, 2002-SR-12.2.6.2-16,
-*>    GR-12.3.7.4-11, 2014-GR-12.3.6.3-7]
+*>    GR-12.3.7.4-11, 2014-GR-12.3.6.3-7, GR-12.3.7.4-7]
 *> flag: {kind: syntax, at: {from: 2002},
 *>    why: "the clause names an alphabet whose ALPHABET clause has the LOCALE phrase"}
 *> control: pb110-symbolic-locale-alphabet-control

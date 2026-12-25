@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: c13d-occurs-level-66
       *> rules: [SR-13.18.38.3-1, 2014-SR-13.18.38.2-1,
-      *>     2002-SR-13.16.36.2-1, 1985-SR-VI.5.8.3-1]
+      *>     2002-SR-13.16.36.2-1, 1985-SR-VI.5.8.3-1, SR-13.18.45.3-3]
       *> flag: {kind: syntax, at: {from: 85}}
       *> control: c13d-occurs-level-66-control
       *> source-format: fixed

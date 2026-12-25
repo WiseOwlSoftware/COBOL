@@ -1,8 +1,8 @@
 *>--- conformance-case
 *> id: pb490_simple_insertion_strings_2023
 *> rules: [GR-13.18.40.5-6, GR-13.18.40.5-7, GR-13.18.40.5-3,
-*>    GR-13.18.40.4-14, GR-13.18.40.4-13]
-*> accept: {from: 2023}
+*>    GR-13.18.40.4-14, GR-13.18.40.4-13, 2014-GR-13.18.40.4-6]
+*> accept: {from: 2014}
 *> source-format: free
 *>---
 *> CR9, MR9: a simple insertion symbol "to the immediate right of this string" is part

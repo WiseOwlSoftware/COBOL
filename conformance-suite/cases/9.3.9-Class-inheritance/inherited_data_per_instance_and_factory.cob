@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: inherited_data_per_instance_and_factory
-      *> rules: [GR-9.3.9-p2, 2002-GR-9.3.9-p2, 2014-GR-9.3.9-p2]
+      *> rules: [GR-9.3.9-p2, 2002-GR-9.3.9-p2, 2014-GR-9.3.9-p2,
+      *>    2002-GR-8.4.5.1.1-p1]
       *> accept: {from: 2002}
       *> requires: [A.4.10]
       *> source-format: fixed

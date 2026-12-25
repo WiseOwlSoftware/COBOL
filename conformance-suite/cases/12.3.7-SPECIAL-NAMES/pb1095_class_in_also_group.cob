@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1095_class_in_also_group
-*> rules: [GR-12.3.7.4-7]
+*> rules: [GR-12.3.7.4-7, 2002-GR-12.2.6.3-7]
 *> accept: [2002]
 *> source-format: free
 *>---

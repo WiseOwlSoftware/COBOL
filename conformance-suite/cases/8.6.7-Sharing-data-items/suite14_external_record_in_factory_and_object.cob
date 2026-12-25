@@ -1,6 +1,8 @@
       *>--- conformance-case
       *> id: suite14_external_record_in_factory_and_object
-      *> rules: [2002-GR-8.6.6-1, 2014-GR-8.6.6-1, GR-8.6.7-1]
+      *> rules: [2002-GR-8.6.6-1, 2014-GR-8.6.6-1, GR-8.6.7-1,
+      *>    2002-GR-8.6.2-p7, 2014-GR-8.6.2-p7, GR-8.6.3-p7,
+      *>    2002-GR-13.16.20.3-1, 2014-GR-13.18.22.3-1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

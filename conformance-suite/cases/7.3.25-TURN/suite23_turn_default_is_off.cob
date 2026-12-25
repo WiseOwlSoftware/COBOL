@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: suite23_turn_default_is_off
-      *> rules: [GR-7.3.25.4-1]
-      *> accept: {from: 2023}
+      *> rules: [GR-7.3.25.4-1, 2002-GR-7.2.19.3-2, 2014-GR-7.3.20.3-2,
+      *>    GR-7.3.25.4-2]
+      *> accept: {from: 2002}
       *> requires: [A.3-46]
       *> source-format: fixed
       *>---

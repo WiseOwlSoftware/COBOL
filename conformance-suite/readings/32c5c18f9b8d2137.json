@@ -4,7 +4,7 @@
   {"id": "item", "text": "so is a variable occurrence item", "observable": "yes", "restricts": "no"},
   {"id": "subordinate", "text": "so is an item subordinate to it", "observable": "yes", "restricts": "no"},
   {"id": "depending", "text": "the VALUE of the DEPENDING ON item is placed after the variable occurrence item is initialized", "observable": "yes", "restricts": "no"},
-  {"id": "maximum", "text": "the DEPENDING ON item holds less than the maximum, and the occurrences above it are initialized all the same", "observable": "yes", "restricts": "no"}],
+  {"id": "maximum", "text": "the DEPENDING ON item holds less than the maximum, and the occurrences above it are initialized all the same", "observable": "no", "restricts": "no", "clause": "§1985:VI.5.8.4 GR2", "quote": "The contents of the data items whose occurrence numbers exceed the value of the data item referenced by data-name-1 are undefined.", "reason": "The occurrences above the value of the DEPENDING ON item have no defined content, and to look at them a program must first raise that value."}],
  "pairs": [
   {"test": "1985-GR-VI_5_15_6-5", "test-digest": "a24fe99054830a48", "shows": ["group"], "how": "read", "reader": "opus"},
   {"test": "pb577_odo_value_initial_state", "test-digest": "a80073ceb4f6da50", "shows": ["group", "item", "subordinate", "depending"], "how": "read", "reader": "opus"}]}

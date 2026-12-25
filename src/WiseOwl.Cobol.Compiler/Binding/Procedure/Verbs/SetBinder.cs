@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
@@ -105,13 +106,13 @@ internal sealed class SetBinder(BinderContext ctx, StatementBinder host)
             bool save = sl.setLocaleSource() is null;   // F12 has no Format-11 TO operand (the grammar splits the two formats)
             return save ? Locale.BindSaveLocale(sl) : Locale.BindSetLocale(sl);
         }
-        // F6 attribute (§2023:14.9.39; Annex A.4.2 item 24) — DECLINED: the screen module. The statement has a grammar
-        // alternative, so `SET SG ATTRIBUTE HIGHLIGHT ON` is not a generic COBOL0001
-        // parse error pointing at ATTRIBUTE rather than a named refusal naming the facility.
+        // F6 attribute (§2023:14.9.39; Annex A.4.2 item 24). At an edition without the format its gate is the one report
+        // (set-screen-attribute-2002).
         if (set.setScreenAttributeStatement() is { } sat)
         {
-            if (ScreenFacility.Constructing(ctx.Edition)) return host.Screen.BindSetAttribute(sat);
-            ScreenFacility.ReportSetAttribute(ctx.Edition, WrittenSource.Of(sat.dataReference()));
+            if (!ctx.Edition.GateRefuses(Constructs.SetScreenAttribute2002)) return host.Screen.BindSetAttribute(sat);
+            ConstructRegistry.Check(ctx.Edition.Edition, ctx.Edition.Sink, Constructs.SetScreenAttribute2002,
+                $"the SET statement's screen attribute format applied to '{WrittenSource.Of(sat.dataReference())}'");
             return BoundRejected.Reported(ctx.Edition);
         }
         if (set.setLastExceptionStatement() is not null) return host.Ec.BindSetLastException();   // F13 (ISO §2023:14.9.39; 2002+)

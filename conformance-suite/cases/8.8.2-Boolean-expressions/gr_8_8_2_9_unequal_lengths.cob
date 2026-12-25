@@ -7,7 +7,8 @@
 *>---
       *> 2023:8.8.2 GR9 (2014 and 2002:8.8.2 GR7): when the operands of a boolean operation differ in length, the shorter is
       *> extended on the right with boolean zeros; the usage of the operands does not matter (bit, national, a bit group, a
-      *> literal, ALL).
+      *> literal, ALL). In line 9 ALL B"10" is the operand of B-NOT and has the two positions of its literal (2023:8.3.3.6.4 GR3 c),
+      *> so B-NOT gives 01, extended to 010000 beside B.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. GR8829UL.
 DATA DIVISION.

@@ -52,8 +52,7 @@ internal static class InheritStep
             inherited.NoteContainerReports(binders.Of(anc).Data.State.Reports.Declared);
             // …and its GLOBAL screen records (§2023:13.18.27.4 GR1; "All data-names and screen-names subordinate to a global name
             // are global names", §2023:8.4.6.2.2): the record is the container's own, reached Depth programs out, and its
-            // screen-names are names this unit can write. A container has screen records only while the screen module is under
-            // construction (ScreenFacility.Constructing).
+            // screen-names are names this unit can write.
             foreach (var record in binders.Of(anc).Data.State.Screens.Declared)
                 if (record.IsGlobal && data.State.Screens.Depth(record) == 0)
                 {

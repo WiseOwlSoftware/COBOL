@@ -1,0 +1,14 @@
+{
+ "id": "special-names-cursor-2002",
+ "status": "active",
+ "description": "The CURSOR clause of the SPECIAL-NAMES paragraph (ISO §2023:12.3.7), which names the cursor locator of an ACCEPT screen statement and which COBOL-2002 introduces with screen handling (§2002:12.2.6; ANSI X3.23-1985 prints no such clause in SPECIAL-NAMES). The gate fires on recognition in the parse arm of VersionConformancePass (VisitCursorClause).",
+ "display": "the CURSOR clause of SPECIAL-NAMES",
+ "diagnosticCode": "COBOL0900",
+ "citation": "§2002:12.2.6; §2014:12.3.6; §2023:12.3.7",
+ "citation2002": "§2002:12.2.6",
+ "introducedIn": 2002,
+ "removedIn": null,
+ "expectDiagnostic": "COBOL0900",
+ "vcr": "2002 introduction (§2002:12.2.6; screen handling, §2002:B.3 item 1)",
+ "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. VMCU.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nSPECIAL-NAMES.\n    CURSOR IS CUR-POS.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 CUR-POS PIC 9(6).\nPROCEDURE DIVISION.\nMAIN.\n    STOP RUN.\n"
+}

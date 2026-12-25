@@ -108,7 +108,7 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
         var fields = ScreenPlacement.Place(layout, 1, 1, _ => 0, new TerminalSize(int.MaxValue, int.MaxValue), ref log);
         foreach (var (behavior, statement, rule) in new[]
         {
-            (ScreenBehavior.Output, "DISPLAY", Rule("§2002:14.8.10.3 GR12", "§2014:14.9.10.3 GR12", "§2023:14.9.11.4 GR13")),
+            (ScreenBehavior.Output, "DISPLAY", Rule("§2002:14.8.10.3 GR12", "§2014:14.9.10.3 GR13", "§2023:14.9.11.4 GR13")),
             (ScreenBehavior.Input, "ACCEPT", Rule("§2002:14.8.1.3 GR22", "§2014:14.9.1.3 GR22", "§2023:14.9.1.4 GR22")),
         })
         {
@@ -250,11 +250,19 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
                 + Rule("§2002:13.16.36.2 SR14", "§2014:13.18.38.2 SR15", "§2023:13.18.38.3 SR15") + ")");
     }
 
-    /// <summary>The integer of an OCCURS clause that is format 1 without any optional phrase; null for any other form.</summary>
-    private static int? OccursInteger(Core.OccursClauseContext occurs) =>
-        occurs.DYNAMIC() is null && occurs.TO() is null && occurs.DEPENDING() is null && occurs.occursStepPhrase() is null
-        && occurs.occursKeyClause().Length == 0 && occurs.INDEXED() is null
-        && int.TryParse(occurs.integerOperand(0)?.GetText(), out int n) && n > 0 ? n : null;
+    /// <summary>The integer of an OCCURS clause that is format 1 without any optional phrase; null for any other form. The integer
+    /// is read once for each clause by the binder's one integer reader (<c>IntegerOperandValue</c>): the literal, or the value
+    /// of an integer constant-name.</summary>
+    private int? OccursInteger(Core.OccursClauseContext occurs)
+    {
+        if (_occursIntegers.TryGetValue(occurs, out int? known)) return known;
+        int? integer = occurs.DYNAMIC() is null && occurs.TO() is null && occurs.DEPENDING() is null && occurs.occursStepPhrase() is null
+            && occurs.occursKeyClause().Length == 0 && occurs.INDEXED() is null && occurs.integerOperand(0) is { } operand
+            ? host.IntegerOperands.IntegerOperandValue(operand, "the OCCURS clause of a screen description entry") : null;
+        return _occursIntegers[occurs] = integer is > 0 ? integer : null;
+    }
+
+    private readonly Dictionary<Core.OccursClauseContext, int?> _occursIntegers = [];
 
     /// <summary>The kind of a LINE or COLUMN clause as written: the word or sign before the operand.</summary>
     private static ScreenPositionKind PositionOf(ParserRuleContext? clause)
@@ -396,8 +404,9 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
     }
 
     /// <summary>The character positions of a screen item: one position is one column, for usage display and national alike
-    /// (docs/rearchitecture/DESIGN-screen-facility.md row I11).</summary>
-    private static int CharacterPositions(PicInfo picture) => picture.Length;
+    /// (docs/rearchitecture/DESIGN-screen-facility.md row I11). They are the positions the item has as text
+    /// (<see cref="DataItem.DisplayTextWidthOf"/>), so a separate sign has its own.</summary>
+    private static int CharacterPositions(PicInfo picture) => DataItem.DisplayTextWidthOf(picture);
 
     /// <summary>docs/rearchitecture/DESIGN-screen-facility.md section 2.13: a numeric item whose device form (row I4) needs a
     /// character position the PICTURE does not have, so some of its values appear as asterisks.</summary>
@@ -539,7 +548,7 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
             _pending.Operands.Add((reference, clause));
             return new ScreenOperand(kind, 0, index);
         }
-        long value = long.TryParse(integer?.GetText(), out long n) ? n : 0;
+        long value = integer is null ? 0 : WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.HostValue(integer);
         if (color && value is < 0 or > 7)
         {
             bool foreground = clause is Core.ScreenForegroundColorClauseContext;

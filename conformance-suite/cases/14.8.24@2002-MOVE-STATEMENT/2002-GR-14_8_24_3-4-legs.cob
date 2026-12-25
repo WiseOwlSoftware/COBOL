@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-14_8_24_3-4-legs
       *> rules: [2002-GR-14.8.24.3-4, 2014-GR-14.9.24.3-6,
-      *>    GR-14.9.25.4-6]
+      *>    GR-14.9.25.4-6, 2002-GR-13.16.38.3-13]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

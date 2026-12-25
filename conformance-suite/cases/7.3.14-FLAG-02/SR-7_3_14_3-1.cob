@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-7_3_14_3-1
-      *> rules: [SR-7.3.14.3-1, FMT-7.3.14.2]
-      *> accept: {from: 2023}
+      *> rules: [SR-7.3.14.3-1, FMT-7.3.14.2, 2014-FMT-7.3.11.1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:7.3.14.3 SR1 (FLAG-02 directive). An output test: the

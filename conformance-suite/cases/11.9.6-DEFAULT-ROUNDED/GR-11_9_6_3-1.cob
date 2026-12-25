@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-11_9_6_3-1
       *> rules: [GR-11.9.6.3-1, 2014-FMT-11.9.5.1, 2014-GR-11.9.5.2-1,
-      *>    DOC-A.3-9, GR-14.7.4.3-1]
+      *>    DOC-A.3-9, GR-14.7.4.3-1, 2014-DOC-A.3-4]
       *> accept: {from: 2014}
       *> requires: [A.3-9, A.3-14]
       *> source-format: fixed

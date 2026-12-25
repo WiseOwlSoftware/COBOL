@@ -2,8 +2,13 @@
  "parts": [
   {"id": "fewer", "text": "The number of arguments shall be equal to the number of formal parameters (no fewer)", "observable": "yes", "restricts": "yes"},
   {"id": "more", "text": "The number of arguments shall be equal to the number of formal parameters (no more)", "observable": "yes", "restricts": "yes"},
-  {"id": "optional", "text": "with the exception of trailing formal parameters that are specified with an OPTIONAL phrase and omitted from the list of arguments", "observable": "yes", "restricts": "no"}],
+  {"id": "optional", "text": "with the exception of trailing formal parameters that are specified with an OPTIONAL phrase and omitted from the list of arguments", "observable": "yes", "restricts": "no"},
+  {"id": "optional-not-trailing", "text": "an OPTIONAL formal parameter before one without OPTIONAL does not lower the number", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-14_7_1-p1", "test-digest": "921a9247e2c580ee", "shows": ["optional"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_7_1-p1-2", "test-digest": "63fc70b5a457cac9", "shows": ["fewer"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_7_1-p1-2-ok", "test-digest": "74c28c392e8e1b9e", "shows": ["optional"], "how": "read", "reader": "opus"},
-  {"test": "argument-count-more-than-formals", "test-digest": "5271fe890cc2570f", "shows": ["more"], "how": "read", "reader": "opus"}]}
+  {"test": "argument-count-more-than-formals", "test-digest": "5271fe890cc2570f", "shows": ["more"], "how": "read", "reader": "opus"},
+  {"test": "argument-count-more-than-formals-ok", "test-digest": "b9dd37a20a7b99ee", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb133_arg_mismatch_checked", "test-digest": "9318fd934de807d2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb133_omitted_args", "test-digest": "7893b34b4df5002b", "shows": ["optional"], "how": "read", "reader": "opus"}]}
