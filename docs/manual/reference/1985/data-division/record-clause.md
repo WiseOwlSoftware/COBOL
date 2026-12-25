@@ -245,8 +245,19 @@ AFTER END: 13
 ## Proven by
 
 <!-- generated:proven-by -->
-37 conformance-suite test(s) name a rule of this entry in their header:
+48 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/13.18.43-RECORD/c13r-record-above-maximum-flagged`
+- `conformance-suite/cases/13.18.43-RECORD/c13r-record-below-minimum-flagged`
+- `conformance-suite/cases/13.18.43-RECORD/c13r-record-clause-legal`
+- `conformance-suite/cases/13.18.43-RECORD/c13r-record-contains-negative-minimum-flagged`
+- `conformance-suite/cases/13.18.43-RECORD/c13r-record-depending-alphanumeric-flagged`
+- `conformance-suite/cases/13.18.43-RECORD/c13r-record-depending-file-section-flagged`
+- `conformance-suite/cases/13.18.43-RECORD/c13r-record-depending-group-flagged`
+- `conformance-suite/cases/13.18.43-RECORD/c13r-record-depending-noninteger-flagged`
+- `conformance-suite/cases/13.18.43-RECORD/c13r-record-depending-signed-flagged`
+- `conformance-suite/cases/13.18.43-RECORD/c13r-record-varying-equal-bounds-flagged`
+- `conformance-suite/cases/13.18.43-RECORD/c13r-record-varying-negative-minimum-flagged`
 - `conformance-suite/cases/13.18.43-RECORD/pb1276_record_contains_sizes_file`
 - `conformance-suite/cases/13.18.43-RECORD/pb5785_read_into_record_clause_larger`
 - `conformance-suite/cases/14.9.35-REWRITE/pb6966_rewrite_fixed_file_shorter_description`

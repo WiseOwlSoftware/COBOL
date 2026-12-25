@@ -250,7 +250,7 @@ SCOPEDEMO SEES HELPER OUTER
 ## Proven by
 
 <!-- generated:proven-by -->
-105 conformance-suite test(s) name a rule of this entry in their header:
+112 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.6.3-Explicit-and-implicit-transfers-of-control/l1c09_sort_merge_procedure_transfer`
 - `conformance-suite/cases/14.9.28-PERFORM/pb440_perform_empty_range_85`
@@ -273,6 +273,7 @@ SCOPEDEMO SEES HELPER OUTER
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/1985-SR-X_1_3_8_2-p1`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/1985-SR-X_1_3_8_2-p1-control`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/1985-SR-X_1_3_8_2-p3`
+- `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/1985-SR-X_1_3_8_2-p3-control`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/1985-SR-X_1_3_8_2-p5`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/contained-program-names-local-condition-name-85`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/contained-program-names-local-condition-name-85-control`
@@ -282,6 +283,10 @@ SCOPEDEMO SEES HELPER OUTER
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/contained-program-names-local-record-name-85-control`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/contained-program-names-local-report-name-85`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/contained-program-names-local-report-name-85-control`
+- `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/contained-program-record-name-referenced-85`
+- `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/contained-program-record-name-referenced-85-control`
+- `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/contained-program-report-name-referenced-85`
+- `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/contained-program-report-name-referenced-85-control`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/g85_bf32_02`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/pb5924-index-name-qualified-set-85`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/pb5924-index-name-qualified-set-85-control`
@@ -290,7 +295,9 @@ SCOPEDEMO SEES HELPER OUTER
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/pb5924-index-name-unqualified-85`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/pb5924-outer-own-name-not-contained-85`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/pb5924-outer-refs-contained-condition-name-85`
+- `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/pb5924-outer-refs-contained-condition-name-85-control`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/pb5924-outer-refs-contained-data-name-85`
+- `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/pb5924-outer-refs-contained-data-name-85-control`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/pb5924-same-name-nested-programs-85`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/pb5924-same-name-separate-programs-85`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/pb5924-same-name-separate-programs-85-control`
