@@ -2,7 +2,7 @@
       *> id: pb1667_advancing_zero_overprint
       *> rules: []
       *> accept: {from: 2023}
-      *> requires: [A.3-37, A.4.11]
+      *> requires: [A.3-37, A.3-37-line, A.4.11]
       *> source-format: fixed
       *> portable: unverified
       *>---

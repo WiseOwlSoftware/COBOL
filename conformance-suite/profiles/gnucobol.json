@@ -46,6 +46,8 @@
     "A.3-35": "the REWRITE statement on mass storage",
     "A.3-36": "the USE ... I-O phrase",
     "A.3-37": "WRITE BEFORE and AFTER ADVANCING",
+    "A.3-37-line": "measured on 3.2.0 and 3.3-dev r5825 at -std=cobol85, cobol2002 and cobol2014: in a sequential file an advance of n lines is n X\"0A\", before the record for AFTER and after it for BEFORE, the margins of a LINAGE file are empty lines, and a program reads the file byte by byte as a sequential file",
+    "A.3-37-page": "measured on 3.2.0 and 3.3-dev r5825 at -std=cobol85: WRITE AFTER ADVANCING PAGE writes X\"0C\" before the record",
     "A.3-39": "READ PREVIOUS and START LESS, NOT GREATER, LESS OR EQUAL on indexed files",
     "A.3-44": "read in the source (libcob/common.c, cob_hard_failure): a run unit that a fatal run-time error ends exits with EXIT_FAILURE, and one that ends normally with 0 (adapters/gnucobol.json, termination); measured on 3.2.0",
     "A.3-46": "measured: >>TURN EC-BOUND-SUBSCRIPT CHECKING ON detects the condition at -std=cobol2002 and -std=cobol2014; cobc --list-exceptions names the conditions and -fec turns them on",
@@ -65,6 +67,12 @@
     },
     "4.0": {
       "A.3-41": "measured on 4.0-early-dev r5825: the records of an indexed file come in the order of the key's COLLATING SEQUENCE at -std=cobol2002 and -std=cobol2014 (3.2.0: \"not implemented\", native order)"
+    }
+  },
+  "versions-without": {
+    "4.0": {
+      "A.3-37-line": "measured on 4.0-early-dev r5825: at -std=cobol2002, and at every -std where the file has ORGANIZATION SEQUENTIAL, a file with no LINAGE clause holds the records of WRITE ADVANCING with nothing between them",
+      "A.3-37-page": "measured on 4.0-early-dev r5825: at -std=cobol2002, and at -std=cobol85 where the file has ORGANIZATION SEQUENTIAL, ADVANCING PAGE writes nothing"
     }
   },
   "implementor-defined": {

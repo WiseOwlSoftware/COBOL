@@ -4,5 +4,4 @@
   {"id": "data-names", "text": "the same with data-names", "observable": "yes", "restricts": "no"},
   {"id": "without", "text": "LINAGE without FOOTING, TOP and BOTTOM", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VII_3_7_4-2", "test-digest": "5e574f9fd8725c3b", "shows": ["without"], "how": "read", "reader": "sonnet"},
-  {"test": "w85_pb489_linage_qualified_operands", "test-digest": "799a5ffbd9108cb8", "shows": ["integers", "data-names"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VII_3_7_4-2", "test-digest": "5e574f9fd8725c3b", "shows": ["without"], "how": "read", "reader": "sonnet"}]}

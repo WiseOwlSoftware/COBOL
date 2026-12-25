@@ -12,9 +12,7 @@
   {"id": "both-order", "text": "with BEFORE and AFTER together the line is presented before the page is advanced", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_47_3-21", "test-digest": "0a5e1bf646ec5079", "shows": ["default", "count", "zero", "page-linage"], "how": "read", "reader": "sonnet"},
-  {"test": "pb5570_external_advancing_in_class_object", "test-digest": "804b16403ad27c3c", "shows": ["default", "count"], "how": "read", "reader": "sonnet"},
   {"test": "pb7903_rollback_reopens_print_file", "test-digest": "f55ed43ddd6e9076", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "write_advancing_bytes_between_the_lines", "test-digest": "757189043d048c3b", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "write_before_after_line_counter", "test-digest": "f8cc8585fe1d228c", "shows": ["default", "count", "zero", "page-linage"], "how": "read", "reader": "sonnet"},
-  {"test": "write_before_after_presents_the_line_first", "test-digest": "30f4d2968396d61f", "shows": ["count", "order", "both-once", "both-order"], "how": "read", "reader": "sonnet"},
   {"test": "write_before_and_after", "test-digest": "e0d7aa3a96947a68", "shows": ["both-once"], "how": "read", "reader": "sonnet"}]}

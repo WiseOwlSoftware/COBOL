@@ -2,7 +2,7 @@
       *> id: pb5914_line_delimited_advancing_keeps_size_85
       *> rules: [1985-GR-VII.2.8.4-1, 1985-GR-VII.4.7.4-16]
       *> accept: [85]
-      *> requires: [A.3-37]
+      *> requires: [A.3-37, A.3-37-line]
       *> source-format: fixed
       *> portable: unverified
       *>---

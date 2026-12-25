@@ -88,14 +88,14 @@ TERMINATIONS = (NORMAL_TERMINATION, ERROR_TERMINATION)
 #: the capabilities of the processor" (§2023:A.3 item 44).
 TERMINATION_ELEMENT = "A.3-44"
 NAME = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-ANNEX_NAME = re.compile(r"^(?:A\.4\.[0-9]+|A\.3-[0-9]+|A\.1-[0-9]+(?:-[a-z]+)?)$")
+ANNEX_NAME = re.compile(r"^(?:A\.4\.[0-9]+|A\.[13]-[0-9]+(?:-[a-z]+)?)$")
 WORD = re.compile(r"^[A-Z0-9][A-Z0-9_-]*$")
 ADAPTER_FIELDS = frozenset({"$comment", "compiler", "profile", "editions", "source-formats", "implementor-names",
                             "variables", "source-extension", "name-limit", "compile", "run", "flag", "diagnostic",
                             "crash-exit-codes", "crash-report", "compiler-remark", "environment", "assign", "hook", "compile-server", "edition-options",
                             "termination", "repository", "default-locales"})
 PROFILE_FIELDS = frozenset({"$comment", "compiler", "editions", "modules", "elements", "constructs", "implementor-defined",
-                            "extra-reserved-words", "versions"})
+                            "extra-reserved-words", "versions", "versions-without"})
 #: The directory of every compiler's baseline, under the suite: `baselines/<compiler>/<edition>/<test id>.json`.
 BASELINES = "baselines"
 NL = chr(10)
@@ -222,7 +222,7 @@ class Profile:
     editions: tuple[str, ...]
     #: Annex A.4 module (`A.4.11`) -> the evidence for the claim.
     modules: dict[str, str]
-    #: Annex A.3 element (`A.3-15`), or the form of an Annex A.1 item a test may assume (`A.1-159`, requires.ASSUMED) -> the
+    #: Annex A.3 element (`A.3-15`), or a form a test may assume (`A.1-159`, requires.ASSUMED) -> the
     #: evidence for the claim.
     elements: dict[str, str]
     #: Construct row (`communication-facility-removed-2014`) of an element some edition makes optional, which the 2023
@@ -236,13 +236,19 @@ class Profile:
     #: Release line (`3.3`: its development builds and its releases) -> the A.4 modules and A.3 elements a build of that line
     #: provides beyond the claims above, which are of the version the record is of, with the evidence measured on it.
     versions: dict[str, dict[str, str]] = field(default_factory=dict)
+    #: Release line -> the claims above that a build of it does not meet, with the evidence measured on it.
+    withdrawn: dict[str, dict[str, str]] = field(default_factory=dict)
 
     def at(self, version: str) -> "Profile":
         """The profile of another version of the compiler (`3.3-dev r5825`; empty for the record's own): the claims of its
-        release line too."""
+        release line too, and none that the line withdraws."""
         m = re.match(r"\d+\.\d+(?!\d)", version)
-        more = self.versions.get(m.group(), {}) if m else {}
-        return replace(self, elements=self.elements | more) if more else self
+        line = m.group() if m else ""
+        gone = self.withdrawn.get(line, {})
+
+        def met(claims: dict[str, str]) -> dict[str, str]:
+            return {name: why for name, why in claims.items() if name not in gone}
+        return replace(self, modules=met(self.modules), elements=met(self.elements) | self.versions.get(line, {}))
 
     def claims(self, name: str) -> bool:
         return name in self.modules or name in self.elements or name in self.constructs
@@ -612,11 +618,21 @@ def load_profile(path: Path, editions: Iterable[str] | None = None, requirable: 
     for line, more in versions.items():
         for claim, why in more.items():
             if not ANNEX_NAME.match(claim) or requirable is not None and claim not in requirable:
-                problems.append(f"{name}: versions {line} names an Annex A.4 module, an A.3 element or an assumed form of an A.1 item, not {claim!r}")
+                problems.append(f"{name}: versions {line} names an Annex A.4 module, an A.3 element or an assumed form (requires.ASSUMED), not {claim!r}")
             if claim in claims["modules"] or claim in claims["elements"]:
                 problems.append(f"{name}: versions {line} claims {claim}, which the profile claims of every version")
             if not why.strip():
                 problems.append(f"{name}: the claim {claim} of {line} states its evidence")
+    withdrawn = raw.get("versions-without", {})
+    if not isinstance(withdrawn, dict) or not all(re.match(r"\A\d+\.\d+\Z", v) and _string_map(c) for v, c in withdrawn.items()):
+        problems.append(f"{name}: versions-without maps a release line (`4.0`) to the claims a build of it does not meet and their evidence")
+        withdrawn = {}
+    for line, less in withdrawn.items():
+        for claim, why in less.items():
+            if claim not in claims["modules"] and claim not in claims["elements"]:
+                problems.append(f"{name}: versions-without {line} names {claim}, which modules and elements do not claim")
+            if not why.strip():
+                problems.append(f"{name}: versions-without {line} states no evidence for {claim}")
     values: dict[int, str] = {}
     a1 = raw.get("implementor-defined", {})
     if not _string_map(a1) or not all(k.isdigit() for k in a1):
@@ -648,7 +664,8 @@ def load_profile(path: Path, editions: Iterable[str] | None = None, requirable: 
         return None, problems
     return Profile(compiler=raw["compiler"], editions=tuple(eds), modules=claims["modules"],
                    elements=claims["elements"], constructs=dict(constructs), implementor_defined=values, extra_reserved_words=extra,
-                   path=path, versions={line: dict(more) for line, more in versions.items()}), []
+                   path=path, versions={line: dict(more) for line, more in versions.items()},
+                   withdrawn={line: dict(less) for line, less in withdrawn.items()}), []
 
 
 # ── one file per test ────────────────────────────────────────────────────────────────────────────────────────────────

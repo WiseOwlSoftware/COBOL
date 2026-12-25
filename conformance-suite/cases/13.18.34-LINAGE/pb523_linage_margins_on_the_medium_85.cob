@@ -8,7 +8,7 @@
       *>    2014-DOC-A.1-119, 2002-GR-13.16.32.3-4,
       *>    2002-GR-13.16.32.3-5, 2002-GR-13.16.32.3-1]
       *> accept: [85, 2002, 2014]
-      *> requires: [A.3-37, A.4.11]
+      *> requires: [A.3-37, A.3-37-line, A.4.11]
       *> source-format: fixed
       *>---
       *> ⛔ THE LINAGE TOP AND BOTTOM MARGINS ARE LINES OF THE LOGICAL

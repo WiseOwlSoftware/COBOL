@@ -2,7 +2,7 @@
 *> id: pb964_ls_plain_write_after_after
 *> rules: [GR-14.9.51.4-25, DOC-A.1-114]
 *> accept: {from: 2023}
-*> requires: [A.3-37]
+*> requires: [A.3-37, A.3-37-line]
 *> source-format: free
 *> portable: unverified
 *>---

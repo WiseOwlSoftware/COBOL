@@ -2,7 +2,7 @@
       *> id: e85-linage-page-values-at-overflow
       *> rules: [1985-GR-VII.3.7.4-7]
       *> accept: [85]
-      *> requires: [A.3-37]
+      *> requires: [A.3-37, A.3-37-line]
       *> source-format: fixed
       *>---
       *> §1985:VII.3.7.4 GR7: the values of data-name-1, data-name-3

@@ -3,7 +3,7 @@
 *> rules: [GR-12.4.5.3-3, GR-14.9.27.4-26, 2014-GR-14.9.26.3-26,
 *>    2014-GR-12.4.4.3-3, 2002-GR-12.3.4.3-3]
 *> accept: {from: 2002}
-*> requires: [A.3-37, A.4.11]
+*> requires: [A.3-37, A.3-37-line, A.4.11]
 *> source-format: free
 *>---
       *> ISO 1989:2023 §2023:12.4.5.3 GR3b and §2023:13.18.34.4 GR6b - THE OPERANDS BELONG TO THE ACTIVATION THAT

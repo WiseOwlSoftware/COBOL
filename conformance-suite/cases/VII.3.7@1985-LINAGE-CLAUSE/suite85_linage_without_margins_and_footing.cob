@@ -2,7 +2,7 @@
       *> id: suite85_linage_without_margins_and_footing
       *> rules: [1985-GR-VII.3.7.4-1]
       *> accept: [85]
-      *> requires: [A.1-159, A.3-37]
+      *> requires: [A.3-37, A.3-37-line]
       *> source-format: fixed
       *>---
       *> §1985:VII.3.7.4 GR1: "If the LINES AT TOP or LINES AT BOTTOM

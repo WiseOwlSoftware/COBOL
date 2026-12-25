@@ -2,7 +2,7 @@
       *> id: pb1027_plain_write_is_after_advancing_85
       *> rules: [GR-14.9.51.4-25]
       *> accept: [85, 2002]
-      *> requires: [A.3-37]
+      *> requires: [A.3-37, A.3-37-line]
       *> source-format: fixed
       *>---
       *> kb/Work PB1027 -- a WRITE with no ADVANCING phrase acts as

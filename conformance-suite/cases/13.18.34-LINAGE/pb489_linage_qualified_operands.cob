@@ -8,7 +8,7 @@
       *>    GR-13.18.34.4-5, 2002-GR-13.16.32.3-5, GR-13.18.34.4-3,
       *>    2014-GR-13.18.34.3-3]
       *> accept: {from: 85}
-      *> requires: [A.3-37, A.4.11]
+      *> requires: [A.3-37, A.3-37-line, A.4.11]
       *> source-format: fixed
       *>---
       *> ISO §2023:13.18.34.2 — the LINAGE clause's general format prints

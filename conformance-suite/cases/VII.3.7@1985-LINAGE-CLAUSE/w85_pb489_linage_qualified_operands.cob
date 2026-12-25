@@ -2,7 +2,7 @@
       *> id: w85_pb489_linage_qualified_operands
       *> rules: [1985-FMT-VII.3.7.2, 1985-GR-VII.3.7.4-6]
       *> accept: [85]
-      *> requires: [A.3-37]
+      *> requires: [A.3-37, A.3-37-line]
       *> source-format: fixed
       *>---
       *> 85-only witness (kb/Work PB4696): the program and its
