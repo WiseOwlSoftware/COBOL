@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: redefines-after-picture-unnamed
       *> rules: [SR-13.18.44.3-1, 2014-SR-13.18.44.2-1,
-      *>    2002-SR-13.16.42.2-1, 1985-SR-VI.5.10.3-1]
+      *>    2002-SR-13.16.42.2-1, 1985-SR-VI.5.10.3-1, 2014-SR-13.16.2-4]
       *> flag: {kind: syntax, at: {from: 85}}
       *> control: redefines_first_after_level_number
       *> source-format: fixed

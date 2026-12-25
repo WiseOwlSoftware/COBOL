@@ -5,5 +5,6 @@
   {"id": "dynamic", "text": "ACCESS MODE IS DYNAMIC", "observable": "yes", "restricts": "no"},
   {"id": "words", "text": "the optional words MODE and IS each left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g85_bf21_07", "test-digest": "573a4dfb1a6e8fa6", "shows": ["random", "words"], "how": "read", "reader": "opus"},
   {"test": "pb4236_assign_clause_forms", "test-digest": "30755d3b0fc74ac7", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7032_indexed_access_and_keys_85", "test-digest": "9e188b1ce8175edb", "shows": ["sequential", "random", "dynamic"], "how": "read", "reader": "opus"}]}

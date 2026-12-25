@@ -38,4 +38,7 @@
            DISPLAY "BAD BEFORE [" S "]"
            VALIDATE R
            DISPLAY "BAD AFTER [" S "]"
+           MOVE "*" TO S
+           VALIDATE N
+           DISPLAY "ITEM ITSELF [" S "]"
            STOP RUN.

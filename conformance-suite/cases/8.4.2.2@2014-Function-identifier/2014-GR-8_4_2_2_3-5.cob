@@ -1,25 +1,26 @@
       *>--- conformance-case
       *> id: 2014-GR-8_4_2_2_3-5
-      *> rules: [2014-GR-8.4.2.2.3-5]
-      *> accept: [2014]
+      *> rules: [2002-GR-8.4.2.2.3-4, 2014-GR-8.4.2.2.3-5,
+      *>    GR-8.4.3.2.4-5]
+      *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:8.4.2.2.3 GR5 (Function-identifier). An output test: the
-      *> program must translate and run at 2014 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by inventory-2014 r6 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:8.4.2.2.3 GR4 b): the argument of a function that has a
+      *> prototype is passed BY CONTENT when it is an "object data item",
+      *> though its formal parameter has BY REFERENCE implied.
+      *> §2014:8.4.2.2.3 GR5 and §2023:8.4.3.2.4 GR5 are the same rule.
+      *> The method passes the object data item OD and the object. The
+      *> function invokes BUMP, which adds 1 to OD, and then returns its
+      *> formal parameter. The formal parameter is a copy made before, so
+      *> the function returns 7 and OD is 8; a compiler that passes OD
+      *> itself returns 8.
        IDENTIFICATION DIVISION.
        FUNCTION-ID. FNSEE.
        ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       REPOSITORY.
-           CLASS CMUT.
        DATA DIVISION.
        LINKAGE SECTION.
        01 L-X PIC 9(4).
-       01 L-O USAGE OBJECT REFERENCE CMUT.
+       01 L-O USAGE OBJECT REFERENCE.
        01 L-R PIC 9(4).
        PROCEDURE DIVISION USING L-X L-O RETURNING L-R.
            INVOKE L-O "BUMP"
@@ -51,9 +52,13 @@
        DATA DIVISION.
        LOCAL-STORAGE SECTION.
        01 R PIC 9(4).
+       01 R-E PIC 9999/.
+       01 OD-E PIC 9999/.
        PROCEDURE DIVISION.
            MOVE FUNCTION FNSEE (OD SELF) TO R
-           DISPLAY "R=" R " OD=" OD
+           MOVE R TO R-E
+           MOVE OD TO OD-E
+           DISPLAY "R=" R-E " OD=" OD-E
            GOBACK.
        END METHOD RUNIT.
        END OBJECT.

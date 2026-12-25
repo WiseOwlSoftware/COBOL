@@ -1,5 +1,21 @@
 {"rule-digest": "4e653f266c4f5d55",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "shall", "text": "a reference to a table element without its subscripts elsewhere is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "search", "text": "no subscript on the subject of a SEARCH statement", "observable": "yes", "restricts": "no"},
+  {"id": "key-occurs", "text": "no subscript in the KEY phrase of an OCCURS clause", "observable": "yes", "restricts": "no"},
+  {"id": "redefines", "text": "no subscript in a REDEFINES clause", "observable": "yes", "restricts": "no"},
+  {"id": "sort-key", "text": "no subscript on a key of the SORT of a table", "observable": "yes", "restricts": "no"},
+  {"id": "sort-subject", "text": "no subscript on the table that a SORT statement sorts", "observable": "yes", "restricts": "no"},
+  {"id": "screen-from", "text": "no subscript in the FROM phrase of a screen entry with OCCURS", "observable": "yes", "restricts": "no"},
+  {"id": "screen-to", "text": "no subscript in the TO phrase of a screen entry with OCCURS", "observable": "yes", "restricts": "no"},
+  {"id": "screen-using", "text": "no subscript in the USING phrase of a screen entry with OCCURS", "observable": "yes", "restricts": "no"},
+  {"id": "sum-addend", "text": "no subscript on the addend of a SUM clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb681-table-element-not-subscripted", "test-digest": "86e573a34a334448", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-13_16_36_3-5", "test-digest": "9520c42a1ee80454", "shows": ["screen-from"], "how": "read", "reader": "opus"},
+  {"test": "FMT-14_9_37_2", "test-digest": "727beb9a28fcbe36", "shows": ["search", "key-occurs"], "how": "read", "reader": "opus"},
+  {"test": "pb1173-sort-table-key-boolean-control", "test-digest": "b4b9a4b8f70c63ef", "shows": ["sort-key", "sort-subject"], "how": "read", "reader": "opus"},
+  {"test": "pb1279_redefines_within_occurs", "test-digest": "fb7c5c153ffccca3", "shows": ["redefines"], "how": "read", "reader": "opus"},
+  {"test": "pb681-table-element-not-subscripted", "test-digest": "86e573a34a334448", "shows": ["shall"], "how": "read", "reader": "opus"},
+  {"test": "pb681-table-element-not-subscripted-control", "test-digest": "6278d60c1674f007", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "redefines_names_a_table_element", "test-digest": "9187d789d015251e", "shows": ["redefines"], "how": "read", "reader": "opus"},
+  {"test": "sum_addition_times", "test-digest": "678d343d40006db7", "shows": ["sum-addend"], "how": "read", "reader": "opus"}]}

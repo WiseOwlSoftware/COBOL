@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: suite23_report_heading_and_footing_region
       *> rules: [GR-13.18.39.4-4, 2014-GR-13.18.39.3-4,
-      *>    2002-GR-13.16.37.3-4, FMT-13.8.2]
+      *>    2002-GR-13.16.37.3-4, FMT-13.8.2, 2002-GR-13.16.55.3-8,
+      *>    2014-GR-13.18.57.3-8, GR-13.18.57.4-8, 2002-GR-13.16.55.3-7,
+      *>    2014-GR-13.18.57.3-7, GR-13.18.57.4-7]
       *> accept: {from: 2002}
       *> requires: [A.1-159, A.1-159-page, A.4.11]
       *> source-format: fixed

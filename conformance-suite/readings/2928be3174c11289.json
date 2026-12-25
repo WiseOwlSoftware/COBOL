@@ -1,14 +1,17 @@
 {"rule-digest": "2928be3174c11289",
  "parts": [
-  {"id": "equal", "text": "TRUE if the selection subject is equal to literal-2, arithmetic-expression-2 or boolean-expression-2", "observable": "yes", "restricts": "no"},
+  {"id": "equal", "text": "no THROUGH: TRUE if the selection subject is equal to literal-2", "observable": "yes", "restricts": "no"},
+  {"id": "equal-arithmetic", "text": "or to arithmetic-expression-2", "observable": "yes", "restricts": "no"},
+  {"id": "equal-boolean", "text": "or to boolean-expression-2", "observable": "yes", "restricts": "no"},
   {"id": "range", "text": "THROUGH: TRUE if the selection subject lies in the range", "observable": "yes", "restricts": "no"},
   {"id": "inclusive", "text": "both ends of the range are inside it", "observable": "yes", "restricts": "no"},
   {"id": "text", "text": "the lines of text-1 of the WHEN phrase are included, those of the other WHEN phrases and of WHEN OTHER omitted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-7_3_13_4-4", "test-digest": "34cb875b242bbe51", "shows": ["equal", "range", "text"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "SR-7_3_13_3-14", "test-digest": "2fb7385b78fafaf9", "shows": ["range"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "g2ev20_arith_operand_formation", "test-digest": "43a28203d1377122", "shows": ["equal", "range", "inclusive", "text"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "l1c07_evaldir_thru_through", "test-digest": "7ed778b6fb95f7e4", "shows": ["range", "inclusive"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb5575-ct-arith-32-digit-truncation", "test-digest": "2ce84619bb015f4a", "shows": ["equal"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb7902_copy_replacing_selected_lines_2002", "test-digest": "f5b69ae174c56e60", "shows": ["equal", "text"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb7902_copy_replacing_unselected_when", "test-digest": "9b9cc449ecdee4dd", "shows": ["equal", "text"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "GR-7_3_13_4-4", "test-digest": "34cb875b242bbe51", "shows": ["equal", "range", "text"], "how": "read", "reader": "opus"},
+  {"test": "SR-7_3_13_3-14", "test-digest": "2fb7385b78fafaf9", "shows": ["equal-arithmetic", "range", "text"], "how": "read", "reader": "opus"},
+  {"test": "evaluate_directive_boolean_operands", "test-digest": "6276cce4bbd62131", "shows": ["equal-boolean", "text"], "how": "read", "reader": "opus"},
+  {"test": "g2ev20_arith_operand_formation", "test-digest": "43a28203d1377122", "shows": ["equal", "range", "inclusive", "text"], "how": "read", "reader": "opus"},
+  {"test": "l1c07_evaldir_thru_through", "test-digest": "7ed778b6fb95f7e4", "shows": ["range", "inclusive"], "how": "read", "reader": "opus"},
+  {"test": "pb5575-ct-arith-32-digit-truncation", "test-digest": "2ce84619bb015f4a", "shows": ["equal"], "how": "read", "reader": "opus"},
+  {"test": "pb7902_copy_replacing_selected_lines_2002", "test-digest": "f5b69ae174c56e60", "shows": ["equal", "text"], "how": "read", "reader": "opus"},
+  {"test": "pb7902_copy_replacing_unselected_when", "test-digest": "9b9cc449ecdee4dd", "shows": ["equal", "text"], "how": "read", "reader": "opus"}]}

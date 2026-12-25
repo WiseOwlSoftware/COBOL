@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-testnumvalf-argument-classes
-      *> rules: [2002-AR-15.77.2-1]
-      *> accept: [2002]
+      *> rules: [2002-AR-15.77.2-1, 2014-AR-15.88.2-1, AR-15.95.3-1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:15.77.2 AR1 - "Argument-1 shall be an alphanumeric or

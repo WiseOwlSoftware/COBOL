@@ -7,5 +7,6 @@
   {"id": "limits", "text": "a record of exactly the largest and one of exactly the smallest number of positions is written", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "e85-seq-write-size-not-allowed", "test-digest": "8e0dc4fd17ed2b2e", "shows": ["larger", "smaller", "not-written", "record-area"], "how": "read", "reader": "opus"},
+  {"test": "e85-seq-write-smallest-and-largest-record", "test-digest": "a37ddaa51f44c5e7", "shows": ["limits"], "how": "read", "reader": "opus"},
   {"test": "pb1190_varying_advancing_bounds-max-use-85", "test-digest": "310d16a253d254db", "shows": ["larger"], "how": "read", "reader": "opus"},
   {"test": "pb1190_varying_advancing_bounds-min-use-85", "test-digest": "4cadff665040eb07", "shows": ["smaller"], "how": "read", "reader": "opus"}]}

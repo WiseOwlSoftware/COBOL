@@ -3,7 +3,7 @@
  "rule-digest": "ed89951360a6",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindStart; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#comparisonOperator; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#RecordKeyNameOf",
- "test-ref": "conformance:cases/8.7.5-Relational-operators/pb333_start_general_relation_operators",
+ "test-ref": "conformance:cases/8.7.5-Relational-operators/pb333_start_general_relation_operators; conformance:cases/14.9.41-START/pb370_start_forward_operators",
  "notes": "§1985:VIII.4.7.4 GR9: \"The END-START phrase delimits the scope of the START statement. (See page IV-40, Scope ...\" Observed at --std 85: END-START ended the statement; the next statement ran. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (FMT-14.9.41.2).",
  "next": {
   "kind": "KEPT",

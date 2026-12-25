@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: external_type_shares_storage_2023
-*> rules: [GR-14.8.4.3-p2, GR-13.18.22.4-3, GR-13.18.33.4-1]
+*> rules: [GR-14.8.4.3-p2, GR-13.18.22.4-3, GR-13.18.33.4-1,
+*>    SR-13.18.22.3-1]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

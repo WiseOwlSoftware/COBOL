@@ -1,5 +1,7 @@
 {"rule-digest": "40a6ae9f658a0714",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "specified", "text": "OFF specified: a seconds subfield of 60 is not valid", "observable": "yes", "restricts": "no"},
+  {"id": "implied", "text": "OFF implied (no directive) has the same effect", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb65_leap_second_off", "test-digest": "dffe7953f954c686", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "leap_second_in_a_false_path_does_not_act", "test-digest": "70a3cb5a7cc3dd8f", "shows": ["implied"], "how": "read", "reader": "opus"},
+  {"test": "pb65_leap_second_off", "test-digest": "dffe7953f954c686", "shows": ["specified"], "how": "read", "reader": "opus"}]}

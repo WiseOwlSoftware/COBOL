@@ -75,6 +75,8 @@
            DISPLAY "one subscripted occurrence, valid"
            MOVE "12ABC01x203123" TO REC-A
            VALIDATE A-WEEK (1)
+           DISPLAY "one subscripted occurrence, not numeric"
+           VALIDATE A-WEEK (2)
            DISPLAY "two identifiers, both invalid"
            MOVE "x1" TO REC-B
            MOVE "1xABC010203123" TO REC-A

@@ -2,9 +2,10 @@
  "parts": [
   {"id": "phrase", "text": "unsuccessful: the ON EXCEPTION phrase is executed, then the end of the statement", "observable": "yes", "restricts": "no"},
   {"id": "when", "text": "without the phrase, a WHEN phrase of an exception-checking PERFORM", "observable": "yes", "restricts": "no"},
+  {"id": "when-end", "text": "b) 1. when control returns from the WHEN phrase, it goes to the end of the RECEIVE statement", "observable": "yes", "restricts": "no"},
   {"id": "use", "text": "without either, the applicable USE declarative", "observable": "yes", "restricts": "no"},
   {"id": "none", "text": "otherwise the end of the statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "receive_from_a_tag_of_no_requestor_2023", "test-digest": "2990bcddab7a70c3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "receive_from_a_tag_of_no_requestor_2023", "test-digest": "6638b1339fb694f7", "shows": ["phrase"], "how": "read", "reader": "opus"},
   {"test": "receive_one_way_then_its_end_2023", "test-digest": "3d0d5142acfb4e2d", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "receive_refused_without_its_phrase_2023", "test-digest": "7a91104efc8ae38c", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "receive_refused_without_its_phrase_2023", "test-digest": "fa9748243e540c8c", "shows": ["when", "use", "none"], "how": "read", "reader": "opus"}]}

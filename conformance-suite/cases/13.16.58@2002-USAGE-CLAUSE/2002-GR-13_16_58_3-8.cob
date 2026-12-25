@@ -4,6 +4,8 @@
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
+      *> I3: usage national "explicitly or implicitly"; it has no USAGE
+      *> clause and is stored as N3 is.
       *> §2002:13.16.58.3 GR8 (USAGE clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
@@ -15,6 +17,7 @@
        WORKING-STORAGE SECTION.
        01 N1 PIC N USAGE NATIONAL VALUE N"A".
        01 N3 PIC N(3) USAGE NATIONAL VALUE N"ABC".
+       01 I3 PIC N(3) VALUE N"ABC".
        01 X1 PIC X VALUE "A".
        01 BN1 PIC 9(4).
        01 BN3 PIC 9(4).
@@ -32,5 +35,10 @@
                DISPLAY "MULTIPLE"
            ELSE
                DISPLAY "NOT MULTIPLE"
+           END-IF
+           IF FUNCTION BYTE-LENGTH(I3) = BN3 AND I3 = N3
+               DISPLAY "IMPLICIT"
+           ELSE
+               DISPLAY "NOT IMPLICIT"
            END-IF
            STOP RUN.

@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: SR-7_3_13_3-14
       *> rules: [SR-7.3.13.3-14, SR-7.3.6.1-p1, 2014-FMT-7.3.10.1,
-      *>    2014-GR-7.3.10.3-4, 2014-SR-7.3.10.2-14, FMT-7.3.13.2]
-      *> accept: {from: 2014}
+      *>    2014-GR-7.3.10.3-4, 2014-SR-7.3.10.2-14, FMT-7.3.13.2,
+      *>    GR-7.3.13.4-4, 2002-GR-7.2.10.3-4]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2023:7.3.13.3 SR14 (EVALUATE directive). An output test: the

@@ -10,4 +10,5 @@
   {"test": "2002-FMT-A_2_6_1-legal", "test-digest": "9a64a72e0338be57", "shows": ["message", "indicators", "lines"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-A_2_6_3-9", "test-digest": "78f04d7ad27eb91f", "shows": ["identifier-2"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-A_2_6_2-5-legal", "test-digest": "a33874e489017681", "shows": ["mnemonic"], "how": "read", "reader": "opus"},
-  {"test": "send_advancing_a_name_of_no_feature_control", "test-digest": "3cc3d156e3a91775", "shows": ["mnemonic"], "how": "read", "reader": "opus"}]}
+  {"test": "send_advancing_a_name_of_no_feature_control", "test-digest": "3cc3d156e3a91775", "shows": ["mnemonic"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7024_send_forms_accepted", "test-digest": "6ca9c3283471e7b6", "shows": ["message", "indicators", "identifier-2", "lines", "optional-words"], "how": "read", "reader": "opus"}]}

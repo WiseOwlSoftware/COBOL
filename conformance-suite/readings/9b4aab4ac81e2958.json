@@ -1,5 +1,10 @@
 {"rule-digest": "9b4aab4ac81e2958",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "without", "text": "FACTORY without the IMPLEMENTS phrase", "observable": "yes", "restricts": "no"},
+  {"id": "one", "text": "IMPLEMENTS with one interface-name", "observable": "yes", "restricts": "no"},
+  {"id": "more", "text": "IMPLEMENTS with more than one interface-name", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "oo_implements_repeated", "test-digest": "b7be995619e9cee1", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "expands_two_parameters_in_order", "test-digest": "74e2f78142c67d44", "shows": ["without"], "how": "read", "reader": "opus"},
+  {"test": "factory_implements_two_interfaces", "test-digest": "27c8ff3684543d0e", "shows": ["more"], "how": "read", "reader": "opus"},
+  {"test": "g2fac01_factory_conforms", "test-digest": "db4ff4edb0a32be3", "shows": ["without", "one"], "how": "read", "reader": "opus"},
+  {"test": "oo_implements_repeated", "test-digest": "b7be995619e9cee1", "shows": ["more"], "how": "read", "reader": "opus"}]}

@@ -1,15 +1,18 @@
       *>--- conformance-case
       *> id: 2014-GR-8_4_2_2_3-5-3
-      *> rules: [2014-GR-8.4.2.2.3-5]
-      *> accept: [2014]
+      *> rules: [2002-GR-8.4.2.2.3-4, 2014-GR-8.4.2.2.3-5,
+      *>    GR-8.4.3.2.4-5]
+      *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:8.4.2.2.3 GR5 (Function-identifier). An output test: the
-      *> program must translate and run at 2014 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by inventory-2014 r6 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:8.4.2.2.3 GR4 b): the argument of a function that has a
+      *> prototype is passed BY CONTENT when it is "an object property",
+      *> though its formal parameter has BY REFERENCE implied.
+      *> §2014:8.4.2.2.3 GR5 and §2023:8.4.3.2.4 GR5 are the same rule.
+      *> The function changes the property of the object to 99 and then
+      *> returns its formal parameter. The formal parameter is a copy
+      *> made before, so the function returns 7; a compiler that passes
+      *> the item of the property itself returns 99.
        IDENTIFICATION DIVISION.
        CLASS-ID. CPRP INHERITS FROM BASE.
        ENVIRONMENT DIVISION.
@@ -53,11 +56,14 @@
        WORKING-STORAGE SECTION.
        01 O USAGE OBJECT REFERENCE CPRP.
        01 R PIC 9(4).
+       01 R-E PIC 9999/.
        PROCEDURE DIVISION.
            INVOKE CPRP "NEW" RETURNING O
            MOVE FUNCTION FNSEEP (BAL OF O O) TO R
-           DISPLAY "R=" R
+           MOVE R TO R-E
+           DISPLAY "R=" R-E
            MOVE BAL OF O TO R
-           DISPLAY "BAL=" R
+           MOVE R TO R-E
+           DISPLAY "BAL=" R-E
            STOP RUN.
        END PROGRAM OBJECT-PROPERTY.

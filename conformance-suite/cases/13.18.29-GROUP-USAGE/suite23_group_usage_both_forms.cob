@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: suite23_group_usage_both_forms
-      *> rules: [FMT-13.18.29.2, SR-13.18.29.3-2, SR-13.18.29.3-3]
+      *> rules: [FMT-13.18.29.2, SR-13.18.29.3-2, SR-13.18.29.3-3,
+      *>    FMT-13.16.2]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

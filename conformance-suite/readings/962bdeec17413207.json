@@ -9,7 +9,7 @@
   {"id": "phrases-out", "text": "without INVALID KEY, without NOT INVALID KEY and without END-START", "observable": "yes", "restricts": "no"},
   {"id": "words", "text": "the optional words IS, TO, THAN and KEY (of INVALID KEY) each left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-FMT-IX_4_7_2", "test-digest": "88fa3ac0b97bd0d9", "shows": ["equal", "greater", "greater-equal", "phrases"], "how": "read", "reader": "opus"},
+  {"test": "1985-FMT-IX_4_7_2", "test-digest": "32ec0ac577e89002", "shows": ["equal", "greater", "greater-equal", "phrases", "words"], "how": "read", "reader": "opus"},
   {"test": "1985-FMT-VIII_4_7_2", "test-digest": "6993cc65916c4561", "shows": ["greater", "greater-equal", "phrases"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-IX_1_1-p1", "test-digest": "0c4e271036f9ebcb", "shows": ["equal", "greater", "phrases-out"], "how": "read", "reader": "opus"},
   {"test": "e85-rel-start-without-invalid-key", "test-digest": "5c5e64708065e4d2", "shows": ["equal", "greater", "phrases-out"], "how": "read", "reader": "opus"},
@@ -17,4 +17,5 @@
   {"test": "pb358_start_no_key_phrase", "test-digest": "95e76ccbe7e9ba27", "shows": ["no-key"], "how": "read", "reader": "opus"},
   {"test": "pb370_start_forward_operators", "test-digest": "97f79cfb7e31e252", "shows": ["equal", "greater", "not-less"], "how": "read", "reader": "opus"},
   {"test": "pb602_start_key_identity", "test-digest": "53cb80336ffb739e", "shows": ["equal"], "how": "read", "reader": "opus"},
+  {"test": "pb7032_indexed_invalid_key_and_use_85", "test-digest": "5ea3910b1c2b36b9", "shows": ["equal", "greater", "not-less", "greater-equal", "no-key", "phrases"], "how": "read", "reader": "opus"},
   {"test": "pb7032_relative_invalid_key_and_use_85", "test-digest": "93dfc3564bf01ef6", "shows": ["equal", "not-less", "greater-equal", "no-key", "phrases", "words"], "how": "read", "reader": "opus"}]}

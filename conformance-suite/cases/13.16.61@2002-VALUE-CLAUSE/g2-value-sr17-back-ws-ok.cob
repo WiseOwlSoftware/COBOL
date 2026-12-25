@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2-value-sr17-back-ws-ok
       *> rules: [2002-SR-13.16.61.2-17, 2014-SR-13.18.63.2-18,
-      *>    SR-13.18.63.3-21]
+      *>    SR-13.18.63.3-21, 2002-FMT-13.16.61.1, 2014-FMT-13.18.63.1,
+      *>    FMT-13.18.63.2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

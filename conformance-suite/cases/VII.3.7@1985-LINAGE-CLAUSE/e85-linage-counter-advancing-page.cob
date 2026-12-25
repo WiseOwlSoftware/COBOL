@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: e85-linage-counter-advancing-page
-      *> rules: [1985-GR-VII.3.7.4-9]
+      *> rules: [1985-GR-VII.3.7.4-9, 1985-GR-VII.4.7.4-16]
       *> accept: [85]
       *> requires: [A.3-37]
       *> source-format: fixed

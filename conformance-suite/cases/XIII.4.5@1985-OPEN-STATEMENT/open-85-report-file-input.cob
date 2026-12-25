@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: open-85-report-file-input
-      *> rules: [1985-SR-XIII.4.5.3-1]
+      *> rules: [1985-SR-XIII.4.5.3-1, 1985-SR-XIII.3.2.3-5,
+      *>    1985-SR-XIII.3.3.3-3]
       *> flag: {kind: syntax, at: [85]}
       *> control: open-85-report-file-input-ok
       *> requires: [A.4.11]

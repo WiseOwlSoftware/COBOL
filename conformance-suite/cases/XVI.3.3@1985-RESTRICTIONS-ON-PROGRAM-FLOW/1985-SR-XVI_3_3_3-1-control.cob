@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: 1985-SR-XVI_3_3_3-1-control
-      *> rules: [1985-SR-XVI.3.3.3-p1, 1985-SR-XVI.3.3.3-1]
+      *> rules: [1985-SR-XVI.3.3.3-p1, 1985-SR-XVI.3.3.3-1,
+      *>    1985-GR-XI.4.1.4-13]
       *> accept: [85]
       *> requires: [segment-numbers-removed-2002]
       *> source-format: fixed

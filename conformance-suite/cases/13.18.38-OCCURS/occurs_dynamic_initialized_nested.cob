@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: occurs_dynamic_initialized_nested
-*> rules: [GR-13.18.38.4-18, 2014-GR-13.18.38.3-18]
+*> rules: [GR-13.18.38.4-18, 2014-GR-13.18.38.3-18, 2014-FMT-13.18.38.1,
+*>    FMT-13.18.38.2]
 *> accept: {from: 2014}
 *> requires: [A.4.4]
 *> source-format: free

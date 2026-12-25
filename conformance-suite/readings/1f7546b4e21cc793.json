@@ -13,4 +13,5 @@
   {"test": "comm-send-refusal-control-advancing", "test-digest": "a214497b31f73163", "shows": ["output"], "how": "read", "reader": "opus"},
   {"test": "comm-send-refusal-control-cd", "test-digest": "1a825671859ce8b4", "shows": ["output"], "how": "read", "reader": "opus"},
   {"test": "comm-send-refusal-control-from", "test-digest": "9c0def1724b7d03e", "shows": ["output"], "how": "read", "reader": "opus"},
-  {"test": "comm-send-refusal-control-function", "test-digest": "be81bd5a0fd5299d", "shows": ["output"], "how": "read", "reader": "opus"}]}
+  {"test": "comm-send-refusal-control-function", "test-digest": "be81bd5a0fd5299d", "shows": ["output"], "how": "read", "reader": "opus"},
+  {"test": "communication_status_input_output", "test-digest": "3958afdd4e7978f7", "shows": ["input-output"], "how": "read", "reader": "opus", "places": 2}]}

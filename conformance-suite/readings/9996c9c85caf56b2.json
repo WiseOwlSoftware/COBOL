@@ -6,6 +6,7 @@
   {"id": "terminate", "text": "the TERMINATE statement is unsuccessful", "observable": "yes", "restricts": "no"},
   {"id": "initiate", "text": "the INITIATE statement is unsuccessful", "observable": "no", "restricts": "no", "clause": "§2023:14.9.21.1", "quote": "The INITIATE statement initializes any internal storage locations used by the specified reports before any printing begins"}],
  "pairs": [
+  {"test": "2014-GR-13_18_64_3-5", "test-digest": "f9c760e9541060b4", "shows": ["from", "terminate"], "how": "read", "reader": "opus"},
   {"test": "GR-13_18_64_4-5", "test-digest": "c8f2663d5b9a923a", "shows": ["from", "generate"], "how": "read", "reader": "opus"},
   {"test": "pb1305_report_varying_expression", "test-digest": "d6a1f7030637ff16", "shows": ["from", "generate"], "how": "read", "reader": "opus"},
   {"test": "pb8481_sum_varying_counter_conditions", "test-digest": "ec598d569a995c91", "shows": ["from", "by", "generate"], "how": "read", "reader": "opus"},

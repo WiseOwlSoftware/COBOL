@@ -4,6 +4,8 @@
       *> accept: [85]
       *> source-format: fixed
       *>---
+      *> The last two START statements leave out IS, TO, THAN, the KEY of
+      *> INVALID KEY and END-START.
       *> §1985:IX.4.7.2 (THE START STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
@@ -52,6 +54,15 @@
                INVALID KEY DISPLAY "INVALID"
                NOT INVALID KEY DISPLAY "STARTED"
            END-START.
+           READ F NEXT RECORD AT END DISPLAY "EOF".
+           DISPLAY FV.
+           MOVE "D" TO FK.
+           START F KEY EQUAL FK
+               INVALID DISPLAY "INVALID"
+               NOT INVALID DISPLAY "STARTED".
+           START F KEY GREATER OR EQUAL FK
+               INVALID DISPLAY "INVALID"
+               NOT INVALID DISPLAY "STARTED".
            READ F NEXT RECORD AT END DISPLAY "EOF".
            DISPLAY FV.
            CLOSE F.

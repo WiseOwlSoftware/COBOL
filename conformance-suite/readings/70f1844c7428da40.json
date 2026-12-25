@@ -6,6 +6,8 @@
   {"id": "reference-within", "text": "a reference to data-name-1 outside the current entry and its subordinate entries is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-13_16_62_2-2", "test-digest": "1dff2a25bfd9f2f1", "shows": ["reuse"], "how": "read", "reader": "opus"},
+  {"test": "pb1306-varying-counter-referenced-outside-its-entry", "test-digest": "c30203fc49c5415d", "shows": ["reference-within"], "how": "read", "reader": "opus"},
+  {"test": "pb1306-varying-counter-referenced-outside-its-entry-control", "test-digest": "96be78402ddecbcb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1306-varying-name-reused-in-subordinate", "test-digest": "4061036aebbcd39d", "shows": ["subordinate"], "how": "read", "reader": "opus"},
   {"test": "pb7890_type_copies_validation_clauses", "test-digest": "1dae583db77b8b97", "shows": ["reuse"], "how": "read", "reader": "opus"},
   {"test": "pb7992_varying_name_elsewhere_and_exception_3", "test-digest": "f712cbe2f1a2e467", "shows": ["reuse"], "how": "read", "reader": "opus"},

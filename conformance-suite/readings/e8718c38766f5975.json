@@ -10,6 +10,6 @@
   {"test": "copy_two_statements_partial_word", "test-digest": "edd38f9e6ca13ded", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "g2-copy-placement-debugging-mode", "test-digest": "192e779bc1fc7464", "shows": ["zero"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb5608-replace-partial-word-2-one-text-word-accepted", "test-digest": "9d54e3e80913ad2b", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "replace_matching_items", "test-digest": "779a034534b93e2f", "shows": ["zero"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "replace_matching_items", "test-digest": "43156c477813e449", "shows": ["zero"], "how": "read", "reader": "opus"},
   {"test": "replace_partial_pseudo_text", "test-digest": "b1f07a3e09bf2234", "shows": ["zero"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "replace_partial_word_by_one_text_word", "test-digest": "e296fb6e9c88140a", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb7033_sd_record_forms_85
-      *> rules: [1985-FMT-XI.3.2.2, 1985-SR-XI.3.2.3-1]
+      *> rules: [1985-FMT-XI.3.2.2, 1985-SR-XI.3.2.3-1,
+      *>    1985-FMT-XI.2.4.2]
       *> accept: [85]
       *> source-format: fixed
       *>---

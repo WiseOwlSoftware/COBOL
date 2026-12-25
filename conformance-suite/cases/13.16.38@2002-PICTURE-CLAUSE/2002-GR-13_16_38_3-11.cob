@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-13_16_38_3-11
-      *> rules: [2002-GR-13.16.38.3-11, 2002-SR-13.16.38.2-9]
+      *> rules: [2002-GR-13.16.38.3-11, 2002-SR-13.16.38.2-9,
+      *>    2002-SR-13.16.38.2-6]
       *> flag: {kind: syntax, at: [2002], why: "the character-string
       *>    of the PICTURE clause has no symbol 9, which the source
       *>    text shows"}

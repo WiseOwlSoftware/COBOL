@@ -4,6 +4,8 @@
   {"id": "by-content", "text": "BY CONTENT is assumed when argument-1 is a literal, an expression, an object property, object data item, or an identifier not permitted as a receiving operand", "observable": "yes", "restricts": "no"},
   {"id": "by-value", "text": "BY VALUE is assumed when the BY VALUE phrase is specified for the corresponding formal parameter", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2014-GR-8_4_2_2_3-5", "test-digest": "aadc806e7dbbb885", "shows": ["by-content"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-8_4_2_2_3-5-3", "test-digest": "7afac2bf4eaa6957", "shows": ["by-content"], "how": "read", "reader": "opus"},
   {"test": "g2fni02_argument_forms_and_passing_manner", "test-digest": "603ea0e8a2e24719", "shows": ["by-value"], "how": "read", "reader": "opus"},
   {"test": "pb1418_function_argument_manner", "test-digest": "f66dccca491d2a41", "shows": ["by-reference", "by-content"], "how": "read", "reader": "opus"},
   {"test": "pb3760_literal_and_expression_arguments", "test-digest": "dcf1d41de507ec91", "shows": ["by-content"], "how": "read", "reader": "opus"},

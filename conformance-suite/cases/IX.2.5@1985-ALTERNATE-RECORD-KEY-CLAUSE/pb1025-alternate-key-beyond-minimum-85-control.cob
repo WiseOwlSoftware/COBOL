@@ -15,13 +15,15 @@
                ORGANIZATION IS INDEXED
                ACCESS MODE IS DYNAMIC
                RECORD KEY IS FH
+               ALTERNATE RECORD KEY IS FA
                ALTERNATE RECORD KEY IS FK.
        DATA DIVISION.
        FILE SECTION.
        FD F
            RECORD IS VARYING IN SIZE FROM 12 TO 50 CHARACTERS.
        01 FR.
-          05 FH PIC X(10).
+          05 FH PIC X(6).
+          05 FA PIC X(4).
           05 FK PIC X(2).
           05 FT PIC X(38).
        PROCEDURE DIVISION.

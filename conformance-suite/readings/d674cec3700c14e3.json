@@ -1,10 +1,18 @@
 {"rule-digest": "d674cec3700c14e3",
  "parts": [
-  {"id": "lead", "text": "first format: optional leading sign, spaces, currency, digits", "observable": "yes", "restricts": "no"},
-  {"id": "trail", "text": "second format: trailing + - CR DB", "observable": "yes", "restricts": "no"},
-  {"id": "crdb", "text": "CR and DB in any mix of case", "observable": "yes", "restricts": "no"},
-  {"id": "national", "text": "CR and DB of a national argument-1 are national characters", "observable": "yes", "restricts": "no"},
-  {"id": "comma", "text": "period and comma are the decimal and grouping separators, exchanged under DECIMAL-POINT IS COMMA", "observable": "yes", "restricts": "no"}],
+  {"id": "lead", "text": "first format: a leading + or -, spaces, currency, digits", "observable": "yes", "restricts": "no"},
+  {"id": "trail", "text": "second format: a trailing + or -, CR or DB", "observable": "yes", "restricts": "no"},
+  {"id": "no-sign", "text": "both signs left out", "observable": "yes", "restricts": "no"},
+  {"id": "fraction", "text": "digits after the period, a period alone at the end, and . digit", "observable": "yes", "restricts": "no"},
+  {"id": "crdb-case", "text": "a) CR and DB of an alphanumeric argument in uppercase, lowercase and a combination", "observable": "yes", "restricts": "no"},
+  {"id": "crdb-national", "text": "b) the same for a national argument", "observable": "yes", "restricts": "no"},
+  {"id": "separators", "text": "c) the period is the decimal and the comma the grouping separator", "observable": "yes", "restricts": "no"},
+  {"id": "comma", "text": "c) exchanged under DECIMAL-POINT IS COMMA", "observable": "yes", "restricts": "no"},
+  {"id": "currency-default", "text": "argument-2 not specified: the default currency sign", "observable": "yes", "restricts": "no"},
+  {"id": "currency-argument-2", "text": "the currency string of argument-2", "observable": "yes", "restricts": "no"},
+  {"id": "currency-string", "text": "a currency string of more than one character", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-AR-15_55_2-5", "test-digest": "a9e961638d1e007c", "shows": ["lead", "trail", "crdb"], "how": "read", "reader": "sonnet"},
-  {"test": "numval_c_separators_of_the_two_formats", "test-digest": "4a6ca9682dd43ce2", "shows": ["lead", "trail", "crdb", "national", "comma"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-AR-15_55_2-2", "test-digest": "2ebccfce358bbae8", "shows": ["currency-argument-2", "currency-string"], "how": "read", "reader": "opus"},
+  {"test": "2002-AR-15_55_2-5", "test-digest": "47f0236f4b03e10e", "shows": ["no-sign", "crdb-case", "crdb-national", "separators", "currency-default"], "how": "read", "reader": "opus"},
+  {"test": "character_arguments_of_the_numval_functions", "test-digest": "afbd5efd4451c003", "shows": ["no-sign", "currency-argument-2"], "how": "read", "reader": "opus"},
+  {"test": "numval_c_separators_of_the_two_formats", "test-digest": "4a6ca9682dd43ce2", "shows": ["lead", "trail", "fraction", "separators", "comma", "currency-default"], "how": "read", "reader": "opus"}]}

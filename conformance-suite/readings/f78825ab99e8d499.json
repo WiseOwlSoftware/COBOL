@@ -1,15 +1,17 @@
 {"rule-digest": "f78825ab99e8d499",
  "parts": [
-  {"id": "programs", "text": "program-names", "observable": "yes", "restricts": "no"},
-  {"id": "classes", "text": "class-names and method-names", "observable": "yes", "restricts": "no"},
+  {"id": "programs", "text": "program-names of outermost programs", "observable": "yes", "restricts": "no"},
+  {"id": "classes", "text": "class-names", "observable": "yes", "restricts": "no"},
+  {"id": "function-prototypes", "text": "function-prototype-names", "observable": "yes", "restricts": "no"},
   {"id": "interfaces", "text": "interface-names", "observable": "yes", "restricts": "no"},
-  {"id": "prototypes", "text": "program-prototype-names", "observable": "yes", "restricts": "no"},
-  {"id": "functions", "text": "function-prototype-names", "observable": "yes", "restricts": "no"},
-  {"id": "properties", "text": "property-names", "observable": "yes", "restricts": "no"}],
+  {"id": "methods", "text": "method-names", "observable": "yes", "restricts": "no"},
+  {"id": "program-prototypes", "text": "program-prototype-names", "observable": "yes", "restricts": "no"},
+  {"id": "properties", "text": "property-names", "observable": "yes", "restricts": "no"},
+  {"id": "user-functions", "text": "user-function-names", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-12_2_7_3-15", "test-digest": "d8171dbedf3fe634", "shows": ["properties"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-8_3_1_1_1-L2_1", "test-digest": "4b618a7f17049474", "shows": ["programs"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-8_3_1_1_1-L4_1-2", "test-digest": "f80e823f1a701191", "shows": ["classes"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-8_3_1_1_1-L4_1-2", "test-digest": "f80e823f1a701191", "shows": ["classes", "methods"], "how": "read", "reader": "opus"},
   {"test": "oo_interface", "test-digest": "196ba7312927a056", "shows": ["interfaces"], "how": "read", "reader": "opus"},
-  {"test": "pb894_program_prototype_2002", "test-digest": "898375b2a734f86d", "shows": ["prototypes"], "how": "read", "reader": "opus"},
-  {"test": "udf_prototype", "test-digest": "2643c7b3624dedb9", "shows": ["functions"], "how": "read", "reader": "opus"}]}
+  {"test": "pb894_program_prototype_2002", "test-digest": "898375b2a734f86d", "shows": ["program-prototypes"], "how": "read", "reader": "opus"},
+  {"test": "udf_prototype", "test-digest": "2643c7b3624dedb9", "shows": ["function-prototypes", "user-functions"], "how": "read", "reader": "opus"}]}

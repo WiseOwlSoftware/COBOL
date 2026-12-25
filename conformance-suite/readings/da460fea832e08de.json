@@ -10,6 +10,8 @@
  "pairs": [
   {"test": "1985-GR-VII_1_3_7-p1", "test-digest": "66781fa7a9800e2b", "shows": ["reference"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VII_1_3_7-p1-control", "test-digest": "654f12d4dfc03835", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-IV_4_3_8_1-L2_8", "test-digest": "6ad08959e92dedea", "shows": ["qualify"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-IV_4_3_8_1-L2_8-control", "test-digest": "658de29029a03a8a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "e85-linage-counter-advancing-page", "test-digest": "554a2bdb42fd79ed", "shows": ["separate", "page", "advancing"], "how": "read", "reader": "opus"},
   {"test": "e85-linage-counter-as-report-source", "test-digest": "e92fea20105aaf37", "shows": ["reference"], "how": "read", "reader": "opus"},
   {"test": "e85-linage-counter-as-report-source-control", "test-digest": "545eefea3de36fed", "shows": [], "how": "read", "reader": "opus"},

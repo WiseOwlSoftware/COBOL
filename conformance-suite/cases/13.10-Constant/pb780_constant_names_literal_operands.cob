@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb780_constant_names_literal_operands
-*> rules: [SR-13.10.3-2, 2014-SR-13.10.2-2, 2014-SR-13.18.63.2-18]
-*> accept: [2002, 2014]
+*> rules: [SR-13.10.3-2, 2014-SR-13.10.2-2, 2014-SR-13.18.63.2-18,
+*>    2002-SR-13.16.61.2-17, SR-13.18.63.3-21]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> kb/Work PB780 - a constant-name stands where the GRAMMAR used to spell a literal-only operand: the Format-2

@@ -1,10 +1,13 @@
       *>--- conformance-case
       *> id: suite14_picture_symbols_size_and_value
       *> rules: [GR-13.18.40.4-14, 2014-GR-13.18.40.3-13,
-      *>    2002-GR-13.16.38.3-13, GR-13.18.40.4-11]
+      *>    2002-GR-13.16.38.3-13, GR-13.18.40.4-11,
+      *>    2002-GR-13.16.38.3-4, 2014-GR-13.18.40.3-4, GR-13.18.40.4-4]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
+      *> A of A1 "shall contain any character from the computer's
+      *> alphanumeric character set": a?1 is held as it is.
       *> §2014:13.18.40.3 GR13: "The symbol 'P' is not counted in the
       *> size of the item, but each symbol 'P' is counted in the maximum
       *> number of digit positions."
@@ -60,6 +63,8 @@
            MOVE FUNCTION LENGTH(B1) TO L
            DISPLAY L
            MOVE "a?1" TO G
+           MOVE "a?1" TO A1
+           DISPLAY A1
            MOVE "XYZ" TO A1
            DISPLAY A1
            STOP RUN.

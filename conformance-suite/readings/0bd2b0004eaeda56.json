@@ -1,8 +1,14 @@
 {"rule-digest": "0bd2b0004eaeda56",
  "parts": [
   {"id": "between-clauses", "text": "only between clauses in divisions other than the procedure division", "observable": "yes", "restricts": "yes"},
-  {"id": "between-statements", "text": "only between statements in the procedure division", "observable": "yes", "restricts": "yes"}],
+  {"id": "between-statements", "text": "only between statements in the procedure division", "observable": "yes", "restricts": "yes"},
+  {"id": "clauses-ok", "text": "between clauses it is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "statements-ok", "text": "between statements it is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-7_2_12_2-1-inside-statement", "test-digest": "07de08f403419f17", "shows": ["between-statements"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-7_2_12_2-1-inside-statement-control", "test-digest": "5378bd1449cf696a", "shows": ["statements-ok"], "how": "read", "reader": "opus"},
   {"test": "g2002-flag-native-arithmetic-inside-a-clause", "test-digest": "72fd2a2042132134", "shows": ["between-clauses"], "how": "read", "reader": "opus"},
-  {"test": "g2002-flag-native-arithmetic-inside-a-statement", "test-digest": "d671c27ef18ee039", "shows": ["between-statements"], "how": "read", "reader": "opus"}]}
+  {"test": "g2002-flag-native-arithmetic-inside-a-clause-control", "test-digest": "24859f21c4ef166e", "shows": ["clauses-ok"], "how": "read", "reader": "opus"},
+  {"test": "g2002-flag-native-arithmetic-inside-a-statement", "test-digest": "d671c27ef18ee039", "shows": ["between-statements"], "how": "read", "reader": "opus"},
+  {"test": "g2002-flag-native-arithmetic-inside-a-statement-control", "test-digest": "1ac5c6fc3c6f2aea", "shows": ["statements-ok"], "how": "read", "reader": "opus"},
+  {"test": "pb5600-flag-native-arithmetic-onoff", "test-digest": "7b647d5c0cdd4705", "shows": ["statements-ok"], "how": "read", "reader": "opus"}]}

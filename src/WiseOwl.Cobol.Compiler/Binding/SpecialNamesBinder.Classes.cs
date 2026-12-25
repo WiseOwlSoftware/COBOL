@@ -117,7 +117,9 @@ public sealed partial class SpecialNamesBinder
         string set = members.ToString();
         // SR17 b5/c5 — "The number of characters specified shall not exceed the number of characters in the native
         // … character set or, when the IN phrase is specified, the number of characters in the character set
-        // referenced by alphabet-name-4." Without IN it cannot fire (distinct members of a 65,536-character
+        // referenced by alphabet-name-4." A character written twice counts once: "The characters specified by the
+        // values of the literals in this clause define the exclusive set of characters" (§2023:12.3.7.4 GR12), and
+        // no rule forbids the repetition, as SR14 a does for ALPHABET. Without IN it cannot fire (distinct members of a 65,536-character
         // repertoire cannot outnumber it); under IN a smaller set (STANDARD-1's 128) can be exceeded.
         if (inSet is not null)
         {

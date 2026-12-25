@@ -1,14 +1,17 @@
       *>--- conformance-case
       *> id: 2014-SR-14_9_23_2-9-2
-      *> rules: [2014-SR-14.9.23.2-9]
+      *> rules: [2014-SR-14.9.23.2-9, 1985-SR-XI.4.1.3-5,
+      *>    2002-SR-14.8.23.2-9, SR-14.9.24.3-9]
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: 2014-SR-14_9_23_2-9-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:14.9.23.2 SR9 (MERGE statement). A refusal: the rule
-      *> forbids line 26 of the program below, and WiseOwl refuses it at
-      *> 2014 with COBOL1757 there; a compiler that accepts it fails.
-      *> Placed from written and run by inventory-2014 r18 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §1985:XI.4.1.3 SR5: "File-name-2, file-name-3, and file-name-4
+      *> must be described in a file description entry, not in a
+      *> sort-merge description entry, in the Data Division." (The later
+      *> editions have the same rule: §2014:14.9.23.2 SR9,
+      *> §2023:14.9.24.3 SR9.) File-name-4, the file of the GIVING
+      *> phrase, has the sort-merge file description entry S2.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DSDG.
        ENVIRONMENT DIVISION.
@@ -34,5 +37,5 @@
           05 S2-X PIC X(2).
        PROCEDURE DIVISION.
        MAIN.
-           MERGE SW ASCENDING KEY SW-K USING U1 U2 GIVING S2.
+<<         MERGE SW ASCENDING KEY SW-K USING U1 U2 GIVING S2.
            STOP RUN.

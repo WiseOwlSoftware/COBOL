@@ -1,8 +1,12 @@
 {"rule-digest": "096a1458a1bc8c23",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "with-else", "text": "text-1 and text-2 with the ELSE phrase", "observable": "yes", "restricts": "no"},
+  {"id": "no-else", "text": "the ELSE phrase left out", "observable": "yes", "restricts": "no"},
+  {"id": "no-text-1", "text": "text-1 left out", "observable": "yes", "restricts": "no"},
+  {"id": "no-text-2", "text": "text-2 left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-FMT-7_2_13_1", "test-digest": "770e2cc941cf9a5c", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "conditional_compilation", "test-digest": "a102b964e55a37fe", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb1363_conditional_compilation_structure_legal", "test-digest": "eb3f3f07736dc69b", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb1363_omitted_branch_directives_legal", "test-digest": "3af065f420ac7091", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-FMT-7_2_13_1", "test-digest": "770e2cc941cf9a5c", "shows": ["with-else"], "how": "read", "reader": "opus"},
+  {"test": "conditional_compilation", "test-digest": "a102b964e55a37fe", "shows": ["with-else"], "how": "read", "reader": "opus"},
+  {"test": "if_directive_without_text", "test-digest": "0a3aac6af1aac0e1", "shows": ["no-else", "no-text-1", "no-text-2"], "how": "read", "reader": "opus"},
+  {"test": "pb1363_conditional_compilation_structure_legal", "test-digest": "eb3f3f07736dc69b", "shows": ["with-else"], "how": "read", "reader": "opus"},
+  {"test": "pb1363_omitted_branch_directives_legal", "test-digest": "3af065f420ac7091", "shows": ["no-else"], "how": "read", "reader": "opus"}]}

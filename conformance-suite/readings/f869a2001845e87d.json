@@ -1,11 +1,16 @@
 {"rule-digest": "f869a2001845e87d",
  "parts": [
-  {"id": "entry-statement", "text": "Any entry, sentence, statement, clause, phrase consisting of more than one character-string may be continued by starting subsequent COBOL words, literals, or picture character-strings in a subsequent line", "observable": "yes", "restricts": "no"},
+  {"id": "entry", "text": "Any entry may be continued in the program-text area of a subsequent line", "observable": "yes", "restricts": "no"},
+  {"id": "statement", "text": "Any sentence or statement may be continued", "observable": "yes", "restricts": "no"},
+  {"id": "clause-phrase", "text": "Any clause or phrase may be continued", "observable": "yes", "restricts": "no"},
+  {"id": "words", "text": "by starting subsequent COBOL words in a subsequent line", "observable": "yes", "restricts": "no"},
+  {"id": "literals", "text": "by starting subsequent literals in a subsequent line", "observable": "yes", "restricts": "no"},
+  {"id": "picture", "text": "by starting subsequent picture character-strings in a subsequent line", "observable": "yes", "restricts": "no"},
   {"id": "pseudo-text", "text": "or pseudo-text", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-6_2_4-p1", "test-digest": "1da168fa1e39810c", "shows": ["entry-statement"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "g2-replace-pseudo-text-continuation", "test-digest": "a2c571230f3f1a67", "shows": ["entry-statement"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb1359_floating_continuation_fixed", "test-digest": "183e11f4db077418", "shows": ["entry-statement"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb1493_floating_comment_fixed", "test-digest": "e28d13f168e106d2", "shows": ["entry-statement"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb7946_hyphen_between_character_strings", "test-digest": "07412545b5d8b39e", "shows": ["entry-statement"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pseudo_text_on_successive_lines", "test-digest": "d48fa23fa29bea57", "shows": ["pseudo-text"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-SR-6_2_4-p1", "test-digest": "1da168fa1e39810c", "shows": ["entry", "statement", "words", "literals"], "how": "read", "reader": "opus"},
+  {"test": "g2-replace-pseudo-text-continuation", "test-digest": "a2c571230f3f1a67", "shows": ["statement"], "how": "read", "reader": "opus"},
+  {"test": "pb1359_floating_continuation_fixed", "test-digest": "183e11f4db077418", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1493_floating_comment_fixed", "test-digest": "e28d13f168e106d2", "shows": ["entry", "statement", "clause-phrase", "words", "picture"], "how": "read", "reader": "opus"},
+  {"test": "pb7946_hyphen_between_character_strings", "test-digest": "07412545b5d8b39e", "shows": ["statement", "words"], "how": "read", "reader": "opus"},
+  {"test": "pseudo_text_on_successive_lines", "test-digest": "d48fa23fa29bea57", "shows": ["words", "literals", "pseudo-text"], "how": "read", "reader": "opus"}]}

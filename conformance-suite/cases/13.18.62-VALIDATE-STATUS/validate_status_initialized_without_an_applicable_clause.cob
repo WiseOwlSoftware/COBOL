@@ -14,7 +14,9 @@
 *> The entries have an ERROR phrase alone and N is valid, so none takes
 *> effect: S1 is zero and not its VALUE 42, S2 is spaces and not VV. M is
 *> not an operand of the first statement: S3 stays WW until the second one
-*> validates M. A compiler that leaves the items, or gives them their
+*> validates M. S4 has two VALIDATE-STATUS clauses, for M and for N: "if
+*> any VALIDATE-STATUS clause specified in the entry has an identifier-2"
+*> that is an operand, so VALIDATE N initializes it. A compiler that leaves the items, or gives them their
 *> VALUE, shows S1 NOT ZERO and VV.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. VSTINIT.
@@ -25,11 +27,13 @@ WORKING-STORAGE SECTION.
 01  S1 PIC 99 VALUE 42 VALIDATE-STATUS 7 WHEN ERROR FOR N.
 01  S2 PIC X(2) VALUE "VV" VALIDATE-STATUS "E" WHEN ERROR FOR N.
 01  S3 PIC X(2) VALUE "WW" VALIDATE-STATUS "E" WHEN ERROR FOR M.
+01  S4 PIC X(2) VALUE "YY" VALIDATE-STATUS "E" WHEN ERROR FOR M
+                           VALIDATE-STATUS "F" WHEN ERROR FOR N.
 PROCEDURE DIVISION.
 MAIN-P.
     VALIDATE N
     IF S1 = 0 DISPLAY "S1 ZERO" ELSE DISPLAY "S1 NOT ZERO" END-IF
-    DISPLAY "[" S2 "][" S3 "]"
+    DISPLAY "[" S2 "][" S3 "][" S4 "]"
     VALIDATE M
     DISPLAY "[" S3 "]"
     STOP RUN.

@@ -1,13 +1,15 @@
 {"rule-digest": "1c637b3f41b1768e",
  "parts": [
-  {"id": "alphanumeric", "text": "Each literal shall be an alphanumeric literal", "observable": "yes", "restricts": "yes"},
+  {"id": "alphanumeric", "text": "the literal shall be an alphanumeric literal", "observable": "yes", "restricts": "yes"},
   {"id": "hexadecimal", "text": "shall not be specified in hexadecimal-alphanumeric format", "observable": "yes", "restricts": "yes"},
   {"id": "space", "text": "shall not contain a space character", "observable": "yes", "restricts": "yes"},
+  {"id": "each", "text": "each literal: the rule holds for a literal of another phrase than UNDEFINE", "observable": "yes", "restricts": "yes"},
   {"id": "case", "text": "shall be evaluated as case-insensitive", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "SR-7_3_10_3-2", "test-digest": "7ff6e250bca2dd1a", "shows": ["case"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "cobol-words-undefine-a-national-literal", "test-digest": "8c2c865b64d9e1d9", "shows": ["alphanumeric"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "cobol-words-undefine-a-numeric-literal", "test-digest": "d7486d4e4c15c489", "shows": ["alphanumeric"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "suite23-cobol-words-hexadecimal-literal", "test-digest": "f306af4fe15a028b", "shows": ["hexadecimal"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "suite23-cobol-words-literal-with-a-space", "test-digest": "35f6cbb527d0efca", "shows": ["space"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "suite23_cobol_words_undefine_and_reserve", "test-digest": "bd68552eddb3010c", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "SR-7_3_10_3-2", "test-digest": "7ff6e250bca2dd1a", "shows": ["case"], "how": "read", "reader": "opus"},
+  {"test": "cobol-words-equate-with-a-national-literal", "test-digest": "f9c854e5e6d0b367", "shows": ["alphanumeric", "each"], "how": "read", "reader": "opus"},
+  {"test": "cobol-words-undefine-a-national-literal", "test-digest": "8c2c865b64d9e1d9", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "cobol-words-undefine-a-numeric-literal", "test-digest": "d7486d4e4c15c489", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "suite23-cobol-words-hexadecimal-literal", "test-digest": "f306af4fe15a028b", "shows": ["hexadecimal"], "how": "read", "reader": "opus"},
+  {"test": "suite23-cobol-words-literal-with-a-space", "test-digest": "35f6cbb527d0efca", "shows": ["space"], "how": "read", "reader": "opus"},
+  {"test": "suite23_cobol_words_undefine_and_reserve", "test-digest": "bd68552eddb3010c", "shows": [], "how": "read", "reader": "opus"}]}

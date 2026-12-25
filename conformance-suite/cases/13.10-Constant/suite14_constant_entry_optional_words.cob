@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: suite14_constant_entry_optional_words
-      *> rules: [FMT-13.10.2, 2014-FMT-13.10.1]
-      *> accept: {from: 2014}
+      *> rules: [FMT-13.10.2, 2014-FMT-13.10.1, 2002-FMT-13.9.1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> A constant entry has the level-number 1 or 01, and the words

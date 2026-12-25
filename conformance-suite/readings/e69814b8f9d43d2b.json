@@ -1,5 +1,13 @@
 {"rule-digest": "e69814b8f9d43d2b",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "separators", "text": "space , ; . \" ( ) : as separators", "observable": "yes", "restricts": "no"},
+  {"id": "apostrophe", "text": "' as a quotation symbol", "observable": "yes", "restricts": "no"},
+  {"id": "arithmetic", "text": "+ - * / =", "observable": "yes", "restricts": "no"},
+  {"id": "currency", "text": "$ currency sign", "observable": "yes", "restricts": "no"},
+  {"id": "relation", "text": "> greater than, < less than", "observable": "yes", "restricts": "no"},
+  {"id": "ampersand-underscore", "text": "& ampersand, _ underscore", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-8_1_2-T2_3", "test-digest": "51ba4b11d6703d96", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-8_1_2-T2_3", "test-digest": "51ba4b11d6703d96", "shows": ["ampersand-underscore"], "how": "read", "reader": "opus"},
+  {"test": "l1c17_separator_spaces", "test-digest": "0f4dddadc450eec2", "shows": ["separators"], "how": "read", "reader": "opus"},
+  {"test": "pb1359_floating_continuation_free", "test-digest": "9aa48d2532d6c6bd", "shows": ["apostrophe"], "how": "read", "reader": "opus"},
+  {"test": "special_characters_in_their_roles", "test-digest": "861b4aa97e6e5361", "shows": ["arithmetic", "currency", "relation"], "how": "read", "reader": "opus"}]}

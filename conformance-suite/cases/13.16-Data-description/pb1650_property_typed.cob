@@ -1,8 +1,8 @@
 *>--- conformance-case
 *> id: pb1650_property_typed
-*> rules: [SR-13.16.3-21, 2002-SR-13.14.2-19, 2014-SR-13.16.2-21,
-*>    2014-SR-13.16.2-14]
-*> accept: [2002, 2014]
+*> rules: [SR-13.16.3-21, 2002-SR-13.14.2-19, 2014-SR-13.16.2-21, 2014-SR-13.16.2-14,
+*>    2002-SR-13.14.2-13, SR-13.16.3-14]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> kb/Work PB1650 - ISO 13.16.3 SR14 (cite.py OK) admits PROPERTY beside TYPE,

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: suite85-report-heading-above-the-heading-line
-      *> rules: [1985-GR-XIII.3.10.6-1]
+      *> rules: [1985-GR-XIII.3.10.6-1, 1985-SR-XIII.3.8.3-8]
       *> flag: {kind: syntax, at: [85], why: "the line number of
       *>    the report heading and the HEADING phrase show it"}
       *> control: pb1270_report_page_region_boundaries

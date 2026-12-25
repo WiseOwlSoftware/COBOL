@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-report-clause-file-references
       *> rules: [2002-SR-13.16.44.2-3, 2014-SR-13.4.4.2-8,
-      *>    2014-SR-13.18.46.2-3]
+      *>    2014-SR-13.18.46.2-3, 2002-SR-13.3.4.2-8]
       *> accept: [2002, 2014]
       *> requires: [A.3-34, A.4.11]
       *> source-format: fixed

@@ -1,10 +1,10 @@
       *>--- conformance-case
       *> id: 2014-FMT-13_18_37_1-legal
-      *> rules: [2014-FMT-13.18.37.1]
-      *> accept: [2014]
+      *> rules: [2014-FMT-13.18.37.1, 2002-FMT-13.16.35.1,
+      *>    FMT-13.18.37.2]
+      *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:13.18.37.1 (NEXT GROUP clause). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the

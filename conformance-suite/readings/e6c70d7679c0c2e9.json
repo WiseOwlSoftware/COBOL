@@ -1,10 +1,16 @@
 {"rule-digest": "e6c70d7679c0c2e9",
  "parts": [
-  {"id": "write", "text": "execution of a WRITE statement is unsuccessful", "observable": "yes", "restricts": "no"},
-  {"id": "rewrite", "text": "execution of the REWRITE statement is unsuccessful", "observable": "yes", "restricts": "no"},
-  {"id": "logic-error", "text": "the EC-I-O-LOGIC-ERROR exception condition is set to exist", "observable": "yes", "restricts": "no"},
-  {"id": "release", "text": "If a RELEASE statement is being executed, the EC-SORT-MERGE-RELEASE exception condition is set to exist", "observable": "yes", "restricts": "no"}],
+  {"id": "write-short", "text": "a WRITE of fewer bytes than integer-4 is unsuccessful", "observable": "yes", "restricts": "no"},
+  {"id": "write-long", "text": "a WRITE of more bytes than integer-5 is unsuccessful", "observable": "yes", "restricts": "no"},
+  {"id": "rewrite-short", "text": "a REWRITE of fewer bytes is unsuccessful", "observable": "yes", "restricts": "no"},
+  {"id": "rewrite-long", "text": "a REWRITE of more bytes is unsuccessful", "observable": "yes", "restricts": "no"},
+  {"id": "logic-error", "text": "the EC-I-O-LOGIC-ERROR exception condition is set to exist for both", "observable": "yes", "restricts": "no"},
+  {"id": "release-short", "text": "a RELEASE of fewer bytes sets EC-SORT-MERGE-RELEASE to exist and is unsuccessful", "observable": "yes", "restricts": "no"},
+  {"id": "release-long", "text": "a RELEASE of more bytes does the same", "observable": "yes", "restricts": "no"},
+  {"id": "limits", "text": "records of integer-4 and of integer-5 bytes are written, rewritten and released", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-13_16_41_3-19", "test-digest": "77fd02084f71e29a", "shows": ["write"], "how": "read", "reader": "opus"},
-  {"test": "2014-GR-13_18_43_3-19", "test-digest": "1398ef5a56130639", "shows": ["rewrite", "logic-error", "release"], "how": "read", "reader": "claude-sonnet-5-6"},
-  {"test": "2014-GR-13_18_43_3-19-2", "test-digest": "01ed85b636982fcf", "shows": ["rewrite", "logic-error", "release"], "how": "read", "reader": "claude-sonnet-5-6"}]}
+  {"test": "2002-GR-13_16_41_3-19", "test-digest": "77fd02084f71e29a", "shows": ["write-short", "write-long"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-13_18_43_3-19", "test-digest": "1398ef5a56130639", "shows": ["write-short", "write-long", "rewrite-short", "rewrite-long", "logic-error"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-13_18_43_3-19-2", "test-digest": "01ed85b636982fcf", "shows": ["release-short"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-13_18_43_3-19-3", "test-digest": "defb0841b91debc2", "shows": ["release-long"], "how": "read", "reader": "opus"},
+  {"test": "record_lengths_at_the_limits_are_written", "test-digest": "334742abf4f8a124", "shows": ["limits"], "how": "read", "reader": "opus"}]}

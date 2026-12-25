@@ -4,6 +4,7 @@
   {"id": "function-ok", "text": "an alphanumeric function is accepted", "observable": "yes", "restricts": "no"},
   {"id": "same-storage", "text": "identifier-1 and record-name-1 that refer to the same storage area are refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "e85-seq-write-from-alphanumeric-function", "test-digest": "18ff24c9d54cb2ed", "shows": ["function-ok"], "how": "read", "reader": "opus"},
   {"test": "pb7031_read_into_use_at_end_and_rewrite_from_85", "test-digest": "c3e68cd51ef5950e", "shows": [], "how": "read", "reader": "opus", "places": 2},
   {"test": "pb7032_indexed_sequential_statements_85", "test-digest": "e8be07b10ff103d9", "shows": ["function-ok"], "how": "read", "reader": "opus", "places": 2},
   {"test": "pb7032_relative_sequential_statements_85", "test-digest": "b1f507d8601e5d29", "shows": ["function-ok"], "how": "read", "reader": "opus", "places": 2},

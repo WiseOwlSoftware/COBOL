@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb9540_saved_next_group_not_set_by_final_group_85
-      *> rules: [1985-GR-XIII.3.10.8-3, 1985-GR-XIII.3.16.4-4]
+      *> rules: [1985-GR-XIII.3.10.8-3, 1985-GR-XIII.3.16.4-4,
+      *>    1985-GR-XIII.3.10.8-6]
       *> accept: [85]
       *> requires: [A.4.11]
       *> source-format: fixed

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: e85-rel-start-without-invalid-key
-      *> rules: [1985-GR-VIII.4.7.4-7, 1985-FMT-VIII.4.7.2]
+      *> rules: [1985-GR-VIII.4.7.4-7, 1985-FMT-VIII.4.7.2,
+      *>    1985-SR-VIII.4.7.3-3]
       *> accept: [85]
       *> source-format: fixed
       *>---

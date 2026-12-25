@@ -4,6 +4,8 @@
   {"id": "page", "text": "b) f) the page heading before the first body group and first on each new page; the page footing last on each page", "observable": "yes", "restricts": "no"},
   {"id": "page-except", "text": "b) f) no page heading or page footing on a page that holds only the report heading or only the report footing", "observable": "yes", "restricts": "no"},
   {"id": "no-generate", "text": "a) f) g) no heading or footing when no GENERATE was executed between INITIATE and TERMINATE", "observable": "yes", "restricts": "no"},
+  {"id": "cf-no-generate", "text": "e 2) no control footing at TERMINATE when no GENERATE was executed", "observable": "yes", "restricts": "no"},
+  {"id": "pf-rf", "text": "a report footing not on a page by itself immediately follows the page footing of the last page", "observable": "yes", "restricts": "no"},
   {"id": "ch", "text": "c) control headings at the first GENERATE and before the detail after a control break", "observable": "yes", "restricts": "no"},
   {"id": "or-page", "text": "c) OR PAGE: printed in addition after each page advance", "observable": "yes", "restricts": "no"},
   {"id": "or-page-not", "text": "c) provided that the page advance did not take place just before a control footing at a lower control level", "observable": "no", "restricts": "no", "clause": "§2023:13.18.57.4 GR7d.4", "quote": "If the body group is a control footing, the upper limit is the line following the last line of the lowest-level control heading with an OR PAGE phrase at the same level as the control footing, or higher"},
@@ -13,8 +15,8 @@
  "pairs": [
   {"test": "2002-GR-13_16_55_3-6", "test-digest": "bdcc226d6e47dd29", "shows": ["report", "ch", "de", "cf"], "how": "read", "reader": "opus"},
   {"test": "GR-13_18_57_4-6", "test-digest": "6cde6f01a7adaf99", "shows": ["report", "ch", "de", "cf"], "how": "read", "reader": "opus"},
-  {"test": "g2-type-groups-print-in-generate-terminate", "test-digest": "13b5b9a6f84b8045", "shows": ["report", "no-generate", "de"], "how": "read", "reader": "opus"},
-  {"test": "g85_bf35_05", "test-digest": "7ec082503c1a92ce", "shows": ["report", "page", "page-except", "de"], "how": "read", "reader": "opus"},
+  {"test": "g2-type-groups-print-in-generate-terminate", "test-digest": "13b5b9a6f84b8045", "shows": ["report", "no-generate", "pf-rf", "de"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf35_05", "test-digest": "7ec082503c1a92ce", "shows": ["report", "page", "page-except", "pf-rf", "de"], "how": "read", "reader": "opus"},
   {"test": "g85_f29_08", "test-digest": "e530a5f7804f009a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb9110_or_page_heading_next_group", "test-digest": "2f7608eb8e4e3fa2", "shows": ["or-page", "de"], "how": "read", "reader": "opus"},
   {"test": "report_type_every_spelling", "test-digest": "660fa34fc0bf9617", "shows": ["page", "order"], "how": "read", "reader": "opus"}]}

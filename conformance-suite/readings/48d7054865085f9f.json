@@ -2,13 +2,17 @@
  "parts": [
   {"id": "open", "text": "An opening pseudo-text delimiter shall be immediately preceded by a space", "observable": "yes", "restricts": "yes"},
   {"id": "close", "text": "a closing pseudo-text delimiter shall be immediately followed by one of the separators space, comma, semicolon, or period", "observable": "yes", "restricts": "yes"},
-  {"id": "balanced", "text": "Pseudo-text delimiters may appear only in balanced pairs delimiting pseudo-text.", "observable": "yes", "restricts": "yes"}],
+  {"id": "balanced", "text": "Pseudo-text delimiters may appear only in balanced pairs delimiting pseudo-text.", "observable": "yes", "restricts": "yes"},
+  {"id": "close-space", "text": "a closing pseudo-text delimiter followed by a space is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "close-comma", "text": "a closing pseudo-text delimiter followed by a comma is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "close-semicolon", "text": "a closing pseudo-text delimiter followed by a semicolon is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "close-period", "text": "a closing pseudo-text delimiter followed by a period is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-8_3_2-6", "test-digest": "8b9083c5d659b1d7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_3_2-6", "test-digest": "8b9083c5d659b1d7", "shows": ["close-space", "close-comma", "close-semicolon", "close-period"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-8_3_2-6", "test-digest": "495505f1c2c15fe6", "shows": ["open"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-8_3_2-6-2", "test-digest": "4c6b4095c69fb277", "shows": ["balanced"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-8_3_2-6-2-control", "test-digest": "a3da31ba696bb562", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-SR-8_3_2-6-control", "test-digest": "ce6ecc2ec80f632f", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "SR-8_3_5-6", "test-digest": "873d4bfda7e5011b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-8_3_5-6", "test-digest": "873d4bfda7e5011b", "shows": ["close-space", "close-semicolon", "close-period"], "how": "read", "reader": "opus"},
   {"test": "pb1353-pseudo-text-delimiter-glued", "test-digest": "b472082169196da6", "shows": ["close"], "how": "read", "reader": "opus"},
   {"test": "pb1353-pseudo-text-delimiter-glued-control", "test-digest": "465ca359c60b0c0a", "shows": [], "how": "read", "reader": "opus"}]}

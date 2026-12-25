@@ -1,14 +1,17 @@
 {"rule-digest": "48f3ad0eec267343",
  "parts": [
-  {"id": "relation", "text": "a relation condition in which both operands are literals or arithmetic or boolean expressions containing only literal terms", "observable": "yes", "restricts": "no"},
+  {"id": "literals", "text": "a relation condition in which both operands are literals", "observable": "yes", "restricts": "no"},
+  {"id": "arithmetic", "text": "arithmetic expressions containing only literal terms", "observable": "yes", "restricts": "no"},
+  {"id": "boolean-expressions", "text": "boolean expressions containing only literal terms", "observable": "yes", "restricts": "no"},
   {"id": "category", "text": "The operands shall be of the same category", "observable": "yes", "restricts": "yes"},
   {"id": "operators", "text": "If literals are specified and they are not numeric literals, the relational operator shall be one of those for equality", "observable": "yes", "restricts": "yes"},
-  {"id": "simple", "text": "a boolean condition in which all operands are boolean literals; a defined condition", "observable": "yes", "restricts": "no"},
+  {"id": "boolean-condition", "text": "a boolean condition in which all operands are boolean literals", "observable": "yes", "restricts": "no"},
+  {"id": "defined", "text": "a defined condition", "observable": "yes", "restricts": "no"},
   {"id": "complex", "text": "a complex condition formed by combining the above forms", "observable": "yes", "restricts": "no"},
   {"id": "abbreviated", "text": "Abbreviated combined relation conditions shall not be specified", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "cce-abbreviated-relation", "test-digest": "b201812defcddc91", "shows": ["abbreviated"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "cce-operands-of-two-categories", "test-digest": "14652e81aadeb006", "shows": ["category"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "cce-ordering-of-alphanumeric-literals", "test-digest": "118069358e68f6c5", "shows": ["operators"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "cce_relations_well_formed", "test-digest": "017eed954c72d9cd", "shows": ["relation", "complex"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "g2cce01_permitted_forms", "test-digest": "f85684eb6013bf6d", "shows": ["relation", "simple", "complex"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "cce-abbreviated-relation", "test-digest": "b201812defcddc91", "shows": ["abbreviated"], "how": "read", "reader": "opus"},
+  {"test": "cce-operands-of-two-categories", "test-digest": "14652e81aadeb006", "shows": ["category"], "how": "read", "reader": "opus"},
+  {"test": "cce-ordering-of-alphanumeric-literals", "test-digest": "118069358e68f6c5", "shows": ["operators"], "how": "read", "reader": "opus"},
+  {"test": "cce_relations_well_formed", "test-digest": "017eed954c72d9cd", "shows": ["literals", "arithmetic", "complex"], "how": "read", "reader": "opus"},
+  {"test": "g2cce01_permitted_forms", "test-digest": "f85684eb6013bf6d", "shows": ["literals", "arithmetic", "boolean-expressions", "boolean-condition", "defined", "complex"], "how": "read", "reader": "opus"}]}

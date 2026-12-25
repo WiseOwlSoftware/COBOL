@@ -10,8 +10,8 @@
       *> §2023:13.18.35.3 SR6 "If any two or more lines, or groups of
       *> lines, overlap each other, they shall each be subject to a
       *> different PRESENT WHEN clause."
-      *> The group of lines is lines 7 and 9, and line 8, a higher number
-      *> than 7, stands inside it.
+      *> The group of lines is lines 7 and 9, and the marked line is line
+      *> 9 too.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. C13RLN07.
        ENVIRONMENT DIVISION.
@@ -27,7 +27,7 @@
        01  D1 TYPE DE.
            03  LINE 7 OCCURS 2 TIMES STEP 2.
                05  COLUMN 1 PIC X VALUE "A".
-<<         03  LINE 8.
+<<         03  LINE 9.
                05  COLUMN 1 PIC X VALUE "B".
        PROCEDURE DIVISION.
        MAIN-P.

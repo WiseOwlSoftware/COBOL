@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: e85-rel-merge-using-random-control
-      *> rules: [1985-SR-VIII.2.4.3-4]
+      *> rules: [1985-SR-VIII.2.4.3-4, 1985-GR-VIII.4.4.4-3]
       *> accept: [85]
       *> source-format: fixed
       *>---

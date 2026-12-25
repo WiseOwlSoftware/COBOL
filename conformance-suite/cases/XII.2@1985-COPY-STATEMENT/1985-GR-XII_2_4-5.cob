@@ -5,6 +5,10 @@
       *> files: [LIBA.cpy]
       *> source-format: fixed
       *>---
+      *> The library text writes ONE and TWO with a comma, with a
+      *> semicolon and with six spaces between them. A separator comma, a
+      *> separator semicolon and a sequence of separator spaces each
+      *> count as one space, so pseudo-text-1 matches each time.
       *> §1985:XII.2.4 GR5 (THE COPY STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed

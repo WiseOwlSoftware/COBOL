@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: all_subscript_of_a_sorted_table_left_out
-*> rules: [SR-8.4.2.3.3-6, 2014-SR-8.4.1.2.2-6]
+*> rules: [SR-8.4.2.3.3-6, 2014-SR-8.4.1.2.2-6, SR-8.4.2.3.3-5]
 *> accept: {from: 2014}
 *> source-format: free
 *>---

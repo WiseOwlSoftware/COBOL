@@ -4,6 +4,8 @@
       *> accept: [85]
       *> source-format: fixed
       *>---
+      *> SUBP contains SUBIN directly and SUBDEEP indirectly: the name
+      *> SUBP refers to nothing in either of them.
       *> §1985:X.1.3.8.1 SR3 (Scope of Names). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
@@ -49,6 +51,17 @@
                ON EXCEPTION DISPLAY "SUBP NOT IN SUBIN SCOPE"
                NOT ON EXCEPTION DISPLAY "SUBP REACHED FROM SUBIN"
            END-CALL.
+           CALL "SUBDEEP".
            EXIT PROGRAM.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUBDEEP.
+       PROCEDURE DIVISION.
+       P1.
+           CALL "SUBP"
+               ON EXCEPTION DISPLAY "SUBP NOT IN SUBDEEP SCOPE"
+               NOT ON EXCEPTION DISPLAY "SUBP REACHED FROM SUBDEEP"
+           END-CALL.
+           EXIT PROGRAM.
+       END PROGRAM SUBDEEP.
        END PROGRAM SUBIN.
        END PROGRAM SUBP.

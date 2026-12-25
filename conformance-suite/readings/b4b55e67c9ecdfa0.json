@@ -4,4 +4,4 @@
   {"id": "except", "text": "except programs it directly contains", "observable": "yes", "restricts": "no"},
   {"id": "except-indirect", "text": "except programs it indirectly contains", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-SR-X_1_3_8_1-3", "test-digest": "e461930d6f0741b1", "shows": ["any", "except"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-SR-X_1_3_8_1-3", "test-digest": "c413832e56cd0b9a", "shows": ["any", "except", "except-indirect"], "how": "read", "reader": "opus"}]}

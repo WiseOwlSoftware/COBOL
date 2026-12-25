@@ -5,6 +5,10 @@
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *>---
+      *> The page has three lines. AA is presented at the first GENERATE
+      *> (1), after the control breaks at 3 and 8, and after the page
+      *> advances at 4 and 7: a second break and a second page advance
+      *> present it again. The other details have spaces.
       *> §1985:XIII.3.13.4 GR1 (THE GROUP INDICATE CLAUSE). An output
       *> test: the program must translate and run at 85 and DISPLAY
       *> exactly the lines its .out holds, the outcome the rule
@@ -59,6 +63,15 @@
            MOVE 4 TO WS-N.
            GENERATE DL.
            MOVE 5 TO WS-N.
+           GENERATE DL.
+           MOVE 6 TO WS-N.
+           GENERATE DL.
+           MOVE 7 TO WS-N.
+           GENERATE DL.
+           MOVE "C" TO WS-K.
+           MOVE 8 TO WS-N.
+           GENERATE DL.
+           MOVE 9 TO WS-N.
            GENERATE DL.
            TERMINATE RPT.
            CLOSE RPT-FILE.

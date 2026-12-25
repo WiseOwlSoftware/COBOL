@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: RV-15_23_4-1
-      *> rules: [RV-15.23.4-1, RV-15.23.1-p1, RV-15.6-T21.17]
-      *> accept: {from: 2023}
+      *> rules: [RV-15.23.4-1, RV-15.23.1-p1, RV-15.6-T21.17,
+      *>    2002-RV-15.18-p1, 2014-RV-15.20-p1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2023:15.23.4 RV1 (DATE-TO-YYYYMMDD function). An output test:

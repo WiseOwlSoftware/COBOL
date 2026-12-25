@@ -1,11 +1,16 @@
 {"rule-digest": "058f7accf7135529",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "a directive other than EVALUATE and IF shall be specified on one line", "observable": "yes", "restricts": "yes"},
+  {"id": "if", "text": "except for the IF directive", "observable": "yes", "restricts": "no"},
+  {"id": "evaluate", "text": "except for the EVALUATE directive", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "SR-7_3_3-1", "test-digest": "566780c9f99257c8", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "conditional_compilation", "test-digest": "a102b964e55a37fe", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "define_directive_on_one_line", "test-digest": "9dbfbc06f137909a", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "g2cd01_one_line_directives", "test-digest": "041fb962eeb6a537", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb1360-define-directive-continued-fixed", "test-digest": "ccf81a2e96e922f9", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb1360-display-directive-continued-fixed", "test-digest": "fe6163866012f412", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "suite23_display_directives_well_formed", "test-digest": "124f15b2100245d5", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "SR-7_3_3-1", "test-digest": "566780c9f99257c8", "shows": ["if"], "how": "read", "reader": "opus"},
+  {"test": "conditional_compilation", "test-digest": "a102b964e55a37fe", "shows": ["if"], "how": "read", "reader": "opus"},
+  {"test": "define_directive_on_one_line", "test-digest": "9dbfbc06f137909a", "shows": ["if"], "how": "read", "reader": "opus"},
+  {"test": "evaluate_directive_each_phrase_on_its_line", "test-digest": "a9ef67fb0ec83444", "shows": ["evaluate"], "how": "read", "reader": "opus"},
+  {"test": "g2cd01_one_line_directives", "test-digest": "041fb962eeb6a537", "shows": ["if"], "how": "read", "reader": "opus"},
+  {"test": "pb1360-define-directive-continued-fixed", "test-digest": "ccf81a2e96e922f9", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1360-define-directive-continued-fixed-control", "test-digest": "2d5fbf4cad074a9e", "shows": ["if"], "how": "read", "reader": "opus"},
+  {"test": "pb1360-display-directive-continued-fixed", "test-digest": "fe6163866012f412", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1360-display-directive-continued-fixed-control", "test-digest": "403ac15e6761ec27", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite23_display_directives_well_formed", "test-digest": "124f15b2100245d5", "shows": [], "how": "read", "reader": "opus"}]}

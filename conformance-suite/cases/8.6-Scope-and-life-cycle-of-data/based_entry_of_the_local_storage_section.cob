@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: based_entry_of_the_local_storage_section
       *> rules: [GR-8.6.5-p1, GR-8.6.5-p3, 2014-GR-8.6.4-p1,
-      *>    2014-GR-8.6.4-p3, 2002-GR-8.6.4-p1, 2002-GR-8.6.4-p3]
+      *>    2014-GR-8.6.4-p3, 2002-GR-8.6.4-p1, 2002-GR-8.6.4-p3,
+      *>    2002-SR-13.14.2-15, 2014-SR-13.16.2-16, SR-13.16.3-16]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
