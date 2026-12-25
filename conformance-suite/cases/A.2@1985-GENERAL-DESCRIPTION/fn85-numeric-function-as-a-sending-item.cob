@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: fn85-numeric-function-as-a-sending-item
-      *> rules: [1989-GR-A.2.3-2, 1985-SR-IV.4.3.8.3.3-4]
+      *> rules: [1989-GR-A.2.3-2, 1985-SR-IV.4.3.8.3.3-4,
+      *>    1985-GR-IV.4.3.4-p3]
       *> flag: {kind: syntax, at: [85],
       *>    why: "the type of each function is in its definition, and
       *>    the sending operand of a MOVE is visibly no arithmetic

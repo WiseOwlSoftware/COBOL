@@ -2,7 +2,9 @@
  "parts": [
   {"id": "begin", "text": "the header begins a section", "observable": "yes", "restricts": "no"},
   {"id": "config", "text": "CONFIGURATION SECTION.", "observable": "yes", "restricts": "no"},
-  {"id": "io", "text": "INPUT-OUTPUT SECTION.", "observable": "yes", "restricts": "no"}],
+  {"id": "io", "text": "INPUT-OUTPUT SECTION.", "observable": "yes", "restricts": "no"},
+  {"id": "only", "text": "no other section header is permissible in the Environment Division", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-III_2-p274", "test-digest": "7ee239998592041a", "shows": ["begin", "config", "io"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-III_2-p275-other-header-85", "test-digest": "02c0d2761fde9fce", "shows": ["only"], "how": "read", "reader": "opus"},
   {"test": "pb7028_section_header_forms_85", "test-digest": "36b70a674b204235", "shows": ["begin", "config"], "how": "read", "reader": "opus"}]}

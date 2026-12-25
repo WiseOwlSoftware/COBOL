@@ -159,10 +159,11 @@ each sentence ([§1985:IV.4.2.1 SR3](../../../../standard/1985/section-iv/#iv-4-
 ## Proven by
 
 <!-- generated:proven-by -->
-47 conformance-suite test(s) name a rule of this entry in their header:
+48 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/7.1@2002-Text-manipulation/pb8146-statement-pseudo-text-literal`
 - `conformance-suite/cases/8.3.5-Separators/l1c17_colon_separator`
+- `conformance-suite/cases/8.3.5-Separators/l1c17_parentheses_balanced`
 - `conformance-suite/cases/8.3.5-Separators/l1c17_separator_spaces`
 - `conformance-suite/cases/8.3.5-Separators/parentheses-around-a-move-operand`
 - `conformance-suite/cases/8.3.5-Separators/parentheses-around-a-move-operand-control`

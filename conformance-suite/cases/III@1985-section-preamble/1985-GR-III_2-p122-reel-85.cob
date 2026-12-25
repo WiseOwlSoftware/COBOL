@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: 1985-GR-III_2-p122-reel-85
-      *> rules: [1985-GR-III.2-p122, 1985-GR-III.2-p92]
+      *> rules: [1985-GR-III.2-p122, 1985-GR-III.2-p92,
+      *>    1985-GR-III.2-p205]
       *> accept: [85]
       *> requires: [A.3-28, A.3-32, A.3-34]
       *> source-format: fixed
@@ -16,7 +17,9 @@
       *> would be the CLOSE of a file that is not open, 42, which the
       *> USE procedure shows, and then the run ends. In the extend mode
       *> a WRITE after CLOSE REEL succeeds (00, not 48) and adds the
-      *> record after the two before it, and the CLOSE succeeds.
+      *> record after the two before it, a WRITE after CLOSE UNIT
+      *> likewise, and the CLOSE succeeds. A file opened EXTEND is in
+      *> the output mode too (p205), so the same lines show that mode.
       *> A CLOSE with the phrase shows only its status class, 0: it is
       *> 07 on a non-reel/unit medium and 00 on a reel/unit one
       *> (§1985:VII.1.3.5), and which medium the literal names is the
@@ -69,10 +72,15 @@
            MOVE "CCCC" TO R.
            WRITE R.
            DISPLAY "EXTEND WRITE " FS.
+           CLOSE F UNIT.
+           DISPLAY "EXTEND CLOSE UNIT " FS (1:1).
+           MOVE "DDDD" TO R.
+           WRITE R.
+           DISPLAY "EXTEND WRITE " FS.
            CLOSE F.
            DISPLAY "EXTEND CLOSE " FS.
            OPEN INPUT F.
-           PERFORM 3 TIMES
+           PERFORM 4 TIMES
                READ F AT END DISPLAY "END OF FILE"
                    NOT AT END DISPLAY "READ " R
                END-READ

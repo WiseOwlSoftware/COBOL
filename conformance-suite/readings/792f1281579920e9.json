@@ -1,7 +1,13 @@
 {"rule-digest": "792f1281579920e9",
  "parts": [
-  {"id": "out-transfer", "text": "a transfer of control out of the input or output procedure", "observable": "yes", "restricts": "no"},
-  {"id": "in-transfer", "text": "a transfer of control into it from the rest of the Procedure Division", "observable": "yes", "restricts": "no"},
-  {"id": "paragraph-name", "text": "a paragraph-name in INPUT PROCEDURE or OUTPUT PROCEDURE", "observable": "yes", "restricts": "no"}],
+  {"id": "input-out", "text": "a transfer of control out of the input procedure", "observable": "yes", "restricts": "no"},
+  {"id": "output-out", "text": "a transfer of control out of the output procedure of a SORT", "observable": "yes", "restricts": "no"},
+  {"id": "merge-out", "text": "a transfer of control out of the output procedure of a MERGE", "observable": "yes", "restricts": "no"},
+  {"id": "input-in", "text": "a transfer of control into the input procedure from the rest of the Procedure Division", "observable": "yes", "restricts": "no"},
+  {"id": "output-in", "text": "a transfer of control into the output procedure from the rest of the Procedure Division", "observable": "yes", "restricts": "no"},
+  {"id": "input-name", "text": "a paragraph-name in the INPUT PROCEDURE phrase", "observable": "yes", "restricts": "no"},
+  {"id": "output-name", "text": "a paragraph-name in the OUTPUT PROCEDURE phrase", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-SR-B_2_1-97", "test-digest": "551b635ce8ab5423", "shows": ["out-transfer", "in-transfer", "paragraph-name"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-SR-B_2_1-97", "test-digest": "551b635ce8ab5423", "shows": ["input-out", "input-in", "input-name", "output-name"], "how": "read", "reader": "opus"},
+  {"test": "pb5104_release_return_through_goto_85", "test-digest": "d2bdf3816cab2271", "shows": ["input-out", "output-out", "input-in", "output-in"], "how": "read", "reader": "opus"},
+  {"test": "pb6007-merge-output-reach-out-and-back-85-control", "test-digest": "44c7bf19db984f65", "shows": ["merge-out", "output-in", "output-name"], "how": "read", "reader": "opus"}]}
