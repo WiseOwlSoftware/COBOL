@@ -701,7 +701,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     {
         foreach (var a in argCtxs)
             if (!_operandArguments.Contains(a) && KeywordWordContext(a)?.Parent is Core.DataReferenceContext dref)
-                ctx.Data.State.ResolvedOperands.RecordKeyword(dref);
+                ctx.Data.State.ResolvedOperands.RecordNoReference(dref);
     }
 
     /// <summary>The intrinsic function <paramref name="written"/> names, in <see cref="BindFunctionResult"/>'s dispatch order: a user-defined
