@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: unary-operator-after-a-subscript-without-parenthesis-control
-      *> rules: [2002-SR-8.8.1.1-5, 2014-SR-8.8.1.1-5]
-      *> accept: [2002, 2014]
+      *> rules: [2002-SR-8.8.1.1-5, 2014-SR-8.8.1.1-5,
+      *>    GR-8.8.1.2-5]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> The control of

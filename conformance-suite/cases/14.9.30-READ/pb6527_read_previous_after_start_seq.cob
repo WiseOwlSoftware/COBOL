@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb6527_read_previous_after_start_seq
       *> rules: [GR-14.9.30.4-21, SR-14.9.41.3-2, 2014-GR-9.1.7.1-p1,
-      *>    2014-GR-14.9.29.3-19, 2002-GR-14.8.29.3-18]
+      *>    2014-GR-14.9.29.3-19, 2002-GR-14.8.29.3-18,
+      *>    GR-9.1.13.7-6, 2014-GR-9.1.12.6-6, 2002-GR-9.1.12.6-6]
       *> accept: {from: 2002}
       *> constructs: [start-first-last-2002]
       *> requires: [A.3-39, A.4.12]
@@ -29,6 +30,10 @@
       *>   after that unsuccessful START is unsuccessful with '46'
       *>   (GR21's opening sentence); it is not the at end condition.
       *>   The USE procedure of EMPF resumes after that statement.
+      *>   EMPF is opened again: the first READ PREVIOUS is at end, '10',
+      *>   and the second follows an unsuccessful READ: '46', not '10'
+      *>   again (§2023:9.1.13.7 GR6 b), §2014:9.1.12.6 GR6 b),
+      *>   §2002:9.1.12.6 GR6 b)).
       *> Every other statement succeeds: I-O status '00'.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB6527RP.
@@ -96,5 +101,11 @@
            READ EMPF PREVIOUS AT END DISPLAY "AT END"
            END-READ
            DISPLAY "EMPTY PREV " FS
+           CLOSE EMPF
+           OPEN INPUT EMPF
+           READ EMPF PREVIOUS AT END DISPLAY "EMPTY AT END " FS
+           END-READ
+           READ EMPF PREVIOUS
+           DISPLAY "PREV AFTER AT END " FS
            CLOSE EMPF
            STOP RUN.

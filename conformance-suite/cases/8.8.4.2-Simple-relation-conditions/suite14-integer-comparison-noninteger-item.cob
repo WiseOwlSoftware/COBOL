@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: suite14-integer-comparison-noninteger-item
       *> rules: [2002-SR-8.8.4.1.1.4-p1, 2014-SR-8.8.4.1.1.4-p1,
-      *>    SR-8.8.4.2.5-p1, 2002-SR-8.8.4.1.1-6, 2014-SR-8.8.4.1.1-6]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>    SR-8.8.4.2.5-p1, 2002-SR-8.8.4.1.1-6, 2014-SR-8.8.4.1.1-6,
+      *>    GR-8.8.4.2.1-6]
+      *> flag: {kind: syntax, at: {from: 2002}, why: "the descriptions
+      *>    of the two operands show that neither pair is permitted"}
       *> control: suite14_integer_comparison_control
       *> requires: [A.3-15]
       *> source-format: fixed
@@ -12,6 +14,9 @@
       *> integer numeric data item of usage display or national." The
       *> numeric operand of the marked relation is an item with a
       *> decimal position.
+      *> §2023:8.8.4.2.1 GR6 permits the comparison of "Two operands
+      *> where one is a numeric integer and the other is class
+      *> alphanumeric or national", so not of this item.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W12B6764.
        DATA DIVISION.
