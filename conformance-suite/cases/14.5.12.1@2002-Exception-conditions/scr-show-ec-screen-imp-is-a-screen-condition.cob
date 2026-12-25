@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: scr-show-ec-screen-imp-is-a-screen-condition
-*> rules: [2002-GR-14.5.12.1.5-T14.94, 2014-GR-14.6.12.1.5-T14.105, GR-14.6.13.1.6-T13.130]
+*> rules: [2002-GR-14.5.12.1.5-T14.94, 2014-GR-14.6.12.1.5-T14.105, GR-14.6.13.1.6-T13.130, GR-14.6.13.1.1-p7]
 *> accept: {from: 2002}
 *> requires: [A.4.2, A.3-46]
 *> source-format: free

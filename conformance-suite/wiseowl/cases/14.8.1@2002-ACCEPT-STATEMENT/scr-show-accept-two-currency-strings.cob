@@ -6,6 +6,7 @@
 *> requires: [A.4.2]
 *> stdin: scr-show-accept-two-currency-strings.in
 *> source-format: free
+*> portable: unverified
 *>---
 *> §2002:12.2.6.3 GR13: "The CURRENCY SIGN clause is used to specify a currency string that is placed into
 *> numeric-edited data items when they are used as receiving items and de-edited from the data item when it is used as
@@ -17,10 +18,10 @@
 *> for each, and the operator keys EUR00,005.25 in the first and $00,007.00 in the second, then the enter key. Each
 *> field holds its number beside the currency string of its own PICTURE, the string the item itself shows, so the
 *> transfers give 5.25 and 7.00, the completion is successful and NOT ON EXCEPTION is executed.
-*> The rule that a NUMVAL-C written without argument-2 needs "only one currency string for the compilation unit"
-*> (§2002:15.55.2 AR4) is a rule of a function-identifier a program writes; this program writes none. Which currency
-*> string the transfer looks for when the compilation unit has two is not in the text: the string of the item's own
-*> PICTURE is the reading under which the item accepts what it shows.
+*> WiseOwl COBOL's own reading, so the test is no part of a suite. A NUMVAL-C without argument-2 allows "only one
+*> currency string for the compilation unit" (§2002:15.55.2 AR4), and this unit has two, so the text does not say which
+*> currency string the transfer looks for. WiseOwl COBOL takes the currency string of the item's own PICTURE: the item
+*> then accepts what it shows.
 *> A compiler that refuses the program for its two CURRENCY SIGN clauses, or that reads both fields with one
 *> currency string and leaves the other field as inconsistent data, fails. The standard input holds the keys of the
 *> operator; a line end is the enter key. The record is AUTO, so the cursor goes to the second field when the first

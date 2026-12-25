@@ -7,11 +7,12 @@
 *>---
 *> §2002:13.16.14.3 GR14: "If the COLUMN clause does not specify PLUS or MINUS, the clause gives the column number
 *> relative to the first column of the screen record. A column number of 1 represents the first column of the screen
-*> record." The item has three characters from column 3. A second item is put beside the first or on it. §2002:14.8.10.3
-*> GR12: "If two or more of these elementary screen items overlap, the EC-SCREEN-FIELD-OVERLAP exception condition is
-*> set to exist." The DISPLAY is then unsuccessful (GR18) and executes its ON EXCEPTION phrase, so the result tells
-*> which positions the item takes. Columns 3 and 5 are taken, columns 2 and 6 are free. A compiler that counts from 0,
-*> or from the preceding item, prints another line.
+*> record." The item has three characters from column 3. A second item is put beside the first or on it.
+*> §2002:14.8.10.3 GR12: "If two or more of these elementary screen items overlap, the EC-SCREEN-FIELD-OVERLAP
+*> exception condition is set to exist." The DISPLAY is then unsuccessful (GR18) and executes its ON EXCEPTION phrase,
+*> so the result tells which positions the item takes. Columns 3 and 5 are taken, columns 2 and 6 are free. A compiler
+*> that takes the number as a distance from the preceding item prints another line. That column 1 is the first column
+*> of the record is shown by the test scr-show-accept-at-a-position: here both items would move alike.
 *> The later texts have the same rule: §2014:13.18.14.3 GR14, §2023:13.18.14.4 GR14.
 >>TURN EC-SCREEN CHECKING ON
 IDENTIFICATION DIVISION.
