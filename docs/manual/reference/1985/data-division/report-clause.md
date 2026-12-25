@@ -187,8 +187,8 @@ ORDER RULER
 - `conformance-suite/cases/XIII.3.3@1985-REPORT-CLAUSE/pb5638-external-report-file-both`
 - `conformance-suite/cases/XIII.3.3@1985-REPORT-CLAUSE/pb5638-external-report-file-one-describer`
 - `conformance-suite/cases/XIII.3.3@1985-REPORT-CLAUSE/pb7034_report_clause_and_rd_forms_85`
-- `conformance-suite/cases/XIII.3.3@1985-REPORT-CLAUSE/report-of-the-containing-program-85`
-- `conformance-suite/cases/XIII.3.3@1985-REPORT-CLAUSE/report-of-the-containing-program-85-control`
+- `conformance-suite/cases/XIII.3.3@1985-REPORT-CLAUSE/report-of-the-preceding-program-85`
+- `conformance-suite/cases/XIII.3.3@1985-REPORT-CLAUSE/report-of-the-preceding-program-85-control`
 - `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/open-85-report-file-i-o`
 - `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/open-85-report-file-input`
 <!-- /generated:proven-by -->

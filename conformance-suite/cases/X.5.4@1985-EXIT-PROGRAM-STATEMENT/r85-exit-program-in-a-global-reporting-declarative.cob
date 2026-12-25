@@ -12,7 +12,8 @@
       *> specified." §1985:X.5.4.4 GR4: it "must not be executed while
       *> executing within the range of a declarative procedure in which
       *> the GLOBAL phrase is specified".
-      *> The declarative is USE GLOBAL BEFORE REPORTING. The control
+      *> The declarative is USE GLOBAL BEFORE REPORTING, and the
+      *> GENERATE statement executes it. The control
       *> has the same EXIT PROGRAM and no GLOBAL phrase.
       *> Fails if only the USE GLOBAL statement for input-output errors
       *> is looked at.
@@ -50,6 +51,7 @@
        S-P.
            OPEN OUTPUT P.
            INITIATE RP.
+           GENERATE DET.
            TERMINATE RP.
            CLOSE P.
            EXIT PROGRAM.

@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: inspect-format-3-second-counter-alphanumeric-control
       *> rules: [SR-14.9.22.3-5, 2014-SR-14.9.21.2-5,
-      *>    2002-SR-14.8.21.2-5]
-      *> accept: {from: 2002}
+      *>    2002-SR-14.8.21.2-5, 1985-SR-VI.6.18.3-6]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> The control of inspect-format-3-second-counter-alphanumeric:

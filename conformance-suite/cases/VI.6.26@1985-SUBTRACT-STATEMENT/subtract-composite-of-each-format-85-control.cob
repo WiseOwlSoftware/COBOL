@@ -6,17 +6,18 @@
       *>---
       *> §1985:VI.6.26.3 SR3: "In format 2 the composite of operands is
       *> determined by using all of the operands in a given statement
-      *> excluding the data items that follow the word GIVING": A and B
-      *> make 10 digits, and 19 with C. "In format 3 the composite of
+      *> excluding the data items that follow the word GIVING": W1, A
+      *> and B make 10 digits, and 19 with C. "In format 3 the composite of
       *> operands is determined separately for each pair of
       *> corresponding data items": the pair X has 10 digits, the pair
       *> Y has 9, both together 19. Both statements are legal: C is 12
-      *> - 7, X is 12 - 7, Y is .75 - .25. Fails if the item after
+      *> - (0 + 7), X is 12 - 7, Y is .75 - .25. Fails if the item after
       *> GIVING counts, or if one composite is made of all pairs.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUBCOMPC.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
+       01  W1 PIC 9 VALUE 0.
        01  A PIC 9(10) VALUE 7.
        01  B PIC 9(10) VALUE 12.
        01  V PIC V9(9) VALUE 0.
@@ -37,7 +38,7 @@
        01  Y-E PIC 9.99.
        PROCEDURE DIVISION.
        MAIN-P.
-           SUBTRACT A FROM B GIVING C.
+           SUBTRACT W1 A FROM B GIVING C.
            SUBTRACT CORRESPONDING G1 FROM G2.
            MOVE C TO C-E.
            MOVE X OF G2 TO X-E.
