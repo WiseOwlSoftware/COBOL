@@ -25,6 +25,6 @@
   {"test": "l1c27_global_report_counters", "test-digest": "56dfa573b1a7b979", "shows": ["file", "report", "subordinate"], "how": "read", "reader": "opus"},
   {"test": "names_of_an_object_definition_are_global", "test-digest": "76e9b5606c9f7714", "shows": ["object-constant", "object-data-factory", "object-data-instance", "object-record", "object-file", "object-type"], "how": "read", "reader": "opus"},
   {"test": "pb1047_global_constant_nearer_data_name", "test-digest": "532bef9541c3bc51", "shows": ["constant", "subordinate"], "how": "read", "reader": "opus"},
-  {"test": "pb1086_inherited_factory_file_is_distinct", "test-digest": "fa6262d0150d1e6a", "shows": ["object-data-factory", "object-record", "object-file"], "how": "read", "reader": "opus"},
+  {"test": "pb1086_inherited_factory_file_is_distinct", "test-digest": "b39119086ec3a96a", "shows": ["object-data-factory", "object-record", "object-file"], "how": "read", "reader": "opus"},
   {"test": "pb7907_record_key_name_nearest_declaring_element", "test-digest": "f26f57cec4d88650", "shows": ["file", "subordinate"], "how": "read", "reader": "opus"},
   {"test": "suite14_global_record_and_object_constant", "test-digest": "6b8d1fad8e9b265b", "shows": ["record", "subordinate", "object-constant"], "how": "read", "reader": "opus"}]}

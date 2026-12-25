@@ -4,4 +4,5 @@
   {"id": "cd-name", "text": "a cd-name is a user-defined word", "observable": "yes", "restricts": "no"},
   {"id": "obsolete", "text": "the cd-name is an obsolete element, which the compiler can flag", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "obsolete-2002-communication", "test-digest": "5db34cbb09a354f4", "shows": ["cd-name", "obsolete"], "how": "read", "reader": "opus"}]}
+  {"test": "obsolete-2002-communication", "test-digest": "5db34cbb09a354f4", "shows": ["cd-name", "obsolete"], "how": "read", "reader": "opus"},
+  {"test": "obsolete-2002-communication-control", "test-digest": "fe4b83ced264d3e0", "shows": [], "how": "read", "reader": "opus"}]}

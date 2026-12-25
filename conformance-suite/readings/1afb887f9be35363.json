@@ -16,7 +16,7 @@
   {"id": "default", "text": "c3: every other item when DEFAULT is specified", "observable": "yes", "restricts": "no"},
   {"id": "neither", "text": "c4: every item when neither REPLACING nor VALUE is specified", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_19_3-5", "test-digest": "98d3d26bb907794e", "shows": ["filler", "redefines", "neither"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_19_3-5", "test-digest": "2420154ced7d80b1", "shows": ["filler", "redefines", "renames", "neither"], "how": "read", "reader": "opus"},
   {"test": "g85_bf13_04", "test-digest": "dc1e2f2aa10d790e", "shows": ["redefines-subordinate", "redefining-identifier", "neither"], "how": "read", "reader": "opus"},
   {"test": "initialize_index_item_and_redefining_item", "test-digest": "81a141699a37ab0c", "shows": ["invalid", "redefines-subordinate", "renames", "redefining-identifier", "redefining-subordinate", "neither"], "how": "read", "reader": "opus"},
   {"test": "initialize_items_that_receive", "test-digest": "f06b288cb38e6e4d", "shows": ["invalid", "filler", "occurrences", "value-category", "value-item", "value-table", "replacing", "default", "neither"], "how": "read", "reader": "opus"},

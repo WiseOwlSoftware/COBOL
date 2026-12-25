@@ -6,7 +6,6 @@
   {"id": "relative-ok", "text": "b) a sum equal to the page limit is accepted", "observable": "yes", "restricts": "no"},
   {"id": "relative", "text": "b) a sum greater than the page limit is not allowed", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "g85_f01_04", "test-digest": "fffedd56d1aca56d", "shows": ["absolute-ok"], "how": "read", "reader": "opus"},
   {"test": "rw85-body-and-footing-next-group-ok", "test-digest": "dfeba1e51baa1844", "shows": ["absolute-ok"], "how": "read", "reader": "opus"},
   {"test": "rw85-page-footing-next-group-not-greater", "test-digest": "6ddad1a90c8772d9", "shows": ["not-greater"], "how": "read", "reader": "opus"},
   {"test": "rw85-page-footing-next-group-past-the-page", "test-digest": "b565983aa3942587", "shows": ["past-page"], "how": "read", "reader": "opus"},

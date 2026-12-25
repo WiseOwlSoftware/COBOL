@@ -4,7 +4,6 @@
   {"id": "status", "text": "the I-O status is updated", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-IX_1_1-p1", "test-digest": "0c4e271036f9ebcb", "shows": ["ignored", "status"], "how": "read", "reader": "opus"},
-  {"test": "1985-GR-VIII_1_3_1-p1-use-85", "test-digest": "975463760be368ae", "shows": ["ignored", "status"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VIII_4_9_4-9", "test-digest": "201c3522743def0a", "shows": ["ignored", "status"], "how": "read", "reader": "opus"},
   {"test": "g85_bf26_05", "test-digest": "8b49c71e83dc0660", "shows": ["ignored", "status"], "how": "read", "reader": "opus"},
   {"test": "l1_delete_invalid_key_transfer_2023", "test-digest": "bfefba1e3eb14818", "shows": ["ignored", "status"], "how": "read", "reader": "opus"},

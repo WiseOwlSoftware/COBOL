@@ -14,5 +14,5 @@
   {"test": "every_clause_of_the_four_formats", "test-digest": "5e8a726ab3d7a5f8", "shows": ["indexed", "relative", "sequential", "sort-merge", "optional-words"], "how": "read", "reader": "opus"},
   {"test": "g2asg01_assign_using_content", "test-digest": "3d8a44e3d9fac3a6", "shows": ["assign-using"], "how": "read", "reader": "opus"},
   {"test": "record_delimiter_of_a_feature_name", "test-digest": "37ff1b3710962d4c", "shows": ["record-delimiter"], "how": "read", "reader": "opus"},
-  {"test": "record_delimiter_standard_1_varying", "test-digest": "e5ce8baffb3b1097", "shows": ["record-delimiter"], "how": "read", "reader": "opus"},
-  {"test": "suite14_file_control_optional_words", "test-digest": "ce1111bcb34ed30b", "shows": ["indexed", "relative", "prime-key-source", "optional-words"], "how": "read", "reader": "opus"}]}
+  {"test": "record_delimiter_standard_1_varying", "test-digest": "7b5ddf1a7d925bbd", "shows": ["record-delimiter"], "how": "read", "reader": "opus"},
+  {"test": "suite14_file_control_optional_words", "test-digest": "80957424bc6039a1", "shows": ["prime-key-source", "optional-words"], "how": "read", "reader": "opus"}]}

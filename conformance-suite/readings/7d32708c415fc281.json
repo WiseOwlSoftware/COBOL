@@ -12,5 +12,5 @@
  "pairs": [
   {"test": "1985-GR-VI_6_3_1_2-1", "test-digest": "a81889968b12ae96", "shows": [], "how": "read", "reader": "opus"},
   {"test": "class_condition_of_national_items_and_functions", "test-digest": "0cc9c622e133adbc", "shows": ["numeric-national"], "how": "read", "reader": "opus"},
-  {"test": "classification_from_locale_ctype", "test-digest": "d4ef3149eb414738", "shows": ["numeric", "numeric-usage", "alphabetic", "locale", "boolean-class", "alphabet"], "how": "read", "reader": "opus"},
+  {"test": "classification_from_locale_ctype", "test-digest": "6aeb97e20798b673", "shows": ["alphabetic", "locale"], "how": "read", "reader": "opus"},
   {"test": "g2_class_truth_values", "test-digest": "2ed68ab291d4b372", "shows": ["numeric", "numeric-usage", "alphabetic", "boolean-class", "alphabet"], "how": "read", "reader": "opus"}]}

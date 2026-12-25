@@ -7,5 +7,4 @@
   {"id": "no-meaning", "text": "it has no meaning in the output or extend mode", "observable": "no", "restricts": "no", "clause": "§1985:VIII.1.3.3", "quote": "The concept of a file position indicator has no meaning for a file opened in the output or extend mode."}],
  "pairs": [
   {"test": "1985-GR-IX_1_1-p1", "test-digest": "0c4e271036f9ebcb", "shows": ["set-by"], "how": "read", "reader": "opus"},
-  {"test": "1985-GR-VIII_1_3_1-p1-use-85", "test-digest": "975463760be368ae", "shows": ["set-by", "not-write", "not-rewrite"], "how": "read", "reader": "opus"},
   {"test": "e85-idx-position-kept-by-update", "test-digest": "5cf37c19d7f50a96", "shows": ["not-write", "not-rewrite", "not-delete"], "how": "read", "reader": "opus"}]}

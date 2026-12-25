@@ -4,5 +4,5 @@
   {"id": "level-1", "text": "so does the level-1 name EC-ALL", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_5_12_1_5-p3-2", "test-digest": "aeb1c80ed040fc9e", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "category-of-level-1-name", "test-digest": "028ca4143a77beed", "shows": ["level-1"], "how": "read", "reader": "opus"},
+  {"test": "category-of-level-1-name", "test-digest": "1397f3c84161d8af", "shows": ["level-1"], "how": "read", "reader": "opus"},
   {"test": "strong14_level_2_name_has_the_category_of_its_condition", "test-digest": "44a7758f9f75b24c", "shows": ["level-2"], "how": "read", "reader": "opus"}]}

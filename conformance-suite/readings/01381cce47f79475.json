@@ -3,5 +3,4 @@
   {"id": "use", "text": "without INVALID KEY the USE procedure is executed and control goes on by the rules of the USE statement", "observable": "yes", "restricts": "no"},
   {"id": "not-invalid", "text": "NOT INVALID KEY is ignored", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VIII_1_3_1-p1-use-85", "test-digest": "975463760be368ae", "shows": ["use", "not-invalid"], "how": "read", "reader": "sonnet"},
   {"test": "1985-GR-VIII_1_3_5-3", "test-digest": "11af5a3e2f4d9c41", "shows": ["use"], "how": "read", "reader": "opus"}]}

@@ -14,5 +14,4 @@
   {"test": "c13d-next-group-over-page-limit-control", "test-digest": "a180b10393b15b94", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "c13d-next-group-signed", "test-digest": "df279c1d6fb6de2e", "shows": ["unsigned"], "how": "read", "reader": "opus"},
   {"test": "c13d-next-group-signed-control", "test-digest": "469aed521d2632b5", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "g85_f01_04", "test-digest": "fffedd56d1aca56d", "shows": ["forms"], "how": "read", "reader": "sonnet"},
   {"test": "pb5079-next-group-without-line-legal", "test-digest": "923c45fb175663fa", "shows": [], "how": "read", "reader": "sonnet"}]}

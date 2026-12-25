@@ -6,5 +6,5 @@
  "pairs": [
   {"test": "2002-GR-12_2_5_3-8", "test-digest": "aeeb75b9d0b56bd6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "classification_of_a_cd_record_by_the_locale", "test-digest": "adbd854dbb7a309f", "shows": ["initial", "locale-1"], "how": "read", "reader": "opus"},
-  {"test": "classification_of_each_locale_phrase", "test-digest": "f3e3d1f2fb9703e0", "shows": ["locale-1", "locale-2"], "how": "read", "reader": "opus"},
+  {"test": "classification_of_each_locale_phrase", "test-digest": "dbd566cfb2c28690", "shows": ["initial", "locale-1", "locale-2"], "how": "read", "reader": "opus"},
   {"test": "suite14_classification_of_a_named_locale", "test-digest": "681aba18be62ca56", "shows": ["initial", "locale-1"], "how": "read", "reader": "opus"}]}

@@ -35,5 +35,4 @@
   {"test": "suite14_any_length_parameter_of_a_method", "test-digest": "84e1e6c4486c0a0d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "universal_argument_any_length_and_fixed_length", "test-digest": "79ba44971ce58b1e", "shows": ["any-length"], "how": "read", "reader": "opus"},
   {"test": "universal_argument_with_and_without_aligned", "test-digest": "c3a6b5dc86a4e2f4", "shows": ["aligned"], "how": "read", "reader": "opus"},
-  {"test": "w61b_pb1166_picture_identity", "test-digest": "5974288d5f71795e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "w67q_pb1500_universal_no_match", "test-digest": "63c4e010750c9695", "shows": ["class"], "how": "read", "reader": "opus"}]}

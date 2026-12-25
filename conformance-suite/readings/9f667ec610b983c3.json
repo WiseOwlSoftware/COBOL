@@ -16,7 +16,7 @@
   {"test": "exit-raising-class-under-factory-header", "test-digest": "6bda6aa7ee49cf7b", "shows": ["factory-in-header"], "how": "read", "reader": "opus"},
   {"test": "exit-raising-factory-presence-differs", "test-digest": "c875e65f8e858fdd", "shows": ["factory-in-item"], "how": "read", "reader": "opus"},
   {"test": "exit-raising-factory-presence-differs-ok", "test-digest": "a4355372e7474740", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "exit-raising-interface-not-conforming", "test-digest": "5fe032ed9c24379b", "shows": ["interface"], "how": "read", "reader": "opus"},
+  {"test": "exit-raising-interface-not-conforming", "test-digest": "17c240da083d294e", "shows": ["interface"], "how": "read", "reader": "opus"},
   {"test": "exit-raising-interface-not-conforming-ok", "test-digest": "129a018e55eb440a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "exit-raising-not-an-object-reference", "test-digest": "6e4edc7b6d9e6223", "shows": ["object-reference"], "how": "read", "reader": "opus"},
   {"test": "exit-raising-not-an-object-reference-ok", "test-digest": "ba3c7f074dbfbbe9", "shows": [], "how": "read", "reader": "opus"},
