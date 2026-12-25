@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: use_global_procedure_selected_at_end_of_file
-*> rules: [2002-GR-14.8.45.3-4, 2014-GR-14.9.45.3-4, GR-14.9.49.4-4]
+*> rules: [2002-GR-14.8.45.3-4, 2014-GR-14.9.45.3-4, GR-14.9.49.4-4,
+*>    2002-FMT-14.8.45.1, 2014-FMT-14.9.45.1, FMT-14.9.49.2]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

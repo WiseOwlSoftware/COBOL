@@ -10,11 +10,20 @@
       *> exactly the lines its .out holds, the outcome the rule
       *> requires. Placed from written and run by inventory-2002 w4 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> The MCS does not schedule the program, so the items named by
+      *> the SYMBOLIC QUEUE and SUB-QUEUE clauses (12 characters each,
+      *> GR2 a to d) hold spaces at the first statement. The record
+      *> that redefines the area gives them other initial values: a
+      *> compiler without GR6 displays QUEUE, SUB1, SUB2 and SUB3.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CDGR6.
        DATA DIVISION.
        COMMUNICATION SECTION.
-       CD  CDIN FOR INITIAL INPUT.
+       CD  CDIN FOR INITIAL INPUT
+           SYMBOLIC QUEUE IS CDIN-Q
+           SYMBOLIC SUB-QUEUE-1 IS CDIN-S1
+           SYMBOLIC SUB-QUEUE-2 IS CDIN-S2
+           SYMBOLIC SUB-QUEUE-3 IS CDIN-S3.
        01  CDIN-REC.
            02  CD-Q    PIC X(12) VALUE "QUEUE".
            02  CD-S1   PIC X(12) VALUE "SUB1".
@@ -24,9 +33,8 @@
            02  FILLER  PIC X(33).
        PROCEDURE DIVISION.
        P1.
-           IF CD-Q = SPACES AND CD-S1 = SPACES
-              AND CD-S2 = SPACES AND CD-S3 = SPACES
-               DISPLAY "QUEUE NAMES SPACES"
-           ELSE
-               DISPLAY "QUEUE NAMES NOT SPACES".
+           DISPLAY "[" CDIN-Q "]".
+           DISPLAY "[" CDIN-S1 "]".
+           DISPLAY "[" CDIN-S2 "]".
+           DISPLAY "[" CDIN-S3 "]".
            STOP RUN.
