@@ -460,7 +460,7 @@ THREE
 ## Proven by
 
 <!-- generated:proven-by -->
-157 conformance-suite test(s) name a rule of this entry in their header:
+158 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.26@2002-OPEN-STATEMENT/open-report-file-input`
 - `conformance-suite/cases/14.8.26@2002-OPEN-STATEMENT/open-report-file-input-control`
@@ -590,6 +590,7 @@ THREE
 - `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/g85_f20_04-use-85`
 - `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/open-extend-relative-random`
 - `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/open-extend-relative-random-control`
+- `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/open_of_a_relative_file_releases_no_record_85`
 - `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/pb7032_relative_sequential_statements_85`
 - `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/g85_bf26_03-use-85`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/1985-GR-XI_4_1_4-11`
