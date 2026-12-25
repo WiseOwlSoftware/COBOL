@@ -1,9 +1,9 @@
       *>--- conformance-case
       *> id: arithmetic_expression_pairs_legal
-      *> rules: [SR-8.8.1.1-p1]
-      *> accept: {from: 2023}
+      *> rules: [SR-8.8.1.1-p1, GR-8.8.1.2-4, 2014-SR-8.8.1.1-4,
+      *>    2002-SR-8.8.1.1-4]
+      *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.8.1.1 Table 3, the permitted pairs next to the refused
       *> ones, with A = 2: binary then ( and unary, binary then unary,

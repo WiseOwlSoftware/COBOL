@@ -1,9 +1,8 @@
       *>--- conformance-case
       *> id: 2014-GR-8_6_4-p3
-      *> rules: [2014-GR-8.6.4-p3]
-      *> accept: [2014]
+      *> rules: [2014-GR-8.6.4-p3, GR-8.6.5-p3, 2002-GR-8.6.4-p3]
+      *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:8.6.4 p3 (Scope and life cycle of data). An output test:
       *> the program must translate and run at 2014 and DISPLAY exactly

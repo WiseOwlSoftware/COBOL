@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2014-GR-8_8_1_3_6-4
-      *> rules: [2014-GR-8.8.1.3.6-4]
-      *> accept: [2014]
+      *> rules: [2014-GR-8.8.1.3.6-4, 2002-GR-8.8.1.3.6-4]
+      *> accept: [2002, 2014]
       *> requires: [A.3-46, arithmetic-standard-2002]
       *> source-format: fixed
       *>---

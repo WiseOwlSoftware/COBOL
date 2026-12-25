@@ -3,8 +3,8 @@
 *> rules: [GR-11.10.4-5, GR-13.5.4-1, GR-14.6.2.3.2-3,
 *>    GR-14.6.2.3.2-L2.2, 2014-GR-14.6.2.1.2.1-1,
 *>    2014-GR-14.6.2.1.2.1-L2.1, 2014-GR-14.6.2.1.2.1-3,
-*>    2014-GR-14.9.5.3-4, 2014-FMT-13.18.27.1, 2014-FMT-10.6.1]
-*> accept: [2002, 2014]
+*>    2014-GR-14.9.5.3-4, 2014-FMT-13.18.27.1, 2014-FMT-10.6.1, GR-8.6.4-p6]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> kb/Work PB1133 - A RECURSIVE PROGRAM THAT CONTAINS PROGRAMS OWNS STATIC WORKING-STORAGE, AND ITS CONTAINEES

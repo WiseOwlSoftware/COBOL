@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: 2014-SR-8_8_1_1-4-9
       *> rules: [SR-8.8.1.1-p1, 2014-SR-8.8.1.1-4, 2002-SR-8.8.1.1-4,
-      *>    1985-SR-VI.6.2.3-3]
-      *> flag: {kind: syntax, at: {from: 85}}
+      *>    1985-SR-VI.6.2.3-3, GR-8.8.1.2-4]
+      *> flag: {kind: syntax, at: {from: 85}, why: "the general rule
+      *>    refers to the table of pairs"}
       *> control: arithmetic_symbol_pairs_control
       *> source-format: fixed
       *>---

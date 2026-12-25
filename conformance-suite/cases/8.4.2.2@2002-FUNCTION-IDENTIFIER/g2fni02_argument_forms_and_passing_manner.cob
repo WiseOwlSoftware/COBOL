@@ -1,10 +1,10 @@
       *>--- conformance-case
       *> id: g2fni02_argument_forms_and_passing_manner
       *> rules: [2002-SR-8.4.2.2.2-6, 2002-GR-8.4.2.2.3-4,
-      *>    2014-GR-8.4.2.2.3-5, 2014-SR-8.4.2.2.2-8]
-      *> accept: [2002, 2014]
+      *>    2014-GR-8.4.2.2.3-5, 2014-SR-8.4.2.2.2-8, GR-8.4.3.2.4-5,
+      *>    SR-8.4.3.2.3-8]
+      *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.4.2.2.2 SR6 - "Argument-1 shall be an identifier, a
       *> literal, a boolean expression, or an arithmetic expression."
@@ -26,16 +26,16 @@
       *> §2002:14.1.3 GR8) sees the change.
       *> DERIVATION:
       *>  R  WX = 41, identifier, implied BY REFERENCE (a): G2FNR adds 1
-      *>     to WX and returns its formal, which is WX: "R=0042 X=0042"
+      *>     to WX and returns its formal, which is WX: "R=  42 X=  42"
       *>  V  WX = 42, BY VALUE formal (c): the formal is a copy made
       *>     before the call (§2002:14.1.3 GR10); G2FNV adds 1 to WX and
-      *>     returns the copy: "V=0042 X=0043"
+      *>     returns the copy: "V=  42 X=  43"
       *>  E  WX + 1 = 44, arithmetic expression, BY CONTENT (b): G2FNF
-      *>     returns 44 + 1: "E=0045 X=0043"
+      *>     returns 44 + 1: "E=  45 X=  43"
       *>  T  2.7 + 1, arithmetic expression, BY CONTENT into the PIC 9(4)
       *>     formal as a COMPUTE without ROUNDED (§2002:14.1.3 GR9): 3,
-      *>     returned + 1: "T=0004"
-      *>  N  numeric literal 7, BY CONTENT: "N=0008"
+      *>     returned + 1: "T=   4"
+      *>  N  numeric literal 7, BY CONTENT: "N=   8"
       *>  B  WB B-AND B"1010" = 1100 B-AND 1010 = 1000, a boolean
       *>     expression, BY CONTENT into the PIC 1(4) formal: "B=1000"
       *>  L  alphanumeric literal "wxyz", BY CONTENT: "L=wxyz"
@@ -139,7 +139,8 @@
            MOVE WR TO WR-E
            DISPLAY "N=" WR-E.
            MOVE FUNCTION G2FNB(WB B-AND B"1010") TO WT.
-           DISPLAY "B=" WT.
+           IF WT = B"1000" DISPLAY "B=1000"
+           ELSE DISPLAY "B WRONG".
            MOVE FUNCTION G2FNA("wxyz") TO WS.
            DISPLAY "L=" WS.
            MOVE FUNCTION G2FNA(FUNCTION UPPER-CASE(WA)) TO WS.

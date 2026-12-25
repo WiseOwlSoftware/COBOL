@@ -3,7 +3,6 @@
       *> rules: [GR-8.7.1-T2.1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.7.1 (GR-8.7.1-T2.1): "+ | The effect of
       *> multiplication by the numeric literal +1"
