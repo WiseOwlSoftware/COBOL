@@ -263,13 +263,6 @@
    "why": "§2002:13.14.2 SR16",
    "source": "VCR-7.130"
   },
-  "boolean-compute-replicates-positionless-value": {
-   "sections": [
-    "14.8.7"
-   ],
-   "why": "§2002:14.8.7.3 GR3",
-   "source": "VCR-7.146"
-  },
   "call-any-length-operand-rule-by-format": {
    "sections": [
     "14.8.4.2"
