@@ -1,9 +1,9 @@
       *>--- conformance-case
       *> id: 2002-SR-8_4_5-p2-2
       *> rules: [2002-SR-8.4.5-p2, 2014-SR-8.4.5-p2,
-      *>    2002-SR-8.4.5.1-p2, 2014-SR-8.4.5.1-p2]
+      *>    2002-SR-8.4.5.1-p2, 2014-SR-8.4.5.1-p2, SR-8.4.6.2.1-p2]
       *> source-format: fixed
-      *> flag: {kind: syntax, at: [2002, 2014]}
+      *> flag: {kind: syntax, at: {from: 2002}}
       *> control: 2002-SR-8_4_5-p2-2-control
       *>---
       *> §2002:8.4.5 p2 (References). A refusal: the rule forbids line 5

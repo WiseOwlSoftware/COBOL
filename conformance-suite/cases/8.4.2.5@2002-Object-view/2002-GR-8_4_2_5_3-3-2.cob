@@ -2,7 +2,9 @@
       *> id: 2002-GR-8_4_2_5_3-3-2
       *> rules: [2002-GR-8.4.2.5.3-3, 2014-GR-8.4.2.5.3-3,
       *>    GR-8.4.3.5.4-3, 2002-GR-14.7-p2, 2014-GR-14.8-p2,
-      *>    2002-GR-8.4.2.5.3-5, 2014-GR-8.4.2.5.3-5, GR-8.4.3.5.4-5]
+      *>    2002-GR-8.4.2.5.3-5, 2014-GR-8.4.2.5.3-5, GR-8.4.3.5.4-5,
+      *>    2002-GR-8.4.2.5.3-2, 2014-GR-8.4.2.5.3-2, GR-8.4.3.5.4-2,
+      *>    2002-GR-8.4.2.5.3-4, 2014-GR-8.4.2.5.3-4, GR-8.4.3.5.4-4]
       *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.10, A.4.12]
       *> source-format: fixed
@@ -16,6 +18,11 @@
       *> FC is a subclass of FB, so its factory object passes; that of
       *> FX does not. The object that NEW of FB returns is of the class
       *> FB, but it is no factory object: neither view passes.
+      *> GR2 and GR4 are the reverse, a view without FACTORY: "If the
+      *> object referenced by identifier-1 is not an object of
+      *> object-class-name-1" the same condition is set to exist. The
+      *> factory object of FB is not an object of FB, so the views AS
+      *> FB and AS FB ONLY do not take it.
       *> Fails if the view compares the class alone.
        >>TURN EC-OO-CONFORMANCE CHECKING ON
        IDENTIFICATION DIVISION.
@@ -31,6 +38,8 @@
        01 OFU USAGE OBJECT REFERENCE.
        01 OFB USAGE OBJECT REFERENCE FACTORY OF FB.
        01 OFO USAGE OBJECT REFERENCE FACTORY OF FB ONLY.
+       01 OI  USAGE OBJECT REFERENCE FB.
+       01 OIO USAGE OBJECT REFERENCE FB ONLY.
        PROCEDURE DIVISION.
        DECLARATIVES.
        H SECTION.
@@ -53,6 +62,11 @@
            DISPLAY "AFTER-INSTANCE".
            SET OFO TO OFU AS FACTORY OF FB ONLY.
            DISPLAY "AFTER-INSTANCE-ONLY".
+           SET OFU TO FB.
+           SET OI TO OFU AS FB.
+           DISPLAY "AFTER-FACTORY".
+           SET OIO TO OFU AS FB ONLY.
+           DISPLAY "AFTER-FACTORY-ONLY".
            STOP RUN.
        END PROGRAM MAINP.
 
