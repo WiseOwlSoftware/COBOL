@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: initialize_items_that_receive
       *> rules: [GR-14.9.20.4-5, 2014-GR-14.9.19.3-5,
-      *>    2002-SR-14.8.19.2-5, 2014-SR-14.9.19.2-5, SR-14.9.20.3-6]
+      *>    2002-SR-14.8.19.2-5, 2014-SR-14.9.19.2-5, SR-14.9.20.3-6,
+      *>    GR-14.9.20.4-6]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

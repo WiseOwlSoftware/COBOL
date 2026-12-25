@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: string_operands_display_usage
       *> rules: [SR-14.9.43.3-1, 2002-SR-14.8.39.2-1,
-      *>    2014-SR-14.9.39.2-1]
+      *>    2014-SR-14.9.39.2-1, SR-14.9.43.3-5, 2014-SR-14.9.39.2-5,
+      *>    2002-SR-14.8.39.2-4]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

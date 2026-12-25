@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: e85-idx-rewrite-order-of-each-alternate-key
-      *> rules: [1985-GR-IX.4.6.4-15]
+      *> rules: [1985-GR-IX.4.6.4-15, 1985-GR-IX.4.7.4-10]
       *> accept: [85]
       *> requires: [A.3-32, A.3-35]
       *> source-format: fixed

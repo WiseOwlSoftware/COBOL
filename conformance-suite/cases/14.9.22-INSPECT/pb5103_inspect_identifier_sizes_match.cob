@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb5103_inspect_identifier_sizes_match
-      *> rules: [SR-14.9.22.3-6, SR-14.9.22.3-7, SR-14.9.22.3-9]
+      *> rules: [SR-14.9.22.3-6, SR-14.9.22.3-7, SR-14.9.22.3-9,
+      *>    2014-GR-14.9.21.3-15, 2002-GR-14.8.21.3-14]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

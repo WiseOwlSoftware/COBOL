@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: strong14_at_end_ends_with_the_sort
-      *> rules: [GR-14.7.2-p1, 2014-GR-14.7.1-p1, 2002-GR-14.6.1-p1]
+      *> rules: [GR-14.7.2-p1, 2014-GR-14.7.1-p1, 2002-GR-14.6.1-p1,
+      *>    SR-14.9.40.3-3]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

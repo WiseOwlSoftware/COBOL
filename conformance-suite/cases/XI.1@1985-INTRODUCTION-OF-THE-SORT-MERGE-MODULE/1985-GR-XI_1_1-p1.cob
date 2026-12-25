@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 1985-GR-XI_1_1-p1
       *> rules: [1985-GR-XI.1.1-p1, 1985-GR-XI.1.2.2-p1,
-      *>    1985-FMT-XI.4.1.2, 1985-GR-XI.3.2.1-p1]
+      *>    1985-FMT-XI.4.1.2, 1985-GR-XI.3.2.1-p1,
+      *>    1985-GR-XI.2.3.1-p1, 1985-SR-XI.3.1.1-p1]
       *> accept: [85]
       *> source-format: fixed
       *>---

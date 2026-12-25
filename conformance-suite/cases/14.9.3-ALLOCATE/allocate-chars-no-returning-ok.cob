@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: allocate-chars-no-returning-ok
 *> rules: [2002-SR-14.8.3.2-2, 2014-SR-14.9.3.2-2, SR-14.9.3.3-2,
-*>    FMT-14.9.3.2]
+*>    FMT-14.9.3.2, SR-14.9.3.3-4, 2014-SR-14.9.3.2-4,
+*>    2002-SR-14.8.3.2-4]
 *> accept: {from: 2002}
 *> source-format: free
 *>---
