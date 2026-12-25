@@ -5,7 +5,8 @@
       *> accept: {from: 85}
       *> source-format: fixed
       *>---
-      *> §2023:13.16.3 SR7 (§2014:13.16.2 SR7, §2002:13.14.2 SR7): a
+      *> §2023:13.16.3 SR7 (§2014:13.16.2 SR7, §2002:13.14.2 SR7,
+      *> §1985:X.4.3.3 SR5): a
       *> data-name is required "for any entry containing the GLOBAL or
       *> EXTERNAL clause, or for record descriptions associated with a
       *> file description entry that contains the EXTERNAL or GLOBAL

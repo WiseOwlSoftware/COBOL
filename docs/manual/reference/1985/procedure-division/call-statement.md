@@ -316,6 +316,7 @@ NOSUCHPG IS NOT AVAILABLE
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/call-exception-without-its-phrase-ignores-not-on-exception-85`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/call-imperative-statement-that-branches-85`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/call-of-a-common-program-from-within-it-85`
+- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/external-file-and-data-after-the-exit-of-an-initial-program-85`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/g85_bf31_08`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/g85_f02_03`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/g85_f02_04`

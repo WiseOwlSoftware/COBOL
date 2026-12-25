@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: e85-idx-keys-in-native-order
-      *> rules: [1985-GR-IX.2.3.4-3, 1985-GR-IX.2.4.4-2]
+      *> rules: [1985-GR-IX.2.3.4-3, 1985-GR-IX.2.4.4-2,
+      *>    1985-GR-IX.4.7.4-4]
       *> accept: [85]
       *> source-format: fixed
       *>---
@@ -14,6 +15,10 @@
       *> by the alternate key, whose values descend where the prime key
       *> ascends, as 3, 2, 1. Under the program collating sequence both
       *> orders are reversed.
+      *> §1985:IX.4.7.4 GR4: START compares "according to the collating
+      *> sequence of the file". The first key greater than 1 is 2.
+      *> Under the program collating sequence no key is greater than
+      *> 1: the START gives the invalid key condition.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. E85A35.
        ENVIRONMENT DIVISION.
@@ -57,6 +62,11 @@
            START X KEY IS EQUAL TO XA
                INVALID KEY DISPLAY "START INVALID".
            PERFORM R2 3 TIMES.
+           MOVE "1" TO XK.
+           START X KEY IS GREATER THAN XK
+               INVALID KEY DISPLAY "START 2 INVALID".
+           READ X NEXT RECORD AT END DISPLAY "EARLY END".
+           DISPLAY "AFTER 1 " XK.
            CLOSE X.
            STOP RUN.
        R1.
