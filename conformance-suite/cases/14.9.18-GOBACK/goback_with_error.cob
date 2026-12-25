@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: goback_with_error
-*> rules: [GR-14.9.18.4-7]
+*> rules: [GR-14.9.18.4-7, FMT-14.9.18.2, GR-14.9.18.4-3]
 *> accept: {from: 2023}
 *> requires: [A.3-44]
 *> termination: error

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: base_class_interfaces_by_name
-      *> rules: [GR-16.2-p1]
+      *> rules: [GR-16.2-p1, GR-16.2.2.2-1]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

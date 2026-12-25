@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g2-set-last-exception-off
-      *> rules: [2002-GR-14.8.35.3-25, 2014-GR-14.9.35.3-28]
+      *> rules: [2002-GR-14.8.35.3-25, 2014-GR-14.9.35.3-28,
+      *>    2002-FMT-14.8.35.1]
       *> accept: [2002, 2014]
       *> requires: [A.3-46]
       *> source-format: fixed

@@ -3,7 +3,6 @@
       *> rules: [2002-SR-14.8.4.2-4]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.4.2 SR4: "If the BY REFERENCE phrase is not
       *> specified or implied for an identifier-2 or if identifier-2

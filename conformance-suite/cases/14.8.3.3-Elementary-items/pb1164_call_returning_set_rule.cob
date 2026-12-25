@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1164_call_returning_set_rule
 *> rules: [GR-14.8.3.3-1, 2014-SR-14.8.2.2-1, GR-14.8.3.1-p2,
-*>    2014-GR-14.8.2-p2]
+*>    2014-GR-14.8.2-p2, 2002-SR-14.7.2.2-1]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

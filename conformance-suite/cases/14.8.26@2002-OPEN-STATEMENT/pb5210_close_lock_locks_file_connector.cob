@@ -1,11 +1,11 @@
       *>--- conformance-case
       *> id: pb5210_close_lock_locks_file_connector
       *> rules: [2002-GR-14.8.26.3-24, 2014-GR-14.9.6.3-3,
-      *>    2014-DOC-A.1-24, 2014-GR-9.1.12.5-6, 2014-GR-14.9.26.3-24]
+      *>    2014-DOC-A.1-24, 2014-GR-9.1.12.5-6, 2014-GR-14.9.26.3-24,
+      *>    2002-GR-14.8.6.3-3]
       *> accept: [2002, 2014]
-      *> requires: [A.3-32, A.3-34]
+      *> requires: [A.3-32, A.3-34, A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5210 -- from COBOL-2002 a CLOSE WITH LOCK locks the
       *> FILE CONNECTOR. §2002:14.8.26.3 GR24 (§2014:14.9.26.3 GR24):
@@ -17,6 +17,8 @@
       *> its OPEN succeeds and reads the record. (COBOL-85 locks the
       *> physical file instead: kb/Work PB5210's 1985 witness.)
       *> Each organization is exercised: sequential, relative, indexed.
+      *> Status 38 is critical: the USE procedure resumes, so that what
+      *> follows does not depend on the implementor.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5210C.
        ENVIRONMENT DIVISION.
@@ -57,6 +59,13 @@
        01  RK1 PIC 9(4).
        01  RK2 PIC 9(4).
        PROCEDURE DIVISION.
+       DECLARATIVES.
+       D-L SECTION.
+           USE AFTER STANDARD EXCEPTION PROCEDURE ON S1 R1 I1.
+       D-L-P.
+           RESUME AT NEXT STATEMENT.
+       END DECLARATIVES.
+       M SECTION.
        P-SEQ.
            OPEN OUTPUT S1.
            MOVE "SSSS" TO S1-REC.

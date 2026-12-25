@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: g2002_accept_formats_1_2
       *> rules: [2002-FMT-14.8.1.1, 2014-DOC-A.1-2, 2014-FMT-14.9.1.1,
-      *>    2014-SR-14.5.2.1-p1]
-      *> accept: [2002, 2014]
+      *>    2014-SR-14.5.2.1-p1, FMT-14.9.1.2]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:14.8.1.1 - the general formats of the ACCEPT statement.

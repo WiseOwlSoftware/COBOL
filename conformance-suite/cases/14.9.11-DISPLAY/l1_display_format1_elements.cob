@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1_display_format1_elements
 *> rules: [FMT-14.9.11.2, 2014-FMT-14.9.10.1]
-*> accept: [2002, 2014]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> ISO §2023:14.9.11.2 — the DISPLAY statement's GENERAL FORMATS. Format 1 (device) prints:

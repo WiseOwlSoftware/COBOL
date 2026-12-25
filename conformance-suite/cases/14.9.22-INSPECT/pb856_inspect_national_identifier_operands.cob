@@ -2,10 +2,9 @@
 *> id: pb856_inspect_national_identifier_operands
 *> rules: [SR-14.9.22.3-1, SR-14.9.22.3-2, 2002-SR-14.8.21.2-2,
 *>    2014-SR-14.9.21.2-1, 2014-GR-14.9.21.3-3, 2014-GR-14.9.21.3-5,
-*>    2014-SR-14.9.21.2-2]
+*>    2014-SR-14.9.21.2-2, 2002-GR-14.8.21.3-4]
 *> accept: [2002, 2014]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB856 — ISO 14.9.22.3 SR2: "Identifier-3, ... , identifier-n shall reference an elementary item
       *> described implicitly or explicitly as usage display or national." The NATIONAL half of the rule was never
@@ -30,6 +29,8 @@
        01 CB PIC 9(3) VALUE 0.
        01  CT-E PIC ZZ9.
        01  CB-E PIC ZZ9.
+       01  NR-X PIC X(5).
+       01  NC-X PIC X(5).
        PROCEDURE DIVISION.
        MAIN.
            INSPECT NS TALLYING CT FOR ALL NA
@@ -39,5 +40,7 @@
            MOVE CT TO CT-E
            MOVE CB TO CB-E
            DISPLAY "CT=" CT-E " CB=" CB-E
-           DISPLAY "NR=[" NR "] NC=[" NC "]"
+           MOVE FUNCTION DISPLAY-OF(NR) TO NR-X
+           MOVE FUNCTION DISPLAY-OF(NC) TO NC-X
+           DISPLAY "NR=[" NR-X "] NC=[" NC-X "]"
            STOP RUN.

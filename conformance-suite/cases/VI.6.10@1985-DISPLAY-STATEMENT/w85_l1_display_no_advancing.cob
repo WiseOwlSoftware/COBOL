@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: w85_l1_display_no_advancing
-      *> rules: [1985-GR-VI.6.10.4-8]
+      *> rules: [1985-GR-VI.6.10.4-8, 2002-FMT-14.8.10.1]
       *> accept: [85, 2002]
       *> source-format: fixed
       *>---
