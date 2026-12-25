@@ -143,9 +143,11 @@ level 05, belongs to EMPLOYEE again ([§1985:VI.5.7.1 p1](../../../../standard/1
 ## Proven by
 
 <!-- generated:proven-by -->
-13 conformance-suite test(s) name a rule of this entry in their header:
+15 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/13.14@2002-DATA-DESCRIPTION-ENTRY/2002-SR-13_14_2-1`
 - `conformance-suite/cases/13.18.33-Level-number/pb1246_level_hierarchy_legal`
+- `conformance-suite/cases/8.5.1.3-Levels/level_number_49_of_an_elementary_item`
 - `conformance-suite/cases/8.5.1.3.2-Level-numbers/pb485_level_number_legal_forms`
 - `conformance-suite/cases/VI.5.7@1985-LEVEL-NUMBER/1985-GR-VI_5_7_1-p1`
 - `conformance-suite/cases/VI.5.7@1985-LEVEL-NUMBER/1985-GR-VI_5_7_4-2`

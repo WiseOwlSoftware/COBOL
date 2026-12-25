@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-GR-8_8_4_1_1-p4
-      *> rules: [2002-GR-8.8.4.1.1-p4, 2014-GR-8.8.4.1.1-p4]
-      *> accept: [2002, 2014]
+      *> rules: [2002-GR-8.8.4.1.1-p4, 2014-GR-8.8.4.1.1-p4,
+      *>    GR-8.8.4.2.1-p5]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:8.8.4.1.1 p4 (Simple conditions). An output test: the

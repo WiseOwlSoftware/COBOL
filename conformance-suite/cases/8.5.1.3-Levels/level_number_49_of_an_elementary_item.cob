@@ -1,0 +1,28 @@
+      *>--- conformance-case
+      *> id: level_number_49_of_an_elementary_item
+      *> rules: [2002-SR-13.14.2-1, 2014-SR-13.16.2-1,
+      *>    2014-SR-13.18.33.2-5, SR-13.18.33.3-5, SR-8.5.1.3.2-p1,
+      *>    2014-SR-8.5.1.2.1-p1, 2002-SR-8.5.1.2.1-p1,
+      *>    1985-SR-IV.4.3.2.1-p1, 1985-SR-VI.5.3.3-1,
+      *>    1985-SR-VI.5.7.3-3]
+      *> accept: {from: 85}
+      *> source-format: fixed
+      *>---
+      *> §2023:8.5.1.3.2 p1 (§2014:8.5.1.2.1, §2002:8.5.1.2.1,
+      *> §1985:IV.4.3.2.1): less inclusive data items are assigned
+      *> "level-numbers not greater in value than 49. There are special
+      *> level-numbers, 66, 77, and 88". §2002:13.14.2 SR1 and
+      *> §2014:13.16.2 SR1: "Level-number may be 77 or 1 through 49."
+      *> The highest level-number of a hierarchy, 49, on an elementary
+      *> item. The control of the refusal of level-number 50.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LVL49.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  REC.
+           05  PART-1.
+               49  LEAF PIC X(3) VALUE "ABC".
+       PROCEDURE DIVISION.
+       MAIN-P.
+           DISPLAY LEAF
+           STOP RUN.

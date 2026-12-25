@@ -1,23 +1,28 @@
       *>--- conformance-case
       *> id: 2014-SR-8_8_2-5-4
-      *> rules: [2014-SR-8.8.2-5]
+      *> rules: [2002-SR-8.8.2-5, 2014-SR-8.8.2-5, SR-8.8.2-6]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: suite14_boolean_symbol_pairs_control
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:8.8.2 SR5 (Expressions). A refusal: the rule forbids line
-      *> 10 of the program below, and WiseOwl refuses it at 2014 with
-      *> COBOL2269 there; a compiler that accepts it fails. Placed from
-      *> written and run by inventory-2014 r7 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> The table of §2014:8.8.2 SR5 (§2002:8.8.2 SR5, §2023:8.8.2
+      *> SR6) marks the pair of an identifier and B-NOT as invalid. It
+      *> is the only such pair of the marked expression.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. BT5.
+       PROGRAM-ID. A1BPON.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 B1 PIC 1(4) VALUE B"1100".
-       01 B2 PIC 1(4) VALUE B"1010".
-       01 BR PIC 1(4).
-       01 N1 PIC 9(4) VALUE 1010.
+       01  A PIC 1(4) VALUE B"1100".
+       01  B PIC 1(4) VALUE B"1010".
+       01  C PIC 1(4) VALUE B"0001".
+       01  R PIC 1(4).
+       01  X PIC X(4).
        PROCEDURE DIVISION.
-           COMPUTE BR = B1 B-NOT B2
-           DISPLAY BR
+       MAIN-P.
+<<         COMPUTE R = (A B-NOT B) B-OR C
+           MOVE R TO X
+           DISPLAY X
+           COMPUTE R = B-NOT (B B-OR C) B-AND A
+           MOVE R TO X
+           DISPLAY X
            STOP RUN.

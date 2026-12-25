@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: suite14_picture_locale_declared
       *> rules: [SR-13.18.40.3-37, 2014-SR-13.18.40.2-34,
-      *>    2002-SR-13.16.38.2-31]
+      *>    2002-SR-13.16.38.2-31, 2014-FMT-13.18.40.1,
+      *>    2002-FMT-13.16.38.1]
       *> accept: {from: 2002}
       *> requires: [A.4.9]
       *> source-format: fixed
