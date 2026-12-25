@@ -91,6 +91,9 @@ def case_05_the_indicator_area(expect):
     floating = {"2002": ["obsolete: G.2(2)"]}
     for name, held in (("free form", _run("<<  >>D DISPLAY A")), ("fixed form", _held(*top, "<<         >>d DISPLAY A.", form="fixed"))):
         expect.equal(f"a floating debugging indicator in {name}", {e: n for e, n in held.items() if e != "85"}, floating)
+    after_text = _held(*top, '<<         DISPLAY "A" >>D DISPLAY "B".', form="fixed")
+    expect.equal("a floating debugging indicator after text", {e: n for e, n in after_text.items() if e != "85"}, floating)
+    expect.equal("its characters in a literal", _held(*top, '<<         DISPLAY "A >>D B".', form="fixed"), {})
     expect.equal("another directive", _run("<<>>DEFINE A AS 1"), {})
 
 
