@@ -1,8 +1,11 @@
       *>--- conformance-case
       *> id: l1c17-lock-multiple-access-omitted
-      *> rules: [SR-12.4.5.9.3-2, 2014-SR-12.4.4.8.2-1]
+      *> rules: [SR-12.4.5.9.3-2, 2014-SR-12.4.4.8.2-1,
+      *>    2002-SR-12.3.4.8.2-1]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: l1c17-lock-multiple-access-omitted-control
+      *> requires: [A.4.7]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:12.4.5.9.3 SR2 — MULTIPLE vs ACCESS omitted
       *> "The MULTIPLE phrase shall not be specified for a file
@@ -26,7 +29,7 @@
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT F ASSIGN TO "L1C17E.DAT"
+<<         SELECT F ASSIGN TO "L1C17E.DAT"
                ORGANIZATION IS INDEXED
                RECORD KEY IS R-KEY
                SHARING WITH ALL OTHER

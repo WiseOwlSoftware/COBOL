@@ -1,11 +1,11 @@
 *>--- conformance-case
 *> id: pb1249-linkage-condition-name-not-referenceable
-*> rules: [SR-13.7.3-4, 2014-SR-13.7.2-4]
-*> flag: {kind: syntax, at: {from: 2014}}
+*> rules: [SR-13.7.3-4, 2014-SR-13.7.2-4, 2002-SR-13.6.2-4]
+*> flag: {kind: syntax, at: {from: 2002}}
 *> control: linkage-items-of-the-operands-control
 *> source-format: free
 *>---
-      *> §2023:13.7.3 SR4 (§2014:13.7.2 SR4): an item of the linkage section "may be referenced within the procedure
+      *> §2023:13.7.3 SR4 (§2014:13.7.2 SR4, §2002:13.6.2 SR4): an item of the linkage section "may be referenced within the procedure
       *> division of that source element if, and only if, it satisfies one of the following conditions": e) "It
       *> is a condition-name or index-name associated with a data item that satisfies one of the above conditions".
       *> L-Z-ON is a condition-name of L-Z, and L-Z satisfies none: it is no operand of the header, not subordinate to
