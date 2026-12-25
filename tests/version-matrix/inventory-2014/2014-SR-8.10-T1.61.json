@@ -3,6 +3,6 @@
  "rule-digest": "9040d7f29a94",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Editions/ContextSensitiveWords.cs#ContextSensitiveWords.Find; src/WiseOwl.Cobol.Editions/ReservedWords.cs#ReservedWords.AdmitsAsKeyword; src/WiseOwl.Cobol.Frontend/Parsing/SourceTextClassifier.cs#SourceTextClassifier.WordClass",
- "test-ref": "conformance:wiseowl/cases/13.18.50-SECURE/a42-screen-secure; conformance:cases/_unassigned/pb301_screen_words_as_user_words_2014; conformance:cases/8.10-Context-sensitive-words/suite14_context_sensitive_words_as_names",
- "notes": "§2014:8.10 Table 1 (SECURE). Arms: keyword in a screen description entry (a42-screen-secure: COBOL1560 naming the SECURE clause); user-defined word elsewhere (pb301_screen_words_as_user_words_2014 declares and displays SECURE; reserving it would refuse the case). Screen handling is optional under §2014:A.4.1 and not claimed. Also suite14_context_sensitive_words_as_names."
+ "test-ref": "conformance:cases/_unassigned/pb301_screen_words_as_user_words_2014; conformance:cases/8.10-Context-sensitive-words/suite14_context_sensitive_words_as_names; conformance:cases/8@2002-Language-fundamentals/scr-show-word-secure",
+ "notes": "§2014:8.10 Table 1 (SECURE). Arms: keyword in a screen description entry (scr-show-word-secure); user-defined word elsewhere (pb301_screen_words_as_user_words_2014 declares and displays SECURE; reserving it would refuse the case). Screen handling is optional under §2014:A.4.1, and WiseOwl COBOL claims it. Also suite14_context_sensitive_words_as_names. retired-witness: conformance:wiseowl/cases/13.18.50-SECURE/a42-screen-secure (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

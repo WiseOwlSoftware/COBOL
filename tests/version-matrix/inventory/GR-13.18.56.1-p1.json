@@ -1,9 +1,9 @@
 {
  "rule-id": "GR-13.18.56.1-p1",
  "rule-digest": "78c8a69d99cb",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility",
- "test-ref": "conformance:wiseowl/cases/13.18.56-TO/a42-screen-to",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenTransferBinder.cs#BindTransfers; src/WiseOwl.Cobol.Lowering/Verbs/ScreenSectionEmitter.cs#Store",
+ "test-ref": "conformance:cases/13.18.25-FROM/scr-show-from-is-the-source-to-the-destination",
  "editions": "2002,2014,2023",
- "notes": "Screen handling is not claimed (docs/conformance/4/SCREEN.md, Annex A.4.2); the clause is refused at 2023 with COBOL1560. §2023:13.18.56."
+ "notes": "The operand of the TO clause is the destination to which ACCEPT stores the item. The program scr-show-from-is-the-source-to-the-destination shows it through what it prints. retired-witness: conformance:wiseowl/cases/13.18.56-TO/a42-screen-to (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-FMT-13.18.26.1",
  "rule-digest": "12efdf8b4565",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.26-FULL/a42-screen-full",
- "notes": "Screen handling is not claimed (§2014:A.4.1 item 15; docs/conformance row 2014-DOC-A.4.1-15). a42-screen-full is refused by name (COBOL1560) at 2014, rerun. The same holds for every arm of the format, since the clause is refused whole. "
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolScreen.g4#screenFullClause; src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#ReadClauses",
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/scr-show-word-full",
+ "notes": "The grammar rule holds the printed format of the FULL clause and the binder reads it into the entry, once in an entry. The program scr-show-word-full shows it through what it prints. retired-witness: conformance:wiseowl/cases/13.18.26-FULL/a42-screen-full (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

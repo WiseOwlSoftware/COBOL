@@ -1,10 +1,10 @@
 {
  "rule-id": "2002-GR-13.16.48.2-4",
  "rule-digest": "c9b84d7edac8",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.50-SECURE/a42-screen-secure",
- "notes": "§2002:13.16.48.2 GR4: \"It is implementor-defined whether the cursor moves as data is entered into a field for which ...\" Screen handling is a processor-dependent element (§2002:B.3 item 1; §2002:3.1.5) not claimed at 2002 (docs/conformance/11/2002-DOC-B.3-1.md). Observed: a program with this construct is refused with COBOL1560, which names the section and the clause.",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Screens/FieldEditor.cs#Type; src/WiseOwl.Cobol.Runtime/Screens/CobolScreen.cs#Draw",
+ "test-ref": "conformance:wiseowl/cases/13.18.50-SECURE/scr-dump-secure",
+ "notes": "The cursor moves one position for each character keyed, as in any other field (docs/CONFORMANCE.md, row DOC-A.1-172). The case scr-dump-secure shows it on the screen or in the data after the statement. retired-witness: conformance:wiseowl/cases/13.18.50-SECURE/a42-screen-secure (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

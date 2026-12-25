@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-GR-14.6.12.1.5-T14.104",
  "rule-digest": "c1d15f3e2bc8",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.1-10; src/WiseOwl.Cobol.Compiler/Binding/EcNameResolution.cs#Advise",
- "test-ref": "conformance:wiseowl/cases/13.18.14-COLUMN/a42-ec-screen-turn",
- "notes": "§2014:14.6.12.1.5 Table 14 row 104. EC-SCREEN-FIELD-OVERLAP is part of the optional screen module (§2014:A.4.1 item 10), not claimed (DOC-A.4.1-10). a42-ec-screen-turn is refused at 2014 with COBOL1707 naming it, its only error; accepting the name would remove the diagnostic."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs; src/WiseOwl.Cobol.Lowering/Verbs/ScreenStatementEmitter.cs#DisplayConditions",
+ "test-ref": "conformance:cases/14.8.1@2002-ACCEPT-STATEMENT/scr-show-accept-input-items-overlap",
+ "notes": "EC-SCREEN-FIELD-OVERLAP is a name of the catalogue of exceptions. The condition is nonfatal; two items of a statement that share a position set it. The program scr-show-accept-input-items-overlap shows it through what it prints. retired-witness: conformance:wiseowl/cases/13.18.14-COLUMN/a42-ec-screen-turn (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-GR-13.18.47.2-7",
  "rule-digest": "9787dad0aa0e",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.47-REQUIRED/a42-screen-required",
- "notes": "Screen rule (§2014:13.18.47.2 GR7); screen handling is optional with all its rules (§2014:A.4 p2, §2014:A.4.1) and not claimed (docs/conformance/4/SCREEN.md, the 2014-DOC-A.4.1 entries). The REQUIRED clause is refused at --std 2014 with COBOL1560 by the listed case, run here; accepting it would fail the pinned diagnostic."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#InheritedInput",
+ "test-ref": "conformance:cases/13.16.45@2002-REQUIRED-clause/2002-GR-13_16_45_2-7",
+ "notes": "A REQUIRED clause of a group reaches each input item under it. The program 2002-GR-13_16_45_2-7 shows it through what it prints. retired-witness: conformance:wiseowl/cases/13.18.47-REQUIRED/a42-screen-required (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

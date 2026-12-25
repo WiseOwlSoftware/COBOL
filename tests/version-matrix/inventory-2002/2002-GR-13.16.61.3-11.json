@@ -1,10 +1,10 @@
 {
  "rule-id": "2002-GR-13.16.61.3-11",
  "rule-digest": "6e34f64eaf12",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.63-VALUE/a42-screen-value",
- "notes": "§2002:13.16.61.3 GR11: \"If a VALUE clause is specified for a screen item, literal-1 specifies the value of the ...\" Screen handling is a processor-dependent element (§2002:B.3 item 1; §2002:3.1.5) not claimed at 2002 (docs/conformance/11/2002-DOC-B.3-1.md). Observed: a program with this construct is refused with COBOL1560, which names the section and the clause.",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenTransferBinder.cs#BindTransfers; src/WiseOwl.Cobol.Lowering/Verbs/ScreenSectionEmitter.cs#Load",
+ "test-ref": "conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-GR-13_16_61_3-11; conformance:wiseowl/cases/14.9.1-ACCEPT/scr-dump-accept-initial-values; conformance:wiseowl/cases/14.9.11-DISPLAY/scr-dump-display-moves-and-edits",
+ "notes": "The literal of the VALUE clause is the content of the item in each ACCEPT and DISPLAY. The program 2002-GR-13_16_61_3-11 shows it through what it prints. The cases scr-dump-accept-initial-values and scr-dump-display-moves-and-edits show it on the screen or in the data after the statement. retired-witness: conformance:wiseowl/cases/13.18.63-VALUE/a42-screen-value (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

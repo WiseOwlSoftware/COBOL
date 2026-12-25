@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-GR-14.6.12.1.5-T14.107",
  "rule-digest": "9a0eddb0e91b",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/EcNameResolution.cs#Advise",
- "test-ref": "conformance:cases/14.6.12.1@2014-Exception-conditions/2014-GR-14_6_12_1_5-T14_107",
- "notes": "§2014:14.6.12.1.5 Table 14 row 107. EC-SCREEN-LINE-NUMBER belongs to the screen handling module (§2014:A.4.1 item 10), not claimed (2014-DOC-A.4.1-10); a USE naming it is refused COBOL1707 at 2014."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs; src/WiseOwl.Cobol.Lowering/Verbs/ScreenStatementEmitter.cs#DisplayConditions",
+ "test-ref": "conformance:cases/13.16.33@2002-LINE-CLAUSE/scr-show-line-beyond-the-last",
+ "notes": "EC-SCREEN-LINE-NUMBER is a name of the catalogue of exceptions. The condition is nonfatal; an item whose line is zero or beyond the last line sets it. The program scr-show-line-beyond-the-last shows it through what it prints. retired-witness: conformance:cases/14.6.12.1@2014-Exception-conditions/2014-GR-14_6_12_1_5-T14_107 (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

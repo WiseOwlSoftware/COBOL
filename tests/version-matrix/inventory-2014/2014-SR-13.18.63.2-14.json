@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-SR-13.18.63.2-14",
  "rule-digest": "1c6934efadf9",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.63-VALUE/a42-screen-value",
- "notes": "§2014:13.18.63.2 SR14 governs the screen section, part of the optional screen handling module (§2014:A.4.1), not claimed: docs/conformance/5/A.4.2.md and the 2014-DOC-A.4.1 entries. a42-screen-value shows the screen VALUE clause refused by name at 2014 (COBOL1560)."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#BindElementary",
+ "test-ref": "conformance:cases/13.16.61@2002-VALUE-CLAUSE/scr-sr-value-alphanumeric-literal-usage-national; conformance:cases/13.16.61@2002-VALUE-CLAUSE/scr-sr-value-figurative-constant; conformance:cases/13.16.61@2002-VALUE-CLAUSE/scr-sr-value-national-literal-usage-display",
+ "notes": "The VALUE clause of a screen item is one literal of the class of its usage, on an elementary entry; any other literal is refused. The programs scr-sr-value-alphanumeric-literal-usage-national, scr-sr-value-figurative-constant and scr-sr-value-national-literal-usage-display, which break the rule, are refused. retired-witness: conformance:wiseowl/cases/13.18.63-VALUE/a42-screen-value (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }
