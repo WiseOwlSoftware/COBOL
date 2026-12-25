@@ -10,12 +10,14 @@
       *> the ALPHABET and SYMBOLIC-CHARACTERS clauses. So the ALPHABET clause
       *> below is refused at 2002 and 2014 and legal at 2023, where the
       *> run unit's main displays OK (the prototype itself runs nothing).
+      *> The paragraph holds the SYMBOLIC CHARACTERS clause too.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PRAL IS PROTOTYPE.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
-           ALPHABET AL IS NATIVE.
+           ALPHABET AL IS NATIVE
+           SYMBOLIC CHARACTERS SC IS 66.
        DATA DIVISION.
        LINKAGE SECTION.
        01 P1 PIC X.

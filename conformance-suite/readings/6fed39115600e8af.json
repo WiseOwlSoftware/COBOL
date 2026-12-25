@@ -2,10 +2,18 @@
  "parts": [
   {"id": "as", "text": "AS literal-1", "observable": "yes", "restricts": "no"},
   {"id": "final", "text": "IS FINAL", "observable": "yes", "restricts": "no"},
-  {"id": "inherits", "text": "INHERITS FROM one and more classes", "observable": "yes", "restricts": "no"},
-  {"id": "using", "text": "USING parameter-names", "observable": "yes", "restricts": "no"}],
+  {"id": "inherits-one", "text": "INHERITS FROM one class", "observable": "yes", "restricts": "no"},
+  {"id": "inherits-several", "text": "INHERITS FROM more than one class", "observable": "yes", "restricts": "no"},
+  {"id": "no-inherits", "text": "the INHERITS phrase left out", "observable": "yes", "restricts": "no"},
+  {"id": "using-one", "text": "USING one parameter-name", "observable": "yes", "restricts": "no"},
+  {"id": "using-several", "text": "USING more than one parameter-name", "observable": "yes", "restricts": "no"},
+  {"id": "no-from", "text": "INHERITS without the optional word FROM", "observable": "yes", "restricts": "no"},
+  {"id": "no-is", "text": "FINAL without the optional word IS", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2-classid-as-externalized", "test-digest": "ce135ed9b3a8b6ea", "shows": ["as"], "how": "read", "reader": "opus"},
-  {"test": "oo_override_final", "test-digest": "e9c0c9051a2d03aa", "shows": ["final", "inherits"], "how": "read", "reader": "opus"},
-  {"test": "pb5580_multiple_inheritance", "test-digest": "e78106fad21395ac", "shows": ["inherits"], "how": "read", "reader": "opus"},
-  {"test": "pb759_parameterized_class", "test-digest": "6dfadb2c7392b158", "shows": ["inherits", "using"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-11_2_3-1", "test-digest": "f5af22e63359422a", "shows": ["as", "no-inherits"], "how": "read", "reader": "opus"},
+  {"test": "expands_two_parameters_in_order", "test-digest": "74e2f78142c67d44", "shows": ["using-several"], "how": "read", "reader": "opus"},
+  {"test": "g2-classid-as-externalized", "test-digest": "ce135ed9b3a8b6ea", "shows": ["as", "inherits-one"], "how": "read", "reader": "opus"},
+  {"test": "g2002-gr-11-2-3-3-final-class-not-superclass", "test-digest": "1cf54327dd955a10", "shows": ["inherits-one", "no-is"], "how": "read", "reader": "opus"},
+  {"test": "oo_override_final", "test-digest": "e9c0c9051a2d03aa", "shows": ["final", "inherits-one"], "how": "read", "reader": "opus"},
+  {"test": "pb5580_multiple_inheritance", "test-digest": "e78106fad21395ac", "shows": ["inherits-one", "inherits-several"], "how": "read", "reader": "opus"},
+  {"test": "pb759_parameterized_class", "test-digest": "6dfadb2c7392b158", "shows": ["inherits-one", "using-one", "no-from"], "how": "read", "reader": "opus"}]}

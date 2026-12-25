@@ -2,8 +2,10 @@
  "parts": [
   {"id": "native", "text": "ARITHMETIC IS NATIVE", "observable": "yes", "restricts": "no"},
   {"id": "binary", "text": "ARITHMETIC IS STANDARD-BINARY", "observable": "yes", "restricts": "no"},
-  {"id": "decimal", "text": "ARITHMETIC IS STANDARD-DECIMAL", "observable": "yes", "restricts": "no"}],
+  {"id": "decimal", "text": "ARITHMETIC IS STANDARD-DECIMAL", "observable": "yes", "restricts": "no"},
+  {"id": "is-omitted", "text": "the clause without the optional word IS", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "FMT-11_9_5_1", "test-digest": "afe7d82657818e96", "shows": ["decimal"], "how": "read", "reader": "opus"},
   {"test": "arithmetic_is_standard_binary", "test-digest": "34c925e767f04b5c", "shows": ["binary"], "how": "read", "reader": "opus"},
-  {"test": "l1_native_arithmetic_intermediate", "test-digest": "c179ecda2a1277b6", "shows": ["native"], "how": "read", "reader": "opus"}]}
+  {"test": "l1_native_arithmetic_intermediate", "test-digest": "c179ecda2a1277b6", "shows": ["native"], "how": "read", "reader": "opus"},
+  {"test": "l1c01_arithmetic_clause_forms", "test-digest": "7e6a916438b45d21", "shows": ["native", "decimal", "is-omitted"], "how": "read", "reader": "opus"}]}

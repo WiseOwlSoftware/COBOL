@@ -106,6 +106,7 @@
                NOT INVALID KEY MOVE "NIK" TO BR
            END-WRITE.
            DISPLAY "W2 " FS " " BR.
+           MOVE "K001" TO DY-KEY.
            MOVE "X002" TO DY-ALT.
            MOVE "NO" TO BR.
            WRITE DYREC INVALID KEY MOVE "IK" TO BR

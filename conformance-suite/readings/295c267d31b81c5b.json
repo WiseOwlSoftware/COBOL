@@ -4,12 +4,14 @@
   {"id": "linkage", "text": "it is in the linkage section", "observable": "yes", "restricts": "yes"},
   {"id": "unique", "text": "a word appears only once as data-name-1", "observable": "yes", "restricts": "yes"},
   {"id": "based", "text": "no BASED clause", "observable": "yes", "restricts": "yes"},
-  {"id": "redefines", "text": "no REDEFINES clause in its own entry", "observable": "yes", "restricts": "yes"}],
+  {"id": "redefines", "text": "no REDEFINES clause in its own entry", "observable": "yes", "restricts": "yes"},
+  {"id": "77", "text": "a level 77 entry is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-14_1_2-1", "test-digest": "2118579b133ba58e", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "strong14-formal-not-in-linkage", "test-digest": "10c93fa7d76ea6b3", "shows": ["linkage"], "how": "read", "reader": "sonnet"},
-  {"test": "strong14-formal-redefines", "test-digest": "c5dca1ffaf95c4a9", "shows": ["redefines"], "how": "read", "reader": "sonnet"},
-  {"test": "strong14-formal-repeated", "test-digest": "08bad136acc41974", "shows": ["unique"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14-formal-item-based", "test-digest": "63fada8cf308304a", "shows": ["based"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14-formal-item-subordinate", "test-digest": "1fdf278763d03ab4", "shows": ["level"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_formal_parameter_redefined_later", "test-digest": "63f683f6edd9817d", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-SR-14_1_2-1", "test-digest": "2118579b133ba58e", "shows": ["77"], "how": "read", "reader": "opus"},
+  {"test": "strong14-formal-not-in-linkage", "test-digest": "10c93fa7d76ea6b3", "shows": ["linkage"], "how": "read", "reader": "opus"},
+  {"test": "strong14-formal-redefines", "test-digest": "c5dca1ffaf95c4a9", "shows": ["redefines"], "how": "read", "reader": "opus"},
+  {"test": "strong14-formal-repeated", "test-digest": "08bad136acc41974", "shows": ["unique"], "how": "read", "reader": "opus"},
+  {"test": "strong14_formal_parameters_control", "test-digest": "1ea8998112bfa830", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14-formal-item-based", "test-digest": "63fada8cf308304a", "shows": ["based"], "how": "read", "reader": "opus"},
+  {"test": "suite14-formal-item-subordinate", "test-digest": "1fdf278763d03ab4", "shows": ["level"], "how": "read", "reader": "opus"},
+  {"test": "suite14_formal_parameter_redefined_later", "test-digest": "63f683f6edd9817d", "shows": [], "how": "read", "reader": "opus"}]}

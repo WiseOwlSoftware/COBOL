@@ -1,5 +1,9 @@
 {"rule-digest": "8e1903b214a54436",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "outside", "text": "outside a method definition the identifier is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "in-method", "text": "in a method definition it is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb388-set-object-ref-self-outside-method", "test-digest": "9de7cc51a6e68818", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-8_4_3_8_3-1", "test-digest": "35244e06440dc6e6", "shows": ["in-method"], "how": "read", "reader": "opus"},
+  {"test": "g2sas01_self_and_super_in_a_method_definition", "test-digest": "9d44a62b4a3cee3d", "shows": ["in-method"], "how": "read", "reader": "opus"},
+  {"test": "pb388-set-object-ref-self-outside-method", "test-digest": "9de7cc51a6e68818", "shows": ["outside"], "how": "read", "reader": "opus"},
+  {"test": "pb388-set-object-ref-self-outside-method-control", "test-digest": "71fb5d1b7a1a9c63", "shows": [], "how": "read", "reader": "opus"}]}

@@ -4,4 +4,8 @@
   {"id": "identifier-4", "text": "nor shall identifier-4 reference a variable-length group", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-14_9_12_2-9", "test-digest": "f8d968a182385188", "shows": ["identifier-3"], "how": "read", "reader": "opus"},
-  {"test": "2014-SR-14_9_12_2-9-2", "test-digest": "bd8020f89924601f", "shows": ["identifier-4"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-SR-14_9_12_2-9-2", "test-digest": "bd8020f89924601f", "shows": ["identifier-4"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_12_2-9-2-ok", "test-digest": "781230dbf453e94a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_12_2-9-ok", "test-digest": "5dd970b431f51cb4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_13_3-9", "test-digest": "a2b9833f44522797", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_evaluate_range_of_groups", "test-digest": "fdd1d4912c07f5a0", "shows": [], "how": "read", "reader": "opus"}]}

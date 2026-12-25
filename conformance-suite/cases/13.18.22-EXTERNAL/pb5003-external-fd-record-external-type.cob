@@ -38,8 +38,8 @@
            CLOSE F
            OPEN INPUT F
            READ F
-           CLOSE F
            MOVE RY OF R TO RY-E1
            MOVE RY OF W TO RY-E2
            DISPLAY RX OF R RY-E1 " " RX OF W RY-E2
+           CLOSE F
            STOP RUN.

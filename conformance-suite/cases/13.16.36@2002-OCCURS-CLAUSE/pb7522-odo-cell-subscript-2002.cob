@@ -66,6 +66,11 @@
            MOVE "CCC" TO E (3)
            WRITE FR
            MOVE 2 TO J
+           MOVE 1 TO FC (1)
+           MOVE 3 TO FC (2)
+           MOVE "AAA" TO E (1)
+           MOVE "BBB" TO E (2)
+           MOVE "CCC" TO E (3)
            WRITE FR
            CLOSE F
            OPEN INPUT F

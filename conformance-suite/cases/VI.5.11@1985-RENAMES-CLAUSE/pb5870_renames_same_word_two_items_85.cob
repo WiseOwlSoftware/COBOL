@@ -2,8 +2,13 @@
       *> id: pb5870_renames_same_word_two_items_85
       *> rules: [1985-SR-VI.5.11.3-4]
       *> accept: [85, 2002]
+      *> portable: unverified
       *> source-format: fixed
       *>---
+      *> NOT PORTABLE: "the same data-name" may be read as the same word,
+      *> and a compiler that reads it so refuses the program; that it is
+      *> accepted is the choice of WiseOwl COBOL
+      *> (D-85-RENAMES-SAME-NAME).
       *> kb/Work PB5870, item 2. §1985:VI.5.11.3 SR4: data-name-2 and
       *> data-name-3 "cannot be the same data-name". The determination
       *> D-85-RENAMES-SAME-NAME (docs/conformance/3/): the same

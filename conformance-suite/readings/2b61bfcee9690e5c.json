@@ -1,9 +1,18 @@
 {"rule-digest": "2b61bfcee9690e5c",
  "parts": [
+  {"id": "program", "text": "accepted in a program definition", "observable": "yes", "restricts": "no"},
+  {"id": "function", "text": "accepted in a function definition", "observable": "yes", "restricts": "no"},
+  {"id": "factory", "text": "accepted in a factory definition", "observable": "yes", "restricts": "no"},
+  {"id": "instance", "text": "accepted in an instance definition", "observable": "yes", "restricts": "no"},
   {"id": "method", "text": "but not in a method definition", "observable": "yes", "restricts": "yes"},
   {"id": "class-outer", "text": "Within a class definition, the input-output section may be specified only in a factory definition or instance definition", "observable": "yes", "restricts": "yes"},
   {"id": "interface", "text": "The input-output section shall not be specified within an interface definition", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "SR-12_4_3-1", "test-digest": "74b1c569ac975625", "shows": ["program"], "how": "read", "reader": "opus"},
   {"test": "g2002-input-output-section-in-interface", "test-digest": "4e865402619a326a", "shows": ["interface"], "how": "read", "reader": "opus"},
+  {"test": "g2002-input-output-section-in-interface-control", "test-digest": "089bb1d643a840ea", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2ios01_io_section_permitted_placements", "test-digest": "68463aa6a789c798", "shows": ["program", "function", "factory", "instance"], "how": "read", "reader": "opus"},
   {"test": "g2ios02-io-section-in-method", "test-digest": "007e79cafed1742d", "shows": ["method"], "how": "read", "reader": "opus"},
-  {"test": "g2ios03-io-section-in-class-outer", "test-digest": "68fba094a0fad699", "shows": ["class-outer"], "how": "read", "reader": "opus"}]}
+  {"test": "g2ios02-io-section-in-method-control", "test-digest": "8f8bef0eb93460db", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2ios03-io-section-in-class-outer", "test-digest": "68fba094a0fad699", "shows": ["class-outer"], "how": "read", "reader": "opus"},
+  {"test": "g2ios03-io-section-in-class-outer-control", "test-digest": "7a07e95ed737ff3c", "shows": [], "how": "read", "reader": "opus"}]}

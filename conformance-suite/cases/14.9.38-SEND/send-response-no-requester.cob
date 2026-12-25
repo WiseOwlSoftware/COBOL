@@ -4,8 +4,13 @@
       *>    FMT-14.9.38.2, GR-14.6.13.1.6-T13.75]
       *> accept: {from: 2023}
       *> requires: [A.3-4, A.3-46]
+      *> portable: unverified
       *> source-format: fixed
       *>---
+      *> NOT PORTABLE: GR7 names the condition EC-MCS-NO-RECEIVER, which
+      *> Table 13 does not have; that EXCEPTION-STATUS gives
+      *> EC-MCS-NO-REQUESTER is the choice of WiseOwl COBOL (D-MCS-NR).
+      *> send-response-to-a-null-tag shows the rule.
       *> ISO 14.9.38.4 GR7: "Data-name-2 shall contain a message tag that identifies a requestor run unit that was
       *> received by the current run unit via a RECEIVE statement and has not yet been responded to by a SEND
       *> statement in the current run unit. If data-name-2 does not identify such a run unit, ... the execution of the

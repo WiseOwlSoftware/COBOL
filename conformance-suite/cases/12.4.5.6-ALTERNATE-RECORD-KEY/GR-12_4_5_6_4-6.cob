@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-32, A.3-35, A.3-40]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:12.4.5.6.4 GR6 for record-key-name-1: the value compared is the concatenation of GR2, never one component.
 *> BK is P2 then P1. Record 1 has P2 = "AB", P1 = spaces: BK = "AB  ", suppressed. Record 2 has P1 = "AB", P2 = spaces:
@@ -12,12 +11,16 @@
 identification division.
 program-id. FXC23.
 environment division.
+configuration section.
+special-names.
+    alphabet std1 is standard-1.
 input-output section.
 file-control.
     select f assign "FXC23" indexed access dynamic record k
         alternate record bk source p2 p1 suppress when "AB"
         alternate record ak source p1 p2 suppress when spaces
-        status s.
+        collating sequence std1
+        file status is s.
 data division.
 file section.
 fd f.

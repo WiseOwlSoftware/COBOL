@@ -2,8 +2,14 @@
  "parts": [
   {"id": "program", "text": "if and only if that source element is a factory definition, an instance definition, or an interface definition (not in a program definition)", "observable": "yes", "restricts": "yes"},
   {"id": "function", "text": "if and only if that source element is a factory definition, an instance definition, or an interface definition (not in a function definition)", "observable": "yes", "restricts": "yes"},
-  {"id": "method", "text": "but not in a method definition", "observable": "yes", "restricts": "yes"}],
+  {"id": "method", "text": "but not in a method definition", "observable": "yes", "restricts": "yes"},
+  {"id": "in-factory", "text": "accepted in a factory definition", "observable": "yes", "restricts": "no"},
+  {"id": "in-instance", "text": "accepted in an instance definition", "observable": "yes", "restricts": "no"},
+  {"id": "in-interface", "text": "accepted in an interface definition", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-SR-14_2_2-12", "test-digest": "ce53ffa7d9870e80", "shows": ["function"], "how": "read", "reader": "opus"},
+  {"test": "SR-14_2_2-12", "test-digest": "95bd0a77525a87aa", "shows": ["in-factory"], "how": "read", "reader": "opus"},
+  {"test": "g2-pd-format3-oo-elements", "test-digest": "1d86da90bc0b886d", "shows": ["in-factory", "in-instance", "in-interface"], "how": "read", "reader": "opus"},
   {"test": "l1c22-format3-in-method", "test-digest": "541c3f4b958e8cb6", "shows": ["method"], "how": "read", "reader": "opus"},
-  {"test": "l1c22-format3-in-program", "test-digest": "fb296c3e0e3dd31a", "shows": ["program"], "how": "read", "reader": "opus"}]}
+  {"test": "l1c22-format3-in-program", "test-digest": "fb296c3e0e3dd31a", "shows": ["program"], "how": "read", "reader": "opus"},
+  {"test": "strong14-pd-object-format-legal", "test-digest": "560cf827e9fcd5ad", "shows": ["in-factory", "in-instance", "in-interface"], "how": "read", "reader": "opus"}]}

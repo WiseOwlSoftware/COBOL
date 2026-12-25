@@ -1,5 +1,11 @@
 {"rule-digest": "cd90f84af6d0610b",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "containing-definition", "text": "the name of the containing object class definition", "observable": "yes", "restricts": "no"},
+  {"id": "repository", "text": "a name of the REPOSITORY paragraph of the source element", "observable": "yes", "restricts": "no"},
+  {"id": "containing-repository", "text": "a name of the REPOSITORY paragraph of a containing source element", "observable": "yes", "restricts": "no"},
+  {"id": "undeclared", "text": "a name that is neither is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-8_4_5_3-p1", "test-digest": "84b425b5193149d5", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-8_4_5_3-p1", "test-digest": "84b425b5193149d5", "shows": ["undeclared"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_4_5_3-p1-control", "test-digest": "300a0fe939bf3969", "shows": ["repository"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_4_5_3-p5", "test-digest": "8d0f0ce08d9f27ac", "shows": ["containing-repository"], "how": "read", "reader": "opus"},
+  {"test": "pb7483_inherited_prototypes_override_2023", "test-digest": "0391f9627466e91a", "shows": ["containing-definition", "repository"], "how": "read", "reader": "opus"}]}

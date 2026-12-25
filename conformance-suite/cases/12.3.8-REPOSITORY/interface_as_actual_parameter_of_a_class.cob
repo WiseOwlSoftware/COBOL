@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: interface_as_actual_parameter_of_a_class
-*> rules: [GR-12.3.8.4-3, 2014-GR-12.3.7.3-3, 2002-GR-12.2.7.3-3]
+*> rules: [GR-12.3.8.4-3, 2014-GR-12.3.7.3-3, 2002-GR-12.2.7.3-3, FMT-12.3.8.2]
 *> accept: {from: 2002}
 *> requires: [A.4.10]
 *> source-format: free

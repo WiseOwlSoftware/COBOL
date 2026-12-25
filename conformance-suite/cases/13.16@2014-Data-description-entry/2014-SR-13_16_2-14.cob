@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: 2014-SR-13_16_2-14
-      *> rules: [2014-SR-13.16.2-14, 2002-SR-13.14.2-13, SR-13.16.3-14]
+      *> rules: [2014-SR-13.16.2-14, 2002-SR-13.14.2-13, SR-13.16.3-14,
+      *>    2002-FMT-13.14.1, FMT-13.16.2]
       *> accept: {from: 2002}
       *> requires: [A.4.14]
       *> source-format: fixed

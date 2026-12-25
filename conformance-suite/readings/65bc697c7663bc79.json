@@ -10,6 +10,7 @@
   {"id": "final-names", "text": "FINAL and data-names", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "FMT-13_18_16_2", "test-digest": "f5f5864398414239", "shows": ["controls-are", "final-names"], "how": "read", "reader": "opus"},
+  {"test": "c13d-rgd-sum-without-picture-control", "test-digest": "f1d8152725409abe", "shows": ["is-left-out", "final"], "how": "read", "reader": "opus"},
   {"test": "controls-without-the-word-are", "test-digest": "aea360e282d30051", "shows": ["are-left-out", "final-names"], "how": "read", "reader": "opus"},
   {"test": "pb205_control_ref_mod", "test-digest": "e2715f0b3542b7a5", "shows": ["controls-are", "several"], "how": "read", "reader": "opus"},
   {"test": "pb7608-report-synonym-spellings", "test-digest": "253c706a8a1b31bb", "shows": ["one"], "how": "read", "reader": "opus"},

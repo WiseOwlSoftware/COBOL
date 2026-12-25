@@ -117,8 +117,7 @@
        RECORD-SEQUENTIAL.
            OPEN OUTPUT F
            MOVE 4 TO L
-           MOVE "KEEP" TO R
-           PERFORM 8 TIMES WRITE R END-PERFORM
+           PERFORM 8 TIMES MOVE "KEEP" TO R WRITE R END-PERFORM
            CLOSE F
            OPEN I-O F
            READ F

@@ -1,7 +1,19 @@
 {"rule-digest": "2ce61a642b337010",
  "parts": [
-  {"id": "same-class", "text": "Both operands shall be of the same class, either alphanumeric, boolean, or national, except that a figurative constant may be specified as one or both operands.", "observable": "yes", "restricts": "yes"},
-  {"id": "no-all", "text": "Neither literal-1 nor literal-2 shall be a figurative constant that begins with the word ALL.", "observable": "yes", "restricts": "yes"}],
+  {"id": "same-class", "text": "both operands of one class are accepted: alphanumeric, boolean, national", "observable": "yes", "restricts": "no"},
+  {"id": "alphanumeric-national", "text": "an alphanumeric with a national operand is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "boolean-with-another", "text": "a boolean with an alphanumeric or national operand is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "figurative-one", "text": "a figurative constant as one operand is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "figurative-both", "text": "a figurative constant as both operands is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "all-second", "text": "literal-2 shall not be a figurative constant that begins with the word ALL", "observable": "yes", "restricts": "yes"},
+  {"id": "all-first", "text": "literal-1 shall not be a figurative constant that begins with the word ALL: ALL written first takes the whole concatenation expression as its literal", "observable": "no", "restricts": "no", "clause": "§2023:8.3.3.6.3 SR2", "quote": "Literal-1 shall be an alphanumeric, boolean, or national literal, any of which may be a concatenation expression"}],
  "pairs": [
-  {"test": "2002-SR-8_8_3_2-1", "test-digest": "23723b0e2d252c94", "shows": ["same-class"], "how": "read", "reader": "opus"},
-  {"test": "concatenation-of-an-all-literal", "test-digest": "7a044729426b128b", "shows": ["no-all"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-8_8_3_2-1", "test-digest": "23723b0e2d252c94", "shows": ["alphanumeric-national"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_8_3_2-1-control", "test-digest": "87be69be71b518d1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-8_8_3_2-1-2", "test-digest": "ee5124d302d14543", "shows": ["boolean-with-another"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-8_8_3_2-1-2-control", "test-digest": "9f2cff2ed9bfa94b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-8_8_3_2-1", "test-digest": "bb0d6b698ca65564", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "concatenation-of-an-all-literal", "test-digest": "7a044729426b128b", "shows": ["all-second"], "how": "read", "reader": "opus"},
+  {"test": "concatenation-of-an-all-literal-control", "test-digest": "2c43aea6398e31f8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "concatenation_classes_and_longest_value", "test-digest": "a8c3fcf25c7b3a0d", "shows": ["same-class"], "how": "read", "reader": "opus"},
+  {"test": "concatenation_operand_classes", "test-digest": "94776943d5ffc482", "shows": ["same-class", "figurative-one", "figurative-both"], "how": "read", "reader": "opus"}]}

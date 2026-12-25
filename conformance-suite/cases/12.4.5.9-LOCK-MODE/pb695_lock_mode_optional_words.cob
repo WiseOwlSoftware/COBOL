@@ -2,10 +2,9 @@
 *> id: pb695_lock_mode_optional_words
 *> rules: [FMT-12.4.5.9.2, 2002-FMT-12.3.4.8.1, 2014-FMT-12.4.4.1,
 *>    2014-FMT-12.4.4.8.1]
-*> accept: [2002, 2014]
+*> accept: {from: 2002}
 *> requires: [A.3-32, A.4.7]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB695 family 3 - MODE, IS and WITH are OPTIONAL WORDS of the LOCK MODE clause.
       *> ISO 12.4.5.9.2 prints `LOCK MODE IS { MANUAL | AUTOMATIC } [ [WITH] LOCK ON [MULTIPLE]

@@ -2,9 +2,8 @@
 *> id: raising_subclass_object
 *> rules: [GR-14.2.3-12, 2002-GR-14.1.3-12, 2014-GR-14.2.3-12]
 *> accept: {from: 2002}
-*> requires: [A.4.12]
+*> requires: [A.3-46, A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
 *> 14.2.3 GR12: "If object-class-name-1 is specified, an object of object-class-name-1 or from
 *> a subclass of object-class-name-1 may be raised by EXIT or GOBACK statements within this
@@ -29,7 +28,7 @@ D SECTION. USE AFTER EXCEPTION CONDITION EC-SIZE. PD. DISPLAY "SZ " FUNCTION EXC
 END DECLARATIVES.
 M SECTION. Q.
 >>TURN EC-USER-ONE EC-SIZE CHECKING ON
-PERFORM VARYING N FROM 1 BY 1 UNTIL N > 5 DISPLAY "N" N CALL "O2SUB" USING N END-PERFORM
+PERFORM VARYING N FROM 1 BY 1 UNTIL N > 5 DISPLAY "N" N(1:1) CALL "O2SUB" USING N END-PERFORM
 STOP RUN.
 END PROGRAM O2.
 IDENTIFICATION DIVISION. PROGRAM-ID. O2SUB.

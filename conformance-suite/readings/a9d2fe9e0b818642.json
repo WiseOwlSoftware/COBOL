@@ -1,5 +1,13 @@
 {"rule-digest": "a9d2fe9e0b818642",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "only", "text": "SUPER in another place, a relation condition, is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "property", "text": "as the object in an object-property identifier", "observable": "yes", "restricts": "no"},
+  {"id": "invoke", "text": "as the object of an INVOKE statement", "observable": "yes", "restricts": "no"},
+  {"id": "inline", "text": "as the object of an inline method invocation", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "super-in-a-relation-condition", "test-digest": "20ccacac24e07958", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-8_4_3_8_3-3", "test-digest": "02c3facd4882faed", "shows": ["invoke"], "how": "read", "reader": "opus"},
+  {"test": "oo_super", "test-digest": "6597d0bdea1e699a", "shows": ["invoke"], "how": "read", "reader": "opus"},
+  {"test": "pb1425_object_property_identifier", "test-digest": "6061a10dfd44f6bc", "shows": ["property"], "how": "read", "reader": "opus"},
+  {"test": "pb1425_qualified_super", "test-digest": "6858652c1f23da6c", "shows": ["invoke", "inline"], "how": "read", "reader": "opus"},
+  {"test": "super-in-a-relation-condition", "test-digest": "20ccacac24e07958", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "super-in-a-relation-condition-control", "test-digest": "1e507e0a94a4e944", "shows": [], "how": "read", "reader": "opus"}]}

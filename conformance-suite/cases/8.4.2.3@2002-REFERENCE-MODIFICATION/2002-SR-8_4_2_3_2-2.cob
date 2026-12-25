@@ -18,4 +18,10 @@
            DISPLAY FUNCTION UPPER-CASE(WS-TEXT)(2:3)
            DISPLAY FUNCTION REVERSE(WS-TEXT)(1:4)
            DISPLAY FUNCTION REVERSE(WS-TEXT)(7:)
+      *> A national function: its argument is national.
+           IF FUNCTION UPPER-CASE(N"abcd")(2:2) = N"BC"
+               DISPLAY "NATIONAL"
+           ELSE
+               DISPLAY "NOT BC"
+           END-IF
            STOP RUN.

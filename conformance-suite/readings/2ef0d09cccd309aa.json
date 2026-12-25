@@ -4,5 +4,6 @@
   {"id": "interface", "text": "an interface-name is an actual parameter", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-12_3_8_4-3", "test-digest": "baa6fdb566d4f549", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "class_expanded_using_an_interface", "test-digest": "2a275bf8fdf42bae", "shows": ["interface"], "how": "read", "reader": "opus"},
   {"test": "expands_two_parameters_in_order", "test-digest": "74e2f78142c67d44", "shows": ["class"], "how": "read", "reader": "opus"},
   {"test": "interface_as_actual_parameter_of_a_class", "test-digest": "b0873459299dd645", "shows": ["interface"], "how": "read", "reader": "opus"}]}

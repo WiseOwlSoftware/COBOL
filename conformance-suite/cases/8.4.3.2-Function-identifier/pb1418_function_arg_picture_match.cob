@@ -2,7 +2,7 @@
 *> id: pb1418_function_arg_picture_match
 *> rules: [SR-8.4.3.2.3-13, SR-13.7.3-3, 2014-SR-8.4.2.2.2-13,
 *>    2014-SR-13.7.2-3, 2014-GR-14.8-p1]
-*> accept: {from: 2014}
+*> accept: {from: 2002}
 *> source-format: free
 *>---
 *> Control of pb1418-function-arg-picture-mismatch. §2023:8.4.3.2.3 SR13 (§2014:8.4.2.2.2 SR13): the argument WN has the PICTURE

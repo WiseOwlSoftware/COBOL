@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: message-tag-refused-initialize-replacing-numeric
 *> rules: [SR-14.9.20.3-4]
+*> flag: {kind: syntax, at: {from: 2023}}
+*> control: message-tag-refused-initialize-replacing-numeric-control
+*> requires: [A.3-4]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB4740 - a message tag (USAGE MESSAGE-TAG, ISO 13.18.60.4 GR9: class and category message-tag) in a position its rules refuse.
       *> ISO 14.9.20.3 SR4: "For each of the categories data-pointer, function-pointer, message-tag, object-
@@ -20,6 +22,6 @@
        01 U PIC X(8).
        PROCEDURE DIVISION.
        MAIN-PARA.
-           INITIALIZE T REPLACING MESSAGE-TAG DATA BY N
+           INITIALIZE T REPLACING MESSAGE-TAG DATA BY N  *> <<
            STOP RUN.
        END PROGRAM NEGMESSAGETAGREFUSEDINITIALIZEREP.

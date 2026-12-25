@@ -5,11 +5,16 @@
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
-      *> §2002:14.8.11.3 GR5 (DIVIDE statement). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:14.8.11.3 GR5 (§2014:14.9.11.3 GR5, §2023:14.9.12.4 GR5):
+      *> "The initial evaluation is determining the divisor and
+      *> determining the dividend", and then the quotient is formed and
+      *> stored in each identifier-3.
+      *> In the first statement the divisor A is itself the first
+      *> receiver: C is 10 / 2 = 5 like A, not 10 / 5 = 2, and B keeps
+      *> 10. In the second one the dividend B is the first receiver: C
+      *> is 5 like B, not 5 / 2 = 2.
+      *> Fails if an operand is determined again after the first
+      *> quotient is stored.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DIVORD.
        DATA DIVISION.
@@ -28,4 +33,11 @@
            DISPLAY C-E
            MOVE B TO B-E
            DISPLAY B-E
+           MOVE 2 TO A
+           MOVE 0 TO C
+           DIVIDE A INTO B GIVING B C
+           MOVE B TO B-E
+           DISPLAY B-E
+           MOVE C TO C-E
+           DISPLAY C-E
            STOP RUN.

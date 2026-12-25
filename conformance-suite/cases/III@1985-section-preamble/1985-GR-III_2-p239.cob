@@ -35,6 +35,7 @@
            MOVE "ABCDEFGHIJKLMNOPQRST" TO R.
            MOVE 5 TO L.
            WRITE R.
+           MOVE "ABCDEFGHIJKLMNOPQRST" TO R.
            MOVE 12 TO L.
            WRITE R.
            CLOSE F.

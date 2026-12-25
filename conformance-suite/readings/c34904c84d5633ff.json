@@ -1,7 +1,13 @@
 {"rule-digest": "c34904c84d5633ff",
  "parts": [
-  {"id": "class", "text": "Literal-1 shall be an alphanumeric or national literal", "observable": "yes", "restricts": "yes"},
-  {"id": "length", "text": "whose length is not zero", "observable": "yes", "restricts": "yes"}],
+  {"id": "class", "text": "a literal of another class is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "length", "text": "a literal of length zero is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "alphanumeric", "text": "an alphanumeric literal is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "a national literal is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2014-SR-8_4_2_13_2-2", "test-digest": "6dbdebf3745eb77d", "shows": ["national"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_4_3_13_3-2", "test-digest": "bde490b7fa38049f", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "l1c23-program-address-zero-length-literal", "test-digest": "0e5aa21ec9bb6aca", "shows": ["length"], "how": "read", "reader": "opus"},
-  {"test": "pb8066-program-address-numeric-literal", "test-digest": "337d063b24c85c45", "shows": ["class"], "how": "read", "reader": "opus"}]}
+  {"test": "l1c23-program-address-zero-length-literal-control", "test-digest": "03a9e427d7f41425", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "pb8066-program-address-numeric-literal", "test-digest": "337d063b24c85c45", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "pb8066-program-address-numeric-literal-control", "test-digest": "a6d5562ea4146914", "shows": ["alphanumeric"], "how": "read", "reader": "opus"}]}

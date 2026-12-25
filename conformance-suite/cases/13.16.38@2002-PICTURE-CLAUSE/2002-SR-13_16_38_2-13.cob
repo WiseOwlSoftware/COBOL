@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-SR-13_16_38_2-13
       *> rules: [2002-SR-13.16.38.2-13, 2014-SR-13.18.40.2-14,
-      *>    SR-13.18.40.3-17]
+      *>    SR-13.18.40.3-17, 2002-SR-13.16.38.5-p2,
+      *>    2014-SR-13.18.40.5-p2, SR-13.18.40.6-p2]
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: picture-symbols-mutually-exclusive-control
       *> source-format: fixed

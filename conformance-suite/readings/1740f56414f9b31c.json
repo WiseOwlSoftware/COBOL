@@ -1,5 +1,9 @@
 {"rule-digest": "1740f56414f9b31c",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "shall", "text": "a file-name of the file-area clause that the record-area clause omits is refused when another one is in both", "observable": "yes", "restricts": "yes"},
+  {"id": "additional", "text": "additional file-names in the record-area clause are accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb1087-same-file-area-partly-in-record-area", "test-digest": "e14d3e25638b8dad", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-12_4_6_4_3-9", "test-digest": "083690de2c2dbf4e", "shows": ["additional"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf07_05", "test-digest": "6f38404d463bbf4b", "shows": ["additional"], "how": "read", "reader": "opus"},
+  {"test": "pb1087-same-file-area-partly-in-record-area", "test-digest": "e14d3e25638b8dad", "shows": ["shall"], "how": "read", "reader": "opus"},
+  {"test": "pb1087-same-file-area-partly-in-record-area-control", "test-digest": "deee183d60e85849", "shows": ["additional"], "how": "read", "reader": "opus"}]}

@@ -2,5 +2,5 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2_condition_name_values", "test-digest": "101f8f8731e89475", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g2_condition_name_values", "test-digest": "a1de20d9b41f0f3d", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "l1_value_values_equivalent", "test-digest": "dee010bf171bcfc4", "shows": ["rule"], "how": "read", "reader": "opus"}]}

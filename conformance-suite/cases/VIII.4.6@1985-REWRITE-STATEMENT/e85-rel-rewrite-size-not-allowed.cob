@@ -1,10 +1,14 @@
       *>--- conformance-case
       *> id: e85-rel-rewrite-size-not-allowed
-      *> rules: [1985-GR-VIII.4.6.4-12, 1985-GR-VIII.1.3.4-L2.5]
+      *> rules: [1985-GR-VIII.4.6.4-12, 1985-GR-VIII.1.3.4-L2.5,
+      *>    1985-GR-VII.3.8.4-10]
       *> accept: [85]
       *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
       *>---
+      *> §1985:VII.3.8.4 GR10: a REWRITE with a number of characters in
+      *> the DEPENDING ON item that is less than integer-2 or greater
+      *> than integer-3 is unsuccessful.
       *> §1985:VIII.4.6.4 GR12, a record larger than the largest or
       *> smaller than the smallest one of the RECORD IS VARYING clause:
       *> "the execution of the REWRITE statement is unsuccessful, the

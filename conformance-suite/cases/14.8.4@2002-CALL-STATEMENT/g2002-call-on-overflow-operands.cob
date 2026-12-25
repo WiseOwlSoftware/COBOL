@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2002-call-on-overflow-operands
       *> rules: [2002-SR-14.8.4.2-1, 2002-SR-14.8.4.2-4, 2002-SR-14.8.4.2-5,
-      *>    2002-SR-14.8.4.2-9]
+      *>    2002-SR-14.8.4.2-9, 2002-GR-14.8.4.3-3]
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed

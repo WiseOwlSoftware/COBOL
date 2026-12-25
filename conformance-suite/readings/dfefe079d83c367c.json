@@ -1,8 +1,13 @@
 {"rule-digest": "dfefe079d83c367c",
  "parts": [
-  {"id": "identifier", "text": "ADDRESS OF PROGRAM an identifier", "observable": "yes", "restricts": "no"},
-  {"id": "literal", "text": "a literal", "observable": "yes", "restricts": "no"},
-  {"id": "prototype", "text": "a program-prototype-name", "observable": "yes", "restricts": "no"}],
+  {"id": "identifier", "text": "ADDRESS OF PROGRAM identifier-1", "observable": "yes", "restricts": "no"},
+  {"id": "literal", "text": "ADDRESS OF PROGRAM literal-1", "observable": "yes", "restricts": "no"},
+  {"id": "prototype", "text": "ADDRESS OF PROGRAM program-prototype-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "without-of", "text": "the optional word OF left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "FMT-8_4_3_13_2", "test-digest": "f34f3751b20ea65c", "shows": ["identifier", "literal"], "how": "read", "reader": "opus"},
+  {"test": "pb1452_program_address_identifier_operands", "test-digest": "edb28b193d8139ec", "shows": ["identifier", "literal"], "how": "read", "reader": "opus"},
+  {"test": "pb549_program_address_identifier", "test-digest": "ecd9639dbf4de5cf", "shows": ["identifier", "literal", "prototype", "without-of"], "how": "read", "reader": "opus"},
+  {"test": "pb8066-program-address-numeric-literal", "test-digest": "337d063b24c85c45", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb8066-program-address-numeric-literal-control", "test-digest": "a6d5562ea4146914", "shows": ["literal"], "how": "read", "reader": "opus"},
   {"test": "pb817_restricted_program_pointer", "test-digest": "3db1980605d2bab6", "shows": ["prototype"], "how": "read", "reader": "opus"}]}

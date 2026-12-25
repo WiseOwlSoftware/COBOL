@@ -7,5 +7,5 @@
   {"test": "GR-8_4_3_10_4-3", "test-digest": "9c9e78e0a99345cf", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "GR-8_4_3_13_4-1", "test-digest": "24b9a33705a473b5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "GR-8_8_4_2_1-11", "test-digest": "31b98a180f745a7f", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "g2_relation_formats", "test-digest": "d25c9d15e37badb1", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g2_relation_formats", "test-digest": "0440704efba5e975", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "program_pointer", "test-digest": "279307545a1476e3", "shows": [], "how": "read", "reader": "opus"}]}

@@ -37,9 +37,9 @@
            GENERATE DET
            TERMINATE RPT
            CLOSE RPT-FILE
-           MOVE SPACES TO IN-REC
            OPEN INPUT IN-FILE
+           MOVE SPACES TO IN-REC
            READ IN-FILE
-           CLOSE IN-FILE
            DISPLAY "[" IN-REC(1:10) "]"
+           CLOSE IN-FILE
            STOP RUN.

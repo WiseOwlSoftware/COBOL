@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2-type-page-groups-page-limit
       *> rules: [2002-SR-13.16.55.2-12, 2014-GR-13.18.35.3-4,
-      *>    2014-SR-13.18.57.2-12, 2014-FMT-13.18.57.1]
+      *>    2014-SR-13.18.57.2-12, 2014-FMT-13.18.57.1,
+      *>    2002-GR-13.16.55.3-7]
       *> accept: [2002, 2014]
       *> requires: [A.4.11]
       *> source-format: fixed

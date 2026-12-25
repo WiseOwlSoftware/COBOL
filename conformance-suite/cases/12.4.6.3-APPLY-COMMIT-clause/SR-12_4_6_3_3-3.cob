@@ -5,22 +5,28 @@
       *> requires: [A.3-6, A.4.3]
       *> source-format: fixed
       *>---
-      *> §2023:12.4.6.3.3 SR3 (APPLY COMMIT clause). An output test: the
-      *> program must translate and run at 2023 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:12.4.6.3.3 SR3: the items of the APPLY COMMIT clause are
+      *> "different non-overlapping 01 or 77 level data-items in the
+      *> linkage, working-storage and local-storage sections".
+      *> The clause names an 01 and a 77 item of the working-storage
+      *> section and an 01 item of the local-storage section. A COMMIT
+      *> keeps the two values; the ROLLBACK after it gives the third item
+      *> its value at the COMMIT.
+      *> Fails if an item is refused, or if the ROLLBACK does not restore
+      *> the local-storage item (NEW).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. APCOMMIT.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        I-O-CONTROL.
-           APPLY COMMIT ON WS-A WS-B.
+           APPLY COMMIT ON WS-A WS-B LS-C.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  WS-A                PIC X(5) VALUE 'AAAAA'.
        77  WS-B                PIC 9(3) VALUE 7.
        01  WS-B-E PIC ZZ9.
+       LOCAL-STORAGE SECTION.
+       01  LS-C PIC X(3) VALUE "OLD".
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE 'HELLO' TO WS-A
@@ -29,4 +35,7 @@
            DISPLAY WS-A
            MOVE WS-B TO WS-B-E
            DISPLAY WS-B-E
+           MOVE "NEW" TO LS-C
+           ROLLBACK
+           DISPLAY LS-C
            STOP RUN.

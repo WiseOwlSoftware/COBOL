@@ -5,4 +5,5 @@
   {"id": "returning", "text": "the state of the returning item at activation", "observable": "no", "restricts": "no", "clause": "§2023:14.2.3", "quote": "The initial value of the returning item, data-name-2, is undefined."}],
  "pairs": [
   {"test": "2002-GR-8_6_3-p10", "test-digest": "601c30d870374164", "shows": ["last-used", "argument"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_4_2-3-legal", "test-digest": "0302297ccfcda277", "shows": ["last-used", "argument"], "how": "read", "reader": "opus"},
   {"test": "call_by_reference_formal_passed_on", "test-digest": "9028b9b1fed196d1", "shows": ["last-used", "argument"], "how": "read", "reader": "opus"}]}

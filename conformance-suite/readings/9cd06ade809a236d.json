@@ -1,5 +1,15 @@
 {"rule-digest": "9cd06ade809a236d",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "open", "text": "a successful OPEN puts the connector in an open mode and associates the physical file", "observable": "yes", "restricts": "no"},
+  {"id": "close", "text": "CLOSE ends both", "observable": "yes", "restricts": "no"},
+  {"id": "initial-goback", "text": "an implicit CLOSE for an initial file connector at GOBACK", "observable": "yes", "restricts": "no"},
+  {"id": "initial-exit", "text": "an implicit CLOSE for an initial file connector at EXIT PROGRAM", "observable": "yes", "restricts": "no"},
+  {"id": "cancel", "text": "an implicit CLOSE for a file connector of the canceled program", "observable": "yes", "restricts": "no"},
+  {"id": "cancel-contained", "text": "an implicit CLOSE for a file connector of a program contained in the canceled one", "observable": "yes", "restricts": "no"},
+  {"id": "run-unit", "text": "implicit CLOSE when the run unit terminates", "observable": "no", "restricts": "no", "clause": "§2023:9.1.4", "quote": "the COBOL runtime system executes an implicit CLOSE statement without any optional phrases for a file connector that is in the open mode"},
+  {"id": "object", "text": "implicit CLOSE when an object is deleted", "observable": "no", "restricts": "no", "clause": "§2023:9.3.14.3", "quote": "when it is determined that the object cannot take part in the continued execution of the run unit"}],
  "pairs": [
-  {"test": "suite23_implicit_close_statements", "test-digest": "a55cd83317887ebd", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c9-12"}]}
+  {"test": "pb5847_cancel_implicit_close_status", "test-digest": "14a1eb9da693d683", "shows": ["open", "cancel", "cancel-contained"], "how": "read", "reader": "opus"},
+  {"test": "pb5847_initial_exit_implicit_close_status", "test-digest": "2246d0229b221df2", "shows": ["open", "initial-goback", "initial-exit"], "how": "read", "reader": "opus"},
+  {"test": "scope_file_connector_persists", "test-digest": "dd4ab56394f75692", "shows": ["cancel"], "how": "read", "reader": "opus"},
+  {"test": "suite23_implicit_close_statements", "test-digest": "a55cd83317887ebd", "shows": ["open", "close", "initial-goback", "initial-exit", "cancel", "cancel-contained"], "how": "read", "reader": "opus"}]}

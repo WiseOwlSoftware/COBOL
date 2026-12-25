@@ -39,6 +39,7 @@
                NOT INVALID KEY DISPLAY "A-WRITTEN"
            END-WRITE
            DISPLAY "A-AFTER".
+           MOVE "0001" TO WR-KEY.
            MOVE "AGAIN" TO WR-DATA.
            WRITE WR-REC
                INVALID KEY DISPLAY "B-INVALID"

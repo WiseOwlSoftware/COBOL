@@ -1,10 +1,14 @@
 {"rule-digest": "4d2274e36e8532cc",
  "parts": [
   {"id": "concat", "text": "a) in a concatenation expression the length is one character", "observable": "yes", "restricts": "no"},
-  {"id": "associated", "text": "b) in a VALUE clause or in association with an item the string is repeated and truncated to the size of the item, whatever JUSTIFIED says", "observable": "yes", "restricts": "no"},
+  {"id": "value-clause", "text": "b) in a VALUE clause the string is repeated and truncated to the size of the item", "observable": "yes", "restricts": "no"},
+  {"id": "data-item", "text": "b) in association with a data item it takes the size of the item", "observable": "yes", "restricts": "no"},
+  {"id": "literal", "text": "b) in association with a literal it takes the size of the literal", "observable": "yes", "restricts": "no"},
+  {"id": "intermediate-result", "text": "b) in association with an intermediate result it takes the size of the result", "observable": "yes", "restricts": "no"},
+  {"id": "justified", "text": "b) independent of a JUSTIFIED clause of the item", "observable": "yes", "restricts": "no"},
   {"id": "single", "text": "a figurative constant other than ALL literal has one character where nothing else gives a length", "observable": "yes", "restricts": "no"},
   {"id": "all-literal", "text": "the length is that of literal-1 for ALL literal where nothing else gives one", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-8_3_1_2_5_3-2", "test-digest": "c4f57b597e99d996", "shows": ["associated", "single", "all-literal"], "how": "read", "reader": "opus"},
-  {"test": "all_literal_beside_a_boolean_literal_and_a_result", "test-digest": "6e005a427357f6f7", "shows": ["associated"], "how": "read", "reader": "opus"},
-  {"test": "g2002_figurative_all_literal_length", "test-digest": "df8722027170a869", "shows": ["concat", "associated", "single", "all-literal"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-8_3_1_2_5_3-2", "test-digest": "c4f57b597e99d996", "shows": ["value-clause", "data-item", "justified", "single", "all-literal"], "how": "read", "reader": "opus"},
+  {"test": "all_literal_beside_a_boolean_literal_and_a_result", "test-digest": "6e005a427357f6f7", "shows": ["literal", "intermediate-result"], "how": "read", "reader": "opus"},
+  {"test": "g2002_figurative_all_literal_length", "test-digest": "df8722027170a869", "shows": ["concat", "value-clause", "data-item", "justified", "single", "all-literal"], "how": "read", "reader": "opus"}]}

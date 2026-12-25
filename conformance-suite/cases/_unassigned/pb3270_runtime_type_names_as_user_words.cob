@@ -67,8 +67,8 @@
            CLOSE CobolFile
            OPEN INPUT CobolFile
            READ CobolFile AT END CONTINUE END-READ
-           CLOSE CobolFile
            DISPLAY CobolReport
+           CLOSE CobolFile
            STOP RUN.
        END PROGRAM PB3270DR.
 

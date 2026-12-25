@@ -1,8 +1,15 @@
 {"rule-digest": "767bda68d9c4a8c5",
  "parts": [
   {"id": "table", "text": "the ways in which conditions and logical operators may be combined and parenthesized", "observable": "no", "restricts": "no", "clause": "§2014:8.8.4.2.3", "quote": "indicates the ways in which conditions and logical operators may be combined and parenthesized"},
-  {"id": "pairs", "text": "There shall be a one-to-one correspondence between left and right parentheses such that each left parenthesis is to the left of its corresponding right parenthesis", "observable": "yes", "restricts": "yes"}],
+  {"id": "pairs", "text": "corresponding parentheses, also nested, are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "right-without-left", "text": "one-to-one correspondence: a right parenthesis with no left parenthesis is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "left-without-right", "text": "one-to-one correspondence: a left parenthesis with no right parenthesis is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "order", "text": "each left parenthesis is to the left of its corresponding right parenthesis: a right one first is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb5924-paren-nested-conditions-85", "test-digest": "837dbb7e1b50409a", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "suite14-condition-surplus-right-parenthesis", "test-digest": "228f8a9cd236ea2f", "shows": ["pairs"], "how": "read", "reader": "opus"},
-  {"test": "suite14_condition_parentheses_control", "test-digest": "462d9e4918f88733", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb5924-paren-nested-conditions-85", "test-digest": "837dbb7e1b50409a", "shows": ["pairs"], "how": "read", "reader": "opus"},
+  {"test": "r85-condition-left-parenthesis-unmatched", "test-digest": "96ac02d4e9e6bdb7", "shows": ["left-without-right"], "how": "read", "reader": "opus"},
+  {"test": "r85-condition-left-parenthesis-unmatched-control", "test-digest": "a2fef1d9928a3c2b", "shows": ["pairs"], "how": "read", "reader": "opus"},
+  {"test": "r85-condition-right-parenthesis-first", "test-digest": "496da40ea126cfbe", "shows": ["order"], "how": "read", "reader": "opus"},
+  {"test": "r85-condition-right-parenthesis-first-control", "test-digest": "c3fe8d963c35157e", "shows": ["pairs"], "how": "read", "reader": "opus"},
+  {"test": "suite14-condition-surplus-right-parenthesis", "test-digest": "228f8a9cd236ea2f", "shows": ["right-without-left"], "how": "read", "reader": "opus"},
+  {"test": "suite14_condition_parentheses_control", "test-digest": "462d9e4918f88733", "shows": ["pairs"], "how": "read", "reader": "opus"}]}

@@ -1,9 +1,16 @@
 {"rule-digest": "d6a018cd83c5ce63",
  "parts": [
-  {"id": "directly", "text": "Class-name-2 shall not inherit from class-name-1 directly", "observable": "yes", "restricts": "yes"},
-  {"id": "indirectly", "text": "or indirectly", "observable": "yes", "restricts": "yes"},
-  {"id": "parameterized", "text": "Class-name-2 shall not be the name of a parameterized class that expands class-name-1 directly or indirectly", "observable": "yes", "restricts": "yes"}],
+  {"id": "directly", "text": "class-name-2 inherits class-name-1 directly", "observable": "yes", "restricts": "yes"},
+  {"id": "indirectly", "text": "class-name-2 inherits class-name-1 indirectly", "observable": "yes", "restricts": "yes"},
+  {"id": "expands-directly", "text": "class-name-2 is a class that expands class-name-1 directly", "observable": "yes", "restricts": "yes"},
+  {"id": "expands-indirectly", "text": "class-name-2 is a class that expands class-name-1 indirectly", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "g2002-class-inherits-its-own-expansion", "test-digest": "6d358934ac0cf4d1", "shows": ["parameterized"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-11_2_2-4", "test-digest": "abbae29f004a56cd", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-11_3_3-4", "test-digest": "b45485492e3b8cdd", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "class-inherits-an-expansion-of-its-expansion", "test-digest": "6536fb3893d92460", "shows": ["expands-indirectly"], "how": "read", "reader": "opus"},
+  {"test": "g2002-class-inherits-its-own-expansion", "test-digest": "6d358934ac0cf4d1", "shows": ["expands-directly"], "how": "read", "reader": "opus"},
+  {"test": "g2002-class-inherits-its-own-expansion-control", "test-digest": "347db95bd350e5ac", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2002-class-inherits-itself-through-two-classes", "test-digest": "811940308a87d3da", "shows": ["indirectly"], "how": "read", "reader": "opus"},
-  {"test": "l1-class-id-inherits-cycle-direct", "test-digest": "17314003f7d7ea2c", "shows": ["directly"], "how": "read", "reader": "opus"}]}
+  {"test": "g2002-class-inherits-itself-through-two-classes-control", "test-digest": "327c7dc9a70f8ee6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1-class-id-inherits-cycle-direct", "test-digest": "17314003f7d7ea2c", "shows": ["directly"], "how": "read", "reader": "opus"},
+  {"test": "l1-class-id-inherits-cycle-direct-control", "test-digest": "63ae53b997855ee2", "shows": [], "how": "read", "reader": "opus"}]}

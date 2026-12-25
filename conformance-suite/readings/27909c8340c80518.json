@@ -2,9 +2,11 @@
  "parts": [
   {"id": "name", "text": "the exception-name is an exception-name", "observable": "yes", "restricts": "no"},
   {"id": "category", "text": "its category, as the Cat column gives it", "observable": "yes", "restricts": "no"},
-  {"id": "condition", "text": "the condition of the Description column is what raises it", "observable": "yes", "restricts": "no"}],
+  {"id": "too-large", "text": "an index made too large raises it", "observable": "yes", "restricts": "no"},
+  {"id": "negative", "text": "an index made negative raises it", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_5_12_1_5-T14_73", "test-digest": "c1e8d0e993e6fddf", "shows": ["name"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_ec_range_index_is_fatal", "test-digest": "3e168c6dea44e5d1", "shows": ["name", "category"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_perform_varying_index_range", "test-digest": "a24c53a9f2d72895", "shows": ["name", "category", "condition"], "how": "read", "reader": "sonnet"},
-  {"test": "table14-fatal", "test-digest": "ce3d89e60ae3667b", "shows": ["name", "category"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-GR-14_5_12_1_5-T14_73", "test-digest": "c1e8d0e993e6fddf", "shows": ["name"], "how": "read", "reader": "opus"},
+  {"test": "perform_varying_makes_an_index_negative", "test-digest": "222e24ab3ec46d00", "shows": ["name", "category", "negative"], "how": "read", "reader": "opus"},
+  {"test": "suite14_ec_range_index_is_fatal", "test-digest": "3e168c6dea44e5d1", "shows": ["name", "category"], "how": "read", "reader": "opus"},
+  {"test": "suite14_perform_varying_index_range", "test-digest": "a24c53a9f2d72895", "shows": ["name", "category", "too-large"], "how": "read", "reader": "opus"},
+  {"test": "table14-fatal", "test-digest": "ce3d89e60ae3667b", "shows": ["name", "category"], "how": "read", "reader": "opus"}]}

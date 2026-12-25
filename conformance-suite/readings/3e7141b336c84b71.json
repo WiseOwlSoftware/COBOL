@@ -2,8 +2,10 @@
  "parts": [
   {"id": "universal", "text": "a universal parameter is an exact match only for a universal object reference", "observable": "yes", "restricts": "no"},
   {"id": "interface", "text": "a parameter described with an interface-name only for the same interface-name", "observable": "yes", "restricts": "no"},
-  {"id": "class", "text": "a parameter described with a class-name only for the same class-name, FACTORY and ONLY phrases", "observable": "yes", "restricts": "no"},
+  {"id": "class-name", "text": "a parameter of a class is an exact match for the same class-name alone", "observable": "yes", "restricts": "no"},
+  {"id": "class-factory", "text": "and the same presence of FACTORY", "observable": "yes", "restricts": "no"},
+  {"id": "class-only", "text": "and the same presence of ONLY", "observable": "yes", "restricts": "no"},
   {"id": "active", "text": "an ACTIVE-CLASS parameter only for a reference of the class of the invocation, or its factory with FACTORY", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "exact_match_kind_of_an_object_reference", "test-digest": "22d7c14c0cbceaf1", "shows": ["universal", "interface", "active"], "how": "read", "reader": "opus"},
-  {"test": "pb7810_search_object_argument", "test-digest": "90648463052bbb3c", "shows": ["class"], "how": "read", "reader": "opus"}]}
+  {"test": "exact_match_kind_of_an_object_reference", "test-digest": "2a040419da883a71", "shows": ["universal", "interface", "class-name", "class-factory", "class-only", "active"], "how": "read", "reader": "opus"},
+  {"test": "pb7810_search_object_argument", "test-digest": "90648463052bbb3c", "shows": ["class-name"], "how": "read", "reader": "opus"}]}

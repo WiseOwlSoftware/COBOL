@@ -17,6 +17,9 @@
       *> in F-C, ?12 is bad. Z "at the rightmost digit position after the
       *> decimal point position" is a space only if the content of the
       *> item is zero: two spaces are good in F-D, 1 and a space are bad.
+      *> A value that is not negative has a space for the - of F-B and two
+      *> spaces for the CR of F-E (Table 8): both are good in the second
+      *> record; CX is bad.
       *> Fails if one of the symbols is not checked (a good letter in the
       *> second line) or refuses what it permits (E in the first).
        IDENTIFICATION DIVISION.
@@ -28,7 +31,8 @@
            05  F-B   PIC -99.
            05  F-C   PIC S99 SIGN LEADING SEPARATE.
            05  F-D   PIC ZVZ.
-       01  REC-X REDEFINES REC PIC X(11).
+           05  F-E   PIC 99CR.
+       01  REC-X REDEFINES REC PIC X(15).
        01  ST.
            05  S-A PIC X
                VALIDATE-STATUS IS "E" WHEN ERROR ON FORMAT
@@ -50,14 +54,23 @@
                   FOR F-D
                VALIDATE-STATUS IS "." WHEN NO ERROR ON FORMAT
                   FOR F-D.
+           05  S-E PIC X
+               VALIDATE-STATUS IS "E" WHEN ERROR ON FORMAT
+                  FOR F-E
+               VALIDATE-STATUS IS "." WHEN NO ERROR ON FORMAT
+                  FOR F-E.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE ALL "?" TO ST
-           MOVE "102-12-12  " TO REC-X
+           MOVE "102-12-12  12CR" TO REC-X
            VALIDATE REC
            DISPLAY "GOOD " ST
            MOVE ALL "?" TO ST
-           MOVE "112+12?121 " TO REC-X
+           MOVE "102 12+12  12  " TO REC-X
+           VALIDATE REC
+           DISPLAY "GOOD " ST
+           MOVE ALL "?" TO ST
+           MOVE "112+12?121 12CX" TO REC-X
            VALIDATE REC
            DISPLAY "BAD  " ST
            STOP RUN.

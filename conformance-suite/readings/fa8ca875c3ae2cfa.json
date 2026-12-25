@@ -2,11 +2,14 @@
  "parts": [
   {"id": "synonym", "text": "REEL and UNIT mean the same", "observable": "yes", "restricts": "no"},
   {"id": "same-treatment", "text": "a file closed by reel or unit is then treated as a file on one device", "observable": "yes", "restricts": "no"},
-  {"id": "sequential", "text": "only for files with sequential organization", "observable": "yes", "restricts": "yes"}],
+  {"id": "sequential-reel", "text": "CLOSE REEL is refused for a file that is not sequential", "observable": "yes", "restricts": "yes"},
+  {"id": "sequential-unit", "text": "CLOSE UNIT is refused for a file that is not sequential", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2014-SR-14_9_6_2-1", "test-digest": "ecbe5c92e14a7bdd", "shows": ["sequential-unit"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_6_2-1-ok", "test-digest": "66a82727e10e5bc2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "current_volume_pointer_2023", "test-digest": "a029df1ba2c84e20", "shows": ["same-treatment"], "how": "read", "reader": "opus"},
   {"test": "files_9_1_9-p1", "test-digest": "436211419a4afcec", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb140-close-reel-relative", "test-digest": "4876d3ea9c6536e6", "shows": ["sequential"], "how": "read", "reader": "opus"},
+  {"test": "pb140-close-reel-relative", "test-digest": "4876d3ea9c6536e6", "shows": ["sequential-reel"], "how": "read", "reader": "opus"},
   {"test": "pb140-close-reel-relative-ok", "test-digest": "3e8e20796cdbd212", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1515_io_status_07_open_close_only_2023", "test-digest": "da4745433eda66f4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1515_io_warning_07_raises_ec", "test-digest": "be0f08a370406a70", "shows": ["synonym"], "how": "read", "reader": "opus"}]}

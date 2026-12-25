@@ -1,15 +1,20 @@
       *>--- conformance-case
       *> id: 2014-SR-14_9_4_2-3-legal
-      *> rules: [2014-SR-14.9.4.2-3, 2014-GR-8.6.3-p10]
-      *> accept: [2014]
+      *> rules: [2014-SR-14.9.4.2-3, 2014-GR-8.6.3-p10, SR-14.9.4.3-3]
+      *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:14.9.4.2 SR3 (CALL statement). An output test: the
-      *> program must translate and run at 2014 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by inventory-2014 r19 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:14.9.4.2 SR3 (§2023:14.9.4.3 SR3): an argument of a CALL
+      *> statement is an address-identifier or a data item "defined in
+      *> the file, working-storage, local-storage, or linkage section".
+      *> SR3K passes an item of each of the four sections, FR, WS, LS
+      *> and K. SR3S shows the content it received and stores new in the
+      *> item, and the line after the four calls shows it in each
+      *> caller's item.
+      *> K is the formal parameter of SR3K, whose argument is MI of
+      *> SR3M: MI has the new content too.
+      *> Fails if an item of one of the sections is refused, or if it is
+      *> not passed by reference.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SR3M.
        DATA DIVISION.

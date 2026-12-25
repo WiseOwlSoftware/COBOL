@@ -1,10 +1,11 @@
 {"rule-digest": "bdb700c780c8291f",
  "parts": [
-  {"id": "determine-first", "text": "divisor and dividend are determined before any quotient is stored", "observable": "yes", "restricts": "no"},
+  {"id": "divisor-first", "text": "the divisor is determined before any quotient is stored", "observable": "yes", "restricts": "no"},
+  {"id": "dividend-first", "text": "the dividend is determined before any quotient is stored", "observable": "yes", "restricts": "no"},
   {"id": "stored", "text": "the quotient is stored in identifier-3", "observable": "yes", "restricts": "no"},
   {"id": "each", "text": "in each identifier-3", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_11_3-5", "test-digest": "6f06fcd0396d2623", "shows": ["determine-first", "stored", "each"], "how": "read", "reader": "sonnet"},
-  {"test": "pb2923_divide_remainder_float_edited", "test-digest": "a5a536ab024e4e28", "shows": ["stored"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-14_8_11_3-5", "test-digest": "cab85ed8228de574", "shows": ["divisor-first", "dividend-first", "stored", "each"], "how": "read", "reader": "opus"},
+  {"test": "pb2923_divide_remainder_float_edited", "test-digest": "a5a536ab024e4e28", "shows": ["stored"], "how": "read", "reader": "opus"},
   {"test": "pb2923_divide_remainder_float_edited_standard_decimal", "test-digest": "990169fdc9123114", "shows": ["stored"], "how": "read", "reader": "opus"},
   {"test": "pb45_function_in_sending_operands", "test-digest": "84ee5a1bf7c666dc", "shows": ["stored"], "how": "read", "reader": "opus"}]}

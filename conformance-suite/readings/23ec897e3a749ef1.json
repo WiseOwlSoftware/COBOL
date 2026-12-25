@@ -1,9 +1,11 @@
 {"rule-digest": "23ec897e3a749ef1",
  "parts": [
   {"id": "raise", "text": "EXCEPTION-OBJECT is the object of the RAISE statement", "observable": "yes", "restricts": "no"},
-  {"id": "raising", "text": "or of the RAISING phrase of EXIT or GOBACK", "observable": "yes", "restricts": "no"}],
+  {"id": "exit", "text": "EXCEPTION-OBJECT is the object of the RAISING phrase of EXIT", "observable": "yes", "restricts": "no"},
+  {"id": "goback", "text": "EXCEPTION-OBJECT is the object of the RAISING phrase of GOBACK", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_5_12_1_4-1", "test-digest": "7f78e054e880764c", "shows": ["raise"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-14_5_12_1_4-1-2", "test-digest": "6008a52952e675e9", "shows": ["raising"], "how": "read", "reader": "sonnet"},
-  {"test": "GR-14_6_13_1_5-1", "test-digest": "9c0bb4b50d6be4ee", "shows": ["raise"], "how": "read", "reader": "sonnet"},
-  {"test": "l1_exit_raising_object_sending", "test-digest": "452b088627cb00ed", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-14_5_12_1_4-1-2", "test-digest": "6008a52952e675e9", "shows": ["goback"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_6_13_1_5-1", "test-digest": "9c0bb4b50d6be4ee", "shows": ["raise"], "how": "read", "reader": "opus"},
+  {"test": "g2exo01_exception_object_after_exit_method_and_function_raising", "test-digest": "336e5e4e3cbb0a65", "shows": ["exit"], "how": "read", "reader": "opus"},
+  {"test": "l1_exit_raising_object_sending", "test-digest": "62a4c01563dac8c3", "shows": ["exit"], "how": "read", "reader": "opus"}]}

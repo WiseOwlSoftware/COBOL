@@ -4,8 +4,14 @@
       *>    2002-AR-15.2-p5, 1989-AR-A.2.2-p5]
       *> accept: {from: 85}
       *> requires: [intrinsic-function-module]
+      *> portable: unverified
       *> source-format: fixed
       *>---
+      *> NOT PORTABLE: the text may be read to let a table (ALL) stand
+      *> only for the argument that a function repeats; that it may stand
+      *> at argument-1 is the reading of WiseOwl COBOL
+      *> (D-ALL-SUBSCRIPT-ARGUMENTS). table-all-as-the-repeated-argument
+      *> shows the rules.
       *> kb/Work PB7934 - PRESENT-VALUE whose whole argument list is a table with
       *> a run-time count. "When ALL is specified as a subscript, the effect is
       *> as if each table element associated with that subscript position were

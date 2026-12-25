@@ -6,6 +6,10 @@
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
+      *> C: CR takes two positions too, and is spaces for a positive
+      *> value.
+      *> The second 12300/ is E moved to the numeric-edited NE directly:
+      *> the digits of the symbols P are zeros for that receiver too.
       *> A of A1 "shall contain any character from the computer's
       *> alphanumeric character set": a?1 is held as it is.
       *> §2014:13.18.40.3 GR13: "The symbol 'P' is not counted in the
@@ -31,6 +35,7 @@
        01 NE PIC 9(5)/.
        01 ND PIC 9.9(5).
        01 D PIC 999DB.
+       01 C PIC 999CR.
        01 S1 PIC S99.
        01 S2 PIC S99 SIGN IS LEADING SEPARATE.
        01 B1 PIC 1(3) VALUE B"101".
@@ -50,10 +55,17 @@
            MOVE E TO N
            MOVE N TO NE
            DISPLAY NE
+           MOVE 0 TO NE
+           MOVE E TO NE
+           DISPLAY NE
            MOVE -5 TO D
            DISPLAY D
            MOVE 5 TO D
            DISPLAY D "."
+           MOVE -5 TO C
+           DISPLAY C
+           MOVE 5 TO C
+           DISPLAY C "."
            MOVE FUNCTION LENGTH(S1) TO L
            DISPLAY L
            MOVE FUNCTION LENGTH(S2) TO L

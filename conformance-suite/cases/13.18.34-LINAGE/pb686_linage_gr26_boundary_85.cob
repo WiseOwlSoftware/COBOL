@@ -5,6 +5,12 @@
       *> requires: [A.3-37]
       *> source-format: fixed
       *>---
+      *> NOT PORTABLE AT 2002: GR22 a) and b) of §2002:14.8.47.3 do not
+      *> agree on a WRITE that ends on the last line of the page body,
+      *> which F3 and P3 do; the answer is the choice of WiseOwl COBOL.
+      *> At 85 the text decides it: only a line that does not fit is an
+      *> overflow, and the footing area reaches to the last line
+      *> (§1985:VII.4.7.4 GR18).
       *> ISO §2023:14.9.51.4 GR26 a)/b) AT THE BOUNDARY — THE COBOL-85 TWIN
       *> of conformance-suite/cases/13.18.34-LINAGE/pb686_linage_gr26_boundary.cob.
       *>

@@ -2,8 +2,12 @@
 *> id: pb4703_deedit_for_floating_embedded_landing
 *> rules: [GR-13.18.40.5-6, GR-13.18.40.4-14, GR-14.9.25.4-6]
 *> accept: {from: 2023}
+*> portable: unverified
 *> source-format: free
 *>---
+*> NOT PORTABLE: the text does not say how an insertion symbol of one character within
+*> a floating string takes a currency string of three; F1 to F3 show what WiseOwl COBOL
+*> does (D-FLOAT-STRING-INSERTION).
 *> kb/Work PB4703 - a floating string lands its sign (or currency string) on a simple insertion symbol
 *> EMBEDDED in it, and de-editing reads the landed text back.
 *> ISO/IEC 1989:2023 13.18.40.5 rule 6: "The currency symbol, the extended editing sign control symbols,

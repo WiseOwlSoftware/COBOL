@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb3830_compute_zero_size_error
-      *> rules: [GR-14.5.3.3-4, 2014-FMT-14.9.7.1, 2014-GR-14.5.2.2-4]
+      *> rules: [GR-14.5.3.3-4, 2014-FMT-14.9.7.1, 2014-GR-14.5.2.2-4,
+      *>    FMT-14.9.8.2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

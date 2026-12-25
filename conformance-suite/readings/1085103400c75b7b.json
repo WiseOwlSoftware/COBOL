@@ -2,5 +2,7 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "compilation_variable_like_an_exception_name_control", "test-digest": "6b9f1850582d0770", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2002-define-reserved-word", "test-digest": "983e5829cb38bd46", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "g2002-defined-condition-reserved-word", "test-digest": "d2b1d873ce87c372", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g2002-defined-condition-reserved-word", "test-digest": "d2b1d873ce87c372", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1366-define-name-is-directive-word-exception-name", "test-digest": "d6ef5d1176f8f02b", "shows": ["rule"], "how": "read", "reader": "opus"}]}

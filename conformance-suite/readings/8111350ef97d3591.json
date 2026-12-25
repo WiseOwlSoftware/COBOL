@@ -1,9 +1,17 @@
 {"rule-digest": "8111350ef97d3591",
  "parts": [
-  {"id": "section", "text": "Identifier-2 shall reference an address-identifier or a data item defined in the file, working-storage, local-storage, linkage, or communication section", "observable": "yes", "restricts": "yes"},
-  {"id": "factory", "text": "If the BY REFERENCE phrase is specified or implied, identifier-2 shall not be defined in the working-storage section of a factory object", "observable": "yes", "restricts": "yes"},
-  {"id": "instance", "text": "If the BY REFERENCE phrase is specified or implied, identifier-2 shall not be defined in the file section of an instance object", "observable": "yes", "restricts": "yes"}],
+  {"id": "sections", "text": "identifier-2 may reference an address-identifier or a data item of the file, working-storage, local-storage, linkage, or communication section", "observable": "yes", "restricts": "no"},
+  {"id": "other", "text": "identifier-2 shall reference no other operand", "observable": "yes", "restricts": "yes"},
+  {"id": "factory", "text": "with BY REFERENCE specified, identifier-2 shall not be defined in the working-storage section of a factory object", "observable": "yes", "restricts": "yes"},
+  {"id": "instance", "text": "with BY REFERENCE specified, identifier-2 shall not be defined in the file section of an instance object", "observable": "yes", "restricts": "yes"},
+  {"id": "implied", "text": "the same where the BY REFERENCE phrase is implied", "observable": "yes", "restricts": "yes"},
+  {"id": "content", "text": "without BY REFERENCE such an item is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-SR-14_9_4_2-3", "test-digest": "64d3b185656b4118", "shows": ["factory"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_4_2-3-2", "test-digest": "a3fb607e632625c6", "shows": ["instance"], "how": "read", "reader": "opus"},
-  {"test": "pb7985-call-content-function-identifier", "test-digest": "40aaad1a12194417", "shows": ["section"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-SR-14_9_4_2-3-2-ok", "test-digest": "16fb37d2676b66cb", "shows": ["content"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_4_2-3-ok", "test-digest": "2b88210bdaeb7884", "shows": ["content"], "how": "read", "reader": "opus"},
+  {"test": "g2call08_operand_sections", "test-digest": "b741583212e28d98", "shows": ["sections"], "how": "read", "reader": "opus"},
+  {"test": "pb7985-call-content-function-identifier", "test-digest": "40aaad1a12194417", "shows": ["other"], "how": "read", "reader": "opus"},
+  {"test": "pb7985-call-content-function-identifier-ok", "test-digest": "8b43ca5912e984eb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "strong02-call-implied-reference-factory-item", "test-digest": "c4bc2808ff489e94", "shows": ["implied"], "how": "read", "reader": "opus"}]}

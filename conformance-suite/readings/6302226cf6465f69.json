@@ -1,5 +1,19 @@
 {"rule-digest": "6302226cf6465f69",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "only", "text": "a statement other than RELEASE, RETURN and SORT may not reference a sort file", "observable": "yes", "restricts": "yes"},
+  {"id": "described", "text": "a sort file is described by a sort-merge file description entry", "observable": "yes", "restricts": "yes"},
+  {"id": "permitted", "text": "RELEASE, RETURN and SORT reference it", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-9_1_16-p2", "test-digest": "c4e31e280d935348", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-14_8_47_2-12-2", "test-digest": "22076a27b1f4fcca", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_8_47_2-12-2-ok", "test-digest": "dcf1920a3214598d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-9_1_16-p2", "test-digest": "c4e31e280d935348", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-9_1_16-p2-control", "test-digest": "ab8f7265e43b1d7f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-9_1_16-p2-legal", "test-digest": "9819a8dbc30fb6b1", "shows": ["permitted"], "how": "read", "reader": "opus"},
+  {"test": "GR-13_4_6_4-1", "test-digest": "185854978a57b4d3", "shows": ["permitted"], "how": "read", "reader": "opus"},
+  {"test": "g2-sd-open", "test-digest": "6e488dcc979602b2", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "g2-sd-open-ok", "test-digest": "5a185222dad2349a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1c29-sort-file-not-sd", "test-digest": "2972de8f4db1b06f", "shows": ["described"], "how": "read", "reader": "opus"},
+  {"test": "l1c29-sort-file-not-sd-control", "test-digest": "8d8185a7402a2ad5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5579-rewrite-file-sort-merge-file", "test-digest": "34adefc08ff553e5", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "pb5579-rewrite-file-sort-merge-file-control", "test-digest": "6ac74b26256f4acb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "unlock-sort-file", "test-digest": "9537f7ec71d85983", "shows": ["only"], "how": "read", "reader": "opus"}]}

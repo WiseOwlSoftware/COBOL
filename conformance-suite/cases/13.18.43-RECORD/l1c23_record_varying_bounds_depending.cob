@@ -110,10 +110,12 @@
            WRITE R1
            MOVE L1 TO L1-E
            DISPLAY "W5 " FS1 " L=" L1-E
+           MOVE "ABCDEFGHIJKLMNOPQRST" TO R1
            MOVE 20 TO L1
            WRITE R1
            MOVE L1 TO L1-E
            DISPLAY "W20 " FS1 " L=" L1-E
+           MOVE "ABCDEFGHIJKLMNOPQRST" TO R1
            MOVE 21 TO L1
            WRITE R1
            MOVE L1 TO L1-E
@@ -163,6 +165,7 @@
            REWRITE R2 INVALID KEY CONTINUE END-REWRITE
            MOVE L2 TO L2-E
            DISPLAY "RW " FS2 " L=" L2-E
+           MOVE "AAAAAAAAAAAAAAAAAAAA" TO R2
            MOVE 25 TO L2
            REWRITE R2 INVALID KEY CONTINUE END-REWRITE
            MOVE L2 TO L2-E

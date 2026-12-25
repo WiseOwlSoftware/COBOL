@@ -6,4 +6,5 @@
   {"test": "GR-8_3_3_6_4-8", "test-digest": "c64800ddae039ab1", "shows": ["represents"], "how": "read", "reader": "opus"},
   {"test": "quotation_mark_as_a_delimiter_of_a_literal", "test-digest": "d84c60a50fe36e47", "shows": [], "how": "read", "reader": "opus"},
   {"test": "quote-word-as-a-delimiter-of-a-literal", "test-digest": "efbba0c26b0757a7", "shows": ["no-delimiter"], "how": "read", "reader": "opus"},
+  {"test": "quotes-word-as-a-delimiter-of-a-literal", "test-digest": "4ad6fc14c113ecfb", "shows": ["no-delimiter"], "how": "read", "reader": "opus"},
   {"test": "suite14_quote_is_the_quotation_mark", "test-digest": "ca30ff507b80e262", "shows": ["represents"], "how": "read", "reader": "opus"}]}

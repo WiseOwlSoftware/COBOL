@@ -22,7 +22,7 @@
   {"test": "SR-14_9_51_3-6", "test-digest": "a33c4cd20a9839ef", "shows": ["from"], "how": "read", "reader": "sonnet"},
   {"test": "g2_write_random_lock_phrase_manual", "test-digest": "bf29f57fb32135a8", "shows": ["f2"], "how": "read", "reader": "sonnet"},
   {"test": "l1c37_write_eop_spelling", "test-digest": "a9c15a9a9fe3e4a9", "shows": ["eop", "eop-spelling"], "how": "read", "reader": "sonnet"},
-  {"test": "pb5158_io_phrases_reversed", "test-digest": "f095b0ebec3ba042", "shows": ["f2"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5158_io_phrases_reversed", "test-digest": "2f0c532bb81ddc8b", "shows": ["f2"], "how": "read", "reader": "opus"},
   {"test": "pb5412_from_part_of_the_record_area", "test-digest": "181bcfd5286b4b48", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "pb5579_write_file_same_record_area", "test-digest": "7cb8bd51d75a828a", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "pb578_advancing_page_eop_overflow", "test-digest": "5d883301bebd9946", "shows": [], "how": "read", "reader": "sonnet"},

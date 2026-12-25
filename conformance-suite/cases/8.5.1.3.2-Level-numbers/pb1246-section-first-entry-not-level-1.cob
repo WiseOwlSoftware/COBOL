@@ -2,7 +2,7 @@
 *> id: pb1246-section-first-entry-not-level-1
 *> rules: [GR-8.5.1.3.2-3, GR-13.18.33.4-1, FMT-13.5.2, SR-8.5.1.3.2-p1,
 *>    2014-FMT-13.5.1, 2014-GR-13.18.33.3-1, 2014-SR-8.5.1.2.1-p1,
-*>    2002-GR-13.10-p1, GR-13.11.1-p1, 2014-GR-13.11-p1]
+*>    2002-GR-13.10-p1, GR-13.11.1-p1, 2014-GR-13.11-p1, 2002-SR-8.5.1.2.1-p1]
 *> flag: {kind: syntax, at: {from: 2002}, why: "the first entry of the
 *>    record has a level-number other than 1, which the source text shows"}
 *> control: suite02_first_entry_is_level_1

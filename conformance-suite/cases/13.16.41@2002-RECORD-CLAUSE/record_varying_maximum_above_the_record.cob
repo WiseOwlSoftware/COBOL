@@ -47,6 +47,7 @@
            MOVE 3 TO VL
            WRITE VR
            DISPLAY "WRITE OF 3 " FS
+           MOVE "ABCD" TO VR
            MOVE 8 TO VL
            WRITE VR
            DISPLAY "WRITE OF 8 " FS
@@ -62,6 +63,7 @@
            DISPLAY "READ " FS " LENGTH " VL-E " " VR
            CLOSE VF
            OPEN EXTEND VF
+           MOVE "ABCD" TO VR
            MOVE 9 TO VL
            WRITE VR
            DISPLAY "NOT REACHED"

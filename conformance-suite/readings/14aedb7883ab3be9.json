@@ -1,5 +1,21 @@
 {"rule-digest": "14aedb7883ab3be9",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "alphanumeric", "text": "identifier-1 may be an alphanumeric data item", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "identifier-1 may be a national data item", "observable": "yes", "restricts": "no"},
+  {"id": "program-pointer", "text": "identifier-1 may be a program-pointer data item", "observable": "yes", "restricts": "no"},
+  {"id": "other", "text": "identifier-1 shall not be another data item (numeric)", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-14_8_4_2-1", "test-digest": "ab83c44ee8f32714", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-14_8_4_2-1", "test-digest": "ab83c44ee8f32714", "shows": ["other"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_8_4_2-1-ok", "test-digest": "1a1c845f6731d127", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_4_2-1", "test-digest": "d309b627c02e83ae", "shows": ["national"], "how": "read", "reader": "opus"},
+  {"test": "g2002-call-on-overflow-operands", "test-digest": "5c57149cf780bd63", "shows": ["alphanumeric", "national", "program-pointer"], "how": "read", "reader": "opus"},
+  {"test": "pb132_dynamic_call_target", "test-digest": "1cdfe41dbf50d806", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "pb3355_call_cancel_group_targets", "test-digest": "7606974f18841dbe", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "pb5240_call_cancel_function_identifier", "test-digest": "55a44e6b9538a0e5", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "pb5240_call_function_program_pointer", "test-digest": "2978b9e43fa57361", "shows": ["program-pointer"], "how": "read", "reader": "opus"},
+  {"test": "pb5615-alphabetic-operands-2002", "test-digest": "9350ba4e521209a2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7920-call-address-of-program", "test-digest": "4414a616db22f2dc", "shows": ["program-pointer"], "how": "read", "reader": "opus"},
+  {"test": "pb7921-keyword-omitted-in-every-position", "test-digest": "f402363f76624a88", "shows": ["alphanumeric", "program-pointer"], "how": "read", "reader": "opus"},
+  {"test": "pb8104_call_address_not_located", "test-digest": "a0410fbfadd8bfc5", "shows": ["program-pointer"], "how": "read", "reader": "opus"},
+  {"test": "pb8104_call_address_of_program", "test-digest": "e5065c42b4720550", "shows": ["program-pointer"], "how": "read", "reader": "opus"},
+  {"test": "program_pointer", "test-digest": "279307545a1476e3", "shows": ["program-pointer"], "how": "read", "reader": "opus"}]}

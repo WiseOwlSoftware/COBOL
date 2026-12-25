@@ -185,6 +185,15 @@ def case_11_a_restriction_in_an_argument_or_general_rule_owes_a_refusal(expect):
                      ("strong", ""))
 
 
+def case_12_a_part_an_edition_leaves_open_is_owed_at_the_others(expect):
+    parts = (R.Part("a", "x", "yes", False), R.Part("b", "y", "yes", False, "§2023:4.2.2", "w", reason="z", open_at=("2023",)))
+    first, second = _pair(shows=("a",)), _pair(shows=("b",))
+    expect.equal("the other parts are enough there", _state([ACCEPTED], first, parts=parts, edition="2023"), ("strong", ""))
+    expect.equal("and they are owed there", _state([ACCEPTED], second, parts=parts, edition="2023"), ("not-shown", "all-read"))
+    expect.equal("another edition owes the part", _state([ACCEPTED], first, parts=parts), ("not-shown", "all-read"))
+    expect.equal("no part is left there", _state([ACCEPTED], second, parts=parts[1:], edition="2023"), ("not-observable", "no-program"))
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

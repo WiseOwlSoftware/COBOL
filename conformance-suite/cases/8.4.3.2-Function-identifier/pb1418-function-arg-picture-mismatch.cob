@@ -1,8 +1,8 @@
 *>--- conformance-case
 *> id: pb1418-function-arg-picture-mismatch
 *> rules: [SR-8.4.3.2.3-13, SR-13.7.3-3, 2014-SR-8.4.2.2.2-13,
-*>    2014-SR-13.7.2-3, 2014-GR-14.8-p1]
-*> flag: {kind: syntax, at: {from: 2014}, why: "the descriptions of the argument and the formal parameter are in the text"}
+*>    2014-SR-13.7.2-3, 2014-GR-14.8-p1, 2002-SR-14.7.1.2.1-L2.2, GR-14.8.2.3.2-L2.2]
+*> flag: {kind: syntax, at: {from: 2002}, why: "the descriptions of the argument and the formal parameter are in the text"}
 *> control: pb1418_function_arg_picture_match
 *> source-format: free
 *>---

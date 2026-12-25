@@ -3,8 +3,12 @@
       *> rules: [2002-GR-8.8.1.2-p1, 2014-GR-8.8.1.2-p1]
       *> accept: [2002, 2014]
       *> requires: [A.3-16, arithmetic-standard-2002]
+      *> portable: unverified
       *> source-format: fixed
       *>---
+      *> NOT PORTABLE: the result under native arithmetic is the
+      *> implementor's (§2002:8.8.1.2); BL=0.99 is that of WiseOwl COBOL
+      *> (DOC-A.1-123).
       *> §2002:8.8.1.2 p1 (Arithmetic expressions). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Its

@@ -1,5 +1,11 @@
 {"rule-digest": "c1b6ad18adb7f0f2",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "direct", "text": "a RECURSIVE program directly in an initial one", "observable": "yes", "restricts": "yes"},
+  {"id": "indirect", "text": "a RECURSIVE program indirectly in an initial one", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb1507-recursive-in-initial-program", "test-digest": "1b0df719e4f6c768", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-11_9_2-6", "test-digest": "965a393dde9b6746", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-11_10_2-6", "test-digest": "0b98f9498a38dce6", "shows": ["indirect"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-11_10_2-6-legal", "test-digest": "858ddf5a06647e9e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1507-recursive-in-initial-program", "test-digest": "1b0df719e4f6c768", "shows": ["direct"], "how": "read", "reader": "opus"},
+  {"test": "pb1507-recursive-in-initial-program-control", "test-digest": "ad06db5e8d26905a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb154_cancel_cascade", "test-digest": "4e65d268557fca71", "shows": [], "how": "read", "reader": "opus"}]}

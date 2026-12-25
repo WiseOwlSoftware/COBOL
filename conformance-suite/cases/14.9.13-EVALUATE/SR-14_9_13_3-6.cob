@@ -4,11 +4,19 @@
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---
-      *> §2023:14.9.13.3 SR6 (EVALUATE statement). An output test: the
-      *> program must translate and run at 2023 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:14.9.13.3 SR6 (§2014:14.9.12.2 SR6): how a boolean
+      *> expression of one boolean character is classified. B1 is 1 and
+      *> B0 is 0.
+      *> A: with the subject TRUE the object is a condition (a), so 0
+      *> does not match and 1 does.
+      *> B: with the objects TRUE and FALSE the subject is a condition
+      *> (b): it is 0, false.
+      *> C: with an identifier as the subject the object is a boolean
+      *> expression (c): 0 equals B0.
+      *> D: with the subject FALSE the object is a condition (a), so 1
+      *> does not match and 0 does.
+      *> Fails if a pair is refused or if it is compared by another
+      *> classification.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. EVB.
        DATA DIVISION.
@@ -35,5 +43,13 @@
                DISPLAY "C-OK"
              WHEN OTHER
                DISPLAY "C-WRONG"
+           END-EVALUATE
+           EVALUATE FALSE
+             WHEN B1 B-OR B0
+               DISPLAY "D-WRONG"
+             WHEN B1 B-AND B0
+               DISPLAY "D-OK"
+             WHEN OTHER
+               DISPLAY "D-NONE"
            END-EVALUATE
            STOP RUN.

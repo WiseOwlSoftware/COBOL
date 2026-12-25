@@ -7,5 +7,5 @@
   {"id": "value", "text": "the numeric value of the string", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "AR-15_68_3-5", "test-digest": "eef3e5a647e8a449", "shows": ["nat", "loc", "any", "value"], "how": "read", "reader": "sonnet"},
-  {"test": "pb60_currency_sign_set", "test-digest": "f78c72afebb24e77", "shows": ["cur", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "pb60_currency_sign_set", "test-digest": "f3a09e3f99576ed9", "shows": ["cur", "value"], "how": "read", "reader": "sonnet"},
   {"test": "pb60_numval_one_scan", "test-digest": "5d893a875e95830c", "shows": ["cur", "value"], "how": "read", "reader": "sonnet"}]}

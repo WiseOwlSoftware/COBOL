@@ -2,4 +2,5 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "SR-14_9_18_3-5", "test-digest": "a5570c174fb1e5f5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb410-goback-raising-last-out-of-place", "test-digest": "b3cb3a9f56161e4c", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -2,4 +2,6 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "c13r-picture-editing-character-absent-flagged", "test-digest": "49c905bc93ca9b97", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "c13r-picture-editing-character-absent-flagged", "test-digest": "5983b02f9d7e6deb", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-editing-legal", "test-digest": "5b437b2fe372833a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb491_editing_variable_width", "test-digest": "509ce09e8d5026bc", "shows": [], "how": "read", "reader": "opus"}]}

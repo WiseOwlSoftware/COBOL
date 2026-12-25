@@ -1,7 +1,11 @@
 {"rule-digest": "719276d8bef8ca9b",
  "parts": [
-  {"id": "value", "text": "with no fatal exception the receiving operand is set to the algebraic value of the sending operand", "observable": "yes", "restricts": "no"},
+  {"id": "short", "text": "with no fatal exception a FLOAT-SHORT receiver is set to the algebraic value of the sender", "observable": "yes", "restricts": "no"},
+  {"id": "long", "text": "so is a FLOAT-LONG one", "observable": "yes", "restricts": "no"},
+  {"id": "extended", "text": "and a FLOAT-EXTENDED one", "observable": "yes", "restricts": "no"},
   {"id": "exc", "text": "which exception conditions conversion sets", "observable": "implementor", "restricts": "no", "clause": "§2023:14.6.8.3", "quote": "the implementor specifies any exception conditions that might be set to exist during data conversion"}],
  "pairs": [
-  {"test": "GR-14_6_8_3-1", "test-digest": "4572937dd32954ff", "shows": ["value"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_float_extended_moves", "test-digest": "f2269f9138ffba8f", "shows": ["value"], "how": "read", "reader": "sonnet"}]}
+  {"test": "GR-13_18_60_4-13", "test-digest": "4937def6d258bffa", "shows": ["short", "long", "extended"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_6_8_3-1", "test-digest": "4572937dd32954ff", "shows": ["short", "long"], "how": "read", "reader": "opus"},
+  {"test": "float_usage", "test-digest": "576965dfba9bad50", "shows": ["short", "long", "extended"], "how": "read", "reader": "opus"},
+  {"test": "suite14_float_extended_moves", "test-digest": "f2269f9138ffba8f", "shows": ["extended"], "how": "read", "reader": "opus"}]}

@@ -47,6 +47,14 @@
       *>   rule 1: one argument for two non-OPTIONAL formals
            INVOKE U "T" USING N3.
            DISPLAY "AFTER-ARITY".
+      *>   rule 1: two arguments for one formal
+           INVOKE U "O1" USING N3 X3.
+           DISPLAY "AFTER-MORE".
+      *>   rule 1: of the two formals to the right of the last argument
+      *>   the first is OPTIONAL and the second is not
+           INVOKE U "O3" USING N3.
+           DISPLAY "AFTER-ONE-OPTIONAL".
+           INVOKE U "O3" USING N3 X3 N3.
       *>   rule 1: a RETURNING item where the method declares none
            INVOKE U "M" RETURNING R3.
            DISPLAY "AFTER-RETURNING".
@@ -89,6 +97,24 @@ LOCAL-STORAGE SECTION.
            MOVE LN TO LN-E
            DISPLAY "T:" LN-E ":" LX.
        END METHOD T.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. O1.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 LN PIC 9(3).
+       PROCEDURE DIVISION USING LN.
+           DISPLAY "O1 RAN".
+       END METHOD O1.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. O3.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 LN PIC 9(3).
+       01 LX PIC X(3).
+       01 LZ PIC 9(3).
+       PROCEDURE DIVISION USING LN OPTIONAL LX LZ.
+           DISPLAY "O3 RAN".
+       END METHOD O3.
        END OBJECT.
        END CLASS W67QNMC.
 

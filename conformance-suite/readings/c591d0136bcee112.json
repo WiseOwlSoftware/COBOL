@@ -1,11 +1,13 @@
 {"rule-digest": "c591d0136bcee112",
  "parts": [
-  {"id": "conflict", "text": "the record operation conflict condition exists", "observable": "yes", "restricts": "no"},
-  {"id": "status", "text": "the I-O status shows it, 51 or 52", "observable": "yes", "restricts": "no"},
-  {"id": "retry", "text": "the RETRY phrase gives more attempts; needs a second run unit", "observable": "no", "restricts": "no", "clause": "§2023:14.9.10.4 GR6", "quote": "additional attempts may be made to delete the record"},
-  {"id": "not-removed", "text": "the record is not removed", "observable": "yes", "restricts": "no"}],
+  {"id": "conflict", "text": "without the RETRY phrase the record operation conflict condition exists", "observable": "yes", "restricts": "no"},
+  {"id": "status", "text": "the I-O status shows that condition", "observable": "yes", "restricts": "no"},
+  {"id": "retry-attempts", "text": "with the RETRY phrase more attempts are made and the record is deleted", "observable": "yes", "restricts": "no"},
+  {"id": "retry-fails", "text": "a RETRY phrase that does not remove the record: the condition exists", "observable": "yes", "restricts": "no"},
+  {"id": "not-removed", "text": "the record is not removed and may be accessed", "observable": "yes", "restricts": "no"},
+  {"id": "unsuccessful", "text": "the DELETE statement is unsuccessful", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_9_10_4-6", "test-digest": "4140b0d21cd34650", "shows": ["conflict", "not-removed"], "how": "read", "reader": "opus"},
-  {"test": "delete_retry_makes_more_attempts", "test-digest": "f41944d09f97139c", "shows": ["conflict"], "how": "read", "reader": "opus"},
-  {"test": "file_sharing_mutate", "test-digest": "f8db91c02450374f", "shows": ["conflict", "status", "not-removed"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_10_4-6", "test-digest": "4140b0d21cd34650", "shows": ["conflict", "not-removed", "unsuccessful"], "how": "read", "reader": "opus"},
+  {"test": "delete_retry_makes_more_attempts", "test-digest": "f41944d09f97139c", "shows": ["conflict", "status", "retry-attempts"], "how": "read", "reader": "opus"},
+  {"test": "file_sharing_mutate", "test-digest": "f8db91c02450374f", "shows": ["conflict", "status", "retry-fails", "not-removed", "unsuccessful"], "how": "read", "reader": "opus"},
   {"test": "pb142_retry_open_sharing", "test-digest": "760a29674adab360", "shows": [], "how": "read", "reader": "opus"}]}

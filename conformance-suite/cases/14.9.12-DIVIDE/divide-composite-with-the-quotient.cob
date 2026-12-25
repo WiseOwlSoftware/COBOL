@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: divide-composite-with-the-quotient
-*> rules: [2002-SR-14.8.11.2-4, 2014-SR-14.9.11.2-4, SR-14.9.12.3-4]
+*> rules: [2002-SR-14.8.11.2-4, 2014-SR-14.9.11.2-4, SR-14.9.12.3-4, 2002-SR-14.6.6-2]
 *> flag: {kind: syntax, at: {from: 2002}}
 *> control: divide_composite_without_remainder
 *> source-format: free

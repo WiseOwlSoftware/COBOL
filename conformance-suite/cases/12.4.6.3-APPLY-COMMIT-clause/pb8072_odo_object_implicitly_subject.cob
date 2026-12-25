@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-6, A.4.3]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:12.4.6.3.3 SR9: the data items specified in the record clauses "are automatically subject to the APPLY COMMIT
 *> clause", and SR8 admits an item "already subject to the same or another APPLY COMMIT clause", so T may be
@@ -30,5 +29,5 @@ PROCEDURE DIVISION.
     COMMIT
     MOVE 5 TO RL MOVE "ZZZZZ" TO T
     ROLLBACK
-    DISPLAY T RL
+    DISPLAY T RL(1:1)
     STOP RUN.

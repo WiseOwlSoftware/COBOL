@@ -2,11 +2,19 @@
  "parts": [
   {"id": "several", "text": "several identifier-1", "observable": "yes", "restricts": "no"},
   {"id": "rounded", "text": "the rounded phrase", "observable": "yes", "restricts": "no"},
-  {"id": "size-error", "text": "the SIZE ERROR phrases in either order, END-COMPUTE", "observable": "yes", "restricts": "no"},
-  {"id": "boolean", "text": "format 2 with several identifier-2", "observable": "yes", "restricts": "no"}],
+  {"id": "neither", "text": "neither SIZE ERROR phrase", "observable": "yes", "restricts": "no"},
+  {"id": "size-error", "text": "ON SIZE ERROR alone", "observable": "yes", "restricts": "no"},
+  {"id": "not-size-error", "text": "NOT ON SIZE ERROR alone", "observable": "yes", "restricts": "no"},
+  {"id": "both", "text": "both SIZE ERROR phrases, in either order", "observable": "yes", "restricts": "no"},
+  {"id": "on-left-out", "text": "SIZE ERROR and NOT SIZE ERROR without the optional word ON", "observable": "yes", "restricts": "no"},
+  {"id": "end-compute", "text": "END-COMPUTE", "observable": "yes", "restricts": "no"},
+  {"id": "boolean", "text": "format 2 without END-COMPUTE", "observable": "yes", "restricts": "no"},
+  {"id": "boolean-several", "text": "format 2 with several identifier-2", "observable": "yes", "restricts": "no"},
+  {"id": "boolean-end", "text": "format 2 with END-COMPUTE", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "boolean_shift", "test-digest": "a5cda7d1648168cb", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "optional_on_size_error", "test-digest": "f7b22ac903614c3b", "shows": ["size-error"], "how": "read", "reader": "opus"},
-  {"test": "pb157_compute_bit_group", "test-digest": "64453a1c45fe24bb", "shows": ["boolean"], "how": "read", "reader": "opus"},
-  {"test": "pb51_compute_figurative_zero", "test-digest": "bf83ab3960185a21", "shows": ["several", "rounded"], "how": "read", "reader": "sonnet"},
-  {"test": "phrase_order_arithmetic", "test-digest": "8ee6647f6da91ecd", "shows": ["size-error"], "how": "read", "reader": "opus"}]}
+  {"test": "boolean_shift", "test-digest": "a5cda7d1648168cb", "shows": ["boolean"], "how": "read", "reader": "opus"},
+  {"test": "optional_on_size_error", "test-digest": "f7b22ac903614c3b", "shows": ["both", "on-left-out", "end-compute"], "how": "read", "reader": "opus"},
+  {"test": "pb157_compute_bit_group", "test-digest": "64453a1c45fe24bb", "shows": ["boolean", "boolean-several", "boolean-end"], "how": "read", "reader": "opus"},
+  {"test": "pb3830_compute_zero_size_error", "test-digest": "de7178470053db8a", "shows": ["not-size-error", "both", "end-compute"], "how": "read", "reader": "opus"},
+  {"test": "pb51_compute_figurative_zero", "test-digest": "bf83ab3960185a21", "shows": ["several", "rounded", "neither", "size-error", "end-compute"], "how": "read", "reader": "opus"},
+  {"test": "phrase_order_arithmetic", "test-digest": "8ee6647f6da91ecd", "shows": ["both", "end-compute"], "how": "read", "reader": "opus"}]}
