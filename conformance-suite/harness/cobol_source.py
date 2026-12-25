@@ -1793,7 +1793,7 @@ def _why(bad: list[str]) -> str:
     return "a data item " + " / ".join(d if d.startswith((_HOLDING, _SHARING)) else "of class " + d for d in bad)
 
 
-def display_issues(tokens: list[Token], refused: bool = False) -> list[PortabilityIssue]:
+def display_issues(tokens: list[Token]) -> list[PortabilityIssue]:
     """Every DISPLAY operand of the procedure divisions in `tokens` (a compilation group, COPY already expanded) the
     portability lint refuses (§3.3).
 
@@ -1803,11 +1803,8 @@ def display_issues(tokens: list[Token], refused: bool = False) -> list[Portabili
     unsigned or separately signed numeric display item. A reference-modified numeric or numeric-edited item of usage
     display is alphanumeric (§8.4.3.3.4 GR 6 c), so it may be DISPLAYed unless its sign is the implementor's; one of
     computational usage shows its storage and may not. UPON names an implementor-defined device (14.9.11.3 SR 2),
-    whose output no expected stdout can hold; in a flagged test accepted at no edition (`refused`) UPON a word that the
-    SPECIAL-NAMES paragraph does not hold is passed, for it names no device: that is the violation of SR 2 itself, which
-    every implementation indicates (§2023:4.2.2), and no output is expected; UPON the mnemonic-name of the placeholder
-    SUITE-SWITCH, SUITE-FEATURE or SUITE-ACCEPT-DEVICE is passed there for the same reason (§2023:12.3.7.3 SR5, SR6). UPON the mnemonic-name of
-    the placeholder SUITE-DISPLAY-DEVICE is passed in every test, for that device is the standard display device
+    whose output no expected stdout can hold. UPON the mnemonic-name of
+    the placeholder SUITE-DISPLAY-DEVICE is passed, for that device is the standard display device
     (`implementor_names.PLACEHOLDERS`). Each source unit's DISPLAY statements are judged by that unit's own
     data descriptions; a name the unit does not declare (a GLOBAL or EXTERNAL item of another) by every unit's. A name
     qualified by the groups that hold it (`NI OF G2`) is judged by the entries of that name those groups hold; a
@@ -1817,10 +1814,7 @@ def display_issues(tokens: list[Token], refused: bool = False) -> list[Portabili
     units = source_units(tokens)
     issues: list[PortabilityIssue] = []
     for unit, (lookup, environment) in zip(units, _unit_lookups(units)):
-        named = frozenset(t.upper for t in environment if t.kind == WORD) if refused else None
-        passed = _mnemonics_of({SUITE_DISPLAY_DEVICE} | ({SUITE_SWITCH, SUITE_FEATURE, SUITE_ACCEPT_DEVICE} if refused else set()),
-                               environment)
-        issues.extend(_unit_display_issues(reachable_procedure(unit.procedure), lookup, named, passed))
+        issues.extend(_unit_display_issues(reachable_procedure(unit.procedure), lookup, _mnemonics_of({SUITE_DISPLAY_DEVICE}, environment)))
     return issues
 
 
@@ -3786,7 +3780,7 @@ def _judged_by_the_code_name(read: _SequenceRead, reads: list[_SequenceRead]) ->
 _RANGE_IN_PROGRAM_SEQUENCE = frozenset({"85"})
 
 
-def ordering_issues(tokens: list[Token], editions: Iterable[str] = ()) -> list[PortabilityIssue]:
+def ordering_issues(tokens: list[Token], editions: Iterable[str] = (), runs: bool = True) -> list[PortabilityIssue]:
     """Every read of an order in the compilation group `tokens` (COPY already expanded) whose outcome the program's own text does
     not settle: an ordering relation condition of a nonnumeric operand or an index data item (`_ordering_relations`), the
     functions MAX, MIN, ORD-MAX and ORD-MIN (`_function_reads`), a SORT or MERGE statement with a nonnumeric key (`_sort_reads`),
@@ -3805,7 +3799,9 @@ def ordering_issues(tokens: list[Token], editions: Iterable[str] = ()) -> list[P
     the test is accepted at, is 2002 or later (`_RANGE_IN_PROGRAM_SEQUENCE`).
     A CLASS clause's THRU range of alphanumeric literals (`_class_ranges_of_characters`) is the native character set's, which no
     PROGRAM COLLATING SEQUENCE clause changes. Only the statements a run can execute are judged
-    (`reachable_procedure`)."""
+    (`reachable_procedure`). Of a program that never `runs` only the THRU ranges are: every other read has its outcome in a run, and the
+    order of a range's two literals is a syntax rule "when ... the runtime collating sequence is known" (§2023:13.18.63.3 SR26b), so
+    the sequence decides whether the program violates it."""
     issues: list[PortabilityIssue] = []
     own_range = set(editions) <= _RANGE_IN_PROGRAM_SEQUENCE
     units = source_units(tokens)
@@ -3816,8 +3812,10 @@ def ordering_issues(tokens: list[Token], editions: Iterable[str] = ()) -> list[P
         proc = reachable_procedure(unit.procedure)
         run = replace(unit, procedure=proc)
         contents = lru_cache(maxsize=1)(partial(_RecordContents, run))
-        reads = _ordering_relations(proc, lookup, program, values)
-        reads += _function_reads(proc, lookup, program, values, _constant_values(units, k))
+        reads: list[_SequenceRead] = []
+        if runs:
+            reads += _ordering_relations(proc, lookup, program, values)
+            reads += _function_reads(proc, lookup, program, values, _constant_values(units, k))
         size = _character_sizes(unit)
         reads += _thru_ranges_of_characters(proc, bounds, lambda j: _of_evaluate_subject(proc, j, values),
                                             lambda j: _of_evaluate_subject(proc, j, size), environment)
@@ -3831,16 +3829,17 @@ def ordering_issues(tokens: list[Token], editions: Iterable[str] = ()) -> list[P
                 reads += _thru_ranges_of_characters(
                     s, of_name, lambda j, o=owner: values(o) if o is not None else None,
                     lambda j, o=owner: size(o) if o is not None else None, environment)
-        reads += _search_all_reads(run, lookup, program, values)
-        for j, t in enumerate(proc):
-            if t.kind == WORD and t.upper in ("SORT", "MERGE") and j + 1 < len(proc) and proc[j + 1].kind == WORD:
-                reads += _sort_reads(run, j, lookup, environment, program, values, contents)
-        reads += _file_order_reads(run, lookup, environment, contents)
+        if runs:
+            reads += _search_all_reads(run, lookup, program, values)
+            for j, t in enumerate(proc):
+                if t.kind == WORD and t.upper in ("SORT", "MERGE") and j + 1 < len(proc) and proc[j + 1].kind == WORD:
+                    reads += _sort_reads(run, j, lookup, environment, program, values, contents)
+            reads += _file_order_reads(run, lookup, environment, contents)
         comparisons = _locale_comparisons(proc)
         class_why = ("its THRU range holds the characters between two literals in the native character set, which the "
                      "program does not fix (§1985:VI.4.5.4 GR10)")
         issues += [PortabilityIssue(t.line, t.source, "a CLASS clause's THRU range of alphanumeric literals", class_why)
-                   for t in _class_ranges_of_characters(environment)]
+                   for t in _class_ranges_of_characters(environment) if runs]
         issues += [PortabilityIssue(r.token.line, r.token.source, r.what, r.sequence.why) for r in reads
                    if not _judged_by_the_locale(r, comparisons) and not _judged_by_a_relation(r, reads)
                    and not _judged_by_the_code_name(r, reads)]
@@ -4998,11 +4997,9 @@ def _past_qualifiers(tokens: list[Token], k: int) -> int:
 
 
 def _unit_display_issues(tokens: list[Token], lookup: Callable[..., set[str] | None],
-                         named: frozenset[str] | None = None,
-                         passed: frozenset[str] = frozenset()) -> list[PortabilityIssue]:
-    """The refused DISPLAY operands of one procedure division's tokens, `lookup` giving a data-name's classes, `named`, for
-    a test accepted at no edition, the words of the configuration that applies to it, and `passed` the mnemonic-names UPON
-    may name."""
+                         passed: frozenset[str]) -> list[PortabilityIssue]:
+    """The refused DISPLAY operands of one procedure division's tokens, `lookup` giving a data-name's classes and
+    `passed` the mnemonic-names UPON may name."""
     issues: list[PortabilityIssue] = []
     i = 0
     while i < len(tokens):
@@ -5019,7 +5016,7 @@ def _unit_display_issues(tokens: list[Token], lookup: Callable[..., set[str] | N
                 issues.append(PortabilityIssue(t.line, t.source, t.text, "not a literal or an identifier (an expression?)"))
             elif t.upper == "UPON":
                 device = tokens[i + 1].upper if i + 1 < len(tokens) and tokens[i + 1].kind == WORD else None
-                if device in passed or named is not None and device is not None and device not in named:
+                if device in passed:
                     continue
                 issues.append(PortabilityIssue(t.line, t.source, "UPON",
                                                "an implementor-defined device, not the standard display device"))
