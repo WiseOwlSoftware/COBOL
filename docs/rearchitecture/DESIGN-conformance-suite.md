@@ -711,6 +711,8 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   | `SUITE-LOCALE-NATIONAL` | a national literal the LOCALE clause accepts, of the locale `SUITE-LOCALE` gives |
   | `SUITE-ORDER-TABLE-NATIONAL` | a national literal the ORDER TABLE clause accepts, of the table `SUITE-ORDER-TABLE` names |
   | `SUITE-CODE-NAME` | a code-name the ALPHABET clause accepts for an alphanumeric alphabet, whose collating sequence puts the letter A and the digit 0 in the other order than NATIVE does, and whose coded character set represents each of A, B, 1 to 4, + and - by another character code than the native set (§2023:12.3.7.3 SR15); the sets the standard names may all be the native one (§2023:12.3.7.4 GR7), so only such a name shows that a CODE-SET clause converts |
+  | `SUITE-OTHER-MONETARY-GROUPS` | a literal of a locale whose LC_MONETARY has a grouping separator and does not put it after the digit 1 of 1234567.89, for its groups are not all of three digits |
+  | `SUITE-OTHER-MONETARY-SIGNS` | the same for a locale that edits -123 by the picture `+9(3)` in another way than `SUITE-LOCALE`'s; whether a locale has a sign for a positive number is not promised, a test asks TEST-NUMVAL-C |
 
   Each adapter's `implementor-names` (§5) holds the names its compiler has. Every one is optional: a test whose program writes
   a placeholder the adapter gives no name is NOT APPLICABLE for that compiler, the reason naming the placeholder (the
