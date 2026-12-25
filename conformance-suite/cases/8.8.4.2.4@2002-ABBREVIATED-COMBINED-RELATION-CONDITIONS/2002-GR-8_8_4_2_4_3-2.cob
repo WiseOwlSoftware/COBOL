@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-GR-8_8_4_2_4_3-2
-      *> rules: [2002-GR-8.8.4.2.4.3-2]
-      *> accept: [2002]
+      *> rules: [2002-GR-8.8.4.2.4.3-2, 2002-GR-8.8.4.2.4.3-1,
+      *>    2014-GR-8.8.4.2.4.3-1, GR-8.8.4.12.4-1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:8.8.4.2.4.3 GR2 (Abbreviated combined relation

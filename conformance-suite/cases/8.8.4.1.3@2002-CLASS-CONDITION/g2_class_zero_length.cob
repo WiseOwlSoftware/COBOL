@@ -2,10 +2,9 @@
       *> id: g2_class_zero_length
       *> rules: [2002-GR-8.8.4.1.3.3-1, 2014-GR-8.5.4-2,
       *>    2014-GR-8.5.4-3, 2014-GR-8.8.4.1.3.3-1,
-      *>    2014-GR-8.8.4.1.3.3-2]
-      *> accept: [2002, 2014]
+      *>    2014-GR-8.8.4.1.3.3-2, GR-8.8.4.4.4-1]
+      *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.8.4.1.3.3 GR1 - every class phrase over a 2002
       *> zero-length item is false without NOT:
@@ -46,7 +45,7 @@
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
            ALPHABET G2STD IS STANDARD-1
-           CLASS G2LET IS "A" THRU "Z".
+           CLASS G2LET IS "AB".
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  N PIC 9 VALUE 0.
@@ -79,14 +78,14 @@
                DISPLAY "H-ALPHA=T" ELSE DISPLAY "H-ALPHA=F" END-IF
            IF H IS NUMERIC
                DISPLAY "H-NUM=T" ELSE DISPLAY "H-NUM=F" END-IF
-           CALL "G2CLZS" USING BY CONTENT G
+           CALL "G2CLZS" AS NESTED USING BY CONTENT G
            MOVE 2 TO N
            MOVE "AB" TO G
            IF G IS ALPHABETIC
                DISPLAY "NZ-ALPHA=T" ELSE DISPLAY "NZ-ALPHA=F" END-IF
            IF G IS NUMERIC
                DISPLAY "NZ-NUM=T" ELSE DISPLAY "NZ-NUM=F" END-IF
-           CALL "G2CLZS" USING BY CONTENT G
+           CALL "G2CLZS" AS NESTED USING BY CONTENT G
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2CLZS.
