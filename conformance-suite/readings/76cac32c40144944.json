@@ -1,11 +1,13 @@
 {"rule-digest": "76cac32c40144944",
  "parts": [
+  {"id": "fixed", "text": "In the case of continuation with a fixed literal continuation indicator", "observable": "yes", "restricts": "no"},
+  {"id": "floating", "text": "In the case of continuation with a floating literal continuation indicator", "observable": "yes", "restricts": "no"},
   {"id": "skip-comment", "text": "the next line that is not a comment line ... is the continuation line", "observable": "yes", "restricts": "no"},
   {"id": "skip-blank", "text": "the next line that is not ... a blank line is the continuation line", "observable": "yes", "restricts": "no"},
   {"id": "symbol", "text": "The first nonspace character in the program-text area of the continuation line shall be a quotation symbol matching the quotation symbol used in the opening delimiter", "observable": "yes", "restricts": "yes"},
   {"id": "starts-after", "text": "The continuation starts with the character immediately after the quotation symbol in the continuation line", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-6_2_4-p5", "test-digest": "214ec681232db179", "shows": ["skip-comment", "starts-after"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "2002-SR-6_2_4-p8", "test-digest": "921dccc6edf4bf3b", "shows": ["skip-comment", "skip-blank"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "fixed-continuation-with-the-other-quotation-symbol", "test-digest": "0e9054420acf8888", "shows": ["symbol"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "suite14_floating_continuation_same_symbol", "test-digest": "b107713be0cb512d", "shows": ["starts-after"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-GR-6_2_4-p5", "test-digest": "214ec681232db179", "shows": ["fixed", "skip-comment", "starts-after"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-6_2_4-p8", "test-digest": "921dccc6edf4bf3b", "shows": ["fixed", "skip-comment", "skip-blank", "starts-after"], "how": "read", "reader": "opus"},
+  {"test": "fixed-continuation-with-the-other-quotation-symbol", "test-digest": "0e9054420acf8888", "shows": ["symbol"], "how": "read", "reader": "opus"},
+  {"test": "suite14_floating_continuation_same_symbol", "test-digest": "b107713be0cb512d", "shows": ["floating", "starts-after"], "how": "read", "reader": "opus"}]}

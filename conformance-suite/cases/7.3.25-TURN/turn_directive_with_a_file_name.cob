@@ -10,7 +10,8 @@
       *>---
       *> §2023:7.3.25.3 SR2 to SR4 (§2014:7.3.20.2, §2002:7.2.19.2):
       *> file-names follow an exception-name of input-output, none
-      *> twice. That they are used is not verified.
+      *> twice. That they, or the user-defined exception-name of the
+      *> last directive, are used is not verified.
       *> The control of turn-file-name-after-another-exception-name,
       *> turn-one-file-name-twice.
        IDENTIFICATION DIVISION.
@@ -18,5 +19,6 @@
        PROCEDURE DIVISION.
        MAIN-P.
        >>TURN EC-I-O F1 F2 CHECKING ON
+       >>TURN EC-USER-NEVER CHECKING ON
            DISPLAY "DONE"
            STOP RUN.

@@ -1,10 +1,13 @@
 {"rule-digest": "232e6f9a5c22abc3",
  "parts": [
-  {"id": "group", "text": "the directive that is the first line of a compilation group may be in either form", "observable": "yes", "restricts": "no"},
-  {"id": "library", "text": "the directive that is the first line of library text may be in either form", "observable": "yes", "restricts": "no"}],
+  {"id": "group-fixed", "text": "the directive that is the first line of a compilation group is in fixed form", "observable": "yes", "restricts": "no"},
+  {"id": "group-free", "text": "the directive that is the first line of a compilation group is in free form", "observable": "yes", "restricts": "no"},
+  {"id": "library-fixed", "text": "the directive that is the first line of library text is in fixed form", "observable": "yes", "restricts": "no"},
+  {"id": "library-free", "text": "the directive that is the first line of library text is in free form", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-GR-7_3_19_2-4", "test-digest": "93e3710ca37153d2", "shows": ["library"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-7_3_19_2-4", "test-digest": "93e3710ca37153d2", "shows": ["library-fixed", "library-free"], "how": "read", "reader": "opus"},
   {"test": "GR-7_3_24_3-4", "test-digest": "c5415e80d9b03170", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "directive_first_in_library_text_in_either_form", "test-digest": "5cb22e508cb75d7b", "shows": ["library"], "how": "read", "reader": "opus"},
-  {"test": "directive_first_in_the_compilation_group", "test-digest": "9d1a832c14797b7e", "shows": ["group"], "how": "read", "reader": "opus"},
+  {"test": "directive_first_in_library_text_in_either_form", "test-digest": "5cb22e508cb75d7b", "shows": ["library-fixed", "library-free"], "how": "read", "reader": "opus"},
+  {"test": "directive_first_in_the_compilation_group", "test-digest": "9d1a832c14797b7e", "shows": ["group-free"], "how": "read", "reader": "opus"},
+  {"test": "fixed_directive_first_in_the_compilation_group", "test-digest": "f61eacf1116c2446", "shows": ["group-fixed"], "how": "read", "reader": "opus"},
   {"test": "pb1361_directive_in_format_in_effect_2023", "test-digest": "5795706ced64dea7", "shows": [], "how": "read", "reader": "opus"}]}

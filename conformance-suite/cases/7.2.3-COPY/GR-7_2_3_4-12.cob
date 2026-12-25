@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: GR-7_2_3_4-12
-      *> rules: [GR-7.2.3.4-12, 2014-SR-7.2.2.2-1]
+      *> rules: [GR-7.2.3.4-12, 2014-SR-7.2.2.2-1, SR-7.2.3.3-1]
       *> accept: {from: 2014}
       *> files: [LVL1.cpy, LVL2.cpy, LVL3.cpy]
       *> source-format: fixed

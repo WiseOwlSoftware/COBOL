@@ -12,4 +12,4 @@
   {"test": "pb1365_turn_checking_implied_on", "test-digest": "a300f2dd603ef1b6", "shows": ["on-omitted"], "how": "read", "reader": "opus"},
   {"test": "pb1365_turn_checking_location_optional_with", "test-digest": "272d67111e0da70f", "shows": ["with-omitted"], "how": "read", "reader": "opus"},
   {"test": "pb1365_turn_checking_with_location_implied_on", "test-digest": "8a4df08bb0cc0afa", "shows": ["on-omitted"], "how": "read", "reader": "opus"},
-  {"test": "turn_directive_with_a_file_name", "test-digest": "ba3627b40eff2cf1", "shows": ["files", "on"], "how": "read", "reader": "opus"}]}
+  {"test": "turn_directive_with_a_file_name", "test-digest": "2205ae00650e6c37", "shows": ["files", "on"], "how": "read", "reader": "opus"}]}
