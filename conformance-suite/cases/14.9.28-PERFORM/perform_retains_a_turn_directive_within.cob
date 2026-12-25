@@ -9,10 +9,18 @@
       *> TURN directive is retained. Otherwise, any checking for an
       *> exception condition specified in a WHEN phrase is not
       *> enabled."
-      *> Checking for EC-USER-C is turned on within the PERFORM
-      *> statement, and its USE procedure runs after END-PERFORM.
-      *> EC-USER-A was enabled by the WHEN phrase only: its USE
-      *> procedure does not run. §2023:14.9.28.4 GR14: before END
+      *> A TURN directive may not be written within the statement
+      *> (§2023:7.3.25.3 SR5), but the range is wider: it "includes
+      *> all statements that are executed as the result of a transfer
+      *> of control in the range", and they "need not appear
+      *> consecutively in the source element" (GR1). ON-P, which
+      *> imperative-statement-1 performs, has the directive for
+      *> EC-USER-C. One WHEN phrase names EC-USER-C, another
+      *> EC-USER-A. After END-PERFORM checking for EC-USER-C is
+      *> retained, and its USE procedure runs. EC-USER-A was enabled by
+      *> the WHEN phrase only: its USE procedure does not run. A
+      *> compiler that turns off every condition of a WHEN phrase at
+      *> the end loses the line of EC-USER-C. §2023:14.9.28.4 GR14: before END
       *> PERFORM stands "an implicit TURN directive with OFF specified
       *> for any exception conditions that were implicitly turned on".
        IDENTIFICATION DIVISION.
@@ -30,11 +38,17 @@
        END DECLARATIVES.
        MAIN-S SECTION.
        MAIN-P.
-           PERFORM
+           GO TO TEST-P.
+       ON-P.
        >>TURN EC-USER-C CHECKING ON
-               DISPLAY "WITHIN"
+           DISPLAY "WITHIN".
+       TEST-P.
+           PERFORM
+               PERFORM ON-P
            WHEN EC-USER-A
-               DISPLAY "WHEN: WRONG"
+               DISPLAY "WHEN A: WRONG"
+           WHEN EC-USER-C
+               DISPLAY "WHEN C: WRONG"
            END-PERFORM
            RAISE EXCEPTION EC-USER-C
            DISPLAY "AFTER C"

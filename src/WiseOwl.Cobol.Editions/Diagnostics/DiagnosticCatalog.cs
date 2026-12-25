@@ -10112,6 +10112,19 @@ public static class DiagnosticCatalog
         "ISO §2023:9.3.6; §2023:14.9.23.4 GR7b",
         No1985Rule: No1985Oo);
 
+    /// <summary>COBOL9771 — object-class-name-1 OF SUPER with a method, or an accessor of an object property, that only another superclass has. An
+    /// advisory, never a refusal: the syntax rules ask for a method of an inherited class (§2023:14.9.23.3 SR4 h), i); §2023:8.4.3.9.3 SR3, SR4), and the
+    /// limit to object-class-name-1 is a general rule on the search (§2023:8.4.3.8.4 GR4).</summary>
+    public static readonly DiagnosticDescriptor SuperQualifierWithoutMethod = new(
+        "COBOL9771", "super-qualifier-without-method", DiagnosticSeverity.Warning,
+        "A method, or an object property, is named through object-class-name-1 OF SUPER, and only another superclass has it. The statement is "
+        + "legal, because literal-1 names a method \"of a class inherited by the class containing the INVOKE statement\" (§2023:14.9.23.3 SR4 h), "
+        + "i)), but \"If object-class-name-1 is specified, the search for the method shall include only those methods defined for "
+        + "object-class-name-1.\" (§2023:8.4.3.8.4 GR4), so no method is located and the EC-OO-METHOD exception condition is set to exist each "
+        + "time the statement runs (§2023:14.9.23.4 GR7b). Write the name of the superclass that has the method before OF SUPER.",
+        "ISO §2023:8.4.3.8.4 GR4; §2023:14.9.23.4 GR7b",
+        No1985Rule: No1985Oo);
+
     /// <summary>COBOL0834 — initialize category repeated.</summary>
     public static readonly DiagnosticDescriptor InitializeCategoryRepeated = new(
         "COBOL0834", "initialize-category-repeated", DiagnosticSeverity.Error,

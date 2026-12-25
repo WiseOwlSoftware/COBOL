@@ -9,7 +9,6 @@
   {"test": "pb5575_standard_rounded_truncation_is_a_phrase", "test-digest": "89361d31f6314174", "shows": ["rounds", "size"], "how": "read", "reader": "opus", "places": 2},
   {"test": "pb7714_truncation_rounds_as_rounded_does", "test-digest": "590ce41fd944c2d8", "shows": ["rounds"], "how": "read", "reader": "opus"},
   {"test": "pb7751_36_digit_literal_standard", "test-digest": "673766bf69c1152d", "shows": ["rounds"], "how": "read", "reader": "opus"},
-  {"test": "rounding_to_31_digits_raises_overflow", "test-digest": "d93c76f564217e0e", "shows": ["rounds", "overflow"], "how": "read", "reader": "opus"},
   {"test": "rounding_to_31_digits_raises_overflow_nearest_even", "test-digest": "699eb7d0c345ffe2", "shows": ["rounds", "overflow"], "how": "read", "reader": "opus"},
   {"test": "rounding_to_31_digits_raises_overflow_truncation", "test-digest": "9e80c6a5e9efdedc", "shows": ["rounds", "overflow"], "how": "read", "reader": "opus"},
   {"test": "suite14_move_intermediate_nearest_away", "test-digest": "ab2187feb8c77f70", "shows": ["rounds", "size"], "how": "read", "reader": "opus"}]}

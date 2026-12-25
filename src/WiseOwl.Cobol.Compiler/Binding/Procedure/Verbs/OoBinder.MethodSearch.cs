@@ -20,8 +20,23 @@ internal sealed partial class OoBinder
     /// <summary>Where the methods of an invocation are searched (§2023:14.9.23.3 SR3, SR4): the factory or instance interface of
     /// <paramref name="Class"/>, for SUPER the class its search starts in (§2023:8.4.3.8.4 GR3, GR4), or the prototypes of
     /// <paramref name="Interface"/>. <paramref name="Containing"/> is the class whose method body invokes through SELF or SUPER, null
-    /// for any other receiver.</summary>
-    private readonly record struct MethodSearch(OoClassSymbol? Class, OoInterfaceSymbol? Interface, bool Factory, OoClassSymbol? Containing);
+    /// for any other receiver. <paramref name="NotLocated"/> says why the search finds no method when the statement runs, for object-class-name-1 OF SUPER
+    /// with a method that only another superclass has, which is then <paramref name="Class"/> (<see cref="WarnMethodOfAnotherSuperclass"/>); null for every other search.</summary>
+    private readonly record struct MethodSearch(OoClassSymbol? Class, OoInterfaceSymbol? Interface, bool Factory, OoClassSymbol? Containing, string? NotLocated = null);
+
+    /// <summary>⛔ A METHOD THAT ONLY ANOTHER SUPERCLASS HAS, NAMED THROUGH object-class-name-1 OF SUPER. The source is legal: §2023:14.9.23.3 SR4 h) and i) ask that
+    /// literal-1 name a method "of a class inherited by the class containing the INVOKE statement", and §2023:8.4.3.9.3 SR3 and SR4 that the accessor of a property exist
+    /// in the object, and <paramref name="other"/> satisfies both. The limit to object-class-name-1 is a general rule on the search (§2023:8.4.3.8.4 GR4), so the search
+    /// finds no method and §2023:14.9.23.4 GR7b sets EC-OO-METHOD to exist each time the statement runs. Warns (COBOL9771) and answers the reason the
+    /// exception carries (<see cref="BoundInvoke.InvocationNoMatch"/>).</summary>
+    private string WarnMethodOfAnotherSuperclass(string subject, OoClassSymbol searched, OoClassSymbol other)
+    {
+        string why = $"the search for the method includes only the methods defined for '{searched.DisplayName}', and only '{other.DisplayName}' has the method ("
+            + ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.4.2.8.3 GR4", "§2023:8.4.3.8.4 GR4", y2014: "§2014:8.4.2.8.3 GR4") + ")";
+        ctx.Edition.Warning(DiagnosticCatalog.SuperQualifierWithoutMethod,
+            $"{subject}: {why}, {NothingLocated(elsewhere: false)} ({InvokeResolutionRule}); write {other.DisplayName} OF SUPER to invoke it");
+        return why;
+    }
 
     /// <summary>Set while the invocation being bound also states how it meets the methods of the name another class can have (<see cref="BoundInvoke.Invocation"/>),
     /// because the class of its object is not known here.</summary>
@@ -66,8 +81,10 @@ internal sealed partial class OoBinder
         {
             var asked = new Dictionary<OoMethodSymbol, MethodMatch>(ReferenceEqualityComparer.Instance);
             var selected = candidates.Count > 1 ? MethodRoster.Resolve(candidates, m => asked.TryGetValue(m, out var known) ? known : asked[m] = Ask(m)) ?? named : named;
-            if (form is InvokeForm.Super or InvokeForm.SuperOf) search.Containing!.RecordSuperSelection(selected, unqualified: form is InvokeForm.Super);
+            // The operands conform to the method that literal-1 names (§2023:14.9.23.3 SR5 c)), and no method is activated, so no SUPER call is recorded.
+            if (search.NotLocated is null && form is InvokeForm.Super or InvokeForm.SuperOf) search.Containing!.RecordSuperSelection(selected, unqualified: form is InvokeForm.Super);
             var bound = Bind(selected);
+            if (search.NotLocated is not null && bound is BoundInvoke unlocated) return unlocated with { InvocationNoMatch = search.NotLocated };
             if (madeHere || selected.Standard is not StandardMethod.None || bound is not BoundInvoke invoke) return bound;
             // the methods the CLR member of the selected one presents, the first of which gives the member its signature
             var presented = candidates.Where(m => m.Slot == selected.Slot).ToList();
@@ -179,6 +196,8 @@ internal sealed partial class OoBinder
     private BoundInvoke WithAccessorInvocation(OoPendingPropertyOp op, BoundInvoke invoke)
     {
         invoke = invoke with { ReceiverInterface = op.Interface };
+        if (op.OtherSuperclassOf(invoke.Method!) is { } other)
+            return invoke with { InvocationNoMatch = WarnMethodOfAnotherSuperclass($"the object property '{op.PropName}' OF '{op.ReceiverName}'", op.Searched!, other) };
         if (!ResolvesByMatch) return invoke;
         // The class of the object decides which method the reference runs (§2023:9.3.6: "a reference to an object property"), except where it is known here, as for an INVOKE.
         if (op.Form is InvokeForm.Self || op.Form is InvokeForm.Instance && op.Receiver?.Item.Pic?.ObjectRef is not { Only: true } || op.Form is InvokeForm.Super && host.OoCurrentClass is { IsFinal: false })
