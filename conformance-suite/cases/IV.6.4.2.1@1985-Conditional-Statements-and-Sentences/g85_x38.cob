@@ -52,6 +52,8 @@
            PERFORM
                WRITE XREC NOT INVALID KEY DISPLAY "NOT INVALID KEY"
                END-WRITE
+               MOVE "K001" TO XKEY
+               MOVE "D001" TO XDAT
                WRITE XREC INVALID KEY DISPLAY "INVALID KEY"
                END-WRITE
                MOVE "LINE 1" TO PREC

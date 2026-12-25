@@ -70,14 +70,11 @@
        MAIN.
            OPEN OUTPUT F.
       *>   Record 01: every suppressible key holds its suppression value; R-NA holds the WORD "SPACE".
-           MOVE "01" TO R-KEY MOVE SPACES TO R-SP MOVE "SPACE" TO R-NA
-           MOVE "X" TO R-SH MOVE ALL "*" TO R-AL MOVE N"Q" TO R-NL
-           MOVE "NONE" TO R-CN MOVE ALL STAR TO R-SY MOVE "AB" TO R-CC
-           MOVE HIGH-VALUES TO R-HV MOVE "AB" TO R-LT MOVE "AB" TO R-LX
+           PERFORM FILL-R MOVE "01" TO R-KEY
            WRITE R DISPLAY "W1 " WS-FS.
       *>   Record 02: R-SP spaces again (suppressed: no duplicate), R-NA the word "SPACE" again (NOT the
       *>   suppression value, so a duplicate -> '22').
-           MOVE "02" TO R-KEY MOVE SPACES TO R-SP
+           PERFORM FILL-R MOVE "02" TO R-KEY
            WRITE R DISPLAY "W2 " WS-FS.
       *>   Record 03: same as 01 but R-NA spaces (suppressed), R-SH "Z" (not suppressed), and R-LX "AB" again
       *>   (a duplicate on a WITH DUPLICATES key that "ABC" never suppresses -> '02').
@@ -143,3 +140,8 @@
              END-READ
            END-PERFORM.
            DISPLAY " .".
+       FILL-R.
+           MOVE SPACES TO R-SP MOVE "SPACE" TO R-NA
+           MOVE "X" TO R-SH MOVE ALL "*" TO R-AL MOVE N"Q" TO R-NL
+           MOVE "NONE" TO R-CN MOVE ALL STAR TO R-SY MOVE "AB" TO R-CC
+           MOVE HIGH-VALUES TO R-HV MOVE "AB" TO R-LT MOVE "AB" TO R-LX.

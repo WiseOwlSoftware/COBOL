@@ -49,11 +49,12 @@
        END DECLARATIVES.
        M SECTION.
        M-P.
+           OPEN OUTPUT RF1.
            MOVE "ONE" TO RR.
            MOVE 1 TO RK.
-           OPEN OUTPUT RF1.
            WRITE RR.
            DISPLAY "WRITTEN".
+           MOVE "ONE" TO RR.
            WRITE RR.
            CLOSE RF1.
            OPEN I-O RF1.

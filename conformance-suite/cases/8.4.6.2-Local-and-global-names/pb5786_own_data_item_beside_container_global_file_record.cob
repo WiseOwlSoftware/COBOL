@@ -26,8 +26,8 @@
            CLOSE GX.
            OPEN INPUT GX.
            READ GX AT END DISPLAY "EOF".
-           CLOSE GX.
            DISPLAY "A GXR=" GXR.
+           CLOSE GX.
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5786H.

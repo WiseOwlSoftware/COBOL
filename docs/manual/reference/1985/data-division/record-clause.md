@@ -305,8 +305,8 @@ AFTER END: 13
 - `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/w85_l1c23_record_format3_variable`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/g85_bf24_01`
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/pb3256_fd_record_size_redefiners_add_nothing_85`
-- `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/e85-seq-rewrite-size-not-allowed`
 - `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/pb1190_varying_advancing_bounds-max-use-85`
 - `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/pb1190_varying_advancing_bounds-min-use-85`
 - `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/pb6854-seq-varying-depending-on-85`
+- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/e85-rel-rewrite-size-not-allowed`
 <!-- /generated:proven-by -->

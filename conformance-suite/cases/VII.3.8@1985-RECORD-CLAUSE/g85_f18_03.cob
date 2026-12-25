@@ -71,6 +71,7 @@
            WRITE RC.
            MOVE LC TO LC-E
            DISPLAY "W1 " FS " " LC-E.
+           MOVE "ABCDEFGHIJ" TO RC.
            MOVE 7 TO LC.
            WRITE RC.
            MOVE LC TO LC-E

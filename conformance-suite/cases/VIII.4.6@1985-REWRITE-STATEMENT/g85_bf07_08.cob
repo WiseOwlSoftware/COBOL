@@ -15,11 +15,13 @@
       *> the file associated with record-name-1."
       *> RA (relative, random access, open I-O) and RB (relative) share a
       *> SAME RECORD AREA. RA's record 2 holds OLDVAL02; with RK-A = 2,
-      *> REWRITE RA-REC after MOVE "NEWVAL02" (random access needs no
-      *> prior READ).
+      *> REWRITE RA-REC FROM WS-NEW, which holds NEWVAL02 (random access
+      *> needs no prior READ).
       *> ST  - the REWRITE succeeds: status 00.
       *> RWA - RA-REC still holds NEWVAL02.
       *> RWB - RB's record (two 4-character fields) holds NEWV/AL02.
+      *> FRM - WS-NEW, the item of the FROM phrase, still holds NEWVAL02
+      *>       (§1985:VIII.4.6.4 GR6).
       *> FIL - RA's record 2 read back: NEWVAL02.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G85BF0708.
@@ -49,6 +51,7 @@
        01  RK-A PIC 9.
        01  RK-B PIC 9.
        01  ST-A PIC XX.
+       01  WS-NEW PIC X(8) VALUE "NEWVAL02".
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT RA.
@@ -59,11 +62,12 @@
            OPEN I-O RA.
            OPEN OUTPUT RB.
            MOVE 2 TO RK-A.
-           MOVE "NEWVAL02" TO RA-REC.
-           REWRITE RA-REC INVALID KEY DISPLAY "RW INVALID".
+           REWRITE RA-REC FROM WS-NEW
+               INVALID KEY DISPLAY "RW INVALID".
            DISPLAY "ST=" ST-A.
            DISPLAY "RWA=" RA-REC.
            DISPLAY "RWB=" RB-1 "/" RB-2.
+           DISPLAY "FRM=" WS-NEW.
            CLOSE RA RB.
            OPEN INPUT RA.
            MOVE 2 TO RK-A.

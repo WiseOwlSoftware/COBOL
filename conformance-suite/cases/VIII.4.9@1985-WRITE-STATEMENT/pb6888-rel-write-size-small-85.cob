@@ -44,6 +44,7 @@
            MOVE 5 TO VL
            WRITE VR
            DISPLAY "VL5=" FS
+           MOVE ALL "X" TO VR
            MOVE 2 TO VL
            WRITE VR
            DISPLAY "NOT REACHED"

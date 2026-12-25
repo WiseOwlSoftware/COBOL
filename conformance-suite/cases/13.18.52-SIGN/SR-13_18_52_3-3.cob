@@ -38,16 +38,16 @@
            MOVE "ABCD" TO CS-TXT
            WRITE CS-REC
            CLOSE CS-FILE
-           MOVE SPACES TO CS-REC
            OPEN INPUT CS-FILE
+           MOVE SPACES TO CS-REC
            READ CS-FILE
                AT END DISPLAY "NO RECORD"
            END-READ
-           CLOSE CS-FILE
            DISPLAY CS-REC
            MOVE CS-NUM1 TO WS-DISP
            DISPLAY WS-DISP
            ADD CS-NUM1 TO CS-NUM2
            MOVE CS-NUM2 TO WS-DISP
            DISPLAY WS-DISP
+           CLOSE CS-FILE
            STOP RUN.

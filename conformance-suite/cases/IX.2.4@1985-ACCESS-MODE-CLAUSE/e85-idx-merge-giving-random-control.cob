@@ -4,6 +4,8 @@
       *> accept: [85]
       *> source-format: fixed
       *>---
+      *> MERGE opens X, writes the two records and closes it: X is read
+      *> back, and its records are A1 and B2.
       *> §1985:IX.2.4.3 SR1: "The ACCESS MODE IS RANDOM clause must not
       *> be specified for file-names specified in the USING or GIVING
       *> phrase of a SORT or MERGE statement." The indexed file X
@@ -42,6 +44,13 @@
            05 S-K PIC X.
            05 S-V PIC X.
        PROCEDURE DIVISION.
+       DECLARATIVES.
+       D1 SECTION.
+           USE AFTER STANDARD ERROR PROCEDURE ON X.
+       D1-P.
+           DISPLAY "I-O ON X UNSUCCESSFUL".
+       END DECLARATIVES.
+       MAIN SECTION.
        P1.
            OPEN OUTPUT F1.
            MOVE "A1" TO R1.
@@ -52,5 +61,10 @@
            WRITE R2.
            CLOSE F2.
 <<         MERGE SF ASCENDING KEY S-K USING F1 F2 GIVING X.
-           DISPLAY "DONE".
+           OPEN INPUT X.
+           READ X.
+           DISPLAY X-R.
+           READ X.
+           DISPLAY X-R.
+           CLOSE X.
            STOP RUN.

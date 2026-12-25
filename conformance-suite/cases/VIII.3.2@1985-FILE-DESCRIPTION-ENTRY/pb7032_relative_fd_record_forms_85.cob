@@ -14,7 +14,8 @@
       *> of the RECORD clause, §1985:VII.3.8.2), RECORD VARYING without
       *> IS, IN, SIZE and ON (format 2), RECORD IS VARYING IN SIZE
       *> without FROM, or with FROM alone, and RECORD with a minimum and
-      *> a maximum (format 3); LABEL RECORD and DATA RECORD without IS,
+      *> a maximum (format 3), the sizes of the smallest and the largest
+      *> record (§1985:VII.3.8.4 GR14); LABEL RECORD and DATA RECORD without IS,
       *> LABEL RECORDS and DATA RECORDS without ARE. A record written
       *> to each file reads back whole. Where DEPENDING names an item
       *> the program places the record length there before WRITE
@@ -54,7 +55,8 @@
        01  D-REC            PIC X(10).
        FD  F-E
            RECORD 5 TO 10.
-       01  E-REC            PIC X(8).
+       01  E-REC            PIC X(5).
+       01  E-LONG           PIC X(10).
        WORKING-STORAGE SECTION.
        01  WS-LB            PIC 9(2).
        01  WS-LC            PIC 9(2).
@@ -101,10 +103,14 @@
            DISPLAY "FD " WS-IN.
            CLOSE F-D.
            OPEN OUTPUT F-E.
-           MOVE "EEEEEEEE" TO E-REC.
+           MOVE "EEEEE" TO E-REC.
            WRITE E-REC INVALID KEY DISPLAY "E INVALID".
+           MOVE "EEEEEEEEEE" TO E-LONG.
+           WRITE E-LONG INVALID KEY DISPLAY "E INVALID".
            CLOSE F-E.
            OPEN INPUT F-E.
+           READ F-E AT END DISPLAY "E EARLY END".
+           DISPLAY "FE " E-REC.
            READ F-E INTO WS-IN AT END DISPLAY "E EARLY END".
            DISPLAY "FE " WS-IN.
            CLOSE F-E.

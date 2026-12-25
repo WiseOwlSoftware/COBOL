@@ -98,8 +98,8 @@
        MAIN.
            MOVE ALL "-" TO WS-Z
            MOVE 0 TO WS-LEN
-           MOVE SPACES TO SQ-REC
            OPEN OUTPUT SQ
+           MOVE SPACES TO SQ-REC
            WRITE SQ-REC
            DISPLAY "SQ W=" WS-ST
            CLOSE SQ
@@ -115,8 +115,8 @@
 
            MOVE ALL "-" TO WS-Z
            MOVE 0 TO WS-LEN
-           MOVE SPACES TO RL-REC
            OPEN OUTPUT RL
+           MOVE SPACES TO RL-REC
            WRITE RL-REC
            DISPLAY "RL W=" WS-ST
            CLOSE RL
@@ -130,13 +130,13 @@
            DISPLAY "RL Z=[" WS-Z "]"
            CLOSE RL
 
-           MOVE "HELLO" TO F3-REC
            OPEN OUTPUT F3
+           MOVE "HELLO" TO F3-REC
            WRITE F3-REC
            DISPLAY "F3 W=" WS-ST
            CLOSE F3
-           MOVE SPACES TO F3-REC
            OPEN INPUT F3
+           MOVE SPACES TO F3-REC
            READ F3 AT END DISPLAY "F3 ATEND" END-READ
            DISPLAY "F3 R=" WS-ST " [" F3-REC "]"
            CLOSE F3

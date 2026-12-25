@@ -71,6 +71,8 @@
            MOVE "DATA" TO ID1.
            WRITE IREC NOT INVALID KEY DISPLAY "W1 NOT"
                INVALID KEY DISPLAY "W1 INV" END-WRITE.
+           MOVE "K001" TO IK.
+           MOVE "DATA" TO ID1.
            WRITE IREC NOT INVALID KEY DISPLAY "W2 NOT"
                INVALID KEY DISPLAY "W2 INV" END-WRITE.
            CLOSE IX.

@@ -55,7 +55,7 @@
            DISPLAY "R RECORD " RK-E
            MOVE "30" TO XK
            WRITE XREC
-           DISPLAY "X KEY " XK " " SX
+           DISPLAY "X KEY 30 " SX
            ROLLBACK
            MOVE "R03B" TO RREC
            WRITE RREC
@@ -65,7 +65,7 @@
            WRITE XREC
                INVALID KEY DISPLAY "INVALID KEY " SX
            END-WRITE
-           DISPLAY "X KEY " XK " " SX
+           DISPLAY "X KEY 20 " SX
            CLOSE R
            CLOSE X
            STOP RUN.

@@ -121,8 +121,8 @@
            DISPLAY "V=" L " " WA " " WB " " WC.
            MOVE B"010" TO VB.
            DISPLAY VA " " VB " " VC " " WA " " WB(1:3) " " WC.
-           MOVE R TO FR.
            OPEN OUTPUT F.
+           MOVE R TO FR.
            WRITE FR.
            CLOSE F.
            OPEN INPUT H.

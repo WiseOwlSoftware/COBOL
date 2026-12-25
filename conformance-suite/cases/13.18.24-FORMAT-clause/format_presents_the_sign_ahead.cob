@@ -19,6 +19,9 @@
       *> item of another usage. None of the items has a separate sign
       *> of its own, and an item not selected is transferred as it is
       *> (GR7).
+      *> C and N each share their record area with a file that is never
+      *> opened, so a record stays available after its WRITE
+      *> (§2023:14.9.51.4 GR4).
       *> The files are read again with no FORMAT clause, so what stands
       *> on the medium is seen, and each sign is looked for: the last
       *> sign before the digit of an item is the sign of that item.
@@ -49,6 +52,13 @@
                ORGANIZATION IS SEQUENTIAL.
            SELECT NB ASSIGN TO "fmtsgnn.dat"
                ORGANIZATION IS SEQUENTIAL.
+           SELECT CX ASSIGN TO "fmtsgncx.dat"
+               ORGANIZATION IS SEQUENTIAL.
+           SELECT NX ASSIGN TO "fmtsgnnx.dat"
+               ORGANIZATION IS SEQUENTIAL.
+       I-O-CONTROL.
+           SAME RECORD AREA FOR C CX
+           SAME RECORD AREA FOR N NX.
        DATA DIVISION.
        FILE SECTION.
        FD  C RECORD IS VARYING IN SIZE FROM 1 TO 80 CHARACTERS
@@ -67,6 +77,10 @@
            05  N-NEG2 PIC S9(5) PACKED-DECIMAL.
        FD  NB RECORD IS VARYING IN SIZE FROM 1 TO 80 CHARACTERS.
        01  NB-REC PIC X(80).
+       FD  CX.
+       01  CX-REC PIC X.
+       FD  NX.
+       01  NX-REC PIC X.
        WORKING-STORAGE SECTION.
        01  M     PIC X(80).
        01  S     PIC X.
@@ -96,10 +110,8 @@
                DISPLAY "RECORD AREA CHANGED"
            END-IF.
            CLOSE C N.
-           MOVE SPACES TO CB-REC.
            OPEN INPUT CB.
-           READ CB AT END DISPLAY "NO RECORD" END-READ.
-           MOVE CB-REC TO M.
+           READ CB INTO M AT END DISPLAY "NO RECORD" END-READ.
            CLOSE CB.
            MOVE "-" TO S.
            MOVE "1" TO D.
@@ -110,10 +122,8 @@
            MOVE "-" TO S.
            MOVE "3" TO D.
            PERFORM LOOK-P.
-           MOVE SPACES TO NB-REC.
            OPEN INPUT NB.
-           READ NB AT END DISPLAY "NO RECORD" END-READ.
-           MOVE NB-REC TO M.
+           READ NB INTO M AT END DISPLAY "NO RECORD" END-READ.
            CLOSE NB.
            MOVE "-" TO S.
            MOVE "5" TO D.

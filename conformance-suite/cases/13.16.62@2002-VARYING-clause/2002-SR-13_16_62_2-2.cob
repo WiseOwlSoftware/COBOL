@@ -47,7 +47,7 @@
                    AT END MOVE "Y" TO WS-EOF
                END-READ
            END-PERFORM
-           CLOSE IN-FILE
            DISPLAY IN-REC(1:12)
+           CLOSE IN-FILE
            DISPLAY "DONE"
            STOP RUN.

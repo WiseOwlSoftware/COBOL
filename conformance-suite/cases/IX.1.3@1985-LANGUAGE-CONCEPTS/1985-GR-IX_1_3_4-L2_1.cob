@@ -49,6 +49,7 @@
            WRITE IXR INVALID KEY DISPLAY "W1 INVALID".
            DISPLAY "W1 " FS1.
            MOVE "002" TO IK.
+           MOVE "AA" TO IA.
            WRITE IXR INVALID KEY DISPLAY "W2 INVALID".
            DISPLAY "W2 " FS1.
            MOVE "003" TO IK.

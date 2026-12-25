@@ -97,6 +97,7 @@
            END-WRITE
            MOVE WS-USE TO WS-USE-E
            DISPLAY "R-W2=" WS-R " USE=" WS-USE-E
+           MOVE "R002" TO R-REC
            WRITE R-REC INVALID KEY DISPLAY "R-W3 INVALID KEY RAN"
            END-WRITE
            MOVE WS-USE TO WS-USE-E
@@ -114,6 +115,7 @@
            END-WRITE
            MOVE WS-USE TO WS-USE-E
            DISPLAY "I-W2=" WS-I " USE=" WS-USE-E
+           MOVE "K2B2" TO I-REC
            WRITE I-REC INVALID KEY DISPLAY "I-W3 INVALID KEY RAN"
            END-WRITE
            MOVE WS-USE TO WS-USE-E

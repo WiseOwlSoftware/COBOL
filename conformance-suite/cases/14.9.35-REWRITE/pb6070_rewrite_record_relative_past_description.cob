@@ -69,13 +69,13 @@
            OPEN OUTPUT SW RW.
            MOVE ALL "A" TO SWR.
            MOVE "Z" TO SWR(120:1).
-           WRITE SWR.
            MOVE SWR TO RWR.
+           WRITE SWR.
            WRITE RWR.
            MOVE ALL "B" TO SWR.
            MOVE "Y" TO SWR(120:1).
-           WRITE SWR.
            MOVE SWR TO RWR.
+           WRITE SWR.
            WRITE RWR.
            CLOSE SW RW.
            OPEN I-O SR.

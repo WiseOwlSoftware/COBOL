@@ -73,6 +73,7 @@
            MOVE "A" TO X-K
            MOVE "a" TO X-T (1) X-T (2)
            WRITE X-REC INVALID KEY DISPLAY "INVALID" END-WRITE
+           MOVE 2 TO X-N
            MOVE "B" TO X-K
            MOVE "b" TO X-T (1) X-T (2)
            WRITE X-REC INVALID KEY DISPLAY "INVALID" END-WRITE

@@ -9,11 +9,15 @@
       *> cell for each pair of a statement and an open mode below. The
       *> statement is unsuccessful, and the USE procedure of the file
       *> shows the I-O status (§1985:IX.1.3.4, the logic errors): 47 for
-      *> READ and START, 48 for WRITE, 49 for DELETE and REWRITE. The
-      *> first digit of the status alone is shown for REWRITE in the
-      *> extend mode: the mode is that of sequential access, no READ
-      *> statement can come before the REWRITE, and 43 describes that
-      *> too.
+      *> READ and START, 48 for WRITE, 49 for DELETE and REWRITE.
+      *> The first digit of the status alone is shown for two statements.
+      *> A sequential WRITE to a file open in the I-O mode:
+      *> §1985:IX.1.3.4 gives 48 for a file that is not open in the I-O,
+      *> output, or extend mode, and this one is open in the I-O mode
+      *> (§2002:F.1 item 3: the previous standard does not say which
+      *> status it is). A REWRITE in the extend mode: the mode is that of
+      *> sequential access, no READ statement can come before the
+      *> REWRITE, and 43 describes that too.
       *> Each USE procedure executes the next statement, for a file that
       *> no USE procedure in progress belongs to. A compiler that lets
       *> one of the statements succeed shows a line that begins with
@@ -159,7 +163,7 @@
        D6 SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON X6.
        D6-P.
-           DISPLAY "SEQUENTIAL WRITE TO I-O " S6.
+           DISPLAY "SEQUENTIAL WRITE TO I-O " S6 (1:1).
            READ X7.
            DISPLAY "SUCCESSFUL: READ OF EXTEND".
            STOP RUN.

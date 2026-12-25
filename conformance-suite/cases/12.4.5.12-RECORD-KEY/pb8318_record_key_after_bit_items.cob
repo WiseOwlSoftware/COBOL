@@ -47,6 +47,7 @@
            MOVE B"0101" TO FB. MOVE B"1010" TO FC. MOVE "K2" TO K.
            MOVE B"01" TO FT (1) FT (2) FT (3) FT (4).
            MOVE "E" TO K2. WRITE FR. DISPLAY "1 " FS.
+           MOVE B"1010" TO FC. MOVE B"01" TO FT (1) FT (2) FT (3).
            MOVE B"0001" TO FB. MOVE "K1" TO K.
            MOVE B"10" TO FT (4). MOVE "D" TO K2.
            WRITE FR. DISPLAY "2 " FS.

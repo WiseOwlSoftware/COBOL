@@ -65,6 +65,7 @@
            OPEN OUTPUT SQF
            MOVE "ABCDEFGH" TO SQ-REC
            WRITE SQ-REC
+           MOVE "ABCDEFGH" TO SQ-REC
            MOVE 2 TO I
            WRITE SQ-REC
            CLOSE SQF

@@ -113,6 +113,9 @@
            MOVE "ABCDEFG" TO S-R3.
            WRITE S-R3.
            DISPLAY "S1 W " FS.
+           MOVE 6 TO N.
+           MOVE ALL "Z" TO S-R.
+           MOVE 1 TO N.
            WRITE S-R3 FROM WS-SRC.
            DISPLAY "S2 W " FS.
            MOVE 6 TO N.
