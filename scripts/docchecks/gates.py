@@ -49,6 +49,8 @@ AUDITS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("TEXT LAYER 2002 is current", ("scripts/spec/text_layer_diff.py", "--edition", "2002", "--check")),
     ("RECONCILIATION LEDGER 2002 is the merge", ("scripts/spec/merge_reconciliation.py", "--edition", "2002", "--check")),
     ("RECONCILIATION LEDGER 2014 is the merge", ("scripts/spec/merge_reconciliation.py", "--edition", "2014", "--check")),
+    ("GNUCOBOL REGISTERS: every record meets its bar, every link holds, and each edition's register is current",
+     ("scripts/spec/gnucobol_register.py", "--check")),
     ("FACILITIES resolve", ("scripts/spec/facility.py", "--check")),
     ("ANNEX A.2 of 2023: the undefined items are current", ("scripts/spec/extract_annex_a2.py", "--check")),
     ("ANNEX B AND C DATA are current", ("scripts/spec/gen_annex_bc.py", "--check")),

@@ -330,23 +330,23 @@ These are new diagnostics of the facility, each a warning because the program is
 
 Annex A.1 "apply for all supported optional language elements" (§2023:A.4.1), so each **I** row becomes a row of `docs/conformance/7/`
 when the module is claimed. **U** rows are elements the text leaves undefined or does not state. "GnuCOBOL" and "Micro Focus" columns are
-practice recalled, not measured for this design, unless a kb/Work note is named; phase 0 of section 8 measures them before a choice is fixed.
+practice recalled, not measured for this design, unless a GnuCOBOL record is named; phase 0 of section 8 measures them before a choice is fixed.
 
 | # | Element | Source | Proposed choice | Why; practice considered |
 |---|---|---|---|---|
-| I1 | Result of the transfer when input items overlap | §2023:A.1 item 3; §2023:14.9.1.4 GR22 | Each field keeps its own content; every participating input field is transferred, in declaration order. The screen shows the later field over the earlier. | Fields are separate buffers in the model, so no content is lost. GnuCOBOL raises no condition at all (kb/Work PB9085). |
+| I1 | Result of the transfer when input items overlap | §2023:A.1 item 3; §2023:14.9.1.4 GR22 | Each field keeps its own content; every participating input field is transferred, in declaration order. The screen shows the later field over the earlier. | Fields are separate buffers in the model, so no content is lost. GnuCOBOL raises no condition at all (kb/GnuCOBOL PB9085). |
 | I2 | When entered data is verified | §2023:A.1 item 4; §2023:14.9.1.4 GR20 | When the cursor is about to leave the field, and at a terminator or function key. | The earliest point at which a partial entry (`-`, `1.`) is complete. |
 | I3 | Behavior for inconsistent data | §2023:A.1 item 4; §2023:14.9.1.4 GR20 | With a keyboard, the key is refused (bell, the cursor stays) "until consistent data is entered". When the input ends with inconsistent data in a field (a scripted or redirected input), the data remains: EC-DATA-INCOMPATIBLE, CRT status 8001, the consistent fields transferred (GR21). | The operator is never sent back to the program with a field it cannot use; 8001 keeps its meaning for the one case where nobody can correct. |
 | I4 | Conversion between the device and the screen items | §2023:A.1 item 1; §2023:14.9.1.4 GR14 | In the UTF-16 repertoire of `docs/conformance/7/DOC-A.1-1.md`. **To the device:** a numeric item appears as a NUMVAL argument: its digits, the program's decimal separator before the decimal places when the PICTURE has any, a leading `-` when the value is negative (wherever the PICTURE and SIGN clause put the sign), right-aligned in the field's character positions; leading zeros of the integer part are dropped only as far as the form needs to fit, and a form that still does not fit shows asterisks in every position. Every other item appears as its own characters, a numeric-edited item as the edited characters of its MOVE. **From the device:** the field's characters are the entered data (NUMVAL, NUMVAL-C or MOVE, section 2.8); a field the operator did not change stands for the whole device form of its value, which for a numeric-edited item is the numeric form of its de-edited value. | An unsigned integer item, the common case, appears exactly as its digits. The form is the one the transfer reads, so what the operator sees is what is transferred. Asterisks are refused by NUMVAL, so a value the field cannot show is never read back wrongly. |
 | I5 | Background and foreground color when unspecified or out of range | §2023:A.1 items 11 and 83 | The screen's default color: the one the last `BLANK SCREEN` with a color clause established (§2023:13.18.7.3 GR3, GR4), else the terminal's own default (SGR 49, SGR 39). | The terminal's default is the only color known to be readable. |
 | I6 | Monochrome terminal: mapping of colors | §2023:A.1 item 27; §2023:9.2.7 | Colors are omitted, not mapped; the other attributes stay. A terminal is monochrome when `NO_COLOR` is set or `TERM` is `dumb`. | Any mapping onto HIGHLIGHT or REVERSE would change attributes the program chose. |
-| I7 | CRT status 9xxx | §2023:A.1 item 41; §2023:9.2.3 | `9001`: the ACCEPT had no keyboard, or its input ended before a terminator. `9002`: the terminal does not show the screen: it could not be put in screen mode, or its device failed while the statement showed the screen (a closed pipe, a console that is gone); nothing is transferred. Both set EC-SCREEN-IMP under checking. A DISPLAY of a screen on such a terminal draws on the virtual screen, shows nothing and has EC-SCREEN-IMP among its conditions. | Two conditions a program can act on; GnuCOBOL reports an empty input as 8001 (kb/Work PB9084), which the standard reserves for inconsistent data. |
+| I7 | CRT status 9xxx | §2023:A.1 item 41; §2023:9.2.3 | `9001`: the ACCEPT had no keyboard, or its input ended before a terminator. `9002`: the terminal does not show the screen: it could not be put in screen mode, or its device failed while the statement showed the screen (a closed pipe, a console that is gone); nothing is transferred. Both set EC-SCREEN-IMP under checking. A DISPLAY of a screen on such a terminal draws on the virtual screen, shows nothing and has EC-SCREEN-IMP among its conditions. | Two conditions a program can act on; GnuCOBOL reports an empty input as 8001 (kb/GnuCOBOL PB9084), which the standard reserves for inconsistent data. |
 | I8 | Keys that move the cursor | §2023:A.1 item 45; §2023:9.2.4 | Section 4.4, the key table. | xterm and Windows consoles deliver these keys alike (section 11, M2, M3). |
 | I9 | Function keys: numbers, context-dependent keys, enabling | §2023:A.1 item 91; §2023:9.2.2 | F1 to F24 give 1001 to 1024. Context-dependent: Page Up 2001, Page Down 2002, Escape 2005. All are always enabled; there is no method to disable. | GnuCOBOL's numbers for the same keys (recalled), so a program moved from it reads the same status; the standard asks for "the method, if one exists, for enabling and disabling function keys". |
 | I10 | SECURE: does the cursor move | §2023:A.1 item 172; §2023:13.18.50.3 GR4 | Yes; nothing is drawn in the field. | The operator sees how much is typed without seeing what. |
 | I11 | Column of a national character | §2023:A.1 item 199; §2023:9.2.1 | One character position (one UTF-16 code unit) of a screen item is one column, for usage display and national alike. On a device a character of East Asian width W or F takes two cells; each field is drawn at its own column and clipped to its column count (section 5.6). A character outside the basic plane is a surrogate pair and so has two character positions; the editor takes it as the one character it is (section 4.4). | The repertoires are one (`DOC-A.1-33`); NOTE 3 of §2023:13.18.14.4 expects it: "Columns might not line up on a screen". |
 | I12 | Number of lines and columns of the terminal | §2023:13.18.35.4 GR14, §2023:13.18.14.4 GR19 (not in A.1) | The window's size at the start of the statement; 24 by 80, or `WISEOWL_COBOL_TERMINAL_SIZE`, when there is no screen device. | Section 5.5. |
-| I13 | The implementor's standard display device while a screen is shown | §2023:A.1 item 59; §2023:14.9.11.4 GR8 | The same terminal; a device DISPLAY writes at the terminal's cursor and scrolls at the last line (section 5.4). | One device, one cursor; a terminal over a writer that is not standard output is another device. GnuCOBOL writes each operand at column 1 (kb/Work PB9086). |
+| I13 | The implementor's standard display device while a screen is shown | §2023:A.1 item 59; §2023:14.9.11.4 GR8 | The same terminal; a device DISPLAY writes at the terminal's cursor and scrolls at the last line (section 5.4). | One device, one cursor; a terminal over a writer that is not standard output is another device. GnuCOBOL writes each operand at column 1 (kb/GnuCOBOL PB9086). |
 | U1 | A group's LINE or COLUMN clause | not stated beyond §2023:13.18.35.4 GR10, §2023:13.17.4 GR1 | The group's clause sets the running position once, where the group begins; the group's first elementary item that writes neither clause starts there, and later items follow rule 3 of section 2.4. | Read as inherited by every item, `01 G LINE 5.` would put every item without a COLUMN at column 1 (§2023:13.18.14.4 GR16). Section 11, L1. |
 | U2 | SET ATTRIBUTE on a group whose item writes the attribute | not stated | The item's own clause wins (§2023:13.17.4 GR1). | The one hierarchy rule. |
 | U3 | Content of a screen item between statements; INITIALIZE SCREEN | §2023:A.2 GR19 names the screen section | No content is kept (section 2.11). | Nothing can observe it. |
@@ -840,7 +840,7 @@ pipe ends the ACCEPT at once. The line ends are read through `LineEndReader`, wh
 a carriage return at the next read. A character the decoder read to decide a sequence and does not use (after an escape, or in a sequence that is
 cut off) goes back to that reader, not into the decoder. So the reader stands after the characters of the last key, and a device ACCEPT after a
 screen ACCEPT reads everything that follows them. `printf 'ABCDE\n' | prog` therefore types ABCDE and presses
-Enter, which is also what GnuCOBOL does with that input (kb/Work PB9084).
+Enter, which is also what GnuCOBOL does with that input (kb/GnuCOBOL PB9084).
 
 ### 5.5 Size, resize, no terminal
 
@@ -903,7 +903,7 @@ The suite already has what a screen test needs (DESIGN-conformance-suite.md sect
 `result-lines` comparison for a program that holds a screen statement, and the one-operand result line after `DISPLAY RESULT-GAP`.
 
 - **Input.** A test's `stdin` file is the operator. Both compilers read printable characters and a line end as typing and Enter (GnuCOBOL
-  measured in kb/Work PB9084; WiseOwl by section 5.4). A portable test uses nothing else.
+  measured in kb/GnuCOBOL PB9084; WiseOwl by section 5.4). A portable test uses nothing else.
 - **Output.** With standard output captured, GnuCOBOL writes its control sequences into it and WiseOwl writes nothing for a screen; under
   `result-lines` both are judged on the result lines alone. No change to the comparison.
 - **Terminal size.** A portable test may rely only on sizes every terminal has or lacks: line 1 and column 1 exist, line 0 and column 0
@@ -1005,7 +1005,7 @@ COBOL-85. Each syntax rule of the module has a refused program that expects the 
 refusals under `conformance-suite/`). The programs that showed the refusal of the unclaimed module are retired, each with its reason
 in the inventory rows it stood for; `python scripts/spec/audit_witness_loss.py --check` accounts for every one.
 
-**Work notes.** PB9017 closes by section 6.3. The upstream notes PB9066, PB9067, PB9076, PB9084, PB9085 keep their GnuCOBOL findings; their
+**Work notes.** PB9017 closes by section 6.3. The GnuCOBOL records PB9066, PB9067, PB9076, PB9084, PB9085 keep their GnuCOBOL findings; their
 "Our compiler" paragraphs change from "does not claim" to the test that passes.
 
 ## 8. Implementation phases
@@ -1015,7 +1015,7 @@ that refused the module; phase 7 deleted both, and the compiler has no switch fo
 
 | Phase | Content | Lands with |
 |---|---|---|
-| 0 Measure | Each row of section 2.14 and row U1 on GnuCOBOL 3.2, 3.3-dev and trunk under a pty; function keys through a pipe; Micro Focus and IBM documentation for the same rows. Findings go into section 2.14 and, where GnuCOBOL is wrong by the clause, the upstream register. | the updated table; no code |
+| 0 Measure | Each row of section 2.14 and row U1 on GnuCOBOL 3.2, 3.3-dev and trunk under a pty; function keys through a pipe; Micro Focus and IBM documentation for the same rows. Findings go into section 2.14 and, where GnuCOBOL is wrong by the clause, the GnuCOBOL register. | the updated table; no code |
 | 1 Screen core | `VirtualScreen`, `ScreenFieldSpec`, `ScreenPlacement`, the attribute model, the width table and its generator | unit tests of sections 2.4, 2.6 |
 | 2 Editor and engine | `TerminalKey`, `FieldEditor`, `CobolScreen` (`Display`, `Accept`, `SetAttribute`), `ScreenOutcome`, `ITerminal`, `NoTerminal`, the scripted terminal | unit tests of sections 2.8, 2.9, 4.4 |
 | 3 Terminal layer | `VtWriter`, `KeyStreamDecoder`, `ConsoleTerminal`, `StreamTerminal`, screen mode for `Console.Out` and `Console.In`, leaving screen mode, `RunUnit.Terminal`, the environment settings, the ECMA-48 interpreter and the pseudo-terminal harness, tests 1 and 4 to 7 of 6.4 through a hand-written C# driver of the engine, a Native AOT publish of that driver | those tests on Windows and Linux |

@@ -10,7 +10,7 @@ Live state is computed, not remembered. It lives in three places:
 - **The probe:** `python scripts/session_probe.py` prints the branch and tree state, the next free diagnostic code, the suite and inventory counts, the work list, and the latest CI and nightly verdicts on main.
 - **The work list:** `python scripts/spec/work.py next` ranks the open `kb/Work/` notes by what each does to a user's
   program (wrong answer, crash, legal source rejected, illegal source accepted, misleading diagnostic). `work.py
-  check` says whether the register is well-formed; `blocked`, `unharmed`, `analyses`, `landed`, `upstream` and `stats`
+  check` says whether the register is well-formed; `blocked`, `unharmed`, `analyses`, `landed` and `stats`
   are its other views.
 - **The resume file:** the account's memory index (`START HERE`) names it. Its last `RESUME HERE` block says what this
   account was doing and what comes next.
