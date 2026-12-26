@@ -213,7 +213,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
     /// <param name="unroundedCompute">The conversion is an implicit COMPUTE without the ROUNDED phrase, so under ARITHMETIC IS STANDARD the standard intermediate data item
     /// is rounded to 31 digits as it is moved (<see cref="NumericRenderer.SidiMovedUnrounded"/>); a MOVE moves the value as it is.</param>
     /// <param name="receiverProfile">The numeric profile of <paramref name="target"/> when it is declared by another unit — a method's formal parameter, whose
-    /// profile is its OWNER class's field (<c>OoEmitter.OwnerProfile</c>), not a field of the invoking program — or null to read it from this unit's place tree.</param>
+    /// profile is its OWNER class's field (<c>InvokeArgumentEmitter.OwnerProfile</c>), not a field of the invoking program — or null to read it from this unit's place tree.</param>
     public EmitExpr Convert(BoundOperand source, DataItem target, Func<EmitExpr>? runtimeWidth = null,
         CobolRounding rounding = CobolRounding.Truncation, bool raiseOnSizeError = false, bool unroundedCompute = false, EmitExpr? receiverProfile = null)
     {

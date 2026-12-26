@@ -65,7 +65,7 @@ internal sealed class DataEmitter
     public (string Name, EmitExpr Init)? MethodRedefinesBackingDeclNode(DataItem root) => _structs.MethodRedefinesBackingDecl(root);
 
     /// <summary><see cref="ImageInitializer.NewCell"/>: an ADDRESS-OF-taken record's cell, declared and re-made per activation; the cell's declaration takes it as its
-    /// initializer (<c>OoEmitter.PointerBackings</c>, kb/Work PB6974).</summary>
+    /// initializer (<c>ObjectCellEmitter.PointerBackings</c>, kb/Work PB6974).</summary>
     public EmitExpr NewCellNode(DataItem root, int width) => _images.NewCell(root, width);
 
     /// <summary>⛔ THE ONE STATEMENT OF WHAT AN AREA FORMAL BRINGS TO ITS AREA DECISION, for the

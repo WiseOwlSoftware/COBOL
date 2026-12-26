@@ -452,7 +452,7 @@ the edition in force has no such rule, the message cites the edition where the r
   argument breach, the uncovered fatal I-O status, which cites its module's I-O status paragraph, `§1985:VII.1.3.5 p3`). Where the
   call site knows a rule the boundary that raises the message does not, it hands the citation over: a CALL's
   failed activation (`ProgramTable.CallProgram`'s `notFoundRule`, `resourcesRule` and `recursiveCallRule`, read through `CallSiteRules`,
-  which `CallEmitter.SiteRulesText` fills with `EditionInfo.CiteRule`: `§1985:X.5.2.4 GR3` / `GR15` at 85, and nothing where the run
+  which `CallSiteEmitter.ProgramSpecifiers` fills with `EditionInfo.CiteRule`: `§1985:X.5.2.4 GR3` / `GR15` at 85, and nothing where the run
   time's own COBOL-2023 text stands).
   The run unit's epilogue (the implicit CLOSE of every open file) runs after the main frame is popped, so the context outside every
   activation answers by the run unit's edition, its main program's (`ModuleStack.PushMain`); a sibling module's registration fault

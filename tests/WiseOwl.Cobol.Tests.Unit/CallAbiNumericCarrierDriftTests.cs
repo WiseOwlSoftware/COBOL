@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 /// <remarks>
 /// <para>
-/// <c>CallEmitter.ArgText</c> emits <c>ManagedPointer&lt;{CallNumCarrier(p)}&gt;.Cell(…)</c> for every place the
+/// <c>CallArgumentRenderer.Arg</c> emits <c>ManagedPointer&lt;{CallNumCarrier(p)}&gt;.Cell(…)</c> for every place the
 /// character route (<c>CallPlaceIsString</c>) declines, and <c>CallNumCarrier</c> is <c>DataItem.ElementType</c>
 /// — the item's own field type. The callee side is <c>CobolArgAdapt</c>'s private <c>ReadNumericCell</c> /
 /// <c>ReadRealCell</c> type switches. A carrier the caller can name and the callee cannot read does not fail to

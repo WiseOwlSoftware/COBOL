@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.6.3-p9",
  "rule-digest": "75b9d0f07f93",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs#OoEmitter",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ClassUnitEmitter.cs#ClassUnitEmitter",
  "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-8.6.3-p9",
  "notes": "CONFORMS on the informative derivation DRV-2002-GR-8.6.3-p9 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row is only \"Further details are specified in 9.3.1, Objects and classes, 9.3.9, Class inheritance, and 9.3.14, Object life cycle\". It tells the reader where else the standard treats the subject and requires nothing of a program or compiler. The requirements on static object data are in the preceding paragraphs of 8.6.3 and in the rules of the cited clauses, each with its own row. See §2002:8.6.3 p9."
 }

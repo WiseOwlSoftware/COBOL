@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-16.2.2.1-1",
  "rule-digest": "d5a82ce87551",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Control/BASE.cs#FACTORYOBJECT; src/WiseOwl.Cobol.Compiler/Binding/Model/OoStandardClasses.cs#BuildBase; src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs#EmitClassUnit; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MethodActivationBinder.cs#OoBindStandardInvoke",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/BASE.cs#FACTORYOBJECT; src/WiseOwl.Cobol.Compiler/Binding/Model/OoStandardClasses.cs#BuildBase; src/WiseOwl.Cobol.Lowering/Verbs/ClassUnitEmitter.cs#EmitClassUnit; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MethodActivationBinder.cs#OoBindStandardInvoke",
  "test-ref": "conformance:cases/16.2.1-New-method/pb1548_standard_class_base",
  "notes": "§2014:16.2.2.1 GR1. Uses the object's runtime class: an A-typed reference holding a D yields D-FACTORY, not A-FACTORY. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindStandardInvoke (kb/Work PB2303 split the class into one binder per question; the member moved to the file the row cites now)"
 }

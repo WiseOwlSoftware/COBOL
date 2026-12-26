@@ -51,21 +51,22 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<Lowered>, IState
     private MessagingEmitter _messaging => _u.Messaging;
     private ReportWriterEmitter _reportWriter => _u.ReportWriter;
     private ControlFlowEmitter _controlFlow => _u.ControlFlow;
-    private CallEmitter _call => _u.Call;
+    private CallSiteEmitter _call => _u.Call;
     private EcCheckingEmitter _checking => _u.Checking;
     private CheckingScopeEmitter _scopes => _u.CheckingScopes;
     private RaiseStatementEmitter _raise => _u.RaiseStatements;
     private OperandEvaluationEmitter _operands => _u.OperandEvaluation;
     private ReceiverBracketEmitter _brackets => _u.Brackets;
     private DebugTriggerEmitter _debug => _u.Debug;
-    private readonly OoEmitter _oo;
+    private InvokeEmitter _invoke => _u.Invoke;
+    private UniversalObjectEmitter _universalInvoke => _u.UniversalInvoke;
+    private ObjectReferenceEmitter _objectReferences => _u.ObjectReferences;
 
-    public StatementEmitter(UnitEmitters u, OoEmitter oo, DispatchState dispatchState)
+    public StatementEmitter(UnitEmitters u, DispatchState dispatchState)
     {
         _u = u;
         _ctx = u.Ctx;
         _dispatchState = dispatchState;
-        _oo = oo;
     }
 
     /// <inheritdoc/>
@@ -336,16 +337,24 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<Lowered>, IState
     // ── Interprogram: CALL / CANCEL / EXIT PROGRAM / GOBACK ──────────────────────────────────────────────────
     public Lowered Visit(BoundCallProgram n) => _call.EmitCall(n);
     public Lowered Visit(BoundCancel n) => Lowered.Through(_call.EmitCancel(n));
-    public Lowered Visit(BoundExitProgram n) => Lowered.Through(_call.EmitExitProgram(n));
-    public Lowered Visit(BoundGoback n) => _call.EmitGoback(n);
+    public Lowered Visit(BoundExitProgram n) => Lowered.Through(TerminationNodes.ExitProgram(_ctx, _dispatchState, _u.EcState, _u.Raises, _debug, n));
+
+    /// <summary>GOBACK (ISO §2023:14.9.18): the statements before the RETURNING move into the header RETURNING item (GR2, the activation result), the move, then the RAISING
+    /// staging, the main program's status and the return to THIS program's activation entry (<see cref="TerminationNodes.Goback"/>).</summary>
+    public Lowered Visit(BoundGoback n)
+    {
+        var (before, after) = TerminationNodes.Goback(_ctx, _dispatchState, _u.EcState, _u.Raises, _num, n);
+        ImmutableArray<EmitStmt> returning = n.ReturningMove is { } move ? _move.Emit(move) : [];
+        return Lowered.Transfer([.. before, .. returning, .. after]);
+    }
 
     // ── OO: INVOKE / SET object ref (ISO §2023:14.9.23/§2023:14.9.39; deep-dive D5/D8/D10) ─────────────────────────────
-    public Lowered Visit(BoundInvoke n) => Lowered.Through(_oo.EmitInvoke(n));                 // §2023:14.9.23
-    public Lowered Visit(BoundInvokeUniversal n) => Lowered.Through(_oo.EmitUniversalInvoke(n));   // D10 universal dispatch (GR7c)
-    public Lowered Visit(BoundInvokeNull n) => Lowered.Through(_oo.EmitNullInvoke(n));          // INVOKE NULL → EC-OO-NULL (§2023:14.9.23.4 GR5)
-    public Lowered Visit(BoundSetObjectRef n) => Lowered.Through(_oo.EmitSetObjectRef(n));      // SET F5 (§2023:14.9.39; D-U7)
-    public Lowered Visit(BoundObjectView n) => Lowered.Through(_oo.EmitObjectView(n));          // object-view pre-op (§2023:8.4.3.5)
-    public Lowered Visit(BoundSelfReference n) => Lowered.Through(_oo.EmitSelfReference(n));    // SELF as an identifier operand (§2023:8.4.3.8)
+    public Lowered Visit(BoundInvoke n) => Lowered.Through(_invoke.EmitInvoke(n));                 // §2023:14.9.23
+    public Lowered Visit(BoundInvokeUniversal n) => Lowered.Through(_universalInvoke.EmitUniversalInvoke(n));   // D10 universal dispatch (GR7c)
+    public Lowered Visit(BoundInvokeNull n) => Lowered.Through(_objectReferences.EmitNullInvoke(n));          // INVOKE NULL → EC-OO-NULL (§2023:14.9.23.4 GR5)
+    public Lowered Visit(BoundSetObjectRef n) => Lowered.Through(_objectReferences.EmitSetObjectRef(n));      // SET F5 (§2023:14.9.39; D-U7)
+    public Lowered Visit(BoundObjectView n) => Lowered.Through(_objectReferences.EmitObjectView(n));          // object-view pre-op (§2023:8.4.3.5)
+    public Lowered Visit(BoundSelfReference n) => Lowered.Through(_objectReferences.EmitSelfReference(n));    // SELF as an identifier operand (§2023:8.4.3.8)
 
     // ── Pointers: SET / ALLOCATE / FREE (ISO §2023:14.9.39/§2023:14.9.3/§2023:14.9.15; Phase-4b) ────────────────────────────
     public Lowered Visit(BoundSetPointer n) => Lowered.Through(_set.EmitSetPointer(n));               // SET F7 (the whole printed receiving list)
@@ -360,7 +369,7 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<Lowered>, IState
     public Lowered Visit(BoundAllocate n) => Lowered.Through(_ptr.EmitAllocate(n));                     // ALLOCATE §2023:14.9.3
     public Lowered Visit(BoundFree n) => Lowered.Through(_ptr.EmitFree(n));                             // FREE §2023:14.9.15
 
-    public Lowered Visit(BoundMethodReturn n) => Lowered.Transfer(_call.EmitMethodReturn(n));   // EXIT METHOD, a method's GOBACK
+    public Lowered Visit(BoundMethodReturn n) => Lowered.Transfer(TerminationNodes.MethodReturn(_ctx, _dispatchState, _u.EcState, _u.Raises, n));   // EXIT METHOD, a method's GOBACK
 
     // ── Exception-condition model (ISO §2023:7.3.25 / §2023:14.9.29 / §2023:14.9.33 / §2023:14.9.39) ─────────────────────────────
     public Lowered Visit(BoundRaiseObject n) => _raise.EmitRaiseObject(n);   // EC-OO (§2023:14.9.29; §2023:14.6.13.1.5)

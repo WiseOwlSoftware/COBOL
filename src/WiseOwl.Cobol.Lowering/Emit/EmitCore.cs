@@ -62,7 +62,7 @@ internal sealed class EmitContext(DataBindResult data, NameAllocator names, Grou
     public RangeCollationFields RangeCollations { get; } = rangeCollations;
 
     /// <summary>The METHOD OPTIONS override of the code now emitted (ISO §2023:11.9.4 GR1): a method's own OPTIONS model,
-    /// which <c>OoEmitter.EmitMethod</c> pushes over the unit's (<see cref="ConfigurationFacts.Options"/>) around the
+    /// which <c>MethodEmitter.EmitMethod</c> pushes over the unit's (<see cref="ConfigurationFacts.Options"/>) around the
     /// method's LOCAL-STORAGE initializers and its whole body (the arithmetic mode and the
     /// intermediate rounding the renderers read) — the emitter's own scope, as <see cref="ProcedureBindState.Options"/>
     /// is the statement binder's. <see cref="CurrentOptions"/> reads it.</summary>
@@ -88,7 +88,7 @@ internal sealed class EmitContext(DataBindResult data, NameAllocator names, Grou
     private readonly Scoped<ElementEmissionScope> _element = new();
 
     /// <summary>⛔ THE FACTS OF THE SOURCE ELEMENT WHOSE CODE IS NOW EMITTED: the method's, while
-    /// <c>OoEmitter.EmitMethod</c> emits its body, else the unit's own, which <c>ProgramEmitter.BeginUnit</c> made with this
+    /// <c>MethodEmitter.EmitMethod</c> emits its body, else the unit's own, which <c>ProgramEmitter.BeginUnit</c> made with this
     /// context, so no fact of the element emitted before it can be read here.</summary>
     public ElementEmissionScope Element => _element.Over(unitElement);
 
@@ -99,7 +99,7 @@ internal sealed class EmitContext(DataBindResult data, NameAllocator names, Grou
     /// <summary>⛔ THE LOCAL-STORAGE ROOTS OF THE ACTIVATION BEING INITIALIZED, when it is not the unit's own — an OO
     /// METHOD's. <see cref="Data"/> is the CLASS half's data model, whose <c>LocalStorageRoots</c>
     /// never list a method's LOCAL-STORAGE (it binds into the method's own <c>Binding.LocalRoots</c>), so the §2023:11.9.10.4
-    /// GR2 section selection of OPTIONS INITIALIZE could never select one. <c>OoEmitter.EmitMethod</c> sets this
+    /// GR2 section selection of OPTIONS INITIALIZE could never select one. <c>MethodEmitter.EmitMethod</c> sets this
     /// around the method's LOCAL-STORAGE initializers and restores it; null everywhere else.</summary>
     public IReadOnlyList<DataItem>? ActivationLocalRoots { get; set; }
 

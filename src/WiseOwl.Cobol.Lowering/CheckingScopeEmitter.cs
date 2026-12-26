@@ -17,7 +17,7 @@ using static WiseOwl.Cobol.Lowering.ProgramClassRefs;
 /// <c>CheckingFlags</c> are how a raise site deep in the runtime learns it. So every change to them is a SCOPE with a saved value, never a set/reset pair: a statement guard SAVES, sets its own
 /// flags, and RESTORES (<see cref="GateScope"/>); and wherever control reaches OTHER source statements while a guard's flags stand, those statements start from ALL-OFF
 /// (<see cref="CheckingBaseline"/>): a nested statement list, a procedure range run by a PERFORM / SORT / MERGE (<c>StatementEmitter.EmitProcedureRange</c>), a USE procedure or F3 handler
-/// (<c>__RunUse</c>), a method body (<see cref="OoEmitter"/>), and a CALL / function activation (the runtime's <c>ProgramTable.CallProgram</c>). The emitter tracks statically whether any
+/// (<c>__RunUse</c>), a method body (<see cref="MethodEmitter"/>), and a CALL / function activation (the runtime's <c>ProgramTable.CallProgram</c>). The emitter tracks statically whether any
 /// guard's flags are standing (<see cref="EcState.FlagsStanding"/>), so a statement list that no flag guard encloses (every paragraph, every EC-free program) emits nothing at all.
 /// <para>A caller that nests statements inside a scope hands them in as the body the scope lowers, and the scope returns them as the nodes of its <c>try</c>.</para>
 /// </summary>
@@ -104,7 +104,7 @@ internal sealed class CheckingScopeEmitter(EmitContext ctx, EcState ecState)
 
     /// <summary>⛔ THE OPENING OF A CHECKING BASELINE (§2023:7.3.25.4 GR6: other source text starts from every flag off): <paramref name="saved"/> declared to the flags
     /// <c>ExceptionState.PushAllCheckingOff</c> saves as it turns them off. <see cref="CheckingBaseline"/>, a USE procedure's invoker (<c>DispatchEmitter</c>) and a method's
-    /// activation (<c>OoEmitter</c>) open theirs here, and each closes it with <see cref="RestoredChecking"/>.</summary>
+    /// activation (<c>MethodEmitter</c>) open theirs here, and each closes it with <see cref="RestoredChecking"/>.</summary>
     internal static EmitStmt PushedBaseline(EmitBuilder b, Local saved) => b.LocalDecl(saved, b.Call(RuntimeRefs.ExceptionState.PushAllCheckingOff, null));
 
     /// <summary>The close of a checking baseline <see cref="PushedBaseline"/> opened: <c>ExceptionState.RestoreChecking(saved)</c>.</summary>

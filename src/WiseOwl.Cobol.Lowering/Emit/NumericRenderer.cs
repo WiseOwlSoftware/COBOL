@@ -698,7 +698,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     }
     public NumX Visit(BoundOperandError n) => LoudNum(n.Feature);
     // An address-identifier is class pointer: the binder admits it only as a relation operand, which
-    // ConditionRenderer's pointer arms render, and an INVOKE argument, which OoEmitter renders — never a
+    // ConditionRenderer's pointer arms render, and an INVOKE argument, which InvokeArgumentEmitter renders — never a
     // character or numeric value. Reaching this is a binder hole, so it is LOUD, never a guessed value.
     public NumX Visit(BoundAddressOperand n) => LoudNum("address-identifier as a numeric operand");
     // THE CURRENT RECORD in a NUMERIC context: an alphanumeric operand decoded as an unsigned
@@ -1970,7 +1970,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// capacity check downstream); a float under a STANDARD mode is converted in first (§2023:8.8.1.5.1 — the mode
     /// beats the float branch, NUMERIC_DESIGN.md D3) and lands the same way. A float under NATIVE
     /// arithmetic stays binary64 — the consumer's own float arm applies (every consumer has one: the intrinsic
-    /// argument intake, <c>SetNodes</c>' landing, <c>PtrEmitter</c>, <c>CallEmitter</c>'s BY VALUE arm; none uses a fixed lane that
+    /// argument intake, <c>SetNodes</c>' landing, <c>PtrEmitter</c>, <c>CallArgumentRenderer</c>'s BY VALUE arm; none uses a fixed lane that
     /// truncates a float sender at a working scale).
     /// <para>⛔ <c>A ** 2</c> is an SDIDI intermediate under native arithmetic, as is every STANDARD-DECIMAL expression, so every
     /// consumer that read <c>x.Expr</c> as a native carrier — <c>(long)(x.Expr)</c> in the pointer and CALL BY
@@ -2002,7 +2002,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     }
 
     /// <summary>⛔ THE ONE QUESTION "IS THIS RENDERED INTERMEDIATE AN SDIDI VALUE?" that <see cref="Landed"/> and a consumer
-    /// which keeps the value's OWN exponent (the Format-1 CALL argument, <c>CallEmitter</c>'s expression arm)
+    /// which keeps the value's OWN exponent (the Format-1 CALL argument, <c>CallArgumentRenderer</c>'s expression arm)
     /// both ask: the C# expression of a <c>CobolDec</c> when <paramref name="x"/> IS an SDIDI value, or - under a STANDARD mode,
     /// where the mode beats the float branch (NUMERIC_DESIGN.md D3) - the float converted in by §2023:8.8.1.5.1
     /// (<see cref="DecOperand"/>); null when it is a native scaled value or a binary64 the consumer takes as it is.</summary>

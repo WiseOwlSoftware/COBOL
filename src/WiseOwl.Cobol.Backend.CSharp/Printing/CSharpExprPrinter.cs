@@ -313,7 +313,7 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
         public string Visit(FieldInit n) => $"{n.Field.Name} = {printer.Target(n.Value)}";
     }
 
-    /// <summary><c>record with { P = value, … }</c> (kb/Work PB6912: the host entry's argument with its length and description, <c>CallEmitter.Described</c>).</summary>
+    /// <summary><c>record with { P = value, … }</c> (kb/Work PB6912: the host entry's argument with its length and description, <c>CallArgumentRenderer.Described</c>).</summary>
     string IEmitExprVisitor<string>.Visit(CloneWith n) =>
         $"{Operand(n.Record)} with {{ {string.Join(", ", n.Inits.Select(i => i.Accept(_memberInits ??= new MemberInitPrinter(this))))} }}";
 

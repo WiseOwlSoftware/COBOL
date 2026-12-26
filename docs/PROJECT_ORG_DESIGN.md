@@ -80,7 +80,7 @@ src/WiseOwl.Cobol.Compiler/
                    each building emit-tree nodes
   Lowering/DataDivision/  DataEmitter.cs, RecordStructEmitter.cs, GroupImageCodec.cs, BitImageCodec.cs,
                    ImageInitializer.cs, GroupValueSlicer.cs, PhysicalModel.cs, ValueInitializer.cs — DATA DIVISION → C# fields / record structs
-  Lowering/Verbs/   one *Emitter.cs per statement family (MoveEmitter, ArithmeticEmitter, EvaluateEmitter, CallEmitter, …)
+  Lowering/Verbs/   one *Emitter.cs per statement family (MoveEmitter, ArithmeticEmitter, EvaluateEmitter, CallSiteEmitter, …)
   Lowering/        (its own assembly, kb/Work PB6839) The emitter god class is dissolved — ProgramEmitter.cs (run-unit orchestration) →
                    UnitEmitters.cs (per-unit composition root) → DispatchEmitter.cs/StatementEmitter.cs + the
                    Verbs/*Emitter.cs, with ConditionRaiseEmitter.cs, EcCheckingEmitter.cs,

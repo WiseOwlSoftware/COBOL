@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.17.3-4",
  "rule-digest": "2cf69389ed6b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/CallEmitter.cs#EmitGoback; src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/TerminationNodes.cs#Goback; src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs",
  "test-ref": "conformance:cases/14.8.17@2002-GOBACK-STATEMENT/g2_goback_in_method; conformance:cases/14.8.17@2002-GOBACK-STATEMENT/2002-GR-14_8_17_3-4; conformance:cases/14.8.17@2002-GOBACK-STATEMENT/pb8101_goback_in_method_global_declarative_range",
  "notes": "§2014:14.9.17.3 GR4: GOBACK in a method operates as EXIT METHOD. The method ends at GOBACK and returns its value: g2_goback_in_method; its RAISING phrase raises in the invoker: 2002-GR-14_8_17_3-4; within its own USE GLOBAL declarative's range it sets EC-FLOW-GLOBAL-EXIT: pb8101_goback_in_method_global_declarative_range."
 }

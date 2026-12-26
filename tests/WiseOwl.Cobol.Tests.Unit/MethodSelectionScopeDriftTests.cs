@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <b>a METHOD is its own declarative-selection scope.</b> ISO §2023:14.2.2 SR10 admits the declaratives
 /// format in a method definition, and §2023:14.9.49.4 GR3/GR4 a) select over the USE statements of the source element
 /// that contains the raising statement: the method. The emitter realizes that with ONE machinery emitter
-/// (<c>DeclarativeDispatchEmitter.EmitUseMachinery</c>) called <c>asLocal</c> from <c>OoEmitter.EmitMethod</c>, so every
+/// (<c>DeclarativeDispatchEmitter.EmitUseMachinery</c>) called <c>asLocal</c> from <c>MethodEmitter.EmitMethod</c>, so every
 /// selection member becomes a LOCAL FUNCTION of the method that declares the USE procedures, and a method activation
 /// installs its own runtime-site selector (<c>NonfatalSelectorFn</c>) and restores its invoker's.
 /// <para>What is measured, over the generated C# (so a selection member added to the machinery later is covered

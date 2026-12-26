@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Lowering;
 /// registration sweep, which reaches the keyed registrations, takes KeyedIo as an argument of the call.</para>
 /// <para>The former god class survives only as the bind-host facade (the P6→P9 seam; the OO bind bodies live on <c>Oo/OoDriver</c>
 /// since P9 Step 4). <see cref="ProgramEmitter.BeginUnit"/> re-creates this root at each unit switch — consumers that must track the
-/// switch mid-run (OoEmitter) read through <see cref="ProgramEmitter.Current"/>, never a captured copy.</para></summary>
+/// switch mid-run (ClassUnitEmitter) read through <see cref="ProgramEmitter.Current"/>, never a captured copy.</para></summary>
 internal sealed class UnitEmitters
 {
     public EmitContext Ctx { get; }
@@ -87,7 +87,31 @@ internal sealed class UnitEmitters
     /// <summary>ACCEPT and DISPLAY of a screen, and SET of a screen item's attributes.</summary>
     public ScreenStatementEmitter ScreenStatements { get; }
     public ControlFlowEmitter ControlFlow { get; }
-    public CallEmitter Call { get; }
+    /// <summary>The CALL and CANCEL statements and the function activation.</summary>
+    public CallSiteEmitter Call { get; }
+    /// <summary>The arguments and the RETURNING item of an activation.</summary>
+    public CallArgumentRenderer CallArguments { get; }
+    /// <summary>The one read and the one store of a place at the activation boundary.</summary>
+    public BoundaryImages Boundary { get; }
+    /// <summary>What an argument or a receiver states beside its value: its area, atoms, description and presence.</summary>
+    public ArgumentFacts ArgumentFacts { get; }
+    /// <summary>The sending half of an argument's MOVE.</summary>
+    public MoveSendingNodes MoveSending { get; }
+    /// <summary>The registered description of a formal or a returning item.</summary>
+    public BoundaryItemNodes BoundaryItems { get; }
+    /// <summary>The length of a result only part of which can be in use.</summary>
+    public ResultLengthNodes ResultLengths { get; }
+    /// <summary>The tail of an activating statement.</summary>
+    public ActivationReturnEmitter ActivationReturn { get; }
+    /// <summary>How an item crosses a method boundary.</summary>
+    public MethodBoundary MethodBoundary { get; }
+    /// <summary>The C# method a call of a COBOL method names, SUPER calls included.</summary>
+    public MethodCallNodes MethodCalls { get; }
+    public InvokeEmitter Invoke { get; }
+    /// <summary>The activating half of an invocation by name: the universal INVOKE.</summary>
+    public UniversalObjectEmitter UniversalInvoke { get; }
+    /// <summary>INVOKE NULL, SET of an object reference, object views and SELF.</summary>
+    public ObjectReferenceEmitter ObjectReferences { get; }
     public StatementEmitter Statements { get; }
     /// <summary>The references into the program class that every emitter calling the dispatcher builds nodes with (the <c>__Dispatch</c> signature, its bounded call).</summary>
     public ProgramClassRefs ClassRefs { get; }
@@ -102,7 +126,7 @@ internal sealed class UnitEmitters
     public ClauseSubscriptMembers ClauseSubscripts { get; }
 
     public UnitEmitters(DataBindResult data, PlaceTable places, NameAllocator names, GroupAtomTable atoms,
-        DispatchState dispatchState, EcState ecState, OoEmitter oo,
+        DispatchState dispatchState, EcState ecState, OtherModules modules, MethodResolutionTable resolution,
         Dictionary<PositionEvaluated, MethodRef> clauseSubscriptMembers, Lazy<string> whenCompiledStamp, RangeCollationFields rangeCollations, ElementEmissionScope element,
         IEnumerable<(DataBindResult Data, string Class)> containers, string? selfType = null, string? unitType = null, IReadOnlySet<string>? referenceBridges = null, IReadOnlySet<string>? cellBridges = null,
         IReadOnlyList<DataItem>? classRegisters = null)
@@ -112,8 +136,8 @@ internal sealed class UnitEmitters
         var containerUnits = containers.ToArray();
         Ctx = new EmitContext(data, names, atoms, whenCompiledStamp, rangeCollations, element,
             selfType is null ? null : new TreeEmission(selfType, data.StorageTier.IsStaticMember,
-                TreeEmission.ProfileOwners(data, selfType, containerUnits, places, classRegisters ?? []), referenceBridges ?? new HashSet<string>(), CellProperties(data, cellBridges), [.. containerUnits.Select(c => c.Class)], OoEmitter.PointerFieldStatics(data)), unitType);
-        Statements = new StatementEmitter(this, oo, dispatchState);   // the one seam of the graph's cycle: it reads its collaborators when it emits
+                TreeEmission.ProfileOwners(data, selfType, containerUnits, places, classRegisters ?? []), referenceBridges ?? new HashSet<string>(), CellProperties(data, cellBridges), [.. containerUnits.Select(c => c.Class)], ObjectCellEmitter.PointerFieldStatics(data)), unitType);
+        Statements = new StatementEmitter(this, dispatchState);   // the one seam of the graph's cycle: it reads its collaborators when it emits
         Num = new NumericRenderer(Ctx, ecState);
         Raises = new ConditionRaiseEmitter(Ctx, ecState, dispatchState);
         CheckingScopes = new CheckingScopeEmitter(Ctx, ecState);
@@ -158,13 +182,25 @@ internal sealed class UnitEmitters
         ControlFlow = new ControlFlowEmitter(Ctx, Num, Cond, dispatchState, Set, Brackets, Statements, Debug, Raises);
         ExceptionPerform = new ExceptionPerformEmitter(Ctx, dispatchState, Statements);
         Search = new SearchEmitter(Ctx, Cond, Set, Brackets, Statements, Debug, Raises, dispatchState);
-        Call = new CallEmitter(Ctx, Places, Num, ecState, Raises, OperandEvaluation, Move, Records, ParameterRecord, dispatchState, Ptr, Brackets, Statements, Debug);
-        Transactions = new TransactionEmitter(Ctx, Places, SeqIo, Call);   // APPLY COMMIT, COMMIT, ROLLBACK; an item's area is the activation boundary's
+        Boundary = new BoundaryImages(Ctx, Num);
+        ArgumentFacts = new ArgumentFacts(Ctx);
+        MoveSending = new MoveSendingNodes(Ctx, Num, ParameterRecord, ArgumentFacts);
+        BoundaryItems = new BoundaryItemNodes(Ctx, Records);
+        ResultLengths = new ResultLengthNodes(Ctx, Places);
+        ActivationReturn = new ActivationReturnEmitter(Ctx, ecState, Raises, dispatchState);
+        CallArguments = new CallArgumentRenderer(Ctx, Num, ecState, ParameterRecord, Ptr, Boundary, ArgumentFacts, MoveSending);
+        Call = new CallSiteEmitter(Ctx, Num, ecState, Raises, OperandEvaluation, Ptr, CallArguments, ResultLengths, ActivationReturn, Brackets, Statements);
+        MethodBoundary = new MethodBoundary(Ctx, Boundary);
+        MethodCalls = new MethodCallNodes(Ctx, modules);
+        UniversalInvoke = new UniversalObjectEmitter(Ctx, Num, Ptr, OperandEvaluation, CallArguments, Boundary, ArgumentFacts, BoundaryItems, ResultLengths, ActivationReturn, MethodBoundary, ecState);
+        Invoke = new InvokeEmitter(Ctx, Num, Move, OperandEvaluation, ArgumentFacts, ResultLengths, ActivationReturn, new InvokeArgumentEmitter(Ctx, Num, Converter, ParameterRecord, Ptr, Boundary, MethodBoundary, modules, ecState), MethodCalls, UniversalInvoke, modules, resolution);
+        ObjectReferences = new ObjectReferenceEmitter(Ctx, modules);
+        Transactions = new TransactionEmitter(Ctx, Places, SeqIo, ArgumentFacts);   // APPLY COMMIT, COMMIT, ROLLBACK; an item's area is the activation boundary's
         var reportClauses = new ReportClauseEmitter(Ctx, Cond, ecState);
         var reportVarying = new ReportVaryingEmitter(Ctx, Num, ecState, reportClauses);
         var reportPresence = new ReportPresenceEmitter(Ctx, Places, Cond, ecState, reportClauses, reportVarying);
-        ReportControls = new ReportControlEmitter(Ctx, Num, Cond, Call, reportClauses);
-        ReportSection = new ReportSectionEmitter(Ctx, ecState, Call, reportClauses, reportPresence,
+        ReportControls = new ReportControlEmitter(Ctx, Num, Cond, Boundary, reportClauses);
+        ReportSection = new ReportSectionEmitter(Ctx, ecState, Boundary, reportClauses, reportPresence,
             new ReportLineEmitter(Ctx, Converter, ecState, reportClauses, reportVarying, reportPresence), ReportControls,
             new ReportSumEmitter(Ctx, Num, ecState, reportClauses, reportVarying, reportPresence));
         ScreenSection = new ScreenSectionEmitter(Ctx, Num, Cond, NumericStore, ecState);   // the SCREEN SECTION's engines and the methods they call back
@@ -177,11 +213,11 @@ internal sealed class UnitEmitters
         Dispatch = new DispatchEmitter(Ctx, dispatchState, ClassRefs, DebugRunner, ReportSection, ScreenSection, SeqIo, KeyedIo, Declaratives, Statements, Transactions, Communication);
     }
 
-    /// <summary>The cells of the unit's class that are properties, each to whether it is static: its own (<see cref="OoEmitter.CellProperties"/>) and the by-value bridges over a
+    /// <summary>The cells of the unit's class that are properties, each to whether it is static: its own (<see cref="ObjectCellEmitter.CellProperties"/>) and the by-value bridges over a
     /// containing program's cells, which are instance properties (<c>ProgramClassEmitter.CellBridges</c>).</summary>
     private static IReadOnlyDictionary<string, bool> CellProperties(DataBindResult data, IReadOnlySet<string>? cellBridges)
     {
-        var properties = new Dictionary<string, bool>(OoEmitter.CellProperties(data), StringComparer.Ordinal);
+        var properties = new Dictionary<string, bool>(ObjectCellEmitter.CellProperties(data), StringComparer.Ordinal);
         foreach (var bridge in cellBridges ?? new HashSet<string>()) properties[bridge] = false;
         return properties;
     }

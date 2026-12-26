@@ -110,7 +110,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
             int n = serial++;
             HostType type = HostSurface.TypeOf(description);
             string? profile = null;
-            if (CallEmitter.BoundaryProfileNode(description, signEncoding) is { } init)
+            if (BoundaryFacts.BoundaryProfileNode(description, signEncoding) is { } init)
             {
                 profile = $"__hp{n}";
                 profiles.Add((profile, init));
@@ -382,7 +382,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
                 HostTypeKind.Text when d.IsDynamicLength =>
                     NewCell(Str, b.Call(RuntimeRefs.HostLanding.LandVariable, null, Value(), I(d.DynMaxSize), Flag(pic.Category is PicCategory.Boolean), S(f.Name), member)),
                 HostTypeKind.Text =>
-                    NewCell(Str, b.Call(RuntimeRefs.HostLanding.LandText, null, Value(), I(CallEmitter.BoundaryImageWidth(d)), Flag(d.Justified), Flag(pic.Category is PicCategory.Boolean),
+                    NewCell(Str, b.Call(RuntimeRefs.HostLanding.LandText, null, Value(), I(BoundaryFacts.BoundaryImageWidth(d)), Flag(d.Justified), Flag(pic.Category is PicCategory.Boolean),
                         S(f.Name), member)),
                 _ => throw Unsupported(f),
             };
@@ -393,7 +393,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
             f.Seed is null ? [] : [b.Load(b.FieldAt(null, new FieldRef(classType, f.Seed, PublishedRecordMethods.CellFactory, true)))];
 
         /// <summary>A group's record image (<paramref name="image"/>, one character per byte) as the CALL lane's TEXT crossing
-        /// of a group of <paramref name="group"/>'s description carries it (<c>CallArgumentNodes.BoundaryImage</c>): the image
+        /// of a group of <paramref name="group"/>'s description carries it (<c>BoundaryImages.BoundaryImage</c>): the image
         /// itself, except that a bit or national group crosses as the elementary item it is treated as (ISO §2023:14.8.2.1's NOTE) — its boolean or national character positions.</summary>
         private EmitExpr GroupCrossing(DataItem group, EmitExpr image) =>
             !group.IsAsIfElementary ? image
@@ -432,7 +432,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
                     NewCell(r.Host, b.Default(r.Host)),
                 HostTypeKind.Text when d.IsAnyLength || d.IsDynamicLength => NewCell(Str, S("")),
                 HostTypeKind.Text => NewCell(Str, b.New(RuntimeRefs.String.New_Char_Int32, b.Constant(CharType, pic.Category is PicCategory.Boolean ? '0' : ' '),
-                    I(CallEmitter.BoundaryImageWidth(d)))),
+                    I(BoundaryFacts.BoundaryImageWidth(d)))),
                 _ => throw Unsupported(r),
             };
         }
@@ -454,14 +454,14 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
                 b.Constant(NullableOf(RuntimeRefs.Types.MoveSending), null));
 
         /// <summary>⛔ THE ARGUMENT OVER THE DETACHED STORAGE, stating what a CALL site that checks EC-PROGRAM-ARG-MISMATCH
-        /// states for storage of this description (<c>CallEmitter</c>'s carried description): a numeric
+        /// states for storage of this description (<c>BoundaryFacts</c>' carried description): a numeric
         /// item's <c>NumProfile</c>, the fixed storage length (§2023:14.8.2.3.2 GRL2.1), and the §2023:14.8.2 description, so §2023:14.9.4.4 GR3d
         /// compares it with the activated program's formal when that program enables the check. The length and the description
-        /// are stated by the CALL lane's own renderer, <see cref="CallEmitter.Described(EmitBuilder, EmitExpr, EmitExpr?, EmitExpr?)"/>
+        /// are stated by the CALL lane's own renderer, <see cref="ArgumentFacts.Described(EmitBuilder, EmitExpr, EmitExpr?, EmitExpr?)"/>
         /// (DESIGN-external-repository §17.3 "One renderer").</summary>
         private EmitExpr ArgOver(Item f, CobolPassMode mode)
         {
-            // A record holding references crosses as a COBOL argument of cell-backed storage does (CallEmitter.AreaOf): its
+            // A record holding references crosses as a COBOL argument of cell-backed storage does (ArgumentFacts.AreaNode): its
             // characters, and the cell area the activated program's formal is laid over (ISO §2023:14.2.3 GR8).
             EmitExpr carrier = Cell(f);
             EmitExpr? area = null;
@@ -473,7 +473,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
                     b.Lambda(null, [value], b.Block(b.Do(b.Call(RuntimeRefs.StorageCell.set_Ref, Cell(f), b.Load(b.ParamAt(0, "__v", Str))))),
                         new GenericInstance(RuntimeRefs.Types.Action_1, [Str]), isStatic: false));
                 // A record that also holds variable-length components states the group's §2023:8.5.1.12 atoms and its first component
-                // (ordinal 0 of its own cell), as a CALL's area of such a group does (CallEmitter.AreaOf): the formal of the
+                // (ordinal 0 of its own cell), as a CALL's area of such a group does (ArgumentFacts.AreaNode): the formal of the
                 // same storage is laid over this area only when it can show it shares the shape (CobolArgAdapt.Area).
                 var at = b.New(RuntimeRefs.CellPointer.New_StorageCell_Int64, Cell(f), b.Constant(new PrimitiveType(Primitive.Int64), 0L));
                 area = PublishedRecordShape.HoldsComponents(f.Description)
@@ -483,7 +483,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
             }
             var built = NewArg(mode, b.Convert(carrier, RuntimeRefs.Types.ManagedPointer, ConversionKind.Reference),
                 f.Profile is { } p ? b.New(RuntimeRefs.Nullable_1.New.On(RuntimeRefs.Types.NumProfile), b.Load(ProfileAt(p))) : b.Constant(NullableProfile, null), area);
-            return CallEmitter.Described(b, built, CallEmitter.StatedLength(b, StorageLength(f)), f.Activation is { } d ? ActivationDescriptionTree.Of(d) : null);
+            return ArgumentFacts.Described(b, built, ArgumentFacts.StatedLength(b, StorageLength(f)), f.Activation is { } d ? ActivationDescriptionTree.Of(d) : null);
         }
 
         /// <summary>⛔ THE ONE VALIDITY RULE (DESIGN-external-repository §4.3 "Write-back and RETURNING"): the storage's content
@@ -520,9 +520,9 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
     }
 
     /// <summary>The fixed storage length the argument states: the CALL lane's own rule
-    /// (<see cref="CallEmitter.ArgumentLength(DataItem, CallCrossing)"/>) for the detached storage's crossing.</summary>
+    /// (<see cref="BoundaryFacts.ArgumentLength(DataItem, CallCrossing)"/>) for the detached storage's crossing.</summary>
     private static int StorageLength(Item f) =>
-        CallEmitter.ArgumentLength(f.Description, ActivationCrossing.Of(f.Description, CrossingStorage.HostImage));
+        BoundaryFacts.ArgumentLength(f.Description, ActivationCrossing.Of(f.Description, CrossingStorage.HostImage));
 
     private static InvalidOperationException Unsupported(Item f) =>
         new($"HostEntryEmitter: the host entry has no landing for '{f.Description.CobolName}' ({f.Type.Kind})");
