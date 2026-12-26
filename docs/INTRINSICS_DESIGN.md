@@ -880,7 +880,7 @@ value "an implementor-defined approximation of the value of that expression"; CL
 GnuCOBOL 3.2.0, which evaluates the three from the exact arguments. So each function's `…Exact` body forms it on the
 256-bit wide form and rounds it ONCE: VARIANCE as `(n·Σdᵢ² − (Σdᵢ)²) / n²` over the arguments aligned to their common
 scale and shifted by the first (dᵢ = Xᵢ − X₁, so the deviations stay small exactly where the expression cancels),
-divided by `CobolWide.TryQuotientDec` (the one quotient rule MEAN's `MeanWide` divides by); STANDARD-DEVIATION as SQRT of
+divided by `CobolWide.QuotientDec` (the quotient MEAN's `MeanWide` takes, through `SumWide(…).QuotientDec`); STANDARD-DEVIATION as SQRT of
 that (`SqrtDec`, §2023:15.86.4 RV1); PRESENT-VALUE as one numerator over `p^n`, with `1 + rate = p / q` reduced. Work past the
 wide form's 77 digits (an argument at an extreme SDIDI exponent, many periods at a rate of many places) is the SDIDI body
 over the arguments' images, DOC-A.1-123's determination past 77 digits. Under a standard arithmetic mode the SDIDI bodies

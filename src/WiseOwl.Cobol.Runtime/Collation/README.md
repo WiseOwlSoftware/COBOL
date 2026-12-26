@@ -181,7 +181,9 @@ U+00E6         [23EC0 0020 0004] [0000 011F 0004] [24530 0020 0004]
 ```
 
 To place X immediately after Y at the primary level, give X a primary between `Lookup(Y).Primary` and the next
-root primary (any of the 15 free values); the shipped `es.tailor` shows the derivation from CLDR's `&N<ñ<<<Ñ`.
+root primary (any of the free values, which leave out the one just below the digit zero's primary, the lead of a number
+under numeric ordering, and no `U+0030` line may move the digit zero onto a primary whose preceding value another
+character carries); the shipped `es.tailor` shows the derivation from CLDR's `&N<ñ<<<Ñ`.
 An entry REPLACES the whole element sequence of its code point / contraction. **Canonical closure is automatic** —
 the same step a CLDR collation goes through (`CollationTable.Rebuild`): a tailored key whose NFD is a different
 sequence (a precomposed `ñ`; a contraction keyed `á + U+0323`) also maps that NFD spelling, and every precomposed
