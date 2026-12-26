@@ -42,16 +42,30 @@ internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBinder h
     /// (<c>AcceptDisplayBinder.ScreenFormatOf</c>).</summary>
     public BoundStatement BindAccept(Core.AcceptStatementContext accept)
     {
+        var operands = AcceptOperands(accept);
+        // The statements of the two phrases are bound whatever the operands gave, so each keeps the reports of its own.
+        var (onException, notOnException) = PhraseBlocks.Bind(accept.conditionalPhrases(), ConditionalPhraseFamily.Exception, b => host.BindBlocks([b]));
+        if (operands is not { } bound) return BoundRejected.Reported(ctx.Edition);
+        return new BoundAcceptScreen(bound.Item.Record, bound.Item, bound.Line, bound.Column, onException, notOnException)
+        {
+            SpecialNames = SpecialNames(),
+        };
+    }
+
+    /// <summary>Screen-name-1 and the AT phrase of an ACCEPT, or no value after a report.</summary>
+    private (ScreenItemModel Item, BoundOperand? Line, BoundOperand? Column)? AcceptOperands(Core.AcceptStatementContext accept)
+    {
         var format = AcceptGroupRule.Format(ctx.Edition.Edition);
         if (accept.acceptSource() is { } source)
         {
             using var _ = ctx.Edition.At(source);
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape,
+            ctx.Edition.Error(DiagnosticCatalog.StatementFormatShape,
                 $"ACCEPT '{WrittenSource.Of(accept.receivingIdentifier())}' FROM {WrittenSource.Of(source)}: the screen format of ACCEPT "
                 + $"prints no FROM phrase ({format} Format 3)");
+            return null;
         }
         if (ScreenNameOf(accept.receivingIdentifier().dataReference(), accept.receivingIdentifier(), "ACCEPT", $"{format} Format 3") is not { } item)
-            return BoundRejected.Reported(ctx.Edition);
+            return null;
 
         // SR4: a group that holds output items shall hold an input item.
         if (item.Spec.IsGroup)
@@ -61,25 +75,21 @@ internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBinder h
                 && fields.Any(field => field.Spec.Behavior.HasFlag(ScreenBehavior.Output)))
             {
                 using var _ = ctx.Edition.At(accept.receivingIdentifier());
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.AcceptScreenGroupWithoutInputItem,
+                ctx.Edition.Error(DiagnosticCatalog.AcceptScreenGroupWithoutInputItem,
                     $"ACCEPT '{WrittenSource.Of(accept.receivingIdentifier())}': the group holds screen items with a FROM or VALUE clause and none "
                     + "with a TO or USING clause, so the statement has no field to accept into. Screen-name-1 may reference a group item "
                     + "containing screen items with FROM or VALUE clauses only if the group also contains screen items with TO or USING "
                     + $"clauses ({AcceptGroupRule.Cite(ctx.Edition.Edition)})");
+                return null;
             }
         }
 
         if (Position(accept.screenPositionPhrase(), "ACCEPT", DiagnosticCatalog.AcceptScreenPositionOperand, AcceptPositionRule,
                 "Identifier-3 and identifier-4") is not { } position)
-            return BoundRejected.Reported(ctx.Edition);
-        var (line, column) = position;
+            return null;
         OverlapWarning(item, ScreenBehavior.Input, "ACCEPT", accept.receivingIdentifier(),
             ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.1.3 GR22", "§2023:14.9.1.4 GR22", "§2014:14.9.1.3 GR22"));
-        var (onException, notOnException) = PhraseBlocks.Bind(accept.conditionalPhrases(), ConditionalPhraseFamily.Exception, b => host.BindBlocks([b]));
-        return new BoundAcceptScreen(item.Record, item, line, column, onException, notOnException)
-        {
-            SpecialNames = SpecialNames(),
-        };
+        return (item, position.Line, position.Column);
     }
 
     /// <summary>docs/rearchitecture/DESIGN-screen-facility.md section 2.13. The statement references the elementary items
@@ -118,6 +128,16 @@ internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBinder h
     /// <summary>Bind DISPLAY format 2. The statement holds a positioning phrase, or one of its operands is a screen-name.</summary>
     public BoundStatement BindDisplay(Core.DisplayStatementContext display)
     {
+        var operands = DisplayOperands(display);
+        // As in an ACCEPT: the phrases are bound whatever the operands gave.
+        var (onException, notOnException) = PhraseBlocks.Bind(display.conditionalPhrases(), ConditionalPhraseFamily.Exception, b => host.BindBlocks([b]));
+        if (operands is not { } bound) return BoundRejected.Reported(ctx.Edition);
+        return new BoundDisplayScreen(bound.Item.Record, bound.Item, bound.Line, bound.Column, onException, notOnException);
+    }
+
+    /// <summary>Screen-name-1 and the AT phrase of a DISPLAY, or no value after a report.</summary>
+    private (ScreenItemModel Item, BoundOperand? Line, BoundOperand? Column)? DisplayOperands(Core.DisplayStatementContext display)
+    {
         var format = DisplayPositionRule.Format(ctx.Edition.Edition);
         // Format 2 prints one operand, screen-name-1, and neither UPON nor NO ADVANCING.
         ParserRuleContext? beyondFormat = (ParserRuleContext?)display.displayUpon() ?? display.displayNoAdvancing();
@@ -133,20 +153,19 @@ internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBinder h
         if (second is not null || beyondFormat is not null)
         {
             using var _ = ctx.Edition.At(second ?? beyondFormat);
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape,
+            ctx.Edition.Error(DiagnosticCatalog.StatementFormatShape,
                 $"DISPLAY '{WrittenSource.Of(first!)}': the screen format of DISPLAY prints one operand, screen-name-1, with no UPON and no "
                 + $"NO ADVANCING phrase, and this statement also writes '{WrittenSource.Of(second ?? beyondFormat!)}' ({format} Format 2)");
+            return null;
         }
         if (ScreenNameOf(first as Core.DataReferenceContext, first!, "DISPLAY", $"{format} Format 2") is not { } item)
-            return BoundRejected.Reported(ctx.Edition);
+            return null;
         if (Position(display.screenPositionPhrase(), "DISPLAY", DiagnosticCatalog.DisplayScreenPositionOperand, DisplayPositionRule,
                 "Identifier-2 and identifier-3") is not { } position)
-            return BoundRejected.Reported(ctx.Edition);
-        var (line, column) = position;
+            return null;
         OverlapWarning(item, ScreenBehavior.Output, "DISPLAY", first!,
             ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.10.3 GR12", "§2023:14.9.11.4 GR13", "§2014:14.9.10.3 GR13"));
-        var (onException, notOnException) = PhraseBlocks.Bind(display.conditionalPhrases(), ConditionalPhraseFamily.Exception, b => host.BindBlocks([b]));
-        return new BoundDisplayScreen(item.Record, item, line, column, onException, notOnException);
+        return (item, position.Line, position.Column);
     }
 
     /// <summary>Bind SET format 6: <c>SET screen-name-1 ATTRIBUTE {attribute … {ON | OFF}} …</c>.</summary>
@@ -232,7 +251,7 @@ internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBinder h
     }
 
     /// <summary>The operands of the AT phrase, each null when its LINE or COLUMN phrase is not written; no value after a report.
-    /// An identifier is an unsigned integer data item (<paramref name="rule"/>); an integer, written or named by a constant-name
+    /// An identifier, in any format, is an unsigned integer data item (<paramref name="rule"/>); an integer, written or named by a constant-name
     /// (§2023:13.10.3 SR2), is unsigned and nonzero (§2023:5.5 SR1). Each of LINE and COLUMN is written at most once (§2023:5.2.6.4).</summary>
     private (BoundOperand? Line, BoundOperand? Column)? Position(Core.ScreenPositionPhraseContext? phrase, string statement,
         DiagnosticDescriptor descriptor, Rule rule, string identifiers)
@@ -267,21 +286,21 @@ internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBinder h
             // reader of an integer constant-name of the constant that stands for it (§2023:13.10.3 SR2).
             if (leg.integerLiteral() is { } integer)
                 operand = new BoundNumericLiteral(integer.Digits());
-            else if (leg.dataReference() is { } constant && ctx.Data.Constants.ConstantOf(constant) is not null)
+            else if (leg.sendingIdentifier()?.dataReference() is { } constant && ctx.Data.Constants.ConstantOf(constant) is not null)
             {
                 if (ctx.Data.IntegerOperands.ConstantIntegerText(constant, constant.cobolWord(), statement) is not { } digits) { failed = true; continue; }
                 operand = new BoundNumericLiteral(digits);
             }
             else
             {
-                var reference = leg.dataReference();
-                operand = order.Operand(() => host.SendingId.BindFormat(reference, statement));
+                var identifier = leg.sendingIdentifier();
+                operand = order.Operand(() => host.SendingId.Bind(identifier, statement));
                 if (operand is BoundOperandError) { failed = true; continue; }
-                if (operand is not BoundFieldOperand { Place.DenotedItem.Pic: { IsIntegerDescription: true, Signed: false } })
+                if (NotAnUnsignedIntegerItem(operand) is { } why)
                 {
-                    using var atOperand = ctx.Edition.At(reference);
-                    ctx.Edition.Error(descriptor, $"{statement}, {word} '{WrittenSource.Of(reference)}': the operand of the {word} phrase is "
-                        + $"not an unsigned integer data item. {identifiers} shall be unsigned integer data items ({rule.Cite(ctx.Edition.Edition)})");
+                    using var atOperand = ctx.Edition.At(identifier);
+                    ctx.Edition.Error(descriptor, $"{statement}, {word} '{WrittenSource.Of(identifier)}': the operand of the {word} phrase "
+                        + $"{why}. {identifiers} shall be unsigned integer data items ({rule.Cite(ctx.Edition.Edition)})");
                     failed = true;
                     continue;
                 }
@@ -291,4 +310,21 @@ internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBinder h
         if (failed) return null;
         return (order.Of(line), order.Of(column));
     }
+
+    /// <summary>Why the identifier of a LINE or COLUMN phrase references no unsigned integer data item (§2023:14.9.1.3 SR5,
+    /// §2023:14.9.11.3 SR3), or null when it references one. The identifier has any format (§2023:8.4.3.1.3 SR1). A declared item, and the
+    /// result of a method, a property or a user-defined function, is judged by its description. A counter register is "a temporary
+    /// unsigned integer data item" (§2023:8.4.3.14.4 GR1, §2023:8.4.3.15.4 GR1). An intrinsic function is judged by its type: the
+    /// integer form of ABS may stand where an unsigned integer is required, and no other integer or numeric function (§2023:8.4.3.2.3 SR11
+    /// and SR12).</summary>
+    private string? NotAnUnsignedIntegerItem(BoundOperand operand) => operand switch
+    {
+        BoundFieldOperand { Place.DenotedItem.Pic: { IsIntegerDescription: true, Signed: false } } => null,
+        BoundFieldOperand { Place.DenotedItem.Pic.IsRecovery: true } => null,   // its description was refused at its entry, the one report
+        BoundFieldOperand => NoUnsignedIntegerItem,
+        _ when IntrinsicArgumentRules.UnsignedIntegerViolation(operand, ctx.Edition.Edition) is { } why => why,
+        _ => IntrinsicResultType.IsIntegerOperand(operand) ? null : NoUnsignedIntegerItem,
+    };
+
+    private const string NoUnsignedIntegerItem = "is not an unsigned integer data item";
 }

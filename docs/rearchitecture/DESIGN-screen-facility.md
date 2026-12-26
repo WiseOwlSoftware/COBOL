@@ -183,7 +183,9 @@ only (SR1, SR2). Data-name-1 "specifies the position of the cursor at the beginn
 ### 2.8 ACCEPT screen (§2023:14.9.1 format 3)
 
 `ACCEPT screen-name [AT LINE … COLUMN …] [ON EXCEPTION …] [NOT ON EXCEPTION …] [END-ACCEPT]`. The LINE and COLUMN operands are "unsigned
-integer data items" or integers (SR5). A group operand that holds output items must hold an input item ("only if the group also contains
+integer data items" or integers (SR5). The identifier has any format of an identifier (§2023:8.4.3.1.3 SR1): a function-identifier, of
+which the integer form of ABS alone among the intrinsic functions (§2023:8.4.3.2.3 SR11 and SR12), a method's or a property's result, a
+counter register. The operands of the screen description entry are items of the four sections, never temporary ones. A group operand that holds output items must hold an input item ("only if the group also contains
 screen items with TO or USING clauses", SR4). The steps, in the order the general rules fix:
 
 1. Evaluate the position operands; place the record (section 2.4).
