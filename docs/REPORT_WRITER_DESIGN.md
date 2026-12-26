@@ -970,7 +970,8 @@ names) and each resuming where §2023:14.9.16.4 GR8 / §2023:14.9.46.4 GR5 put i
 group, whichever follows in logical order":
 - EC-REPORT-SUM-SIZE (§2023:13.18.54.4 GR3/GR4, fatal);
 - EC-REPORT-LINE-OVERLAP (§2023:13.18.35.4 GR3 — `PresentLine`, a line number the page already holds; the overlapping LINE is abandoned);
-- EC-REPORT-PAGE-LIMIT (§2023:13.18.35.4 GR2 — `PresentLine`, a line of a paged report below the page limit; the rest
+- EC-REPORT-PAGE-LIMIT (§2023:13.18.35.4 GR2 — `PresentLine`, a line of a paged report below the lower limit of its group,
+  `LowerLimit`: LAST CONTROL HEADING, LAST DETAIL and FOOTING for the body groups, else the page limit; the rest
   of the GROUP is abandoned, its NEXT GROUP and end-of-group reset with it);
 - EC-REPORT-COLUMN-OVERLAP (§2023:13.18.14.4 GR4 — `CobolReport.Place` over the `ReportLineImage` occupancy; the
   overlapping ITEM is not placed);

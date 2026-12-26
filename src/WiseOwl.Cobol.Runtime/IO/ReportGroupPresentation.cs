@@ -577,12 +577,16 @@ internal sealed class ReportGroupPresentation(CobolReport report, ReportState st
         return group.FirstPresentLine();
     }
 
-    /// <summary>The body group's LOWER LIMIT for the page-fit test (ISO §2023:13.18.57.4 GR8d/e/f).</summary>
+    /// <summary>The lowest line a line of <paramref name="group"/> may take (ISO §2023:13.18.57.4 GR8 d to g): what the page-fit test of a body group
+    /// is measured against, and what every line is held to when it is printed (<see cref="PresentLine"/>). A heading that runs into the region of the
+    /// body groups is held to the page limit here: its lines and theirs then overlap, which is a rule of its own
+    /// (docs/conformance/4/REPORT-LAYOUT-SCREENS.md).</summary>
     private int LowerLimit(ReportGroup group) => group.Kind switch
     {
         ReportGroupKind.ControlHeading => _lastControlHeading,   // GR8d
         ReportGroupKind.ControlFooting => _page.Footing,              // GR8f
-        _ => _lastDetail,                                        // GR8e — detail
+        ReportGroupKind.Detail => _lastDetail,                   // GR8e
+        _ => _page.PageLimit,                                    // GR8g
     };
 
     /// <summary>The §2023:14.9.16.4 GR6 page advance, in the GR's order: (a) the page footing, (b) the physical
@@ -671,7 +675,7 @@ internal sealed class ReportGroupPresentation(CobolReport report, ReportState st
             if (!group.IsPresent(l.PresentSlot)) continue;                  // §2023:13.18.41.4 GR2b
             long target = !isFirst ? SubsequentTarget(l, _page.LineCounter) : firstTarget ?? FirstLineTarget(group, l);
             isFirst = false;
-            if (!PresentLine(target, l)) { whole = false; break; }
+            if (!PresentLine(group, target, l)) { whole = false; break; }
         }
         _page.Presented(group.Kind);
         _page.Settle();
@@ -758,16 +762,18 @@ internal sealed class ReportGroupPresentation(CobolReport report, ReportState st
     /// "that are not in increasing numerical order" and b) for lines that "overlap each other", and GR3 names the second
     /// alone. GR7 gives the line integer-1 and prints it "on the page at that vertical location": line 3 after line 5 stands
     /// above it, and LINE-COUNTER is then 3 (GR1). <see cref="PageAdvance"/> holds back the lines this needs (kb/Work PB9610).</para>
-    /// <para>⛔ A LINE PAST THE PAGE LIMIT. §2023:13.18.35.4 GR2: "A report group shall never be split
-    /// between two pages. If this rule is violated the EC-REPORT-PAGE-LIMIT exception condition is set to exist and
-    /// the results are undefined." A line of a paged report placed below the page's last line is exactly that
-    /// split. When the condition is RAISED, §2023:14.9.16.4 GR8 / §2023:14.9.46.4 GR5 resume at the next unit "whichever
+    /// <para>⛔ A LINE PAST THE GROUP'S LOWER LIMIT. §2023:13.18.35.4 GR2: "each report group shall be described such that it
+    /// may be printed on one page. A report group shall never be split between two pages. If this rule is violated the
+    /// EC-REPORT-PAGE-LIMIT exception condition is set to exist and the results are undefined." The page fit of a body group is measured
+    /// against its lower limit (GR4 c), and "each report group shall be confined within one or more of these regions" (§2023:13.18.39.4 GR1),
+    /// so a detail that passes LAST DETAIL fits no page, though the page has lines below. The first group since INITIATE takes no page-fit test,
+    /// and one that fails it is printed from FIRST DETAIL of the next page: both meet the limit here. When the condition is RAISED, §2023:14.9.16.4 GR8 / §2023:14.9.46.4 GR5 resume at the next unit "whichever
     /// follows in logical order", and the unit that cannot be printed on one page is the GROUP: the line and the
     /// rest of its group are abandoned (false is returned), so the group's remaining processing — its NEXT GROUP
     /// clause and its end-of-group sum reset — does not take place. With checking off GR2's undefined result is
-    /// the line printed below the limit, as before.</para></summary>
+    /// the line printed below the limit.</para></summary>
     /// <returns>False when the rest of the group is abandoned (a raised EC-REPORT-PAGE-LIMIT).</returns>
-    internal bool PresentLine(long target, ReportGroupLine line)
+    private bool PresentLine(ReportGroup group, long target, ReportGroupLine line)
     {
         // ⛔ NO CLAMP TO LINE 1. The rules compute the line, and 0 is one of them: in a report not
         // divided into pages INITIATE leaves LINE-COUNTER 0 and a first LINE PLUS 0 adds zero to it — "The sum of the
@@ -775,9 +781,9 @@ internal sealed class ReportGroupPresentation(CobolReport report, ReportState st
         // first print line is presented" (§1985:XIII.3.10.8 GR4d; §2023:13.18.35.4 GR5c, the same arithmetic) — and the
         // final LINE-COUNTER is that line (§1985:XIII.3.10.8 GR6d). Where line 0 sits on the device is the travel's
         // business below, never LINE-COUNTER's.
-        if (_page.Paged && target > _page.PageLimit
-            && ExceptionState.RaiseIfEnabled(CheckedCondition.ReportPageLimit, $"report {_report.Name}: line {target} is past the page limit {_page.PageLimit} "
-                + "- the report group is split between two pages (ISO §2023:13.18.35.4 GR2)"))
+        if (_page.Paged && target > LowerLimit(group)
+            && ExceptionState.RaiseIfEnabled(CheckedCondition.ReportPageLimit, $"report {_report.Name}: line {target} is past line {LowerLimit(group)}, the last line a report group "
+                + "of its type may take - the group cannot be printed on one page (ISO §2023:13.18.35.4 GR2)"))
             return false;                         // §2023:14.9.16.4 GR8 / §2023:14.9.46.4 GR5 — resume at the next report group
         SeedAnchor(line, target);
         // An abandoned line is never printed, so LINE-COUNTER keeps naming the line that was (GR1 — "the line
