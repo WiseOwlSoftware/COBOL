@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: c13d-vstat-operand-class-index-control
       *> rules: [SR-13.18.62.3-6, 2014-SR-13.18.62.2-6,
-      *>     2002-SR-13.16.60.2-5, SR-13.18.62.3-6]
+      *>     2002-SR-13.16.60.2-5]
       *> accept: {from: 2002}
       *> requires: [A.4.14]
       *> source-format: fixed

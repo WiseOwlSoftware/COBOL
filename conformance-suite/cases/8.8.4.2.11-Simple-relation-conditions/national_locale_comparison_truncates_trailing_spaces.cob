@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: national_locale_comparison_truncates_trailing_spaces
-      *> rules: [GR-8.8.4.2.11-p1, 2014-GR-8.8.4.1.1.8.2-p1]
-      *> accept: {from: 2014}
+      *> rules: [GR-8.8.4.2.11-p1, 2014-GR-8.8.4.1.1.8.2-p1,
+      *>    2002-GR-8.8.4.1.1.8.2-p1]
+      *> accept: {from: 2002}
       *> requires: [A.4.9]
       *> source-format: fixed
       *>---
