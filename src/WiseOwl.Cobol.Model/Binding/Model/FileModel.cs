@@ -10,9 +10,6 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// relative/indexed are later G5 slices (registered loud).</summary>
 public enum FileOrganization { Sequential, LineSequential, Relative, Indexed }
 
-/// <summary>The access mode (ISO §2023:12.4.5.3). Sequential is the default and the only mode the sequential slice needs.</summary>
-public enum FileAccessMode { Sequential, Random, Dynamic }
-
 /// <summary>The reasons a file cannot be OPENed in the extend mode, one flag per cause (<see cref="FileModel.ExtendRefusals"/>): the
 /// causes the OPEN statement's syntax rule names, each of which draws its own diagnostic.</summary>
 [Flags]
@@ -27,15 +24,10 @@ public enum ExtendRefusal
     MultipleFileReel = 4,
 }
 
-/// <summary>The SHARING mode (ISO §2023:12.4.5.15 / §2023:14.9.27): how OTHER file connectors may access this file while
-/// it is open. <c>None</c> = the implementor default (WiseOwl COBOL: ALL OTHER). NoOther = exclusive.</summary>
-public enum SharingMode { None, AllOther, NoOther, ReadOnly }
-
-/// <summary>The LOCK MODE granularity (ISO §2023:12.4.5.9): MANUAL (locks acquired only by an explicit WITH LOCK) vs
-/// AUTOMATIC (a READ locks the record). <see cref="Multiple"/> = WITH LOCK ON MULTIPLE RECORDS (else single —
+/// <summary>The LOCK MODE clause as written (ISO §2023:12.4.5.9): <paramref name="Kind"/> is MANUAL or AUTOMATIC (an entry with
+/// no clause has no <see cref="LockModeInfo"/>), and <paramref name="Multiple"/> is WITH LOCK ON MULTIPLE RECORDS (else single:
 /// any I-O except START releases the prior lock, §2023:12.4.5.9.4 GR6).</summary>
-public enum LockKind { None, Manual, Automatic }
-public sealed record LockModeInfo(LockKind Kind, bool Multiple);
+public sealed record LockModeInfo(FileLockMode Kind, bool Multiple);
 
 /// <summary>Which I-O-CONTROL SAME clause format (ISO §2023:12.4.6.4.2): Format 1 <c>SAME AREA</c> (file-area), Format 2
 /// <c>SAME RECORD AREA</c> (record-area), Format 3 <c>SAME SORT AREA</c> / <c>SAME SORT-MERGE AREA</c>
@@ -828,9 +820,10 @@ public sealed class FileModel
     /// there is nothing for these rules to speak about.</summary>
     public WiseOwl.Cobol.Editions.DiagnosticCursor RecordClauseAt { get; set; }
 
-    /// <summary>The SHARING clause mode (ISO §2023:12.4.5.15; <see cref="SharingMode.None"/> = the implementor default).
-    /// An OPEN SHARING phrase overrides it per-OPEN (§2023:14.9.27; carried on the bound OPEN).</summary>
-    public SharingMode Sharing { get; set; } = SharingMode.None;
+    /// <summary>The SHARING clause mode (ISO §2023:12.4.5.15), or null when the entry writes no clause: the implementor then
+    /// defines the sharing mode (§2023:9.1.15). An OPEN SHARING phrase overrides it per-OPEN (§2023:14.9.27; carried on
+    /// the bound OPEN).</summary>
+    public FileSharing? Sharing { get; set; }
 
     /// <summary>The LOCK MODE clause (ISO §2023:12.4.5.9), or null when absent (locking off — the single-run-unit
     /// default is no record locking).</summary>

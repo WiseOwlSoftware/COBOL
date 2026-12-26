@@ -27,7 +27,7 @@ internal sealed class ProcedureDivisionBinder(BinderContext ctx, StatementBindCo
         if (ctx.Data.State.Screens.Declared.Count > 0) new ScreenSection.ScreenTransferBinder(ctx, host).BindScreenRecords();
         // The DEFAULT and DESTINATION clauses' syntax rules: their operands are data references this phase resolves, asked
         // once per entry beside the report clauses, whether or not a VALIDATE statement reaches the entry.
-        host.Validate.ScreenClauses();
+        host.ValidationScreen.ScreenClauses();
     }
 
     /// <summary>Bind a program unit's PROCEDURE DIVISION into a <see cref="BoundProgram"/>.</summary>

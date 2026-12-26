@@ -155,7 +155,7 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, NumericSto
         var types = read.Definition.ParameterTypes;
         var (retryKind, retryAmount) = io.Retry(b, rd.Locks.Retry);
         EmitExpr ReadOk() => IoStatusClass.Successful(b, b.Call(read, null, key, b.Constant(types[1], rd.Kind == ReadKind.Previous),
-            FileOperands.EnumArg(b, read, 2, FileOperands.Lock(rd.Locks.Lock)), b.Constant(types[3], rd.Locks.AdvancingOnLock), b.Constant(types[4], rd.Locks.IgnoringLock),
+            FileOperands.EnumArg(b, read, 2, rd.Locks.Lock), b.Constant(types[3], rd.Locks.AdvancingOnLock), b.Constant(types[4], rd.Locks.IgnoringLock),
             FileOperands.EnumArg(b, read, 5, retryKind), retryAmount, b.AddressOf(b.LocalAt(image), EmitRefKind.Out)));
         // §2023:9.1.13.6 GR4b: a record that LANDS with an OCCURS DEPENDING ON item making it too long
         // makes the READ unsuccessful — '34' — so the verdict on the READ is known only after the area store, and

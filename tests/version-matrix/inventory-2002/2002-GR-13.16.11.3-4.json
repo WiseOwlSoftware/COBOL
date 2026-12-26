@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-13.16.11.3-4",
  "rule-digest": "0d2bc6376a63",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ExpandElement; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#GroupClassCheck; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ContentChecksOf",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ExpandElement; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateChecks.cs#GroupClassCheck; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ContentChecksOf",
  "test-ref": "conformance:cases/13.16.11@2002-CLASS-clause/2002-GR-13_16_11_3-4",
  "notes": "§2002:13.16.11.3 GR4: for an alphanumeric group subject GR2 and GR3 apply to each subordinate elementary item 'except for any data items that are not processed as a result of a PRESENT WHEN clause or an OCCURS clause with a DEPENDING phrase.' Case (MATCH at --std 2002): GRP CLASS IS NUMERIC over EL OCCURS 1 TO 4 DEPENDING ON CNT holding '12AB'; with CNT=2 only '12' is checked ([N]); with CNT=4 the 'A' fails, NO ERROR does not take effect and the status is initialized (§2002:13.16.60.3 GR6) to space ([ ]). Ignoring the group clause would print [N] twice; checking the unprocessed occurrences would print [ ] first. ExpandElement passes the group's class test down to each element (GroupClassCheck). The PRESENT WHEN leg is not exercised by this case."
 }

@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime.IO;
+
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
 /// <summary>The two INDEPENDENT lock brackets of a READ (ISO §2023:14.9.30.2, §2023:5.2.6.1), bound once and carried by
@@ -11,8 +13,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// <paramref name="AdvancingOnLock"/> is ADVANCING ON LOCK (GR22, Format 1 only, SR6): skip-scan locked records.
 /// <paramref name="IgnoringLock"/> is IGNORING LOCK (GR12), bracket 1, INDEPENDENT of <paramref name="Lock"/>, so
 /// <c>IGNORING LOCK WITH NO LOCK</c> sets both.</para></summary>
-public sealed record ReadLockBrackets(BoundRecordLock Lock, RetrySpec? Retry, bool AdvancingOnLock, bool IgnoringLock)
+public sealed record ReadLockBrackets(FileRecordLock Lock, RetrySpec? Retry, bool AdvancingOnLock, bool IgnoringLock)
 {
     /// <summary>No lock phrase written.</summary>
-    public static ReadLockBrackets None { get; } = new(BoundRecordLock.None, null, false, false);
+    public static ReadLockBrackets None { get; } = new(FileRecordLock.None, null, false, false);
 }

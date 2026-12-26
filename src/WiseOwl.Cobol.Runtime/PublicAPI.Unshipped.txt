@@ -1008,6 +1008,7 @@
 *REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolFile.OpenedModeOf(string! name) -> int
 *REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolFile.Register(string! cobolName, string! assignTarget, int recordWidth, bool lineSequential, bool optional, int varyMin = -1, int varyMax = -1, string? selectName = null, int edition = 2023, int recordMax = 0) -> void
 *REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolFile.RegisterIndexed(string! cobolName, string! assignTarget, int recordWidth, bool optional, int accessMode, WiseOwl.Cobol.Runtime.IO.KeySegment[]! primeKey, int varyMin = -1, int varyMax = -1, WiseOwl.Cobol.Runtime.CobolCollation? primeCollation = null, bool primeNational = false, string? selectName = null, int edition = 2023) -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolFile.RegisterRelative(string! cobolName, string! assignTarget, int recordWidth, bool optional, int accessMode, int relativeKeyDigits, int varyMin = -1, int varyMax = -1, string? selectName = null, int edition = 2023) -> void
 *REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolFile.ReleaseAllForConnector(string! name) -> void
 *REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolFile.ReleaseSingle(string! name, string! recId) -> void
 *REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolFile.ResolveHostPath(string! assignTarget) -> string!
@@ -1671,6 +1672,10 @@ WiseOwl.Cobol.Runtime.IO.CobolSort.Key.Unit.init -> void
 WiseOwl.Cobol.Runtime.IO.CommitItem
 WiseOwl.Cobol.Runtime.IO.CommitItem.CommitItem() -> void
 WiseOwl.Cobol.Runtime.IO.CommitItem.Equals(WiseOwl.Cobol.Runtime.IO.CommitItem other) -> bool
+WiseOwl.Cobol.Runtime.IO.FileAccessMode
+WiseOwl.Cobol.Runtime.IO.FileAccessMode.Dynamic = 2 -> WiseOwl.Cobol.Runtime.IO.FileAccessMode
+WiseOwl.Cobol.Runtime.IO.FileAccessMode.Random = 1 -> WiseOwl.Cobol.Runtime.IO.FileAccessMode
+WiseOwl.Cobol.Runtime.IO.FileAccessMode.Sequential = 0 -> WiseOwl.Cobol.Runtime.IO.FileAccessMode
 WiseOwl.Cobol.Runtime.IO.FileRegistryKey
 WiseOwl.Cobol.Runtime.IO.IoAreaSizing
 WiseOwl.Cobol.Runtime.IO.NationalMediumCode
@@ -3249,10 +3254,11 @@ static WiseOwl.Cobol.Runtime.IO.CobolFile.OpenShared(string! name, WiseOwl.Cobol
 static WiseOwl.Cobol.Runtime.IO.CobolFile.OpenTape(string! name, WiseOwl.Cobol.Runtime.IO.FileOpenMode mode, WiseOwl.Cobol.Runtime.IO.OpenTapePhrase tape, string! assign, bool assignDynamic, System.Func<WiseOwl.Cobol.Runtime.IO.LinagePage>? page) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.RecordReadLength(string! name) -> int
 static WiseOwl.Cobol.Runtime.IO.CobolFile.Register(string! cobolName, string! assignTarget, int recordWidth, bool lineSequential, bool optional, int varyMin = -1, int varyMax = -1, string? selectName = null, int edition = 2023, int recordMax = 0, bool printFile = false) -> void
-static WiseOwl.Cobol.Runtime.IO.CobolFile.RegisterIndexed(string! cobolName, string! assignTarget, int recordWidth, bool optional, int accessMode, WiseOwl.Cobol.Runtime.IO.Store.KeySegment[]! primeKey, int varyMin = -1, int varyMax = -1, WiseOwl.Cobol.Runtime.CobolCollation? primeCollation = null, bool primeNational = false, string? selectName = null, int edition = 2023) -> void
+static WiseOwl.Cobol.Runtime.IO.CobolFile.RegisterIndexed(string! cobolName, string! assignTarget, int recordWidth, bool optional, WiseOwl.Cobol.Runtime.IO.FileAccessMode accessMode, WiseOwl.Cobol.Runtime.IO.Store.KeySegment[]! primeKey, int varyMin = -1, int varyMax = -1, WiseOwl.Cobol.Runtime.CobolCollation? primeCollation = null, bool primeNational = false, string? selectName = null, int edition = 2023) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.RegisterNationalCodeSet(string! name, WiseOwl.Cobol.Runtime.IO.NationalMediumCode code) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.RegisterRecordFormat(string! name, WiseOwl.Cobol.Runtime.IO.RecordFormat! format) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.RegisterRecordSelector(string! name, System.Func<string!, int>! selector) -> void
+static WiseOwl.Cobol.Runtime.IO.CobolFile.RegisterRelative(string! cobolName, string! assignTarget, int recordWidth, bool optional, WiseOwl.Cobol.Runtime.IO.FileAccessMode accessMode, int relativeKeyDigits, int varyMin = -1, int varyMax = -1, string? selectName = null, int edition = 2023) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.RegisterRerunRecords(string! name, long every, string! device, string! file) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.RetireApplyCommit(object! owner) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.RewriteShared(string! name, string! image, int length, WiseOwl.Cobol.Runtime.IO.FileRecordLock phrase, WiseOwl.Cobol.Runtime.IO.FileRetryKind retryKind, long retryAmount, WiseOwl.Cobol.Runtime.RecordExtents? areaExtents = null, bool nationalRecord = false, int namedEntry = -1, bool implicitRecord = false) -> string!

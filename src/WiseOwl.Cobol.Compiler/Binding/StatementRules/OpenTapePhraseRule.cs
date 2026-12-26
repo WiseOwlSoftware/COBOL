@@ -1,9 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
+using WiseOwl.Cobol.Runtime.IO;
 
 namespace WiseOwl.Cobol.Compiler.Binding.StatementRules;
 
@@ -26,7 +26,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.StatementRules;
 /// <param name="OpenModeCode">The diagnostic for the open-mode rule.</param>
 internal readonly record struct OpenTapePhraseRule(
     string Phrase, Func<FileModel, bool> AdmitsOrganization, string OrganizationFace, EditionCite OrganizationClause,
-    BoundOpenMode[] Modes, EditionCite OpenModeClause, DiagnosticDescriptor OrganizationCode, DiagnosticDescriptor OpenModeCode)
+    FileOpenMode[] Modes, EditionCite OpenModeClause, DiagnosticDescriptor OrganizationCode, DiagnosticDescriptor OpenModeCode)
 {
     /// <summary>The organization rule's citation text in the edition in force.</summary>
     public string OrganizationClauseIn(EditionInfo edition) => OrganizationClause.AtEveryOrganization(edition.Year);
@@ -42,7 +42,7 @@ internal readonly record struct OpenTapePhraseRule(
         new EditionCite("ISO §2023:14.9.27.3 SR5",
             Sequential1985: "§1985:VII.4.3.2 — the Sequential I-O module's OPEN general format is the one that prints WITH NO REWIND",
             Iso2002: "ISO §2002:14.8.26.2 SR4", Iso2014: "ISO §2014:14.9.26.2 SR4"),
-        [BoundOpenMode.Input, BoundOpenMode.Output],
+        [FileOpenMode.Input, FileOpenMode.Output],
         new EditionCite("ISO §2023:14.9.27.3 SR6",
             Sequential1985: "§1985:VII.4.3.2 — WITH NO REWIND is written in the INPUT and OUTPUT groups only",
             Iso2002: "ISO §2002:14.8.26.2 SR5", Iso2014: "ISO §2014:14.9.26.2 SR5"),
@@ -65,7 +65,7 @@ internal readonly record struct OpenTapePhraseRule(
             "ISO §2023:14.9.30.4 GR21c — REVERSED establishes the backward retrieval only a record sequential "
             + "file's record number supports (§2023:14.9.30.3 SR7 denies it to LINE SEQUENTIAL)",
             Sequential1985: "§1985:VII.4.3.3 SR1", Iso2002: RemovedFrom2002),
-        [BoundOpenMode.Input],
+        [FileOpenMode.Input],
         new EditionCite(
             "COBOL-85's OPEN general format writes REVERSED in the INPUT group only",
             Sequential1985: "§1985:VII.4.3.2 — REVERSED is written in the INPUT group only", Iso2002: RemovedFrom2002),
@@ -78,10 +78,10 @@ internal readonly record struct OpenTapePhraseRule(
     /// OPEN that writes the phrase instead of reading whichever row happened to sit at its ordinal. That is the
     /// drift guard this structure carries INSTEAD of a test asserting an array's order (CLAUDE.md rule 5 — the
     /// shape that makes the next case automatic).</summary>
-    public static OpenTapePhraseRule For(BoundOpenTapePhrase phrase) => phrase switch
+    public static OpenTapePhraseRule For(OpenTapePhrase phrase) => phrase switch
     {
-        BoundOpenTapePhrase.NoRewind => NoRewind,
-        BoundOpenTapePhrase.Reversed => Reversed,
+        OpenTapePhrase.NoRewind => NoRewind,
+        OpenTapePhrase.Reversed => Reversed,
         _ => throw new InvalidOperationException(
             $"no syntax-rule row for the OPEN tape phrase {phrase} — a new alternative of §2023:14.9.27.2's "
             + "per-file-name bracket needs its organization rule and its open-mode rule here (kb/Work PB668)"),

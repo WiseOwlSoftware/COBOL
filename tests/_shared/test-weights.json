@@ -1165,7 +1165,6 @@
       "WiseOwl.Cobol.Tests.Unit.SharedReadCoherenceDriftTests": 0.3,
       "WiseOwl.Cobol.Tests.Unit.SharedRecordStoreTests": 0.5,
       "WiseOwl.Cobol.Tests.Unit.SharingFacilityEditionTests": 14.5,
-      "WiseOwl.Cobol.Tests.Unit.SharingModeRenderingDriftTests": 0.1,
       "WiseOwl.Cobol.Tests.Unit.SharingRefusalStatusTests": 1.6,
       "WiseOwl.Cobol.Tests.Unit.SidecarColumnLockHostDriftTests": 5.4,
       "WiseOwl.Cobol.Tests.Unit.SignBesideBlankWhenZero85Tests": 0.0,

@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-12.3.4.4.3-4",
  "rule-digest": "28d8c9eb6530",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#KeyedAccess",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs; src/WiseOwl.Cobol.Runtime/IO/FileAccessMode.cs#FileAccessMode",
  "test-ref": "conformance:cases/12.4.5-File-control/l1c12_access_mode_random_dynamic; conformance:cases/12.3.4.4@2002-ACCESS-MODE-CLAUSE/2002-GR-12_3_4_4_3-4",
  "notes": "§2002:12.3.4.4.3 GR4: under dynamic access one open reads randomly and then sequentially (indexed IXD: B2 then C1 then END; relative RLD: R2 then R5, R9), and WRITEs may come in any order (§2002:14.8.47.3 GR35). The case (accept [2002]) run at --std 2002 matched its derived .out. retired-witness: conformance:cases/12.3.4.4@2002-ACCESS-MODE-clause/2002-GR-12_3_4_4_3-4 (the suite's case folder is spelled 12.3.4.4@2002-ACCESS-MODE-CLAUSE; the reference re-spelled to it (kb/Work PB7511))"
 }

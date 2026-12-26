@@ -86,7 +86,7 @@ public sealed class RerunRecordsTests
         {
             var reg = new FileRegistry();
             string device = Path.Combine(dir, "rr.dev");
-            reg.Registration.RegisterRelative("R", Path.Combine(dir, "r.dat"), 4, false, (int)KeyedAccess.Random, 4, -1, -1);
+            reg.Registration.RegisterRelative("R", Path.Combine(dir, "r.dat"), 4, false, FileAccessMode.Random, 4, -1, -1);
             reg.Registration.RegisterRerunRecords("R", 1, device, "R");
             reg.OpenStatic("R", FileOpenMode.Output);   // creates the file; the I-O OPEN below needs it
             reg.Close("R");
@@ -110,7 +110,7 @@ public sealed class RerunRecordsTests
         {
             var reg = new FileRegistry();
             string device = Path.Combine(dir, "rr.dev");
-            reg.Registration.RegisterIndexed("I", Path.Combine(dir, "i.dat"), 8, false, (int)KeyedAccess.Random, [new(0, 4)], -1, -1);
+            reg.Registration.RegisterIndexed("I", Path.Combine(dir, "i.dat"), 8, false, FileAccessMode.Random, [new(0, 4)], -1, -1);
             reg.Registration.RegisterRerunRecords("I", 1, device, "I");
             reg.OpenStatic("I", FileOpenMode.Output);
             reg.Close("I");

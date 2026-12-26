@@ -56,7 +56,7 @@ public sealed class HoldingsKeyOrderTests
         Func<IPageMedium, IPageMedium>? medium = null)
     {
         var reg = new FileRegistry();
-        reg.Registration.RegisterIndexed(name, host, recordWidth: 8, optional: false, accessMode: (int)KeyedAccess.Dynamic,
+        reg.Registration.RegisterIndexed(name, host, recordWidth: 8, optional: false, accessMode: FileAccessMode.Dynamic,
             primeKey: [new(0, 4)], varyMin: -1, varyMax: -1, primeCollation: CaseFold());
         reg.Registration.AddAlternateKey(name, [new(4, 4)], duplicates: false, collation: CaseFold());
         reg.Sharing.RegisterSharing(name, FileSharing.AllOther, LockModeRequiredBy(FileSharing.AllOther), multiple: false);

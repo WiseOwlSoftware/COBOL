@@ -2047,7 +2047,7 @@ assigns the bound statements to the Arithmetic family, and each entry of the fou
 members with no state; a second statement that stores a boolean expression would be the reason to give them a type.
 *Proof:* §4.
 
-**(23) `WiseOwl.Cobol.Runtime.IO.KeyedConnector`** (one file, with the enum `KeyedAccess`; the abstract base of
+**(23) `WiseOwl.Cobol.Runtime.IO.KeyedConnector`** (one file; the abstract base of
 `RelativeConnector` and `IndexedConnector`). *Responsibilities, from the members.* The access mode and the record rules
 both organizations ask (`Access`, `RecordRulesFailure`, `AccessedRecordRefusal`, `MutationGate`, `HoldingsGate`,
 `ReadHoldingsGate`, `TransactionFor`, `Failed`, `RecordWriteFailed`, `StartFail`, `FpiValid`); the connector's hold on its
@@ -2076,10 +2076,8 @@ physical-file state and lock owner) as its context, which is the connector by an
 `FileConnector` (the table below) gives the state of an OPEN in progress a type the hold can be built over, or when the
 stores take the attach, which would grow `KeyedStore`. A third keyed organization would not change it: the hooks are that
 seam.
-*The runtime contract.* `KeyedConnector` is public: the type, `KeyedAccess`, the protected constructor, `Access` and five
-protected overrides are lines of `PublicAPI.Shipped.txt` and `PublicAPI.Unshipped.txt`, the surface compiled programs are
-built against. A cut that put a base class under `KeyedConnector` or moved an override off it would change that surface;
-an internal collaborator does not.
+*The runtime contract.* `KeyedConnector` is internal, so a cut would not change the surface compiled programs are built
+against; the access mode an emitted registration names, `FileAccessMode`, is a public type of its own.
 *Proof:* none is owed, since no step is filed.
 
 **(24) `WiseOwl.Cobol.Compiler.Binding.MetadataRepositoryProvider`** (one file in `Binding/`, with

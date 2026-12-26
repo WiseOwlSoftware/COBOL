@@ -103,7 +103,7 @@ internal static class FileEntryIdentity
                 // phrases, not their order, and §1985:IX.2.3.3 SR1 lets the clauses appear in any order: sorted like COLL.
                 string.Join(",", f.AlternateKeyNames.Select(a => AlternateEntry(f, a)).Order(StringComparer.Ordinal)),
                 Entries: [.. f.AlternateKeyNames.Select(a => a.ClauseRefused ? null : AlternateEntry(f, a))]),
-            new("SHARE", "the sharing mode", f.ClauseOrEntryAt(FileControlClause.Sharing), $"{f.Sharing}"),
+            new("SHARE", "the sharing mode", f.ClauseOrEntryAt(FileControlClause.Sharing), f.Sharing is { } sharing ? $"{sharing}" : "None"),
             new("LOCK", "the lock mode", f.ClauseOrEntryAt(FileControlClause.LockMode), f.LockMode is { } lm ? $"{lm.Kind},{lm.Multiple}" : ""),
             // §1985:VII.2.7.4 GR6 / §2002:12.3.4.3 GR1h) "The same specification of the PADDING CHARACTER clause": literal-1's character, or data-name-1's corresponding external data item (its identity, the
             // RELATIVE KEY rule's reading of "the same"). Empty where no clause is written, so the editions that have no

@@ -3,7 +3,8 @@
 
 namespace WiseOwl.Cobol.Runtime.IO;
 
-/// <summary>The mode a file connector is opened in (ISO/IEC 1989:2023 §2023:14.9.27 OPEN).</summary>
+/// <summary>The mode a file connector is opened in (ISO/IEC 1989:2023 §2023:14.9.27 OPEN), and the open mode a USE statement or a
+/// WHEN EXCEPTION phrase names (§2023:14.9.49.2, §2023:14.9.28.2).</summary>
 [GeneratedCodeCallable]
 public enum FileOpenMode
 {

@@ -5,18 +5,6 @@ using WiseOwl.Cobol.Runtime.IO.Store;
 
 namespace WiseOwl.Cobol.Runtime.IO;
 
-/// <summary>The ACCESS MODE of a keyed file connector (ISO/IEC 1989:2023 §2023:12.4.5.5, ACCESS MODE clause). The
-/// ordinals mirror the compiler's <c>FileAccessMode</c> enum — registration passes the raw int.</summary>
-internal enum KeyedAccess
-{
-    /// <summary>ACCESS SEQUENTIAL — records in ascending RRN / key-of-reference order (§2023:12.4.5.5.3 GR2).</summary>
-    Sequential = 0,
-    /// <summary>ACCESS RANDOM — records selected by key value (§2023:9.1.8.3).</summary>
-    Random = 1,
-    /// <summary>ACCESS DYNAMIC — both, chosen per statement form (§2023:9.1.8.4).</summary>
-    Dynamic = 2,
-}
-
 /// <summary>
 /// The shared base of the KEYED connectors — RELATIVE (§2023:9.1.7.3) and INDEXED (§2023:9.1.7.4) — carrying the one fact
 /// every keyed verb branches on: the connector's ACCESS MODE, and the one LIFECYCLE both organizations share because
@@ -49,12 +37,12 @@ internal enum KeyedAccess
 /// </summary>
 internal abstract class KeyedConnector : FileConnector
 {
-    protected KeyedConnector(string hostPath, int recordWidth, KeyedAccess access, int varyMin, int varyMax)
+    protected KeyedConnector(string hostPath, int recordWidth, FileAccessMode access, int varyMin, int varyMax)
         : base(hostPath, recordWidth, varyMin, varyMax) => Access = access;
 
     /// <summary>The connector's ACCESS MODE (§2023:12.4.5.5) — the sole discriminator of every keyed verb's branch;
     /// see the type remarks for why the open mode is never part of one.</summary>
-    protected KeyedAccess Access { get; }
+    protected FileAccessMode Access { get; }
 
     /// <summary>Whether this run unit validates the INDEXED key table (<see cref="FileRegistration.KeyCheckVariable"/>
     /// — <c>WISEOWL_COBOL_KEYCHECK=OFF</c> turns it off). Handed down by the registry at registration, exactly as
@@ -1091,7 +1079,7 @@ internal abstract class KeyedConnector : FileConnector
     /// gate. Returns the failing status, unassigned, or null.</summary>
     private protected string? AccessedRecordRefusal(bool wasRead) =>
         MutationOpenModeGuard()
-        ?? (Access == KeyedAccess.Sequential && !wasRead ? FileStatusCode.NoSuccessfulReadBeforeDeleteRewrite : null);
+        ?? (Access == FileAccessMode.Sequential && !wasRead ? FileStatusCode.NoSuccessfulReadBeforeDeleteRewrite : null);
 
     /// <summary>The holdings test of a READ not IGNORING LOCK (2.2.1.10): the record <paramref name="recordId"/> names, by its
     /// identity (<see cref="HoldingsGate"/>).</summary>

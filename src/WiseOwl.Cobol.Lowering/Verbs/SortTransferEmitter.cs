@@ -51,8 +51,8 @@ internal sealed class SortTransferEmitter(EmitContext ctx, PlaceTable places, Se
         // ONLY phrase had been executed; otherwise, the initiation is performed as if an OPEN statement with the
         // INPUT phrase and WITHOUT a SHARING phrase is executed." The condition is a compile-time fact, so it is
         // decided HERE and never re-derived in the runtime.
-        transfer.AddRange(EmitImplicitOpen(sdFile, input, BoundOpenMode.Input,
-            input.Sharing == SharingMode.AllOther ? SharingMode.ReadOnly : null,
+        transfer.AddRange(EmitImplicitOpen(sdFile, input, FileOpenMode.Input,
+            input.Sharing == FileSharing.AllOther ? FileSharing.ReadOnly : null,
             "implicit OPEN INPUT (ISO §2023:14.9.40.4 GR12a / §2023:14.9.24.4 GR7a)", TransferIo.UsingOpen, tx));
         // §2023:14.9.40.4 GR12b / §2023:14.9.24.4 GR7b: "Each record is obtained as if a READ statement with the NEXT
         // phrase, the IGNORING LOCK phrase, and the AT END phrase had been executed." An IGNORING LOCK read is a
@@ -190,7 +190,7 @@ internal sealed class SortTransferEmitter(EmitContext ctx, PlaceTable places, Se
         // skips THIS file's WRITE loop and CLOSE and goes on to the next file-name-4.
         tx.BypassLabel = b.NewLabel(ctx.Names.Next(NameStems.SortBypass));
         tx.Bypassed = false;
-        transfer.AddRange(EmitImplicitOpen(sdFile, output, BoundOpenMode.Output, SharingMode.NoOther,
+        transfer.AddRange(EmitImplicitOpen(sdFile, output, FileOpenMode.Output, FileSharing.NoOther,
             "implicit OPEN OUTPUT (ISO §2023:14.9.40.4 GR15a / §2023:14.9.24.4 GR12a)", TransferIo.GivingOpen, tx));
         // ⛔ A RELATIVE GIVING FILE'S KEY SEQUENCE IS 1..n (§2023:14.9.40.4 GR15b / §2023:14.9.24.4 GR12b): "the relative key data
         // item for the first record returned has the value 1; for the second record returned, the value 2; etc." Under
@@ -307,7 +307,7 @@ internal sealed class SortTransferEmitter(EmitContext ctx, PlaceTable places, Se
     /// value visible after the whole statement is still the implicit CLOSE's, which overwrites it.</para>
     /// <para>No RETRY and no NO REWIND: none of the four rules names either phrase, and §2023:14.7.9.3 GR4a makes
     /// the absent RETRY phrase "no further attempt".</para></summary>
-    private ImmutableArray<EmitStmt> EmitImplicitOpen(FileModel sdFile, FileModel file, BoundOpenMode mode, SharingMode? sharing, string ruleComment, TransferIo io, Transfer tx)
+    private ImmutableArray<EmitStmt> EmitImplicitOpen(FileModel sdFile, FileModel file, FileOpenMode mode, FileSharing? sharing, string ruleComment, TransferIo io, Transfer tx)
     {
         var b = B;
         // §2023:12.4.5.3 GR3 names SORT and MERGE beside OPEN, so the implicit open associates with the file the
@@ -323,13 +323,13 @@ internal sealed class SortTransferEmitter(EmitContext ctx, PlaceTable places, Se
             if (sharing is { } sm)
             {
                 var open = RuntimeRefs.CobolFile.OpenShared;
-                opened.Add(b.Commented(b.Do(b.Call(open, null, Key(file), FileOperands.EnumArg(b, open, 1, FileOperands.OpenMode(mode)), b.Constant(Flag, true),
-                    FileOperands.EnumArg(b, open, 3, FileOperands.Sharing(sm)), FileOperands.EnumArg(b, open, 4, FileRetryKind.None), b.Constant(open.Definition.ParameterTypes[5], 0L),
+                opened.Add(b.Commented(b.Do(b.Call(open, null, Key(file), FileOperands.EnumArg(b, open, 1, mode), b.Constant(Flag, true),
+                    FileOperands.EnumArg(b, open, 3, sm), FileOperands.EnumArg(b, open, 4, FileRetryKind.None), b.Constant(open.Definition.ParameterTypes[5], 0L),
                     FileOperands.EnumArg(b, open, 6, OpenTapePhrase.None), assign, b.Constant(Flag, dynamic), seqIo.Registration.LinageArg(b, file))), ruleComment));
             }
             else
             {
-                var open = mode == BoundOpenMode.Output ? RuntimeRefs.CobolFile.OpenOutput : RuntimeRefs.CobolFile.OpenInput;
+                var open = mode == FileOpenMode.Output ? RuntimeRefs.CobolFile.OpenOutput : RuntimeRefs.CobolFile.OpenInput;
                 opened.Add(b.Commented(b.Do(b.Call(open, null, Key(file), assign, b.Constant(Flag, dynamic), seqIo.Registration.LinageArg(b, file))), ruleComment));
             }
             if (seqIo.EmitStoreFileStatus(file) is { } statusStore) opened.Add(statusStore);   // §2023:9.1.13.1 / §2023:12.4.5.8.4 GR1 — before the declarative, not after it

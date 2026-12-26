@@ -18,13 +18,13 @@ public static partial class FileHarness
     /// DYNAMIC is the one that admits both statement forms, so it is what the harness declares when the OPEN does not force
     /// SEQUENTIAL. A theory that crosses open modes registers each connector with <c>access: AccessFor(mode)</c> and opens it
     /// through <see cref="Open"/>, which fails the test that disagrees.</summary>
-    internal static KeyedAccess AccessFor(FileOpenMode mode) =>
-        mode == FileOpenMode.Extend ? KeyedAccess.Sequential : KeyedAccess.Dynamic;
+    internal static FileAccessMode AccessFor(FileOpenMode mode) =>
+        mode == FileOpenMode.Extend ? FileAccessMode.Sequential : FileAccessMode.Dynamic;
 
     /// <summary>The access mode <see cref="Register"/> declared for each connector it registered (the registry keeps the
     /// physical file a connector names, <see cref="FileRegistry.HostPathOf"/>, but not its access mode). Weak on the
     /// registry, so a test's registry takes its entries with it.</summary>
-    private static readonly ConditionalWeakTable<FileRegistry, Dictionary<string, KeyedAccess>> Declared = new();
+    private static readonly ConditionalWeakTable<FileRegistry, Dictionary<string, FileAccessMode>> Declared = new();
 
     /// <summary>Fail the test that would OPEN <paramref name="name"/> in <paramref name="mode"/> over a declaration no
     /// program makes: EXTEND over a connector <see cref="Register"/> declared with RANDOM or DYNAMIC access (§2023:14.9.27.3 SR2,
@@ -35,7 +35,7 @@ public static partial class FileHarness
     internal static void AssertDeclarationAdmits(FileRegistry reg, string name, FileOpenMode mode)
     {
         if (mode != FileOpenMode.Extend || !Declared.TryGetValue(reg, out var declarations)
-            || !declarations.TryGetValue(name, out var access) || access == KeyedAccess.Sequential) return;
+            || !declarations.TryGetValue(name, out var access) || access == FileAccessMode.Sequential) return;
         Assert.Fail($"OPEN EXTEND over '{name}' declared with {access} access: §2023:14.9.27.3 SR2 allows EXTEND only "
             + "for sequential access, so this declaration is no program (FileHarness.AccessFor gives the declaration "
             + "an OPEN in this mode can make).");
@@ -63,10 +63,10 @@ public static partial class FileHarness
     /// <c>--std</c>), which a connector reads for each behaviour that differs by edition (<c>DialectBehaviors</c>).</summary>
     internal static void Register(FileRegistry reg, string name, string host, FileOrg org,
         FileSharing? sharing = FileSharing.AllOther, FileLockMode lockMode = FileLockMode.Manual, bool optional = false,
-        KeyedAccess access = KeyedAccess.Dynamic, bool alternateKey = false, int edition = 2023)
+        FileAccessMode access = FileAccessMode.Dynamic, bool alternateKey = false, int edition = 2023)
     {
         Assert.True(!alternateKey || org == FileOrg.Indexed, "only an INDEXED file has an alternate key");
-        Declared.GetOrCreateValue(reg)[name] = org == FileOrg.Sequential ? KeyedAccess.Sequential : access;
+        Declared.GetOrCreateValue(reg)[name] = org == FileOrg.Sequential ? FileAccessMode.Sequential : access;
         switch (org)
         {
             case FileOrg.Sequential:
@@ -74,11 +74,11 @@ public static partial class FileHarness
                     edition: edition);
                 break;
             case FileOrg.Relative:
-                reg.Registration.RegisterRelative(name, host, recordWidth: 8, optional: optional, accessMode: (int)access,
+                reg.Registration.RegisterRelative(name, host, recordWidth: 8, optional: optional, accessMode: access,
                     relativeKeyDigits: 4, varyMin: -1, varyMax: -1, edition: edition);
                 break;
             case FileOrg.Indexed:
-                reg.Registration.RegisterIndexed(name, host, recordWidth: 8, optional: optional, accessMode: (int)access,
+                reg.Registration.RegisterIndexed(name, host, recordWidth: 8, optional: optional, accessMode: access,
                     primeKey: [new(0, 4)], varyMin: -1, varyMax: -1, edition: edition);
                 break;
             default:

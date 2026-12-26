@@ -4,6 +4,7 @@ using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
+using WiseOwl.Cobol.Runtime.IO;
 using static WiseOwl.Cobol.Compiler.Binding.FileControlKeyRules;
 using static WiseOwl.Cobol.Compiler.Binding.FileEntryFormats;
 

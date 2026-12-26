@@ -107,11 +107,11 @@ public abstract class KeyedStorePerformanceWitnessTests
         public void Register(FileRegistry reg, string name)
         {
             if (Shape == Shape.Relative)
-                reg.Registration.RegisterRelative(name, Host, RecordBytes, optional: false, accessMode: (int)KeyedAccess.Dynamic,
+                reg.Registration.RegisterRelative(name, Host, RecordBytes, optional: false, accessMode: FileAccessMode.Dynamic,
                     relativeKeyDigits: 8, varyMin: -1, varyMax: -1);
             else
             {
-                reg.Registration.RegisterIndexed(name, Host, RecordBytes, optional: false, accessMode: (int)KeyedAccess.Dynamic,
+                reg.Registration.RegisterIndexed(name, Host, RecordBytes, optional: false, accessMode: FileAccessMode.Dynamic,
                     primeKey: [new(0, 8)], varyMin: -1, varyMax: -1);
                 if (Shape == Shape.IndexedTwoAlternates)
                 {

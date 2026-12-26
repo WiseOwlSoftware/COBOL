@@ -85,7 +85,7 @@ public sealed class LockPresencePublicationTests
     private static FileRegistry Open(string host, string name)
     {
         var reg = new FileRegistry();
-        reg.Registration.RegisterIndexed(name, host, recordWidth: 8, optional: false, accessMode: (int)KeyedAccess.Dynamic,
+        reg.Registration.RegisterIndexed(name, host, recordWidth: 8, optional: false, accessMode: FileAccessMode.Dynamic,
             primeKey: [new(0, 4)], varyMin: -1, varyMax: -1);
         reg.Sharing.RegisterSharing(name, FileSharing.AllOther, FileLockMode.Manual, multiple: true);
         reg.OpenStatic(name, FileOpenMode.IO);
@@ -108,7 +108,7 @@ public sealed class LockPresencePublicationTests
         try
         {
             var seed = new FileRegistry();
-            seed.Registration.RegisterIndexed("S", host, recordWidth: 8, optional: false, accessMode: (int)KeyedAccess.Dynamic,
+            seed.Registration.RegisterIndexed("S", host, recordWidth: 8, optional: false, accessMode: FileAccessMode.Dynamic,
                 primeKey: [new(0, 4)], varyMin: -1, varyMax: -1);
             seed.OpenStatic("S", FileOpenMode.Output);
             foreach (string record in new[] { "0001AAAA", "0002BBBB" })
@@ -143,7 +143,7 @@ public sealed class LockPresencePublicationTests
         try
         {
             var seed = new FileRegistry();
-            seed.Registration.RegisterIndexed("S", host, recordWidth: 8, optional: false, accessMode: (int)KeyedAccess.Dynamic,
+            seed.Registration.RegisterIndexed("S", host, recordWidth: 8, optional: false, accessMode: FileAccessMode.Dynamic,
                 primeKey: [new(0, 4)], varyMin: -1, varyMax: -1);
             seed.OpenStatic("S", FileOpenMode.Output);
             Assert.Equal("00", seed.WriteShared("S", "0001AAAA", -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));

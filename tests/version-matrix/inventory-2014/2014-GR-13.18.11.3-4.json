@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.11.3-4",
  "rule-digest": "0d2bc6376a63",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ExpandElement; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#GroupClassCheck",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ExpandElement; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateChecks.cs#GroupClassCheck",
  "test-ref": "conformance:cases/13.18.11@2014-CLASS-clause/2014-GR-13_18_11_3-4; conformance:cases/13.18.11-CLASS/pb7235-group-class-numeric-subordinate; conformance:cases/13.16.11@2002-CLASS-clause/2002-GR-13_16_11_3-4; conformance:cases/13.18.11@2014-CLASS-clause/2014-GR-13_18_11_3-4-2; conformance:cases/13.18.11@2014-CLASS-clause/2014-GR-13_18_11_3-4-3",
  "notes": "§2014:13.18.11.3 GR4. A group CLASS clause applies GR2 and GR3 to the subordinate elementary items: alphanumeric group (pb7235-group-class-numeric-subordinate), national group (placed), with the exceptions for OCCURS DEPENDING (2002-GR-13_16_11_3-4) and PRESENT WHEN (placed), and GR2 applied per subordinate (placed)."
 }

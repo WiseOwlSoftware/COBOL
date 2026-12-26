@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-13.16.29.2-1",
  "rule-digest": "8556311eacd5",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#SubjectClassAdmits",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidationClauseScreen.cs#SubjectClassAdmits",
  "test-ref": "conformance:cases/13.18.31-INVALID/pb5577-invalid-pointer-subject; conformance:cases/13.16.29@2002-INVALID-clause/2002-SR-13_16_29_2-1",
  "notes": "§2002:13.16.29.2 SR1 'The subject of the entry shall not be of class index, object, or pointer.' Refusal witness: pb5577-invalid-pointer-subject (sidecar refuse-at includes 2002) refused at --std 2002 with COBOL9097 citing §2002:13.16.29.2 SR1 (the rule itself, not the old facility decline). Control: 2002-SR-13_16_29_2-1 (alphanumeric and numeric subjects) accepted and MATCH at 2002. The read's defect (facility decline) no longer reproduces. ValidateBinder checks SubjectClassAdmits with the edition's rule text (2002 lists index, object, pointer; message-tag is 2023's)."
 }

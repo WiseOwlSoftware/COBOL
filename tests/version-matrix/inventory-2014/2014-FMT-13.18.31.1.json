@@ -2,7 +2,7 @@
  "rule-id": "2014-FMT-13.18.31.1",
  "rule-digest": "9d740badf062",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolValidation.g4#validateInvalidClause; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#SubjectClassAdmits",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolValidation.g4#validateInvalidClause; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidationClauseScreen.cs#SubjectClassAdmits",
  "test-ref": "conformance:cases/13.18.31@2014-INVALID-clause/2014-FMT-13_18_31_1; conformance:cases/13.16.29@2002-INVALID-clause/2002-FMT-13_16_29_1; conformance:cases/13.16.29@2002-INVALID-clause/2002-GR-13_16_29_3-1",
  "notes": "§2014:13.18.31.1. Arms: INVALID WHEN condition-1: 2002-FMT-13_16_29_1, 2002-GR-13_16_29_3-1; WHEN omitted: this case."
 }

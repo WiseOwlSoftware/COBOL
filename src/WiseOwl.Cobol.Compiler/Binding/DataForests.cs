@@ -116,7 +116,7 @@ internal sealed class DataForests(DataBinder data)
     /// conditions (PRESENT WHEN, INVALID, a content-validation entry's WHEN phrase) or VALIDATE-STATUS identifier-1 (which stage five moves,
     /// §2023:13.18.62.4 GR4, with no global-name rule, §2023:13.18.62.3) names - an identifier itself, every data-name or index-name
     /// (its table) in its subscripts and reference modifier, and a condition-name's conditional variable - identified as the procedure phase
-    /// identifies them (<c>ValidateBinder.ScreenClauses</c>): the caller has entered the entry (<see cref="DataBinder.EnterEntryClauseOf"/>). A word that identifies no single item names none here: that resolution reports it.</summary>
+    /// identifies them (<c>ValidationClauseScreen.ScreenClauses</c>): the caller has entered the entry (<see cref="DataBinder.EnterEntryClauseOf"/>). A word that identifies no single item names none here: that resolution reports it.</summary>
     private IEnumerable<DataItem> ValidationOperandItems(ValidationClauses clauses)
     {
         var references = new List<Antlr4.Runtime.Tree.IParseTree>();

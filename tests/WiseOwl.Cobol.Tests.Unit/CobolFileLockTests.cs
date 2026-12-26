@@ -28,7 +28,7 @@ public sealed class CobolFileLockTests : IDisposable
 
     private string Host(string name) => Path.Combine(_dir, name);
 
-    private const int Random = 1;   // KeyedAccess.Random
+    private const FileAccessMode Random = FileAccessMode.Random;
 
     /// <summary>Register two RELATIVE connectors bound to ONE physical file (the two-SELECTs-one-file scenario
     /// §2023:9.1.15 note :11729 makes 51/61 realizable in a single run unit), both MANUAL sharers.</summary>
@@ -503,12 +503,12 @@ public sealed class CobolFileLockTests : IDisposable
     [InlineData(true)]    // INDEXED  — the lock identity is the prime key
     public void ReadShared_AdvancingOnLock_SkipScansOnKeyedOrganizations_GR22(bool indexed)
     {
-        const int Dynamic = 2;   // KeyedAccess.Dynamic
+        const FileAccessMode Dynamic = FileAccessMode.Dynamic;
         CobolFile.Init();
         string host = indexed ? Host("lk-adv-ix.dat") : Host("lk-adv-rel.dat");
         string[] recs = indexed ? ["K001ALPHA", "K002BRAVO"] : ["ALPHA", "BRAVO"];
         int width = indexed ? 9 : 5;
-        void Register(string n, int access)
+        void Register(string n, FileAccessMode access)
         {
             if (indexed) CobolFile.RegisterIndexed(n, host, width, false, access, [new(0, 4)]);
             else CobolFile.RegisterRelative(n, host, width, false, access, 4);
