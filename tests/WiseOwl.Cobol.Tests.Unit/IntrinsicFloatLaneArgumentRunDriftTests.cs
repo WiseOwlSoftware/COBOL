@@ -103,7 +103,7 @@ public sealed class IntrinsicFloatLaneArgumentRunDriftTests : WiseOwlCobolTestBa
 
     /// <summary>The binary64 bodies of the lowering's recipes.</summary>
     private static readonly string[] Binary64Bodies =
-        [.. FunctionTable<FunctionRecipe>.Functions.Select(f => (IntrinsicRenderer.Recipe(f) as NumericRecipe)?.Binary64?.Body).OfType<string>()];
+        [.. FunctionTable<FunctionRecipe>.Functions.Select(f => (IntrinsicRenderer.Recipe(f) as NumericRecipe)?.Binary64?.Body.Method).OfType<string>()];
 
     [Fact]
     public void AFloatArgument_NeverMovesACallWithoutABinary64BodyToTheBinary64Lane()
@@ -127,7 +127,7 @@ public sealed class IntrinsicFloatLaneArgumentRunDriftTests : WiseOwlCobolTestBa
             if (result.GeneratedSourcePath is not { } csPath || !File.Exists(csPath)) continue;
             string generated = File.ReadAllText(csPath);
             // The function has no binary64 body, so any binary64 body named but its argument's own is the lane's.
-            string? realName = Binary64Bodies.FirstOrDefault(body => body != nameof(Runtime.CobolIntrinsics.Sqrt) && generated.Contains("." + body + "(", StringComparison.Ordinal));
+            string? realName = Binary64Bodies.FirstOrDefault(body => body != nameof(Runtime.NumericFunctions.Sqrt) && generated.Contains("." + body + "(", StringComparison.Ordinal));
             if (realName is not null)
                 offenders.Add($"{name}: the emitted C# calls {realName} — a float argument moved the whole call "
                     + "to the binary64 lane, where every argument including the non-numeric ones is converted to "

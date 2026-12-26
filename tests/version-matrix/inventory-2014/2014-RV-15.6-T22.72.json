@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.6-T22.72",
  "rule-digest": "b4da42c70c9c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#CobolIntrinsics.Sqrt",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules; src/WiseOwl.Cobol.Runtime/Intrinsics/NumericFunctions.cs#NumericFunctions.Sqrt",
  "test-ref": "conformance:cases/15.84-SQRT-function/RV-15_84_4-1; conformance:cases/15.68@2002-SQRT-FUNCTION/g2sqr02-sqrt-alphanumeric-argument",
  "notes": "§2014:15.6 Table 22 row 72. A wrong root would change RV-15_84_4-1's line 1.99999. Arms: numeric value: RV-15_84_4-1; class numeric argument: probe only (SQRTX refused, COBOL1627)."
 }

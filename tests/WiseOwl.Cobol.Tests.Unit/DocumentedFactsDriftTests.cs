@@ -97,7 +97,7 @@ public sealed class DocumentedFactsDriftTests
                 + "scripts/doc_audits.py to hold the Markdown to the compiler without a compiler test opening a Markdown file. Do not edit.",
             // The conformance statement, section 7: DOC-A.1-62 and DOC-A.1-93.
             ["dynamicLengthMaximum"] = CobolDynString.MaxLength,
-            ["returnedValueMaximum"] = CobolIntrinsics.ReturnedValueMaximum,
+            ["returnedValueMaximum"] = TextFunctions.ReturnedValueMaximum,
             // DOC-A.1-99 and DOC-A.1-100.
             ["ecImplementorLevel2Names"] = Strings(level3.Where(i => i.Fatality == EcFatality.Imp).Select(i => i.Name)),
             ["ecImpSuffixNames"] = Strings(level3.Where(i => i.Name.StartsWith("EC-IMP-", StringComparison.Ordinal)).Select(i => i.Name)),

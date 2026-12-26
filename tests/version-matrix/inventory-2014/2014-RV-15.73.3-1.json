@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.73.3-1",
  "rule-digest": "f1cebeb0cce6",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#Reverse",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/TextFunctions.cs#Reverse",
  "test-ref": "conformance:cases/15.78-REVERSE-function/RV-15_78_4-1; conformance:cases/15.2@2002-ARGUMENTS/g2-arg-alphabetic-alphanumeric; conformance:cases/8.5.1.4-Limitations-of-character-handling/l1c05_composite_sequence_positions",
  "notes": "§2014:15.73.3 RV1: EDCBA, [  BA], olleh and the national REV=SPLIT would change if any position were not n-j+1. PASS at 2014."
 }

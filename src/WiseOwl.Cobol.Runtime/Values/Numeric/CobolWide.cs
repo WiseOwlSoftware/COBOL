@@ -25,7 +25,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// receiver's own scale and mode at a final transfer (<see cref="ToUnscaled"/>), into the SDIDI otherwise
 /// (<see cref="ToDec"/>) — so the rest of the compiler keeps its three carriers. The consumers that take it EXACT form a
 /// closed list: the arithmetic statements, the relation, and an intrinsic function's
-/// argument (the exact intrinsic family's wide bodies, <c>CobolIntrinsics.Wide.cs</c>, and the temporary
+/// argument (the <c>…Wide</c> bodies of the function families, and the temporary
 /// DISPLAY shows, <see cref="FunctionValueField"/>).</para>
 /// </summary>
 [GeneratedCodeCallable]
@@ -145,7 +145,7 @@ public readonly struct CobolWide
     /// <summary>The magnitude as base-10^18 limbs, least significant first, into <paramref name="limbs"/>
     /// (<see cref="WideLimbs"/> long): long division of the four 64-bit limbs by 10^18, whose partial remainders are below
     /// 10^18 &lt; 2^60, so <c>(remainder &lt;&lt; 64) | limb</c> fits one <see cref="UInt128"/>. The input of the
-    /// quarter-turn reduction (<c>CobolIntrinsics.ReduceQuarterTurns</c>).</summary>
+    /// quarter-turn reduction (<c>QuarterTurnReduction.ReduceQuarterTurns</c>).</summary>
     internal void MagnitudeLimbs(Span<long> limbs)
     {
         const ulong Base = 1_000_000_000_000_000_000UL;   // 10^18

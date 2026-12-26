@@ -244,13 +244,13 @@ public sealed class CobolBigExactFormTests
     {
         CobolExact p2 = CobolExact.Pow(CobolExact.From(7, 0), 100);   // 7^100, 85 digits
         BigInteger n = BigInteger.Pow(7, 100);
-        CobolDec rem = CobolIntrinsics.RemWhole(p2, CobolExact.From(1000, 0)).Image;
-        CobolDec mod = CobolIntrinsics.ModWhole(p2, CobolExact.From(1000, 0)).Image;
+        CobolDec rem = NumericFunctions.RemWhole(p2, CobolExact.From(1000, 0)).Image;
+        CobolDec mod = NumericFunctions.ModWhole(p2, CobolExact.From(1000, 0)).Image;
         Assert.Equal((Int128)(n % 1000), rem.Sig);
         Assert.Equal((Int128)(n % 1000), mod.Sig);
-        CobolDec negMod = CobolIntrinsics.ModWhole(CobolExact.Negate(p2), CobolExact.From(1000, 0)).Image;
+        CobolDec negMod = NumericFunctions.ModWhole(CobolExact.Negate(p2), CobolExact.From(1000, 0)).Image;
         Assert.Equal((Int128)(1000 - n % 1000), negMod.Sig);
-        CobolDec negRem = CobolIntrinsics.RemWhole(CobolExact.Negate(p2), CobolExact.From(1000, 0)).Image;
+        CobolDec negRem = NumericFunctions.RemWhole(CobolExact.Negate(p2), CobolExact.From(1000, 0)).Image;
         Assert.Equal((Int128)(-(n % 1000)), negRem.Sig);
     }
     /// <summary>The oracle of a COMPUTED value's one rounding to 34 significant digits in a §2023:14.7.4.3 mode: the digit dropped (the round
@@ -462,7 +462,7 @@ public sealed class CobolBigExactFormTests
     {
         CobolExact f = CobolExact.FromBinary64(0.1), half = CobolExact.From(5, 1);
         Assert.True(f.TryBinary64(out double d) && d == 0.1);
-        CobolExact selected = CobolIntrinsics.MaxExact(f, CobolExact.From(5, 2));
+        CobolExact selected = SelectionFunctions.MaxExact(f, CobolExact.From(5, 2));
         Assert.True(selected.TryBinary64(out _));
         Assert.True(CobolExact.Negate(selected).TryBinary64(out double negated) && negated == -0.1);
         Assert.True(selected.WithPrecision(0).TryBinary64(out _));
@@ -471,10 +471,10 @@ public sealed class CobolBigExactFormTests
         Assert.False(CobolExact.Add(CobolExact.From(1, 1), CobolExact.From(0, 0)).TryBinary64(out _));
         Assert.False(half.TryBinary64(out _));
         double binaryMean = (0.1 + 0.5) / 2;
-        Assert.Equal(binaryMean, FloatResultant.FromExact(CobolIntrinsics.MedianExact(CobolRounding.NearestEven, selected, half),
+        Assert.Equal(binaryMean, FloatResultant.FromExact(StatisticalFunctions.MedianExact(CobolRounding.NearestEven, selected, half),
             CobolRounding.Truncation, single: false));
-        Assert.Equal(binaryMean, FloatResultant.FromExact(CobolIntrinsics.MedianWhole(selected, half), CobolRounding.Truncation, single: false));
-        CobolExact fixedMean = CobolIntrinsics.MedianExact(CobolRounding.NearestEven, f, half, CobolExact.From(6, 1), CobolExact.From(7, 1));
+        Assert.Equal(binaryMean, FloatResultant.FromExact(StatisticalFunctions.MedianWhole(selected, half), CobolRounding.Truncation, single: false));
+        CobolExact fixedMean = StatisticalFunctions.MedianExact(CobolRounding.NearestEven, f, half, CobolExact.From(6, 1), CobolExact.From(7, 1));
         Assert.Equal(0, CobolExact.Compare(CobolExact.From(55, 2), fixedMean));
         Assert.False(fixedMean.TryBinary64(out _));
     }
@@ -525,9 +525,9 @@ public sealed class CobolBigExactFormTests
     {
         CobolExact power = CobolExact.Pow(CobolExact.From(7, 0), 100);                       // 7^100, 85 digits
         CobolExact value = CobolExact.Add(CobolExact.Negate(power), CobolExact.From(-5, 1));  // -(7^100 + 0.5)
-        Assert.Equal(0, CobolExact.Compare(CobolIntrinsics.TruncateExact(value), CobolExact.Negate(power)));
-        Assert.Equal(0, CobolExact.Compare(CobolIntrinsics.FloorExact(value), CobolExact.Sub(CobolExact.Negate(power), CobolExact.From(1, 0))));
-        Assert.Equal(0, CobolExact.Compare(CobolIntrinsics.FractionPartExact(CobolRounding.Truncation, value), CobolExact.From(-5, 1)));
-        Assert.Equal(0, CobolExact.Compare(CobolIntrinsics.FloorExact(CobolExact.Negate(power)), CobolExact.Negate(power)));
+        Assert.Equal(0, CobolExact.Compare(NumericFunctions.TruncateExact(value), CobolExact.Negate(power)));
+        Assert.Equal(0, CobolExact.Compare(NumericFunctions.FloorExact(value), CobolExact.Sub(CobolExact.Negate(power), CobolExact.From(1, 0))));
+        Assert.Equal(0, CobolExact.Compare(NumericFunctions.FractionPartExact(CobolRounding.Truncation, value), CobolExact.From(-5, 1)));
+        Assert.Equal(0, CobolExact.Compare(NumericFunctions.FloorExact(CobolExact.Negate(power)), CobolExact.Negate(power)));
     }
 }

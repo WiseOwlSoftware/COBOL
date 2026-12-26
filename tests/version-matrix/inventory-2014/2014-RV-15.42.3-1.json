@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.42.3-1",
  "rule-digest": "33693922ca65",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#IntegerOfDate; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderFloat",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#IntegerOfDate; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderFloat",
  "test-ref": "conformance:cases/15.46.4-Returned-value-rule/l1_integer_date_form_returned",
  "notes": "§2014:15.42.3 RV1. One arm (integer date form): 16010101 gives 1, 99991231 gives 3067671, and these and the leap-year lines would change under another epoch or calendar."
 }

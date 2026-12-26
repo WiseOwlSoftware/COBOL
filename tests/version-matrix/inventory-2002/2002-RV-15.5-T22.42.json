@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.5-T22.42",
  "rule-digest": "0a581837b8a6",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#IntrinsicRenderer; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Select.cs#MaxAt; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#IntrinsicRenderer; src/WiseOwl.Cobol.Runtime/Intrinsics/SelectionFunctions.cs#MaxAt; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_42",
  "notes": "§2002:15.5 Table 22 row 42 ('Value of maximum argument'; alphanumeric and integer arguments listed). Case passes at 2002: MAX of \"APPLE\" \"PEACH\" \"GRAPE\" is PEACH, MAX(3 9 4) is 9; a first-argument or last-argument result would change both lines. National and index arguments (Nat1, Ind1) are not exercised by the case."
 }

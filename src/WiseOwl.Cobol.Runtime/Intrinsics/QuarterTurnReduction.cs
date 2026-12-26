@@ -4,7 +4,7 @@ namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
 /// The exact reduction of an exact argument to a QUADRANT and a residue about the nearest multiple of π/2, for SIN /
-/// COS / TAN (the periodic arm of the exact-intake bodies in <c>CobolIntrinsics.Float.cs</c>).
+/// COS / TAN (<see cref="TrigonometricFunctions"/>).
 /// </summary>
 /// <remarks>
 /// <para>ISO §2023:15.82.4 RV1 / §2023:15.20.4 RV1 / §2023:15.89.4 RV1 return "the approximation of the sine [cosine / tangent] of
@@ -33,7 +33,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// datum is the digit string itself, a CONSTANT, and <c>InverseTwoPiDigitsDriftTests</c> (Unit) re-derives it
 /// independently.</para>
 /// </remarks>
-public static partial class CobolIntrinsics
+internal static class QuarterTurnReduction
 {
     /// <summary>Decimal digits per limb of the reduction's fixed point: 10^18 &lt; 2^63, and a limb product is below
     /// 10^36, so a column of at most five (a 77-digit wide argument's limbs) sums below 5·10^36 in <see cref="Int128"/>
@@ -53,12 +53,12 @@ public static partial class CobolIntrinsics
     private const double LimbBaseDouble = 1e18;
 
     /// <summary>π/2 as a double-double: the binary64 nearest π/2 plus the binary64 nearest the remainder.</summary>
-    private const double HalfPiHi = 1.5707963267948966, HalfPiLo = 6.123233995736766e-17;
+    internal const double HalfPiHi = 1.5707963267948966, HalfPiLo = 6.123233995736766e-17;
 
     /// <summary>|x| reduced to <c>q·π/2 + r</c>, q ∈ {0, 1, 2, 3} and r ∈ [−π/4, π/4] as the double-double
     /// <c>Hi + Lo</c>, computed on the EXACT carrier (see the type's remarks). The caller applies x's sign by the
     /// function's parity.</summary>
-    private static (int Quadrant, double Hi, double Lo) ReduceQuarterTurns(CobolDec x)
+    internal static (int Quadrant, double Hi, double Lo) ReduceQuarterTurns(CobolDec x)
     {
         Int128 sig = Int128.Abs(x.Sig);
         return ReduceQuarterTurns([(long)(sig % LimbBase), (long)(sig / LimbBase % LimbBase), (long)(sig / LimbBase / LimbBase)], x.Exp);
@@ -68,7 +68,7 @@ public static partial class CobolIntrinsics
     /// 256-bit magnitude <see cref="CobolWide.WideLimbs"/> base-10^18 limbs long, and the same fixed-point reduction reads it —
     /// <c>SIN (BIG * BIG * K3)</c> of a 39-digit product is reduced as the 39-digit angle it is, not as the 34-digit image the
     /// SDIDI holds, which stands about 999 radians away.</summary>
-    private static (int Quadrant, double Hi, double Lo) ReduceQuarterTurns(CobolWide x, int scale)
+    internal static (int Quadrant, double Hi, double Lo) ReduceQuarterTurns(CobolWide x, int scale)
     {
         Span<long> s = stackalloc long[CobolWide.WideLimbs];
         x.MagnitudeLimbs(s);
@@ -79,7 +79,7 @@ public static partial class CobolIntrinsics
     /// significant first): the limbs of 1/(2π) it reads are THREE PER SIGNIFICAND LIMB, so the truncation error — the
     /// magnitude below 10^(18·limbs) times 10^−(18·reads) — keeps the margin below the smallest residue the SDIDI's
     /// 34 digits give (see the type's remarks) for a 77-digit wide magnitude as well: 10^−193 turns at 15 limbs.</summary>
-    private static (int Quadrant, double Hi, double Lo) ReduceQuarterTurns(ReadOnlySpan<long> s, int exp)
+    internal static (int Quadrant, double Hi, double Lo) ReduceQuarterTurns(ReadOnlySpan<long> s, int exp)
     {
         int reads = 3 * s.Length;
         Span<long> g = stackalloc long[reads];

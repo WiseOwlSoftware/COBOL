@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-15.3.1.2.4-p1",
  "rule-digest": "3c1bcbe452ea",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatGrammar.cs#DateTimeFormatGrammar.ZoneOfWidth; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.Tokenize",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatGrammar.cs#DateTimeFormatGrammar.ZoneOfWidth; src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFormat.cs#DateTimeFormat.Tokenize",
  "test-ref": "conformance:cases/15.3.3.6.1-Offset-subformats/pb11_datetime_format_grammar; conformance:cases/15.41.3-Argument-rules/l1_formatted_time_offset_normalization; conformance:cases/15.3.3.6-Offset-time-formats/suite14-offset-format-basic-time-extended-offset; conformance:cases/15.3.3.6-Offset-time-formats/suite14-offset-format-extended-time-basic-offset",
  "notes": "§2014:15.3.1.2.4. Arms: basic common plus offset subformat - OMIT-OFF=010000+0000; extended - T-OFF=01:00:00+01:00; a basic/extended mismatch of the two parts refused - suite14-offset-format-basic-time-extended-offset, suite14-offset-format-extended-time-basic-offset."
 }

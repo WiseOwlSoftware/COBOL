@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.6-T22.51",
  "rule-digest": "257d6c4ce92e",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#MedianScaled; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#IntrinsicRenderer; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/StatisticalFunctions.cs#MedianScaled; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#IntrinsicRenderer; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
  "test-ref": "conformance:cases/15.49@2002-MEDIAN-FUNCTION/2002-RV-15_49_3-1; conformance:cases/A.2.25@1985-MEDIAN-FUNCTION/1989-GR-A_2_25_1-p1; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_49-p2-2; conformance:cases/15.61.3-Argument-rule/stat-median-arg-class-numeric",
  "notes": "The 2014 Table 22 row has the 2002 columns. Value: unsorted odd and even lists print their medians (no sort or no averaging changes them). Num: 15_49-p2-2 refuses it at an integer position. Num1 arguments: stat-median refuses an alphanumeric one."
 }

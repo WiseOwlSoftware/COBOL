@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.62.2-3",
  "rule-digest": "ec0d1dd4692e",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#CobolIntrinsics.NumvalDec",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/NumvalFunctions.cs#NumvalFunctions.NumvalDec",
  "test-ref": "conformance:cases/15.67.3-Argument-rules/pb33_numval_family_digit_cap; conformance:cases/15.54@2002-NUMVAL-FUNCTION/pb5718_numval_family_31_digits_standard",
  "notes": "A cap other than 31 changes the TEST position and value lines. Arms: native: pb33; standard arithmetic: pb5718."
 }

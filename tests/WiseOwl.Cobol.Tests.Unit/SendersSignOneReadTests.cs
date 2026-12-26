@@ -37,7 +37,7 @@ public sealed class SendersSignOneReadTests
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    private static int Randoms(string cs) => Regex.Matches(cs, @"CobolIntrinsics\.Random\(\)").Count;
+    private static int Randoms(string cs) => Regex.Matches(cs, @"NumericFunctions\.Random\(\)").Count;
 
     /// <summary>An IMAGE-carried sign holder sender (A, under the whole-group MOVE), subscripted by an expression holding
     /// FUNCTION RANDOM and by a data-name, moved into a receiver the arm writes (L, a truncating store): each MOVE reads the

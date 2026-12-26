@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.18.2-1",
  "rule-digest": "d07abfe1542c",
  "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#Format21; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CurrentDate",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#Format21; src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#CurrentDate",
  "test-ref": "conformance-test:CurrentDateOffsetPinTests.CurrentDateAt2014_ReportsTheTrueOffset; conformance-test:CurrentDateOffsetPinTests.CurrentDate_InRangeOffsets_ConformOutright_PinnedToSpec; unit:CurrentDateOffsetDeterminationTests.Format21_EveryPosition_PinnedToSpec",
  "notes": "§2014:15.18.2 RV1. docs/conformance/3/D-UTC-OFFSET.md states for 2014 that positions 18-19 report the true offset outside 00-13 / 00-12; every other position conforms. A probe under WISEOWL_COBOL_CLOCK at +14:00 printed 2014083110203045+1400 at --std 2014; clamping would change that line. The witness pins the departure; it is not a refusal."
 }

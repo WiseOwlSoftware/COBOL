@@ -2,7 +2,7 @@
  "rule-id": "RV-15.6-T21.4",
  "rule-digest": "129280e171f2",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#CobolIntrinsics",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules; src/WiseOwl.Cobol.Runtime/Intrinsics/TrigonometricFunctions.cs#Asin",
  "test-ref": "conformance:cases/15.10-ASIN-function/AR-15_10_3-1; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_9-p2-2; conformance:cases/15.9@2002-ASIN-FUNCTION/g2-asin-alphanumeric-argument",
  "editions": "85,2002,2014,2023",
  "notes": "§2023:15.6 Table 21. Arms: value - ASIN lines; argument class and type numeric - probe only."

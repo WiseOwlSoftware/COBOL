@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.20.2-4",
  "rule-digest": "8717e05debe1",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#YearToYyyyAt",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#YearToYyyyAt",
  "test-ref": "conformance:cases/15.20@2014-DATE-TO-YYYYMMDD-function/2014-AR-15_20_2-4; conformance:cases/15.20@2014-DATE-TO-YYYYMMDD-function/2014-AR-15_20_2-4-2",
  "notes": "§2014:15.20.2 AR4. 1601 and 9999 evaluate; 1600 and 10000 raise EC-ARGUMENT-FUNCTION (placed output case); a fraction argument-3 is refused at compile time (placed refusal, one violation)."
 }

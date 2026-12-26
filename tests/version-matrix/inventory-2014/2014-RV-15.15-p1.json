@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.15-p1",
  "rule-digest": "4f83838ca008",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CobolIntrinsics.CharNational",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/TextFunctions.cs#TextFunctions.CharNational",
  "test-ref": "conformance:cases/12.3.6-OBJECT-COMPUTER/alphabet_national; conformance:cases/12.3.7-SPECIAL-NAMES/l1c01_native_ordinal_positions_wide; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_14-p1",
  "notes": "National program collating sequence: alphabet_national gets CHAR-NATIONAL(1) = national C under a reversed national alphabet (ignoring it prints CN1=OTHER). Native: l1c01 gets CHAR-NATIONAL(66) = national A; 15_14-p1 shows the one-character length."
 }

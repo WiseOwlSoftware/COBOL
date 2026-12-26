@@ -2,7 +2,7 @@
  "rule-id": "1989-RV-A.2.45.4-1",
  "rule-digest": "db72579b7805",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Dec.cs#VarianceDec; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Variance; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#NarrowResult; src/WiseOwl.Cobol.Lowering/Emit/FunctionRecipe.cs#Binary64Intake",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/StatisticalFunctions.cs#VarianceDec; src/WiseOwl.Cobol.Runtime/Intrinsics/StatisticalFunctions.cs#Variance; src/WiseOwl.Cobol.Runtime/Intrinsics/NumericResults.cs#NarrowResult; src/WiseOwl.Cobol.Lowering/Emit/FunctionRecipe.cs#Binary64Intake",
  "test-ref": "conformance:cases/15.98.4-Returned-value-rules/pb257_variance_eae_native; conformance:cases/15.74.4-Returned-value-rule/pb1565_variadic_exact_argument_list",
  "notes": "§1989:A.2.45.4 RV1 \"The returned value is the approximation of the variance of the argument-1 series.\" (1 2 3 4) = 1.25, (-1.5 1.5) = 2.25, one value 0, a DEPENDING table of one occurrence 0. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {

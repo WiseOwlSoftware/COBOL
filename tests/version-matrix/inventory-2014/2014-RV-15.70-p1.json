@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.70-p1",
  "rule-digest": "e1a7b01ea748",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#CobolIntrinsics.Random",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/NumericFunctions.cs#NumericFunctions.Random",
  "test-ref": "conformance:cases/15.62@2002-RANDOM-FUNCTION/2002-RV-15_62-p1-2",
  "notes": "§2014:15.70 p1: numeric pseudo-random value from a rectangular distribution. Ten thousand draws used in W-R * 10 fill ten bins within 800..1200 (RANDOM RECTANGULAR); a constant or skewed generator prints NOT RECTANGULAR."
 }

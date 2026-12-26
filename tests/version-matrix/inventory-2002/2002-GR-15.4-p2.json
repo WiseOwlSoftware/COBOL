@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-15.4-p2",
  "rule-digest": "21a94f01959f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#DateOfInteger; src/WiseOwl.Cobol.Runtime/Intrinsics/IntegerDateForm.cs#DaysBeforeYear",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#DateOfInteger; src/WiseOwl.Cobol.Runtime/Intrinsics/IntegerDateForm.cs#DaysBeforeYear",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-GR-15_4-p2",
  "notes": "§2002:15.4 p2: integer date 1 is Monday 1601-01-01, DAY-OF-WEEK 1. The case passes at 2002: INTEGER-OF-DATE(16010101)=1 with MOD(n-1,7)+1 = 1, DATE-OF-INTEGER(1)=16010101, and 2000-01-01 (a Saturday) gives 145732 and weekday 6; a wrong epoch changes every line."
 }

@@ -252,7 +252,7 @@ public static class IntrinsicCatalog
             Uniform(ArgClass.AlphabeticAlphanumericOrNational, "§2023:15.78.3 AR1").WithTailPredicate(ArgPredicate.MinWidth(1, "§2023:15.78.3 AR1")),
             Result: IntrinsicResultRule.FollowsArgument1, Length: IntrinsicResultLength.SameAsArgument1),
 
-        // Date/time family (CobolDate; integer date form §2023:15.5.2).
+        // Date/time family (DateTimeFunctions; integer date form §2023:15.5.2).
         IntrinsicFunction.CurrentDate => new(IntrinsicType.Alphanumeric, IntrinsicArity.Fixed, 0, 0, IntrinsicBind.Runtime,   // §2023:15.21
             Uniform(ArgClass.None, "§2023:15.21.2 — no arguments"),
             Length: IntrinsicResultLength.Fixed(21), ValueSource: IntrinsicValueSource.RunUnitState),
@@ -310,7 +310,7 @@ public static class IntrinsicCatalog
         // sequence rides the CollateNat/__COLLATE_NAT channel, P10 Step 4). Result class national (§2023:15.16.1).
         IntrinsicFunction.CharNational => new(IntrinsicType.National, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime,   // §2023:15.16
             Uniform(ArgClass.Integer, "§2023:15.16.3 AR1")),   // shall be an integer
-        // The Y2K windowing trio (§2023:15.23/§2023:15.25/§2023:15.100) — ONE windowing core (CobolDate.YearToYyyy); the
+        // The Y2K windowing trio (§2023:15.23/§2023:15.25/§2023:15.100) — ONE windowing core (DateTimeFunctions.YearToYyyy); the
         // composite pair is defined BY REFERENCE to it (§2023:15.23.4 RV1 / §2023:15.25.4 RV1). The window is ALWAYS 100
         // years ending at maximum-year = argument-2 + argument-3 (argument-2 = a SIGNED offset, default 50 —
         // NOT a window size; argument-3 defaults to the year at EXECUTION time, §2023:15.100.3 AR5).
@@ -327,10 +327,10 @@ public static class IntrinsicCatalog
         // (P10 national wave). Argument-2 is a one-character SUBSTITUTION CHARACTER (§2023:15.26.3 AR2 / §2023:15.66.3 AR2 —
         // the 2023 text names no codeset facility), so both argument forms are fully implemented.
         IntrinsicFunction.DisplayOf => new(IntrinsicType.Alphanumeric, IntrinsicArity.OptionalTrailing, 1, 2, IntrinsicBind.Runtime,   // §2023:15.26
-            new ArgumentRule.Unscreened("§2023:15.26.3 r1/r2 (national argument-1; a one-character alphabetic/alphanumeric argument-2) are enforced by CheckRepertoireArgs, a static width included; a width only the run knows is CobolIntrinsics.DisplayOf's"),
+            new ArgumentRule.Unscreened("§2023:15.26.3 r1/r2 (national argument-1; a one-character alphabetic/alphanumeric argument-2) are enforced by CheckRepertoireArgs, a static width included; a width only the run knows is ConversionFunctions.DisplayOf's"),
             Length: IntrinsicResultLength.UpToArgument1),
         IntrinsicFunction.NationalOf => new(IntrinsicType.National, IntrinsicArity.OptionalTrailing, 1, 2, IntrinsicBind.Runtime,   // §2023:15.66
-            new ArgumentRule.Unscreened("§2023:15.66.3 r1/r2/r3 (alphabetic/alphanumeric argument-1; a one-character national argument-2; no zero-length literal) are enforced by CheckRepertoireArgs, a static width included; a width only the run knows is CobolIntrinsics.NationalOf's"),
+            new ArgumentRule.Unscreened("§2023:15.66.3 r1/r2/r3 (alphabetic/alphanumeric argument-1; a one-character national argument-2; no zero-length literal) are enforced by CheckRepertoireArgs, a static width included; a width only the run knows is ConversionFunctions.NationalOf's"),
             Length: IntrinsicResultLength.UpToArgument1),
         IntrinsicFunction.ExceptionFile => new(IntrinsicType.Alphanumeric, IntrinsicArity.OptionalTrailing, 0, 1, IntrinsicBind.Runtime,   // §2023:15.28 (no-arg form r1; the 2023 file-connector-arg form renders loud — VCR row 68)
             new ArgumentRule.Unscreened("§2023:15.28.3 r1 — the optional argument is a FILE-CONNECTOR NAME (a word, not an operand); BindExceptionFile resolves it against the FDs"),
@@ -413,7 +413,7 @@ public static class IntrinsicCatalog
             Uniform(ArgClass.None, "§2023:15.80.2 — no arguments"),
             ValueSource: IntrinsicValueSource.RunUnitState),
         // STANDARD-COMPARE (§2023:15.85.2: `FUNCTION STANDARD-COMPARE ( argument-1 argument-2 [ ordering-name-1 ]
-        // [ argument-4 ] )`) binds through StandardCompareBinder.BindStandardCompare onto CobolIntrinsics.StandardCompare.
+        // [ argument-4 ] )`) binds through StandardCompareBinder.BindStandardCompare onto TextFunctions.StandardCompare.
         // ⛔ THE ARGUMENT SCHEMA IS READ FROM THE FORMAT (the row's argument column): position 3 is the ORDERING-NAME
         // (§2023:15.3 argument type 12 (AR12), a NAME, never an operand — ArgClass.OrderingName) and position 4 the integer
         // ordering level (§2023:15.85.3 AR6). The bespoke binder consumes the word, so it never reaches an operand list,

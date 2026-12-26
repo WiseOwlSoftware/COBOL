@@ -2,7 +2,7 @@
  "rule-id": "2002-AR-15.18.2-6",
  "rule-digest": "70cfa0f1728a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#YearToYyyyAt; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#DateToYyyymmddAt",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#YearToYyyyAt; src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#DateToYyyymmddAt",
  "test-ref": "conformance:cases/15.23.3-Argument-rules/pb311_date_day_windowing_r6_bounds",
  "notes": "§2002:15.18.2 AR6 (sum of the year at execution and argument-2 shall be <10000 and >1699; a violation is EC-ARGUMENT-FUNCTION by §2002:15.2 p3). pb311_date_day_windowing_r6_bounds (accept [2002]) MATCHes at --std 2002 with CHECKING ON: sums 1700 and 9999 evaluate; 1699, 10000 and 7000+3000 raise (CAUGHT) with the result unstored; a compiler ignoring AR6 would print no CAUGHT. The citing case 2002-AR-15_18_2-6 also passes but uses a valid sum only, so it does not reach the rule. The reader's defect repro (probes-a-21 dty.cob, 32-digit truncation under ARITHMETIC IS STANDARD) re-run on the pinned build now raises EC-ARGUMENT-FUNCTION (sum 1696, fatal): it no longer reproduces."
 }

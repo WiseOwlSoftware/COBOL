@@ -218,7 +218,7 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
   wraps the STATEMENT (`CheckedCondition.ArgumentFunction` in the statement's checking scope + try/catch for the F3 dispatch), and
   EVERY §2023:15.3 default-result site in the intrinsic runtime routes through `ExceptionState.ArgumentError` (raise
   when enabled, the documented default — 0 / one space — when off): `FromDouble` NaN/∞, FACTORIAL, MOD/REM zero
-  divisor, NUMVAL/NUMVAL-C malformed, the CobolDate range checks, CHAR/ORD out-of-domain.
+  divisor, NUMVAL/NUMVAL-C malformed, the range checks of the date functions, CHAR/ORD out-of-domain.
 - **THE AMBIENT FLAGS ARE A SCOPE, NEVER A SET/RESET PAIR.** Enablement belongs to the
   SOURCE TEXT of the executing statement (§2023:7.3.25.4 GR6; GR5 — a TURN inside a statement "applies to any
   succeeding statement … whether or not that succeeding statement is within the scope of the statement in which the
@@ -561,7 +561,7 @@ sub-form D12 keeps staged; `RAISE identifier` itself binds to `BoundRaiseObject`
 exception-checking PERFORM WHEN is implemented (D12), and so is `>>PROPAGATE` ("Automatic propagation" above).
 VALIDATE/EC-VALIDATE is built in stages (docs/rearchitecture/DESIGN-validate-facility.md; docs/CONFORMANCE.md §4 item 3): the statement raises
 EC-VALIDATE-FORMAT from its stage five, and the other names are raised as their stages land. *(The national `-N` twins are LIVE — P10 Step 11:
-`EcFunctions.FileN`/`LocationN` (§2023:15.29/§2023:15.31) = the base renderings through the ONE `CobolIntrinsics.NationalOf`
+`EcFunctions.FileN`/`LocationN` (§2023:15.29/§2023:15.31) = the base renderings through the ONE `ConversionFunctions.NationalOf`
 repertoire translator, result category National; golden `exception_file_n`, matrix row `exception-file-n-2002`,
 85-window negative.)*
 

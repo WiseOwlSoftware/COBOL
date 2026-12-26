@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.5-T22.55",
  "rule-digest": "8aa5ded15a5b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Pi; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#Pi",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/NumericFunctions.cs#Pi; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#Pi",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_55",
  "notes": "§2002:15.5 Table 22 row 55 + §2002:15.60 (PI approximates the ratio of circumference to diameter). Case passes (native arithmetic): 3.14159265 and the 3.14159265<PI<3.14159266 test. Standard-arithmetic digit count is a different rule (15.60.3)."
 }

@@ -495,7 +495,7 @@ def evaluate(register: dict[int, dict], text: str) -> tuple[list[str], dict[int,
 
 
 # kb/Work R23 — the drift half: a SOURCE comment claiming "implementor item N" is a documentation claim, and
-# a claim the register does not carry is the documentation equivalent of a dead lookup (CobolDate cited item
+# a claim the register does not carry is the documentation equivalent of a dead lookup (the date functions cited item
 # 171 for months while §7 had no such row). Each citation must name a REAL A.1 item AND a row §7 actually
 # carries. The pattern deliberately catches both spellings used in the tree ("implementor item 171",
 # "A.1 item 180", "Annex A.1 item 29" is E.3's numbering and is NOT matched — only A.1-anchored forms).

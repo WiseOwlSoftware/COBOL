@@ -31,33 +31,33 @@ public sealed class WholeRangeBodiesDriftTests
     public void LogFamily_OutsideBinary64_AnswersForTheRealArgument()
     {
         Assert.Equal(0.0, Pow10(-400).ToDouble());                           // the substitute the old lane used
-        Assert.Equal(-400.0, CobolIntrinsics.Log10(Pow10(-400)));
-        Assert.Equal(400.0, CobolIntrinsics.Log10(Pow10(400)));
-        Assert.Equal(-400 * Math.Log(10), CobolIntrinsics.Log(Pow10(-400)), 10);
-        Assert.Equal(1e-200, CobolIntrinsics.Sqrt(Pow10(-400)), 1e-214);
-        Assert.Equal(1e200, CobolIntrinsics.Sqrt(Pow10(400)) / 1.0, 1e186);
+        Assert.Equal(-400.0, NumericFunctions.Log10(Pow10(-400)));
+        Assert.Equal(400.0, NumericFunctions.Log10(Pow10(400)));
+        Assert.Equal(-400 * Math.Log(10), NumericFunctions.Log(Pow10(-400)), 10);
+        Assert.Equal(1e-200, NumericFunctions.Sqrt(Pow10(-400)), 1e-214);
+        Assert.Equal(1e200, NumericFunctions.Sqrt(Pow10(400)) / 1.0, 1e186);
         // Inside the range the overloads ARE the double bodies.
-        Assert.Equal(Math.Log10(123.5), CobolIntrinsics.Log10(new CobolDec(1235, -1)));
-        Assert.Equal(CobolIntrinsics.Sqrt(2.0), CobolIntrinsics.Sqrt(new CobolDec(2, 0)));
-        Assert.True(double.IsNaN(CobolIntrinsics.Log10((CobolDec?)null)));      // a rejected argument
+        Assert.Equal(Math.Log10(123.5), NumericFunctions.Log10(new CobolDec(1235, -1)));
+        Assert.Equal(NumericFunctions.Sqrt(2.0), NumericFunctions.Sqrt(new CobolDec(2, 0)));
+        Assert.True(double.IsNaN(NumericFunctions.Log10((CobolDec?)null)));      // a rejected argument
     }
 
     [Fact]
     public void Trig_ReducesTheExactArgumentModuloTwoPi()
     {
         // Oracle: x mod 2π centred on [−π, π) by an independent Python decimal computation (prec 6400, π by Machin).
-        Assert.Equal(-0.9985382319830978, CobolIntrinsics.Sin(Pow10(400)), 1e-14);
-        Assert.Equal(-0.054049970102390536, CobolIntrinsics.Cos(Pow10(400)), 1e-14);
-        Assert.Equal(18.474353086440175, CobolIntrinsics.Tan(Pow10(400)), 1e-11);
-        Assert.Equal(0.9985382319830978, CobolIntrinsics.Sin(new CobolDec(-1, 400)), 1e-14);   // odd
-        Assert.Equal(-0.5696334009536362, CobolIntrinsics.Sin(Pow10(40)), 1e-14);              // inside binary64
-        Assert.Equal(0.9168078385445297, CobolIntrinsics.Sin(Pow10(6144)), 1e-14);             // the SDIDI's top place
-        Assert.Equal(-0.8296453523350967, CobolIntrinsics.Cos(                                  // its largest value
+        Assert.Equal(-0.9985382319830978, TrigonometricFunctions.Sin(Pow10(400)), 1e-14);
+        Assert.Equal(-0.054049970102390536, TrigonometricFunctions.Cos(Pow10(400)), 1e-14);
+        Assert.Equal(18.474353086440175, TrigonometricFunctions.Tan(Pow10(400)), 1e-11);
+        Assert.Equal(0.9985382319830978, TrigonometricFunctions.Sin(new CobolDec(-1, 400)), 1e-14);   // odd
+        Assert.Equal(-0.5696334009536362, TrigonometricFunctions.Sin(Pow10(40)), 1e-14);              // inside binary64
+        Assert.Equal(0.9168078385445297, TrigonometricFunctions.Sin(Pow10(6144)), 1e-14);             // the SDIDI's top place
+        Assert.Equal(-0.8296453523350967, TrigonometricFunctions.Cos(                                  // its largest value
             new CobolDec(Int128.Parse("9999999999999999999999999999999999"), 6111)), 1e-14);
-        Assert.Equal(-0.06632189735120068, CobolIntrinsics.Sin(new CobolDec(125, -1)), 1e-15);  // a negative Exp
-        Assert.Equal(0.22506860600748407, CobolIntrinsics.Sin(                                  // 34 digits, Exp −10
+        Assert.Equal(-0.06632189735120068, TrigonometricFunctions.Sin(new CobolDec(125, -1)), 1e-15);  // a negative Exp
+        Assert.Equal(0.22506860600748407, TrigonometricFunctions.Sin(                                  // 34 digits, Exp −10
             new CobolDec(Int128.Parse("1234567890123456789012345678901234"), -10)), 1e-14);
-        Assert.Equal(Math.Sin(0.5), CobolIntrinsics.Sin(new CobolDec(5, -1)));                  // below π/4: the double body
+        Assert.Equal(Math.Sin(0.5), TrigonometricFunctions.Sin(new CobolDec(5, -1)));                  // below π/4: the double body
     }
 
     /// <summary>⛔ Every EXACT-INTAKE arm, each against an independent oracle — Python
@@ -115,15 +115,15 @@ public sealed class WholeRangeBodiesDriftTests
         var x = new CobolDec(Int128.Parse(sig), exp);
         double actual = method switch
         {
-            "Sin" => CobolIntrinsics.Sin(x),
-            "Cos" => CobolIntrinsics.Cos(x),
-            "Tan" => CobolIntrinsics.Tan(x),
-            "Log" => CobolIntrinsics.Log((CobolDec?)x),
-            "Log10" => CobolIntrinsics.Log10((CobolDec?)x),
-            "Acos" => CobolIntrinsics.Acos((CobolDec?)x),
-            "Asin" => CobolIntrinsics.Asin((CobolDec?)x),
-            "Exp" => CobolIntrinsics.Exp(x),
-            "Exp10" => CobolIntrinsics.Exp10(x),
+            "Sin" => TrigonometricFunctions.Sin(x),
+            "Cos" => TrigonometricFunctions.Cos(x),
+            "Tan" => TrigonometricFunctions.Tan(x),
+            "Log" => NumericFunctions.Log((CobolDec?)x),
+            "Log10" => NumericFunctions.Log10((CobolDec?)x),
+            "Acos" => TrigonometricFunctions.Acos((CobolDec?)x),
+            "Asin" => TrigonometricFunctions.Asin((CobolDec?)x),
+            "Exp" => NumericFunctions.Exp(x),
+            "Exp10" => NumericFunctions.Exp10(x),
             _ => throw new ArgumentOutOfRangeException(nameof(method), method, "no such arm"),
         };
         double ulp = Math.BitIncrement(Math.Abs(expected)) - Math.Abs(expected);
@@ -169,18 +169,18 @@ public sealed class WholeRangeBodiesDriftTests
     private static (Func<double, double> Binary64, Func<CobolDec, double> Sdidi, Func<CobolWide, int, double> Wide, Func<CobolExact, double> Exact)
         Bodies(string method) => method switch
     {
-        "Exp" => (CobolIntrinsics.Exp, CobolIntrinsics.Exp, CobolIntrinsics.ExpWide, CobolIntrinsics.Exp),
-        "Exp10" => (CobolIntrinsics.Exp10, CobolIntrinsics.Exp10, CobolIntrinsics.Exp10Wide, CobolIntrinsics.Exp10),
+        "Exp" => (NumericFunctions.Exp, NumericFunctions.Exp, NumericFunctions.ExpWide, NumericFunctions.Exp),
+        "Exp10" => (NumericFunctions.Exp10, NumericFunctions.Exp10, NumericFunctions.Exp10Wide, NumericFunctions.Exp10),
         // A wide or run-time-formed argument of these two is narrowed (their recipes: Binary64Intake.SdidiLead and Doubles).
-        "Sqrt" => (CobolIntrinsics.Sqrt, x => CobolIntrinsics.Sqrt(x), (x, s) => CobolIntrinsics.Sqrt(x.ToDec(s)), x => CobolIntrinsics.Sqrt(x.Image)),
-        "Atan" => (CobolIntrinsics.Atan, x => CobolIntrinsics.Atan(x.ToDouble()), (x, s) => CobolIntrinsics.Atan(x.ToDouble(s)), x => CobolIntrinsics.Atan(x.ToDouble())),
-        "Sin" => (CobolIntrinsics.Sin, CobolIntrinsics.Sin, CobolIntrinsics.SinWide, CobolIntrinsics.Sin),
-        "Cos" => (CobolIntrinsics.Cos, CobolIntrinsics.Cos, CobolIntrinsics.CosWide, CobolIntrinsics.Cos),
-        "Tan" => (CobolIntrinsics.Tan, CobolIntrinsics.Tan, CobolIntrinsics.TanWide, CobolIntrinsics.Tan),
-        "Log" => (CobolIntrinsics.Log, x => CobolIntrinsics.Log(x), (x, s) => CobolIntrinsics.LogWide(x, s), x => CobolIntrinsics.Log(x)),
-        "Log10" => (CobolIntrinsics.Log10, x => CobolIntrinsics.Log10(x), (x, s) => CobolIntrinsics.Log10Wide(x, s), x => CobolIntrinsics.Log10(x)),
-        "Acos" => (CobolIntrinsics.Acos, x => CobolIntrinsics.Acos(x), (x, s) => CobolIntrinsics.AcosWide(x, s), x => CobolIntrinsics.Acos(x)),
-        "Asin" => (CobolIntrinsics.Asin, x => CobolIntrinsics.Asin(x), (x, s) => CobolIntrinsics.AsinWide(x, s), x => CobolIntrinsics.Asin(x)),
+        "Sqrt" => (NumericFunctions.Sqrt, x => NumericFunctions.Sqrt(x), (x, s) => NumericFunctions.Sqrt(x.ToDec(s)), x => NumericFunctions.Sqrt(x.Image)),
+        "Atan" => (TrigonometricFunctions.Atan, x => TrigonometricFunctions.Atan(x.ToDouble()), (x, s) => TrigonometricFunctions.Atan(x.ToDouble(s)), x => TrigonometricFunctions.Atan(x.ToDouble())),
+        "Sin" => (TrigonometricFunctions.Sin, TrigonometricFunctions.Sin, TrigonometricFunctions.SinWide, TrigonometricFunctions.Sin),
+        "Cos" => (TrigonometricFunctions.Cos, TrigonometricFunctions.Cos, TrigonometricFunctions.CosWide, TrigonometricFunctions.Cos),
+        "Tan" => (TrigonometricFunctions.Tan, TrigonometricFunctions.Tan, TrigonometricFunctions.TanWide, TrigonometricFunctions.Tan),
+        "Log" => (NumericFunctions.Log, x => NumericFunctions.Log(x), (x, s) => NumericFunctions.LogWide(x, s), x => NumericFunctions.Log(x)),
+        "Log10" => (NumericFunctions.Log10, x => NumericFunctions.Log10(x), (x, s) => NumericFunctions.Log10Wide(x, s), x => NumericFunctions.Log10(x)),
+        "Acos" => (TrigonometricFunctions.Acos, x => TrigonometricFunctions.Acos(x), (x, s) => TrigonometricFunctions.AcosWide(x, s), x => TrigonometricFunctions.Acos(x)),
+        "Asin" => (TrigonometricFunctions.Asin, x => TrigonometricFunctions.Asin(x), (x, s) => TrigonometricFunctions.AsinWide(x, s), x => TrigonometricFunctions.Asin(x)),
         _ => throw new ArgumentOutOfRangeException(nameof(method), method, "no such body"),
     };
 
@@ -190,7 +190,7 @@ public sealed class WholeRangeBodiesDriftTests
     public void TheExactScreen_IsTheOnePredicate()
     {
         static CobolExact? Screen(CobolExact x) =>
-            CobolIntrinsics.DomainExactAdmitted(x, CobolIntrinsics.ArgumentDomain.ClosedUnit, "ACOS", "§2023:15.8.3 rule 2");
+            NumericArguments.DomainExactAdmitted(x, NumericArguments.ArgumentDomain.ClosedUnit, "ACOS", "§2023:15.8.3 rule 2");
         UnderChecking(false, () =>
         {
             Assert.NotNull(Screen(CobolExact.FromBinary64(-1)));
@@ -198,7 +198,7 @@ public sealed class WholeRangeBodiesDriftTests
             Assert.Null(Screen(CobolExact.FromBinary64(double.NaN)));
             Assert.NotNull(Screen(X("1")));
             Assert.Null(Screen(X("1000000000000000000000000000000001", -33)));
-            Assert.True(double.IsNaN(CobolIntrinsics.Acos((CobolExact?)null)));
+            Assert.True(double.IsNaN(TrigonometricFunctions.Acos((CobolExact?)null)));
         });
         UnderChecking(true, () => Assert.Throws<CobolFatalException>(() => Screen(CobolExact.FromBinary64(2))));
     }
@@ -214,7 +214,7 @@ public sealed class WholeRangeBodiesDriftTests
     [InlineData(0.5, 3, 0.7105263157894737)]
     public void Annuity_KeepsATinyRate(double rate, double periods, double expected)
     {
-        double actual = CobolIntrinsics.Annuity(rate, periods);
+        double actual = FinancialFunctions.Annuity(rate, periods);
         double ulp = Math.BitIncrement(expected) - expected;
         Assert.True(Math.Abs(actual - expected) <= 2 * ulp, $"ANNUITY({rate:R} {periods}) = {actual:R}, oracle {expected:R}");
     }
@@ -231,19 +231,19 @@ public sealed class WholeRangeBodiesDriftTests
     {
         var mode = CobolRounding.NearestEven;
         CobolExact a = X("100000000000000001"), b = X("100000000000000002");
-        Assert.Equal(0.0, CobolIntrinsics.Variance(D("100000000000000001").ToDouble(), D("100000000000000002").ToDouble()));   // the narrowing body
-        Assert.Equal(0.25, CobolIntrinsics.Variance(mode, a, b));
-        Assert.Equal(0.5, CobolIntrinsics.StandardDeviation(mode, a, b));
-        Assert.Equal(1.0, CobolIntrinsics.PresentValue(mode, X("0"), a, X("-100000000000000000")));
-        Assert.Equal(2.0, CobolIntrinsics.PresentValue(mode, X("5", -1), X("300000000000000003"), X("-450000000000000000")));
+        Assert.Equal(0.0, StatisticalFunctions.Variance(D("100000000000000001").ToDouble(), D("100000000000000002").ToDouble()));   // the narrowing body
+        Assert.Equal(0.25, StatisticalFunctions.Variance(mode, a, b));
+        Assert.Equal(0.5, StatisticalFunctions.StandardDeviation(mode, a, b));
+        Assert.Equal(1.0, FinancialFunctions.PresentValue(mode, X("0"), a, X("-100000000000000000")));
+        Assert.Equal(2.0, FinancialFunctions.PresentValue(mode, X("5", -1), X("300000000000000003"), X("-450000000000000000")));
         UnderChecking(false, () =>                                                     // a rejected rate: the §2023:15.3 default
-            Assert.Equal(0.0, CobolIntrinsics.PresentValue(mode, X("-1"), a)));
-        Assert.Equal(1.5555555555555556, CobolIntrinsics.Variance(mode, X("1"), X("2"), X("4")));   // 14/9
+            Assert.Equal(0.0, FinancialFunctions.PresentValue(mode, X("-1"), a)));
+        Assert.Equal(1.5555555555555556, StatisticalFunctions.Variance(mode, X("1"), X("2"), X("4")));   // 14/9
         // 31-digit items 10^30, 10^30 + 1, 10^30 + 1 have variance 2/9 (the 34-digit mean made it 0.2222223333…), and
         // PRESENT-VALUE (3, 10^33 + 1, −4·10^33) is exactly 0.25 (a 34-digit term quotient made it 0.3).
         CobolExact e30 = X("1000000000000000000000000000000"), e30p1 = X("1000000000000000000000000000001");
-        Assert.Equal(2.0 / 9, CobolIntrinsics.Variance(mode, e30, e30p1, e30p1));
-        Assert.Equal(0.25, CobolIntrinsics.PresentValue(mode, X("3"), X("1000000000000000000000000000000001"),
+        Assert.Equal(2.0 / 9, StatisticalFunctions.Variance(mode, e30, e30p1, e30p1));
+        Assert.Equal(0.25, FinancialFunctions.PresentValue(mode, X("3"), X("1000000000000000000000000000000001"),
             X("-4000000000000000000000000000000000")));
     }
 
@@ -255,32 +255,32 @@ public sealed class WholeRangeBodiesDriftTests
     public void AResultOutsideBinary64_IsTheSizeErrorCondition()
     {
         static string Ec(Action body) => Assert.Throws<CobolSizeError>(body).EcName;
-        Assert.Equal("EC-SIZE-OVERFLOW", Ec(() => CobolIntrinsics.Exp(D("1000"))));
-        Assert.Equal("EC-SIZE-UNDERFLOW", Ec(() => CobolIntrinsics.Exp(D("-1000"))));
-        Assert.Equal("EC-SIZE-OVERFLOW", Ec(() => CobolIntrinsics.Exp(D("7098", -1))));      // inside the split arm
-        Assert.Equal("EC-SIZE-OVERFLOW", Ec(() => CobolIntrinsics.Exp(Pow10(400))));         // SDIDI past binary64
-        Assert.Equal("EC-SIZE-OVERFLOW", Ec(() => CobolIntrinsics.Exp10(D("400"))));
-        Assert.Equal("EC-SIZE-UNDERFLOW", Ec(() => CobolIntrinsics.Exp10(D("-400"))));
-        Assert.Equal("EC-SIZE-OVERFLOW", Ec(() => CobolIntrinsics.Exp(1000.0)));
-        Assert.Equal("EC-SIZE-UNDERFLOW", Ec(() => CobolIntrinsics.Exp10(-400.0)));
+        Assert.Equal("EC-SIZE-OVERFLOW", Ec(() => NumericFunctions.Exp(D("1000"))));
+        Assert.Equal("EC-SIZE-UNDERFLOW", Ec(() => NumericFunctions.Exp(D("-1000"))));
+        Assert.Equal("EC-SIZE-OVERFLOW", Ec(() => NumericFunctions.Exp(D("7098", -1))));      // inside the split arm
+        Assert.Equal("EC-SIZE-OVERFLOW", Ec(() => NumericFunctions.Exp(Pow10(400))));         // SDIDI past binary64
+        Assert.Equal("EC-SIZE-OVERFLOW", Ec(() => NumericFunctions.Exp10(D("400"))));
+        Assert.Equal("EC-SIZE-UNDERFLOW", Ec(() => NumericFunctions.Exp10(D("-400"))));
+        Assert.Equal("EC-SIZE-OVERFLOW", Ec(() => NumericFunctions.Exp(1000.0)));
+        Assert.Equal("EC-SIZE-UNDERFLOW", Ec(() => NumericFunctions.Exp10(-400.0)));
         var twenty = Enumerable.Repeat(X("1"), 20).ToArray();                                   // Σ 10^20i, i ≤ 20
-        Assert.Equal("EC-SIZE-OVERFLOW", Ec(() => CobolIntrinsics.PresentValue(
+        Assert.Equal("EC-SIZE-OVERFLOW", Ec(() => FinancialFunctions.PresentValue(
             CobolRounding.NearestEven, X("-99999999999999999999", -20), twenty)));
-        Assert.True(CobolIntrinsics.Exp(D("-740")) > 0);                                       // subnormal: in range
-        Assert.Equal(8.218407461554972e+307, CobolIntrinsics.Exp(D("709")), 8e+293);
-        Assert.True(double.IsPositiveInfinity(CobolIntrinsics.Exp(double.PositiveInfinity)));  // non-finite argument
-        Assert.Equal(0.0, CobolIntrinsics.Exp(double.NegativeInfinity));
+        Assert.True(NumericFunctions.Exp(D("-740")) > 0);                                       // subnormal: in range
+        Assert.Equal(8.218407461554972e+307, NumericFunctions.Exp(D("709")), 8e+293);
+        Assert.True(double.IsPositiveInfinity(NumericFunctions.Exp(double.PositiveInfinity)));  // non-finite argument
+        Assert.Equal(0.0, NumericFunctions.Exp(double.NegativeInfinity));
     }
 
     [Fact]
     public void TheNewDomainArms_TurnARejectedArgumentIntoNaN()
     {
-        Assert.True(double.IsNaN(CobolIntrinsics.Acos((CobolDec?)null)));
-        Assert.True(double.IsNaN(CobolIntrinsics.Asin((CobolDec?)null)));
-        Assert.Equal(0.0, CobolIntrinsics.Acos((CobolDec?)new CobolDec(1, 0)));                 // the bound itself
-        Assert.Equal(Math.PI, CobolIntrinsics.Acos((CobolDec?)new CobolDec(-1, 0)));
-        Assert.Equal(Math.PI / 2, CobolIntrinsics.Asin((CobolDec?)new CobolDec(1, 0)));
-        Assert.Equal(0.0, CobolIntrinsics.Log((CobolDec?)new CobolDec(1, 0)));
+        Assert.True(double.IsNaN(TrigonometricFunctions.Acos((CobolDec?)null)));
+        Assert.True(double.IsNaN(TrigonometricFunctions.Asin((CobolDec?)null)));
+        Assert.Equal(0.0, TrigonometricFunctions.Acos((CobolDec?)new CobolDec(1, 0)));                 // the bound itself
+        Assert.Equal(Math.PI, TrigonometricFunctions.Acos((CobolDec?)new CobolDec(-1, 0)));
+        Assert.Equal(Math.PI / 2, TrigonometricFunctions.Asin((CobolDec?)new CobolDec(1, 0)));
+        Assert.Equal(0.0, NumericFunctions.Log((CobolDec?)new CobolDec(1, 0)));
     }
 
     [Fact]
@@ -288,10 +288,10 @@ public sealed class WholeRangeBodiesDriftTests
     {
         UnderChecking(true, () =>
         {
-            Assert.Equal(Pow10(-400), CobolIntrinsics.DomainDecAdmitted(Pow10(-400), CobolIntrinsics.ArgumentDomain.Positive, "LOG10", "§2023:15.56.3 rule 2"));
-            Assert.Throws<CobolFatalException>(() => CobolIntrinsics.DomainDecAdmitted(new CobolDec(-1, -400), CobolIntrinsics.ArgumentDomain.NonNegative, "SQRT", "§2023:15.84.3 rule 2"));
+            Assert.Equal(Pow10(-400), NumericArguments.DomainDecAdmitted(Pow10(-400), NumericArguments.ArgumentDomain.Positive, "LOG10", "§2023:15.56.3 rule 2"));
+            Assert.Throws<CobolFatalException>(() => NumericArguments.DomainDecAdmitted(new CobolDec(-1, -400), NumericArguments.ArgumentDomain.NonNegative, "SQRT", "§2023:15.84.3 rule 2"));
         });
         UnderChecking(false, () =>
-            Assert.Null(CobolIntrinsics.DomainDecAdmitted(new CobolDec(0, 0), CobolIntrinsics.ArgumentDomain.Positive, "LOG", "§2023:15.55.3 rule 2")));
+            Assert.Null(NumericArguments.DomainDecAdmitted(new CobolDec(0, 0), NumericArguments.ArgumentDomain.Positive, "LOG", "§2023:15.55.3 rule 2")));
     }
 }

@@ -194,12 +194,12 @@ public sealed class RuntimeRefsPrinterTests
     {
         var b = Builder(out var family);
         using var scope = family;
-        var sum = RuntimeRefs.CobolIntrinsics.SumScaled;
+        var sum = RuntimeRefs.StatisticalFunctions.SumScaled;
         Assert.True(sum.IsParams);
         var element = ((GenericInstance)sum.ParameterTypes[^1]).Args[0];
         var call = b.Call(sum, null, b.ArrayInit(element, Name(b, "a", element), Name(b, "b", element), Name(b, "c", element)));
-        Assert.Equal("CobolIntrinsics.SumScaled(a, b, c)", Print(call));
-        Assert.Equal("CobolIntrinsics.SumScaled()", Print(b.Call(sum, null, b.ArrayInit(element))));
+        Assert.Equal("StatisticalFunctions.SumScaled(a, b, c)", Print(call));
+        Assert.Equal("StatisticalFunctions.SumScaled()", Print(b.Call(sum, null, b.ArrayInit(element))));
     }
 
     [Fact]

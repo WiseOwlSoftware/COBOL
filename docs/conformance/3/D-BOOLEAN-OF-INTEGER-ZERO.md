@@ -15,5 +15,5 @@
   negative. The choice shows only while checking for EC-ARGUMENT-FUNCTION is enabled: with checking off, a rejected argument-1 has the same result
   (A.1 item 90). It is a reading of these two rules and extends to no other function. Where "a positive integer" stands without that
   contrast, zero is refused: ANNUITY argument-2 (§2014:15.9.2 AR3).
-  The one place is `CobolIntrinsics.BooleanOfInteger`; witnessed at the three editions by
+  The one place is `ConversionFunctions.BooleanOfInteger`; witnessed at the three editions by
   `conformance:wiseowl/cases/15.13.3-Arguments-rules/pb8171_boolean_of_integer_zero`.

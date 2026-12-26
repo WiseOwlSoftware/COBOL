@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Tree;
+using WiseOwl.Cobol.Runtime;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit.Lowering;
@@ -25,6 +26,6 @@ public sealed class IntrinsicNodesTests
         var b = new EmitBuilder();
         using var family = b.Family(EmitFamily.IntrinsicFunctions);
         var i = new IntrinsicNodes(b);
-        Assert.Throws<InvalidOperationException>(() => i.Body("NoSuchBody"));
+        Assert.Throws<InvalidOperationException>(() => i.Body(new RuntimeBody(nameof(NumericArguments), "NoSuchBody")));
     }
 }

@@ -2,7 +2,7 @@
  "rule-id": "RV-15.6-T21.39",
  "rule-digest": "bab419a24d15",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#IntegerOfBoolean; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/ConversionFunctions.cs#IntegerOfBoolean; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
  "test-ref": "conformance:cases/15.17.3-Argument-rules/pb65_wide_values; conformance:cases/_unassigned/pb19-boolean-arg-alphanumeric; conformance:cases/15.6-Summary-of-functions/table21_39_type_accepted",
  "editions": "2002,2014,2023",
  "notes": "§2023:15.6 Table 21. Type and argument class: table21_39_type."

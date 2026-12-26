@@ -166,7 +166,7 @@ public enum DialectBehavior
     /// represents a number of days succeeding December 31, 1600" (§1989:A.2.12.3 AR1, §1989:A.2.13.3 AR1). So at
     /// <c>--std 85</c> INTEGER-OF-DATE (100000101) is 3,067,672 and DATE-OF-INTEGER (3067672) is 100000101
     /// (VCR row 7.61). Both editions are QUOTED. The consumer is <c>IntrinsicBinder.BindFunctionResult</c>, which sets
-    /// <c>BoundIntrinsicCall.IntegerDateFormUnbounded</c> for the four <c>CobolDate</c> bodies.</summary>
+    /// <c>BoundIntrinsicCall.IntegerDateFormUnbounded</c> for the four integer-date bodies of <c>DateTimeFunctions</c>.</summary>
     IntegerDateFormBounded = 11,
 
     /// <summary>ISO/IEC 1989:2023 §2023:15.68.3 AR2 — NUMVAL-C's argument-2 "shall not contain any of the digits 0 through 9;
@@ -176,7 +176,7 @@ public enum DialectBehavior
     /// "the string of one or more characters specified by argument-2", so at <c>--std 85</c> a currency string such as "Fr."
     /// or "CRC" is admitted and scanned as written (VCR row 7.62). Both editions are QUOTED. The consumers
     /// are <c>NumvalCBinder.BindNumvalCFamily</c> (the literal screen, and <c>BoundIntrinsicCall.CurrencyContentUnrestricted</c>
-    /// for a data item) and <c>CobolIntrinsics.NumvalCDec</c>.</summary>
+    /// for a data item) and <c>NumvalFunctions.NumvalCDec</c>.</summary>
     NumvalCCurrencyContentRules = 12,
 
     /// <summary>ISO/IEC 1989:2023 §2023:13.18.43.4 GR19 — "If the number of bytes in the logical record to be written is
@@ -837,7 +837,7 @@ public enum DialectBehavior
     /// <summary>§2023:15.3 AR14: an argument that "results in an incorrect value for that argument or for the returned value according to the
     /// rules specified in the function definition" sets EC-ARGUMENT-FUNCTION. §2014:15.3 AR13 and §2002:15.2 AR13 say "for that argument" alone, so
     /// SIN of an infinity, which breaks no argument rule, sets no condition there (VCR row 7.162). The consumer is
-    /// <c>ExceptionEngine.ReturnedValueError</c>, asked by <c>CobolIntrinsics.NoReturnedValue</c>.</summary>
+    /// <c>ExceptionEngine.ReturnedValueError</c>, asked by <c>NumericResults.NoReturnedValue</c>.</summary>
     IncorrectReturnedValueIsArgumentError = 90,
     /// <summary>§2014:15.62.2 AR2 — NUMVAL: "Leading and trailing spaces in argument-1 are ignored. Embedded spaces in argument-1
     /// are ignored only if they appear before the first digit" (§2023:15.67.3 AR2 the same). §2002:15.54.2 AR1 and §1985:A.2.29.3

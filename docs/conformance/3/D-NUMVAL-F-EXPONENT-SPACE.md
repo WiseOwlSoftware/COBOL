@@ -10,6 +10,6 @@
   AR1 draws `n` as one metavariable, but AR5 is the rule that says which embedded spaces the content may hold. COBOL-2002
   has no AR5 (§2002:15.56.2 AR1's figure admits spaces only around `n`), so at `--std 2002` a space ends `n` and
   `"1E+1 234"` is 6 (`DialectBehavior.NumvalFExponentRules`, VCR row 7.141). GnuCOBOL 3.2 answers the same at
-  2023. Implemented at the exponent loop in `CobolIntrinsics.Exact.cs#NvfScan` (kb/Work PB7481); pinned by
+  2023. Implemented at the exponent loop in `NumvalFunctions.cs#NvfScan` (kb/Work PB7481); pinned by
   `conformance:cases/15.95.4-Returned-value-rule/pb256_test_numval_f_spaces` and
   `conformance:cases/15.77@2002-TEST-NUMVAL-F-FUNCTION/pb7481_testnumvalf_exponent_space_2002`.

@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.66.3-1",
  "rule-digest": "0c58fd9bb7d1",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#CobolIntrinsics.SignOf",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/NumericFunctions.cs#NumericFunctions.SignOf",
  "test-ref": "conformance:cases/15.66@2002-SIGN-FUNCTION/2002-RV-15_66_3-1",
  "notes": "§2002:15.66.3 RV1: positive gives 1, zero 0, negative -1. Case with 25, 0, -7, adding 1, prints 2,1,0 at 2002 (MATCH); any other mapping changes a line. SignOf is v>0?1:v<0?-1:0."
 }

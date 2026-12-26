@@ -2,7 +2,7 @@
  "rule-id": "GR-15.5.4-p1",
  "rule-digest": "b00a7e0c3803",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#DayOfInteger; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#IntegerOfDay",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#DayOfInteger; src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#IntegerOfDay",
  "test-ref": "conformance:cases/15.24-DAY-OF-INTEGER-function/RV-15_24_4-1; conformance:cases/15.46.4-Returned-value-rule/l1_integer_date_form_returned",
  "editions": "85,2002,2014,2023",
  "notes": "§2023:15.5.4. YYYYDDD - 1601001, 1601365, 1602001; INTEGER-OF-DAY decodes the same form (DAY-L4=1155)."

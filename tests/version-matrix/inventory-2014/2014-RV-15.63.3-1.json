@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.63.3-1",
  "rule-digest": "b9ce1d908672",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#NvScan",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/NumvalFunctions.cs#NvScan",
  "test-ref": "conformance:cases/15.67.3-Argument-rules/pb60_numval_one_scan",
  "notes": "§2014:15.63.3 RV1. Arm: the represented value on COMPUTE, MOVE and relation (CM, MV, EQ; GP=1234.56)."
 }

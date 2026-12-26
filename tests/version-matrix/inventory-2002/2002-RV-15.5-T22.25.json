@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.5-T22.25",
  "rule-digest": "c06e459e8d1b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Exp10; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/NumericFunctions.cs#Exp10; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_25",
  "notes": "§2002:15.5 Table 22 row 25 (10 raised to the power Num1; row checked). EXP10(2)=100 and EXP10(0)=1 printed; passes at 2002 (MATCH). e**2 would print 007."
 }

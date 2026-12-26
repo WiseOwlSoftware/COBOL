@@ -66,8 +66,8 @@ public sealed class CobolDecIntegerPartTests
         Assert.True(f.Exp >= 0 && t.Exp >= 0, "the integer part has a non-negative exponent");
         Assert.Equal(floor, ValueOf(f));
         Assert.Equal(trunc, ValueOf(t));
-        Assert.Equal(floor, ValueOf(CobolIntrinsics.FloorDec(d)));
-        Assert.Equal(trunc, ValueOf(CobolIntrinsics.TruncDec(DecArithmetic.Sdidi(CobolRounding.NearestEven), d)));
+        Assert.Equal(floor, ValueOf(NumericFunctions.FloorDec(d)));
+        Assert.Equal(trunc, ValueOf(NumericFunctions.TruncDec(DecArithmetic.Sdidi(CobolRounding.NearestEven), d)));
     }
 
     /// <summary>FRACTION-PART is argument - INTEGER-PART(argument): zero for a value with no fraction digits at any
@@ -77,12 +77,12 @@ public sealed class CobolDecIntegerPartTests
     [InlineData("-1", 40)]
     [InlineData("1234567890123456789012345678901234", 7)]
     public void FractionPart_OfAnIntegerBeyondTheCarrier_IsZero(string sig, int exp) =>
-        Assert.Equal(0, CobolDec.Compare(CobolIntrinsics.FractionPartDec(DecArithmetic.Sdidi(CobolRounding.NearestEven), new CobolDec((Int128)BigInteger.Parse(sig), exp)), new CobolDec(0, 0)));
+        Assert.Equal(0, CobolDec.Compare(NumericFunctions.FractionPartDec(DecArithmetic.Sdidi(CobolRounding.NearestEven), new CobolDec((Int128)BigInteger.Parse(sig), exp)), new CobolDec(0, 0)));
 
     [Fact]
     public void FractionPart_KeepsTheSignedFraction()
     {
-        CobolDec r = CobolIntrinsics.FractionPartDec(DecArithmetic.Sdidi(CobolRounding.NearestEven), new CobolDec(-275, -2));
+        CobolDec r = NumericFunctions.FractionPartDec(DecArithmetic.Sdidi(CobolRounding.NearestEven), new CobolDec(-275, -2));
         Assert.Equal(0, CobolDec.Compare(r, new CobolDec(-75, -2)));
     }
 
@@ -95,8 +95,8 @@ public sealed class CobolDecIntegerPartTests
         var ten40 = new CobolDec(1, 40);
         var three = new CobolDec(3, 0);
         var million = new CobolDec(1, 6);
-        Assert.Equal(0, CobolDec.Compare(CobolIntrinsics.ModDec(DecArithmetic.Sdidi(CobolRounding.NearestEven), ten40, three), million));
-        Assert.Equal(0, CobolDec.Compare(CobolIntrinsics.RemDec(DecArithmetic.Sdidi(CobolRounding.NearestEven), ten40, three), million));
+        Assert.Equal(0, CobolDec.Compare(NumericFunctions.ModDec(DecArithmetic.Sdidi(CobolRounding.NearestEven), ten40, three), million));
+        Assert.Equal(0, CobolDec.Compare(NumericFunctions.RemDec(DecArithmetic.Sdidi(CobolRounding.NearestEven), ten40, three), million));
     }
 
     /// <summary>The compile-time §2023:7.3.6.3 GR3 truncation reads this same method (it was a second copy of the rule).</summary>

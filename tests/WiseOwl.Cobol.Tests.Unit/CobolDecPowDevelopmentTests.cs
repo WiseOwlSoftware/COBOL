@@ -37,7 +37,7 @@ public sealed class CobolDecPowDevelopmentTests
     /// decide it, and a comment must not claim that equivalence outright. Two premises it does not
     /// enforce: that a binary64 step would be spelled one of these ways (`Math.Log2(` slips through
     /// `Math.Log10(`+`Math.Log(`; `using M = System.Math;` slips through all of them), and that the
-    /// development lives entirely in these two files — <c>CobolIntrinsics.RealArgs.cs</c> already contains
+    /// development lives entirely in these two files — <c>CobolPower.cs</c> already contains
     /// <c>CobolDec.FromApproximation(Math.Pow(…))</c>, legitimately, as the §2023:8.8.1.3 NATIVE arm, in a file this scan
     /// does not read. What the scan IS is a tripwire on the shapes that actually shipped and were deleted,
     /// widened to the near-miss spellings; the reachability audit is the sweep recorded in kb/Work PB167, and

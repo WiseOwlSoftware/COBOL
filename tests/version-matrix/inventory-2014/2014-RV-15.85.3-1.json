@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.85.3-1",
  "rule-digest": "d63069a684c7",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#Analyze",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeParser.cs#Analyze",
  "test-ref": "conformance:cases/15.92.3-Argument-rules/l1_test_formatted_datetime_national_format; conformance:cases/15.92.4-Returned-value-rules/pb255_test_formatted_datetime_bounds; conformance:cases/15.3.3.6.1-Offset-subformats/formatted_datetime; conformance:cases/15.3.1.1@2014-Date-formats/2014-GR-15_3_1_1_2-p3; conformance:cases/15.3.1.2.1@2014-Common-time-formats/2014-GR-15_3_1_2_1_3-p1; conformance:cases/15.3.1.2.4@2014-Offset-time-formats/2014-GR-15_3_1_2_4_1-3; conformance:cases/7.3.15@2014-LEAP-SECOND-directive/2014-GR-7_3_15_3-5; conformance:cases/15.41-FORMATTED-TIME-function/pb4523_basic_time_with_fraction",
  "notes": "Arms: valid returns zero (NAT-VALID= 0, OFF0=000); invalid returns the first position in error (6, 2, 009, 010, 008 for short data)."
 }

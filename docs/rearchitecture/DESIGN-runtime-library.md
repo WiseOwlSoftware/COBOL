@@ -59,7 +59,7 @@ type split — a singular-pattern violation.
 ### 1.4 Value-library folder taxonomy is arbitrary; namespaces are incoherent
 `Text/` holds value types (`CobolString`, `CobolBool`, `CobolClass`) while `Strings/` holds *statement runtime*
 (`CobolStringOps` = STRING/UNSTRING, `CobolInspect` = INSPECT) — the split is by word, not by role. Namespaces are
-mixed: `CobolIntrinsics`, `ProgramRegistry`, `NumProfile`, `CobolModule`, `ManagedPointer`, `ExternalStore` sit in the
+mixed: the function families, `ProgramRegistry`, `NumProfile`, `CobolModule`, `ManagedPointer`, `ExternalStore` sit in the
 **root** `WiseOwl.Cobol.Runtime`; `CobolNum`/`CobolDec` in `.Numeric` reference-only-by-string from the compiler;
 `ExceptionState` in `.Exceptions`; files in `.IO`. There is no `.Control` namespace even though a `Control/` folder
 exists. And the assembly is `WiseOwl.Cobol.Runtime` while the root namespace is still `WiseOwl.Cobol.Runtime` (a deliberate
@@ -3507,8 +3507,7 @@ then are deleted. Pure win, no behavior change (identical values, table-driven).
 `Int128` significand, beside `Pow10`: `DigitCount(UInt128)` reads the digit count off the `Pow10` table by comparison
 (never a divide-by-ten loop) and `StripTrailingZeros(sig, exp, ceiling)` moves trailing zero digits into the exponent up to
 a ceiling (0 normalizes the fraction places; a zero rises straight to the ceiling). `CobolDec` (its order, ln reduction,
-SQRT, SIDI and quotient prescales, binary64 lift, integer tests) and `CobolIntrinsics` (`NvfScan`'s capacity test,
-`TryExactInteger`) read it; a second spelling is a defect. The other arithmetic over a raw significand is there too: the
+SQRT, SIDI and quotient prescales, binary64 lift, integer tests) and `NumvalFunctions` (`NvfScan`'s capacity test) read it; a second spelling is a defect. The other arithmetic over a raw significand is there too: the
 magnitude (`UAbs`), the digit drops, the division by a power of ten and its rounding, the scaled quotient, the integer
 square root and the transfer of a 256-bit value into the carrier. The development of a power is `DecPower`.
 
@@ -3589,13 +3588,13 @@ Exceptions/                     namespace WiseOwl.Cobol.Runtime.Exceptions
 become the engine's `CheckingFlags`). `ExceptionCatalog` is an immutable lookup
 table — legitimately static, kept. `EcFunctions` reads `RunUnit.Current.Exceptions`.
 
-### 2.7 Intrinsics — keep the family split; only the `Pow10` dedup + clock change
-`Intrinsics/CobolIntrinsics.{cs,Exact,Float,Text}` + `CobolDate` are cohesive (the deep-dive's runtime home). The function
+### 2.7 Intrinsics — one type per function family
+DESIGN-architecture-review §8.3 (3) names the types of `Intrinsics/` and what each holds. The function
 temporary `FunctionValueField` and the argument-list ABI (`IntrinsicArguments`: the `table(ALL)` enumeration `AllArgs`, `ArgConcat`,
 `With`, and the ONE §2023:15.3 AR14 empty-list raise that `RequireOccurrences` and `RequireArguments` share) live here too, in the
 layer that may use the value library, so `Values/` names no type of `Intrinsics/` (`CobolTable` keeps the subscript law and the
-whole-table walk `EnumerateOccurrences`/`AllImage`). No
-reorg beyond: `Pow10*` → `Values/Numeric/Pow10`; `CobolDate`'s `AcceptSource.Now` dependency → `RunUnit.Current.Clock`.
+whole-table walk `EnumerateOccurrences`/`AllImage`).
+Powers of ten are `Values/Numeric/Pow10`'s and the clock is `RunUnit.Current.Clock`.
 
 **The clock seam carries the offset (R21):** `IClock.Now()` returns **`DateTimeOffset`** — the local
 wall-clock reading WITH the local time differential factor CURRENT-DATE renders at positions 17–21 (§2023:15.21.3 RV1)
@@ -3614,7 +3613,7 @@ two intakes, and which one is not a property of the renderer arm — it is a pro
   `INTEGER-OF-DATE`/`DAY-OF-INTEGER`/…, §2023:15.23.3 AR1's "less than 1 000 000", §2023:15.36.3 AR1's "greater than or
   equal to zero" together with a codomain `Int128` cannot hold). A value the body cannot represent then really
   "results in an incorrect value for that argument or for the returned value according to the rules specified in
-  the function definition" (§2023:15.3 AR14), so the argument crosses `CobolIntrinsics.IntegerArg`, the ONE
+  the function definition" (§2023:15.3 AR14), so the argument crosses `NumericArguments.IntegerArg`, the ONE
   narrowing, which RAISES EC-ARGUMENT-FUNCTION instead of wrapping. **The body's parameter is `long`.**
 - **TOTAL** — the definition constrains nothing but integer-ness, so the returned-value rule answers for every
   integer and §2023:15.3 AR14 has nothing to fire on. Putting the narrowing in front of such a body manufactures
@@ -3648,16 +3647,16 @@ neither), so it arrives only under `--permissive`, and docs/CONFORMANCE.md DOC-A
 the integer it holds, or the truncated integer with EC-ARGUMENT-FUNCTION checking off. That is a property of the
 POSITION, so `IntrinsicRenderer.RawArg` — the one indexed argument entry every intake and lane predicate reads —
 takes it there, before a lane is chosen, on every carrier, keeping the VALUE or saying it cannot. An SDIDI operand
-STAYS on the SDIDI (`CobolIntrinsics.IntegerArgUnboundedDec`: the integrality test, then `CobolDec.TruncateToInteger`),
+STAYS on the SDIDI (`NumericArguments.IntegerArgUnboundedDec`: the integrality test, then `CobolDec.TruncateToInteger`),
 because an SDIDI holds 34 significant digits at any exponent and its integer reaches far past `Int128` —
 MOD(10 ** 40, 3) and MOD(A ** 3, B) of a 15-digit A are integers the SDIDI body evaluates,
 and landing them on `Int128` was EC-SIZE-OVERFLOW. A fixed-point operand's integer fits the `Int128` its unscaled
 value rides. A binary64 operand is the integer of its exact expansion on the run-time-scaled exact form
-(`CobolIntrinsics.IntegerArgExact`), so 1.0E+39 and 1.0E+300 are the integers they are; an infinity or a NaN is no integer and is
+(`NumericArguments.IntegerArgExact`), so 1.0E+39 and 1.0E+300 are the integers they are; an infinity or a NaN is no integer and is
 refused there. ⛔ The position intake never CLAMPS: a clamp
 answers for a different integer, so `MOD(1.0E39, 7)` answered 1 where the operand's integer answers 5. Clamping is right only where the function answers the same for every integer past a bound — TEST-DATE-YYYYMMDD
 / TEST-DAY-YYYYDDD argument-1 (the r1a catch-all) and FIND-STRING argument-3 (0 once every match is ignored) — and
-those arms alone take `IntrinsicRenderer.IntArgWideSaturating` (`CobolIntrinsics.IntegerArgSaturatingReal`). An integer has no binary64-ness, so a float at a type-6 position never moves a call to the
+those arms alone take `IntrinsicRenderer.IntArgWideSaturating` (`NumericArguments.IntegerArgSaturatingReal`). An integer has no binary64-ness, so a float at a type-6 position never moves a call to the
 binary64 lane: the integer-only functions (MOD, FACTORIAL, the date family, the TEST- validators, the windowing
 trio) have no `…Real` body. A mixed row keeps its twin for its type-10 position (`CombinedDatetimeReal`, reached by a float
 argument-2). The lane is witnessed in `FloatIntegerArgumentPermissiveTests`, the coercion lane's home.
@@ -3705,7 +3704,7 @@ surface byte-stable.
 | merge | `KeyedFrames` (relative/indexed) + sequential varying framing | `IO/RecordFraming.cs` | one framing helper across organizations |
 | move | `StopRun`, `MethodReturn`, `ProgramReturn`, `ResumeSignal`, `NotImplemented` | `Control/Signals/` | cohesive control-signal group |
 | rename (G8) | RootNamespace `WiseOwl.Cobol.Runtime` | `WiseOwl.Cobol.Runtime` (+ real sub-namespaces) | assembly/namespace coherence; one coordinated flip with `CsNames.ImportedNamespaces` |
-| keep | `CobolNum`/`CobolDec`/`CobolFloat`/`CobolEdit`/`NumProfile`, `ExceptionCatalog`, `CobolIntrinsics.*`, `CobolDate` (type designs) | — | already coherent; only path/`Pow10`/clock touched |
+| keep | `CobolNum`/`CobolDec`/`CobolFloat`/`CobolEdit`/`NumProfile`, `ExceptionCatalog`, the function families (type designs) | — | already coherent; only path/`Pow10`/clock touched |
 
 ---
 

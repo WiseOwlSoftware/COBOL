@@ -30,7 +30,7 @@
   table, is the program accepted: a list of the wrong shape then raises EC-ARGUMENT-FUNCTION, with the result of A.1 item 90, a
   zero-length value, when checking is not enabled.
   Code: `ArgSchema.WrittenOut`; `IntrinsicArgumentBinder.TryBindAllArgument`, `BindSubstitute` and `BindTrim`; `IntrinsicArguments.RequireArguments`;
-  `CobolIntrinsics.SubstituteFlat` and `TrimEnumerated`. Witnesses: `conformance:cases/15.3-Arguments/pb7935_all_subscript_argument_1`,
+  `TextFunctions.SubstituteFlat` and `TrimEnumerated`. Witnesses: `conformance:cases/15.3-Arguments/pb7935_all_subscript_argument_1`,
   `conformance:cases/15.3-Arguments/pb7934_all_subscript_run_time_count`,
   `conformance:cases/15.3-Arguments/pb7934_present_value_run_time_count`,
   `conformance:cases/15.3-Arguments/pb7934_present_value_dynamic_table`,

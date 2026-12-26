@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.56.3-2",
  "rule-digest": "02c1c134cb45",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#CobolIntrinsics.NumvalFDec",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/NumvalFunctions.cs#NumvalFunctions.NumvalFDec",
  "test-ref": "conformance:cases/15.56@2002-NUMVAL-F-FUNCTION/2002-RV-15_56_3-2-2",
- "notes": "§2002:15.56.3 RV2: under ARITHMETIC IS STANDARD the value of NUMVAL-F is exact. NUMVAL-F(\"0.1E+0\") stored in PIC 9V9(20) displays 0.10000000000000000000, where a binary double would give 0.10000000000000000555. The existing case's values are exact in a double and pass without the rule. Code: CobolIntrinsics.NumvalFDec."
+ "notes": "§2002:15.56.3 RV2: under ARITHMETIC IS STANDARD the value of NUMVAL-F is exact. NUMVAL-F(\"0.1E+0\") stored in PIC 9V9(20) displays 0.10000000000000000000, where a binary double would give 0.10000000000000000555. The existing case's values are exact in a double and pass without the rule. Code: NumvalFunctions.NumvalFDec."
 }

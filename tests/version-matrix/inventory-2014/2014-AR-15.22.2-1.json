@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.22.2-1",
  "rule-digest": "c7b72cb004d8",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.DayToYyyyddd; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#DateTimeFunctions.DayToYyyyddd; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15.20@2002-DAY-TO-YYYYDDD-FUNCTION/2002-AR-15_20_2-1-2; conformance:cases/15.25-DAY-TO-YYYYDDD/suite14-day-to-yyyyddd-noninteger",
  "notes": "§2014:15.22.2 AR1, run at 2014: 99999 evaluates; 100000, 0 and -5 raise EC-ARGUMENT-FUNCTION. The non-integer arm is suite14-day-to-yyyyddd-noninteger."
 }

@@ -32,7 +32,7 @@
   anything — and enters through `CobolDec.FromApproximation`, the shortest round-trip decimal, so `FUNCTION SIN (1)`
   is 0.8414709848078965 and not the 34 digits of the double's binary expansion. **That decimal is the value at EVERY
   landing into a fixed-point receiver** (§2023:15.4: a function's evaluation produces ONE returned value): a bare `COMPUTE`
-  (`CobolIntrinsics.FromDouble`), a `MOVE`, an alignment and a numeric-edited receiver round it once, in the receiver's
+  (`NumericResults.FromDouble`), a `MOVE`, an alignment and a numeric-edited receiver round it once, in the receiver's
   mode, through `CobolFloat.ToScaledApproximation`, `ToScaledApproximationUnchecked` and `ToScaledApproximationIntermediate`
   (the decimal lane's `ToUnscaledChecked`, `ToUnscaled` and `ToUnscaledIntermediate`), so `COMPUTE R = FUNCTION EXP10 (-6)`
   into `PIC S9(9)V9(6)` stores 0.000001 exactly as `COMPUTE R = 0 + FUNCTION EXP10 (-6)` does, and `ROUNDED MODE IS PROHIBITED`
@@ -74,7 +74,7 @@
   is EC-ARGUMENT-FUNCTION (§2023:15.3), in every arithmetic mode, and the unchecked result is 0 (A.1 item 90, §7). At COBOL-2002 and COBOL-2014 the rule
   speaks of the argument alone (§2002:15.2, §2014:15.3), and no argument rule is broken: INTEGER and INTEGER-PART return the infinity or the NaN, SIN, COS
   and TAN a quiet NaN with no condition (they are operations of Clause 9 of ISO/IEC 60559, which §2014:8.8.1.5 does not name), and FRACTION-PART and REM
-  the value of their expressions (`CobolIntrinsics.NoReturnedValue`, the one place). An infinity of native arithmetic (`CobolDec.OfNative`)
+  the value of their expressions (`NumericResults.NoReturnedValue`, the one place). An infinity of native arithmetic (`CobolDec.OfNative`)
   has the same results, and an invalid operation over it sets no condition, because §2023:8.8.1.5.1 is a rule of standard-decimal arithmetic. The
   standard intermediate data item of COBOL 2002 and 2014 (ARITHMETIC IS STANDARD) is no decimal128 item and holds no infinity: a standard
   floating-point item's is EC-SIZE-OVERFLOW there (§2014:8.8.1.3.1 GR2, `CobolDec.ToSidi`). Witnesses:

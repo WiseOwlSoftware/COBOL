@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.65-T1.2",
  "rule-digest": "fb02dc41ea16",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog.Build; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicResultType.cs#IntrinsicResultType.Resolve; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CobolIntrinsics.Reverse",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog.Build; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicResultType.cs#IntrinsicResultType.Resolve; src/WiseOwl.Cobol.Runtime/Intrinsics/TextFunctions.cs#TextFunctions.Reverse",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_65-T1_2",
  "notes": "§2002:15.65 Table 1 row 2 'Alphanumeric | Alphanumeric'. Case MATCHES at 2002: the result moves into PIC X and compares with an alphanumeric literal; a national-typed result would be refused by Table 17 (§2002:14.8.24.2 SR8, national to alphanumeric No). Resolve gives Alphanumeric unless the argument is national."
 }

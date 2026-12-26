@@ -2,7 +2,7 @@
  "rule-id": "1989-RV-A.2.28.4-2",
  "rule-digest": "57cb56619eaa",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#Power; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Dec.cs#ModDec; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.ExactValue.cs#ModWhole; src/WiseOwl.Cobol.Model/Binding/Bound/FunctionCarrierLaw.cs#Decide",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#Power; src/WiseOwl.Cobol.Runtime/Intrinsics/NumericFunctions.cs#ModDec; src/WiseOwl.Cobol.Runtime/Intrinsics/NumericFunctions.cs#ModWhole; src/WiseOwl.Cobol.Model/Binding/Bound/FunctionCarrierLaw.cs#Decide",
  "test-ref": "conformance:cases/A.2.28@1985-MOD-FUNCTION/g85_bf41_01",
  "notes": "§1989:A.2.28.4 RV2 \"The following illustrates the expected results for some values of argument-1 and argument-2. ...\" The four rows of the table give 1, 4, -4, -1. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {
