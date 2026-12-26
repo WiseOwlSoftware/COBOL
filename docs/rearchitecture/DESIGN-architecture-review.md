@@ -860,22 +860,24 @@ are `DescriptionDemand`'s, the binder the walk reports each entry to and a const
 no other phase can read a private field, so none of it is a fact, and it stays the walk's (step 11,
 the final step froze the slices into `DataBindResult` and left the walk's working memory private).
 **The report section (step 7).** The `Reports` partial (5,341 lines, of which the first thousand were the report
-model types) is three files and two classes. `ReportModel.cs` holds the model types, unchanged. `ReportSectionBinder`
+model types) is three files and two classes. `ReportModel.cs` holds the model types. None of them holds a parse tree: a written
+entry is a `ReportEntry` and a written condition a `ReportPresentWhen`, each one object for every replay of the entry, an operand
+keeps its position and the words it writes (`WrittenWords`), and the tree a binder still reads in the procedure phase stands in
+`ClauseSyntax` (`Binding/ClauseSyntax.cs`, one per compilation group), keyed by the model object. `ReportSectionBinder`
 (`Binding/ReportSectionBinder.cs`, `DataBinder.ReportSection`) is the binder: it binds the RD entries
 (`BindReportSection`), resolves them after the data division is built (`ResolveReports`, the `FilesResolved` pass of that
 name), makes a container's GLOBAL reports visible (`InheritContainerReports`) and answers the report-item refusal
 (`ReportEntryReferenceRefused`, §2023:13.8.6.2.3); it reaches the data binder's shared helpers (the clause-operand resolvers,
 the picture screens, the unique-id counter) through the `DataBinder` it is built with, which the later steps that extract
 those helpers replace one by one. `ReportScope` (`Binding/ReportScope.cs`, `DataBindState.Reports`) is the read side the binder
-writes: `Declared`, `Visible`, `Depth`, `NearestInScope` and the refused PRESENT WHEN conditions; it holds no binder, so it is
+writes: `Declared`, `Visible`, `Depth` and `NearestInScope`; it holds no binder, so it is
 what `DataBindResult` carries at step 11. (Listing step 6b, slice 5, kb/Work PB5932:) its names are the symbol table's: the
 report-names, the sum counters (their reference arm keeps the `FilesResolved` watermark gate) and the lookups over the report
 entries (`EntriesNamed`, which the one name-set resolver `SymbolTable.NearestInNameSet` reads ) moved into `SymbolTable.Reports.cs`, and every reference to them is
 `SymbolTable.Identify` (docs/rearchitecture/DESIGN-listing.md section 6.7.1).
 The code generator and the symbol table read `ReportScope`, a type in `WiseOwl.Cobol.Binding` beside
 `ReportModel`, so their new pairs are tolerated in §8.1's list, and the report-model Move removes them: it names
-`ReportScope.cs` in its Sites and moves the type to compiler.model with the report model types it holds (after the parse-context Extract cuts
-the parse-context key of its refused PRESENT WHEN set into a verdict on the report model, and `DataBinder.QualifierWalk`, the one SR4 qualifier walk it called, out of the binder: since listing step 6b's remainder slice 3 it is `SymbolTable.QualifierWalk`, private to the table, and the report-entry lookups are the table's too), while the Extract makes `DataBindResult` the
+`ReportScope.cs` in its Sites and moves the type with the report model types it holds (after `DataBinder.QualifierWalk`, the one SR4 qualifier walk it called, out of the binder: since listing step 6b's remainder slice 3 it is `SymbolTable.QualifierWalk`, private to the table, and the report-entry lookups are the table's too), while the Extract makes `DataBindResult` the
 carrier and leaves the type where it is; `StatementBinder`, in `Binding/Procedure/` (PB2347), reads it inside its own layer. `ReportSectionBinder` replaces `DataBinder` as the owner of the `Validation` pair
 (`VersionConformancePass`). The rules of an integer operand and of a level-number are binding's (`Binding/IntegerOperandRules.cs`,
 `Binding/IntegerSlot.cs`, `Binding/LevelNumberRules.cs`): the binder reads them, and the two passes that screen the raw tree

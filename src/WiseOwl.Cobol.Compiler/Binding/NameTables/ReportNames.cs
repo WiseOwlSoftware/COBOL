@@ -21,7 +21,7 @@ using ReportEntryLocation = DataBinder.ReportEntryLocation;
 /// writes the report scope it was made over (<see cref="ReportScope"/>), never the <c>DataBinder</c>. <paramref name="require"/>
 /// is the binder's watermark gate and <paramref name="dialectLevel"/> the edition's dialect level, the two facts its
 /// questions read.</summary>
-internal sealed class ReportNames(ElementEntries entries, ReportScope reports, Action<PassPhase, string> require, int dialectLevel)
+internal sealed class ReportNames(ElementEntries entries, ClauseSyntax syntax, ReportScope reports, Action<PassPhase, string> require, int dialectLevel)
 {
     // ── The report-names, the sum counters and the report group description entries (docs/rearchitecture/DESIGN-listing.md
     //    section 6.7.1, "Step 6b, slice 5"): the REPORT SECTION's names, private to the table; every reference is
@@ -64,7 +64,8 @@ internal sealed class ReportNames(ElementEntries entries, ReportScope reports, A
     internal void Declare(ReportModel model)
     {
         entries.Enter(NameClass.Report, model.Name, NameKeys.PositionOf(model.At), model, model.WrittenName);
-        EnterReportEntries(model.WrittenEntries);
+        EnterReportEntries(model.WrittenEntries.Select(e => syntax.ReportEntries[e]));
+        foreach (var entry in model.WrittenEntries) entries.Answer(entry, entries.EntryOf(syntax.ReportEntries[entry]));
         reports.Declare(model);
         if (!_ownReports.TryAdd(NameKeys.Key(model.Name), model)) _ownReports[NameKeys.Key(model.Name)].DescribedTwice = true;
         _visibleReports.TryAdd(NameKeys.Key(model.Name), model);
@@ -150,8 +151,9 @@ internal sealed class ReportNames(ElementEntries entries, ReportScope reports, A
     /// division and the report's declaration reach them): its entry stands at the entry's level-number, where the data map places it.
     /// A reference to a report group description entry's data-name competes with the ordinary data-names for uniqueness
     /// (§2023:8.4.2.2.3 SR1), so its class is <see cref="NameClass.Data"/>; the entry's symbol is the written entry, of which the report
-    /// group, a sum counter's family, a report entry's location and a SUM operand's family are each a view.</summary>
-    private void EnterReportEntries(IReadOnlyList<Core.ReportGroupEntryContext> groups)
+    /// group, a sum counter's family, a report entry's location and a SUM operand's family are each a view; the report's own
+    /// <see cref="ReportEntry"/> answers it (<see cref="Declare"/>).</summary>
+    private void EnterReportEntries(IEnumerable<Core.ReportGroupEntryContext> groups)
     {
         foreach (var entry in groups)
             if (!entries.EntryOf(entry).IsSet)
@@ -172,13 +174,14 @@ internal sealed class ReportNames(ElementEntries entries, ReportScope reports, A
         _ => _visibleReports.GetValueOrDefault(key),
     };
 
-    /// <summary>The candidates <paramref name="hits"/>, each with the entry of the written entry it is a view of.</summary>
-    private ReportCandidates<T>? CandidatesOf<T>(IReadOnlyList<T> hits, Func<T, Core.ReportGroupEntryContext> written) =>
+    /// <summary>The candidates <paramref name="hits"/>, each with the entry of the written entry it is a view of: the parse tree before the
+    /// report section binds, the report's own <see cref="ReportEntry"/> after.</summary>
+    private ReportCandidates<T>? CandidatesOf<T>(IReadOnlyList<T> hits, Func<T, object> written) =>
         hits.Count == 0 ? null : new(hits, [.. hits.Select(h => entries.EntryOf(written(h)))]);
 
     /// <summary>The entry of a VARYING counter: its declaring word, data-name-1 of the VARYING clause of the entry that declares it
     /// (<see cref="VaryingCounterNames.Declare"/>). A report counter is made per enclosing occurrence, so the declaration is its word.</summary>
-    internal SymbolId VaryingCounterEntry(VaryingCounterModel counter) => entries.EntryOf(counter.Word);
+    internal SymbolId VaryingCounterEntry(VaryingCounterModel counter) => entries.EntryOf(syntax.VaryingCounters[counter].Word);
 
     /// <summary>⛔ THE ONE LOOKUP OF A WRITTEN REPORT-GROUP REFERENCE: every report group the written head names
     /// (a qualified reference restricts the candidate reports to the one its report-name qualifier names, §2023:8.4.2.2.2 Format 1's
@@ -201,7 +204,7 @@ internal sealed class ReportNames(ElementEntries entries, ReportScope reports, A
                     found.Add((r, g));
         }
         if (reach == NameReach.Visible) found = reports.NearestInScope(found, f => f.Report);
-        return CandidatesOf(found, static f => f.Group.Entry!);
+        return CandidatesOf(found, static f => f.Group.Entry);
     }
 
     /// <summary>⛔ THE ONE NAME-AND-QUALIFIER LOOKUP OF A SUM COUNTER REFERENCE, behind the P6 Step-6
@@ -326,9 +329,9 @@ internal sealed class ReportNames(ElementEntries entries, ReportScope reports, A
     /// §2023:8.4.2.2.2 Format 1's file-report-qualifier), narrowed to the nearest declaring source element (§2023:8.4.6.2.1 GR3).
     /// The data division's lookups ask it with the written text they hold; its answers leave the table as facts
     /// (<see cref="EntryDeclarations"/>, <see cref="NearestEntryDeclaration"/>), never as entries.</summary>
-    private List<(ReportModel Report, ReportNamedEntry Entry)> EntriesNamed(string name, IReadOnlyList<string> qualifiers)
+    private List<(ReportModel Report, ReportEntry Entry)> EntriesNamed(string name, IReadOnlyList<string> qualifiers)
     {
-        var hits = new List<(ReportModel Report, ReportNamedEntry Entry)>();
+        var hits = new List<(ReportModel Report, ReportEntry Entry)>();
         foreach (var report in reports.Visible)
             foreach (var entry in report.NamedEntries)
                 if (CobolNames.Same(entry.Name, name)

@@ -70,45 +70,6 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 /// </summary>
 internal sealed class SendingValueTemp(BinderContext ctx)
 {
-    /// <summary>The §2023:15.4 temporary's description for a NUMERIC function-identifier value (a function-bearing
-    /// subscript's temporary is a different item — <c>StatementSite.SegmentTempPic</c>, the saturated integer
-    /// POSITION). §2023:15.4.1: "When native arithmetic is in effect, the
-    /// characteristics and representation of the returned value are defined by the implementor."
-    /// <para>21 integer digits × 9 fraction digits — 30 total, so the item takes the <c>Int128</c> wide tier
-    /// (<c>PicInfo.IsWide</c>, &gt;18 digits) and no function value a program can consume overflows it; the
-    /// fraction is carried because a scale-0 temp would TRUNCATE, turning a legal non-integer result into a
-    /// different value. 9 is also the working scale an intrinsic renders at when no receiver widens it
-    /// (<c>ReceiverContext</c>).</para>
-    /// <para>⛔ IT IS THE NOMINAL RETURNED-VALUE ITEM (DOC-A.1-92: the extremes IN-ARITHMETIC-RANGE tests) AND NEITHER THE
-    /// TEMPORARY <c>FUNCTION LENGTH</c> MEASURES NOR THE INTERMEDIATE THAT CARRIES A VALUE TO ITS RECEIVERS. The temporary
-    /// whose size LENGTH answers is the one DISPLAY shows, <c>FunctionValueField</c>, whose description follows the function
-    /// and its value, so no one item's extremes exist and the class condition reads this nominal one. The
-    /// value carried to receivers has no item at all (<see cref="Hold"/>), because a receiver of more than 9 fraction digits is owed the digits a
-    /// single-receiver MOVE stores.</para>
-    /// <para>⛔ ITS USAGE DISPLAY IS THE IMPLEMENTOR'S REPRESENTATION, NEVER A §2023:15.2 DESCRIPTION
-    /// (docs/CONFORMANCE.md D-FNUSE). §2023:15.4.1 leaves "the characteristics and representation of the returned value" to
-    /// the implementor and §2023:15.2 4), 5) and 6) state no usage for a numeric, integer or index function's item; the
-    /// representation here only gives that nominal item its digit capacity (DOC-A.1-92). The question
-    /// "described … as usage display or national" that §2023:8.8.4.2.5, §2023:14.9.43.3 SR1 and §2023:14.9.22.3 SR2 ask is asked of the
-    /// operand AS WRITTEN, through <c>IntrinsicSig.ImplicitUsageOf</c> (<see cref="OperandUsage.FunctionIsNotDisplayOrNational"/>),
-    /// and no admission rule reads this description.</para></summary>
-    internal static readonly PicInfo FunctionValuePic =
-        new(PicCategory.Numeric, Usage.Display, Length: ReturnedIntegerDigits + ReturnedFractionDigits,
-            Digits: ReturnedIntegerDigits + ReturnedFractionDigits, Scale: ReturnedFractionDigits, Signed: true);
-
-    /// <summary>The integer digits of <see cref="FunctionValuePic"/>.</summary>
-    private const int ReturnedIntegerDigits = 21;
-
-    /// <summary>The fraction digits of <see cref="FunctionValuePic"/>.</summary>
-    private const int ReturnedFractionDigits = 9;
-
-    /// <summary>The §2023:15.4 temporary's description for an INTEGER function's returned value (§2023:15.2 GR5 — "no
-    /// digits to the right of the decimal point"): the same 30-digit wide tier as <see cref="FunctionValuePic"/>,
-    /// at scale 0, so the temporary's literal-form text image (DOC-A.1-92) is the integer the function renders
-    /// directly, with no fraction digits.</summary>
-    internal static readonly PicInfo IntegerFunctionValuePic =
-        new(PicCategory.Numeric, Usage.Display, Length: 30, Digits: 30, Scale: 0, Signed: true);
-
     /// <summary>Materialize <paramref name="op"/>'s value into the implementor's intermediate result item and
     /// return the <see cref="Place"/> holding it, or <see langword="null"/> when the operand needs no
     /// materialization (a literal / figurative constant). The store registers as a statement-scoped PRE-op on the shared

@@ -20,6 +20,9 @@ internal static class DiagnosticCursorAt
     public static DiagnosticCursorScope At(this IDiagnosticSink sink, IToken? token) =>
         sink.At(ExpansionToken.CursorOf(token));   // the one token-to-cursor rule, the expansion's region included
 
+    /// <summary>Position at a report group description entry (null ⇒ no change of position, an empty scope).</summary>
+    public static DiagnosticCursorScope At(this IDiagnosticSink sink, ReportEntry? entry) => sink.At(entry?.At ?? default);
+
     /// <summary>Position at a bound data item's declaring entry (<see cref="Model.DataItem.DeclaredAt"/>) — the
     /// post-build model passes' form.</summary>
     public static DiagnosticCursorScope At(this IDiagnosticSink sink, Model.DataItem item) => sink.At(item.DeclaredAt);

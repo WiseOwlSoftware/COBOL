@@ -1,10 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Frontend.Parsing;
-
 namespace WiseOwl.Cobol.Compiler.Binding;
-
-using Core = CobolParserCore;
 
 /// <summary>
 /// The report description entries ONE source element can name, and what a reference to them asks (docs/rearchitecture/
@@ -72,10 +68,4 @@ public sealed class ReportScope
         _visible.Add(report);
         _inherited[report] = depth;
     }
-
-    /// <summary>The §2023:13.15.3 SR16 scan (<c>ReportResolver.CheckConditionOperands</c>) refused this PRESENT WHEN
-    /// condition and named its rule; the procedure phase does not bind it (one verdict per refusal).</summary>
-    internal bool PresentWhenRefused(Core.ConditionContext cond) => _refusedPresentWhen.Contains(cond);
-    internal void RefusePresentWhen(Core.ConditionContext cond) => _refusedPresentWhen.Add(cond);
-    private readonly HashSet<Core.ConditionContext> _refusedPresentWhen = new(ReferenceEqualityComparer.Instance);
 }

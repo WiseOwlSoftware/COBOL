@@ -19,7 +19,7 @@ using WiseOwl.Cobol.Frontend.Cst;
 /// §2023:14.9.46 TERMINATE; REPORT_WRITER_DESIGN §5): the three verb binders over the bound
 /// <see cref="ReportModel"/>s, the LINE-COUNTER / PAGE-COUNTER reference interception (§2023:8.4.3.15 — the
 /// registers are RWCS state, never storage; the <c>BoundLinageCounterRef</c> precedent), and the report-section
-/// PRESENT WHEN / VARYING expression binding (§2023:13.18.41/§2023:13.18.64 — parse contexts captured at data bind,
+/// PRESENT WHEN / VARYING expression binding (§2023:13.18.41/§2023:13.18.64 — written operands captured at data bind,
 /// bound HERE through the host's ONE condition/expression binders). P7 Step 10f collaborator; the host is
 /// consumed only by <see cref="BindReportGroupClauses"/> (the standard (ctx, host) collaborator shape). The
 /// receiving-side counter guard (<c>ResolveReceiving</c>) did NOT ride along — it is the shared receiving
@@ -27,6 +27,9 @@ using WiseOwl.Cobol.Frontend.Cst;
 /// </summary>
 internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext host)
 {
+    /// <summary>What the report section's clauses wrote, read as each operand binds.</summary>
+    private readonly ClauseSyntax _syntax = ctx.Data.ClauseSyntax;
+
     /// <summary>Bind every report-section PRESENT WHEN condition (ISO §2023:13.18.41 Format 1) and VARYING FROM/BY
     /// expression (§2023:13.18.64) captured on this unit's report models — once per unit bind, through the ONE
     /// <c>ConditionBinder</c> / expression binder. Each DISTINCT condition context binds exactly once (an
@@ -48,19 +51,20 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
         // A condition is bound once per written clause, except that a condition naming a VARYING counter binds once per
         // DECLARING occurrence of that counter: a replayed entry (OCCURS, §2023:13.18.38 Format 3) declares a counter of its own
         // per repetition, and the condition must read the one its field's repetition owns (§2023:13.18.64.4 GR3).
-        var memo = new Dictionary<(Core.ConditionContext, string), BoundCondition>();   // parse contexts compare by reference
+        var memo = new Dictionary<(ReportPresentWhen, string), BoundCondition>();   // a written clause is one object
         var entry = host.Window.Mark;
-        BoundCondition Bind(Core.ConditionContext c)
+        BoundCondition Bind(ReportPresentWhen c)
         {
-            using var at = ctx.Edition.At(c);
+            var condition = _syntax.PresentWhenConditions[c];
+            using var at = ctx.Edition.At(condition);
             string scopeKey = ctx.Refs.ReportSite.Varyings is { } scope
-                ? string.Join(",", scope.Where(v => ReportGroupRules.HasWord(c, v.Name)).Select(v => v.Uid)) : "";
+                ? string.Join(",", scope.Where(v => c.Words.Contains(v.Name)).Select(v => v.Uid)) : "";
             // A condition §2023:13.15.3 SR16 refused at data bind was reported there, under its rule; binding it would word
             // the same report-section reference again under §2023:13.8.6.2.3.
             if (!memo.TryGetValue((c, scopeKey), out var b))
-                memo[(c, scopeKey)] = b = ctx.Data.State.Reports.PresentWhenRefused(c)
+                memo[(c, scopeKey)] = b = c.Refused
                     ? BoundFailure.Refused<BoundConditionError>(ctx.Edition, "a PRESENT WHEN condition refused by ISO §2023:13.15.3 SR16")
-                    : PerEvaluation(() => host.Cond.BindCondition(c));
+                    : PerEvaluation(() => host.Cond.BindCondition(condition));
             return b;
         }
         var reports = ctx.Data.State.Reports.Declared;
@@ -120,17 +124,17 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
     /// PAGE-COUNTER is qualified implicitly by the name of the report in whose report description entry the reference
     /// is made"; §2023:13.18.53.3 SR4 — a sum counter "defined in the current report") and the VARYING counters of the
     /// entry being bound (§2023:13.18.64.3 SR2 — "only within the current entry or a subordinate entry").</summary>
-    private void BindReportClauses(ReportModel r, Func<Core.ConditionContext, BoundCondition> Bind)
+    private void BindReportClauses(ReportModel r, Func<ReportPresentWhen, BoundCondition> Bind)
     {
         using var inReport = ctx.Resolving(ctx.Refs.At(new ReportSite(r, Varyings: null)));
-        if (r.Code is { Identifier: { } codeIdentifier, Refused: false } code) BindCodeIdentifier(r, code, codeIdentifier);
+        if (r.Code is { Refused: false } code && _syntax.CodeIdentifiers.TryGetValue(code, out var codeIdentifier)) BindCodeIdentifier(r, code, codeIdentifier);
         foreach (var g in r.Groups)
             foreach (var ln in g.Lines)
             {
-                BindPresentWhen(ln.PresentWhenCtxs, ln.PresentWhen, ln.PresentCounters, Bind);
+                BindPresentWhen(ln.PresentWhenClauses, ln.PresentWhen, ln.PresentCounters, Bind);
                 foreach (var f in ln.Fields)
                 {
-                    BindPresentWhen(f.PresentWhenCtxs, f.PresentWhen, f.PresentCounters, Bind);
+                    BindPresentWhen(f.PresentWhenClauses, f.PresentWhen, f.PresentCounters, Bind);
                     BindCounters(f.Varyings);
                     // The field's operands see every counter in scope at the field (SR2).
                     using var scope = ctx.InVaryingScope(ScopeOf(f.Varyings.Select(u => u.Counter)));
@@ -145,14 +149,14 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
         foreach (var o in r.ItemOccurrences)
         {
             if (o.Sum is not null) continue;
-            BindPresentWhen(o.PresentWhenCtxs, o.PresentWhen, o.PresentCounters, Bind);
+            BindPresentWhen(o.PresentWhenClauses, o.PresentWhen, o.PresentCounters, Bind);
             BindCounters(o.Varyings);
             using var scope = ctx.InVaryingScope(ScopeOf(o.Varyings.Select(u => u.Counter)));
             if (o.Source is not null) BindSourceOperands(r, [o.Source]);
         }
         foreach (var s in r.Sums)
         {
-            BindPresentWhen(s.PresentWhenCtxs, s.PresentWhen, s.PresentCounters, Bind);
+            BindPresentWhen(s.PresentWhenClauses, s.PresentWhen, s.PresentCounters, Bind);
             BindCounters(s.Varyings);
             // SUM addends (§2023:13.18.54.3 SR5). An addend written as identifier-1 is an
             // ORDINARY IDENTIFIER (§2023:8.4.3.1.2 Format 2, qualified-data-name-with-subscripts), so its VALUE
@@ -169,11 +173,11 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
             // addition renders under the one arithmetic.
             var addends = s.Terms.SelectMany(t => t.Addends).Where(a => !a.Rejected).ToList();
             s.NativeArithmetic = ctx.SumClauseArithmetic(
-                addends.Where(a => !a.Rolled).Select(a => (Antlr4.Runtime.Tree.IParseTree)a.Ctx),
+                addends.Where(a => !a.Rolled).Select(a => (Antlr4.Runtime.Tree.IParseTree)_syntax.SumAddends[a].Operand),
                 addends.Where(a => a.Rolled).SelectMany(a => a.RolledFrom).Select(o => o.Source switch
                 {
-                    FieldReferenceSource reference => (Antlr4.Runtime.Tree.IParseTree?)reference.Ref,
-                    FieldComputeSource compute => compute.Ctx,
+                    FieldReferenceSource reference => (Antlr4.Runtime.Tree.IParseTree?)_syntax.SourceIdentifiers[reference],
+                    FieldComputeSource compute => _syntax.SourceExpressions[compute].Operand,
                     _ => null,   // a counter, a VALUE literal: no native usage
                 }).OfType<Antlr4.Runtime.Tree.IParseTree>());
             using var arithmetic = s.NativeArithmetic is { } native ? ctx.InOperationArithmetic(native) : (Scoped<bool>.RestoreScope?)null;
@@ -181,13 +185,13 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
                 foreach (var a in t.Addends)
                     if (!a.Rejected && !a.Rolled)   // a rolled total's value is its entry's (RolledValues), not an expression of its own
                     {
-                        using var at = ctx.Edition.At(a.Ctx);
-                        a.Value = PerEvaluation(() => host.Expr.BindExpr(a.Ctx));
+                        using var at = ctx.Edition.At(a.At);
+                        a.Value = PerEvaluation(() => host.Expr.BindExpr(_syntax.SumAddends[a].Operand));
                     }
             // The SUM clause's own ROUNDED phrase (§2023:13.18.54.2's trailing rounded-phrase) — §2023:13.18.54.4 GR4
             // computes the counter's delivery to the printable item "according to the general rules for the
             // COMPUTE statement with the ROUNDED phrase". Same §2023:14.7.4 reader as SOURCE's.
-            s.Rounding = host.Resultant.RoundingOf(s.Rounded);
+            s.Rounding = host.Resultant.RoundingOf(_syntax.SumRoundedPhrases.GetValueOrDefault(s));
         }
     }
 
@@ -208,8 +212,9 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
             // ScreenReportVaryingClauses; it binds in the same scope so the refusal is not followed by a second, misleading
             // "not defined".)
             using var scope = ctx.InVaryingScope(ScopeOf(v.Enclosing.Concat(v.Group)));
-            if (v.FromCtx is { } fc) v.From = PerEvaluation(() => host.Expr.BindExpr(fc));
-            if (v.ByCtx is { } bc) v.By = PerEvaluation(() => host.Expr.BindExpr(bc));
+            var (_, from, by) = _syntax.VaryingCounters[v];
+            if (from is not null) v.From = PerEvaluation(() => host.Expr.BindExpr(from));
+            if (by is not null) v.By = PerEvaluation(() => host.Expr.BindExpr(by));
         }
     }
 
@@ -217,14 +222,14 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
     /// §2023:13.18.64.3 SR2 lets a counter be referenced "only within the current entry or a subordinate entry", so a
     /// condition written on entry E sees the counters among <paramref name="counters"/> that E or an entry enclosing E declares —
     /// not those of an entry subordinate to E, which the chain reaches only because it is composed with E's.</summary>
-    private void BindPresentWhen(List<Core.ConditionContext> ctxs, List<BoundCondition> bound,
-        IReadOnlyList<ReportVaryingUse> counters, Func<Core.ConditionContext, BoundCondition> Bind)
+    private void BindPresentWhen(List<ReportPresentWhen> clauses, List<BoundCondition> bound,
+        IReadOnlyList<ReportVaryingUse> counters, Func<ReportPresentWhen, BoundCondition> Bind)
     {
         BindCounters(counters);
-        foreach (var c in ctxs)
+        foreach (var c in clauses)
         {
-            var written = WrittenOn(c);
-            var visible = counters.Where(u => Declares(u.Counter.Entry, written)).Select(u => u.Counter).ToList();
+            var written = WrittenOn(_syntax.PresentWhenConditions[c]);
+            var visible = counters.Where(u => Declares(_syntax.ReportEntries[u.Counter.Entry], written)).Select(u => u.Counter).ToList();
             using var scope = ctx.InVaryingScope(visible.Count > 0 ? ScopeOf(visible) : null);
             bound.Add(Bind(c));
         }
@@ -275,8 +280,8 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
             {
                 case FieldReferenceSource { Rejected: false, Value: null } rs:
                 {
-                    using var at = ctx.Edition.At(rs.Ref);
-                    var (operand, steps) = WithSteps(() => SourceIdentifierOperand(rs.Ref));
+                    using var at = ctx.Edition.At(rs.At);
+                    var (operand, steps) = WithSteps(() => SourceIdentifierOperand(_syntax.SourceIdentifiers[rs]));
                     rs.Steps = steps;
                     // identifier-1 is a data item, so an index-name is no sender (§2023:13.18.53.3 SR2 — a MOVE shall be
                     // valid, and §2023:13.18.38.3 SR7 admits an index-name in no MOVE).
@@ -287,9 +292,10 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
                 }
                 case FieldComputeSource { Rejected: false, Value: null } cs:
                 {
-                    using var at = ctx.Edition.At(cs.Ctx);
-                    (cs.Value, cs.Steps) = WithSteps(() => host.Expr.BindExpr(cs.Ctx));
-                    cs.Rounding = host.Resultant.RoundingOf(cs.Rounded);
+                    using var at = ctx.Edition.At(cs.At);
+                    var (expression, rounded) = _syntax.SourceExpressions[cs];
+                    (cs.Value, cs.Steps) = WithSteps(() => host.Expr.BindExpr(expression));
+                    cs.Rounding = host.Resultant.RoundingOf(rounded);
                     break;
                 }
             }

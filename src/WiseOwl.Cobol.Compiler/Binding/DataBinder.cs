@@ -375,6 +375,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// a TYPE expansion's, the parameter-name screen of <c>OoExpansion</c>), which is a group of its own.</summary>
     internal SourceElementScopes? Elements { get; set; }
 
+    /// <summary>The group's parse trees behind the report descriptions and VARYING counters (<see cref="SourceElementScopes.ClauseSyntax"/>).</summary>
+    internal ClauseSyntax ClauseSyntax => field ??= Elements?.ClauseSyntax ?? new ClauseSyntax();
+
     /// <summary>The group's §2023:12.3.8.3 SR6 / SR9 / SR16 REPOSITORY specifier answers (<see cref="RepositorySpecifierAnswers"/>),
     /// seeded by <c>BindSession.NewDataBinder</c>; null for a binder outside every compilation group, which asks none.</summary>
     internal RepositorySpecifierAnswers? RepositoryAnswers { get; set; }

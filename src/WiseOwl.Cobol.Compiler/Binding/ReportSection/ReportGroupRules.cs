@@ -126,6 +126,21 @@ internal static class ReportGroupRules
     /// (case-insensitive) — the VARYING-counter / report-section-name reference scans.</summary>
     internal static bool HasWord(Antlr4.Runtime.Tree.IParseTree tree, string word) => FindWord(tree, word) is not null;
 
+    /// <summary>The words <paramref name="tree"/> writes, as the model keeps them (<see cref="WrittenWords"/>): it contains exactly the words
+    /// <see cref="HasWord"/> finds.</summary>
+    internal static WrittenWords WordsOf(Antlr4.Runtime.Tree.IParseTree tree)
+    {
+        var words = new List<string>();
+        Read(tree);
+        return new WrittenWords(words);
+
+        void Read(Antlr4.Runtime.Tree.IParseTree node)
+        {
+            if (node is Antlr4.Runtime.Tree.ITerminalNode t) { words.Add(t.GetText()); return; }
+            for (int i = 0; i < node.ChildCount; i++) Read(node.GetChild(i));
+        }
+    }
+
     /// <summary>The first word terminal of <paramref name="tree"/> spelled <paramref name="word"/>, or null.</summary>
     private static Antlr4.Runtime.Tree.ITerminalNode? FindWord(Antlr4.Runtime.Tree.IParseTree tree, string word)
     {

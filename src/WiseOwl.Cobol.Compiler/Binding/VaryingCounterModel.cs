@@ -2,7 +2,6 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Frontend.Parsing;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
@@ -19,14 +18,11 @@ public abstract class VaryingCounterModel
     /// <summary>Data-name-1, as written.</summary>
     public required string Name { get; init; }
 
-    /// <summary>The word that declares the counter, data-name-1 of the clause: the declaration's entry in the element's symbol entries.</summary>
-    public required CobolParserCore.CobolWordContext Word { get; init; }
+    /// <summary>The words arithmetic-expression-1 writes, or null when the FROM phrase is absent (GR3 a: 1).</summary>
+    public WrittenWords? FromWords { get; init; }
 
-    /// <summary>Arithmetic-expression-1, or null when the FROM phrase is absent (GR3 a: 1).</summary>
-    public CobolParserCore.ArithmeticExpressionContext? FromCtx { get; init; }
-
-    /// <summary>Arithmetic-expression-2, or null when the BY phrase is absent (GR3 b: 1).</summary>
-    public CobolParserCore.ArithmeticExpressionContext? ByCtx { get; init; }
+    /// <summary>The words arithmetic-expression-2 writes, or null when the BY phrase is absent (GR3 b: 1).</summary>
+    public WrittenWords? ByWords { get; init; }
 
     /// <summary>The compilation-unique identity of the counter, the ordinal of its <see cref="Local"/>.</summary>
     public required int Uid { get; init; }
