@@ -28,9 +28,10 @@ public sealed record BoundCallArg(CobolPassMode Mode, Place? Place, BoundOperand
     /// <summary>Whether a SET statement sends this argument, a function-pointer data item or a function-address-identifier, into the record allocated for the
     /// formal parameter, and so §2023:14.9.39.4 GR14 screens its address: BY VALUE (§2023:14.2.3 GR10), and BY CONTENT to an element
     /// whose formal the activating element knows (GR9's second regime; the first allocates a record "without conversion" and names
-    /// no statement). BY REFERENCE shares the storage and sends nothing.</summary>
+    /// no statement). An address whose function is located at run time is screened by the activation, which knows the formal in every case.
+    /// BY REFERENCE shares the storage and sends nothing.</summary>
     public bool IsSetFunctionPointer => (Place is { Item.Pic.Category: PicCategory.FunctionPointer } || Address is { Function: not null })
-        && (Mode is CobolPassMode.Value || Mode is CobolPassMode.Content && Formal is not null);
+        && (Mode is CobolPassMode.Value || Mode is CobolPassMode.Content && (Formal is not null || Address is { LocatesFunctionAtRunTime: true }));
 
     /// <summary>A <b>boolean-expression-1</b> argument (ISO §2023:14.9.4.2 Format 2): the third of
     /// the BY CONTENT brace's four operand shapes, and the one the BY VALUE brace deliberately does not print.
@@ -71,7 +72,8 @@ public sealed record BoundCallArg(CobolPassMode Mode, Place? Place, BoundOperand
 
     /// <summary>The argument's §2023:14.8.2 description (<c>ActivationDescriptions.OfCallArgument</c>) when the activated
     /// program is not a definition this compilation group compiles (<see cref="BoundCallProgram.CalleeCompiledHere"/>
-    /// false): what §2023:14.9.4.4 GR3d compares with the activated program's registered formal at call initiation. Null otherwise, and for an omitted argument.</summary>
+    /// false), or when the argument is the address of a function located at run time (<see cref="BoundAddressOperand.LocatesFunctionAtRunTime"/>), whose signature no
+    /// compilation can compare: what §2023:14.9.4.4 GR3d compares with the activated program's registered formal at call initiation. Null otherwise, and for an omitted argument.</summary>
     public WiseOwl.Cobol.Runtime.ActivationDescription? Description { get; init; }
 
     /// <summary>The argument with <paramref name="held"/>, its operand as <c>OperandOrder</c> holds it against a later argument's activation

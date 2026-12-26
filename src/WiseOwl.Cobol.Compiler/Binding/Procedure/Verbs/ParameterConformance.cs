@@ -260,13 +260,12 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBindConte
         // `LA=0000` (a wrong answer on source the standard says is in error, with no diagnostic).
         // The message cites §2023:14.8.2 as a whole, as the BY REFERENCE arm does: the reason names its own subclause,
         // §2023:14.8.2.3.3 for an elementary formal, §2023:14.8.2.2 SR2 for a group one.
+        if (arg.Mode is CobolPassMode.Content && GateFigurativeEdition(formal, arg.Value, $"{site.Callee} argument {position}")) return;
         if (arg.Mode is CobolPassMode.Content or CobolPassMode.Value && ContentConformanceReason(formal, arg) is { } cwhy)
             ctx.Edition.Error(DiagnosticArms.CallArgumentConformance.ArgumentDoesNotConformFormalParameter2.For(site.Conformance),
                 site.Callee, position, arg.Place is { } cp ? $"'{cp.Item.DisplayName}'" : "the value operand", formal.DisplayName,
                 arg.Mode is CobolPassMode.Value ? "BY VALUE" : "BY CONTENT", cwhy,
                 EditionInfo.Designated(CallSyntaxRules.Conformance(ctx.Edition.Edition)), site.ImportingRule);
-        else if (arg.Mode is CobolPassMode.Content)
-            GateFigurativeEdition(formal, arg.Value, $"{site.Callee} argument {position}");
     }
 
     /// <summary>§2023:14.9.25.3 SR5's edition rows for a figurative argument by content. §2023:14.8.2.3.3 rule 2
@@ -274,27 +273,29 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBindConte
     /// operand and the corresponding formal parameter as the receiving operand", so HIGH-VALUE, LOW-VALUE, QUOTE and a
     /// non-digit ALL literal BY CONTENT into a numeric-edited formal are under the rows the written MOVE is under: valid
     /// through 2014 and COBOL0902 at 2023 (QUOTE obsolete from 2014). The activation relation
-    /// (<see cref="ContentConformanceReason"/>) does not depend on the edition and asks only the flat refusals (SPACE, ZERO, boolean
-    /// characters, Table 16), so the rows are asked here, after it passed, through the one body every asker of the MOVE
+    /// (<see cref="ContentConformanceReason"/>) refuses the same pairs at the same editions, but has no row that <c>--permissive</c> makes a warning, so a
+    /// pair these rules decide is reported here and the relation is not asked, through the one body every asker of the MOVE
     /// rules shares (<see cref="FigurativeAssociation.GateSr5"/>); CALL AS NESTED, a user-defined function (both through
     /// <see cref="CheckArgument"/>) and INVOKE (<c>InvocationArgumentBinder.Bind</c>) are one rule over four activated
     /// elements (§2023:14.8.2.3.3 rule 2) and call this one method.
     /// <para>A NUMERIC formal is rule 2 a)'s COMPUTE, which takes no figurative but ZERO whatever the edition, so the
     /// relation has refused the pair and no row is asked; a group formal is §2023:14.8.2.2 SR2's conversion-free group move,
-    /// which SR5 does not reach. A call whose activated program is located by name at run time has no formal here (and no
-    /// run-time lane carries an edition): its argument is the activation boundary's.</para></summary>
+    /// which SR5 does not reach. A call whose activated program is located by name at run time has no formal here:
+    /// its argument is the activation boundary's, which asks the relation at the edition of the running element.</para></summary>
     /// <param name="formal">The corresponding formal parameter.</param>
     /// <param name="value">The argument's operand (null for an argument with storage, which is no figurative).</param>
     /// <param name="subject">How the diagnostic names the argument, e.g. <c>CALL … AS NESTED argument 2</c>.</param>
-    internal void GateFigurativeEdition(DataItem formal, BoundOperand? value, string subject)
+    /// <returns>Whether these rules decide the pair, reported or not.</returns>
+    internal bool GateFigurativeEdition(DataItem formal, BoundOperand? value, string subject)
     {
-        if (!ChecksConformance) return;
-        if (value is null || FigurativeAssociation.Sr5FigurativeText(value) is not { } figText) return;
+        if (!ChecksConformance) return false;
+        if (value is null || FigurativeAssociation.Sr5FigurativeText(value) is not { } figText) return false;
         if (formal.Pic is not { Category: PicCategory.NumericEdited }
-            || FigurativeAssociation.Sr5ReceiverOf(formal) is not { } receiver) return;
+            || FigurativeAssociation.Sr5ReceiverOf(formal) is not { } receiver) return false;
         FigurativeAssociation.GateSr5(ctx.Edition.Edition, ctx.Edition.Sink, value, receiver.Category, receiver.Integer,
             $"{subject}: {figText} BY CONTENT to formal parameter '{formal.DisplayName}' "
             + $"(the MOVE {EditionInfo.Designated(Clauses.ByContent)} rule 2 d) requires to be valid)");
+        return true;
     }
 
     /// <summary>ISO §2023:14.8.2.3.2 / §2023:14.8.2.2 for a BY REFERENCE argument, asked of the one relation:
@@ -433,7 +434,7 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBindConte
             return WiseOwl.Cobol.Compiler.Oo.OoConformance.ObjectReferenceContentMismatch(host.OoClasses, formalPic, argumentPic,
                 invokedWith, WiseOwl.Cobol.Compiler.Oo.OoConformance.SetRules(ctx.Edition.Edition),
                 WiseOwl.Cobol.Compiler.Binding.Model.ConformanceChapter.Of(ctx.Edition.Edition));
-        if (WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.OfCallArgument(arg, prototypeRestriction: null, host.OoClasses)
+        if (WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.OfCallArgument(arg, ctx.Symbols.Prototypes.RestrictionOf(arg.Address), host.OoClasses, ctx.Edition.Edition)
             is not { } a)
             return arg.Place is { } p ? ItemDescriptions.NoDescriptionReason(p.Item, "argument")
                 : null;

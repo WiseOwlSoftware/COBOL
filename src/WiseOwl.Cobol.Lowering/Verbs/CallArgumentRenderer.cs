@@ -95,8 +95,9 @@ internal sealed class CallArgumentRenderer(EmitContext ctx, NumericRenderer num,
         // never be updated even when passed by reference"). The mode still rides the wire for the activated element's adapters.
         if (a.Address is { } address)
         {
-            var value = record.SetAddress(sender, a.Formal, ptr.AddressOperand(address, callArgument: true));
-            return NewArg(a.Mode, address.Data is null ? Cell(value.Type, value) : Cell(Pointer, AsPointer(value)));
+            var value = record.SetAddress(sender, ptr.AddressOperand(address, callArgument: true));
+            var argument = NewArg(a.Mode, address.Data is null ? Cell(value.Type, value) : Cell(Pointer, AsPointer(value)));
+            return address.LocatesFunctionAtRunTime && a.IsSetFunctionPointer ? ptr.SentByActivation(argument) : argument;
         }
         return ValueArg(a, ref approximateReal);
     }
@@ -155,7 +156,7 @@ internal sealed class CallArgumentRenderer(EmitContext ctx, NumericRenderer num,
                 CallCrossing.Text => Cell(Text, images.WholeContent(p, images.ContentImage(p))),
                 // Native and Managed both snapshot the storage's own value into a detached cell of its own carrier: GR9/GR10's allocated record, whose filling is "a COMPUTE
                 // statement without the ROUNDED phrase" for a numeric formal and "a SET statement" for one of class object or pointer.
-                _ => Cell(p.Item.ElementTreeType(), record.SetAddress(sender, a.Formal, CarrierRead(p))),
+                _ => Cell(p.Item.ElementTreeType(), record.SetAddress(sender, CarrierRead(p))),
             };
         var argument = NewArg(a.Mode, Forwarded(probe, snapshot), profile, atoms, contentRecord);
         // an OCCURS DEPENDING group's length by content is its current one (§2023:14.8.2.2), which the image of packed occurrences does not tell

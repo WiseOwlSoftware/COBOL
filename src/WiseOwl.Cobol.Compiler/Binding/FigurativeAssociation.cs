@@ -1,8 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
@@ -106,6 +108,8 @@ public static class FigurativeAssociation
     /// (<c>VersionConformancePass.GateInitialize</c>, §2023:14.9.20.3 SR4), and a figurative argument BY CONTENT into the
     /// formal parameter §2023:14.8.2.3.3 rule 2 d) gives the MOVE rules (<c>ParameterConformance.GateFigurativeEdition</c>, CALL,
     /// INVOKE and a user-defined function alike). A fourth asker calls this body; the rows are never spelled elsewhere.
+    /// <para>Which rule decides the pair is <see cref="MoveValidity.NumericRuleOf"/>'s answer, which the check of an argument at run time reads too. A row says what
+    /// the edition and <c>--permissive</c> make of that rule.</para>
     /// <para>§2023:8.3.3.6.3 SR3 is asked first, and it is not a §2023:14.9.25.3 SR5 row: a multi-character
     /// <c>ALL literal</c> associated with a numeric or numeric-edited item is SR3's, whose edition edge (removed
     /// 2002) is not §2023:14.9.25.3 SR5's (removed 2023), §2023:14.9.25.3 SR5's digit-only exception has no length qualifier, so <c>ALL "57"</c>
@@ -115,22 +119,29 @@ public static class FigurativeAssociation
     public static void GateSr5(EditionInfo edition, IDiagnosticSink sink, BoundOperand source,
         PicCategory receiverCategory, bool integerReceiver, string where)
     {
-        if (GateSr3(edition, sink, source, receiverCategory, where)) return;
-        if (source is BoundAllLiteral { IsDigitOnly: true } && integerReceiver)
-            // SR5's surviving exception: valid everywhere, obsolete at 2023 (0903; SR5 NOTE / Annex F.2).
-            ConstructRegistry.Check(edition, sink, Constructs.MoveAllDigitIntegerObsolete2023, where);
-        else if (receiverCategory is PicCategory.NumericEdited)
-            // The archaic and obsolete lists of 2002 and 2014 name NUMERIC items alone (§2002:G.1 item 2; §2014:F.1 item 2, F.2 item 3);
-            // 2023 prohibits the move to a numeric-edited item with the rest (§2023:14.9.25.3 SR5; §2023:E.2 item 1), so its row has the
-            // removal edge and no earlier flag.
-            ConstructRegistry.Check(edition, sink, Constructs.MoveFigurativeNumericEditedRemoved2023, where);
-        else if (source is BoundFigurative { Kind: 'Q' })
-            // QUOTE→numeric: obsolete 2014 (Annex E.2 item 21) then removed 2023 (dual-window row).
-            ConstructRegistry.Check(edition, sink, Constructs.MoveQuoteNumericObsolete2014, where);
-        else
-            // Every other shape (HIGH-VALUE, LOW-VALUE, a non-digit ALL literal; SPACE never reaches here), removed by
-            // ISO 2023 (Annex E.2 item 1 bullet 1; 0902).
-            ConstructRegistry.Check(edition, sink, Constructs.MoveAlphanumericFigurativeRemoved2023, where);
+        var receiver = receiverCategory is PicCategory.NumericEdited ? Table16Category.NumericEdited
+            : integerReceiver ? Table16Category.NumericInteger : Table16Category.NumericNoninteger;
+        switch (MoveValidity.NumericRuleOf(MoveTable16.FigurativeSenderOf(source), receiver))
+        {
+            case NumericFigurativeRule.MultiCharacterAll:
+                GateSr3(edition, sink, source, receiverCategory, where);
+                break;
+            case NumericFigurativeRule.DigitsToInteger:
+                // SR5's surviving exception: valid everywhere, obsolete at 2023 (0903; SR5 NOTE / Annex F.2).
+                ConstructRegistry.Check(edition, sink, Constructs.MoveAllDigitIntegerObsolete2023, where);
+                break;
+            case NumericFigurativeRule.Alphanumeric:
+                // The archaic and obsolete lists of 2002 and 2014 name numeric items alone (§2002:G.1 item 2; §2014:F.1 item 2, F.2 item 3);
+                // 2023 prohibits the move to a numeric-edited item with the rest (§2023:14.9.25.3 SR5; §2023:E.2 item 1), so its row has the
+                // removal edge and no earlier flag. QUOTE to a numeric item is obsolete in 2014 (Annex E.2 item 21) and removed in 2023; every other
+                // shape (HIGH-VALUE, LOW-VALUE, an ALL literal) is removed in 2023 (Annex E.2 item 1).
+                ConstructRegistry.Check(edition, sink, receiverCategory is PicCategory.NumericEdited ? Constructs.MoveFigurativeNumericEditedRemoved2023
+                    : source is BoundFigurative { Kind: 'Q' } ? Constructs.MoveQuoteNumericObsolete2014
+                    : Constructs.MoveAlphanumericFigurativeRemoved2023, where);
+                break;
+            case NumericFigurativeRule.Space or NumericFigurativeRule.None:
+                break;   // SPACE is refused at every edition (MoveValidity.FigurativeRefusal), and ZERO is a numeric value here
+        }
     }
 
     /// <summary>The one gate for §2023:8.3.3.6.3 SR1a's all half: "If the literal is restricted to a

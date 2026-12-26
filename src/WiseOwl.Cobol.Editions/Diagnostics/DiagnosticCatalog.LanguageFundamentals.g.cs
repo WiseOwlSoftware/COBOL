@@ -1821,15 +1821,16 @@ public static partial class DiagnosticCatalog
         Rule1985: "§1985:IV.4.2.1 SR3");
 
     /// <summary>COBOL5963: a later entry of the external repository publishes the unit the resolver chose, from
-    /// another build, with a different signature.</summary>
+    /// another build, with a different signature, or lies beside it in one directory.</summary>
     public static readonly DiagnosticDescriptor RepositoryEntryShadowedDiffers = new(
         "COBOL5963", "repository-entry-shadowed-differs", DiagnosticSeverity.Warning,
         "Two assemblies of the external repository publish the program or function a REPOSITORY specifier names, and their "
-        + "signatures differ. The first entry in the documented search order is used (the --repository directories in the order "
+        + "signatures differ or both lie in one directory. The first entry in the documented search order is used (the --repository directories in the order "
         + "given, then the --reference files); the later one is not. ISO §2023:8.13 makes the repository the information \"required "
         + "for activating programs, functions, or methods and for checking conformance\", so two different signatures under one "
         + "name mean a caller compiled against the other entry is not checked against this one. At run time the program is "
-        + "activated by its name from the run unit's application directory.",
+        + "activated by its name from the run unit's application directory, and a directory that holds two different assemblies "
+        + "with that name locates neither, whether their signatures differ or not: remove the one that is not wanted, or give the assembly that is wanted the program's name.",
         "ISO §2023:8.13 / §2023:9.3.12 / §2023:9.3.13",
         No1985Rule: No1985Repository);
 

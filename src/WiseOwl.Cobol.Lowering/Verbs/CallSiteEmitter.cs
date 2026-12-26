@@ -126,26 +126,25 @@ internal sealed class CallSiteEmitter(EmitContext ctx, NumericRenderer num, EcSt
 
     /// <summary>The <c>CobolArg[]</c> of one bound activation's arguments, one unit of evaluation: the statement states no order of its own for them, so the operands of every
     /// argument are evaluated before the operators of any (<see cref="OperandUnit"/>).</summary>
-    private EmitExpr ArgsArray(BoundCallProgram c, bool describe)
+    private EmitExpr ArgsArray(BoundCallProgram c, bool describe, bool argMismatchChecking)
     {
         var b = B;
         if (c.Args.Count == 0) return b.Call(new MethodInstance(RuntimeRefs.Array.Empty, [ArgType]), null);
         bool landsAtRunTime = LandsAtRunTime(c);
         using var unit = num.OpenUnit();
-        return unit.Evaluated(b.ArrayInit(ArgType, [.. c.Args.Select(a => arguments.Arg(a, describe, landsAtRunTime) is var arg && a.Value is BoundComputedOperand ? num.Operator(arg) : arg)]));
+        return unit.Evaluated(b.ArrayInit(ArgType, [.. c.Args.Select(a => arguments.Arg(a, describe || argMismatchChecking && a.Description is not null, landsAtRunTime) is var arg && a.Value is BoundComputedOperand ? num.Operator(arg) : arg)]));
     }
 
     /// <summary>The <c>programSpecifiers:</c> argument of a site that held no signature of the activated program and describes its operands (<see cref="DescribesOperands"/>) or
     /// leaves its crossings to the activation boundary (<see cref="LandsAtRunTime"/>): the externalized names of the activating element's §2023:12.3.8.2 program-specifiers (its
-    /// own and its containers', §2023:12.3.8.3). When the element writes none every program it can reach is on rule 1's lane, so a site with crossings to land states the empty
-    /// array and one with none states nothing (null).</summary>
-    private EmitExpr ProgramSpecifiers(bool landsAtRunTime)
+    /// own and its containers', §2023:12.3.8.3). When the element writes none every program it can reach is on rule 1's lane, and the array is empty. Any other site states
+    /// null: it held the signature, or has nothing to compare or to land.</summary>
+    private EmitExpr ProgramSpecifiers()
     {
         var b = B;
         var names = ctx.Data.Configuration.ProgramSpecifierNames;
         return names.Count > 0 ? b.ArrayInit(Text, [.. names.Select(n => (EmitExpr)b.Constant(Text, n))])
-            : landsAtRunTime ? b.Call(new MethodInstance(RuntimeRefs.Array.Empty, [Text]), null)
-            : b.Constant(new ArrayType(Text), null);
+            : b.Call(new MethodInstance(RuntimeRefs.Array.Empty, [Text]), null);
     }
 
     /// <summary>The one activation invocation, every activation, statement-position and operand, is built here, so the three activation targets cannot be taught to one site
@@ -168,7 +167,7 @@ internal sealed class CallSiteEmitter(EmitContext ctx, NumericRenderer num, EcSt
         };
         EmitExpr? name = target is null ? Name(c.LiteralName, c.DynamicName) : null;
         var callerPath = CallerPath(c.ScopePath);
-        var args = ArgsArray(c, describe);
+        var args = ArgsArray(c, describe, argMismatchChecking);
         var returning = c.Returning is { } rp
             ? (EmitExpr)b.New(RuntimeRefs.Nullable_1.New.On(ArgType), arguments.ReturningArg(rp, describe ? c.ReturningDescription : null, asked))
             : b.Constant(NullableArg, null);
@@ -176,7 +175,7 @@ internal sealed class CallSiteEmitter(EmitContext ctx, NumericRenderer num, EcSt
         var siteArgMismatch = b.Constant(Bool, argMismatchChecking);
         if (target is not null && c.IsFunction)
             return b.Call(RuntimeRefs.ProgramRegistry.CallFunctionPointer, null, target, callerPath, args, returning, siteArgMismatch);
-        var specifiers = describe || landsAtRunTime ? ProgramSpecifiers(landsAtRunTime) : b.Constant(new ArrayType(Text), null);
+        var specifiers = describe || landsAtRunTime ? ProgramSpecifiers() : b.Constant(new ArrayType(Text), null);
         var siteSizeTruncation = b.Constant(Bool, landsAtRunTime && ecState.SizeTruncationChecking);
         var edition = Editions.EditionInfo.Of(ctx.Data.DialectLevel);
         var latest = Editions.EditionInfo.Latest;
@@ -282,7 +281,8 @@ internal sealed class CallSiteEmitter(EmitContext ctx, NumericRenderer num, EcSt
     /// there is no program-specifier in the REPOSITORY paragraph of the activating element", rule 2 (the clause identity,
     /// or a COMPUTE / SET / MOVE) for a program there is one for, depends on which program the CALL reaches, which a CALL
     /// by data-name or through a program-pointer knows only at run time, so the site states the element's program-specifiers
-    /// (<see cref="ProgramSpecifiers"/>) and <c>ProgramTable.CallProgram</c> decides.</summary>
+    /// (<see cref="ProgramSpecifiers"/>) and <c>ProgramTable.CallProgram</c> decides. An argument the binder described although the group compiles the element,
+    /// the address of a function located at run time, is stated in the same way.</summary>
     private static bool DescribesOperands(BoundCallProgram c, bool argMismatchChecking) =>
         argMismatchChecking && !c.CalleeCompiledHere;
 

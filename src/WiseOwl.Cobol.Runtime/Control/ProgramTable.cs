@@ -95,6 +95,8 @@ public sealed class ProgramTable
     /// is registered only by a unit that checks EC-PROGRAM-ARG-MISMATCH itself (the activated half of GR3d's
     /// enabled-in-both gate); every other unit registers each NUMERIC formal's profile and carrier alone, because the
     /// crossing's conversion is not a check. An entry that states nothing is neither compared nor landed.</param>
+    /// <param name="signature">The identity of a function's signature, spelled as the description of a function-pointer restricted to a
+    /// prototype of that signature spells it (<see cref="ActivationDescription.ContentRestriction"/>); null for a program.</param>
     public void Register(
         string path, string name, string? parentPath,
         bool initial, bool common, bool recursive,
@@ -102,9 +104,9 @@ public sealed class ProgramTable
         Action? staticReset = null,
         int formalCount = -1, int requiredCount = 0, bool argMismatchChecking = false,
         bool isFunction = false, string? externalizedName = null, BoundaryItem? returning = null,
-        BoundaryItem[]? formals = null) =>
+        BoundaryItem[]? formals = null, string? signature = null) =>
         _catalog.Register(path, name, parentPath, initial, common, recursive, factory, staticReset, formalCount, requiredCount,
-            argMismatchChecking, isFunction, externalizedName, returning, formals);
+            argMismatchChecking, isFunction, externalizedName, returning, formals, signature);
 
     /// <summary>Register one compiled module into this run unit: the body of every module's one public registration
     /// member, <c>__CobolModule.EnsureRegistered</c>. The emitted
@@ -344,9 +346,10 @@ public sealed class ProgramTable
     /// <param name="programSpecifiers">The externalized names of the activating element's §2023:12.3.8.2 program-specifiers
     /// (empty when it writes none), stated by a site that describes its arguments for GR3 d) because the program it
     /// activates is not a definition its compilation group compiles, or that held no signature of
-    /// the activated program and passes an argument BY CONTENT or BY VALUE; null for a site with no
-    /// argument left to land here: it held the signature, and checked and landed every argument at compile time, against
-    /// a definition its group compiles, or it passes every argument BY REFERENCE. A described site that held a signature
+    /// the activated program and passes an argument BY CONTENT or BY VALUE; null for a site that
+    /// held the signature, and checked and landed every argument at compile time against
+    /// a definition its group compiles, except the address of a function located at run time (<see cref="CobolArg.LocatedFunctionChecking"/>),
+    /// or that passes every argument BY REFERENCE and describes none. A described site that held a signature
     /// landed each argument against it already; landing it again through the activated formal is the identity whenever the
     /// formal is the description the site landed for, and the conformance check above stops a call whose formal is not
     /// when checking is enabled in both elements.
@@ -705,22 +708,21 @@ public sealed class ProgramTable
     /// function-pointer shall contain only the predefined address NULL or the address of a function with the same
     /// signature as that identified by the specified function-prototype-name-1"), enforced statement by statement
     /// by §2023:14.9.39.4 GR14: true when <paramref name="p"/> is NULL (GR26's first alternative) or addresses a
-    /// registered function whose declared formal count is <paramref name="expectedFormals"/>, or any registered function
-    /// when that is negative (no signature is known).
-    /// <para>Granularity: the compare is of arity only, because a registered unit carries
-    /// <c>FormalCount</c>/<c>RequiredCount</c> and nothing finer. Both compile-time compares are richer, because each
-    /// has the two bound <c>CalleeSignature</c>s: the COBOL1513 prototype-vs-definition check
-    /// (<c>CompilationGroupRules.CheckPrototypeSignaturePairs</c>, the full signature comparison) and the §2023:14.9.39.3 SR20 compare in <c>SetBinder</c>. This site exists for what SR20
-    /// cannot reach: a sender resolved from a run-time NAME (§2023:8.4.3.12.4 GR1a, the identifier-1 form), and the CONTENT of a
-    /// function-pointer, whose positions a program can write as storage.</para>
-    /// <para><c>Math.Max(FormalCount, 0)</c> is load-bearing, not defensive: <c>ModuleRegistrarEmitter.EmitEntryWrapper</c>
-    /// omits the <c>formalCount:</c> argument entirely when the unit has no formals, so a ZERO-formal function
-    /// registers with the "not registered" sentinel −1.</para></summary>
-    public bool FunctionSignatureMatches(FunctionPointer p, int expectedFormals)
+    /// registered function whose signature is <paramref name="signature"/>, or any registered function when that is null
+    /// (no prototype is known).
+    /// <para>The two signatures are the identities the compiler gives them
+    /// (<see cref="ActivationDescription.ContentRestriction"/>), compared as every activation relation compares them, so a function
+    /// located by the content of a data item (§2023:8.4.3.12.4 GR1a) and a pointer whose positions a program wrote as storage meet the
+    /// rule that §2023:14.9.39.3 SR20 states of two prototypes.</para></summary>
+    public bool FunctionSignatureMatches(FunctionPointer p, string? signature)
     {
         if (p.IsNull) return true;   // §2023:13.18.60.4 GR26: NULL is always an admissible content
-        return _catalog.Outermost(p.Name!, function: true) is { } n && (expectedFormals < 0 || Math.Max(n.FormalCount, 0) == expectedFormals);   // an address no registration backs is not "the address of a function … with the same signature"
+        return _catalog.Outermost(p.Name!, function: true) is { } n   // an address no registration backs is not "the address of a function … with the same signature"
+            && (signature is null || TypeIdentityText.Same(n.Signature, signature, ConformanceClauses.InForce));
     }
+
+    /// <summary>The identity of the signature of the function <paramref name="p"/> addresses, or null when it addresses none.</summary>
+    internal string? SignatureOf(FunctionPointer p) => p.IsNull ? null : _catalog.Outermost(p.Name!, function: true)?.Signature;
 
     /// <summary>Execute a CALL through a program-pointer (ISO §2023:14.9.4.3 SR1, identifier-1 references a
     /// program-pointer item; §2023:14.9.4.4 GR3b, the item "contains the location of the program being called").

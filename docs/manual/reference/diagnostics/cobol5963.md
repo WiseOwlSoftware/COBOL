@@ -1,6 +1,6 @@
 ---
 title: "COBOL5963"
-description: "Two assemblies of the external repository publish the program or function a REPOSITORY specifier names, and their signatures differ."
+description: "Two assemblies of the external repository publish the program or function a REPOSITORY specifier names, and their signatures differ or both lie in one…"
 sidebar:
   order: 690
 ---
@@ -18,7 +18,7 @@ sidebar:
 - **Rule:** ISO [§2023:8.13](../../../standard/2023/clause-8-13/#8-13) / [§2023:9.3.12](../../../standard/2023/clause-9/#9-3-12) / [§2023:9.3.13](../../../standard/2023/clause-9/#9-3-13)
 - **At `--std 85`:** The REPOSITORY paragraph, its specifiers and the external repository are not in ANSI X3.23-1985, so the 1985 text has no rule of them.
 
-Two assemblies of the external repository publish the program or function a REPOSITORY specifier names, and their signatures differ. The first entry in the documented search order is used (the --repository directories in the order given, then the --reference files); the later one is not. ISO [§2023:8.13](../../../standard/2023/clause-8-13/#8-13) makes the repository the information "required for activating programs, functions, or methods and for checking conformance", so two different signatures under one name mean a caller compiled against the other entry is not checked against this one. At run time the program is activated by its name from the run unit's application directory.
+Two assemblies of the external repository publish the program or function a REPOSITORY specifier names, and their signatures differ or both lie in one directory. The first entry in the documented search order is used (the --repository directories in the order given, then the --reference files); the later one is not. ISO [§2023:8.13](../../../standard/2023/clause-8-13/#8-13) makes the repository the information "required for activating programs, functions, or methods and for checking conformance", so two different signatures under one name mean a caller compiled against the other entry is not checked against this one. At run time the program is activated by its name from the run unit's application directory, and a directory that holds two different assemblies with that name locates neither, whether their signatures differ or not: remove the one that is not wanted, or give the assembly that is wanted the program's name.
 <!-- /generated:summary -->
 
 ## Cause and fix
@@ -34,6 +34,10 @@ the later one. The warning names both assemblies.
 programs, functions, or methods and for checking conformance". With two different signatures under one name, a program
 compiled against the other entry is not checked against this one, and at run time the program is activated by its name
 from the run unit's application directory, whichever assembly that is.
+
+The warning is also given when two different assemblies of one directory publish the program or function and neither file
+is named after it, even when the signatures are the same. A run unit whose application directory holds both cannot tell which one is meant, so a CALL finds neither and
+raises EC-PROGRAM-NOT-FOUND (EC-FUNCTION-NOT-FOUND for a function). Remove one of the two, or give the assembly you want the program's name.
 
 To fix it, keep one current assembly for each program or function. Delete or rebuild the stale assembly, or drop its
 directory or file from `--repository` and `--reference`. If both versions must exist, give them different names. See

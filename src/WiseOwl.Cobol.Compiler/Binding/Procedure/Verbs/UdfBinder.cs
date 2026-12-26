@@ -278,9 +278,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBindContext host)
         // function is a definition this compilation group compiles (§2023:12.3.8.4 GR11a, or §2023:8.4.6.6's own definition), it
         // may have been recompiled with another signature since §2023:8.4.3.2.3 SR13 checked it here, so every operand is
         // described for §2023:14.9.4.4 GR3d's run-time check, through a function-pointer always (GR6c: whatever it holds).
-        if (!calleeCompiledHere)
-            for (int i = 0; i < callArgs.Count; i++)
-                callArgs[i] = CallBinder.Described(host, ctx.Symbols, callArgs[i], ctx.Edition.Edition);
+        CallBinder.DescribeForActivation(host, ctx.Symbols, callArgs, calleeCompiledHere, ctx.Edition.Edition);
         var returningDescription = calleeCompiledHere ? null : ActivationDescriptions.OfPlace(tempPlace, host.OoClasses);
         // §2023:14.9.4.4 GR3a: the activation's aliasing operands are identified where it begins, as a CALL statement's are.
         var identification = new OperandIdentification(ctx.Data);

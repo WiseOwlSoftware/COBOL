@@ -131,7 +131,9 @@ internal sealed class ValidationClauseScreen(BinderContext ctx, StatementBindCon
             using var at = ctx.Edition.At(classClause);
             if (!ValidateChecks.IsCharacterClass(subject))
                 ctx.Edition.Error(DiagnosticArms.ContentValidationRule.ClassClauseClassSubjectEntryClass, name,
-                    StrongTypeModel.IsStrongGroup(item) ? "its type-name" : OperandClass.ClassOfPlace(subject) is { } c ? OperandClass.Name(c) : "none of the classes");
+                    StrongTypeModel.IsStrongGroup(item) ? "a strongly-typed group, whose class is its type-name"
+                    : VariableLengthCompatibility.IsVariableLength(item) ? "a variable-length group, which is of none of the classes"
+                    : OperandClass.ClassOfPlace(subject) is { } c ? $"of class {OperandClass.Name(c)}" : "of none of the classes");
             else if (ClassTest(classClause.validateClassOperand(), new BoundFieldOperand(ValidateChecks.ViewPlace(subject, ValidateChecks.ClassViewOf(subject)))) is { } test)
                 ctx.Data.State.ValidationBindings.RecordClassTest(item, test);
         }

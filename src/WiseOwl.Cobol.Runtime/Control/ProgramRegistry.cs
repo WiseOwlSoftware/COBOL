@@ -154,9 +154,9 @@ public static class ProgramRegistry
         Action? staticReset = null,
         int formalCount = -1, int requiredCount = 0, bool argMismatchChecking = false,
         bool isFunction = false, string? externalizedName = null, BoundaryItem? returning = null,
-        BoundaryItem[]? formals = null)
+        BoundaryItem[]? formals = null, string? signature = null)
         => RunUnit.Current.Programs.Register(path, name, parentPath, initial, common, recursive, factory,
-            staticReset, formalCount, requiredCount, argMismatchChecking, isFunction, externalizedName, returning, formals);
+            staticReset, formalCount, requiredCount, argMismatchChecking, isFunction, externalizedName, returning, formals, signature);
 
     /// <inheritdoc cref="ProgramTable.RunMain"/>
     public static void RunMain(string path) => RunUnit.Current.Programs.RunMain(path);
@@ -274,8 +274,8 @@ public static class ProgramRegistry
 
     /// <inheritdoc cref="ProgramTable.FunctionSignatureMatches"/>
     [GeneratedCodeCallable]
-    public static bool FunctionSignatureMatches(FunctionPointer p, int expectedFormals)
-        => RunUnit.Current.Programs.FunctionSignatureMatches(p, expectedFormals);
+    public static bool FunctionSignatureMatches(FunctionPointer p, string? signature)
+        => RunUnit.Current.Programs.FunctionSignatureMatches(p, signature);
 
     /// <summary>The address a function-pointer argument sends into the record allocated for its formal parameter: "if the
     /// formal parameter is of class index, object, or pointer, a SET statement" (§2023:14.2.3 GR9; GR10 says it of BY VALUE), so
@@ -284,9 +284,9 @@ public static class ProgramRegistry
     /// (<paramref name="check"/>, the statement's compile-time TURN state), before anything is activated. Unchecked, the SET changes nothing and
     /// the record keeps the NULL it was allocated with.</summary>
     [GeneratedCodeCallable]
-    public static FunctionPointer SentFunctionPointer(FunctionPointer p, int expectedFormals, bool check)
+    public static FunctionPointer SentFunctionPointer(FunctionPointer p, string? signature, bool check)
     {
-        if (FunctionSignatureMatches(p, expectedFormals)) return p;
+        if (FunctionSignatureMatches(p, signature)) return p;
         return check ? throw InvalidFunctionPointer() : FunctionPointer.Null;
     }
 

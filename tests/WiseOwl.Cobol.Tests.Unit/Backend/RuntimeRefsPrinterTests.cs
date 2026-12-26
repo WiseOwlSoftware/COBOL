@@ -146,7 +146,7 @@ public sealed class RuntimeRefsPrinterTests
         var call = b.Call(RuntimeRefs.ProgramRegistry.Register, null, b.Constant(Str, "K"), b.Constant(Str, "N"), b.Constant(Str, null), b.Constant(Bool, false), b.Constant(Bool, true),
             b.Constant(Bool, false), b.Constant(new GenericInstance(RuntimeRefs.Types.Func_2, [RuntimeRefs.Types.ICobolProgram, RuntimeRefs.Types.ICobolProgram]), null),
             b.Constant(RuntimeRefs.Types.Action, null), b.Constant(Int, 1), b.Constant(Int, 1), b.Constant(Bool, false), b.Constant(Bool, true), b.Constant(Str, "k-ext"),
-            b.New(new CtorRef(nullableItem, [RuntimeRefs.Types.BoundaryItem]), item), b.ArrayInit(RuntimeRefs.Types.BoundaryItem, [item]));
+            b.New(new CtorRef(nullableItem, [RuntimeRefs.Types.BoundaryItem]), item), b.ArrayInit(RuntimeRefs.Types.BoundaryItem, [item]), b.Constant(Str, null));
         Assert.Equal("ProgramRegistry.Register(\"K\", \"N\", null, false, true, false, null, formalCount: 1, requiredCount: 1, "
             + "returning: new BoundaryItem?(new BoundaryItem(null)), formals: new BoundaryItem[] { new BoundaryItem(null) }, isFunction: true, externalizedName: \"k-ext\")",
             Print(call));
@@ -154,7 +154,7 @@ public sealed class RuntimeRefsPrinterTests
         var bare = b.Call(RuntimeRefs.ProgramRegistry.Register, null, b.Constant(Str, "K"), b.Constant(Str, "N"), b.Constant(Str, null), b.Constant(Bool, false), b.Constant(Bool, false),
             b.Constant(Bool, false), b.Constant(new GenericInstance(RuntimeRefs.Types.Func_2, [RuntimeRefs.Types.ICobolProgram, RuntimeRefs.Types.ICobolProgram]), null),
             b.Constant(RuntimeRefs.Types.Action, null), b.Constant(Int, -1), b.Constant(Int, 0), b.Constant(Bool, false), b.Constant(Bool, false), b.Constant(Str, null),
-            b.Constant(nullableItem, null), b.Constant(new ArrayType(RuntimeRefs.Types.BoundaryItem), null));
+            b.Constant(nullableItem, null), b.Constant(new ArrayType(RuntimeRefs.Types.BoundaryItem), null), b.Constant(Str, null));
         Assert.Equal("ProgramRegistry.Register(\"K\", \"N\", null, false, false, false, null)", Print(bare));
     }
 

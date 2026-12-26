@@ -6,6 +6,7 @@ using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Compiler.Oo;
@@ -75,14 +76,14 @@ public static class ActivationDescriptions
     /// CONTENT / BY VALUE argument that has no storage as the sending VALUE §2023:14.8.2.3.3 rule 2 names
     /// (<see cref="OfValue"/>). Null for an omitted argument (§2023:14.9.4.4 GR11), which has nothing to describe.</summary>
     internal static ActivationDescription? OfCallArgument(BoundCallArg a, PrototypeSignatures.PrototypeRestriction? prototypeRestriction,
-        OoClassTable? classes)
+        OoClassTable? classes, EditionInfo edition)
     {
         if (a.Omitted) return null;
         // §2023:14.9.4.2 Format 2's boolean-expression-1: a boolean value (§2023:8.8.2), with the character image of its bits.
         if (a.ContentBool is not null) return Value(ActivationShape.Literal, ActivationCategory.Boolean, Table16Category.Boolean);
         if (a.Address is { } address) return OfAddress(address, prototypeRestriction);
         if (a.Place is { } p) return OfPlace(p, classes);
-        return a.Value is { } v ? OfValue(v) : null;
+        return a.Value is { } v ? OfValue(v, edition) : null;
     }
 
     /// <summary>The description of a BY CONTENT / BY VALUE argument that has no storage, as the sending operand ISO
@@ -98,13 +99,15 @@ public static class ActivationDescriptions
     /// an arithmetic expression a numeric value with no character image, which is no MOVE sender, of the
     /// noninteger row (it carries no compile-time integer guarantee); NULL a SET sender only. Null for a
     /// shape none of these names.</summary>
-    public static ActivationDescription? OfValue(BoundOperand value) => value switch
+    public static ActivationDescription? OfValue(BoundOperand value, EditionInfo edition) => value switch
     {
         BoundPredefinedNull => new ActivationDescription { Shape = ActivationShape.PredefinedNull },
-        // §2023:14.9.25.3 SR5 / SR6 / SR7 read the sender apart (SPACE, ZERO, an ALL literal of '0' and '1' only): the one
-        // reader MoveTable16.FigurativeSenderOf, so the run-time relation asks the rules the bound MOVE asks.
+        // What §2023:14.9.25.3 SR5 / SR6 / SR7 and §2023:8.3.3.6.3 SR3 read of the sender: the one
+        // reader MoveTable16.FigurativeSenderOf, so the run-time relation asks the rules the bound MOVE asks. --permissive accepts a move the
+        // edition removed, when the program is compiled and when it runs.
         BoundFigurative or BoundAllLiteral => Value(ActivationShape.Literal,
-            ActivationCategory.OfFigurative(MoveTable16.FigurativeSenderOf(value)), Table16Category.None),
+            ActivationCategory.OfFigurative(MoveTable16.FigurativeSenderOf(value)
+                | (edition.Permissive ? FigurativeSender.RemovedMovesAccepted : FigurativeSender.Other)), Table16Category.None),
         BoundStringLiteral s => Value(ActivationShape.Literal, CategoryName(s.Category), MoveTable16.SenderPosition(s).Heading),
         BoundNumericLiteral n => Value(ActivationShape.Literal, ActivationCategory.Numeric, MoveTable16.SenderPosition(n).Heading),
         BoundComputedOperand { Expr: BoundIntrinsicCall { ResultCategory: not PicCategory.Numeric } ic } character =>

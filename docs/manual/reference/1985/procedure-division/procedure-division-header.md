@@ -65,6 +65,7 @@ The Procedure Division cannot refer to any other Linkage Section item.
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
+- **D-ADDRNF** (determination): a fatal address-resolution condition with checking OFF continues ([§2023:14.6.13.1.3 GR8](../../../../standard/2023/clause-14-6/#14-6-13-1-3-gr8); [§2023:8.4.3.13.4 GR4](../../../../standard/2023/clause-8-4/#8-4-3-13-4-gr4); [§2023:8.4.3.12.4 GR4](../../../../standard/2023/clause-8-4/#8-4-3-12-4-gr4))
 - **D-B4** (determination): a numeric literal, and the value of a numeric function, sent to a group store their DIGITS ONLY
 - **D-B5** (determination): a boolean item RECEIVING characters converts each one: '1' is boolean one, every other character boolean zero
 - **D-EDIT-SIGN-ZERO** (determination): The editing sign of a value the store truncates to zero ([§2023:13.18.40.5 GR5](../../../../standard/2023/clause-13-18-40/#13-18-40-5-gr5), [§2023:14.9.25.4 GR6](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr6), [§2023:14.6.8.2 GR5](../../../../standard/2023/clause-14-6/#14-6-8-2-gr5); owner decision)

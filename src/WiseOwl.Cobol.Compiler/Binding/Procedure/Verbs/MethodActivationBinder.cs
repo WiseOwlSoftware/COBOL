@@ -116,14 +116,14 @@ internal sealed class MethodActivationBinder(BinderContext ctx, StatementBindCon
         string? invocationNoMatch = null;
         void Unmatched(string why, bool elsewhere)
         {
-            if (!matches || invocationNoMatch is not null) return;
+            if (invocationNoMatch is not null) return;
             invocationNoMatch = why;
             ctx.Edition.Warning(host.Params.ChecksConformance
                 ? DiagnosticArms.InvokeArgumentNeverMatches.InvocationDoesNotMatchMethod
                 : DiagnosticArms.InvokeArgumentNeverMatches.InvocationDoesNotMatchMethodConformance, site.Verb, m.DisplayName,
                 MethodSearchBinder.NothingLocated(elsewhere), why);
         }
-        if (!ParameterConformance.ArgumentCountConforms(formals, argCtxs.Count, f => f.Optional))
+        if (matches && !ParameterConformance.ArgumentCountConforms(formals, argCtxs.Count, f => f.Optional))
             Unmatched($"the invocation has {argCtxs.Count} argument(s) and the method {formals.Count} formal parameter(s), of which "
                 + "only trailing OPTIONAL ones may be omitted (ISO §2023:9.3.6 match rule 1)", elsewhere: host.MethodSearch.ResolvedByObject && argCtxs.Count <= formals.Count);
         // §2023:14.9.23.4 GR7a: identifier-1 and the arguments "are evaluated … at the beginning of the execution of the INVOKE statement", left to
@@ -208,7 +208,7 @@ internal sealed class MethodActivationBinder(BinderContext ctx, StatementBindCon
             if (host.Params.ChecksConformance)
                 return BoundRejected.Report(ctx.Edition, DiagnosticArms.InvokeArgumentNotConforming.MethodDeclaresReturningItemInvokeMust,
                     m.DisplayName, m.Binding!.Returning.DisplayName, host.InvokeOperand.InvokeReturningRule);
-            Unmatched($"the method declares a RETURNING item ('{m.Binding!.Returning.DisplayName}') and the invocation specifies none "
+            if (matches) Unmatched($"the method declares a RETURNING item ('{m.Binding!.Returning.DisplayName}') and the invocation specifies none "
                 + "(ISO §2023:9.3.6 match rule 1)", elsewhere: host.MethodSearch.ResolvedByObject);
         }
         if (retRef is not null)
@@ -226,8 +226,9 @@ internal sealed class MethodActivationBinder(BinderContext ctx, StatementBindCon
                     m.DisplayName, WrittenSource.Of(retRef), rerr,
                     EditionInfo.Designated(ConformanceChapter.Of(ctx.Edition.Edition).ReturningElementary));
             }
-            string? returningNoMatch = ReturningMatchViolation(m.Binding!.Returning!, rp, invokedWith);
-            if (matches && returningNoMatch is not null)
+            string? returningNoMatch = matches ? ReturningMatchViolation(m.Binding!.Returning!, rp, invokedWith)
+                : host.ArgumentVerdicts.UntransferableReturning(m.Binding!.Returning!, rp);
+            if (returningNoMatch is not null)
                 Unmatched(returningNoMatch, elsewhere: host.MethodSearch.ResolvedByObject);
             retPlace = rp;
             // A RETURNING item that matches but does not conform (compiled only under --conformance-checking off) has no
@@ -235,8 +236,11 @@ internal sealed class MethodActivationBinder(BinderContext ctx, StatementBindCon
             // between the two is §2023:9.3.6 rule 7's: the method's returning item "may be a sending item in a MOVE statement" with identifier-4 as
             // the receiver, so the result is received into a temporary of the method's own description (§2023:8.4.3.4.4 GR1's inline temporary)
             // and MOVEd to identifier-4 (docs/conformance/D-NONCONFORMING-ACTIVATION). COBOL-2002 binds by name and asks no match (§2002:9.3.5),
-            // so every nonconforming elementary pair is delivered that way. A reference-modified receiver is an elementary item whatever it windows.
-            if (rerr is not null && (returningNoMatch is null || !matches) && !m.Binding!.Returning!.IsGroup && (rp is RefModPlace || !rp.Item.IsGroup)
+            // so every nonconforming elementary pair a statement transfers is delivered that way. A reference-modified receiver is an elementary item whatever it windows.
+            // A group on one side takes the item's image as it is, but for a floating-point item, which has none until it is moved.
+            bool returnsGroup = m.Binding!.Returning!.IsGroup, receivesGroup = rp is not RefModPlace && rp.Item.IsGroup;
+            if (rerr is not null && returningNoMatch is null
+                && (returnsGroup == receivesGroup ? !returnsGroup : (returnsGroup ? rp.Item : m.Binding!.Returning!).Pic is { IsFloat: true })
                 && m.Binding!.Returning!.Pic is not { Category: PicCategory.ObjectReference }
                 && ctx.Refs.Places.ResolveItem(ctx.Data.Temps.ForInvocation(m.Binding!.Returning!, m.Name, m.Binding!.Returning!.DisplayName)) is { } via)
                 returningVia = via;

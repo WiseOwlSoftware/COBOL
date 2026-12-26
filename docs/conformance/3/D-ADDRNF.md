@@ -13,8 +13,20 @@
   the pointer against NULL exactly as it would after a handled condition; **for EC-FUNCTION-PTR-INVALID it keeps its
   address**, and a parameter's record keeps the NULL it was allocated with. Rejected: terminating the run unit — GR4 and GR14 already define the receiving value, so continuing leaves a
   defined, testable result.
+  **The signature is compared as the standard's prototypes are** (§2023:14.9.39.3 SR20): a registered function carries the
+  identity of its signature, and a parameter, a returning item or a description that differs is another signature. The function
+  that `ADDRESS OF FUNCTION identifier-1` names is known only when the statement runs, so the pair is decided there. As an
+  argument by content or by value, a function of another signature does not conform (§2023:14.8.2.3.3), and the activation
+  answers before any record is filled, whether or not the compiler knows the formal parameter: a CALL or a function
+  reference is not successful, with EC-PROGRAM-ARG-MISMATCH, when both elements check that condition (§2023:14.9.4.4 GR3d,
+  §2023:8.4.3.2.3 SR13), and an INVOKE locates no method, with EC-OO-METHOD (§2023:9.3.6, §2023:14.9.23.4 GR7b). When the two
+  elements do not both check EC-PROGRAM-ARG-MISMATCH, the activation goes on to the SET that fills the parameter's record, and
+  GR14 decides: EC-FUNCTION-PTR-INVALID, or, unchecked, a record that keeps its NULL.
   Code sites: `PtrEmitter.EmitSetEntry` and `PtrEmitter.EmitSetFunctionAddress` (the `_ = nf` lines),
-  `PtrEmitter.ScreenedStores` and `ProgramRegistry.SentFunctionPointer`; pinned by
+  `PtrEmitter.ScreenedStores` and `ProgramRegistry.SentFunctionPointer`, `FunctionLanding.Land` and
+  `ActivationMatch.RequireFunction`; pinned by
   `conformance-test:FatalRaiseSelectionTests` (the checking-off case) and
-  `conformance:wiseowl/cases/A@2014-Rules/2014-DOC-A_1-63-unchecked-function` and
-  `conformance:wiseowl/cases/14.9.39-SET/set_function_pointer_that_addresses_no_function`.
+  `conformance:wiseowl/cases/A@2014-Rules/2014-DOC-A_1-63-unchecked-function`,
+  `conformance:wiseowl/cases/14.9.39-SET/set_function_pointer_that_addresses_no_function`,
+  `conformance:wiseowl/cases/14.9.4-CALL/located_function_of_another_signature_as_argument` and
+  `conformance:wiseowl/cases/9.3.6-Method-invocation/invoke_with_a_located_function_address`.

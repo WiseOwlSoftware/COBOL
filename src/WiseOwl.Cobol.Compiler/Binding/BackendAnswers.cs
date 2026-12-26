@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// The answers the backend reads of the binder's rule families, written once over the finished bind. The activation descriptions (<see cref="ActivationDescriptions"/>,
 /// whose item half reads the binder's MOVE, Table 16 and prototype-signature rules), the §2023:9.3.8.2.3 pair-mode relation
 /// (<see cref="OoConformance.SignatureDifference"/>), the class table's RAISING resolution and an external file connector's
-/// §2023:12.4.5.3 GR1 identity (<see cref="FileEntryIdentity"/>) are binder questions. A backend renders their answers and never
+/// §2023:12.4.5.3 GR1 identity (<see cref="FileEntryIdentity"/>) and the identity of a function's signature are binder questions. A backend renders their answers and never
 /// asks them, so no backend needs the class table or the binder's rule families: each answer is a
 /// value on the node the backend already reads.
 /// <para>It runs at the end of <c>CompilationGroupBinder.Bind</c>, after the group tail, beside the repository records
@@ -32,6 +32,8 @@ internal static class BackendAnswers
         foreach (var unit in units)
         {
             bool entry = entries.Contains(unit);
+            if (unit is { IsFunction: true, IsPrototype: false })
+                unit.SignatureIdentity = PrototypeSignatures.Identity(function: true, new CalleeSignature(unit.Data.Linkage.Formals, unit.Data.Linkage.Returning));
             // The unit's registration states its descriptions only when it checks EC-PROGRAM-ARG-MISMATCH itself (§2023:14.9.4.4
             // GR3 d)'s activated half); a host entry's arguments always state them.
             if (entry || !unit.IsPrototype && unit.Data.UnitChecking.ArgMismatchChecking)

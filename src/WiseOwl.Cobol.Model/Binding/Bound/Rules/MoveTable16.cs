@@ -150,24 +150,26 @@ public static class MoveTable16
         // §2023:8.4.3.3.4 GR6), and the caller's --permissive lever is defined against TABLE 16's
         // reading of such a view, not against SR6, which the standard states unconditionally, with no reference
         // to the table.
-        // §2023:14.9.25.3 SR5's SPACE arm rides the same reader: it is prohibited at every edition, so it
-        // is a flat refusal here and not one of FigurativeAssociation.GateSr5's edition rows.
+        // §2023:14.9.25.3 SR5's SPACE arm rides the same reader: it is prohibited at every edition. The arms an edition added are
+        // reported as removed constructs (FigurativeAssociation.GateSr5), so CitationsOf hands in no citation of them.
         return sender is BoundFigurative or BoundAllLiteral
             ? MoveValidity.FigurativeRefusal(FigurativeSenderOf(sender), receiver.Heading, cites)
             : null;
     }
 
-    /// <summary>Which figurative sender ISO §2023:14.9.25.3's figurative rules tell apart: SPACE (SR5's arm that holds at
-    /// every edition), ZERO (SR6; boolean zeros in a boolean context, §2023:8.3.3.6.4 GR4), and SR7's
-    /// exemption for an ALL literal every one of whose characters is '0' or '1'. The one reading of it, which an
+    /// <summary>What ISO §2023:14.9.25.3's figurative rules and §2023:8.3.3.6.3 SR3 read of a figurative sender: SPACE (SR5's arm that holds at
+    /// every edition), ZERO (SR6; boolean zeros in a boolean context, §2023:8.3.3.6.4 GR4), and of an ALL literal whether its
+    /// characters are all boolean (SR7) or all digits (SR5), and whether it is longer than one (SR3). The one reading of it, which an
     /// activation argument's description carries too (<c>ActivationDescriptions.OfValue</c>). An
     /// operand that is no figurative constant reads as <see cref="FigurativeSender.Other"/>.</summary>
     public static FigurativeSender FigurativeSenderOf(BoundOperand figurative) => figurative switch
     {
         BoundFigurative { Kind: 'Z' } => FigurativeSender.Zero,
         BoundFigurative { Kind: 'S' } => FigurativeSender.Space,
-        BoundAllLiteral { Literal: { Length: > 0 } chars } when chars.All(c => c is '0' or '1') =>
-            FigurativeSender.BooleanCharacters,
+        BoundAllLiteral { Literal: { Length: > 0 } characters } all =>
+            (characters.All(c => c is '0' or '1') ? FigurativeSender.BooleanCharacters : FigurativeSender.Other)
+            | (all.IsDigitOnly ? FigurativeSender.Digits : FigurativeSender.Other)
+            | (characters.Length > 1 ? FigurativeSender.MultiCharacter : FigurativeSender.Other),
         _ => FigurativeSender.Other,
     };
 
@@ -197,9 +199,11 @@ public static class MoveTable16
     /// §1985:VI.6.19.4 GR3 that state what Table 16 prints, a) SPACE, an alphabetic, alphanumeric-edited item to a numeric one,
     /// b) a numeric item (ZERO included) to an alphabetic one, c) a noninteger one to an alphanumeric one. A rule 85 lacks (the boolean
     /// and national cells, SR7's boolean characters, SR8's binary usages: categories and usages COBOL-2002 introduced) stays at its 2023
-    /// number and says so with the edition gate's own phrase, "(targeting COBOL-85)".</summary>
+    /// number and says so with the edition gate's own phrase, "(targeting COBOL-85)".
+    /// <para>The two rules that removed a move COBOL-85 permits have no citation here: the construct registry reports them, as an error or, under
+    /// <c>--permissive</c>, a warning (<c>FigurativeAssociation.GateSr5</c>).</para></summary>
     public static MoveCitations CitationsOf(EditionInfo edition) =>
-        edition.Choose(CitationsAt1985(edition), ConformanceChapter.Of(edition).Move);
+        edition.Choose(CitationsAt1985(edition), ConformanceChapter.Of(edition).Move) with { MultiCharacterAll = null, AlphanumericFigurative = null };
 
     private static MoveCitations CitationsAt1985(EditionInfo edition)
     {

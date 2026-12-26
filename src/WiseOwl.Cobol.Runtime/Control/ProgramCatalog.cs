@@ -80,7 +80,7 @@ internal sealed class ProgramCatalog(RunUnit owner)
         bool initial, bool common, bool recursive,
         Func<ICobolProgram?, ICobolProgram> factory,
         Action? staticReset, int formalCount, int requiredCount, bool argMismatchChecking,
-        bool isFunction, string? externalizedName, BoundaryItem? returning, BoundaryItem[]? formals)
+        bool isFunction, string? externalizedName, BoundaryItem? returning, BoundaryItem[]? formals, string? signature)
     {
         // RegisterModule is the only writer of the registration set: a unit is
         // registered only by its module's registrar, inside the module's staging, so a module is registered whole or
@@ -95,7 +95,7 @@ internal sealed class ProgramCatalog(RunUnit owner)
             Module = module,
             Initial = initial, Common = common, Recursive = recursive, Factory = factory,
             FormalCount = formalCount, RequiredCount = requiredCount, ArgMismatchChecking = argMismatchChecking,
-            Returning = returning, Formals = formals,
+            Returning = returning, Formals = formals, Signature = signature,
             StaticReset = staticReset, IsFunction = isFunction,
         };
         // A path is one unit's (OutermostPath / ContainedPath are injective), so a second unit under a path the module
