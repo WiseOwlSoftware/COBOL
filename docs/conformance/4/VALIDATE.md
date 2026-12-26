@@ -55,7 +55,7 @@ order: 3
      value there, and such an entry at those editions, stay legal. Stage three checks a subordinate before its group
      (§2002:14.8.46.3 GR6c) and activates a function in a WHEN condition at the check, after stage two's moves (§2023:8.4.3.2.4 GR1):
      `conformance:cases/14.8.46@2002-VALIDATE-statement/pb5577-validate-content-order` and, at 2023,
-     `conformance:cases/14.9.50-VALIDATE/validate-content-of-a-group-and-its-items`. Each entry's WHEN condition activates its functions once per
+     `conformance:cases/14.9.50-VALIDATE/validate-content-of-an-item-before-its-group`. Each entry's WHEN condition activates its functions once per
      check, in entry order, however many entries the check asks (§2002:13.16.61.3 GR22):
      `conformance:cases/14.9.50-VALIDATE/pb5577-validate-content-when-once`.
    * the **`INVALID` clause** (§2023:13.18.31), built with the statement's stage four: every one an entry writes is kept and the
