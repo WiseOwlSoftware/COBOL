@@ -1,11 +1,1 @@
-{"rule-digest": "7fd92f432e43d587",
- "parts": [
-  {"id": "layout", "text": "the name specifies the physical layout of the item: with a name whose structure is DELIMITED the delimiter follows the data", "observable": "yes", "restricts": "no"},
-  {"id": "established", "text": "the relationship is established in the SPECIAL-NAMES paragraph", "observable": "yes", "restricts": "no"},
-  {"id": "not-established", "text": "a name that the SPECIAL-NAMES paragraph does not establish is no dynamic-length-structure-name", "observable": "yes", "restricts": "yes"},
-  {"id": "structure-name-decides-the-layout", "text": "a dynamic-length-structure-name \"specifies the physical layout\" of the item", "observable": "yes", "restricts": "no"}],
- "pairs": [
-  {"test": "dynamic_length_structure_adds_its_delimiter", "test-digest": "5abc9edd0947ff89", "shows": ["layout", "established"], "how": "read", "reader": "opus"},
-  {"test": "pb829_dynamic_length_structure", "test-digest": "07fcd3b681aa8ab4", "shows": ["established"], "how": "read", "reader": "opus"},
-  {"test": "suite14-dynamic-length-structure-undeclared", "test-digest": "80b6a71a57a6e6ce", "shows": ["not-established"], "how": "read", "reader": "opus"},
-  {"test": "suite14_dynamic_length_structure_round_trip", "test-digest": "c22ca9984476b488", "shows": ["established"], "how": "read", "reader": "opus"}]}
+{"rule-digest": "7fd92f432e43d587", "parts": [{"id": "layout", "text": "the name specifies the physical layout of the item: with a name whose structure is DELIMITED the delimiter follows the data", "observable": "yes", "restricts": "no"}, {"id": "established", "text": "the relationship is established in the SPECIAL-NAMES paragraph", "observable": "yes", "restricts": "no"}, {"id": "not-established", "text": "a name that the SPECIAL-NAMES paragraph does not establish is no dynamic-length-structure-name", "observable": "yes", "restricts": "yes"}], "pairs": [{"test": "dynamic_length_structure_adds_its_delimiter", "test-digest": "5abc9edd0947ff89", "shows": ["layout", "established"], "how": "read", "reader": "opus"}, {"test": "pb829_dynamic_length_structure", "test-digest": "07fcd3b681aa8ab4", "shows": ["established"], "how": "read", "reader": "opus"}, {"test": "suite14-dynamic-length-structure-undeclared", "test-digest": "80b6a71a57a6e6ce", "shows": ["not-established"], "how": "read", "reader": "opus"}, {"test": "suite14_dynamic_length_structure_round_trip", "test-digest": "c22ca9984476b488", "shows": ["established"], "how": "read", "reader": "opus"}]}
