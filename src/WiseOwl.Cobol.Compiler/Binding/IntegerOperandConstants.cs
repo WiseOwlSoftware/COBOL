@@ -92,9 +92,8 @@ internal sealed partial class IntegerOperandConstants(EditionContext edition, Sy
             if (k is { Category: PicCategory.Numeric, IntegerText: { } it }
                 && HostIntegers.TryHostValue(it, out int kv, out bool beyondLimit))
             {
-                // A FULL-WIDTH slot (DYNAMIC LENGTH LIMIT, PERFORM … TIMES) has no host limit to pass — the same
-                // exemption IntegerOperandRules.BeyondHostLimit gives the written literal.
-                if (beyondLimit && !IntegerOperandRules.IsFullValueSlot(operand))
+                // The same question IntegerOperandRules.BeyondHostLimit asks of the written literal.
+                if (beyondLimit && IntegerOperandRules.TakesHostLimit(operand))
                 {
                     edition.Error(IntegerOperandRules.BeyondLimit(where, $"{what} '{word}', the integer {it},", edition.Edition));
                     return null;
