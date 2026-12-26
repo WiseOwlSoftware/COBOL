@@ -129,7 +129,7 @@ ahead of every other unit, or compile it apart.
 | Code | Severity | When |
 |---|---|---|
 | COBOL5962 | error | A specifier names a program, function, class or interface that neither the compilation group nor the repository holds; the message lists every place searched. |
-| COBOL5963 | warning | A later entry in the search order publishes the same name from another build with a different signature; the first is used. |
+| COBOL5963 | warning | A later entry in the search order publishes the same name from another build with a different signature; the first is used. Also given when two different assemblies of one directory publish the program or function and neither file is named after it, because a run unit that finds both there takes neither. |
 | COBOL5964 | error | The file named after the unit is not a readable .NET assembly. |
 | COBOL5965 | error | An entry's repository record is malformed or exceeds the reader's limits. |
 | COBOL5966 | error | An entry describes a parameter the compiler cannot rebuild. |

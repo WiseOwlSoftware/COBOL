@@ -424,6 +424,29 @@ public sealed class ExternalRepositoryResolutionTests
         });
     }
 
+    [Fact]   // REPO-2 (§2023:14.9.4.4 GR3b): two assemblies of one directory carry the program, so that the run unit takes neither; one alone draws no
+    // warning, and neither do the two beside an assembly named after the program, which is the one a run unit takes.
+    public void TwoAssembliesOfOneDirectoryThatCarryTheProgram_AreRepo2_WhateverTheirSignatures()
+    {
+        WithDirectory("repo-2-one-directory", dir =>
+        {
+            Assert.True(Compile(dir, "R2103A", Callee).Success);
+            var alone = Compile(dir, "R2103C", Caller("A"));
+            Assert.True(alone.Success, Codes(alone));
+            Assert.DoesNotContain(alone.Diagnostics.Warnings(), w => w.Code == "COBOL5963");
+            Assert.True(Compile(dir, "R2103Q", Callee).Success);
+            var both = Compile(dir, "R2103C", Caller("A"));
+            Assert.True(both.Success, Codes(both));
+            var warning = Assert.Single(both.Diagnostics.Warnings(), w => w.Code == "COBOL5963").ToString();
+            Assert.Contains("R2103A.dll", warning, StringComparison.Ordinal);
+            Assert.Contains("R2103Q.dll", warning, StringComparison.Ordinal);
+            Assert.True(Compile(dir, "R2103P", Callee).Success);
+            var named = Compile(dir, "R2103C", Caller("A"));
+            Assert.True(named.Success, Codes(named));
+            Assert.DoesNotContain(named.Diagnostics.Warnings(), w => w.Code == "COBOL5963");
+        });
+    }
+
     [Theory]   // REPO-9 (§2002:8.13, §2023:8.13): the previous build of the output differs; --repository-check off does not compare.
     [InlineData(2002, "ISO §2002:14.8.4.3 GR3d", "ISO §2002:8.13")]
     [InlineData(2014, "ISO §2014:14.9.4.3 GR3d", "ISO §2014:8.13")]

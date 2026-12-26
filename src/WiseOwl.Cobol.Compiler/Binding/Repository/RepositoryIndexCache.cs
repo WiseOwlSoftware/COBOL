@@ -230,7 +230,7 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
     }
 
     /// <summary>GR10 c) / GR11 c): the first entry of the search space publishing the name (§2023:8.6), decoded; REPO-2 for a later
-    /// different entry whose signature differs.</summary>
+    /// different entry whose signature differs, and for one in the directory of the entry used, which a run unit deployed there does not get past.</summary>
     internal Hit? ByName(RepositoryFamily family, string externalizedName)
     {
         var key = Key(family, externalizedName);
@@ -239,12 +239,15 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
         var entries = new List<RepositoryEntry>();
         var reasons = new List<string>();
         RepositoryFind? typedMiss = null;
+        string? besideUsed = null;
         foreach (var location in _locations)
             foreach (var kind in KindsOf(family))
             {
                 var find = location.Find(kind, externalizedName, _output);
                 if (find.Entry is { } entry)
                 {
+                    // The run unit locates a program or a function by the same search of one directory, and refuses the two (SiblingModuleProbe).
+                    if (entries.Count is 0 && kind is (RepositoryUnitKind.Program or RepositoryUnitKind.Function)) besideUsed = find.Collision;
                     Add(entries, entry);
                     if (find.Collision is { } collision && RepositoryLocator.FindInFile(collision, kind, externalizedName).Entry is { } other)
                         Add(entries, other);
@@ -264,6 +267,9 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
             if (hit?.Record is { Kind: RepositoryUnitKind.Expansion, Class: { } expanded }
                 && (expanded.FactoryType is null) != (family == RepositoryFamily.Interface))
                 return _byName[key] = null;
+            if (hit is not null && besideUsed is not null)
+                _edition.Warning(DiagnosticArms.RepositoryEntryShadowedDiffers.TwoAssembliesOneDirectory, hit.Origin.Describe(KindWord(family)), besideUsed,
+                    family is RepositoryFamily.Function ? "EC-FUNCTION-NOT-FOUND" : "EC-PROGRAM-NOT-FOUND", KindWord(family));
             if (hit is null) _refused.Add(key);
             else
                 foreach (var later in entries.Skip(1))

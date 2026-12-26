@@ -1596,7 +1596,8 @@ imported; base chains and implemented interfaces included) has an accessor pair 
 ### 8.6 Search order, shadowing, duplicates, case
 Order: `--repository` directories in the order given (within one, §7.4), then `--reference` assemblies in order. **The
 first entry of `kind:name` wins.** A later DIFFERENT entry (another MVID) of the same `kind:name` is REPO-2, a warning,
-when its record differs (the §9.2 compare). Identical copies (one MVID in two places) are one entry. §2023:8.3.2.2's "same
+when its record differs (the §9.2 compare), and so is a different assembly of the SAME directory that carries the program or
+function when neither file is named after it (§7.4), whatever its record: the run time finds both there and takes neither (§11.3). Identical copies (one MVID in two places) are one entry. §2023:8.3.2.2's "same
 instance" sentence is run-unit scoped and licenses no compile-time error. Within the group: unchanged. Cross-kind: a
 specifier finds only its kinds. Two NEEDED class/interface/expansion assemblies sharing one assembly simple name →
 REPO-6 (one assembly per simple name per load context). Comparisons: `ExternalizedNames.Same`; file-system case is
@@ -2266,7 +2267,7 @@ when the provider is built (an existence probe per named place, no listing).
 | Placeholder | Severity | Condition | Clause |
 |---|---|---|---|
 | REPO-1 | Error | a specifier (or an EXPANDS definition; a CLASS specifier since slice 8 step 1) that neither the group, the repository nor the CLR provider answers — "… names no {kind}: not {group alternatives}, and no information exists for it in the external repository (searched: …)" | §2023:12.3.8.3 SR6/SR9/SR14/SR16; SR10 only when none of its three alternatives nor §2023:8.4.6.7's word holds (§8.3) |
-| REPO-2 | Warning | a later different entry of the chosen `kind:name` whose record differs; a same-name different-triple expansion elsewhere in the search space | §2023:8.13 ¶4; §2023:9.3.12 |
+| REPO-2 | Warning | a later different entry of the chosen `kind:name` whose record differs; another assembly of one directory that carries the chosen program or function; a same-name different-triple expansion elsewhere in the search space | §2023:8.13 ¶4; §2023:9.3.12 |
 | REPO-3 | Error | a named or scanned entry unreadable as a managed PE | §2023:8.13 |
 | REPO-4 | Error | a malformed or oversized record / index | §2023:8.13 |
 | REPO-5 | Error | a description the codec cannot rebuild | §2023:8.13 |

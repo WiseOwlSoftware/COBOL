@@ -2326,6 +2326,11 @@ public static partial class DiagnosticArms
             "{0} is used; {1} comes later in the search order and differs in {2} ({rule0})",
             new ArmCitation("§2023:8.13", "§2023:8.13", null, null));
 
+        public static readonly DiagnosticArm TwoAssembliesOneDirectory = new(DiagnosticCatalog.RepositoryEntryShadowedDiffers,
+            "{0} is used; '{1}' in the same directory is a different assembly that carries it too, and a run unit whose application "
+            + "directory holds both locates neither ({2}): remove one of them, or name the assembly of the {3} after it ({rule0})",
+            new ArmCitation("§2023:8.13", "§2023:8.13", null, null));
+
         public static readonly DiagnosticArm TwoClassesDifferentActualParametersNot = new(DiagnosticCatalog.RepositoryEntryShadowedDiffers,
             "the expansion \"{0}\" in '{1}' expands {2} USING {3}, which is not what this compilation's expansion of that name is: "
             + "two classes with different actual parameters are not the same class instance and shall not have the same externalized "
