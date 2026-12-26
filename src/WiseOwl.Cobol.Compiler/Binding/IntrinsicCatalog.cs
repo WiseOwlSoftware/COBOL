@@ -390,10 +390,10 @@ public static class IntrinsicCatalog
         // form (YYYYMMDD)", which reads as an integer — but Annex D is marked `(informative)` and §1167 calls it
         // an explanation of features, so clause 15 and Table 21 decide. A concepts annex is not a rule.
         // DESIGN-locale-facility §4.7/§4.8: the trailing position is §2023:15.3 argument type 8 (AR8), a
-        // LOCALE-NAME — a word resolved in the SPECIAL-NAMES locale table by IntrinsicBinder.BindLocaleFunction, never an
+        // LOCALE-NAME — a word resolved in the SPECIAL-NAMES locale table by LocaleFunctionBinder.BindLocaleFunction, never an
         // operand (ArgClass.LocaleName in the function's argument schema). The runtime methods are CobolLocale.*.
         // The LOCALE functions: the trailing locale-name-1 is a NAME (ArgClass.LocaleName — §2023:15.51.3 AR4,
-        // §2023:15.52.3 AR3, §2023:15.53.3 AR4, §2023:15.54.3 AR2) that IntrinsicBinder.BindLocaleFunction consumes; ArgSchema.At
+        // §2023:15.52.3 AR3, §2023:15.53.3 AR4, §2023:15.54.3 AR2) that LocaleFunctionBinder.BindLocaleFunction consumes; ArgSchema.At
         // screens the operands before it.
         // §2023:15.51.3 AR1/r2 (class alphabetic/alphanumeric/national, r3 the two may differ — no cross rule);
         // §2023:15.52.3 AR1 "class alphanumeric or national and shall be 8 character positions in length";
@@ -413,7 +413,7 @@ public static class IntrinsicCatalog
             Uniform(ArgClass.None, "§2023:15.80.2 — no arguments"),
             ValueSource: IntrinsicValueSource.RunUnitState),
         // STANDARD-COMPARE (§2023:15.85.2: `FUNCTION STANDARD-COMPARE ( argument-1 argument-2 [ ordering-name-1 ]
-        // [ argument-4 ] )`) binds through IntrinsicBinder.BindStandardCompare onto CobolIntrinsics.StandardCompare.
+        // [ argument-4 ] )`) binds through StandardCompareBinder.BindStandardCompare onto CobolIntrinsics.StandardCompare.
         // ⛔ THE ARGUMENT SCHEMA IS READ FROM THE FORMAT (the row's argument column): position 3 is the ORDERING-NAME
         // (§2023:15.3 argument type 12 (AR12), a NAME, never an operand — ArgClass.OrderingName) and position 4 the integer
         // ordering level (§2023:15.85.3 AR6). The bespoke binder consumes the word, so it never reaches an operand list,

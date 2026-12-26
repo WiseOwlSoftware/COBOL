@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Diagnostics;
 using Antlr4.Runtime;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
@@ -10,7 +9,6 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Editions.Intrinsics;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Runtime;
-using WiseOwl.Cobol.Runtime.Collation;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
@@ -50,6 +48,8 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host, I
     private readonly ConvertBinder _convert = new(ctx, arguments, tail);
     private readonly RepertoireArgumentScreen _repertoire = new(ctx);
     private readonly NumvalCBinder _numvalC = new(ctx, arguments, tail);
+    private readonly StandardCompareBinder _standardCompare = new(ctx, arguments, tail);
+    private readonly LocaleFunctionBinder _locale = new(ctx, arguments, tail);
 
     public IntrinsicBinder(BinderContext ctx, StatementBinder host) : this(ctx, host, new(ctx, host), new(ctx)) { }
 
@@ -954,17 +954,17 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host, I
         // UPPER-CASE / LOWER-CASE `( argument-1 [ LOCALE locale-name-1 ] )` (§2023:15.97.2 / §2023:15.57.2; A.4.9 items 13 / 6)
         // — the phrase's locale-name is a SPECIAL-NAMES LOCALE clause's name, and the
         // function maps case by that locale's LC_CTYPE (r2).
-        IntrinsicFunction.LowerCase or IntrinsicFunction.UpperCase => HasLocalePhrase(argCtxs) ? BindCaseFunctionWithLocale(sig, argCtxs) : null,
+        IntrinsicFunction.LowerCase or IntrinsicFunction.UpperCase => _locale.HasLocalePhrase(argCtxs) ? _locale.BindCaseFunctionWithLocale(sig, argCtxs) : null,
 
         // STANDARD-COMPARE (§2023:15.85) — argument-1 argument-2 [ordering-name-1] [argument-4]: the third position
         // is a §2023:15.3 type-12 NAME (an ORDER TABLE ordering-name), not an operand, so the argument list is walked
         // positionally rather than bound as three operands.
-        IntrinsicFunction.StandardCompare => BindStandardCompare(sig, argCtxs),
+        IntrinsicFunction.StandardCompare => _standardCompare.BindStandardCompare(sig, argCtxs),
 
         // LOCALE-COMPARE / LOCALE-DATE / LOCALE-TIME / LOCALE-TIME-FROM-SECONDS (§2023:15.51–§2023:15.54) — the optional
         // trailing position is a §2023:15.3 type-8 LOCALE-NAME, not an operand.
         IntrinsicFunction.LocaleCompare or IntrinsicFunction.LocaleDate or IntrinsicFunction.LocaleTime or IntrinsicFunction.LocaleTimeFromSeconds =>
-            BindLocaleFunction(sig, argCtxs),
+            _locale.BindLocaleFunction(sig, argCtxs),
 
         // TRIM (§2023:15.96) — a phrase keyword (LEADING/TRAILING) after argument-1.
         IntrinsicFunction.Trim => _trim.BindTrim(sig, argCtxs),
@@ -1085,143 +1085,6 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host, I
         return tail.PhraseCall(sig, []) with { FileArg = file };
     }
 
-    /// <summary>
-    /// STANDARD-COMPARE (§2023:15.85.2) — <c>FUNCTION STANDARD-COMPARE ( argument-1 argument-2 [ ordering-name-1 ]
-    /// [ argument-4 ] )</c>: two string operands, then a NAME and an integer, bound apart from the generic
-    /// argument path because ordering-name-1 is a §2023:15.3 argument type 12 — "An ordering-name defined in the
-    /// SPECIAL-NAMES paragraph shall be specified" — not an operand at all. The resolved literal-9 rides
-    /// <see cref="BoundIntrinsicCall.OrderingTable"/>; a call with no ordering-name carries the name of
-    /// the default table of the edition in force (§2002:15.69.2 AR4, §2014:15.79.2 AR5, §2023:15.85.3 AR5;
-    /// <see cref="DefaultOrderingTable"/>).
-    /// </summary>
-    /// <remarks>
-    /// ⛔ THE WALK IS POSITIONAL, AND THE THREE-ARGUMENT FORM IS THE ONLY AMBIGUOUS ONE. §2023:15.85.2 prints two
-    /// bracketed optionals in a fixed order with no choice indicators, so §2023:5.2.6 makes them positional: with FOUR
-    /// arguments written, position 3 IS ordering-name-1 and position 4 IS argument-4, and a position-3 operand
-    /// that is not a declared ordering-name is a form violation (COBOL1663). With THREE, position 3 is either
-    /// one, and only §2023:15.85.3 can decide — r5's "shall be associated with a cultural ordering table in the ORDER
-    /// TABLE clause" versus r6's "positive nonzero integer" — so a bare word that names a declared ordering-name
-    /// is that name and anything else is argument-4.
-    /// <para>⚠ A BARE WORD IS NOT AUTOMATICALLY A NAME. §2023:15.3 type 6 admits "an integer data item", so
-    /// <c>FUNCTION STANDARD-COMPARE(A B WS-LEVEL)</c> is legal COBOL with WS-LEVEL a data-name; keying the
-    /// ordering-name arm on "is a bare word" rather than on "is a DECLARED ordering-name" would reject it.</para>
-    /// <para>⛔ AND A DECLARED ORDERING-NAME MAY BE ANOTHER ELEMENT'S. A contained program or a
-    /// method sees the ORDER TABLE names its container declares, and "a source element's reference to such a name,
-    /// even when it is a different type of user-defined word, is to the item which that source element describes"
-    /// (§2023:8.4.6.1). So in the two positions that admit argument-4 (position 3 of the three-argument form, position 4
-    /// of the four-argument form), the referring element's own item of that spelling is asked FIRST, and only the
-    /// ordering-name reading records the §2023:8.3.2.2 use. In one element the two cannot coexist (COBOL2692 at the
-    /// second declaration), so the probe changes no answer there.</para>
-    /// </remarks>
-    private BoundExpr BindStandardCompare(IntrinsicSig sig, IReadOnlyList<Core.FunctionArgumentContext> argCtxs)
-    {
-        BoundExpr Malformed(string why)
-        {
-            ctx.Edition.Error(DiagnosticCatalog.StandardCompareArgument, $"FUNCTION STANDARD-COMPARE {why}");
-            return BoundFailure.Refused<BoundExprError>(ctx.Edition, "FUNCTION STANDARD-COMPARE");
-        }
-
-        if (tail.RowArityRefused(sig, argCtxs.Count, IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.85.2")))
-            return BoundFailure.Refused<BoundExprError>(ctx.Edition, "FUNCTION STANDARD-COMPARE arity");
-
-        string? orderingTable = null;
-        var operands = new List<BoundOperand>();
-        for (int at = 0; at < argCtxs.Count; at++)
-        {
-            var a = argCtxs[at];
-            using var _ = ctx.Edition.At(a);
-            if (at < 2) { operands.Add(arguments.BindArgOperand(a, sig)); continue; }   // argument-1 / argument-2 (r1/r2)
-            // The ordering-name slot: position 3 always when four arguments are written, position 3 in the
-            // three-argument form only when the word actually names an ORDER TABLE clause's ordering-name.
-            bool mustBeName = at == 2 && argCtxs.Count == 4;
-            // An argument-4 position: the element's own item of the word's spelling is the referent (§2023:8.4.6.1).
-            bool ownItem = !mustBeName && SoleOperand.DataRef(a.arithmeticExpression()) is { } own && ctx.Refs.DescribesOwnItem(own);
-            if (at == 2 && !ownItem && arguments.KeywordWordOf(a) is not null && IntrinsicArgumentBinder.KeywordWordContext(a) is { } written
-                && ctx.Symbols.Identify(written, NameClasses.OrderingName, report: true)?.Symbol is { } literal9)
-            {
-                orderingTable = literal9;
-                continue;
-            }
-            if (mustBeName)
-                return Malformed($"argument-3 '{WrittenSource.Of(argCtxs[2]).Trim()}' is not an ordering-name declared in an "
-                    + "ORDER TABLE clause of the SPECIAL-NAMES paragraph — with four arguments written, the "
-                    + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.85.2") + " general format's third position IS ordering-name-1 (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.85.3 AR5") + "; " + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.3") + " "
-                    + "argument type 12)"
-                    + (ctx.Symbols.Configuration.OrderingNames is not { Count: > 0 } declared
-                        ? "; this compilation unit declares no ORDER TABLE clause"
-                        : $"; declared: {string.Join(", ", declared.Names)}"));
-            // A SECOND ordering-name where argument-4 belongs. Reachable, and worth its own message: the operand
-            // path would otherwise report it as an unresolved data-name, which is true and useless.
-            if (!ownItem && arguments.KeywordWordOf(a) is { } second && ctx.Symbols.DeclaresConfigurationName(NameClasses.OrderingName, second))
-                return Malformed($"is given the ordering-name '{second}' in the argument-4 position — the "
-                    + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.85.2") + " general format admits ONE [ ordering-name-1 ], and the fourth position is "
-                    + "argument-4, the ordering level (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.85.3 AR6") + ")");
-            var level = arguments.BindArgOperand(a, sig);
-            // §2023:15.85.3 AR6 — "Argument-4, if specified, shall be a positive nonzero integer." Decidable here only
-            // for a LITERAL; a data item's value is a run-time fact, and §2023:15.85.4 RV2 owns the outcome of a level
-            // the ordering table does not define (EC-ORDER-NOT-SUPPORTED).
-            // Read through THE ONE integer-literal reader: a long.TryParse refused a 20-to-31-digit
-            // POSITIVE level as "not a positive nonzero integer" — a false sentence; the level beyond the table's
-            // highest is §2023:15.85.4 RV2's run-time outcome.
-            if (level is BoundNumericLiteral { Text: { } text }
-                && (!WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.TryHostValue(text, out int n) || n <= 0))
-                return Malformed($"argument-4 is {text}, which is not a positive nonzero integer "
-                    + "(" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.85.3 AR6") + ") — the ordering level is 1 (primary) through the highest level the "
-                    + "ordering table defines");
-            operands.Add(level);
-        }
-        // §2023:15.85.1: "The function type is alphanumeric", a FIXED result rule the tail answers from the row.
-        // §2023:15.85.3 AR5: with no ordering-name-1 "the default ordering table … shall be used", the one the edition names.
-        return tail.PhraseCall(sig, operands) with { OrderingTable = orderingTable ?? DefaultOrderingTable.For(ctx.Edition.Edition.Year).Name };
-    }
-
-    /// <summary>The LOCALE functions (§2023:15.51 LOCALE-COMPARE, §2023:15.52 LOCALE-DATE, §2023:15.53 LOCALE-TIME, §2023:15.54
-    /// LOCALE-TIME-FROM-SECONDS; DESIGN-locale-facility §4.7/§4.8): <c>( argument… [ locale-name-1 ] )</c>
-    /// — the leading positions bind as operands (their §15.x.3 class/width rules screened by the row's argument
-    /// schema), and the optional LAST position is a LOCALE-NAME (§2023:15.3 argument type 8; §2023:15.51.3 AR4 / §2023:15.52.3 AR3 /
-    /// §2023:15.53.3 AR4 / §2023:15.54.3 AR2 — "shall be associated with a locale in the SPECIAL-NAMES paragraph"), resolved in
-    /// the SPECIAL-NAMES locale table to the ONE <see cref="LocaleRef"/>. A word in that position that is not a
-    /// declared locale-name is COBOL1664 (the one undeclared-locale-name diagnostic, citing the rule); a
-    /// non-word there is a form violation (the position admits only a name). Absent, the locale current at use
-    /// applies (§2023:14.6.6 GR7/r8).</summary>
-    private BoundExpr BindLocaleFunction(IntrinsicSig sig, IReadOnlyList<Core.FunctionArgumentContext> argCtxs)
-    {
-        // The operand positions before the trailing locale-name (ArgClass.LocaleName).
-        // The row's arity is the operand count plus the optional locale-name, which
-        // IntrinsicArgumentClassDriftTests.EachLocaleFunctionRow_IsItsOperandsAndOneOptionalLocaleName holds together.
-        int operandCount = sig.Schema!.OperandCount;
-        if (tail.RowArityRefused(sig, argCtxs.Count, IntrinsicCitations.Rule(ctx.Edition.Edition, LocaleFunctionClauses(sig.Id).Format)))
-            return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} arity");
-        var operands = new List<BoundOperand>(operandCount);
-        for (int at = 0; at < operandCount; at++) operands.Add(arguments.BindArgOperand(argCtxs[at], sig));
-        var locale = LocaleRef.Current;
-        if (argCtxs.Count > operandCount)
-        {
-            var a = argCtxs[operandCount];
-            using var _ = ctx.Edition.At(a);
-            string rule = IntrinsicCitations.Rule(ctx.Edition.Edition, LocaleFunctionClauses(sig.Id).LocaleName)
-                + " — locale-name-1 shall be associated with a locale in the SPECIAL-NAMES paragraph";
-            string site = $"FUNCTION {sig.Name}'s locale-name-1 '{WrittenSource.Of(a).Trim()}'";
-            if (arguments.KeywordWordOf(a) is { } word)
-            {
-                var sym = ctx.Data.SpecialNames.ResolveLocaleName(IntrinsicArgumentBinder.KeywordWordContext(a)!, word, site, rule);
-                if (sym is null) return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name}");
-                locale = new LocaleRef(sym);
-            }
-            else
-            {
-                ctx.Edition.Error(DiagnosticCatalog.LocaleNameUndeclared, $"{site}: the position after the operand(s) admits only a locale-name declared by a "
-                    + $"SPECIAL-NAMES LOCALE clause ({rule}; the general format is {IntrinsicCitations.BareRule(ctx.Edition.Edition, LocaleFunctionClauses(sig.Id).Format)})");
-                return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name}");
-            }
-        }
-        // §2023:15.51.1–§2023:15.54.1: "The function type is alphanumeric" — a FIXED result rule. The LENGTH of the
-        // date/time results is run-time-determined (§2023:15.52.4 RV3 / §2023:15.53.4 RV3 / §2023:15.54.4 RV3) — the returned
-        // CobolString carries its own length, and the receiving context (a MOVE, a reference modification) bounds
-        // it at run time, exactly as every dynamic-length result already does.
-        return tail.PhraseCall(sig, operands) with { Locale = locale };
-    }
-
     /// <summary>⛔ LOCALE IDENTIFICATION PRECEDES FUNCTION EVALUATION (§2002:14.5.4; §2014:14.6.4; §2023:14.6.4), for every function whose value
     /// depends on the current locale (<see cref="BoundIntrinsicCall.CurrentLocaleCategory"/>, the one list of them): item identification of a
     /// function-identifier identifies that locale before it evaluates the function, arguments and all. An argument that activates a function
@@ -1239,58 +1102,6 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host, I
         pending.InsertAt(beforeArguments, new BoundSaveLocale(held, UserDefault: false));
         return call with { HeldLocale = held };
     }
-
-    /// <summary>UPPER-CASE / LOWER-CASE with the LOCALE phrase (§2023:15.97.2 / §2023:15.57.2 — <c>( argument-1 [ LOCALE
-    /// locale-name-1 ] )</c>): argument-1 binds as the operand (§2023:15.97.3 AR1 / §2023:15.57.3 AR1 through the
-    /// row's argument schema), the keyword LOCALE must be followed by exactly one locale-name declared by a
-    /// SPECIAL-NAMES LOCALE clause (COBOL1664 otherwise — the ONE undeclared-locale-name diagnostic), which rides
-    /// the bound node's <see cref="BoundIntrinsicCall.Locale"/>.</summary>
-    private BoundExpr BindCaseFunctionWithLocale(IntrinsicSig sig, IReadOnlyList<Core.FunctionArgumentContext> argCtxs)
-    {
-        using var _ = ctx.Edition.At(argCtxs[1]);   // the LOCALE phrase
-        string rule = sig.Id == IntrinsicFunction.UpperCase ? IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.97.2") + " / " + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.97.4 RV2") + " — LOCALE locale-name-1, a locale-name of the SPECIAL-NAMES LOCALE clause"
-            : IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.57.2") + " / " + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.57.4 RV2") + " — LOCALE locale-name-1, a locale-name of the SPECIAL-NAMES LOCALE clause";
-        // The phrase is a 2014 introduction (the function is 1985; the printed 2002 formats are
-        // `( argument-1 )`): the construct gate, like EXCEPTION-FILE's argument. It speaks FIRST, and an edition without the
-        // phrase hears nothing after it: the form below is the 2014 phrase's, so a malformed phrase at COBOL-85 is not a second
-        // report citing a 2023 rule the program's edition does not have.
-        ConstructRegistry.Check(ctx.Edition.Edition, ctx.Edition.Sink, Constructs.CaseFunctionLocalePhrase2014,
-            $"the LOCALE phrase of FUNCTION {sig.Name}");
-        if (ConstructRegistry.VerdictAt(ctx.Edition.Edition, Constructs.CaseFunctionLocalePhrase2014) is { Availability: ConstructAvailability.NotYetIntroduced })
-            return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name}");
-        if (argCtxs.Count != 3 || arguments.KeywordWordOf(argCtxs[1]) != "LOCALE")
-        {
-            ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionFormInvalid, $"FUNCTION {sig.Name} takes argument-1 optionally followed by LOCALE locale-name-1 "
-                + $"({rule}); {argCtxs.Count} argument(s) given");
-            return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name}");
-        }
-        var operand = arguments.BindArgOperand(argCtxs[0], sig);
-        using var name = ctx.Edition.At(argCtxs[2]);
-        LocaleRef locale;
-        if (arguments.KeywordWordOf(argCtxs[2]) is { } word)
-        {
-            var sym = ctx.Data.SpecialNames.ResolveLocaleName(IntrinsicArgumentBinder.KeywordWordContext(argCtxs[2])!, word, $"FUNCTION {sig.Name}'s LOCALE phrase '{word}'", rule);
-            if (sym is null) return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name}");
-            locale = new LocaleRef(sym);
-        }
-        else
-        {
-            ctx.Edition.Error(DiagnosticCatalog.LocaleNameUndeclared, $"FUNCTION {sig.Name}'s LOCALE phrase: the word after LOCALE shall be a locale-name declared by a "
-                + $"SPECIAL-NAMES LOCALE clause ({rule}), not '{WrittenSource.Of(argCtxs[2]).Trim()}'");
-            return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name}");
-        }
-        return tail.PhraseCall(sig, [operand]) with { Locale = locale };   // §2023:15.97.1 / §2023:15.57.1 — the type follows argument-1
-    }
-
-    /// <summary>The clause that prints a LOCALE function's general format, and its argument rule of locale-name-1.</summary>
-    private static (string Format, string LocaleName) LocaleFunctionClauses(IntrinsicFunction function) => function switch
-    {
-        IntrinsicFunction.LocaleCompare => ("§2023:15.51.2", "§2023:15.51.3 AR4"),
-        IntrinsicFunction.LocaleDate => ("§2023:15.52.2", "§2023:15.52.3 AR3"),
-        IntrinsicFunction.LocaleTime => ("§2023:15.53.2", "§2023:15.53.3 AR4"),
-        IntrinsicFunction.LocaleTimeFromSeconds => ("§2023:15.54.2", "§2023:15.54.3 AR2"),
-        _ => throw new UnreachableException($"FUNCTION {IntrinsicFunctionNames.NameOf(function)} has no locale-name-1"),
-    };
 
     /// <summary>MODULE-NAME (§2023:15.65) — one mandatory phrase keyword selecting a runtime element of the running
     /// COBOL hierarchy (§2023:15.65.2: ACTIVATING/CURRENT/NESTED/STACK/TOP-LEVEL; <c>TOP-LEVEL</c> is one hyphenated
@@ -1333,29 +1144,6 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host, I
             ctx.Edition.Error(DiagnosticCatalog.ModuleNameNestedOutsideNestedProgram, "FUNCTION MODULE-NAME NESTED shall be specified only within a "
                 + "nested program (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.65.3 AR1") + ") — this compilation unit is not contained");
         return tail.PhraseCall(sig, []) with { ModuleNameKeyword = keyword };
-    }
-
-    // (COBOL1518, the retired A.4.9 documented-non-support diagnostic, is never reallocated — see the
-    // renumbering record at DataBinder.cs's 1577 note.)
-
-    /// <summary>Detect the <c>LOCALE</c> phrase in a function's argument list — the keyword appears as a
-    /// bare-word argument (via <see cref="IntrinsicArgumentBinder.KeywordWordOf"/>) at argument position 2 or later (never argument-1,
-    /// the operand): <c>LOWER-CASE(arg-1 LOCALE locale-name-1)</c> (§2023:15.57.2), <c>NUMVAL-C(arg-1 LOCALE
-    /// [locale-name-1])</c> (§2023:15.68.2). LOCALE is not a LEXER TOKEN here, so the phrase parses as extra space- or
-    /// comma-separated arguments and is recognised by NAME.
-    /// <para>⚠ It IS a reserved word from 2002 (§2023:8.9; <c>reserved-words.json</c> r2002/r2014/r2023). Not tokenizing it is a deliberate choice, not
-    /// a consequence of the reservation: this detection depends on the word arriving as an ordinary argument, so a
-    /// token would silently break the recognition.</para>
-    /// The argument-1 exclusion is POSITIONAL — the format puts argument-1 there, so a bare word in slot 0 is the
-    /// operand whatever it spells. (It is not "a data item happening to be named LOCALE": from 2002 §2002:8.9 reserves
-    /// the word, so only a &gt;&gt;COBOL-WORDS UNDEFINE can free it — and then <see cref="IntrinsicArgumentBinder.KeywordWordOf"/> resolves
-    /// it to null and no slot sees the keyword at all; at COBOL-85, where §2023:8.9 leaves it free, a DECLARED data item
-    /// of that name is an operand and <see cref="IntrinsicArgumentBinder.KeywordWordOf"/> answers null for it as well.)</summary>
-    private bool HasLocalePhrase(IReadOnlyList<Core.FunctionArgumentContext> argCtxs)
-    {
-        for (int i = 1; i < argCtxs.Count; i++)
-            if (arguments.KeywordWordOf(argCtxs[i]) == "LOCALE") return true;
-        return false;
     }
 
     /// <summary>An operand whose comparison/result category is alphanumeric (drives MAX/MIN resolution): a string

@@ -2,7 +2,7 @@
  "rule-id": "AR-15.52.3-3",
  "rule-digest": "54eb4443769a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindLocaleFunction",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/LocaleFunctionBinder.cs#BindLocaleFunction",
  "test-ref": "conformance:cases/15.3-Arguments/pb64t4-locale-function-name-undeclared; conformance:cases/15.52-LOCALE-DATE-function/AR-15_52_3-3",
  "editions": "2002,2014,2023",
  "notes": "kb/Work PB64 T4: COBOL1664 for an undeclared locale-name-1, citing this rule.",

@@ -401,14 +401,14 @@ public sealed record ArgSchema(ArgRule[] Positions, ArgRule? Tail, CrossArgRule 
         new Dictionary<ArgClass, string>
         {
             [ArgClass.OrderingName] = "§2023:15.3 argument type 12 (Ordering-name) — \"An ordering-name defined in the SPECIAL-NAMES "
-                + "paragraph shall be specified\": a NAME, resolved by IntrinsicBinder.BindStandardCompare "
+                + "paragraph shall be specified\": a NAME, resolved by StandardCompareBinder.BindStandardCompare "
                 + "through the symbol table (SymbolTable.Identify, NameClass.OrderingName; §2023:15.85.3 AR5; §2023:12.3.7.3 SR9 makes STANDARD-COMPARE its only "
                 + "legal reference site). It never reaches the operand list, so no class screen applies to it",
             [ArgClass.LocaleName] = "§2023:15.3 argument type 8 (Locale-name) — \"A locale-name defined in the SPECIAL-NAMES paragraph shall "
-                + "be specified\": a NAME, resolved by IntrinsicBinder.BindLocaleFunction through the symbol table "
+                + "be specified\": a NAME, resolved by LocaleFunctionBinder.BindLocaleFunction through the symbol table "
                 + "(SymbolTable.Identify, NameClass.Locale, from SpecialNamesBinder.ResolveLocaleName — the ONE undeclared-locale-name diagnostic, COBOL1664) "
                 + "for LOCALE-COMPARE (§2023:15.51.3 r4), LOCALE-DATE (§2023:15.52.3 r3), LOCALE-TIME (§2023:15.53.3 r4) and "
-                + "LOCALE-TIME-FROM-SECONDS (§2023:15.54.3 r2) — and by IntrinsicBinder.BindCaseFunctionWithLocale (the T5 case-function phrase) and NumvalCBinder.BindNumvalCFamily (the T6 NUMVAL-C/TEST-NUMVAL-C LOCALE keyword). It never reaches the "
+                + "LOCALE-TIME-FROM-SECONDS (§2023:15.54.3 r2) — and by LocaleFunctionBinder.BindCaseFunctionWithLocale (the T5 case-function phrase) and NumvalCBinder.BindNumvalCFamily (the T6 NUMVAL-C/TEST-NUMVAL-C LOCALE keyword). It never reaches the "
                 + "operand list, so no class screen applies to it",
         };
 

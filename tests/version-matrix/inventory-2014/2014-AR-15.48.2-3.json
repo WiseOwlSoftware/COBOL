@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.48.2-3",
  "rule-digest": "54eb4443769a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindLocaleFunction",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/LocaleFunctionBinder.cs#BindLocaleFunction",
  "test-ref": "conformance:cases/15.41@2002-LOCALE-DATE-FUNCTION/g2002-locale-date-function; conformance:cases/15.3-Arguments/pb64t4-locale-function-name-undeclared; conformance:cases/15.52-LOCALE-DATE-function/AR-15_52_3-3",
  "notes": "§2014:15.48.2 AR3. Arms: declared locale-name accepted (g2002-locale-date-function DATE-FR, DATE-DE); undeclared refused, pb64t4-locale-function-name-undeclared (COBOL1664) would compile if broken."
 }
