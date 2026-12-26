@@ -2,7 +2,7 @@
  "rule-id": "1989-AR-A.2.9.3-1",
  "rule-digest": "027f4ef0fa4d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntegerViolation",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntegerArgumentRules.cs#IntegerViolation",
  "test-ref": "conformance:cases/A.2.9@1985-CHAR-FUNCTION/g85_f34_02; conformance:cases/15.3-Arguments/pb5891_polynomial_integer_arguments",
  "notes": "§1989:A.2.9.3 AR1 \"Argument-1 must be an integer.\" 21 illegal argument lists refused (alphanumeric, alphabetic, edited, group, SPACE, condition-name, index operands, non-integer items, literals and numeric functions), 5 legal accepted. Link right: the linked rule has the same effect on a 1985 program. retired-witness: conformance:cases/15.3-Arguments/pb5886-char-quotient (kb/Work PB5889: the argument is undecided, accepted and checked at run time; the case now runs from 2002 only (RAISED), and pb5889_run_time_check_85 is the 85 run-time witness) retired-witness: conformance:cases/15.3-Arguments/pb5889_run_time_check_85 (the program uses FUNCTION MOD and ORD, never CHAR; it witnesses the MOD row (kb/Work PB6067: a witness cites the row it witnesses))",
  "next": {

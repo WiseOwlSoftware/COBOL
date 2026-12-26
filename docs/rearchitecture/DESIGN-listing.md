@@ -1146,8 +1146,8 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
     - **The tables keyed by no COBOL user word**  are keyed by a type that says what the key is, so rule
       (1) does not read them as name tables: `FileModel.FdClauses` by the enum `FdClause` (the 1985 agreement-rule clauses are a
       fixed set); `Polynomial._terms` by a private `MonomialKey`
-      ordered as the string was; `ExpansionPlacements.ByName` by `ClrTypeName`; and `IntrinsicCatalog`'s table,
-      `IntrinsicArgumentRules.Verified` and `DeliberatelyUnscreened` and `ImplementorNameRegistry`'s rows by `StandardWord`, a word
+      ordered as the string was; `ExpansionPlacements.ByName` by `ClrTypeName`; and `IntrinsicCatalog`'s table
+      and `ImplementorNameRegistry`'s rows by `StandardWord`, a word
       the standard or the implementor defines, equal on the basic letters alone (`CobolKeywords`, §2023:8.1.3.2 GR3a). Three of
       those compared with the user-word fold before; every key of theirs is basic letters and the fold maps no extended letter to a
       basic one, so every lookup answers as before.

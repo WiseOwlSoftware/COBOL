@@ -184,7 +184,7 @@ internal static class ClassConditionModel
     /// <para>⛔ THE CLASS HALF DELEGATES TO THE TWO EXISTING DEFINITIONS AND WRITES NO THIRD LIST.
     /// <see cref="ItemCategory.IsIndexMessageTagObjectOrPointer"/> is §2023:13.18.60.3 SR4's phrase reader — the
     /// population that answers for MESSAGE-TAG and FUNCTION-POINTER, whose entries never gain a
-    /// <see cref="PicInfo"/> at all — and <see cref="IntrinsicArgumentRules.ClassOf"/> is the §2023:8.5.2.1 Table-2
+    /// <see cref="PicInfo"/> at all — and <see cref="OperandClass.ClassOf"/> is the §2023:8.5.2.1 Table-2
     /// classifier, which answers for the operand shapes that are not a plain data-item reference (an index-NAME,
     /// an intrinsic of §2023:15.2 GR6's index class, the NULL predefined address). Neither alone is total, and a
     /// hand-written class list beside them would be the third copy this table exists to prevent.</para>
@@ -203,7 +203,7 @@ internal static class ClassConditionModel
             if (item.IsGroup && RecordTree.HasVariableLengthSubordinate(item))
                 return "a variable-length group";
         }
-        return IntrinsicArgumentRules.ClassOf(op) is CobolClass.Index or CobolClass.MessageTag or CobolClass.Object or CobolClass.Pointer
+        return OperandClass.ClassOf(op) is CobolClass.Index or CobolClass.MessageTag or CobolClass.Object or CobolClass.Pointer
             ? $"an operand of class {classes}"
             : null;
     }

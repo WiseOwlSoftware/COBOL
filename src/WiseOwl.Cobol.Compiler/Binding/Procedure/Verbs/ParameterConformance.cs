@@ -451,7 +451,7 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBindConte
     /// <summary>The ISO §2023:8.5.2.1 Table-2 class of an argument whose corresponding formal is BY VALUE — the question
     /// §2023:14.9.4.3 SR22 (CALL) and §2023:8.4.3.2.3 SR10 (function) both ask ("shall be of class numeric, object, or
     /// pointer"). Null when not statically decidable (the screens fail open).
-    /// <para>⛔ CLASSIFY THE UNDERLYING REFERENCE, NOT THE WRAPPER. <see cref="IntrinsicArgumentRules.ClassOf"/>
+    /// <para>⛔ CLASSIFY THE UNDERLYING REFERENCE, NOT THE WRAPPER. <see cref="OperandClass.ClassOf"/>
     /// maps any <see cref="BoundComputedOperand"/> to NUMERIC — correct for a genuine arithmetic expression — so a
     /// bare identifier or index-name that reached the binder inside an expression node must be unwrapped first:
     /// a <see cref="BoundNumRef"/> is the identifier's own item, and a <see cref="BoundIndexRef"/> is class index
@@ -459,14 +459,14 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBindConte
     internal static CobolClass? ValueArgumentClass(BoundOperand op) => op switch
     {
         BoundComputedOperand { Expr: BoundNumRef { Place: { } place } } =>
-            IntrinsicArgumentRules.ClassOf(new BoundFieldOperand(place)),
+            OperandClass.ClassOf(new BoundFieldOperand(place)),
         BoundComputedOperand { Expr: BoundIndexRef } => CobolClass.Index,
         // A figurative constant's class is chosen by its context (§2023:8.3.3.6.4 GR1/GR4), so the general classifier
         // answers "undecidable" for it. A BY VALUE position admits the one reading that can be numeric — ZERO —
         // and no figurative or ALL literal is ever of class object or pointer.
         BoundFigurative { Kind: 'Z' } => CobolClass.Numeric,
         BoundFigurative or BoundAllLiteral => CobolClass.Alphanumeric,
-        _ => IntrinsicArgumentRules.ClassOf(op),
+        _ => OperandClass.ClassOf(op),
     };
 
     /// <summary>⛔ THE STORAGE-SECTION MODE TEST, asked of a KEYWORD-LESS identifier argument before it

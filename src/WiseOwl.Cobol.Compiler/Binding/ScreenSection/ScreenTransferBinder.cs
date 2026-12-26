@@ -163,13 +163,13 @@ internal sealed class ScreenTransferBinder(BinderContext ctx, StatementBindConte
             return;
         }
         // COMPUTE receiving-field = FUNCTION NUMVAL (text), or NUMVAL-C for a numeric-edited item, over the field's characters: the
-        // call a statement of the program would make (IntrinsicBinder.NumericValueOf). The text holds the field's characters, or
+        // call a statement of the program would make (NumvalCBinder.NumericValueOf). The text holds the field's characters, or
         // the whole device form for a field the operator did not change, whichever is longer.
         int textLength = Math.Max(entry.Model.Spec.Size, device?.DescribedItem?.Pic?.Length ?? 0);
         var textPicture = new PicInfo(PicCategory.Alphanumeric, Usage.Display, Length: textLength, Digits: 0, Scale: 0, Signed: false);
         if (Temporary(textPicture, "__SCR-TEXT-", "__scrText", tag, justified: false, blankWhenZero: false) is not { } text) return;
         var function = entry.Model.Spec.Category is ScreenFieldCategory.Numeric ? IntrinsicFunction.Numval : IntrinsicFunction.NumvalC;
-        if (host.Intrinsic.NumericValueOf(function, new BoundFieldOperand(text), CurrencyStringOf(picture)) is not BoundIntrinsicCall call) return;
+        if (host.Intrinsic.Calls.NumvalC.NumericValueOf(function, new BoundFieldOperand(text), CurrencyStringOf(picture)) is not BoundIntrinsicCall call) return;
         // The receiving field of a COMPUTE is numeric or numeric-edited (§2023:14.9.8.3 SR1), and the clause admits every operand
         // the screen item can be moved to (§2023:13.18.56.3 SR1). For an operand COMPUTE does not take, the value NUMVAL returns is
         // stored in the screen item and the screen item is moved to the operand, the MOVE the syntax rule measures.
@@ -254,7 +254,7 @@ internal sealed class ScreenTransferBinder(BinderContext ctx, StatementBindConte
     /// (§2023:13.18.25.3 SR5).</summary>
     private BoundOperand? FromLiteral(BoundOperand operand, ParserRuleContext literal, string where)
     {
-        if (Edition.Edition.ScreenOperandRulesOf2014 && IntrinsicBinder.KnownWidth(operand) == 0)
+        if (Edition.Edition.ScreenOperandRulesOf2014 && OperandWidth.KnownWidth(operand) == 0)
         {
             using var at = Edition.At(literal);
             Edition.Error(DiagnosticCatalog.ScreenFromZeroLength, $"{where}: the FROM clause writes a zero-length literal ("

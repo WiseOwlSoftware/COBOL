@@ -426,7 +426,7 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
         // as a member of its record (GR.RN) was C# that does not compile. A THROUGH span has no field either; PositionRead
         // returns null for it and the segment reroutes to the D18 route, which reads it through its place.
         item = item.AttributeItem;
-        if (!IntrinsicArgumentRules.IsArithmeticOperandClass(item)) (pending ??= []).Add(new PendingScreen(item, name, dref));
+        if (!OperandClass.IsArithmeticOperandClass(item)) (pending ??= []).Add(new PendingScreen(item, name, dref));
         scaled = item.Pic?.Scale > 0;
         return PositionRead(item, position);
     }
@@ -491,7 +491,7 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
     /// defect falsified it. Asking the ONE classifier the question the binder would have asked is what makes the
     /// sentence true again — the fast path now reaches the same verdict, not a different one.</para>
     /// <para>⚠ PRECONDITION: the class question is asked in <see cref="ResolveSubscriptName"/>
-    /// (<c>IntrinsicArgumentRules.IsArithmeticOperandClass</c>) and only a REJECTED item is queued, so this
+    /// (<c>OperandClass.IsArithmeticOperandClass</c>) and only a REJECTED item is queued, so this
     /// method composes the message and nothing else. The <c>Probing</c> purity guard lives at the queue's flush
     /// in <see cref="BindPosition"/> — ONE place, since that is also where the ordering fix lives.</para></summary>
     private void ScreenPositionOperandClass(DataItem item, string name, SegmentPosition position)
@@ -503,7 +503,7 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
         // <c>ArithmeticOperandScreen.OperandRef</c> instead — the same COBOL0844 over the same §2023:8.8.1.1, minus this
         // method's position phrase.
         // ⚠ THE INTERSECTION IS NARROWER THAN THAT LIST, and it is the second precondition that narrows it: only
-        // an item <c>IntrinsicArgumentRules.IsArithmeticOperandClass</c> REJECTED is ever queued, and it accepts
+        // an item <c>OperandClass.IsArithmeticOperandClass</c> REJECTED is ever queued, and it accepts
         // every class NUMERIC item. So what reaches HERE is exactly: an index DATA item and the character categories
         // — alphanumeric, national, boolean, numeric-edited and their edited forms.
         var edition = data.Edition.Edition;
@@ -515,7 +515,7 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
             // The class SPELLED by the one Table-2 spelling: `ToString().ToLowerInvariant()` of the
             // enum printed a numeric-edited subscript as "class numericediteddeediting".
             : $"item '{name}' of class "
-              + $"{IntrinsicArgumentRules.ClassNameOf(item)} "
+              + $"{OperandClass.ClassNameOf(item)} "
               + $"({EditionInfo.Designated(edition.ClassRule())})";
         string where = position == SegmentPosition.Subscript
             ? "a subscript is " + edition.Cite("an integer data-name or literal (§1985:IV.4.3.8.2.3 SR5)",

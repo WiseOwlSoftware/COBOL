@@ -2,7 +2,7 @@
  "rule-id": "RV-15.18.1-T1.1",
  "rule-digest": "062c026f4078",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IsAlphabeticArg; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundExpr.cs#ResultIsAlphabetic; src/WiseOwl.Cobol.Compiler/Binding/MoveTable16.cs#Table16Operand",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallBinder.cs#IsAlphabeticArg; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundExpr.cs#ResultIsAlphabetic; src/WiseOwl.Cobol.Compiler/Binding/MoveTable16.cs#Table16Operand",
  "test-ref": "conformance:cases/8.4.3.3-Reference-modification/pb72_table16_admitted_cells; conformance:cases/_unassigned/pb2586-move-concat-alphabetic-slices-to-boolean; conformance:wiseowl/cases/15.3-Arguments/pb59-concat-alphabetic-to-boolean",
  "editions": "2023",
  "notes": "§2023:15.18.1. All-alphabetic CONCAT is alphabetic: MOVE to a boolean item is refused COBOL0819, while the alphanumeric twin moves (XB= line). retired-witness: conformance:cases/15.3-Arguments/pb59-concat-alphabetic-to-boolean (the same test, moved to the wiseowl tree: a refusal is WiseOwl COBOL's own; the portable flagged test is suite23-move-concat-alphabetic-to-boolean)",

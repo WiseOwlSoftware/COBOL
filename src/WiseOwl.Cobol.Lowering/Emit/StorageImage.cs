@@ -73,7 +73,7 @@ internal static class StorageImage
         // a value of the same usage sends the same bytes. `MOVE FUNCTION BOOLEAN-OF-INTEGER(255 8) TO G` must not deposit the
         // '0'/'1' TEXT (00110001) where a usage-bit sender deposits 11111111, nor `MOVE N"EF" TO G` the two ALPHANUMERIC
         // bytes 'E' 'F' where `MOVE NI TO G` deposits 00 45 00 46. The usage is the ONE reader of an operand's static usage,
-        // IntrinsicArgumentRules.StaticUsageOf (§2023:15.2 GR2 "Boolean functions have an implicit usage bit", §2023:15.2 GR3 national
+        // OperandUsage.StaticUsageOf (§2023:15.2 GR2 "Boolean functions have an implicit usage bit", §2023:15.2 GR3 national
         // functions usage national, §2023:8.3.3.5.4 GR3a a national literal "usage NATIONAL"); a boolean LITERAL is DISPLAY
         // there too - its characters are "boolean character[s], '0' or '1', from the computer's coded character set"
         // (§2023:8.3.3.4.3 SR2) - so it keeps its text (docs/CONFORMANCE.md D-B3). A MOVE's zero-length literal never gets here:
@@ -84,7 +84,7 @@ internal static class StorageImage
 
     /// <summary>The representation of a sender whose characters are <paramref name="text"/>: the UTF-16BE pairs of a national value, the packed bits of a bit value,
     /// else the characters themselves.</summary>
-    private static EmitExpr RepresentationOf(EmitBuilder b, BoundOperand op, EmitExpr text) => IntrinsicArgumentRules.StaticUsageOf(op) switch
+    private static EmitExpr RepresentationOf(EmitBuilder b, BoundOperand op, EmitExpr text) => OperandUsage.StaticUsageOf(op) switch
     {
         Usage.National => b.Call(RuntimeRefs.NationalImage.Bytes, null, text),
         Usage.Bit => b.Call(RuntimeRefs.CobolBits.Pack_String, null, text),
@@ -117,7 +117,7 @@ internal static class StorageImage
     /// <see cref="CarrierDiffersFromStorage"/> and the argument <c>Sending</c> every Format-1 CALL states
     /// (<see cref="IfDiffers"/>) cannot answer it differently.</summary>
     public static bool RepresentationDiffersFromText(BoundOperand op) =>
-        IntrinsicArgumentRules.StaticUsageOf(op) is Usage.National or Usage.Bit;
+        OperandUsage.StaticUsageOf(op) is Usage.National or Usage.Bit;
 
     /// <summary>The group-move representation (<see cref="GroupMoveSender"/>) of a sender whose operand text is not
     /// it (<see cref="RepresentationDiffersFromText"/>), or null when the text IS the representation. The second alphabet a

@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.6-p5",
  "rule-digest": "8e44e4d96da6",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#ClassOfItem",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OperandClass.cs#ClassOfItem",
  "test-ref": "conformance:cases/15@2014-Intrinsic-functions/2014-RV-15_6-p5; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-p5",
  "notes": "§2014:15.6 p5. Arms: an alphanumeric argument includes a strong group (2002-RV-15_5-p5 REVERSE); the result does not keep the strong type (this case, COBOL1533; control moves it to PIC X(3))."
 }

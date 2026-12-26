@@ -175,7 +175,7 @@ public enum DialectBehavior
     /// §1989:A.2.30.3 AR4 "Argument-2, if specified, must be a nonnumeric literal or alphanumeric data item", and AR1 makes cs
     /// "the string of one or more characters specified by argument-2", so at <c>--std 85</c> a currency string such as "Fr."
     /// or "CRC" is admitted and scanned as written (VCR row 7.62). Both editions are QUOTED. The consumers
-    /// are <c>IntrinsicBinder.BindNumvalCFamily</c> (the literal screen, and <c>BoundIntrinsicCall.CurrencyContentUnrestricted</c>
+    /// are <c>NumvalCBinder.BindNumvalCFamily</c> (the literal screen, and <c>BoundIntrinsicCall.CurrencyContentUnrestricted</c>
     /// for a data item) and <c>CobolIntrinsics.NumvalCDec</c>.</summary>
     NumvalCCurrencyContentRules = 12,
 
@@ -692,7 +692,7 @@ public enum DialectBehavior
     /// own rules and they are narrower: "Argument-1 shall be of class alphanumeric or national" and "Argument-2, if specified,
     /// shall be of the same class as argument-1" (§2002:15.76.2 AR1, AR2), with no rule on argument-2's characters, so at
     /// <c>--std 2002</c> an edited argument-1 (a class alphanumeric item) is legal and a currency string such as "U1" is
-    /// scanned as written. The consumers are <c>IntrinsicBinder.BindNumvalCFamily</c> (the content screen and
+    /// scanned as written. The consumers are <c>NumvalCBinder.BindNumvalCFamily</c> (the content screen and
     /// <c>BoundIntrinsicCall.CurrencyContentUnrestricted</c>) and the TEST-NUMVAL-C row of <c>IntrinsicArgumentRules</c>.</summary>
     TestNumvalCImportsNumvalCArgumentRules = 75,
     /// <summary>§2014:8.3.1.2.2.2, items 2 and 3 — a floating-point numeric literal's significand "shall be from 1 to 36 digits in

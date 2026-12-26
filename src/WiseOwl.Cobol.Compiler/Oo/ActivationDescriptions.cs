@@ -392,7 +392,7 @@ public static class ActivationDescriptions
         // where its digits are what GR4's move stores (docs/CONFORMANCE.md D-B4). It does not take the arithmetic expression's
         // shape: a group formal refuses it (an expression is no MOVE sender), and that would refuse legal source.
         // The value of FUNCTION LENGTH of a variable-length group is the same function lowered to a BoundBinary sum
-        // (IntrinsicBinder.VariableLengthGroupSum): BoundComputedOperand.FunctionValue says it is no arithmetic expression.
+        // (LengthBinder.VariableLengthGroupSum): BoundComputedOperand.FunctionValue says it is no arithmetic expression.
         BoundComputedOperand { IsNumericFunctionValue: true } function =>
             Value(ActivationShape.Literal, ActivationCategory.Numeric, MoveTable16.SenderPosition(function).Heading),
         // LINE-COUNTER, PAGE-COUNTER and LINAGE-COUNTER are identifiers that reference a "temporary unsigned integer data item"

@@ -2017,7 +2017,7 @@ not two. Diagnostics: COBOL1994 (admissibility), COBOL1995 (the strong-receiver 
   group — for which the standard states no usage at all — answers `null` rather than being given an invented one.
   Every site that instead asked `DataItem.OperandPic` alone read its null for an alphanumeric group as *"no usage"*
   and rejected legal source: measured at the status operand of both STOP RUN and GOBACK, and as a wrong usage on
-  a reference-modified national group's GR6 intermediate. ⚠ `IntrinsicArgumentRules.StaticUsageOf` deliberately
+  a reference-modified national group's GR6 intermediate. ⚠ `OperandUsage.StaticUsageOf` deliberately
   answers differently and says so in its own comment: it asks whether an argument has a statically fixed
   REPRESENTATION for the §2023:15.19.3 keyword screens, which a group's leaves-only storage does not.
 - **No edition gate, and the question was asked rather than skipped.** The admissibility rule is an all-editions

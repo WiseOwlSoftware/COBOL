@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.13.3-6",
  "rule-digest": "289f04aad80c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#VariableLengthGroupSum; src/WiseOwl.Cobol.Compiler/Binding/Passes/DynamicResolvePass.cs#DynamicResolvePass",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/LengthBinder.cs#VariableLengthGroupSum; src/WiseOwl.Cobol.Compiler/Binding/Passes/DynamicResolvePass.cs#DynamicResolvePass",
  "test-ref": "conformance:cases/13.18.29-GROUP-USAGE/pb61_length_byte_length_rule_branches",
  "notes": "Arms: a) fixed items and b) current dynamic-length items (VLG=); c) dynamic-capacity tables at current capacity (DCG0=, DCG4=, MIX=)."
 }

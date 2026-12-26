@@ -565,7 +565,7 @@ off-by-one through every later counter check.
   `CounterResolver.SumCounterFor` reads the written subscripts through the ONE `ReadSubscripts` (§2023:8.4.2.3.3 SR3
   count, SR5 "Each table element reference shall be subscripted" — an unsubscripted `CF-U` of a multiple COLUMN
   entry is now COBOL2270, SR4 index-name association) and the table(ALL) intrinsic argument reads the levels and
-  their counts off the family (`IntrinsicBinder.TryBindAllArgument` asks `SumCounterFamilyFor` first, in
+  their counts off the family (`IntrinsicArgumentBinder.TryBindAllArgument` asks `SumCounterFamilyFor` first, in
   `Resolve`'s order; `CounterResolver.SumCounterOccurrenceCount` ranges a DEPENDING level over §2023:13.18.38.4 GR13's
   count — §2023:15.3: "the range of values is determined by the object of the OCCURS DEPENDING ON clause" — as
   `AllCount.ReportDepending`, the ONE GR13 count the per-repetition presence test also renders, evaluated by

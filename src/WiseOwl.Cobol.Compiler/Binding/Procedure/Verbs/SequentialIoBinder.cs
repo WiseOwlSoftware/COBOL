@@ -628,7 +628,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBindContext
             // written as the integer literal's leftmost character ('+2') is the integer-n screen's (IntegerOperandPass,
             // COBOL7737), which binds the literal by its digits; a sign this arm still sees is a literal
             // that is not that one character-string ('+ 2', '-1.5').
-            case BoundNumericLiteral n when IntrinsicResultType.IsIntegerOperand(n)
+            case BoundNumericLiteral n when OperandClass.IsIntegerOperand(n)
                                             && WiseOwl.Cobol.Frontend.Common.NumericLiteral.IsUnsignedForm(n.Text):
             case BoundFigurative { Kind: 'Z' }:   // ZERO read numerically is the integer 0 (§2023:8.3.3.6.4 GR4)
                 return;

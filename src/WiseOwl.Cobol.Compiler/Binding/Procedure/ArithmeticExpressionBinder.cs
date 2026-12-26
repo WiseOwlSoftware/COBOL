@@ -237,7 +237,7 @@ internal sealed class ArithmeticExpressionBinder(BinderContext ctx, StatementBin
     /// a temporary data item with the same class, category, and content as the temp-identifier") — so §2023:8.8.1.1
     /// ("An arithmetic expression may be an identifier referencing a numeric data item") asks of both the question
     /// <see cref="ArithmeticOperandScreen.OperandRef"/> asks of a data item, through the ONE classifier
-    /// (<see cref="IntrinsicArgumentRules.IsArithmeticOperandClass"/> over <see cref="IntrinsicBinder.OperandOf"/>),
+    /// (<see cref="OperandClass.IsArithmeticOperandClass"/> over <see cref="IntrinsicBinder.OperandOf"/>),
     /// with the same dialect gate (strict rejects; --permissive decodes the digit characters).
     /// </para>
     /// <para>

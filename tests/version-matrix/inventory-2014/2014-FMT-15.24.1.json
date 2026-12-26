@@ -2,7 +2,7 @@
  "rule-id": "2014-FMT-15.24.1",
  "rule-digest": "8126c1f62a11",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#RowArityRefused",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#RowArityRefused",
  "test-ref": "conformance:cases/15.24@2014-E-function/2014-RV-15_24_2-2; conformance:cases/15@2014-Intrinsic-functions/2014-RV-15_6-T22_18-2",
  "notes": "Format of §2014:15.24.1 read on the printed page; same words as 2002 and 2023. Accept arm, the one printed form: 2014-RV-15_24_2-2 run at 2014 and print the expected output. Refusal arm argument given: 2014-RV-15_6-T22_18-2. A compiler that accepted the argument would compile the refusal case. An empty list () on a function without arguments is the form of §2014:8.4.2.2.1, accepted in a probe; it is not an arm of this format."
 }

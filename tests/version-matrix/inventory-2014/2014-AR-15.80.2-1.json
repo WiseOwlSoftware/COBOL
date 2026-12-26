@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.80.2-1",
  "rule-digest": "5e4a69b9f544",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#CheckArgumentClasses",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#CheckArgumentClasses",
  "test-ref": "conformance:cases/15.86-STANDARD-DEVIATION-function/AR-15_86_3-1; conformance:cases/15.86.3-Argument-rule/stat-standard-deviation-arg-class-numeric",
  "notes": "Accept: numeric literals and items (2.00, 0.00). Refuse: an alphanumeric argument at position 4 (stat-standard-deviation-arg-class-numeric, COBOL1627)."
 }

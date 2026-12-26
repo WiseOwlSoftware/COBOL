@@ -2,7 +2,7 @@
  "rule-id": "RV-15.6-T21.13",
  "rule-digest": "9f93607f4f66",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified; docs/conformance/3/D-CONVERT-TYPE1.md",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; docs/conformance/3/D-CONVERT-TYPE1.md",
  "test-ref": "conformance:cases/15.3-Arguments/intrinsics_convert; conformance:cases/15.3-Arguments/pb124-convert-type-argument",
  "editions": "2023",
  "notes": "§2023:15.6 Table 21. Alphanumeric, national and ANY sources to ANUM, NAT, HEX and BYTE destinations. A numeric argument probed."

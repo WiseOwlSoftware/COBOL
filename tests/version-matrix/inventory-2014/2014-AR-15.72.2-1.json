@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.72.2-1",
  "rule-digest": "9e51e8f3bbe5",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#CheckArgumentClasses",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#CheckArgumentClasses",
  "test-ref": "conformance:cases/15.77-REM-function/AR-15_77_3-1; conformance:cases/15.64@2002-REM-FUNCTION/g2-rem-alphanumeric-argument; conformance:cases/15.77.3-Argument-rules/pb1-numeric-arg2-alphanumeric",
  "notes": "§2014:15.72.2 AR1: numeric accepted; argument-1 refused (g2-rem-alphanumeric-argument) and argument-2 refused (pb1-numeric-arg2-alphanumeric), both pinned at 2014."
 }

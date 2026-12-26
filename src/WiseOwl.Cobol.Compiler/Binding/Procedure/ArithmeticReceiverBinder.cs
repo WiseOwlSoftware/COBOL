@@ -63,7 +63,7 @@ internal sealed class ArithmeticReceiverBinder(BinderContext ctx, StatementBindC
     /// compile-time mechanism (the SENDING side has had DA6's screen for a month). Also rejected here: an
     /// index DATA item (category numeric in the storage model, but §2023:13.18.60.3 SR10's closed reference list
     /// has no arithmetic-resultant entry) and a ref-mod slice (§2023:8.4.3.3.4 GR6 — never category numeric).
-    /// <para>⛔ WHY THIS IS NOT ROUTED THROUGH <c>IntrinsicArgumentRules.IsArithmeticOperandClass</c>, ASKED AND
+    /// <para>⛔ WHY THIS IS NOT ROUTED THROUGH <c>OperandClass.IsArithmeticOperandClass</c>, ASKED AND
     /// ANSWERED (cluster-B review, sweep 478 — "a surviving fourth class-answer copy"). It is not a fourth copy:
     /// it answers a DIFFERENT question on the OTHER side of the statement. <c>IsArithmeticOperandClass</c> is
     /// §2023:8.8.1.1's SENDING question — "is this operand of class numeric" — and has no position axis, because

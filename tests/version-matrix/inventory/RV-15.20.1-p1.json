@@ -2,7 +2,7 @@
  "rule-id": "RV-15.20.1-p1",
  "rule-digest": "4b664fc3ac69",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Cos",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Cos",
  "test-ref": "conformance:cases/15.20-COS-function/AR-15_20_3-1",
  "editions": "85,2002,2014,2023",
  "notes": "§2023:15.20.1. Lines COS0, COSPI, COSPI3 OK: radians (COS(3.14159265) is near -1; degrees give near 1).",

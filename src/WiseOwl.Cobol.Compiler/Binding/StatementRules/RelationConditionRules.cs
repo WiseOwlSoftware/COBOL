@@ -138,14 +138,14 @@ internal sealed class RelationConditionRules(EditionContext edition)
         // operand order; this checkpoint is every relation's (IF / EVALUATE / PERFORM UNTIL / SEARCH WHEN).
         CheckFigurativeAssociation(left, right);
         CheckFigurativeAssociation(right, left);
-        // ⛔ The class of an operand is asked of the ONE classifier (IntrinsicResultType.OperandCategory — total
+        // ⛔ The class of an operand is asked of the ONE classifier (OperandClass.OperandCategory — total
         // over literals, fields, ref-mod views, groups, ALL literals, boolean expressions and COMPUTED operands),
         // never re-derived here: a local switch would have no arm for a
         // BoundComputedOperand wrapping a BOOLEAN-result intrinsic, so `IF FUNCTION BOOLEAN-OF-INTEGER(544, 6) =
         // B"100000"` — exactly the §2023:8.8.4.2.8 boolean comparison — would be rejected as a class mix, while the mirror
         // against an ALPHANUMERIC literal (illegal) would be accepted and evaluated. §2023:15.13.1 makes the function's type
         // boolean; §2023:15.2 GR2 its class and category; the classifier already knew.
-        static bool IsBoolOperand(BoundOperand o) => IntrinsicResultType.OperandCategory(o) is PicCategory.Boolean;
+        static bool IsBoolOperand(BoundOperand o) => OperandClass.OperandCategory(o) is PicCategory.Boolean;
         bool lb = IsBoolOperand(left), rb = IsBoolOperand(right);
         if (lb || rb)
         {
@@ -158,7 +158,7 @@ internal sealed class RelationConditionRules(EditionContext edition)
             // answers null for EVERY figurative and every PICTURE-less item, so `IF B1 = SPACE` and a boolean
             // against an index data item would pass as "undecidable".)
             static bool BoolCompatible(BoundOperand o) =>
-                IntrinsicArgumentRules.CandidateClasses(o) is var set
+                OperandClass.CandidateClasses(o) is var set
                 && (set.Length == 0 || Array.IndexOf(set, CobolClass.Boolean) >= 0);
             if (!(BoolCompatible(left) && BoolCompatible(right)))
                 edition.Error(DiagnosticCatalog.BooleanRelationForm, "a boolean operand may be compared only with another "
@@ -311,8 +311,8 @@ internal sealed class RelationConditionRules(EditionContext edition)
         // NULL's class opposite `other`: the other side's Format-3 class, class pointer opposite any other decidable
         // operand, and "undecidable" (abstain) opposite an operand whose binding already failed.
         static CobolClass? NullReading(BoundOperand o, BoundOperand other) =>
-            !IsNull(o) ? IntrinsicArgumentRules.ClassOf(o)
-            : IntrinsicArgumentRules.CandidateClasses(other) switch
+            !IsNull(o) ? OperandClass.ClassOf(o)
+            : OperandClass.CandidateClasses(other) switch
             {
                 [] => null,
                 [var oc] when IsFormat3(oc) => oc,
@@ -380,8 +380,8 @@ internal sealed class RelationConditionRules(EditionContext edition)
         // of class pointer where each operand is of the same category"). NULL is exempt: it is a predefined
         // address, not an identifier-3/identifier-4, and has no category of its own.
         if (IsNull(left) || IsNull(right)) return;
-        if (lc != rc || (IntrinsicResultType.OperandCategory(left) is { } lcat
-                         && IntrinsicResultType.OperandCategory(right) is { } rcat && lcat != rcat))
+        if (lc != rc || (OperandClass.OperandCategory(left) is { } lcat
+                         && OperandClass.OperandCategory(right) is { } rcat && lcat != rcat))
             edition.Error(code, $"the two operands of {band} relation are not of the same category "
                 + $"({edition.Edition.CiteRuleByChain("§2023:8.8.4.2.3 SR5", y2002: "§2002:8.8.4.1.1.2 SR5", y2014: "§2014:8.8.4.1.1.2 SR5")} — \"Identifier-3 and identifier-4 shall reference data items of class "
                 + edition.Edition.Choose("message-tag, object, or pointer, and shall be of the same category", "message-tag, object, or pointer, and shall be of the same category",
@@ -392,7 +392,7 @@ internal sealed class RelationConditionRules(EditionContext edition)
 
     /// <summary>True when a group (or elementary) item has any elementary item of a CLASS §2023:8.8.4.2.3 SR4 names —
     /// boolean, message-tag, object or pointer — which makes a strongly-typed group comparable only for equality.
-    /// ⛔ THE CLASS IS ASKED OF THE ONE §2023:8.5.2.1 TABLE-2 LATTICE (<see cref="IntrinsicArgumentRules.ClassOfItem"/>),
+    /// ⛔ THE CLASS IS ASKED OF THE ONE §2023:8.5.2.1 TABLE-2 LATTICE (<see cref="OperandClass.ClassOfItem"/>),
     /// never of a local category list: a list naming only the CATEGORIES
     /// boolean, object-reference and data-pointer would miss PROGRAM-POINTER and FUNCTION-POINTER, the other
     /// two categories Table 2 gathers into class pointer, and `IF T1 &gt; T2` over a strong group with a
@@ -400,7 +400,7 @@ internal sealed class RelationConditionRules(EditionContext edition)
     private static bool ContainsNonOrderableLeaf(DataItem item)
     {
         if (item.IsElementary)
-            return IntrinsicArgumentRules.ClassOfItem(item) is CobolClass.Boolean or CobolClass.MessageTag
+            return OperandClass.ClassOfItem(item) is CobolClass.Boolean or CobolClass.MessageTag
                 or CobolClass.Object or CobolClass.Pointer;
         foreach (var c in item.Children)
             if (ContainsNonOrderableLeaf(c)) return true;

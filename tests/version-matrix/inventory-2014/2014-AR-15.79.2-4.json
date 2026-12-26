@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.79.2-4",
  "rule-digest": "782ab383c54a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindStandardCompare",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StandardCompareBinder.cs#BindStandardCompare",
  "test-ref": "conformance:cases/15.79@2014-STANDARD-COMPARE-function/2014-AR-15_79_2-4; conformance:cases/15.85-STANDARD-COMPARE-function/AR-15_85_3-4; conformance:cases/15.79@2014-STANDARD-COMPARE-function/2014-AR-15_79_2-4-2",
  "notes": "§2014:15.79.2 AR4. Arms: non-empty literals accepted (AR-15_85_3-4); a zero-length argument-2 refused (first placed case); a zero-length argument-1 refused (second)."
 }

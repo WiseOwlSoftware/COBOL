@@ -139,7 +139,7 @@ internal sealed class LocalePredicates(CobolParserCoreBase parser)
     /// rather than fail as a parse error.
     /// <para>⛔ WHY A TEXT PREDICATE AND NOT A LEXER TOKEN. LOCALE <i>is</i> reserved at 2002+ (§2023:8.9;
     /// <c>reserved-words.json</c> r2002/r2014/r2023), so a token would be defensible — but the intrinsic side
-    /// DEPENDS on it arriving as a bare word: <c>IntrinsicBinder.KeywordWordOf</c> detects
+    /// DEPENDS on it arriving as a bare word: <c>IntrinsicArgumentBinder.KeywordWordOf</c> detects
     /// <c>LOWER-CASE(x LOCALE …)</c> precisely because the phrase parses as ordinary space-separated arguments.
     /// Tokenizing LOCALE would silently break that already-working diagnostic, so the reservation stays modelled
     /// where the rest of §2023:8.9 lives and this reads the word.</para>

@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 /// <para>Before this, STRING carried a private tally and UNSTRING and INSPECT enforced nothing:
 /// <c>UNSTRING S DELIMITED BY "," INTO NR</c> with an alphanumeric <c>S</c> and a national <c>NR</c> compiled clean
 /// and ran, and so did <c>INSPECT XS REPLACING ALL "," BY N";"</c>.</para>
-/// <para>The class of each operand is supplied by the caller from <c>IntrinsicArgumentRules.ClassOf</c> (THE
+/// <para>The class of each operand is supplied by the caller from <c>OperandClass.ClassOf</c> (THE
 /// §2023:8.5.2.1 Table-2 reader), except where a verb's own rules answer differently (UNSTRING's numeric receiver —
 /// see <c>StringUnstringBinder</c>). An operand whose class is not statically decidable passes
 /// <see langword="null"/> and contributes NO opinion — which is exactly what a FIGURATIVE constant is by the
@@ -32,7 +32,7 @@ internal static class AllOrNothingClass
     /// <paramref name="all"/> is of a decidable OTHER class. <paramref name="triggers"/> defaults to
     /// <paramref name="all"/>; INSPECT passes its elementary items and literals only ("references an ELEMENTARY
     /// data item or literal of class …" — while every operand, a group included, must then conform).
-    /// <para>Each operand is compared by its Table-2 CLASS COLUMN (<see cref="IntrinsicArgumentRules.TableTwoClass"/>),
+    /// <para>Each operand is compared by its Table-2 CLASS COLUMN (<see cref="OperandClass.TableTwoClass"/>),
     /// never by the lattice's refined member: a national numeric-edited item IS class national (compared raw, its
     /// refined member would be "another class" and INSPECT would refuse the legal N" " beside it). UNSTRING's
     /// SR3 is CATEGORY-worded, but its SR2/SR4 admit no numeric-edited operand, so the projection cannot move it.</para></summary>
@@ -45,15 +45,15 @@ internal static class AllOrNothingClass
         if (!edition.HasClassNational) return false;
         bool triggered = false;
         foreach (var c in triggers ?? all)
-            if (c is { } t && IntrinsicArgumentRules.TableTwoClass(t) == governing) { triggered = true; break; }
+            if (c is { } t && OperandClass.TableTwoClass(t) == governing) { triggered = true; break; }
         if (!triggered) return false;
         foreach (var c in all)
-            if (c is { } cls && IntrinsicArgumentRules.TableTwoClass(cls) != governing) return true;
+            if (c is { } cls && OperandClass.TableTwoClass(cls) != governing) return true;
         return false;
     }
 
     /// <summary>The ONE message suffix for a violation, naming the rule the caller cites.</summary>
     public static string Offence(CobolClass governing, string rule) =>
-        $"mixes class {IntrinsicArgumentRules.Name(governing).ToUpperInvariant()} with an operand of another class; {rule} requires "
-        + $"that if any of the operands it names is of class {IntrinsicArgumentRules.Name(governing)}, all of them shall be";
+        $"mixes class {OperandClass.Name(governing).ToUpperInvariant()} with an operand of another class; {rule} requires "
+        + $"that if any of the operands it names is of class {OperandClass.Name(governing)}, all of them shall be";
 }

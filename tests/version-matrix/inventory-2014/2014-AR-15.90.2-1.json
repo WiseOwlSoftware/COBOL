@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.90.2-1",
  "rule-digest": "248e8624b5f5",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#CheckArgumentClasses; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#PredicateViolation",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#CheckArgumentClasses; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#PredicateViolation",
  "test-ref": "conformance:cases/15.90@2014-UPPER-CASE-function/2014-AR-15_90_2-1; conformance:cases/15.2@2002-ARGUMENTS/g2-arg-alphabetic-alphanumeric; conformance:cases/15.78@2002-UPPER-CASE-FUNCTION/g2upr01-no-correspondence-unchanged; conformance:cases/A.2.44@1985-UPPER-CASE-FUNCTION/1989-AR-A_2_44_3-1; conformance:cases/15.78.3-Argument-rule/pb5622-case-reverse-zero-length",
  "notes": "§2014:15.90.2 AR1. Arms: alphabetic (g2-arg-alphabetic-alphanumeric), alphanumeric and national (g2upr01) accepted; numeric refused (1989-AR-A_2_44_3-1); zero length at run time (pb5622-case-reverse-zero-length); a zero-length literal refused (the placed case)."
 }

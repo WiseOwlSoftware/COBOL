@@ -17,7 +17,7 @@ internal enum NumericLane { Scaled, Wide, Exact, Sdidi, Binary64, Approximation 
 
 /// <summary>⛔ THE ONE RULE OF WHICH LANE AN OPERATION TAKES (the screen and the code generator ask one
 /// question). <c>NumericRenderer.CombineCore</c> dispatches on <see cref="Combine"/>'s answer, and the type 6 classifier
-/// (<c>IntrinsicArgumentRules.Intermediate</c>) bounds an intermediate's exactness by the precision of the same answer; the bind-time
+/// (<c>TypeSixClassifier.Intermediate</c>) bounds an intermediate's exactness by the precision of the same answer; the bind-time
 /// carrier prediction <c>FunctionValueLane</c> folds through it too. <c>NumericLaneDriftTests</c> renders every operand kind beside
 /// every other through the renderer and holds the rendered carrier to this rule's answer.</summary>
 internal static partial class NumericLanes

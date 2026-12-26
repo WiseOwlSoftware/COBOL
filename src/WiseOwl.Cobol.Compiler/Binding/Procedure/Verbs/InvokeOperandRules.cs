@@ -58,17 +58,17 @@ internal sealed class InvokeOperandRules(BinderContext ctx, StatementBindContext
 
     /// <summary>§2023:14.9.23.3 SR15 — a BY VALUE identifier-5 "shall be of class message-tag, numeric, object or pointer"
     /// — asked of the operand's CLASS, the answer CALL's SR22 screen reads
-    /// (<see cref="IntrinsicArgumentRules.ClassOf"/>), and named through <c>IntrinsicArgumentRules.ClassNameOf</c>, so
+    /// (<see cref="OperandClass.ClassOf"/>), and named through <c>OperandClass.ClassNameOf</c>, so
     /// a strongly-typed group is named by its type-name. Shared by the typed lane and the
     /// NULL receiver's screen. False having reported.</summary>
     internal bool ByValueClassAdmitted(BoundOperand operand, string written, string subject)
     {
-        if (IntrinsicArgumentRules.ClassOf(operand) is not { } valueClass
+        if (OperandClass.ClassOf(operand) is not { } valueClass
             || valueClass is CobolClass.MessageTag or CobolClass.Numeric or CobolClass.Object or CobolClass.Pointer)
             return true;
         ctx.Edition.Error(DiagnosticCatalog.InvokeByValueOperandClass,
             $"{subject}: BY VALUE operand '{written}' is of class "
-            + $"{IntrinsicArgumentRules.ClassNameOf(operand, valueClass)}; "
+            + $"{OperandClass.ClassNameOf(operand, valueClass)}; "
             + ctx.Edition.Edition.CiteFrom2002(
                 "ISO §2002:14.8.22.2 SR15 admits only class numeric, object or pointer by value",
                 "ISO §2023:14.9.23.3 SR15 admits only class message-tag, numeric, object or pointer by value",

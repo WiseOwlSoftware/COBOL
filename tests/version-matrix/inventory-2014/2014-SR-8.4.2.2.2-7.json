@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-8.4.2.2.2-7",
  "rule-digest": "3f331a4aaf0a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindArgOperand",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicArgumentBinder.cs#BindArgOperand",
  "test-ref": "conformance:cases/8.4.3.2-Function-identifier/func-omitted-arg; conformance:cases/8.4.3.2-Function-identifier/pb757_invoke_omitted",
  "notes": "§2014:8.4.2.2.2 SR7: OMITTED to an intrinsic refused COBOL1544 (func-omitted-arg); OMITTED to a user function accepted (pb757 'F(OMITTED W4)=OP')."
 }

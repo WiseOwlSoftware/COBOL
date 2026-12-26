@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.50.2-2",
  "rule-digest": "54eb4443769a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindLocaleFunction; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Locales.cs#ResolveLocaleName",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/LocaleFunctionBinder.cs#BindLocaleFunction; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Locales.cs#ResolveLocaleName",
  "test-ref": "conformance:cases/15.50@2014-LOCALE-TIME-FROM-SECONDS-function/2014-AR-15_50_2-2; conformance:cases/14.6.6-Locale-identification/pb64t4_locale_functions",
  "notes": "§2014:15.50.2 AR2. Arms: declared locale-name accepted, pb64t4_locale_functions (SEC-FR); undeclared name refused, the placed case (COBOL1664)."
 }

@@ -144,8 +144,8 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBindConte
         // implemented at only some of its positions is a defect.
         // The ONE all-or-nothing predicate (UNSTRING SR3 and INSPECT SR4 state the same rule).
         CobolClass?[] stringClasses =
-            [IntrinsicArgumentRules.ClassOf(intoOperand), .. values.Select(IntrinsicArgumentRules.ClassOf),
-             .. delims.Select(d => d is null ? null : IntrinsicArgumentRules.ClassOf(d))];
+            [OperandClass.ClassOf(intoOperand), .. values.Select(OperandClass.ClassOf),
+             .. delims.Select(d => d is null ? null : OperandClass.ClassOf(d))];
         if (AllOrNothingClass.Violated(ctx.Edition.Edition, CobolClass.National, stringClasses))
         {
             string rule = ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.39.2 SR1", "§2023:14.9.43.3 SR1", y2014: "§2014:14.9.39.2 SR1");
@@ -190,7 +190,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBindConte
         return new BoundStringStmt(identifiedSendings, identifiedInto, identifiedPointer, onOvf, notOvf)
         {
             // §2023:14.9.43.4 GR2 — a figurative literal-1 / literal-2 takes identifier-3's usage.
-            CharacterCategory = IntrinsicArgumentRules.ClassOf(intoOperand) is CobolClass.National
+            CharacterCategory = OperandClass.ClassOf(intoOperand) is CobolClass.National
                 ? PicCategory.National : PicCategory.Alphanumeric,
         };
     }
@@ -370,12 +370,12 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBindConte
         // docs/CONFORMANCE.md §3).
         CobolClass?[] sr3Classes =
         [
-            IntrinsicArgumentRules.ClassOf(source),
-            .. delims.Select(d => IntrinsicArgumentRules.ClassOf(d.Value)),
+            OperandClass.ClassOf(source),
+            .. delims.Select(d => OperandClass.ClassOf(d.Value)),
             .. areas.Select(a => a.Target.DenotedItem is not null && a.Target.Item.OperandPic is { Category: PicCategory.Numeric } np
                 ? (CobolClass?)(np.Usage is Usage.National ? CobolClass.National : CobolClass.Alphanumeric)
-                : IntrinsicArgumentRules.ClassOf(new BoundFieldOperand(a.Target))),
-            .. areas.Where(a => a.DelimiterIn is not null).Select(a => IntrinsicArgumentRules.ClassOf(new BoundFieldOperand(a.DelimiterIn!))),
+                : OperandClass.ClassOf(new BoundFieldOperand(a.Target))),
+            .. areas.Where(a => a.DelimiterIn is not null).Select(a => OperandClass.ClassOf(new BoundFieldOperand(a.DelimiterIn!))),
         ];
         if (AllOrNothingClass.Violated(ctx.Edition.Edition, CobolClass.National, sr3Classes))
         {
@@ -419,7 +419,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBindConte
         // per receiver category: a copy is where ANY LENGTH, reference-modified and dynamic-length receivers
         // go missing. Bound AFTER every syntax screen above, so a refused statement mints nothing. The same
         // category is GR7's figurative-delimiter context (BoundUnstringStmt.CharacterCategory).
-        var itemCategory =IntrinsicArgumentRules.ClassOf(source) is CobolClass.National
+        var itemCategory =OperandClass.ClassOf(source) is CobolClass.National
             ? PicCategory.National : PicCategory.Alphanumeric;
         var examined = ConceptualItem(itemCategory, "unstring");
         Place? delimiting = areas.Any(a => a.DelimiterIn is not null) ? ConceptualItem(itemCategory, "unsdelim") : null;
@@ -541,8 +541,8 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBindConte
         // the binder FOLDS to a numeric literal, was refused as "a numeric literal" — a function-identifier is "the unique
         // data item that results from the evaluation of a function" (§2023:8.4.3.2.1), never a literal. One arm for the
         // call, the lowered tree and the fold; it precedes the literal arm so the fold never reaches it.
-        _ when IntrinsicArgumentRules.FunctionIsNotDisplayOrNational(op, out var functionCategory) =>
-            $"is {IntrinsicArgumentRules.FunctionUsageReason(functionCategory, edition)}, so it is not described as usage display or national; "
+        _ when OperandUsage.FunctionIsNotDisplayOrNational(op, out var functionCategory) =>
+            $"is {OperandUsage.FunctionUsageReason(functionCategory, edition)}, so it is not described as usage display or national; "
             + UsageRequirement(edition),
         BoundNumericLiteral => "is a numeric literal; " + edition.Cite("SR2 admits only nonnumeric literals",
             "SR1 admits only alphanumeric, boolean and national literals",
@@ -630,7 +630,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBindConte
         BoundNumericLiteral => "numeric",
         // The literal's category is asked of the ONE operand classifier, which answers none for a literal its edition gate
         // refuses (a B"…" below COBOL-2002 is its gate's alone; kb/Work PB7431).
-        BoundStringLiteral or BoundAllLiteral when IntrinsicResultType.OperandCategory(source) is PicCategory.Boolean => "boolean",
+        BoundStringLiteral or BoundAllLiteral when OperandClass.OperandCategory(source) is PicCategory.Boolean => "boolean",
         // ⛔ THE FUNCTION ARM OF THE ALPHABETIC FOLD: FUNCTION CONCAT over arguments that are all PIC A
         // returns a value of category ALPHABETIC (§2023:15.18.4 RV3), which the model carries as `ResultCategory`
         // Alphanumeric plus the `ResultIsAlphabetic` rider — the alphabetic result is none of SR2's two categories.

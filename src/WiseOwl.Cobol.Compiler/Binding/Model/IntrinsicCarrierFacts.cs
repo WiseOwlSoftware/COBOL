@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// <summary>⛔ THE CATALOG FACTS OF ONE FUNCTION CALL THAT DECIDE WHICH CARRIER ITS VALUE ARRIVES ON, as data the
 /// bound layer reads: the bind-time carrier prediction (<c>Binding.Bound.FunctionValueLane</c>) and the lane of a numeric node
 /// (<c>NumericLanes.LaneOf</c>) live in the bound layer, which may not read the binder's catalog (<c>IntrinsicSig</c>) or argument schemas
-/// (<c>IntrinsicArgumentRules.Verified</c>). The call's facts are decided once, with its type, when the call is bound
+/// (<c>IntrinsicSig.Schema</c>). The call's facts are decided once, with its type, when the call is bound
 /// (<c>BoundIntrinsicCall.CarrierFacts</c>, from <c>IntrinsicResultType.CarrierFacts</c>).</summary>
 /// <param name="Id">The function, the key of its <c>NumericProfile</c>, which holds what no argument changes: the shape of its value, the
 /// carriers it has a body on and its family.</param>
@@ -23,7 +23,7 @@ public sealed record IntrinsicCarrierFacts(IntrinsicFunction Id, bool IntegerRes
     public bool IsIntegerPosition(int position) => position < IntegerPositions.Count && IntegerPositions[position];
 
     /// <summary>Two calls' facts are equal when every fact is, the positions compared element by element (a list compares by instance,
-    /// and two binds of one call build two lists): <c>IntrinsicArgumentRules.SameTerm</c> compares two calls as records.</summary>
+    /// and two binds of one call build two lists): <c>TypeSixClassifier.SameTerm</c> compares two calls as records.</summary>
     public bool Equals(IntrinsicCarrierFacts? other) => other is not null && Id == other.Id
         && IntegerResult == other.IntegerResult
         && ValueMayLeaveCarrier == other.ValueMayLeaveCarrier

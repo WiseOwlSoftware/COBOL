@@ -162,7 +162,7 @@ public sealed class IntrinsicFloatLaneArgumentRunDriftTests : WiseOwlCobolTestBa
     /// <summary>Is every position the function's argument schema describes numeric (§2023:15.3 types 6 and 10)? MAX and its siblings state
     /// the classes they do not admit, and compare numbers wherever an argument is one.</summary>
     private static bool EveryPositionIsNumeric(IntrinsicFunction function) =>
-        Enumerable.Range(0, PastEveryDeclaredPosition).All(i => IntrinsicArgumentRules.SchemaOf(function)?.At(i) is not { } rule
+        Enumerable.Range(0, PastEveryDeclaredPosition).All(i => IntrinsicCatalog.Of(function).Schema?.At(i) is not { } rule
             || IntrinsicArgumentRules.Admissible(rule.Class) is null or [CobolClass.Numeric]);
 
     /// <summary>Compile one <c>--permissive</c> program that references <paramref name="reference"/> in the

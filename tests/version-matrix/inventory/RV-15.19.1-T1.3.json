@@ -2,7 +2,7 @@
  "rule-id": "RV-15.19.1-T1.3",
  "rule-digest": "46d16f83dfb2",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindConvert",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConvertBinder.cs#BindConvert",
  "test-ref": "conformance:cases/15.19-CONVERT-function/RV-15_19_4-3",
  "editions": "2023",
  "notes": "§2023:15.19.1 table: NAT alone is national. Line NATIONAL-SIZE compares BYTE-LENGTH with that of N\"ABC\" (6, not 3).",

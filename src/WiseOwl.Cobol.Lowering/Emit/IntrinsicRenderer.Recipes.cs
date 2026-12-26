@@ -333,7 +333,7 @@ internal sealed partial class IntrinsicRenderer
                 Int(ic.ConvertSource), Int(ic.ConvertDest), Flg(ic.ConvertDestHex))),
         IntrinsicFunction.ModuleName => Characters(static (_, ic) =>                            // §2023:15.65 — the runtime module call-name stack (2023)
             N.StaticUnfolded("CobolModule", nameof(CobolModule.Name), B.Constant(RuntimeRefs.Types.ModuleNameKeyword, (int)(ic.ModuleNameKeyword
-                ?? throw new InvalidOperationException("a MODULE-NAME call bound with no keyword (IntrinsicBinder.BindModuleName binds one)"))))),
+                ?? throw new InvalidOperationException("a MODULE-NAME call bound with no keyword (ModuleNameBinder.BindModuleName binds one)"))))),
         IntrinsicFunction.StandardCompare => Characters(static (r, ic) => r.StandardCompare(ic)),
         // The LOCALE functions (§2023:15.51–§2023:15.54): the bound LocaleRef travels as the named locale's
         // L1-normalized tag (null ⇒ the locale current for the category at use — §2023:14.6.6 GR7/r8); the runtime

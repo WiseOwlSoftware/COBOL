@@ -514,7 +514,7 @@ public static class CollatingSelection
     /// same reading. Two copies of a category reader is precisely the shape that handed a GROUP-USAGE NATIONAL
     /// operand the alphanumeric weight table twice already.</para>
     /// <para>⛔ ONE COPY ONLY, HERE. This name is the body of the OTHER category reader
-    /// (<see cref="IntrinsicResultType.OperandCategory"/>), which is total and declares itself the single definition, so a
+    /// (<see cref="OperandClass.OperandCategory"/>), which is total and declares itself the single definition, so a
     /// shape added there is seen here. A second switch (literal / ref-mod / field arms, plus a STRING-ONLY arm for a function
     /// result) answers null for every shape it does not carry, which <see cref="ForComparison"/> reads as the ALPHANUMERIC
     /// arm. That is harmless for a RELATION (a numeric operand against an alphanumeric one IS an alphanumeric comparison,
@@ -529,9 +529,9 @@ public static class CollatingSelection
     /// category-worded rules. So that one operand answers National here; before, two <c>PIC Z9 USAGE NATIONAL</c>
     /// items were compared under the ALPHANUMERIC program collating sequence.</para></summary>
     public static PicCategory? OperandCategory(Bound.BoundOperand o) =>
-        IntrinsicResultType.OperandCategory(o) is var category
+        OperandClass.OperandCategory(o) is var category
             && category is PicCategory.NumericEdited
-            && IntrinsicArgumentRules.ClassOf(o) is CobolClass.NumericEditedNational
+            && OperandClass.ClassOf(o) is CobolClass.NumericEditedNational
             ? PicCategory.National
             : category;
 

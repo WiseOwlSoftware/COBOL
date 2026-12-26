@@ -100,7 +100,7 @@ internal sealed class PerformVaryingBinder(BinderContext ctx, StatementBindConte
     /// parses — SR4 b) ("a positive integer"), SR4 c) ("a nonzero integer") and SR6 ("shall not be zero") are
     /// value tests, and they are decidable entirely at compile time because they constrain a LITERAL.</param>
     /// <param name="IsInteger">The §2023:5.5 SR2 integer test, through the ONE classifier
-    /// (<see cref="IntrinsicResultType.IsIntegerOperand(BoundExpr)"/>).</param>
+    /// (<see cref="OperandClass.IsIntegerOperand(BoundExpr)"/>).</param>
     /// <param name="Text">The operand as written, for the diagnostics.</param>
     /// <param name="Present">False for an OMITTED BY phrase — §2023:14.9.28.4 GR12 "For any BY phrase that is
     /// omitted, the augment value is 1", and the SR4 c) / SR5 c) / SR6 rules all speak of "the literal in the BY
@@ -220,8 +220,8 @@ internal sealed class PerformVaryingBinder(BinderContext ctx, StatementBindConte
         // TYPE as Classify makes it transparent to the KIND: the integer test reads the value the carrier wraps.
         var valued = e is BoundUdfEvaluatedExpr carrier ? carrier.Inner : e;
         bool isInteger = functionIdentifier
-            ? IntrinsicResultType.IsIntegerOperand(IntrinsicBinder.OperandOf(valued, functionValue: true))
-            : IntrinsicResultType.IsIntegerOperand(valued);
+            ? OperandClass.IsIntegerOperand(IntrinsicBinder.OperandOf(valued, functionValue: true))
+            : OperandClass.IsIntegerOperand(valued);
         return new VaryingOperand(kind, e, literal, isInteger, text, op);
     }
 

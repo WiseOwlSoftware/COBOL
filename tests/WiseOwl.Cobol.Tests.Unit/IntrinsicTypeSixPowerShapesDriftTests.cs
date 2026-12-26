@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 /// <remarks>
 /// <para>§2023:15.3 type 6 (cite.py --check): "An arithmetic expression that will always result in an integer value or an integer data
-/// item shall be specified"; §1989:A.2.2 AR4 the same at COBOL-85. Since kb/Work PB5889 the screen (<c>IntrinsicArgumentRules.ClassifyTypeSix</c>)
+/// item shall be specified"; §1989:A.2.2 AR4 the same at COBOL-85. Since kb/Work PB5889 the screen (<c>TypeSixClassifier.ClassifyTypeSix</c>)
 /// accepts what it proves an integer for every valuation, refuses what it can show is not one at a value of the operands, and accepts
 /// the rest with a run-time check of the value.
 /// <see cref="Shapes_AreRefusedOrAdmittedAsRecorded"/> compiles each recorded shape and reads the screen's answer.</para>
