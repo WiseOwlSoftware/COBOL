@@ -4,6 +4,7 @@ using Antlr4.Runtime;
 using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Expressions;
 using WiseOwl.Cobol.Frontend.Parsing;

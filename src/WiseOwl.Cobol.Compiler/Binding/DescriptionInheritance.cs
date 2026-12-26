@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Passes;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Cst;
+using WiseOwl.Cobol.Frontend.Common;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 

@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Immutable;
 using WiseOwl.Cobol.Editions;
-using WiseOwl.Cobol.Frontend.Cst;
+using WiseOwl.Cobol.Frontend.Common;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
