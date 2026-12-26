@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
+using System.Collections.Immutable;
+
 namespace WiseOwl.Cobol.Lowering.Tree;
 
 /// <summary>
@@ -105,6 +107,33 @@ internal sealed class ModuleMemberChecks(DeclaredTypes types, string? selfType, 
         else if (decl.Methods.Concat(decl.Properties.Where(p => p.ExplicitInterface is null).Select(EmitDeclarationChecker.Getter)).Any(m => m.Name == method.Name && !m.IsStatic && !m.IsReadOnly && m.Parameters.Length == method.ParameterTypes.Length
             && m.Parameters.Zip(method.ParameterTypes).All(x => EmitTypeText.Same(x.First.SignatureType, x.Second))))
             report(at, $"D20: the readonly method '{enclosing.Name}' calls the instance method {method.Name} through this, which is not readonly");
+    }
+
+    /// <summary>B25: a call of a struct's instance method on storage the body may not write (an <c>in</c> parameter, a readonly field outside its constructor, or a field of value type in
+    /// one) names a readonly method. C# calls any other method on a copy, which takes what the method stores with it, and the IL back ends call it on the storage itself.</summary>
+    public void ReadOnlyStorageCall(EmitNode at, MethodRef method, EmitExpr? receiver, ImmutableArray<ParameterDecl> parameters)
+    {
+        var place = receiver switch { Load load => load.Place, AddressOf address => address.Place, _ => null };
+        if (method.IsStatic || place is null || !EmitDeclarationChecker.IsValueType(types, method.DeclaringType) || ReadOnlyStorage(place, parameters) is not { } storage) return;
+        if (!IsReadOnlyMember(method)) report(at, $"B25: the instance method {method.Name} is called on {storage}, and is not readonly");
+    }
+
+    private string? ReadOnlyStorage(EmitPlace place, ImmutableArray<ParameterDecl> parameters) => place switch
+    {
+        ParamPlace p when p.Index >= 0 && p.Index < parameters.Length && parameters[p.Index].RefKind == EmitRefKind.In => $"the in parameter '{p.Name}'",
+        FieldPlace f when DeclarationOf(f.Field.DeclaringType)?.Fields.FirstOrDefault(d => d.Name == f.Field.Name) is { IsReadOnly: true } && !OwnConstructorStore(f) => $"the readonly field '{f.Field.Name}'",
+        FieldPlace { Instance: Load { Place: var inner } } f when EmitDeclarationChecker.IsValueType(types, f.Field.DeclaringType) => ReadOnlyStorage(inner, parameters),
+        _ => null,
+    };
+
+    /// <summary>Whether a struct's instance method is readonly: a module type's by its declaration (an auto-implemented property's getter is), a runtime type's by its metadata.</summary>
+    private bool IsReadOnlyMember(MethodRef method)
+    {
+        if (DeclarationOf(method.DeclaringType) is { } decl)
+            return decl.AutoProperties.Any(p => p.GetterName == method.Name)
+                || decl.Methods.Any(m => m.Name == method.Name && m.IsReadOnly && m.Parameters.Length == method.ParameterTypes.Length
+                    && m.Parameters.Zip(method.ParameterTypes).All(x => EmitTypeText.Same(x.First.SignatureType, x.Second)));
+        return RuntimeInterfaceMembers.IsReadOnlyMember(method);
     }
 
     /// <summary>A constructor of a module type is one it declares (<see cref="ConstructorDecl"/>, by its parameter types), or, when it declares none, the parameterless one C# gives

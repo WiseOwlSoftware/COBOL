@@ -87,6 +87,17 @@ public sealed class DispatcherPrinterTests
         Assert.Empty(CSharpErrors(text));
     }
 
+    /// <summary>A checked narrowing prints as C#'s checked conversion, which throws on a value outside the type as the IL conversion does, and its operand's arithmetic stays unchecked.</summary>
+    [Fact]
+    public void ACheckedNarrowing_PrintsChecked_AndItsOperandStaysUnchecked()
+    {
+        var module = Wrap(b => b.Block(b.Return(b.Convert(b.Binary(BinaryOp.Add, b.Constant(Long, 1L), b.Constant(Long, 2L)), Int, ConversionKind.NumericNarrowChecked))), ret: Int);
+        Assert.Empty(EmitTreeChecker.Check(module));
+        string text = PrintDeclared(module);
+        Assert.Contains("checked((int)unchecked(", text, StringComparison.Ordinal);
+        Assert.Empty(CSharpErrors(text));
+    }
+
     /// <summary>The goto rules are held to C#: each jump the checker refuses prints as C# that Roslyn refuses with the error named, a goto into a
     /// nested block and one from a switch section to a label of another section (CS0159: the label is not in scope), and one out of a finally (CS0157). The checker reports
     /// each by its own message.</summary>

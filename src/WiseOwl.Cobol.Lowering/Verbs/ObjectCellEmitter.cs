@@ -67,7 +67,7 @@ internal static class ObjectCellEmitter
             if (lifetime == CellLifetime.Static) continue;
             members.Add(CellField(ctx, b, cellField, canonical, cellWidth, isReadOnly: lifetime != CellLifetime.Activation, Visibility.Private));
         }
-        foreach (var (cellProp, addrField, width) in data.StorageTier.BasedBridges)
+        foreach (var (cellProp, addrField, positions) in data.StorageTier.BasedBridges)
         {
             bool isStatic = data.StorageTier.IsStaticMember(addrField);
             var pointer = RuntimeRefs.Types.ManagedPointer;
@@ -76,7 +76,7 @@ internal static class ObjectCellEmitter
             // the same null and bounds verdict.
             var deref = b.Call(RuntimeRefs.CobolPtr.Deref, null,
                 b.Load(isStatic ? StaticStorage.Member(b, self, addrField, pointer) : b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, addrField, pointer, false))),
-                b.Constant(new PrimitiveType(Primitive.Int64), (long)width));
+                b.Constant(new PrimitiveType(Primitive.Int64), (long)positions));
             members.Add(b.Stamp(new PropertyDecl(cellProp, CellType, Nullability.Oblivious, false, Visibility.Private, b.Block(b.Return(deref)))) with
             { Comments = [OwnLine(b, "BASED deref bridge (GR3/GR4 loud)")] });
         }

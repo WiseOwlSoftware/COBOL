@@ -21,7 +21,7 @@ public sealed class StorageTierSlice
     private readonly HashSet<string> _staticAddressableCells = new(StringComparer.Ordinal);
     private readonly HashSet<string> _staticIndexCells = new(StringComparer.Ordinal);
     private readonly List<(string CellField, DataItem Canonical, int Width)> _addressableBackings = [];
-    private readonly List<(string CellProp, string AddrField, int Width)> _basedBridges = [];
+    private readonly List<(string CellProp, string AddrField, int Positions)> _basedBridges = [];
     private readonly Dictionary<RedefinesClass, string> _addressableCellOf = [];
 
     /// <summary>The STATIC-field channel: every emitted root field name whose storage is ONE copy in a run unit (§2023:8.6.4) — a field of the unit's static storage
@@ -79,9 +79,9 @@ public sealed class StorageTierSlice
 
     /// <summary>The BASED bridges the emitter renders: the implicit data-address pointer field
     /// (<c>private ManagedPointer {AddrField} = ManagedPointer.Null;</c> — initially NULL, §2023:13.18.5.4 GR2) + the deref bridge
-    /// (<c>private StorageCell {CellProp} =&gt; CobolPtr.Deref({AddrField}, {Width});</c> — GR3/GR4 loud at every
-    /// reference).</summary>
-    public IReadOnlyList<(string CellProp, string AddrField, int Width)> BasedBridges => _basedBridges;
+    /// (<c>private StorageCell {CellProp} =&gt; CobolPtr.Deref({AddrField}, {Positions});</c> — GR3/GR4 loud at every
+    /// reference), with the positions of storage the address must have for the description to stand there.</summary>
+    public IReadOnlyList<(string CellProp, string AddrField, int Positions)> BasedBridges => _basedBridges;
 
     /// <summary>ADDRESS-OF-forced classes → their cell FIELD name (the emitter's <c>ManagedPointer.At({cell}, {offset})</c>
     /// source; bind-time validation checks membership).</summary>
@@ -92,9 +92,11 @@ public sealed class StorageTierSlice
     internal void AddStaticAddressableCell(string csMember) => _staticAddressableCells.Add(csMember);
     internal void AddStaticIndexCell(string csMember) => _staticIndexCells.Add(csMember);
 
-    /// <summary>Record a BASED bridge the emitter renders.</summary>
-    internal void AddBasedBridge(string cellProp, string addrField, int width) =>
-        _basedBridges.Add((cellProp, addrField, width));
+    /// <summary>Record the BASED bridge of <paramref name="cls"/> the emitter renders. The address must have one position of storage (none for a description of no
+    /// position), and each reference is judged by the positions it takes; a description with components of no fixed position, dynamic-length items and dynamic-capacity
+    /// tables, needs its whole fixed run, since a reference to such a component takes no position that could be judged.</summary>
+    internal void AddBasedBridge(RedefinesClass cls, string addrField) =>
+        _basedBridges.Add((cls.BackingCellClrName, addrField, cls.Members.Any(RecordLayout.IsVariableLengthRecord) ? cls.Width : Math.Min(cls.Width, 1)));
 
     /// <summary>Record a forced class's per-instance cell. ⛔ THE CLASS NAMES ITS OWN CELL: the field is
     /// <see cref="RedefinesClass.BackingCellClrName"/>, the ONE name every cell surface uses and

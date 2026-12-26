@@ -1,0 +1,15 @@
+1 abcd
+2 cdef
+3 aXYdefghij
+4 Ydef gh
+5 aXYdefghq .
+6 03uvw
+7 03uvw w
+8 aXYd
+9 aXY!efghq .
+CONDITION EC-BOUND-PTR
+10 03uvw
+CONDITION EC-BOUND-PTR
+11 03uvw
+CONDITION EC-BOUND-PTR
+12 aXY!efghq .
