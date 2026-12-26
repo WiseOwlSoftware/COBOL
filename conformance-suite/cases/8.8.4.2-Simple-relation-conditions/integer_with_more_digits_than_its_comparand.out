@@ -1,0 +1,6 @@
+ITEM = X(3)
+ITEM NOT = X(2)
+X(3) = LITERAL
+X(2) NOT = LITERAL
+ITEM = N(3)
+ITEM NOT = N(2)
