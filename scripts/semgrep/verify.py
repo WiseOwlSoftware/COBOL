@@ -92,8 +92,8 @@ GREENFIELD = [
 #: looked, and it is named here or the check fails. An entry whose file semgrep now reads is stale and fails too. Each
 #: file is valid C# the product writes on purpose, and is not reshaped to dodge a tool's parser (CLAUDE.md rule 4).
 WHOLE_FILE_UNREADABLE = {
-    "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs":
-        "line 544: `is var (…)`, a positional var pattern (`Expected explicit type`)",
+    "src/WiseOwl.Cobol.Compiler/Binding/FileCollatingResolver.cs":
+        "line 146: `is var (…)`, a positional var pattern (`Expected explicit type`)",
     "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs":
         "line 1490: `is not var (…)`, a positional var pattern (`Expected explicit type`)",
     "src/WiseOwl.Cobol.Compiler/Binding/NameTables/NameSet.cs":
