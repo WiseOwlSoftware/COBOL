@@ -100,9 +100,10 @@ literal:
 WORLD
 ```
 
-This COBOL-2023 program has a content-validation entry for the group and another for an item of the group:
+This COBOL-2023 program has a content-validation entry for the group and another for an item of the group. The compiler also
+warns with COBOL0903, because the VALIDATE statement is obsolete at COBOL-2023:
 
-```cobol edition=2023 format=fixed expect=COBOL1702
+```cobol edition=2023 format=fixed expect=COBOL1702,COBOL0903
        IDENTIFICATION DIVISION.
        PROGRAM-ID. GRPVAL.
        DATA DIVISION.
