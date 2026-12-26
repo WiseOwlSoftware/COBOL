@@ -148,8 +148,9 @@ AFTER
 ## Proven by
 
 <!-- generated:proven-by -->
-30 conformance-suite test(s) name a rule of this entry in their header:
+31 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/14.9.17-GO-TO/pb2610_go_to_before_conditional`
 - `conformance-suite/cases/14.9.42-STOP/pb397-stop-not-last`
 - `conformance-suite/cases/14.9.42-STOP/pb397-stop-not-last-control`
 - `conformance-suite/cases/14.9.42-STOP/stop-not-last-in-its-sentence`

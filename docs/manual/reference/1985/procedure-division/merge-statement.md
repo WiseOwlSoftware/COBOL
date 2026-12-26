@@ -302,7 +302,7 @@ ends, so the program opens it to read the result.
 ## Proven by
 
 <!-- generated:proven-by -->
-109 conformance-suite test(s) name a rule of this entry in their header:
+113 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.23@2002-MERGE-STATEMENT/2002-SR-14_8_23_2-10`
 - `conformance-suite/cases/14.8.23@2002-MERGE-STATEMENT/2002-SR-14_8_23_2-10-control`
@@ -315,6 +315,8 @@ ends, so the program opens it to read the result.
 - `conformance-suite/cases/14.9.24-MERGE/l1c18_merge_key_order_ties`
 - `conformance-suite/cases/14.9.24-MERGE/merge-giving-indexed-key-other-size`
 - `conformance-suite/cases/14.9.24-MERGE/merge-giving-indexed-key-other-size-control`
+- `conformance-suite/cases/14.9.24-MERGE/merge-giving-indexed-prime-key-second`
+- `conformance-suite/cases/14.9.24-MERGE/merge-giving-indexed-prime-key-second-control`
 - `conformance-suite/cases/14.9.24-MERGE/merge-giving-second-file-of-shorter-records`
 - `conformance-suite/cases/14.9.24-MERGE/merge-giving-second-file-of-shorter-records-control`
 - `conformance-suite/cases/14.9.24-MERGE/pb1139-merge-file-in-using-and-giving`
@@ -344,6 +346,7 @@ ends, so the program opens it to read the result.
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/e85-merge-procs-two-independent-segments`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/e85-merge-procs-two-independent-segments-control`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/e85-merge-using-absent-file-use`
+- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/g2mrg01-merge-anywhere-but-declaratives-at-85`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/g85_bf33_02`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/g85_f27_01`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-file-and-using-file-in-one-same-record-area-85`
@@ -413,4 +416,5 @@ ends, so the program opens it to read the result.
 - `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_3-1-control`
 - `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_3-L2_1`
 - `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_3-L2_1-control`
+- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/pb6007-merge-output-reach-out-and-back-85-control`
 <!-- /generated:proven-by -->

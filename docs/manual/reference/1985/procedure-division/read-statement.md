@@ -450,7 +450,7 @@ status is 23 ([§1985:IX.4.5.4 GR17](../../../../standard/1985/section-ix/#ix-4-
 ## Proven by
 
 <!-- generated:proven-by -->
-188 conformance-suite test(s) name a rule of this entry in their header:
+195 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.30-READ/pb337_into_receiver_admissible_85`
 - `conformance-suite/cases/14.9.30-READ/pb344_use_mode_invalid_key_85`
@@ -464,6 +464,7 @@ status is 23 ([§1985:IX.4.5.4 GR17](../../../../standard/1985/section-ix/#ix-4-
 - `conformance-suite/cases/IV.6.4.2.1@1985-Conditional-Statements-and-Sentences/g85_x37`
 - `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/pb7032_indexed_invalid_key_and_use_85`
 - `conformance-suite/cases/IX.2.4@1985-ACCESS-MODE-CLAUSE/pb7032_indexed_access_and_keys_85`
+- `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/g85_bf21_08`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/e85-idx-statement-not-permitted-in-mode`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/pb7032_indexed_sequential_statements_85`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/suite85_length_conflict_indexed`
@@ -495,6 +496,7 @@ status is 23 ([§1985:IX.4.5.4 GR17](../../../../standard/1985/section-ix/#ix-4-
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/g85_f21_10`
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/g85_f25_02`
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/g85_f25_03`
+- `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/idx-random-read-47-ignores-invalid-key-85`
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/idx85-read-into-elementary-move`
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/pb5352-read-into-indexed-cites-1985`
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/pb5525-indexed-not-at-end-85`
@@ -529,6 +531,9 @@ status is 23 ([§1985:IX.4.5.4 GR17](../../../../standard/1985/section-ix/#ix-4-
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/read-not-invalid-key-on-sequential-indexed-control`
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/read-random-indexed-not-at-end-85`
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/read-random-indexed-not-at-end-85-control`
+- `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/read-random-into-own-record-area-at-85`
+- `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/read-random-into-own-record-area-control-at-85`
+- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/e85-idx-position-kept-by-update`
 - `conformance-suite/cases/IX.4.8@1985-USE-STATEMENT/g85_bf28_03`
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/g85_f22_07`
 - `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/pb5197_record_contains_range_documents_1985`
@@ -624,6 +629,8 @@ status is 23 ([§1985:IX.4.5.4 GR17](../../../../standard/1985/section-ix/#ix-4-
 - `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/read-next-on-random-relative-control`
 - `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/read-not-invalid-key-on-sequential-relative`
 - `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/read-not-invalid-key-on-sequential-relative-control`
+- `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/read-random-into-own-record-relative`
+- `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/read-random-into-own-record-relative-control`
 - `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/read-random-relative-not-at-end-85`
 - `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/read-random-relative-not-at-end-85-control`
 - `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/read-random-with-not-invalid-key-alone`

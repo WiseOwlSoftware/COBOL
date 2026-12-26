@@ -263,7 +263,7 @@ a receiver it takes only `XXYY` of the six characters sent.
 ## Proven by
 
 <!-- generated:proven-by -->
-121 conformance-suite test(s) name a rule of this entry in their header:
+127 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-depending-external-outer`
 - `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-depending-external-outer-control`
@@ -305,6 +305,8 @@ a receiver it takes only `XXYY` of the six characters sent.
 - `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-over-depending-table-control`
 - `conformance-suite/cases/13.18.38-OCCURS/l1c20_occurs_clauses_per_occurrence`
 - `conformance-suite/cases/13.18.38-OCCURS/occurs-depending-counter-after-the-record`
+- `conformance-suite/cases/13.18.38-OCCURS/occurs-depending-counter-enters-the-table`
+- `conformance-suite/cases/13.18.38-OCCURS/occurs-depending-counter-enters-the-table-control`
 - `conformance-suite/cases/13.18.38-OCCURS/occurs-depending-entry-after-its-group`
 - `conformance-suite/cases/13.18.38-OCCURS/occurs-depending-entry-after-its-group-ok`
 - `conformance-suite/cases/13.18.38-OCCURS/occurs-depending-on-an-alphanumeric-item`
@@ -329,6 +331,7 @@ a receiver it takes only `XXYY` of the six characters sent.
 - `conformance-suite/cases/13.18.38-OCCURS/pb1263_occurs_key_items_admitted`
 - `conformance-suite/cases/13.18.38-OCCURS/suite14_odo_ends_the_record`
 - `conformance-suite/cases/14.9.48-UNSTRING/pb5777_unstring_odo_group_receiver_current_extent`
+- `conformance-suite/cases/8.4.6.2-Local-and-global-names/GR-8_4_6_2_3-p1-index-control`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/1985-FMT-VI_5_8_2`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/1985-GR-VI_5_8_4-2`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/1985-GR-VI_5_8_4-3`
@@ -380,10 +383,13 @@ a receiver it takes only `XXYY` of the six characters sent.
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/r85-occurs-depending-rewrite-and-release`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/r85-occurs-keys-in-another-order-than-the-items`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/search-all-in-the-program-collating-sequence-85`
+- `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/second-index-name-not-unique`
+- `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/second-index-name-not-unique-control`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/w85_1985-SR-VI_5_8_3-legal`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/w85_pb1018_occurs_key_qualified`
 - `conformance-suite/cases/VI.5@1985-DATA-DIVISION-IN-THE-NUCLEUS-MODULE/1985-GR-VI_5_2-p1`
 - `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-odo-lengths`
 - `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/g85_f18_02-fa05-use-85`
 - `conformance-suite/cases/X.4.1@1985-LINKAGE-SECTION/1985-SR-X_4_1_1-p2-control-85`
+- `conformance-suite/cases/X.4.3@1985-DATA-DESCRIPTION-ENTRY-IN-THE-INTER/pb7033_dd_forms_85`
 <!-- /generated:proven-by -->

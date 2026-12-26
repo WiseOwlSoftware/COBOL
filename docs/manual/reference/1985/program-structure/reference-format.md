@@ -182,7 +182,7 @@ FIRSTSECOND
 ## Proven by
 
 <!-- generated:proven-by -->
-123 conformance-suite test(s) name a rule of this entry in their header:
+124 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.33-Level-number/pb1246-level-number-three-digits`
 - `conformance-suite/cases/13.18.33-Level-number/pb1246_level_number_two_digits`
@@ -305,6 +305,7 @@ FIRSTSECOND
 - `conformance-suite/cases/X.2@1985-NESTED-SOURCE-PROGRAMS/1985-SR-X_2_2-p1`
 - `conformance-suite/cases/X.2@1985-NESTED-SOURCE-PROGRAMS/1985-SR-X_2_2-p1-control`
 - `conformance-suite/cases/X.2@1985-NESTED-SOURCE-PROGRAMS/data-division-after-procedure-division-85`
+- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/pb5313-copy-pseudo-text-area-a`
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/g85_f28_02`
 - `conformance-suite/wiseowl/cases/IV.7.2@1985-REFERENCE-FORMAT-REPRESENTATION/pb7318-comment-line-before-identification-header`
 <!-- /generated:proven-by -->
