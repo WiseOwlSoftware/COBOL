@@ -31,112 +31,112 @@
     },
     {
       "rule": "wiseowl-cobol-no-biginteger",
-      "path": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs",
-      "match": "private static System.Numerics.BigInteger",
+      "path": "src/WiseOwl.Cobol.Runtime/Values/Numeric/DecUnscaled.cs",
+      "match": "public static System.Numerics.BigInteger",
       "ordinal": 1,
-      "reason": "tolerated debt that no note decides: SQRT's exact integer square root, over the significand scaled to at least 71 digits (CobolDec.Sqrt, ISqrt)"
+      "reason": "tolerated debt that no note decides: SQRT's exact integer square root, over the significand scaled to at least 71 digits (CobolDec.Sqrt, DecUnscaled.ISqrt)"
     },
     {
       "rule": "wiseowl-cobol-no-biginteger",
       "path": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs",
       "match": "var n = sig * System.Numerics.BigInteger",
       "ordinal": 1,
-      "reason": "tolerated debt that no note decides: SQRT's exact integer square root, over the significand scaled to at least 71 digits (CobolDec.Sqrt, ISqrt)"
+      "reason": "tolerated debt that no note decides: SQRT's exact integer square root, over the significand scaled to at least 71 digits (CobolDec.Sqrt, DecUnscaled.ISqrt)"
     },
     {
       "rule": "wiseowl-cobol-no-biginteger",
       "path": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs",
       "match": "var sig = (System.Numerics.BigInteger",
       "ordinal": 1,
-      "reason": "tolerated debt that no note decides: SQRT's exact integer square root, over the significand scaled to at least 71 digits (CobolDec.Sqrt, ISqrt)"
+      "reason": "tolerated debt that no note decides: SQRT's exact integer square root, over the significand scaled to at least 71 digits (CobolDec.Sqrt, DecUnscaled.ISqrt)"
     },
     {
       "rule": "wiseowl-cobol-no-biginteger",
-      "path": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs",
+      "path": "src/WiseOwl.Cobol.Runtime/Values/Numeric/DecUnscaled.cs",
       "match": "var x = System.Numerics.BigInteger",
       "ordinal": 1,
-      "reason": "tolerated debt that no note decides: SQRT's exact integer square root, over the significand scaled to at least 71 digits (CobolDec.Sqrt, ISqrt)"
+      "reason": "tolerated debt that no note decides: SQRT's exact integer square root, over the significand scaled to at least 71 digits (CobolDec.Sqrt, DecUnscaled.ISqrt)"
     },
     {
       "rule": "wiseowl-cobol-no-biginteger",
-      "path": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.Float.cs",
+      "path": "src/WiseOwl.Cobol.Runtime/Values/Numeric/FloatEdit.cs",
       "match": ": BigInteger",
       "ordinal": 1,
       "reason": "tolerated debt that no note decides: the floating-point numeric-edited store normalizes its value exactly, and a significand scaled by a power of ten can pass Int128"
     },
     {
       "rule": "wiseowl-cobol-no-biginteger",
-      "path": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.Float.cs",
+      "path": "src/WiseOwl.Cobol.Runtime/Values/Numeric/FloatEdit.cs",
       "match": "=> FormatFloatStoreCore((BigInteger",
       "ordinal": 1,
       "reason": "tolerated debt that no note decides: the floating-point numeric-edited store normalizes its value exactly, and a significand scaled by a power of ten can pass Int128"
     },
     {
       "rule": "wiseowl-cobol-no-biginteger",
-      "path": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.Float.cs",
+      "path": "src/WiseOwl.Cobol.Runtime/Values/Numeric/FloatEdit.cs",
       "match": "=> FormatFloatStoreCore((BigInteger",
       "ordinal": 2,
       "reason": "tolerated debt that no note decides: the floating-point numeric-edited store normalizes its value exactly, and a significand scaled by a power of ten can pass Int128"
     },
     {
       "rule": "wiseowl-cobol-no-biginteger",
-      "path": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.Float.cs",
+      "path": "src/WiseOwl.Cobol.Runtime/Values/Numeric/FloatEdit.cs",
       "match": "=> TryFormatFloatCore((BigInteger",
       "ordinal": 1,
       "reason": "tolerated debt that no note decides: the floating-point numeric-edited store normalizes its value exactly, and a significand scaled by a power of ten can pass Int128"
     },
     {
       "rule": "wiseowl-cobol-no-biginteger",
-      "path": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.Float.cs",
+      "path": "src/WiseOwl.Cobol.Runtime/Values/Numeric/FloatEdit.cs",
       "match": "=> TryFormatFloatCore((BigInteger",
       "ordinal": 2,
       "reason": "tolerated debt that no note decides: the floating-point numeric-edited store normalizes its value exactly, and a significand scaled by a power of ten can pass Int128"
     },
     {
       "rule": "wiseowl-cobol-no-biginteger",
-      "path": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.Float.cs",
+      "path": "src/WiseOwl.Cobol.Runtime/Values/Numeric/FloatEdit.cs",
       "match": "BigInteger",
       "ordinal": 1,
       "reason": "tolerated debt that no note decides: the floating-point numeric-edited store normalizes its value exactly, and a significand scaled by a power of ten can pass Int128"
     },
     {
       "rule": "wiseowl-cobol-no-biginteger",
-      "path": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.Float.cs",
+      "path": "src/WiseOwl.Cobol.Runtime/Values/Numeric/FloatEdit.cs",
       "match": "BigInteger",
       "ordinal": 2,
       "reason": "tolerated debt that no note decides: the floating-point numeric-edited store normalizes its value exactly, and a significand scaled by a power of ten can pass Int128"
     },
     {
       "rule": "wiseowl-cobol-no-biginteger",
-      "path": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.Float.cs",
+      "path": "src/WiseOwl.Cobol.Runtime/Values/Numeric/FloatEdit.cs",
       "match": "private static NormalizedFloat NormalizeFloat(BigInteger",
       "ordinal": 1,
       "reason": "tolerated debt that no note decides: the floating-point numeric-edited store normalizes its value exactly, and a significand scaled by a power of ten can pass Int128"
     },
     {
       "rule": "wiseowl-cobol-no-biginteger",
-      "path": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.Float.cs",
+      "path": "src/WiseOwl.Cobol.Runtime/Values/Numeric/FloatEdit.cs",
       "match": "private static bool TryFormatFloatCore(BigInteger",
       "ordinal": 1,
       "reason": "tolerated debt that no note decides: the floating-point numeric-edited store normalizes its value exactly, and a significand scaled by a power of ten can pass Int128"
     },
     {
       "rule": "wiseowl-cobol-no-biginteger",
-      "path": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.Float.cs",
+      "path": "src/WiseOwl.Cobol.Runtime/Values/Numeric/FloatEdit.cs",
       "match": "private static int DigitCount(BigInteger",
       "ordinal": 1,
       "reason": "tolerated debt that no note decides: the floating-point numeric-edited store normalizes its value exactly, and a significand scaled by a power of ten can pass Int128"
     },
     {
       "rule": "wiseowl-cobol-no-biginteger",
-      "path": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.Float.cs",
+      "path": "src/WiseOwl.Cobol.Runtime/Values/Numeric/FloatEdit.cs",
       "match": "private static string FormatFloatStoreCore(BigInteger",
       "ordinal": 1,
       "reason": "tolerated debt that no note decides: the floating-point numeric-edited store normalizes its value exactly, and a significand scaled by a power of ten can pass Int128"
     },
     {
       "rule": "wiseowl-cobol-no-biginteger",
-      "path": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.Float.cs",
+      "path": "src/WiseOwl.Cobol.Runtime/Values/Numeric/FloatEdit.cs",
       "match": "var tenK = BigInteger",
       "ordinal": 1,
       "reason": "tolerated debt that no note decides: the floating-point numeric-edited store normalizes its value exactly, and a significand scaled by a power of ten can pass Int128"

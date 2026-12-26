@@ -225,8 +225,8 @@ internal readonly struct ConditionNodes(EmitBuilder b)
     public EmitExpr FloatClassImage(EmitExpr image, EmitExpr profile, WiseOwl.Cobol.Runtime.FloatClassTest test) =>
         b.Call(RuntimeRefs.CobolFloatClass.IsImage, null, image, profile, b.Constant(RuntimeRefs.Types.FloatClassTest, (int)test));
 
-    /// <summary><c>CobolNum.IsNumericImage(image, profile)</c>: the one NUMERIC class predicate over a numeric item's stored image (§2023:8.8.4.4.4 GR3 n.1).</summary>
-    public EmitExpr NumericImage(EmitExpr image, EmitExpr profile) => b.Call(RuntimeRefs.CobolNum.IsNumericImage, null, image, profile);
+    /// <summary><c>NumericImage.IsNumericImage(image, profile)</c>: the one NUMERIC class predicate over a numeric item's stored image (§2023:8.8.4.4.4 GR3 n.1).</summary>
+    public EmitExpr NumericImage(EmitExpr image, EmitExpr profile) => b.Call(RuntimeRefs.NumericImage.IsNumericImage, null, image, profile);
 
     /// <summary><c>CobolValueClass.IsNumeric(dec)</c>.</summary>
     public EmitExpr ValueIsNumeric(EmitExpr dec) => b.Call(RuntimeRefs.CobolValueClass.IsNumeric, null, dec);

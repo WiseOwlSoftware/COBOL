@@ -27,7 +27,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// <param name="StorageImage">⛔ THE SECOND ALPHABET: the sender's REPRESENTATION - the UTF-16BE pairs of a USAGE
 /// NATIONAL item or value, the packed bits of a USAGE BIT one - when that is not its <paramref name="Characters"/> (one
 /// character a position) - or, for a NUMERIC function's value, which states none (§2023:15.2 4)-5), its DIGITS
-/// (<see cref="CobolNum.GroupDigits"/>). An elementary formal reads the characters; a PLAIN-GROUP formal's record is filled by §2023:14.9.25.4
+/// (<see cref="NumericText.GroupDigits"/>). An elementary formal reads the characters; a PLAIN-GROUP formal's record is filled by §2023:14.9.25.4
 /// GR4's move, "no conversion of data from one form of internal representation to another", so it reads this image
 /// (<see cref="CobolArgAdapt.Text"/>). The activating element cannot choose between them - it does not see the formal - and
 /// the activated unit can. Null when the characters ARE the representation.</param>
@@ -63,7 +63,7 @@ public readonly record struct MoveSending([property: GeneratedCodeCallable] stri
 
     /// <summary>⛔ The sender's EXACT value, for a floating-point edited receiver: a floating-point sender's
     /// binary value as the round-to-odd significand <see cref="CobolDec.FromBinary64ToOdd"/> reads it by (the manner of
-    /// <c>CobolEdit.FormatFloatStore(double, ...)</c>), and a FIXED-POINT sender's own decimal digits at its own scale
+    /// <c>FloatEdit.FormatFloatStore(double, ...)</c>), and a FIXED-POINT sender's own decimal digits at its own scale
     /// (§2023:14.6.8.4 GR1: "the algebraic value of the sending operand"). It is never routed through binary64: the fixed
     /// value 0.3 as a double is 0.299999999999999988897769753748..., and the receiver's mask would show that noise.</summary>
     [GeneratedCodeCallable]

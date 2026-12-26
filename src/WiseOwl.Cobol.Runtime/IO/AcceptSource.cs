@@ -149,7 +149,7 @@ public static class AcceptSource
 
     /// <summary>The Format 1 device transfer into a FIXED-POINT numeric receiver under the DECIMAL device form
     /// (<c>--numeric-display decimal</c>, the default): ISO §2023:14.9.1.4 GR1's implementor-defined conversion
-    /// is <see cref="CobolNum.ParseDeviceDecimal"/>, the inverse of DISPLAY's. The transfer is the receiver's own
+    /// is <see cref="DeviceNumber.ParseDeviceDecimal"/>, the inverse of DISPLAY's. The transfer is the receiver's own
     /// <paramref name="size"/> characters whatever its usage (GR3 / GR4b — the leftmost <paramref name="size"/>
     /// characters of a longer record are converted and the rest ignored; the size is the characters in standard data
     /// format, §1985:IV.4.3.4: the digit positions plus a SIGN SEPARATE position, a binary or packed item's included).
@@ -157,7 +157,7 @@ public static class AcceptSource
     /// whole-record read of a binary or packed item let ignored characters decide the value). Returns the item's unscaled value.</summary>
     [GeneratedCodeCallable]
     public static Int128 DeviceNumeric(in NumProfile receiver, int size, bool commaMode) =>
-        CobolNum.ParseDeviceDecimal(Device(size), receiver, commaMode);
+        DeviceNumber.ParseDeviceDecimal(Device(size), receiver, commaMode);
 
     /// <summary>The Format 1 device transfer into a FLOATING-POINT receiver (COMP-1 / COMP-2 / FLOAT-*) — the
     /// ISO §2023:14.9.1.4 GR1 conversion ("Any conversion of data required between the device and the data item

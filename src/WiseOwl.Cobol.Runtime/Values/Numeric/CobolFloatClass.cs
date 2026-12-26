@@ -47,10 +47,10 @@ public static class CobolFloatClass
     public static bool Is(double value, FloatClassTest test) => IsBits(BitConverter.DoubleToUInt64Bits(value), single: false, test);
 
     /// <summary>A float item stored as its IEEE window image (a REDEFINES view, a whole-group-aliased leaf) — the
-    /// bits are taken off the image by <see cref="CobolNum.ImageFloatBits"/>, never through a decoded value.</summary>
+    /// bits are taken off the image by <see cref="NumericImage.ImageFloatBits"/>, never through a decoded value.</summary>
     [GeneratedCodeCallable]
     public static bool IsImage(string image, in NumProfile item, FloatClassTest test) =>
-        IsBits(CobolNum.ImageFloatBits(image, item), single: item.ByteForm is NumericByteForm.Ieee32, test);
+        IsBits(NumericImage.ImageFloatBits(image, item), single: item.ByteForm is NumericByteForm.Ieee32, test);
 
     /// <summary>The decision itself, over the carrier's interchange-format bits (binary32 in the low 32).</summary>
     public static bool IsBits(ulong bits, bool single, FloatClassTest test)

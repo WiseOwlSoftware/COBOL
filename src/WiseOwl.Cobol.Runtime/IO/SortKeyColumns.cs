@@ -96,13 +96,13 @@ internal sealed class SortKeyColumns
         {
             ref readonly CobolSort.Key key = ref _keys[k];
             string operand = Operand(record, key);   // one read of the window: the key's value and its validity are asked of the same characters
-            if (_float[k] is { } fs) fs[slot] = CobolNum.ParseImageFloat(operand, key.Profile);
-            else if (_unsignedWide[k] is { } uws) uws[slot] = CobolNum.ParseImageU128(operand, key.Profile);
-            else if (_numeric[k] is { } nums) nums[slot] = CobolNum.ParseImage(operand, key.Profile);
+            if (_float[k] is { } fs) fs[slot] = NumericImage.ParseImageFloat(operand, key.Profile);
+            else if (_unsignedWide[k] is { } uws) uws[slot] = NumericImage.ParseImageU128(operand, key.Profile);
+            else if (_numeric[k] is { } nums) nums[slot] = NumericImage.ParseImage(operand, key.Profile);
             else if (_collationKeys[k] is { } ck) ck[slot] = _seq[k]!.KeyOf(operand)!;
             else _slices[k]![slot] = operand;
             if (_invalid[k] is { } invalid)
-                invalid[slot] = _float[k] is { } read ? !double.IsFinite(read[slot]) : !CobolNum.IsNumericImage(operand, key.Profile);
+                invalid[slot] = _float[k] is { } read ? !double.IsFinite(read[slot]) : !NumericImage.IsNumericImage(operand, key.Profile);
         }
     }
 
@@ -164,7 +164,7 @@ internal sealed class SortKeyColumns
     /// key of usage national (<see cref="CobolSort.Key.Unit"/>), the character positions its UTF-16BE byte pairs hold
     /// (<see cref="NationalImage.Characters"/>). What the column does with the characters is the class's: a national key
     /// compares by national character positions (§2023:8.8.4.2.9), and a numeric one decodes through the KEY ITEM'S OWN
-    /// profile (<see cref="CobolNum.ParseImage"/>: zoned digits for USAGE DISPLAY and NATIONAL, radix-2 / BCD for BINARY /
+    /// profile (<see cref="NumericImage.ParseImage"/>: zoned digits for USAGE DISPLAY and NATIONAL, radix-2 / BCD for BINARY /
     /// PACKED), which describes characters, never the byte pairs national characters are stored in. The unit is a fact of the
     /// USAGE and is not read off the class: the first byte of a national position is zero, so a numeric key decoded from its
     /// bytes would lose a leading separate sign, and valid content would fail its class test (§2023:14.6.13.2 GR2), while

@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.60.3-11",
  "rule-digest": "b901b61cb3b7",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#BinaryItem; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs#WrapBinary",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#BinaryItem; src/WiseOwl.Cobol.Runtime/Values/Numeric/FixedPointStore.cs#WrapBinary",
  "test-ref": "conformance:cases/13.16.58@2002-USAGE-CLAUSE/g2002_cd_record_binary_ranges-ws",
  "notes": "§2014:13.18.60.3 GR11. A narrower range for any of the eight usages prints BAD on its line; inclusion of CHAR in SHORT, LONG, DOUBLE is the NEST line; a wider range is a permission."
 }

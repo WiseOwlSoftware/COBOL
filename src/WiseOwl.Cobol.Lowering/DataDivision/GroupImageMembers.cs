@@ -81,7 +81,7 @@ internal sealed partial class GroupImageCodec
     // ── one member's slice of the image ──────────────────────────────────────────────────────────────────────────────────
 
     /// <summary>One member's AsImage sub-expression: a scalar string field directly, a nested group's <c>AsImage()</c>, a NATIVE fixed-point leaf the BYTES it occupies
-    /// (<c>CobolNum.FormatImage</c> with the leaf's own profile — its zoned digits for USAGE DISPLAY, its radix-2 / BCD bytes for BINARY / PACKED, §2023:13.18.60.4 GR4/GR11), or — for a
+    /// (<c>NumericImage.FormatImage</c> with the leaf's own profile — its zoned digits for USAGE DISPLAY, its radix-2 / BCD bytes for BINARY / PACKED, §2023:13.18.60.4 GR4/GR11), or — for a
     /// fixed-OCCURS table — the concatenation of every occurrence's image (ISO §2023:14.9: a group move treats the whole group, INCLUDING every OCCURS position, as one alphanumeric item).</summary>
     private static EmitExpr AsImageNode(StructScope s, PhysicalModel.Physical f)
     {
@@ -163,20 +163,20 @@ internal sealed partial class GroupImageCodec
     /// <summary>⛔ THE ONE carrier decoder — the inverse of <see cref="CarrierImage"/>: the member's CHARACTER image (<paramref name="chars"/>) as its stored carrier. A native fixed-point leaf
     /// decodes through its own profile and is cast to its CLR storage type; a FLOAT leaf takes the IEEE bit-reinterpretation lane, because the Int128 lane's cast would numerically CONVERT the
     /// parsed integer; every string-shaped field is its characters already. An incompatible position — e.g. the spaces a short record's pad legitimately deposits — decodes deterministically per
-    /// ISO §2023:14.6.13.2 (see CobolNum).</summary>
+    /// ISO §2023:14.6.13.2 (see NumericImage).</summary>
     internal static EmitExpr CarrierFromChars(EmitContext ctx, EmitBuilder b, DataItem leaf, EmitExpr chars)
     {
         var pic = leaf.Pic!;
         var type = CarrierTypes.Of(leaf.Carrier);
         if (pic.IsFloat) return b.Convert(SeedNodes.ParseImageFloat(ctx, b, chars, leaf, pic.IsSingle), type, ConversionKind.Identity);
-        return SeedNodes.FromInt128(b, b.Call(RuntimeRefs.CobolNum.ParseImage, null, chars, ctx.RequiredTree("a seed\'s profile").Places.Profile(leaf, b.Current)), type);
+        return SeedNodes.FromInt128(b, b.Call(RuntimeRefs.NumericImage.ParseImage, null, chars, ctx.RequiredTree("a seed\'s profile").Places.Profile(leaf, b.Current)), type);
     }
 
     private static EmitExpr CarrierFromChars(StructScope s, PhysicalModel.Physical f, EmitExpr chars) =>
         f.NumLeaf is { } leaf ? CarrierFromChars(s.Ctx, s.B, leaf, chars) : chars;
 
     /// <summary>Distribute the slice of the image at <paramref name="off"/> into one member: a scalar string field gets its substring; a nested group gets <c>FromImage</c>; a NATIVE fixed-point leaf
-    /// decodes its byte slice (<c>CobolNum.ParseImage</c> with the leaf's own profile, cast to its CLR storage type); a fixed-OCCURS table loops its occurrences, each taking its per-occurrence
+    /// decodes its byte slice (<c>NumericImage.ParseImage</c> with the leaf's own profile, cast to its CLR storage type); a fixed-OCCURS table loops its occurrences, each taking its per-occurrence
     /// width in source order (the array elements are value-type structs/strings, mutated in place).
     /// <para>ONE profile, never an image-specific override: since the image IS the item's bytes, a BINARY/PACKED leaf's sign lives in those bytes (two's complement / the sign nibble) and its
     /// <c>SignKind</c> — a DISPLAY concern — is not consulted at all.</para></summary>

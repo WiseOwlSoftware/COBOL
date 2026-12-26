@@ -51,7 +51,7 @@ public static class CobolPower
     }
 
     /// <summary>The §2023:8.8.1.2 rule-6 screen over two standard-decimal operands; <paramref name="exponentIsInteger"/> is the
-    /// exponent's integrality, which the caller has already read (<c>CobolDec.TryIntegerValue</c>).</summary>
+    /// exponent's integrality, which the caller has already read (<c>DecPower.TryIntegerValue</c>).</summary>
     internal static void ScreenRule6(CobolDec b, CobolDec e, bool exponentIsInteger)
     {
         Rule6Refusal refusal = Classify(zeroBase: b.Sig == 0, exponentNotPositive: e.Sig <= 0, negativeBase: b.Sig < 0,

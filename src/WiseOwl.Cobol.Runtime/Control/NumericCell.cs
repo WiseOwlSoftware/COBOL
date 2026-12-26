@@ -67,9 +67,9 @@ internal static class NumericCell
     internal static string? Image(ManagedPointer cell, in NumProfile d) => d.ByteForm switch
     {
         NumericByteForm.Ieee32 or NumericByteForm.Ieee64 =>
-            ReadReal(cell) is { } r ? CobolNum.FormatImageFloat(r, d) : null,
+            ReadReal(cell) is { } r ? NumericImage.FormatImageFloat(r, d) : null,
         NumericByteForm.None => null,
-        _ => ReadUnscaled(cell) is { } n ? CobolNum.FormatImage(n, d) : null,
+        _ => ReadUnscaled(cell) is { } n ? NumericImage.FormatImage(n, d) : null,
     };
 
     /// <summary>The write half of <see cref="Image"/>: decode <paramref name="image"/> through the SAME
@@ -77,8 +77,8 @@ internal static class NumericCell
     internal static void WriteImage(ManagedPointer cell, string image, in NumProfile d)
     {
         if (d.ByteForm is NumericByteForm.Ieee32 or NumericByteForm.Ieee64)
-            WriteReal(cell, CobolNum.ParseImageFloat(image, d));
+            WriteReal(cell, NumericImage.ParseImageFloat(image, d));
         else
-            WriteUnscaled(cell, CobolNum.ParseImage(image, d));
+            WriteUnscaled(cell, NumericImage.ParseImage(image, d));
     }
 }

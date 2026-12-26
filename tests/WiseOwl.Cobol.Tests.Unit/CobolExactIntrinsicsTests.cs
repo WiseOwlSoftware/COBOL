@@ -420,8 +420,8 @@ public sealed class CobolExactIntrinsicsTests
         Assert.Equal(0, CobolIntrinsics.TruncateExact(past).ImageWithPrecision.Precision);
         Assert.Equal(0, CobolExact.Compare(CobolIntrinsics.IntegerArgExact(past), past));
         Assert.Equal(0, CobolIntrinsics.FractionPartExact(Away, past).Sign);
-        Assert.Equal(CobolNum.FormatWideFunctionText(W((P + 2) * 10 + 5), 1),
-            CobolNum.FormatExactFunctionText(CobolExact.Add(Wide(P), Sdidi("25", -1))));
+        Assert.Equal(NumericText.FormatWideFunctionText(W((P + 2) * 10 + 5), 1),
+            NumericText.FormatExactFunctionText(CobolExact.Add(Wide(P), Sdidi("25", -1))));
     }
 
     /// <summary>⛔ The final transfer rounds the exact value ONCE, in the receiver's mode, on either carrier; checked, a value past

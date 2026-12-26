@@ -32,7 +32,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// "is ANY argument floating" and then rendered EVERY argument through one binary64 conversion. For
 /// FIND-STRING — §2023:15.37.3 AR1 "Argument-1 shall be a data item or literal of class alphabetic, alphanumeric, or
 /// national", r3 "argument-3 shall be an integer data item or integer literal" — a float argument-3 therefore
-/// moved the whole call: the two string operands became <c>(double)CobolNum.FromAlphanumeric(…)</c>, the
+/// moved the whole call: the two string operands became <c>(double)NumericText.FromAlphanumeric(…)</c>, the
 /// LAST/ANYCASE phrases were dropped, and the emitted call named a <c>FindStringReal</c> body that does not
 /// exist. Measured under <c>--permissive</c> (the lane the §2023:15.3 type-6 screen leaves the
 /// float form reachable in): <c>error CS0117: 'CobolIntrinsics' does not contain a definition for

@@ -190,14 +190,14 @@ public sealed class CarrierLandingFormTests
     public void Store_PastTheCarrier_KeepsTheLowOrderDigits()
     {
         Int128 v = Int128.Parse("1000000000000000000000000000000");
-        Assert.Equal(Int128.Zero, CobolNum.Store(v, 0, Pic(18, 9)));
+        Assert.Equal(Int128.Zero, FixedPointStore.Store(v, 0, Pic(18, 9)));
         // 123456789012345678 × 10^2 = 12345678901234567800; PIC S9(4)V99's low-order 6 digits are 567800.
-        Assert.Equal((Int128)567800, CobolNum.Store(Int128.Parse("123456789012345678"), 0, Pic(6, 2)));
+        Assert.Equal((Int128)567800, FixedPointStore.Store(Int128.Parse("123456789012345678"), 0, Pic(6, 2)));
         // A BinaryCapacity receiver's low-order digits are the CONTAINER's residue: 10^39 mod 2^64.
         Assert.Equal((Int128)6873995514006732800,
-            CobolNum.Store(v, 0, Pic(18, 9, truncation: NumericTruncation.BinaryCapacity, storage: 8)));
+            FixedPointStore.Store(v, 0, Pic(18, 9, truncation: NumericTruncation.BinaryCapacity, storage: 8)));
         // In-carrier stores are untouched by the split.
-        Assert.Equal((Int128)123456000000, CobolNum.Store(123456, 3, Pic(18, 9)));
+        Assert.Equal((Int128)123456000000, FixedPointStore.Store(123456, 3, Pic(18, 9)));
     }
 
     /// <summary>⛔ THE CHECKED ARM'S DISCRIMINATOR. ceil(2^128 / 10^9) aligned at scale 9 WRAPS to 231788544 —
@@ -209,13 +209,13 @@ public sealed class CarrierLandingFormTests
     {
         Int128 v = Int128.Parse("340282366920938463463374607432");
         Assert.Equal((Int128)231788544, unchecked(v * 1_000_000_000));           // the wrap this guard must not see
-        Assert.False(CobolNum.TryStore(v, 0, Pic(18, 9), CobolRounding.Truncation, out Int128 stored));
+        Assert.False(FixedPointStore.TryStore(v, 0, Pic(18, 9), CobolRounding.Truncation, out Int128 stored));
         Assert.Equal(Int128.Zero, stored);
-        Assert.False(CobolNum.TryStore(v, 0, Pic(18, 9, truncation: NumericTruncation.BinaryCapacity, storage: 8),
+        Assert.False(FixedPointStore.TryStore(v, 0, Pic(18, 9, truncation: NumericTruncation.BinaryCapacity, storage: 8),
             CobolRounding.Truncation, out _));
-        Assert.False(CobolNum.TryStore(Int128.Parse("1000000000000000000000000000000"), 0, Pic(18, 9),
+        Assert.False(FixedPointStore.TryStore(Int128.Parse("1000000000000000000000000000000"), 0, Pic(18, 9),
             CobolRounding.Truncation, out _));                                   // the control that always worked
-        Assert.True(CobolNum.TryStore(123456, 3, Pic(18, 9), CobolRounding.Truncation, out stored));
+        Assert.True(FixedPointStore.TryStore(123456, 3, Pic(18, 9), CobolRounding.Truncation, out stored));
         Assert.Equal((Int128)123456000000, stored);                              // an in-capacity store still stores
     }
 
@@ -235,7 +235,7 @@ public sealed class CarrierLandingFormTests
         // The three siblings answer the same question, so MinValue never reaches an Int128.Abs.
         Assert.Equal(Int128.Zero, CobolNum.RescaleStoreCap(Int128.MinValue, 0, 9, CobolRounding.Truncation) % 1_000_000_000);
         Assert.Throws<CobolSizeError>(() => CobolNum.RescaleEscape(Int128.MinValue, 0, 9, CobolRounding.Truncation));
-        Assert.False(CobolNum.TryStore(Int128.MinValue, 0, Pic(18, 9), CobolRounding.Truncation, out _));
+        Assert.False(FixedPointStore.TryStore(Int128.MinValue, 0, Pic(18, 9), CobolRounding.Truncation, out _));
     }
 
     /// <summary>The EDITED receiver is the same store with an edit applied, so its two landings must agree with
@@ -245,11 +245,10 @@ public sealed class CarrierLandingFormTests
     public void EditedReceiver_FollowsTheSameTwoLandings()
     {
         Int128 v = Int128.Parse("1000000000000000000000000000000");
-        Assert.Equal("        0.000000000", CobolEdit.Format(v, 0, "ZZZZZZZZ9.999999999"));
-        Assert.False(CobolEdit.TryFormat(Int128.Parse("340282366920938463463374607432"), 0,
-            "ZZZZZZZZ9.999999999", out _));
-        Assert.False(CobolEdit.TryFormat(v, 0, "ZZZZZZZZ9.999999999", out _));      // the control
-        Assert.True(CobolEdit.TryFormat(123456, 3, "ZZZZZZZZ9.999999999", out string ok));
+        Assert.Equal("        0.000000000", CobolEdit.Format(v, 0, new EditMask("ZZZZZZZZ9.999999999", null)));
+        Assert.False(CobolEdit.TryFormat(Int128.Parse("340282366920938463463374607432"), 0, new EditMask("ZZZZZZZZ9.999999999", null), out _));
+        Assert.False(CobolEdit.TryFormat(v, 0, new EditMask("ZZZZZZZZ9.999999999", null), out _));      // the control
+        Assert.True(CobolEdit.TryFormat(123456, 3, new EditMask("ZZZZZZZZ9.999999999", null), out string ok));
         Assert.Equal("      123.456000000", ok);
     }
 
@@ -565,18 +564,18 @@ public sealed class CarrierLandingFormTests
             () => CobolNum.RescaleCheckedU(UInt128.MaxValue / 10, 0, 2, CobolRounding.Truncation)).EcName);
         Assert.Equal("EC-SIZE-TRUNCATION", Assert.Throws<CobolSizeError>(
             () => CobolNum.RescaleCheckedU(12355, 2, 0, CobolRounding.Prohibited)).EcName);
-        Assert.Equal("+3.4028E+38", CobolEdit.FormatFloatStoreU(UInt128.MaxValue, 0, "+9.9999E+99", CobolRounding.Truncation));
-        Assert.True(CobolEdit.TryFormatFloatU(12345, 0, "+9.9999E+99", out string img, CobolRounding.Truncation, underflowIsSizeError: true, blankWhenZero: false, commaMode: false, edits: null));
+        Assert.Equal("+3.4028E+38", FloatEdit.FormatFloatStoreU(UInt128.MaxValue, 0, new FloatEdit.FloatMask("+9.9999E+99"), CobolRounding.Truncation));
+        Assert.True(FloatEdit.TryFormatFloatU(12345, 0, new FloatEdit.FloatMask("+9.9999E+99"), out string img, CobolRounding.Truncation, underflowIsSizeError: true));
         Assert.Equal("+1.2345E+04", img);
         // Past Int128 the floating-point lane folds one digit round-to-odd, and that fold may neither invent nor hide
         // an inexact result: 3 × 10^38 is exact at five significant digits, while 2^128 − 1 and 3 × 10^38 + 5 (whose
         // only nonzero discarded digit is the one the fold drops) are not (§2023:14.7.4.3 GR7); AWAY-FROM-ZERO rounds up.
         UInt128 threeE38 = UInt128.Parse("300000000000000000000000000000000000000");
-        Assert.True(CobolEdit.TryFormatFloatU(threeE38, 0, "+9.9999E+99", out string exact, CobolRounding.Prohibited, underflowIsSizeError: true, blankWhenZero: false, commaMode: false, edits: null));
+        Assert.True(FloatEdit.TryFormatFloatU(threeE38, 0, new FloatEdit.FloatMask("+9.9999E+99"), out string exact, CobolRounding.Prohibited, underflowIsSizeError: true));
         Assert.Equal("+3.0000E+38", exact);
-        Assert.False(CobolEdit.TryFormatFloatU(UInt128.MaxValue, 0, "+9.9999E+99", out _, CobolRounding.Prohibited, underflowIsSizeError: true, blankWhenZero: false, commaMode: false, edits: null));
-        Assert.False(CobolEdit.TryFormatFloatU(threeE38 + 5, 0, "+9.9999E+99", out _, CobolRounding.Prohibited, underflowIsSizeError: true, blankWhenZero: false, commaMode: false, edits: null));
-        Assert.Equal("+3.4029E+38", CobolEdit.FormatFloatStoreU(UInt128.MaxValue, 0, "+9.9999E+99", CobolRounding.AwayFromZero));
+        Assert.False(FloatEdit.TryFormatFloatU(UInt128.MaxValue, 0, new FloatEdit.FloatMask("+9.9999E+99"), out _, CobolRounding.Prohibited, underflowIsSizeError: true));
+        Assert.False(FloatEdit.TryFormatFloatU(threeE38 + 5, 0, new FloatEdit.FloatMask("+9.9999E+99"), out _, CobolRounding.Prohibited, underflowIsSizeError: true));
+        Assert.Equal("+3.4029E+38", FloatEdit.FormatFloatStoreU(UInt128.MaxValue, 0, new FloatEdit.FloatMask("+9.9999E+99"), CobolRounding.AwayFromZero));
     }
 
     /// <summary>An operand of <paramref name="carrier"/> as the typed local <paramref name="name"/>, the node a converted producer hands over for a value it holds.</summary>

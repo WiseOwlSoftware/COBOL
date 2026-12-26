@@ -5,7 +5,7 @@ namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
 /// ⛔ THE ONE TRANSFER OF AN ARITHMETIC VALUE INTO A FLOATING-POINT RESULTANT IDENTIFIER — the
-/// float arm of the arithmetic store, the twin of the fixed-point arm's <c>CobolNum.TryStore</c>/<c>Store</c>.
+/// float arm of the arithmetic store, the twin of the fixed-point arm's <c>FixedPointStore.TryStore</c>/<c>Store</c>.
 /// <para>§2023:14.7.4.3 rules 3–10 speak of "the resultant identifier" with no floating-point exemption, and a binary32
 /// or binary64 resultant cannot represent most values exactly: 0.1 is not a FLOAT-SHORT value, and 16777217 is not
 /// either. So every mode applies here exactly as it does at a decimal scale — rule 10 "If the TRUNCATION phrase is
@@ -69,13 +69,13 @@ public static class FloatResultant
     /// <summary>The unchecked landing of an exact scaled value <c>unscaled × 10^(−scale)</c>.</summary>
     [GeneratedCodeCallable]
     public static double FromScaled(Int128 unscaled, int scale, CobolRounding mode, bool single) =>
-        Unchecked(LandExact(unscaled < 0, CobolDec.UAbs(unscaled), scale, mode, single, out Outcome o), o, mode);
+        Unchecked(LandExact(unscaled < 0, DecUnscaled.UAbs(unscaled), scale, mode, single, out Outcome o), o, mode);
 
     /// <inheritdoc cref="TryFromReal"/>
     [GeneratedCodeCallable]
     public static bool TryFromScaled(Int128 unscaled, int scale, CobolRounding mode, bool single, bool underflowIsSizeError, out double landed)
     {
-        landed = LandExact(unscaled < 0, CobolDec.UAbs(unscaled), scale, mode, single, out Outcome o);
+        landed = LandExact(unscaled < 0, DecUnscaled.UAbs(unscaled), scale, mode, single, out Outcome o);
         return Admits(o, mode, underflowIsSizeError);
     }
 
@@ -97,14 +97,14 @@ public static class FloatResultant
     /// digits, so its magnitude always fits the carrier).</summary>
     [GeneratedCodeCallable]
     public static double FromDec(CobolDec v, CobolRounding mode, bool single) => v.IsNonFinite ? v.ToDouble() :
-        Unchecked(LandExact(v.Sig < 0, CobolDec.UAbs(v.Sig), -v.Exp, mode, single, out Outcome o), o, mode);
+        Unchecked(LandExact(v.Sig < 0, DecUnscaled.UAbs(v.Sig), -v.Exp, mode, single, out Outcome o), o, mode);
 
     /// <inheritdoc cref="TryFromReal"/>
     [GeneratedCodeCallable]
     public static bool TryFromDec(CobolDec v, CobolRounding mode, bool single, bool underflowIsSizeError, out double landed)
     {
         if (v.IsNonFinite) { landed = v.ToDouble(); return true; }   // no size error: the item holds the NaN or the infinity
-        landed = LandExact(v.Sig < 0, CobolDec.UAbs(v.Sig), -v.Exp, mode, single, out Outcome o);
+        landed = LandExact(v.Sig < 0, DecUnscaled.UAbs(v.Sig), -v.Exp, mode, single, out Outcome o);
         return Admits(o, mode, underflowIsSizeError);
     }
 
@@ -126,7 +126,7 @@ public static class FloatResultant
 
     // ── The RAISING forms: the third caller shape — an EXPRESSION with no SIZE ERROR phrase to offer and no
     //    arithmetic statement to hang a flag on, compiled when EC-SIZE-TRUNCATION checking is enabled at the
-    //    activating statement (§2023:14.7.5 case 3 + no-phrase rule 4; the float twin of CobolNum.StoreOrRaise). Its live
+    //    activating statement (§2023:14.7.5 case 3 + no-phrase rule 4; the float twin of FixedPointStore.StoreOrRaise). Its live
     //    callers are the §2023:14.2.3 GR9/GR10 argument crossings — "a COMPUTE statement without the ROUNDED phrase" into
     //    a floating-point formal — on the CALL lane (CobolArgAdapt.LandForFormal) and the INVOKE lane.
     //   ──

@@ -20,26 +20,26 @@ internal static class NumericLanding
     /// complement of an intermediate, which is not any rule. <c>BY CONTENT 1000000000000000000000000000000</c>
     /// into a <c>PIC S9(9)V9(9)</c> formal would arrive as 873995514.006732800 were the unchecked
     /// <c>Rescale</c> to form 10^39 and wrap. (2) The digit-capacity conformance
-    /// (<see cref="CobolNum.Store"/>) then reduces to the formal's picture — WITHOUT it the
+    /// (<see cref="FixedPointStore.Store"/>) then reduces to the formal's picture — WITHOUT it the
     /// <c>T.CreateTruncating</c> below is itself a BINARY truncation to the carrier, so an 18-digit argument
     /// viewed through a <c>PIC S9(4)V99</c> formal would arrive as −9838.16 where the low-order digits are 5678.00.
-    /// The float lane's <see cref="CobolNum.Store"/> composition was already right in <see cref="NumericArgumentAdapter.NumValue"/>
+    /// The float lane's <see cref="FixedPointStore.Store"/> composition was already right in <see cref="NumericArgumentAdapter.NumValue"/>
     /// and missing in <see cref="NumericArgumentAdapter.Num"/> — the two-arm shape this helper exists to make unrepeatable.</para></summary>
     /// <remarks><paramref name="toScale"/> is the emitted formal's <c>PicInfo.Scale</c> and
     /// <paramref name="receiver"/> is the profile emitted from the SAME <c>PicInfo</c>, whose
     /// <c>FractionDigits</c> is that same <c>Scale</c> (<c>PicInfo.ProfileValues</c>) — so
-    /// <see cref="CobolNum.Store"/>'s own internal rescale is the identity here and cannot re-introduce an
+    /// <see cref="FixedPointStore.Store"/>'s own internal rescale is the identity here and cannot re-introduce an
     /// unchecked widening behind this one. Keep them emitted from one <c>PicInfo</c>.</remarks>
     internal static Int128 Land(Int128 unscaled, int fromScale, int toScale, in NumProfile receiver) =>
-        CobolNum.Store(CobolNum.RescaleStoreCap(unscaled, fromScale, toScale, CobolRounding.Truncation),
+        FixedPointStore.Store(CobolNum.RescaleStoreCap(unscaled, fromScale, toScale, CobolRounding.Truncation),
                        toScale, receiver, CobolRounding.Truncation);
 
     /// <summary>The binary64 lane of <see cref="Land(Int128, int, int, in NumProfile)"/>: the quantization to
     /// the receiving description's scale happens HERE, and past the <c>Int128</c> carrier
     /// <see cref="CobolFloat.ToScaledUnchecked"/> keeps supplying the exact expansion's low-order digits
-    /// for the same <see cref="CobolNum.Store"/> to reduce to the picture.</summary>
+    /// for the same <see cref="FixedPointStore.Store"/> to reduce to the picture.</summary>
     internal static Int128 Land(double value, int toScale, in NumProfile receiver) =>
-        CobolNum.Store(CobolFloat.ToScaledUnchecked(value, toScale, CobolRounding.Truncation),
+        FixedPointStore.Store(CobolFloat.ToScaledUnchecked(value, toScale, CobolRounding.Truncation),
                        toScale, receiver, CobolRounding.Truncation);
 
     /// <summary>The EC-SIZE-CHECKED twin of <see cref="Land(Int128, int, int, in NumProfile)"/> — the SAME
@@ -50,10 +50,10 @@ internal static class NumericLanding
     /// checking state that decides between the two dispositions is the ACTIVATING element's, and so are the
     /// declaratives that see the raise. <c>toScale</c> is not a parameter here because it can only ever be
     /// <c>receiver.FractionScale</c> (the remark on the unchecked overload), and
-    /// <see cref="CobolNum.StoreOrRaise(Int128, int, in NumProfile, CobolRounding)"/> reads it from the
+    /// <see cref="FixedPointStore.StoreOrRaise(Int128, int, in NumProfile, CobolRounding)"/> reads it from the
     /// profile — so the checked landing cannot be handed a scale the capacity check disagrees with.</summary>
     private static Int128 LandChecked(Int128 unscaled, int fromScale, in NumProfile receiver) =>
-        CobolNum.StoreOrRaise(unscaled, fromScale, receiver, CobolRounding.Truncation);
+        FixedPointStore.StoreOrRaise(unscaled, fromScale, receiver, CobolRounding.Truncation);
 
     /// <summary>The binary64 lane of <see cref="LandChecked(Int128, int, in NumProfile)"/>. The quantizer is
     /// <see cref="CobolFloat.ToScaled"/>, NOT the unchecked twin: past the <c>Int128</c> carrier
@@ -62,7 +62,7 @@ internal static class NumericLanding
     /// about the ALGEBRAIC result, so the checked lane takes the landing that RAISES past the carrier
     /// (never a saturated sentinel, which a 16-byte COMP-5 formal would accept).</summary>
     private static Int128 LandChecked(double value, int toScale, in NumProfile receiver) =>
-        CobolNum.StoreOrRaise(CobolFloat.ToScaled(value, toScale, CobolRounding.Truncation),
+        FixedPointStore.StoreOrRaise(CobolFloat.ToScaled(value, toScale, CobolRounding.Truncation),
                               toScale, receiver, CobolRounding.Truncation);
 
     /// <summary>The value of one argument landed into a record of the FORMAL's description (ISO §2023:14.2.3
@@ -89,18 +89,18 @@ internal static class NumericLanding
             // carrier is the item's STORAGE image (`CallArgumentNodes.BoundaryImage`), so the decode is
             // THE record-image codec's, of every byte form — a float one on its own lane.
             ManagedPointer<string> sp when a.Num is { ByteForm: NumericByteForm.Ieee32 or NumericByteForm.Ieee64 } fd =>
-                checking ? LandChecked(CobolNum.ParseImageFloat(sp.Value, fd), formalScale, formal)
-                         : Land(CobolNum.ParseImageFloat(sp.Value, fd), formalScale, formal),
+                checking ? LandChecked(NumericImage.ParseImageFloat(sp.Value, fd), formalScale, formal)
+                         : Land(NumericImage.ParseImageFloat(sp.Value, fd), formalScale, formal),
             ManagedPointer<string> sp when a.Num is { ByteForm: not NumericByteForm.None } d =>
-                checking ? LandChecked(CobolNum.ParseImage(sp.Value, d), d.FractionScale, formal)
-                         : Land(CobolNum.ParseImage(sp.Value, d), d.FractionScale, formalScale, formal),
+                checking ? LandChecked(NumericImage.ParseImage(sp.Value, d), d.FractionScale, formal)
+                         : Land(NumericImage.ParseImage(sp.Value, d), d.FractionScale, formalScale, formal),
             // A CHARACTER argument has no numeric description of its own: its storage decodes through the
             // formal's (the record-image codec — for a zoned formal the DISPLAY decode, the same
             // reading Num's GR8 view takes); the rescale is then the identity and only the capacity conformance
             // remains.
             ManagedPointer<string> sp =>
-                checking ? LandChecked(CobolNum.ParseImage(sp.Value, formal), formalScale, formal)
-                         : Land(CobolNum.ParseImage(sp.Value, formal), formalScale, formalScale, formal),
+                checking ? LandChecked(NumericImage.ParseImage(sp.Value, formal), formalScale, formal)
+                         : Land(NumericImage.ParseImage(sp.Value, formal), formalScale, formalScale, formal),
             _ => null,
         };
 
@@ -138,11 +138,11 @@ internal static class NumericLanding
             // An image-carried argument's carrier is its STORAGE image — the float lane's IEEE bytes
             // or a fixed-point record image, each through THE record-image codec under its own description.
             ManagedPointer<string> sp when a.Num is { ByteForm: NumericByteForm.Ieee32 or NumericByteForm.Ieee64 } fd =>
-                Real(CobolNum.ParseImageFloat(sp.Value, fd)),
+                Real(NumericImage.ParseImageFloat(sp.Value, fd)),
             ManagedPointer<string> sp when a.Num is { ByteForm: not NumericByteForm.None } d =>
-                Scaled(CobolNum.ParseImage(sp.Value, d), d.FractionScale),
+                Scaled(NumericImage.ParseImage(sp.Value, d), d.FractionScale),
             // A CHARACTER argument has no numeric description of its own: its storage reads as the formal's.
-            ManagedPointer<string> sp => Real(CobolNum.ParseImageFloat(sp.Value, formal)),
+            ManagedPointer<string> sp => Real(NumericImage.ParseImageFloat(sp.Value, formal)),
             _ => null,
         };
     }

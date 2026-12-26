@@ -97,7 +97,7 @@ public static partial class CobolIntrinsics
     {
         if (scale > 0)
         {
-            RequireIntegral(CobolNum.HasFraction(unscaled, scale), () => CobolNum.PlainValue(unscaled, scale));
+            RequireIntegral(CobolNum.HasFraction(unscaled, scale), () => NumericText.PlainValue(unscaled, scale));
             return unscaled / Pow10.AsWide(scale);
         }
         if (scale < 0 && unscaled != 0)
@@ -147,7 +147,7 @@ public static partial class CobolIntrinsics
     public static Int128 CheckedIntegerArgumentScaled(Int128 unscaled, int scale, string function, int argument)
     {
         if (scale > 0 && CobolNum.HasFraction(unscaled, scale))
-            NotAnIntegerArgument(function, argument, CobolNum.PlainValue(unscaled, scale));
+            NotAnIntegerArgument(function, argument, NumericText.PlainValue(unscaled, scale));
         return unscaled;
     }
 

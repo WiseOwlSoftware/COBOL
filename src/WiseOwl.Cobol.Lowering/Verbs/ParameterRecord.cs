@@ -103,16 +103,16 @@ internal sealed class ParameterRecord(EmitContext ctx, NumericRenderer num, EcSt
     /// (§2023:13.18.2.4 GR1b), never the one symbol of the formal's PICTURE, and the record "a data item of the same category, usage, and length as the argument"
     /// (§2023:14.2.3 GR9). A numeric literal has a position for every digit written and a function's value one for every digit of its text (docs/CONFORMANCE.md DOC-A.1-92), so
     /// a call the binder folded and the same call evaluated at run time are of one length; the sign of a negative one is over-punched
-    /// (<see cref="CobolNum.SignedDigits"/>).</summary>
+    /// (<see cref="NumericText.SignedDigits"/>).</summary>
     private EmitExpr OwnLength(BoundOperand argument)
     {
         var b = Tree.Builder;
         var characters = new OperandCharacters(num);
         return argument switch
         {
-            BoundNumericLiteral literal => b.Constant(Text, CobolNum.SignedDigits(
+            BoundNumericLiteral literal => b.Constant(Text, NumericText.SignedDigits(
                 NumericLiteral.TryUnscaledParts(literal.Text, out string unscaled, out _) ? unscaled : literal.Text, ctx.SignEncoding)),
-            BoundComputedOperand { Expr: not BoundIntrinsicCall { ResultCategory: not PicCategory.Numeric } } value => b.Call(RuntimeRefs.CobolNum.SignedDigits, null,
+            BoundComputedOperand { Expr: not BoundIntrinsicCall { ResultCategory: not PicCategory.Numeric } } value => b.Call(RuntimeRefs.NumericText.SignedDigits, null,
                 characters.AsString(value), b.Constant(RuntimeRefs.Types.SignEncoding, (int)ctx.SignEncoding)),
             _ => characters.AsString(argument),
         };

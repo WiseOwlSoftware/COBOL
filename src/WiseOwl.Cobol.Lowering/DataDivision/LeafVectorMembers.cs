@@ -194,7 +194,7 @@ internal sealed partial class RecordStructEmitter
         if (!FixedText(value.Type, m) || m.Pic is not { } pic) return value;
         return pic.Category switch
         {
-            PicCategory.Numeric => s.B.Call(RuntimeRefs.CobolNum.SelectedImage, null, value, s.Ctx.RequiredTree("a leaf's profile").Places.Profile(m, s.B.Current)),
+            PicCategory.Numeric => s.B.Call(RuntimeRefs.NumericImage.SelectedImage, null, value, s.Ctx.RequiredTree("a leaf's profile").Places.Profile(m, s.B.Current)),
             PicCategory.Boolean => SeedNodes.StrStore(s.B, value, pic.Length, '0'),
             _ => SeedNodes.StrStore(s.B, value, m.ByteWidth / Math.Max(1, pic.BytesPerPosition)),
         };

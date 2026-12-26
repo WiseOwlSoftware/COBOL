@@ -277,7 +277,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
             foreach (var member in cls.Members)
                 RedefinesClassLayout.AssignClassOffsets(member, 0, cls);
             // A Tier-B (string-canonical) numeric-DISPLAY view reads/writes its window through the character pipeline
-            // (CobolNum.ParseDisplay / FormatDisplay) — the same image path used for whole-group numeric leaves.
+            // (ZonedImage.ParseDisplay / FormatDisplay) — the same image path used for whole-group numeric leaves.
             if (cls.Tier == RedefinesTier.StringCanonical)
                 foreach (var leaf in cls.Members.SelectMany(RecordTree.LeavesOf))
                 {
@@ -291,7 +291,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
                         // the one character area IS its BYTES — radix-2 two's complement or BCD, of exactly
                         // PicInfo.StorageWidth (ISO §2023:13.18.60.4 GR4/GR11 implementor representation;
                         // DESIGN §14.4, V59). Every accessor threads the leaf's OWN `_P_` profile
-                        // through CobolNum.FormatImage/ParseImage, so no profile rewrite is needed or wanted:
+                        // through NumericImage.FormatImage/ParseImage, so no profile rewrite is needed or wanted:
                         // the sign lives in the bytes (two's complement / the sign nibble), and SignKind — a
                         // DISPLAY concern — stays the declared BinaryMinus, which is what DISPLAY of the leaf
                         // must render. The window is bytes, so no trailing-overpunch ZONED image rewrite applies.

@@ -238,7 +238,7 @@ internal static class StorageFormPass
     /// A–F or a binary value past the PICTURE's range is normalized away on the way in — so the class condition
     /// was folded to the constant <c>true</c> and the validate-a-packed-field-after-READ idiom answered NUMERIC
     /// over garbage. The storage image holds every content, and the class test reads it
-    /// (<c>CobolNum.IsNumericImage</c>, keyed on the byte form). The price is DISPLAY's own: arithmetic on such a
+    /// (<c>NumericImage.IsNumericImage</c>, keyed on the byte form). The price is DISPLAY's own: arithmetic on such a
     /// leaf decodes and encodes its image.</para>
     /// <para>⛔ NATIONAL IS PROMOTED TOO. Promotion pins the carrier at the leaf's ImageWidth character
     /// POSITIONS — half of a national leaf's storage (D-N1, two bytes per position) — so a group MOVE sized by that position

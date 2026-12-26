@@ -127,10 +127,10 @@ public sealed class CobolSizeError : CobolFatalException
     /// arithmetic value cannot be represented exactly in the resultant identifier, the EC-SIZE-TRUNCATION exception
     /// condition is set to exist, the size error condition exists, and the content of the resultant identifier is
     /// unchanged". The rule is of the whole value: one farther from zero than the resultant permits (12345 into PIC 9(3)) is
-    /// refused as an inexact one is, from the store's capacity test (<c>CobolNum.ExactOnly</c>, the value past the carrier's
+    /// refused as an inexact one is, from the store's capacity test (<c>FixedPointStore.ExactOnly</c>, the value past the carrier's
     /// <see cref="BeyondCarrier"/> and <see cref="AlignmentTruncation"/>, and a numeric-edited image's Try format). Every final
     /// transfer that rounds raises it from its rounding decision — the scaled carrier's
-    /// <c>RoundingRule</c> over <c>CobolNum.RoundDiv</c>, the SDIDI's <c>CobolDec.RoundFromRemainder</c>, a floating-point resultant's
+    /// <c>RoundingRule</c> over <c>CobolNum.RoundDiv</c>, the SDIDI's <c>DecUnscaled.RoundFromRemainder</c>, a floating-point resultant's
     /// <see cref="FloatResultant"/> and a floating-point edited one's <c>CobolEdit</c> store — whether or not checking is
     /// enabled, because the rule does not depend on it: PROHIBITED is never a rounding direction, and no landing stores
     /// a value it cut (a Try form answers false instead).</summary>
@@ -194,7 +194,7 @@ public sealed class CobolSizeError : CobolFatalException
 
     /// <summary>A value further from zero than a FLOATING-POINT receiving item's format permits, with no SIZE ERROR
     /// phrase to offer — §2023:14.7.5 case 3, EC-SIZE-TRUNCATION by no-phrase rule 4, the float twin of the fixed-point
-    /// receiver's raise (<c>CobolNum.StoreOrRaise</c>). The raise of the activating element's §2023:14.2.3 GR9/GR10
+    /// receiver's raise (<c>FixedPointStore.StoreOrRaise</c>). The raise of the activating element's §2023:14.2.3 GR9/GR10
     /// crossing COMPUTE into a floating-point formal (<c>CobolArgAdapt.LandForFormal</c>). Where a nonzero value nearer to zero than the
     /// format permits is a size error too (<paramref name="underflowIsSizeError"/>, §2014:14.7.4 GR4, §2023:14.7.5 GR4; COBOL-2002 has
     /// no such rule), the message says so.</summary>

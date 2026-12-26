@@ -89,8 +89,8 @@ internal static class CharacterArgumentAdapter
                     Truncation = NumericTruncation.DigitCount, ByteForm = NumericByteForm.Zoned,
                 };
                 return ManagedPointer<string>.OverField(
-                    () => CobolNum.FormatDisplay(NumericCell.ReadUnscaled(np)!.Value, prof),
-                    v => NumericCell.WriteUnscaled(np, CobolNum.ParseDisplay(v, prof)));
+                    () => ZonedImage.FormatDisplay(NumericCell.ReadUnscaled(np)!.Value, prof),
+                    v => NumericCell.WriteUnscaled(np, ZonedImage.ParseDisplay(v, prof)));
             }
             default:
                 return ArgumentAdoption.Unreadable<string>(args, i, $"a character formal of {width} position(s)");
@@ -118,8 +118,8 @@ internal static class CharacterArgumentAdapter
         if (formal is { } f)
         {
             string? image = NumericLanding.IsFloatFormal(f)
-                ? NumericLanding.LandFloat(args[i], f, checking: false) is { } dv ? CobolNum.FormatImageFloat(dv, f) : null
-                : NumericLanding.LandScalar(args[i], f, formalScale, checking: false) is { } v ? CobolNum.FormatImage(v, f) : null;
+                ? NumericLanding.LandFloat(args[i], f, checking: false) is { } dv ? NumericImage.FormatImageFloat(dv, f) : null
+                : NumericLanding.LandScalar(args[i], f, formalScale, checking: false) is { } v ? NumericImage.FormatImage(v, f) : null;
             return image is null
                 ? ArgumentAdoption.Unreadable<string>(args, i, "a BY VALUE numeric formal")
                 : ManagedPointer<string>.Cell(CobolString.Store(image, width));

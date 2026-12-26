@@ -739,13 +739,13 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
             case HostTypeKind.Integer or HostTypeKind.Decimal or HostTypeKind.Dec:
                 return Copy(HostEntryEmitter.FormatImage(b, HostEntryEmitter.Unsigned16(b, pic, HostEntryEmitter.Land(b, value, ProfileOf(leaf), parameter, member)), ProfileOf(leaf)));
             case HostTypeKind.Index:
-                return Copy(b.Call(RuntimeRefs.CobolNum.FormatImage_Int128_RefNumProfile, null, SeedNodes.ToInt128(b, value), ProfileOf(leaf)));
+                return Copy(b.Call(RuntimeRefs.NumericImage.FormatImage_Int128_RefNumProfile, null, SeedNodes.ToInt128(b, value), ProfileOf(leaf)));
             case HostTypeKind.Float:
                 // (float)(value): an explicit cast to float rounds to binary32 even from a float (C# emits conv.r4 for it, ECMA-335 III.3.27), as the image codec's store does
                 return Copy(pic.IsSingle
-                    ? b.Call(RuntimeRefs.CobolNum.FormatImageSingle, null, b.Convert(value, new PrimitiveType(Primitive.Single),
+                    ? b.Call(RuntimeRefs.NumericImage.FormatImageSingle, null, b.Convert(value, new PrimitiveType(Primitive.Single),
                         EmitTypeText.Is(value.Type, Primitive.Single) ? ConversionKind.Identity : ConversionKind.NumericNarrowUnchecked), ProfileOf(leaf))
-                    : b.Call(RuntimeRefs.CobolNum.FormatImageFloat, null, value, ProfileOf(leaf)));
+                    : b.Call(RuntimeRefs.NumericImage.FormatImageFloat, null, value, ProfileOf(leaf)));
             case HostTypeKind.Text when BitLayout.IsBitLeaf(leaf):
                 return b.Do(b.Call(RuntimeRefs.CobolBits.WriteWindowInto, null, buffer, at,
                     b.Call(RuntimeRefs.HostLanding.LandText, null, value, I(pic.Length), Flag(false), Flag(true), parameter, member)));
@@ -826,14 +826,14 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
             // §2023:8.8.4.4.3 SR1), so the validity rule does not apply: its eight bytes are the value the program stored, and the codec decodes them as the record struct's
             // GroupImageCodec does.
             case HostTypeKind.Index:
-                yield return assign(SeedNodes.FromInt128(b, b.Call(RuntimeRefs.CobolNum.ParseImage, null, chars, ProfileOf(leaf)), Long));
+                yield return assign(SeedNodes.FromInt128(b, b.Call(RuntimeRefs.NumericImage.ParseImage, null, chars, ProfileOf(leaf)), Long));
                 break;
             // The image codec's own decode (the record struct's GroupImageCodec decodes a float leaf the same way): the record's bytes are the host's, not a windowed leaf a
             // statement reads, so NumericRenderer.WindowedNode is not the reader here. A floating-point member's host type is its own carrier (§2023:4.3's table), so the
             // decode is the codec's, exactly as an elementary floating-point formal's write-back takes its cell's value.
             case HostTypeKind.Float:
                 // the carrier's explicit cast, which rounds the decoded value to the carrier's precision (conv.r4 or conv.r8, as C# emits for an identity cast of a float)
-                yield return assign(b.Convert(b.Call(pic.IsSingle ? RuntimeRefs.CobolNum.ParseImageSingle : RuntimeRefs.CobolNum.ParseImageFloat, null, chars, ProfileOf(leaf)),
+                yield return assign(b.Convert(b.Call(pic.IsSingle ? RuntimeRefs.NumericImage.ParseImageSingle : RuntimeRefs.NumericImage.ParseImageFloat, null, chars, ProfileOf(leaf)),
                     CarrierTypes.Of(pic.Carrier), ConversionKind.Identity));
                 break;
             case HostTypeKind.Text when BitLayout.IsBitLeaf(leaf):

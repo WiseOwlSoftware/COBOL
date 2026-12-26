@@ -66,7 +66,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
             return new NumX(new FunctionDeviceText(num).Length(ic.Args[0], bytes: sig.Id is IntrinsicFunction.ByteLength), 0);
         // A string-class function result in a NUMERIC context reaches here only under --permissive (the binder's
         // §2023:8.8.1.1 screen rejects it under strict conformance): the DA6 leniency, the same
-        // digit-character decode an alphanumeric DATA ITEM gets there (CobolNum.FromAlphanumeric over the
+        // digit-character decode an alphanumeric DATA ITEM gets there (NumericText.FromAlphanumeric over the
         // function's string image, an unsigned integer). A loud RUNTIME value on legal-shaped
         // source would be an unhandled exception at the wrong stage.
         if (ic.ResultCategory is PicCategory.Alphanumeric or PicCategory.National or PicCategory.Boolean)
@@ -1540,7 +1540,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     {
         BoundBoolOperand { Expr: BoundBoolRef { Place: var p } } => StorageOf(p),
         BoundComputedOperand c when OperandCharacters.IsCounterRegister(c) => StorageImage.OfCounterRegister(c, Num),
-        BoundComputedOperand { Expr: not BoundIntrinsicCall { ResultCategory: not PicCategory.Numeric } } c => B.Call(RuntimeRefs.CobolNum.GroupDigits, null,
+        BoundComputedOperand { Expr: not BoundIntrinsicCall { ResultCategory: not PicCategory.Numeric } } c => B.Call(RuntimeRefs.NumericText.GroupDigits, null,
             new OperandCharacters(Num).AsString(c.EnclosedOperand ?? c, deSign: true)),
         _ => StorageImage.GroupMoveSender(ctx.RequiredTree("IntrinsicRenderer"), new OperandCharacters(Num), op, "FUNCTION CONVERT of"),
     };

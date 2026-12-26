@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// ⛔ THE FINAL TRANSFER OF A NATIVE PRODUCT OR QUOTIENT PAST THE Int128 CARRIER, EXACT FOR EVERY RECEIVER WIDTH
 /// <see cref="CobolDec.MulAtScale"/> and
-/// <see cref="CobolDec.QuotientAtScale"/> round the exact 256-bit product / quotient ONCE with the receiver's mode
+/// <see cref="DecUnscaled.QuotientAtScale"/> round the exact 256-bit product / quotient ONCE with the receiver's mode
 /// (§2023:14.7.4.3), where the SDIDI's 34 digits (<see cref="CobolWide.ToDec"/>) hid the tail from a 16-byte COMP-5
 /// receiver that holds 38. Every expected value is exact decimal arithmetic worked by hand in the comments.
 /// </summary>
@@ -115,7 +115,7 @@ public sealed class WideTransferKernelTests
     [InlineData(CobolRounding.NearestAwayFromZero, "3086419725308641972530864197253086420")]
     [InlineData(CobolRounding.AwayFromZero, "3086419725308641972530864197253086420")]
     public void ThePb1143Sibling_ADivideWhoseAlignmentLeavesTheCarrier_KeepsAll38Digits(CobolRounding mode, string expected) =>
-        Assert.Equal(Big(expected), CobolDec.QuotientAtScale(A38, Four, 30, mode));
+        Assert.Equal(Big(expected), DecUnscaled.QuotientAtScale(A38, Four, 30, mode));
 
     [Fact]
     public void TheDivideKernel_RoutesThroughIt_AndTheCheckedProhibitedTestIsExactOnTheWideNumerator()
@@ -135,8 +135,8 @@ public sealed class WideTransferKernelTests
         // 0.8333…: the quotient is 0 and the remainder is the whole dividend, 1e38 — doubled, 2e38 wraps negative and the
         // tie test read "below one half".
         Int128 dividend = Big("100000000000000000000000000000000000000") - 1, divisor = Big("120000000000000000000000000000000000000");
-        Assert.Equal(0, CobolDec.QuotientAtScale(dividend, divisor, 0, CobolRounding.Truncation));
-        Assert.Equal(1, CobolDec.QuotientAtScale(dividend, divisor, 0, CobolRounding.NearestAwayFromZero));
-        Assert.Equal(1, CobolDec.QuotientAtScale(dividend, divisor, 0, CobolRounding.NearestEven));
+        Assert.Equal(0, DecUnscaled.QuotientAtScale(dividend, divisor, 0, CobolRounding.Truncation));
+        Assert.Equal(1, DecUnscaled.QuotientAtScale(dividend, divisor, 0, CobolRounding.NearestAwayFromZero));
+        Assert.Equal(1, DecUnscaled.QuotientAtScale(dividend, divisor, 0, CobolRounding.NearestEven));
     }
 }

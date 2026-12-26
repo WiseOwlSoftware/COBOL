@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.7.3.2-5",
  "rule-digest": "82ac4ba25efe",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs#RoundDiv; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#RoundFromRemainder",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs#RoundDiv; src/WiseOwl.Cobol.Runtime/Values/Numeric/DecUnscaled.cs#RoundFromRemainder",
  "test-ref": "conformance-test:RoundedDifferentialTests.ComputeRounded_Half_Positive; conformance-test:RoundedDifferentialTests.ComputeRounded_NearestEven_3_5_RoundsUpToEven; conformance-test:RoundedDifferentialTests.ComputeRounded_Half_Negative; conformance:cases/14.7.4-ROUNDED/rounded_modes; conformance:cases/14.7.4-ROUNDED/pb1196_float_resultant_rounded_mode; conformance:cases/14.7.4-ROUNDED/pb3829_rounded_bounded_function_modes; conformance:cases/14.6.8.4-Floating-point-numeric-edited-receiving-data/pb2638_float_edited_rounded_store",
  "notes": "§2014:14.7.3.2 GR5. Arms: tie to even downward (2.5 gives 2) and upward (3.5 gives 4), negative tie (-002); non-tie takes the nearer value (pb3829 NE)."
 }

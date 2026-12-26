@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 /// item" and §2023:15.4.1 leaves its characteristics to the implementor, so CLAUDE.md rule 1's precedence adopts the description
 /// GnuCOBOL 3.2.0 gives each function's temporary; docs/CONFORMANCE.md DOC-A.1-92). One column, so the next function is
 /// automatic: <see cref="Value"/> is right for every function whose temporary GnuCOBOL derives from the value alone
-/// (<c>CobolNum.DeviceFunctionText</c>), and a function that is anything else says so on its row.
+/// (<c>DeviceNumber.DeviceFunctionText</c>), and a function that is anything else says so on its row.
 /// <c>FunctionDeviceFormDriftTests</c> pins the set of rows that say so.</summary>
 public enum FunctionDeviceForm
 {

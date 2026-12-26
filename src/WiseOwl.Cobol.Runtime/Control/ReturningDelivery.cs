@@ -67,7 +67,7 @@ internal static class ReturningDelivery
     /// description, never the value's C# text (<c>Int128.ToString</c> dropped the sign's representation and the
     /// digit count — a <c>-12.5</c> in <c>PIC S9(3)V9</c> arrived in an image-carried receiver as <c>+12.5</c>).
     /// An image-carried receiver's string carrier speaks the item's STORAGE image (its write half stores it as
-    /// it stands), which is <see cref="CobolNum.FormatImage(Int128, in NumProfile)"/>.</summary>
+    /// it stands), which is <see cref="NumericImage.FormatImage(Int128, in NumProfile)"/>.</summary>
     internal static void StoreReturn(CobolArg? ret, Int128 value, NumProfile sent)
     {
         // a function's result temporary takes the value as it stands, and its image is made if a reader asks for it (kb/Work PB9207)
@@ -82,7 +82,7 @@ internal static class ReturningDelivery
         // character representation is its own digits (the bits lane would read negative).
         if (ret is { Carrier: ManagedPointer<string> sp } r && value > (UInt128)Int128.MaxValue)
         {
-            sp.Value = FitToReceiver(CobolNum.FormatImage(value, sent), r);
+            sp.Value = FitToReceiver(NumericImage.FormatImage(value, sent), r);
             return;
         }
         StoreReturnNum(ret, unchecked((Int128)value), sent);
@@ -101,7 +101,7 @@ internal static class ReturningDelivery
         if (NumericCell.WriteReal(c, value)) return;
         if (c is ManagedPointer<string> sp && r.Num is { } described && NumericLanding.IsFloatFormal(described))
         {
-            sp.Value = CobolNum.FormatImageFloat(value, described);
+            sp.Value = NumericImage.FormatImageFloat(value, described);
             return;
         }
         Undeliverable(c, $"the floating-point result {value}");
@@ -119,7 +119,7 @@ internal static class ReturningDelivery
             // so the two are one. A non-conforming pair under unchecked GR3 d) is stored under the RECEIVER's own
             // description (the value a native-cell receiver would take), never the sender's, so the item's image
             // keeps its own width.
-            sp.Value = (r.Num ?? sent) is { } s ? CobolNum.FormatImage(value, s) : FitToReceiver(value.ToString(CultureInfo.InvariantCulture), r);
+            sp.Value = (r.Num ?? sent) is { } s ? NumericImage.FormatImage(value, s) : FitToReceiver(value.ToString(CultureInfo.InvariantCulture), r);
             return;
         }
         Undeliverable(c, $"the numeric result {value}");
@@ -130,8 +130,8 @@ internal static class ReturningDelivery
     /// description. This is a CONTENT transfer, not a value conversion: §2023:14.6.5 places "the content of the data
     /// item" into the receiver, and §2023:14.8.3.3 gives a conforming receiver the same PICTURE and USAGE. So an
     /// image-carried receiver takes the text as it stands, and a native cell takes it decoded under the ONE
-    /// description both items share — THE record-image codec (<see cref="CobolNum.ParseImage"/>, whose zoned arm
-    /// is <see cref="CobolNum.ParseDisplay"/> and answers for ANY content). This pair does not ride the
+    /// description both items share — THE record-image codec (<see cref="NumericImage.ParseImage"/>, whose zoned arm
+    /// is <see cref="ZonedImage.ParseDisplay"/> and answers for ANY content). This pair does not ride the
     /// description-free leg below, which would re-parse the text as a C# number and ABORT the run unit with
     /// EC-PROGRAM-ARG-MISMATCH whenever the content is not a digit run (spaces after a zero-length MOVE) —
     /// citing §2023:14.8.3.3 against a pair §2023:14.8.3.3 admits.
@@ -148,10 +148,10 @@ internal static class ReturningDelivery
         // under its own description — the float lane on its own decode.
         if (sent.ByteForm is NumericByteForm.Ieee32 or NumericByteForm.Ieee64)
         {
-            StoreReturn(ret, CobolNum.ParseImageFloat(text, sent));
+            StoreReturn(ret, NumericImage.ParseImageFloat(text, sent));
             return;
         }
-        Int128 v = CobolNum.ParseImage(text, sent);
+        Int128 v = NumericImage.ParseImage(text, sent);
         if (NumericCell.WriteUnscaled(c, v)) return;
         if (NumericCell.WriteReal(c, CobolFloat.ScaledToDouble(v, sent.FractionScale))) return;
         Undeliverable(c, $"the numeric result \"{text}\"");
@@ -186,7 +186,7 @@ internal static class ReturningDelivery
         if (Int128.TryParse(t, NumberStyles.Integer, CultureInfo.InvariantCulture, out Int128 v))
         {
             if (NumericCell.WriteUnscaled(c, v)) return;
-            if (c is ManagedPointer<string> ns && r.Num is { } rn) { ns.Value = CobolNum.FormatImage(v, rn); return; }
+            if (c is ManagedPointer<string> ns && r.Num is { } rn) { ns.Value = NumericImage.FormatImage(v, rn); return; }
         }
         if (double.TryParse(t, NumberStyles.Float,
                 CultureInfo.InvariantCulture, out double d) && NumericCell.WriteReal(c, d)) return;
@@ -343,7 +343,7 @@ internal static class ReturningDelivery
     private static string ImageForReceiver(string text, in NumProfile sent, in CobolArg receiver) =>
         receiver.Length == CobolArg.Unstated || text.Length == receiver.Length ? text
         : receiver.Num is { } rn && sent.ByteForm is not (NumericByteForm.Ieee32 or NumericByteForm.Ieee64)
-            ? CobolNum.FormatImage(CobolNum.ParseImage(text, sent), rn)
+            ? NumericImage.FormatImage(NumericImage.ParseImage(text, sent), rn)
             : CobolString.Store(text, receiver.Length);
 
     /// <summary>The RETURNING delivery has no leg for this (result shape, carrier) pair — §2023:14.9.4.4 GR4's

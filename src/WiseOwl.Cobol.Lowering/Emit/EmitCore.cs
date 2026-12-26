@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// receiver a numeric render is computed for now travels BY PARAMETER (<see cref="ReceiverContext"/>), killing
 /// the H1 staleness class by construction.
 /// </summary>
-internal sealed class EmitContext(DataBindResult data, NameAllocator names, GroupAtomTable atoms,
+internal sealed class EmitContext(DataBindResult data, NameAllocator names, GroupAtomTable atoms, EditMaskTable masks,
     Lazy<string> whenCompiledStamp, RangeCollationFields rangeCollations, ElementEmissionScope unitElement, TreeEmission? tree = null, string? unitType = null)
 {
     /// <summary>The name of the type the unit's static members (its numeric profiles) belong to: the program class a <see cref="Tree"/> stands in, the class or interface an OO unit emits into,
@@ -113,6 +113,9 @@ internal sealed class EmitContext(DataBindResult data, NameAllocator names, Grou
     /// context of one generated module, and states each distinct array once as a static field instead of allocating it at
     /// every execution of the statement that names it.</summary>
     public GroupAtomTable Atoms { get; } = atoms;
+
+    /// <summary>The RUN-UNIT-scoped table of the edited items' masks, one instance as <see cref="Atoms"/> is.</summary>
+    public EditMaskTable Masks { get; } = masks;
 
     /// <summary>⛔ THE COMPILATION'S DISPLAY OVER-PUNCH CONVENTION (kb/Work PB803;
     /// Annex A.1 items 177/178, ISO §2023:13.18.52.4 GR4 / GR5 b) — the CLI's <c>--sign-encoding</c>, read from the ONE
