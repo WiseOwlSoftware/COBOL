@@ -22,8 +22,7 @@
        RD  R1.
        01  DET-A TYPE DE.
            02  LINE PLUS 1.
-               03  COLUMN 1 PIC 9 OCCURS 3 STEP 3
-                   VARYING K J BY K
+               03  COLUMN 1 PIC 9 OCCURS 3 STEP 3 VARYING K J BY K
                    SOURCE K.
        PROCEDURE DIVISION.
        MAIN-P.
