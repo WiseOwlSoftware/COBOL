@@ -382,7 +382,7 @@ WRITE, OPEN INPUT     48
 ## Proven by
 
 <!-- generated:proven-by -->
-149 conformance-suite test(s) name a rule of this entry in their header:
+150 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.9@2002-DELETE-STATEMENT/2002-GR-14_8_9_3-2`
 - `conformance-suite/cases/14.9.30-READ/pb810_read_46_takes_no_at_end`
@@ -514,6 +514,7 @@ WRITE, OPEN INPUT     48
 - `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/pb7032_relative_invalid_key_and_use_85`
 - `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/suite85_length_conflict_relative`
 - `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/g85_bf19_02-use-85`
+- `conformance-suite/cases/VIII.3.2@1985-FILE-DESCRIPTION-ENTRY/g85_f17_05`
 - `conformance-suite/cases/VIII.4.2@1985-CLOSE-STATEMENT/g85_bf18_05-use-85`
 - `conformance-suite/cases/VIII.4.3@1985-DELETE-STATEMENT/delete-after-a-read-at-end-85`
 - `conformance-suite/cases/VIII.4.3@1985-DELETE-STATEMENT/delete-after-a-rewrite-or-a-start-85`
