@@ -230,9 +230,9 @@ public sealed class SetFormatSelectionDriftTests : WiseOwlCobolTestBase
     /// <summary>A statement can SELECT a row its edition does not print, because selection reads
     /// the operands' kinds: a dynamic-length item declares from 2014 while Format 16 begins at 2023, and a CAPACITY
     /// register declared at 2002 (refused COBOL0900, still bound) selects Format 14, which begins at 2014. The
-    /// COBOL2112 that names the selected row labels it with its introducing edition below that edition and prints it
-    /// plain from it, on both arms that name a selected row (an operand the brace does not admit, and a second
-    /// receiver of a one-operand format).</summary>
+    /// message that names the selected row (COBOL2112, or COBOL6001 for the register, §2023:13.18.38.3 SR32) labels it with its introducing
+    /// edition below that edition and prints it plain from it, for a second receiver of a one-operand format, of its own kind or
+    /// another.</summary>
     [Theory]
     [InlineData("D-ITEM PIC X DYNAMIC LENGTH", "SET D-ITEM N TO 5", 2014, "Format 16's", "COBOL-2023")]
     [InlineData("D-ITEM PIC X DYNAMIC LENGTH", "SET D-ITEM N TO 5", 2023, "Format 16's", null)]
@@ -253,7 +253,7 @@ public sealed class SetFormatSelectionDriftTests : WiseOwlCobolTestBase
         ]);
         var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(dialect),
             SourceFormat: WiseOwl.Cobol.Tests.Shared.TestSourceFormat.Inline), new RoslynBackend());
-        string message = Assert.Single(r.Errors, e => e.Contains("COBOL2112", StringComparison.Ordinal));
+        string message = Assert.Single(r.Errors, e => e.Contains(format == "Format 14's" ? "COBOL6001" : "COBOL2112", StringComparison.Ordinal));
         Assert.Contains(format, message, StringComparison.Ordinal);
         const string Label = "absent from this edition";
         if (introducedIn is null)
