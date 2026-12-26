@@ -92,7 +92,7 @@ operation is applied to a group containing it"* (§2023:8.5.1.11.2).
   SAME AS clause (`01 RP TYPE PTR-T.`) has its category, its dynamic-length and its variable-length members only once
   the composition has run (§2023:13.18.57.4 GR1, §2023:13.18.49.4 GR1). Linked while the FD bound, such a pointer
   record joined the character class and was staged COBOL0899.
-- **The SAME clause is ONE membership model, and its syntax rules are one screen** (`FileControlBinder.IoControl.cs`).
+- **The SAME clause is ONE membership model, and its syntax rules are one screen** (`IoControlBinder.cs`).
   `FileModel.SameClauses` records every clause as a `SameClause` — a `SameClauseKind` of
   `Area` / `RecordArea` / `SortMergeArea` (SORT and SORT-MERGE are ONE format, §2023:12.4.6.4.3 SR1; `Written` keeps the
   spelling for messages), its resolved members and its words. `ScreenSameOperands` asks a clause its own questions
@@ -840,7 +840,7 @@ standard's only source of a LOCK MODE requirement anywhere.
 `BindOpen` once per file-name, is SR8's only site. Its two disjuncts collapse onto the EFFECTIVE sharing mode —
 the group's phrase when one is written, the file control entry's clause when none is (§2023:14.9.27.4 GR23) — which
 is exactly *[ALL on the OPEN]* OR *[phrase omitted AND the SELECT says ALL]*; the leading conjunct reads
-`FileModel.SubjectToApplyCommit`, set by `FileControlBinder.BindIoControl` from the I-O-CONTROL APPLY COMMIT clause
+`FileModel.SubjectToApplyCommit`, set by `IoControlBinder.BindIoControl` from the I-O-CONTROL APPLY COMMIT clause
 (§2023:12.4.6.3). The exemption is load-bearing rather than decorative: §2023:12.4.5.9.3 SR1 forbids writing a LOCK MODE
 clause *"for a file that is the subject of an APPLY COMMIT clause"*, so without it SR8 would demand the one
 clause another rule forbids and such a program could not be written at all. It is reachable in both lanes: the
@@ -868,7 +868,7 @@ SR11 (a SAME clause mixing subject and non-subject files), §2023:14.9.27.3 SR7 
 "witnessed by the refusal of the antecedent", but that refusal (COBOL1709, which does not exist; the clause is
 accepted for every organization) was accepted inert under `--permissive`, so there every forbidden
 shape compiled clean. They now report through ONE helper,
-`FileControlBinder.ScreenApplyCommitSubject` (COBOL2974), each caller quoting its own rule: the LOCK MODE arm as the
+`ApplyCommitBinder.ScreenApplyCommitSubject` (COBOL2974), each caller quoting its own rule: the LOCK MODE arm as the
 APPLY COMMIT clause records the fact (the file control entries are bound first), SR11 after the whole I-O-CONTROL
 paragraph (an APPLY COMMIT clause may follow the SAME clause), SR7 in `BindOpen` beside SR8, the lock phrases in
 `FileLockBinder.ScreenLockPhraseAgainstAutomatic` (the one screen every lock phrase passes) and UNLOCK in

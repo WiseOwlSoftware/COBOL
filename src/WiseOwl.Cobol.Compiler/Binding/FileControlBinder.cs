@@ -14,7 +14,7 @@ using Core = CobolParserCore;
 /// <summary>
 /// The binder of one source element's FILES (DESIGN-architecture-review §8.3 (1)): the INPUT-OUTPUT SECTION's FILE-CONTROL paragraph, whose SELECT entries (§2023:12.4.5) it captures into
 /// <see cref="FileModel"/>s before the FD records bind, and its I-O-CONTROL paragraph (§2023:12.4.6;
-/// <c>FileControlBinder.IoControl.cs</c>), bound against those files; the FILE SECTION's FD and SD entries (§2023:13.4.5, §2023:13.4.6;
+/// <c>IoControlBinder.cs</c>), bound against those files; the FILE SECTION's FD and SD entries (§2023:13.4.5, §2023:13.4.6;
 /// <c>FileControlBinder.FileSection.cs</c>); and the post-build resolution of every file's clause operands to data items
 /// (<c>FileControlBinder.Resolve.cs</c>). The data binder constructs one per unit
 /// (<see cref="DataBinder.FileControl"/>) and drives it from its declaration half; the files it declares are the

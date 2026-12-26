@@ -740,7 +740,7 @@ internal sealed class VersionConformancePass
         /// introduction (§2023:E.3.2 item 2), gated on RECOGNITION. The arm is the union grammar, so at
         /// --std 2014 <c>APPLY COMMIT ON F.</c> reaches here and names the edition where the {is2023()}? construct gate
         /// made it the closed-format refusal (COBOL1970). The §2023:12.4.6.3.3 syntax rules stay in the binder
-        /// (<c>FileControlBinder.BindApplyCommitClause</c>); this arm only names the edition.</summary>
+        /// (<c>ApplyCommitBinder.BindApplyCommitClause</c>); this arm only names the edition.</summary>
         public override object? VisitApplyCommitClause(CobolParserCore.ApplyCommitClauseContext ctx)
         {
             Check(Constructs.ApplyCommitClause2023, "the I-O-CONTROL APPLY COMMIT clause");

@@ -168,7 +168,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             Linkage = new LinkageFacts(Linkage.Roots, Linkage.Formals, Linkage.Returning, Linkage.SuppressedRootFields,
                 Linkage.ExternalBackings),
             RangeCollations = [.. State.RangeCollations.OrderBy(c => c.Id.Ordinal)],
-            ApplyCommit = FileControl.ApplyCommit,
+            ApplyCommit = ApplyCommit.Clause,
             DialectLevel = Edition.DialectLevel,
             SignEncoding = Edition.SignEncoding,
             NumericDisplay = Edition.NumericDisplay,
@@ -630,7 +630,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         FileControl.ScreenFileNamesSelectedOnce();             // §2023:12.4.5.2 SR2 — the file's kind, which the 1985 rule is of, is known here
         FileControl.ScreenSelectsHaveDescriptions();           // §2023:12.4.5.2 SR3 — after every FD and SD has attached
         ReportSection.BindReportSection(program);               // RD entries → ReportModels (ISO §2023:13.14; ReportSectionBinder.cs)
-        FileControl.BindIoControl(program);                  // I-O-CONTROL: SAME RECORD AREA → cross-file shared record area (§2023:12.4.6.4.4 GR2)
+        IoControl.BindIoControl(program);                  // I-O-CONTROL: SAME RECORD AREA → cross-file shared record area (§2023:12.4.6.4.4 GR2)
 
         // SCREEN SECTION (ISO §2023:13.9; §2002:13.8). Its entries bind to the unit's screen records (ScreenSectionBinder). At an
         // edition without screen handling the section's gate is the one report (screen-section-2002, VersionConformancePass): the
@@ -4736,7 +4736,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// zero at every later edition, where the pair is refused at declaration, COBOL2692) is nonunique (§1985:IV.4.3.8.1 SRL2.1). Every
     /// reader of a switch condition-name reports through here once it has identified the switch: <c>SetAlterBinder.SwitchCondOf</c> (IF,
     /// PERFORM UNTIL, EVALUATE, SET's diagnostic; once per reference) and the I-O-CONTROL RERUN clause's condition-name-1
-    /// (<c>FileControlBinder.ResolveRerunConditions</c>). An error at the current diagnostic position, a warning under --permissive.</summary>
+    /// (<c>IoControlBinder.ResolveRerunConditions</c>). An error at the current diagnostic position, a warning under --permissive.</summary>
     internal void ReportSwitchConditionRivalry(string written, int rivals)
     {
         string others = $"{rivals} data item{(rivals == 1 ? "" : "s")}";

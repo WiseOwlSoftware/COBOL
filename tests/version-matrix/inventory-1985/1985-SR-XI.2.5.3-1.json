@@ -2,7 +2,7 @@
  "rule-id": "1985-SR-XI.2.5.3-1",
  "rule-digest": "1adc55b08f7f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#ScreenSameOperands",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IoControlBinder.cs#ScreenSameOperands",
  "test-ref": "conformance:cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/r85-same-record-area-names-no-file; conformance:cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/r85-same-sort-area-names-no-file; conformance:cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/r85-same-sort-merge-area-names-no-file",
  "notes": "§1985:XI.2.5.3 SR1: \"Each file-name specified in the SAME RECORD/SORT/SORT-MERGE AREA clause must be specified in the FILE-CONTROL paragraph of the same program.\" Observed at --std 85: files of FILE-CONTROL accepted; an unknown one refused by the test-ref. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (SR-12.4.6.4.3-2). retired-witness: conformance:cases/12.4.6.4-SAME/pb1087-same-file-not-in-file-control (the case does not run at COBOL-85: it is a test of the later editions, and the 1985 suite has its own)",
  "next": {

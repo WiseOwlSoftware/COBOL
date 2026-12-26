@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-VIII.4.9.4-4",
  "rule-digest": "8f3a0a9b0dd7",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitWrite; src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#EmitWrite; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#SameRecordAreaPeers; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#BindIoControl",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitWrite; src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#EmitWrite; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#SameRecordAreaPeers; src/WiseOwl.Cobol.Compiler/Binding/IoControlBinder.cs#BindIoControl",
  "test-ref": "conformance:cases/14.9.51-WRITE/l1c37_write_same_record_area",
  "notes": "§1985:VIII.4.9.4 GR4: \"After the execution of the WRITE statement is complete, the information in the area ...\" Observed at --std 85: after WRITE ... FROM W, W kept its value and, by SAME RECORD AREA, the peer record showed it. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-14.9.51.4-9, GR-14.9.51.4-4).",
  "next": {

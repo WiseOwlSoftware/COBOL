@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-XI.2.5.4-2",
  "rule-digest": "2e4d75313c25",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#ScreenSameClauses; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#BindIoControl; docs/CONFORMANCE.md#DOC-A.1-169",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IoControlBinder.cs#ScreenSameClauses; src/WiseOwl.Cobol.Compiler/Binding/IoControlBinder.cs#BindIoControl; docs/CONFORMANCE.md#DOC-A.1-169",
  "test-ref": "conformance:cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/g85_f26_03",
  "notes": "§1985:XI.2.5.4 GR2: \"If the SAME SORT AREA or SAME SORT-MERGE AREA clause is used, at least one of the file-names must represent a sort or merge file. This ...\" Observed at --std 85: SAME SORT AREA with a sort file accepted and harmless; without one it is refused; the storage extent is the implementor's. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (SR-12.4.6.4.3-8, GR-12.4.6.4.4-4, GR-12.4.6.4.4-5, DOC-A.1-169).",
  "next": {

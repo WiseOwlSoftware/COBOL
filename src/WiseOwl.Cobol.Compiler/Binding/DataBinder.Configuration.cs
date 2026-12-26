@@ -26,10 +26,17 @@ public sealed partial class DataBinder
     /// point and currency signs. One per binder, made with it; every reader of these facts asks it here.</summary>
     public SpecialNamesBinder SpecialNames => field ??= new(this, Edition);
 
-    /// <summary>The unit's INPUT-OUTPUT SECTION binder (ISO §2023:12.4): the FILE-CONTROL entries it captures into
-    /// <see cref="FileSlice.Declared"/> and the I-O-CONTROL paragraph (the APPLY COMMIT clause, the SAME clauses) bound against them.
+    /// <summary>The unit's FILE-CONTROL binder (ISO §2023:12.4.5): the entries it captures into <see cref="FileSlice.Declared"/>.
     /// One per binder, made with it.</summary>
     public FileControlBinder FileControl => field ??= new(this, Edition);
+
+    /// <summary>The unit's I-O-CONTROL binder (ISO §2023:12.4.6): the SAME, MULTIPLE FILE and RERUN clauses, bound against the files
+    /// the FILE-CONTROL paragraph declared. One per binder, made with it.</summary>
+    internal IoControlBinder IoControl => field ??= new(this, Edition);
+
+    /// <summary>The binder of the unit's APPLY COMMIT clause (ISO §2023:12.4.6.3), its rules and the items it saves. One per binder,
+    /// made with it.</summary>
+    internal ApplyCommitBinder ApplyCommit => field ??= new(this, Edition);
 
     // ── The §2023:12.3.8.2 program-specifier ──────────────────────────────────────────────────────
     /// <summary>Bind ONE <c>PROGRAM program-prototype-name-1 [AS literal-3]</c> entry of the REPOSITORY paragraph

@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-XIII.2.4.4-2",
  "rule-digest": "8203d0b20058",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#sameClause; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#ScreenSameOperands; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#SameOccurrenceRule; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#ScreenSameClauses; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#BindIoControl",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#sameClause; src/WiseOwl.Cobol.Compiler/Binding/IoControlBinder.cs#ScreenSameOperands; src/WiseOwl.Cobol.Compiler/Binding/IoControlBinder.cs#SameOccurrenceRule; src/WiseOwl.Cobol.Compiler/Binding/IoControlBinder.cs#ScreenSameClauses; src/WiseOwl.Cobol.Compiler/Binding/IoControlBinder.cs#BindIoControl",
  "test-ref": "conformance:cases/12.4.6.4-SAME/pb1087_same_clauses_legal; conformance:cases/12.4.6.4-SAME/l1c28_same_area_mixed_org",
  "notes": "§1985:XIII.2.4.4 GR2 \"The SAME clause is presented on page VII-19 in the Sequential I-O ...\". Observed at 85: SAME AREA accepted; SAME RECORD AREA, one operand, and one report file in two SAME AREA clauses refused (COBOL2738). The named suite cases were run at 85 and pass. The code location is that of the linked rule (FMT-12.4.6.4.2, SR-12.4.6.4.3-5, GR-12.4.6.4.4-1).",
  "next": {

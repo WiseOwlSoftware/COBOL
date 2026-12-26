@@ -905,7 +905,7 @@ public sealed class FileModel
     /// <summary>Whether an I-O-CONTROL APPLY COMMIT clause (ISO §2023:12.4.6.3) names this file — the STATIC,
     /// source-level property the standard calls "subject to an APPLY COMMIT clause", as distinct from
     /// §2023:12.4.6.3.4 GR5's runtime notion of a clause being <i>active</i>. Set by
-    /// <c>FileControlBinder.BindIoControl</c>, which runs after the file control entries are bound (the clause is in a
+    /// <c>IoControlBinder.BindIoControl</c>, which runs after the file control entries are bound (the clause is in a
     /// different paragraph, so this fact is NOT knowable while a SELECT is being bound).
     /// <para>⛔ It is also THE FACT THAT THE FILE IS UNDER COMMIT CONTROL AT RUN TIME, for every organization §2023:9.1.18.2
     /// admits: §2023:14.6.13.1.3 GR8's emission (<c>SequentialIoEmitter.Item8Applies</c>), its
@@ -1174,18 +1174,18 @@ public sealed class FileModel
 
     /// <summary>Every I-O-CONTROL SAME clause that names this file, in source order — the ONE model of the clause's
     /// membership (§2023:12.4.6.2 Formats 1-3: SAME AREA, SAME RECORD AREA, SAME SORT AREA, SAME SORT-MERGE AREA), recorded
-    /// by <c>FileControlBinder.BindIoControl</c> for every format. It keeps all four formats, not the RECORD AREA format alone,
+    /// by <c>IoControlBinder.BindIoControl</c> for every format. It keeps all four formats, not the RECORD AREA format alone,
     /// so the SORT/MERGE rules that read the other three have something
     /// to look at (§2023:14.9.40.3 SR10, §2023:14.9.24.3 SR11).</summary>
     public List<SameClause> SameClauses { get; } = [];
 
     /// <summary>Every X3.23-1985 MULTIPLE FILE TAPE clause that names this file, in source order — the ONE model of "this
-    /// file resides on a multiple file reel" (§1985:VII.2.11.3 GR1), recorded by <c>FileControlBinder.ScreenMultipleFileClause</c>
+    /// file resides on a multiple file reel" (§1985:VII.2.11.3 GR1), recorded by <c>IoControlBinder.ScreenMultipleFileClause</c>
     /// at every edition the clause compiles (it is deleted from 2002, COBOL0902). Empty for a file no clause names.</summary>
     public List<MultipleFileReel> MultipleFileReels { get; } = [];
 
     /// <summary>This file's X3.23-1985 RERUN clause of the integer-1 RECORDS form (§1985:VII.2.12.4 GR2d): the device
-    /// implementor-name-1 names and integer-1, recorded by <c>FileControlBinder.ScreenRerunClauses</c> for a clause whose
+    /// implementor-name-1 names and integer-1, recorded by <c>IoControlBinder.ScreenRerunClauses</c> for a clause whose
     /// syntax rules held and whose integer-1 is nonzero. At most one per file, by §1985:VII.2.12.3 SR4 a.
     /// Null for a file no such clause names. The code generator registers it on the file's connector, which writes the
     /// rerun information.</summary>

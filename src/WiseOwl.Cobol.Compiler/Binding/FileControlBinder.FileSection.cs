@@ -629,16 +629,11 @@ public sealed partial class FileControlBinder
     /// by type-name-1 had been coded in place" (§2023:13.18.57.4 GR1, §2023:13.18.49.4 GR1), so the linker runs in
     /// <see cref="Passes.LinkImplicitRecordAreasPass"/>, never while the FD binds: asked then, a TYPE-declared pointer record
     /// would have no PICTURE category yet, be linked into the class and be staged COBOL0899.</para>
-    /// <para>Then every record-area SAME clause (<see cref="LinkSameRecordArea"/>), over the files' character anchors this
-    /// walk settled.</para></summary>
+    /// <para>The record-area SAME clauses link their files' areas next, over the character anchors this walk settled
+    /// (<see cref="IoControlBinder.LinkSameRecordAreas"/>).</para></summary>
     internal void LinkRecordAreas()
     {
         foreach (var file in _host.State.Files.Declared) LinkImplicitRecordArea(file);
-        var linked = new HashSet<SameClause>(ReferenceEqualityComparer.Instance);
-        foreach (var file in _host.State.Files.Declared)
-            foreach (var clause in file.SameClauses)
-                if (clause.Kind == SameClauseKind.RecordArea && linked.Add(clause))
-                    LinkSameRecordArea(clause);
     }
 
     /// <summary>One FD's or SD's records, each with a character window linked to the first (§2023:13.18.33.4 GR3).</summary>
