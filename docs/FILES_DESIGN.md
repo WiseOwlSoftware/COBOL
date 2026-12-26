@@ -1832,7 +1832,7 @@ the explicit verbs: the status is stored into the FILE STATUS item after the sta
 runs when something can observe it. `SortEmitter.EmitSuccessfulTransfer` / `EmitSuccessfulTransferHook` are the two
 halves for the retrieval and the write: the store is emitted per record only for a file with a FILE STATUS clause
 (`EmitStoreFileStatus` returns no statement without one), and the hook only where an EC-I-O name is enabled for the file
-(`EcEmitter.IoMaskFor`, the predicate `EmitUseHook`'s own `successArm` asks, so the guard and the hook cannot
+(`EcState.IoChecksFor`, the predicate `EmitUseHook`'s own `successArm` asks, so the guard and the hook cannot
 disagree), behind one `IoStatusClass.Warning` test, so a clean transfer of a file with no EC-I-O checking pays one
 status assignment per record at most and no hook call. The plain `USE AFTER EXCEPTION` declarative still runs only
 on an unsuccessful status (§2023:14.9.49.4 GR6). Witness: `conformance:cases/12.4.5.8-FILE-STATUS/pb749_sort_implicit_statement_status` (a LINE SEQUENTIAL
@@ -2462,8 +2462,8 @@ names a condition:
   status). `RecordFormat` gives `ExternalRecord` the last two as separate steps (`EntryToWrite`, `OutsideOccurrences`), so each has its own status. A READ also ends without a valid position and gives back
   the record lock it took before the retrieval (`GovernedStatement.Read`). The other callbacks of a statement are not program text that can set a condition: the
   APPLY COMMIT callbacks move record areas and the status itself, and a report's belong to GENERATE and TERMINATE, which set no I-O status.
-- *The raise-site selection stores it.* `EcEmitter.WithStatusStores` opens a frame (`StatusStores`) around a statement where a condition of it can be selected: its guard, and the
-  site of a function or method activated for an operand. `EcEmitter.Select`, the one selection, first asks `CobolFile.EndAtCondition` whether the
+- *The raise-site selection stores it.* `EcCheckingEmitter.WithStatusStores` opens a frame (`StatusStores`) around a statement where a condition of it can be selected: its guard, and the
+  site of a function or method activated for an operand. `ConditionRaiseEmitter.Select`, the one selection, first asks `CobolFile.EndAtCondition` whether the
   statement has set a status since its operation began (`FileConnector.StatusUpdates`, a count the frame reads there), which sets '9B' when it has not, and
   then makes the store. A FROM phrase's MOVE precedes the operation (§2023:14.9.51.4 GR5), so `SequentialIoEmitter.FromMove` reads the count after it. The as-if
   statements of a SORT or MERGE add their files through the one FILE STATUS store (`EmitStoreFileStatus`).
@@ -3032,7 +3032,7 @@ says only that the prior text was missing or unclear, which is a silence, and ro
 test is written on the `DialectBehavior` enum itself and in the `VERSION_CHANGE_REFERENCE` legend, because the
 cost of getting it wrong was measured: five NIST programs red on CI and a whole landing dropped.
 (2) **The GR3 a)/GR5 + GR6 b)–e) tier pair is rendered ONCE**, by `Lowering/UseTierEmitter`, for all THREE
-selectors that need it — `DispatchEmitter.__IoCheck`, `EcEmitter.__IoCheckEc` and `ProgramEmitter`'s GR4 b)
+selectors that need it — `DeclarativeDispatchEmitter.__IoCheck`, `DeclarativeDispatchEmitter.__IoCheckEc` and `ProgramEmitter`'s GR4 b)
 outward GLOBAL walk `__RunGlobalUse`. Both tiers are edition-invariant and the determination above is written
 on that one emitter, so a fourth selector cannot acquire a per-edition guard by copy: the emitted text of `__IoCheck`, `__IoCheckEc` and
 `__RunGlobalUse` is the same at 85, 2002, 2014 and 2023.

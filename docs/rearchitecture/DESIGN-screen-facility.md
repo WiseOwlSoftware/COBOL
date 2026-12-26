@@ -484,7 +484,7 @@ calls back. The screen lowering has the same shape, in `Lowering/Verbs/ScreenSec
   EC-DATA-INCOMPATIBLE when the argument rule of NUMVAL or NUMVAL-C refuses the characters, and EC-SIZE-TRUNCATION when the COMPUTE
   has a size error where the executing ACCEPT checks that condition. One method serves every ACCEPT of the record, so the method asks
   at run time: the statement that enables EC-SIZE-TRUNCATION makes its engine call inside the checking scope every statement guard
-  opens (`EcEmitter.SizeCheckingScope`, which GENERATE and TERMINATE use for the implicit arithmetic of a report), and the arm of a
+  opens (`CheckingScopeEmitter.SizeCheckingScope`, which GENERATE and TERMINATE use for the implicit arithmetic of a report), and the arm of a
   COMPUTE reads `ExceptionState.IsChecked(CheckedCondition.SizeTruncation)` and runs either the store's size-checked steps (`ScreenStore.Checked`, a
   COMPUTE with ON SIZE ERROR that sets a latch, so the receiving item is unchanged by the arithmetic emitter's own rule) or the plain
   ones. A compilation group that checks no exception condition has the plain steps alone. Each of the two methods is a `Switch` over
@@ -501,7 +501,7 @@ calls back. The screen lowering has the same shape, in `Lowering/Verbs/ScreenSec
   when the engine asks;
 - per statement: evaluate the AT operands; `__SCR_n.Display(item, line, column)` or `.Accept(item, line, column, cursor)`, where `item` is the entry the statement names;
   store the CRT status and, when the outcome has a cursor position, the cursor locator through `PlaceTree`; then raise the one
-  condition of the returned `ScreenOutcome` that row U7 names among those checking enables (`EcEmitter`: the condition is only set
+  condition of the returned `ScreenOutcome` that row U7 names among those checking enables (`ConditionRaiseEmitter`: the condition is only set
   when the statement's ON EXCEPTION phrase takes it, and otherwise it selects a WHEN phrase or a declarative, or ends the run unit
   when it is fatal, `EcInfo.IsFatal`), and select the phrase with the code every conditional statement uses: the exception phrase
   when the CRT status is not 0000 or an enabled EC-SCREEN condition or EC-DATA-INCOMPATIBLE happened (§2023:14.9.1.4 GR24, GR25;

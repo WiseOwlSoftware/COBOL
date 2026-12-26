@@ -36,7 +36,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// condition and an implicit MOVE inside the walk read it as nodes.</para>
 /// <para>Every member returns the statements it builds, in the order they run (DESIGN-emit-tree.md section 4, "How a lowering hands back its statements"); a stage's
 /// visitors return each step's.</para></summary>
-internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, NumericRenderer num, EcEmitter ec, MoveEmitter move, InitializeEmitter initialize,
+internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, NumericRenderer num, EcState ecState, ConditionRaiseEmitter raises, MoveEmitter move, InitializeEmitter initialize,
     SequentialIoEmitter io, PlaceTable places, IStatementSink statements)
 {
     /// <summary>The initial valid value of an element's internal indicator (§2023:14.9.50.4 GR5).</summary>
@@ -113,14 +113,14 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
     public ImmutableArray<EmitStmt> Emit(BoundValidate v)
     {
         bool anyContent = v.Elements().Any(e => e.ContentValid is not null), anyRelation = v.Elements().Any(e => e.RelationInvalid is not null);
-        bool raisesFormat = ec.EnabledHere(FormatEc);
-        bool raisesContent = ec.EnabledHere(ContentEc) && anyContent;
-        bool raisesRelation = ec.EnabledHere(RelationEc) && anyRelation;
+        bool raisesFormat = ecState.Checks(FormatEc);
+        bool raisesContent = ecState.Checks(ContentEc) && anyContent;
+        bool raisesRelation = ecState.Checks(RelationEc) && anyRelation;
         // Stage three evaluates a content-validation entry's THROUGH range, which its collating sequence can invert (§2023:14.7.8 GR2; ThruMember raises it).
-        bool raisesRange = ec.EnabledHere(RangeEc) && anyContent;
+        bool raisesRange = ecState.Checks(RangeEc) && anyContent;
         bool distributes = v.Elements().Any(e => e.Distributes);
         // A VARYING counter's expression that may be noninteger raises EC-VALIDATE-VARYING where it is evaluated (§2023:13.18.64.4 GR6).
-        bool raisesVarying = ec.EnabledHere(VaryingEc)
+        bool raisesVarying = ecState.Checks(VaryingEc)
             && v.Steps.SelectMany(step => step.Loops()).Any(l => l.Counters.Any(c => c.From is not null || c.By is not null));
         // The stages run whenever they have an effect (GR4: "Each stage is executed for all the elements of the operand before each next stage"):
         // an exception condition stage five sets, or a function or method a condition or a VARYING counter's expression activates
@@ -398,7 +398,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
         {
             var (name, kind, why) = raised[i];
             bool firstRaised = i == 0;
-            var set = ec.EmitConditionSet(name, why);
+            var set = raises.EmitConditionSet(name, why);
             ImmutableArray<EmitStmt> body = firstRaised
                 ? [.. set, .. Select(name)]
                 : [.. set, b.If(b.Unary(UnaryOp.Not, b.Load(b.LocalAt(selected!))), b.Block(Select(name)))];
@@ -410,8 +410,8 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
         {
             var selecting = ImmutableArray.CreateBuilder<EmitStmt>();
             if (selected is not null) selecting.Add(b.Do(b.Store(b.LocalAt(selected), b.Constant(Bool, true))));
-            selecting.AddRange(ec.SelectCondition(name, out var r));
-            if (!ec.UnitHasDispatchFunnel) return selecting.ToImmutable();   // no declarative and no WHEN phrase: nothing can RESUME
+            selecting.AddRange(raises.SelectCondition(name, out var r));
+            if (!raises.UnitHasDispatchFunnel) return selecting.ToImmutable();   // no declarative and no WHEN phrase: nothing can RESUME
             _endReached = true;
             selecting.Add(b.Commented(b.If(b.Binary(BinaryOp.Equal, b.Load(b.LocalAt(r)), I(DispatchResult.ResumeNext)), b.Block(b.Goto(end))),
                 "RESUME NEXT STATEMENT (ISO §2023:14.9.33.4 GR2; §2023:14.9.50.4 GR3)"));
@@ -664,7 +664,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
         var notIntegral = b.Unary(UnaryOp.Not, b.Load(b.LocalAt(integral)));
         var raise = ImmutableArray.CreateBuilder<EmitStmt>();
         if (_restoreRecord is { } restore) raise.Add(restore());
-        raise.AddRange(ec.RaiseCondition(VaryingEc, why, () => b.Constant(Str, why)));
+        raise.AddRange(raises.RaiseCondition(VaryingEc, why, () => b.Constant(Str, why)));
         _endReached = true;
         raise.Add(b.Commented(b.Goto(unsuccessful), "resumed: the statement is unsuccessful and ends here (§2023:13.18.64.4 GR6; §2023:14.9.33.4 GR2a)"));
         run.Add(b.If(notIntegral, b.Block(raise.ToImmutable())));

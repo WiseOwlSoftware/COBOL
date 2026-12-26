@@ -36,7 +36,7 @@ internal sealed record SizeScope(Local? Flag, Local? Ec, SizeChecks Checks, IRea
 /// the statement being built stands in is the statement scratch <see cref="EcState.SizeScope"/>, which the numeric store reads. Each store is handed in as a delegate: the
 /// scope names neither the store nor the statements' emitter (DESIGN-architecture-review §8.3 (22)).
 /// </summary>
-internal sealed class SizeErrorScope(EmitContext ctx, EcState ecState, EcEmitter ec, ReceiverBracketEmitter brackets, DebugTriggerEmitter debug, IStatementSink statements)
+internal sealed class SizeErrorScope(EmitContext ctx, EcState ecState, ConditionRaiseEmitter raises, OperandEvaluationEmitter operands, ReceiverBracketEmitter brackets, DebugTriggerEmitter debug, IStatementSink statements)
 {
     private static readonly PrimitiveType Bool = new(Primitive.Boolean);
     private static readonly PrimitiveType Text = new(Primitive.String);
@@ -223,7 +223,7 @@ internal sealed class SizeErrorScope(EmitContext ctx, EcState ecState, EcEmitter
     /// identification runs a function, a method or a property accessor, or raises a condition that is checked?</summary>
     public bool IdentificationIsObservable(IReadOnlyList<Receiver> receivers) =>
         receivers.Any(r => brackets.HasBrackets(r.Place)
-            || (ec.EnabledHere("EC-BOUND-SUBSCRIPT") || ec.EnabledHere("EC-BOUND-REF-MOD")) && ItemIdentification.IdentifiesAtRunTime(r.Place));
+            || (ecState.Checks("EC-BOUND-SUBSCRIPT") || ecState.Checks("EC-BOUND-REF-MOD")) && ItemIdentification.IdentifiesAtRunTime(r.Place));
 
     /// <summary>The last exception status of a statement with an ON SIZE ERROR phrase (§2023:14.6.13.1.1): when the flag is set and the latched condition is one of
     /// <paramref name="names"/> (the conditions of Table 13 the phrase enables, §2023:14.7.5), <c>ExceptionState.Set(name, true)</c>.</summary>
@@ -253,7 +253,7 @@ internal sealed class SizeErrorScope(EmitContext ctx, EcState ecState, EcEmitter
         // the same two-phase TryStore/try-catch shape even WITHOUT the phrase, latching WHICH Table 13 condition
         // occurred so the §2023:14.9.49 F3 selection and the fatal default see the precise level-3 name. Checking off
         // + no phrase = the unchecked fast path (deep-dive D10 / SSOT §18.16).
-        var ecSize = ec.EnabledSizeNames();
+        var ecSize = ecState.EnabledSizeNames();
         // ⛔ COBOL-85 HAS NO FATAL SIZE ERROR. With no ON SIZE ERROR phrase "the values of the affected
         // resultant identifiers are undefined", the others are stored as if no size error had occurred, and "control is
         // transferred to the end of the arithmetic statement" (§1985:VI.6.4.2 p3; §1985:B.2.2 item 45: "the program will
@@ -306,7 +306,7 @@ internal sealed class SizeErrorScope(EmitContext ctx, EcState ecState, EcEmitter
             Phrase: sizeErr is not null, NotPhraseOnly: sizeErr is { OnError: null },
             // ⛔ THE PHRASE IS THE STATEMENT'S ARITHMETIC'S, NOT ITS OPERANDS' IDENTIFICATION'S (§2023:14.7.5 p2; OperandIdentificationPhase).
             Identification: sizeErr is not null && DialectBehaviors.IsActive(DialectBehavior.SizeErrorPhraseExcludesItemIdentification, ctx.Data.DialectLevel)
-                ? new OperandIdentificationPhase(B, ctx.Names, contentCanRaise: ec.EnabledHere("EC-DATA-CONVERSION")) : null);
+                ? new OperandIdentificationPhase(B, ctx.Names, contentCanRaise: ecState.Checks("EC-DATA-CONVERSION")) : null);
         // Checked renders: the range of a sum, the binary64 operators, the checked landings (§2023:14.7.5). A zero divisor / PROHIBITED-inexact quotient raises
         // CobolSizeError; an intermediate that overflows the long engine raises OverflowException. Both are the statement's size error condition (ISO §2023:14.7.5 —
         // the phrase ENABLES checking, incl. case 5 intermediate overflow). This OUTER try catches only the INITIAL evaluation's raises (a statement with no
@@ -328,7 +328,7 @@ internal sealed class SizeErrorScope(EmitContext ctx, EcState ecState, EcEmitter
         // With an ON SIZE ERROR phrase the phrase takes the condition (§2023:14.6.13.1.3 #1): the last exception status is set and the phrase runs below. Without one the
         // §2023:14.9.49 F3 selection and the fatal default follow (every EC-SIZE-* is fatal, Table 13), which the exception family's emitter builds.
         if (ecnVar is not null && sizeErr?.OnError is not null) statement.Add(SizeStatus(flag, ecnVar, statusNames));
-        else if (ecnVar is not null) statement.AddRange(Isolated(() => ec.EmitSizeHandling(() => Load(flag), () => Load(ecnVar), statusNames, hasPhrase: false)));
+        else if (ecnVar is not null) statement.AddRange(Isolated(() => raises.EmitSizeHandling(() => Load(flag), () => Load(ecnVar), statusNames, hasPhrase: false)));
 
         statement.AddRange(ConditionalPhrase.Pair(B, new PhraseStatements(this, statements), Load(flag), sizeErr?.OnError, sizeErr?.NotOnError,
             new NotPhraseNodes(Not(Load(flag)), ComplementsPhrase: true, Gate: null)));
@@ -343,7 +343,7 @@ internal sealed class SizeErrorScope(EmitContext ctx, EcState ecState, EcEmitter
     private ImmutableArray<EmitStmt> Identified(OperandIdentificationPhase phase, Local flag, Local? ecn)
     {
         if (phase.Steps.Count == 0) return [];
-        var evaluated = ec.OperandEvaluation(() => EmitArith(null, _ => [.. phase.Steps.Select(f => Assign(f.Local, f.Value))], arithmeticStatement: false));
+        var evaluated = operands.Within(() => EmitArith(null, _ => [.. phase.Steps.Select(f => Assign(f.Local, f.Value))], arithmeticStatement: false));
         return [.. phase.Steps.Select(f => B.LocalDecl(f.Local, B.Default(f.Value.Type))),
             B.Try(B.Block(evaluated), SizeCatches(flag, ecn, ValueRange))];
     }

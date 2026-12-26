@@ -452,8 +452,8 @@ A statement's raisable names are one structure, `StatementRaiseDeclarations.Decl
 | `BoundReceiveMessage` | EC-MCS-INVALID-TAG, EC-MCS-REQUESTOR-FAILED, EC-MCS-MESSAGE-LENGTH, EC-MCS-NO-REQUESTER, EC-MCS-NORMAL-TERMINATION, EC-MCS-ABNORMAL-TERMINATION, EC-MCS-IMP; EC-CONTINUE-LESS-THAN-ZERO when it waits on seconds (Q5) |
 
 **Correction: one mechanism, the profile, for every EC-MCS name.** The fixed names were to follow `CheckingFlags`' five declarations (a field, the engine property, its forwarder, the
-`EcEmitter` gate row, a one-line raise helper). The message control system names the condition at run time for all of them, and a requestor's RECEIVE raises a name a server chose, so each statement carries its checking profile
-(`IProfiledStatement`, below) and `AsyncMessaging` asks `profile.Enabled(name)` for every name before `ExceptionState.Set(name, fatal)`; the site then runs the selection over the raised name (`EcEmitter.EmitSelection`, the shape of the GOBACK ... RAISING pickup), the
+`EcCheckingEmitter.Gates` row, a one-line raise helper). The message control system names the condition at run time for all of them, and a requestor's RECEIVE raises a name a server chose, so each statement carries its checking profile
+(`IProfiledStatement`, below) and `AsyncMessaging` asks `profile.Enabled(name)` for every name before `ExceptionState.Set(name, fatal)`; the site then runs the selection over the raised name (`ConditionRaiseEmitter.Select`, the shape of the GOBACK ... RAISING pickup), the
 ON EXCEPTION phrase taking the condition ahead of it (§2023:14.6.13.1.3 GR1). Forty lines of flags, forwarders and gate rows that would each read the same profile are not written.
 
 A forwarded name (Q6) is not fixed: the server chooses it, and the requestor learns it at run time, so no flag and no

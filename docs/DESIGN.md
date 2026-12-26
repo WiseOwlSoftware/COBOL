@@ -252,7 +252,7 @@ error. This is the structural enforcement of the project's "fail LOUD" culture.
 - **Decomposed emitter over an immutable `EmitContext`** (the unit's `EmitBuilder` + bound model + `NameAllocator` + EditionInfo +
   DiagnosticBag + EmitConfig; the receiver travels via a `ReceiverContext` parameter, not mutable `Target*` fields):
   `ProgramEmitter` (run-unit) → the `UnitEmitters` per-unit composition root → `DispatchEmitter`/`StatementEmitter`
-  (the generated exhaustive `IBoundStatementVisitor<Lowered>`, each arm returning its statements) + 18 `Verbs/*Emitter` + `EcEmitter` + the `DataDivision/`
+  (the generated exhaustive `IBoundStatementVisitor<Lowered>`, each arm returning its statements) + the `Verbs/*Emitter` set + the exception emitters (`ConditionRaiseEmitter`, `EcCheckingEmitter`, `DeclarativeDispatchEmitter`) + the `DataDivision/`
   emitters behind `DataEmitter`, plus the `Emit/` renderers (`NumericRenderer`/`ConditionRenderer`/`BooleanRenderer`/
   `IntrinsicRenderer` [single channel since P7 Step 12 — the static string twin is deleted; instance renders via the
   ONE `NumericRenderer` under `ReceiverContext.None`]/`OperandText`/`EmitCore`); all of it lives in the `WiseOwl.Cobol.Lowering`
@@ -1038,7 +1038,7 @@ value of the typed RECORD KEY / RELATIVE KEY field.
   `CobolSort.EnterProcedure`, `Sort` ends the input phase, and an output-procedure at-end sets the GR3 latch. The
   program's RELEASE and RETURN STATEMENTS render the checked entries `ReleaseStatement` / `ReturnStatement`, which
   test that phase before acting — §2023:14.9.32.4 GR1 EC-FLOW-RELEASE, §2023:14.9.34.4 GR1 EC-FLOW-RETURN, §2023:14.9.34.4 GR3
-  EC-SORT-MERGE-RETURN, each an `EcEmitter.Gates` row whose `StatementRaiseDeclarations.NodeKindRaises` row is the bound RELEASE / RETURN node —
+  EC-SORT-MERGE-RETURN, each an `EcCheckingEmitter.Gates` row whose `StatementRaiseDeclarations.NodeKindRaises` row is the bound RELEASE / RETURN node —
   while the implicit USING release and GIVING return keep the unchecked `Release` / `Return` primitives, because
   each verb's GR1 governs the statement the program writes. With checking off nothing is raised and the statement
   proceeds (a RELEASE with no SORT executing has no store to release to).
@@ -1058,7 +1058,7 @@ value of the typed RECORD KEY / RELATIVE KEY field.
   (§2023:14.9.24.4 GR6). The statement's body after `Init` is a `try … finally { Close }`, so every way out — including
   a raise the guard disposes of after the unwind — releases the store. `StatementRaiseDeclarations.NodeKindRaises`' SORT/MERGE rows ask
   these names AND the EC-I-O family per USING/GIVING file, which is what arms the implicit transfers'
-  `__IoCheckEc` hooks. The disposition is `EcEmitter.VerbDisposes`: a condition the SORT/MERGE statement itself
+  `__IoCheckEc` hooks. The disposition is `EcCheckingEmitter.VerbDisposes`: a condition the SORT/MERGE statement itself
   raised is disposed of by the verb (§2023:14.6.13.1.3 GR2 — declarative, then the statement ends, the run unit
   continues). "Itself" is MARKED by the store: `Init`, `FileNotOpen`, the implicit `Release`, `Sort` and `Merge` run
   under an exception filter that sets `CobolFatalException.RaisedBySortMerge` (an EC-LOCALE-* from a locale-collated

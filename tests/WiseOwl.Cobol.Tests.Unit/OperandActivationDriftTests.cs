@@ -83,7 +83,7 @@ public sealed class OperandActivationDriftTests
         // Two landings — the PERFORM's and the COMPUTE's — and every operand selection throws rather than falls
         // through. Per activation the pickup has TWO selections: the exception-OBJECT arm's F4 landing (`__or`, the
         // object's USE AFTER EXCEPTION OBJECT declarative's RESUME) and the NAMED arm's (`__r`, rendered through
-        // EcEmitter.EmitSelection). The item-4 conversion of an object no declarative took is no
+        // ConditionRaiseEmitter.Select). The item-4 conversion of an object no declarative took is no
         // selection of its own any more: it re-stages the NAMED EC-OO-EXCEPTION, which the named arm raises under the
         // ACTIVATOR's checking — so 2 × 1 `__r` and 2 × 1 `__or`.
         Assert.Equal(2, Regex.Matches(cs, @"catch \((?:global::[\w.]+\.)?RaiseResumeSignal __as\d+\)").Count);

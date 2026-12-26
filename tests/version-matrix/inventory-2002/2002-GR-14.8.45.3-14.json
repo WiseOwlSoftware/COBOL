@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.8.45.3-14",
  "rule-digest": "f6ff7305160f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EmitObjDispatchSelector",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DeclarativeDispatchEmitter.cs#EmitObjDispatchSelector",
  "test-ref": "conformance:cases/14.8.45@2002-USE-STATEMENT/2002-GR-14_8_45_3-14-2",
  "notes": "Bare question: after a nested activation raises and handles its own exception object M1, must EXCEPTION-OBJECT in the still-running declarative entered for E1 reference E1 again? GR14 says \"During execution of the associated declarative, the predefined object reference EXCEPTION-OBJECT references the exception object\"; 8.4.2.6.3 GR2 gives one instance per run unit and 14.5.12.1.4 sets it to the newly raised object. Re-run on pin6 at 2002 prints LATER-NE-E1 after M-AFTER. kb/Work PB5726 holds it open. The state on entry is witnessed by cases/14.8.45@2002-USE-STATEMENT/2002-GR-14_8_45_3-14 (MATCH)."
 }

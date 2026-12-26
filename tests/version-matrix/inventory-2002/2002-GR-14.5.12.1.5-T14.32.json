@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.5.12.1.5-T14.32",
  "rule-digest": "7556c36a6a7e",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#IoEcOfStatus; src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EcEmitter",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#IoEcOfStatus; src/WiseOwl.Cobol.Lowering/DeclarativeDispatchEmitter.cs#EmitIoCheckEc",
  "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_32-2",
  "notes": "§2002:14.5.12.1.5 Table 14 row 32. Witness case: Citing case T14_32 (READ of unopened file, TURN EC-I-O level 2, no declarative) ends the run, but status 4x may terminate with no EC facility (§2002:9.1.12 'implementor may either continue or terminate'), and LOGIC-ERROR vs PERMANENT-ERROR is not pinned. Draft: TURN EC-I-O-LOGIC-ERROR, USE AFTER EXCEPTION CONDITION EC-I-O-LOGIC-ERROR prints name and status 47; AFTER never prints (Fatal, §2002:14.5.12.1.2). Passes at 2002. Re-run at --std 2002 with the pinned exe: matches. The code site agrees."
 }

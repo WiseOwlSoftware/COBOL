@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.6.12.1.2-1",
  "rule-digest": "ec59bc465bbc",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/CallEmitter.cs#EmitCall; src/WiseOwl.Cobol.Lowering/EcRaiseSites.cs#EmitSizeHandling",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/CallEmitter.cs#EmitCall; src/WiseOwl.Cobol.Lowering/ConditionRaiseEmitter.cs#EmitSizeHandling",
  "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_2-1; conformance:cases/14.6.13.1.3-Fatal-exception-conditions/pb233_call_exception_partition",
  "notes": "§2014:14.6.12.1.2 GR1. If the fatal condition were not routed to the phrase, SIZE ERROR would not print and the run would end abnormally. Arms: SIZE ERROR: 2002 case; CALL ON EXCEPTION and a NOT-only CALL: pb233."
 }

@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.8.39.3-8",
  "rule-digest": "b336803e6d44",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitString; src/WiseOwl.Cobol.Lowering/EcRaiseSites.cs#EmitOverflow",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitString; src/WiseOwl.Cobol.Lowering/ConditionRaiseEmitter.cs#EmitOverflow",
  "test-ref": "conformance:cases/14.8.39@2002-STRING-STATEMENT/2002-GR-14_8_39_3-8; conformance:cases/14.6.13.1.4-Nonfatal-exception-conditions/l1c08_nonfatal_enabled_no_handler; conformance:cases/14.9.43-STRING/pb8181_string_content_at_its_turn",
  "notes": "§2002:14.8.39.3 GR8 (cite.py OK): \"No further data is transferred to the data item referenced by identifier-3\". Both cases PASS at --std 2002 on the pinned build. 2002-GR-14_8_39_3-8: pointer reaching 6 > 5 stops the transfer at ABCDE (a), runs ON OVERFLOW (c) and not NOT ON OVERFLOW (e); pointer 0 < 1 transfers nothing (XXXXX, pointer 0). l1c08_nonfatal_enabled_no_handler (accept [2002]): no ON OVERFLOW phrase, EC-OVERFLOW-STRING checking on: T=ABCD P=5, NOT ON OVERFLOW not run (e), EXCEPTION-STATUS = EC-OVERFLOW-STRING (b), execution continues at the next statement (d, the non-fatal rule). A compiler ignoring the bounds check, the phrase selection or the EC would print other lines. EmitString latches the overflow before each character move; EcRaiseSites.EmitOverflow sets the status and, with no phrase, raises the non-fatal condition."
 }

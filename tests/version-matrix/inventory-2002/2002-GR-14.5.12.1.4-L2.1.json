@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.5.12.1.4-L2.1",
  "rule-digest": "887e0f4b02b8",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/EcRaiseSites.cs#ObjectApplicable; src/WiseOwl.Cobol.Lowering/EcRaiseSites.cs#ObjectPropagation",
+ "code-location": "src/WiseOwl.Cobol.Lowering/ConditionRaiseEmitter.cs#ObjectApplicable; src/WiseOwl.Cobol.Lowering/ConditionRaiseEmitter.cs#ObjectPropagation",
  "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_4-L2_1-2",
  "notes": "§2002:14.5.12.1.4 GRL2.1 (the adjudicator checked the cite; the refuter upheld the verdict). The placed case 2002-GR-14_5_12_1_4-L2_1 passes but does not reach this rule: its object matches the header (RAISING FACTORY OF MyExc), so its EC-OO-EXCEPTION result comes from item 4 (no USE for the object, no PROPAGATE). A statically non-matching GOBACK RAISING identifier is refused (COBOL4211, §2002:14.8.13.2 SR5a), so a mismatch arrives through RAISING LAST EXCEPTION. Draft: SUBP (header RAISING EXCA) has a USE AFTER EXCEPTION OBJECT EXCB declarative doing GOBACK RAISING LAST EXCEPTION for a raised EXCB; the caller has an EXCB object declarative and an EC-OO-EXCEPTION one and must run the EC-OO-EXCEPTION one. Passes at 2002; a control with the header changed to RAISING EXCB runs the object declarative, so the draft discriminates. Refuter: Draft MATCH at 2002. GOBACK RAISING LAST EXCEPTION re-raises the current object (EXIT GR3 item 1 defers to 14.5.12.1.4); EXCB is not in header RAISING EXCA -> EC-OO-EXCEPTION, raised in the activator (checking ON there) -> the EC-OO-EXCEPTION declarative, not the EXCB one. Correct reading."
 }

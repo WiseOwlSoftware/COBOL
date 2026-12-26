@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-VIII.4.9.4-15",
  "rule-digest": "631ad25fe8d8",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#WriteAdvancing; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#RecordOutsideRange; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitUseHook; src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EmitIoCheckEc; src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitUseMachinery; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#InvalidPhrase; src/WiseOwl.Cobol.Lowering/UseTierEmitter.cs#EmitScopeTiers",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#WriteAdvancing; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#RecordOutsideRange; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitUseHook; src/WiseOwl.Cobol.Lowering/DeclarativeDispatchEmitter.cs#EmitIoCheckEc; src/WiseOwl.Cobol.Lowering/DeclarativeDispatchEmitter.cs#EmitUseMachinery; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#InvalidPhrase; src/WiseOwl.Cobol.Lowering/UseTierEmitter.cs#EmitScopeTiers",
  "test-ref": "conformance:cases/VIII.4.9@1985-WRITE-STATEMENT/g85_bf26_05",
  "notes": "§1985:VIII.4.9.4 GR15: \"When the invalid key condition is recognized, the execution of the WRITE statement is ...\" Observed at --std 85: 22 and 24 with the record area unchanged and INVALID KEY taken. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-14.9.51.4-15, GR-9.1.14-1, GR-9.1.14-2, GR-9.1.14-3).",
  "next": {
