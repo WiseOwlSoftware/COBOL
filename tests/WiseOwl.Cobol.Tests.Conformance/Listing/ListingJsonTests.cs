@@ -118,14 +118,14 @@ public sealed class ListingJsonTests : IDisposable
         Assert.Contains(read.Diagnostics, d => d.Message.Contains("NO-SUCH-NAME", StringComparison.Ordinal) && d.Line is not null);
     }
 
-    /// <summary>A listing file the host refuses is one error for that file (DESIGN-listing.md section 4.6), changes no outcome,
-    /// and the other format is still written.</summary>
+    /// <summary>A listing file the host refuses is one error for that file (DESIGN-listing.md section 4.6), the compilation is
+    /// OutputNotWritable, and the other format is still written.</summary>
     [Fact]
     public void ARefusedJsonFile_IsOneError_AndTheTextIsStillWritten()
     {
         Directory.CreateDirectory(Path.Combine(_dir, "json85.lst.json"));   // a directory where the file would go
         var (result, _, _) = Compile(new ListingRequest(Formats: ListingFormats.Text | ListingFormats.Json));
-        Assert.Equal(CompilerDriver.Outcome.Success, result.Status);
+        Assert.Equal(CompilerDriver.Outcome.OutputNotWritable, result.Status);
         var error = Assert.Single(result.Diagnostics.Errors());
         Assert.StartsWith($"cannot write the listing '{Path.Combine(_dir, "json85")}.lst.json': ", error.ToString(), StringComparison.Ordinal);
         Assert.Contains(Path.GetFullPath(Path.Combine(_dir, "json85.lst")), result.OutputFiles);

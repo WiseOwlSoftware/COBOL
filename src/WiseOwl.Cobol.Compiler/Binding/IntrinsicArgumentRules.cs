@@ -297,6 +297,18 @@ internal static class IntrinsicArgumentRules
         _ => true,
     };
 
+    /// <summary>⛔ DOES <c>--permissive</c> OFFER A COERCION FOR AN OPERAND OF ANOTHER CLASS THAN THE POSITION'S? Only where the generated program
+    /// can read the operand as what the position takes, or the program compiles with a warning and stops at the call. A numeric position reads
+    /// digits (<see cref="OperandClass.IsDigitDecodable"/>, the question the §2023:8.8.1.1 operand screen asks) and a character position
+    /// characters (<see cref="OperandClass.HasCharacters"/>). A MAX family position refuses only a class whose values have no order
+    /// (§2023:15.59.3 AR1; a boolean relation is one of equality alone, §2023:8.8.4.2.2 Format 2), so there is no greatest one to return.</summary>
+    public static bool IsClassCoercible(ArgRule rule, BoundOperand op) => rule.Class switch
+    {
+        ArgClass.Numeric or ArgClass.Integer or ArgClass.NumericDataItem => OperandClass.IsDigitDecodable(op),
+        ArgClass.Polymorphic => false,
+        _ => OperandClass.HasCharacters(op),
+    };
+
     /// <summary>A fixed-point numeric literal the source wrote with a decimal point whose value is integral (<c>2.0</c>, <c>16,00</c>
     /// under DECIMAL-POINT IS COMMA): not an integer literal by §2023:8.3.3.3.2's form, though the §2023:15.3 type 6 value test admits
     /// it. A folded function value is no written literal, and a floating-point literal is the value test's.</summary>

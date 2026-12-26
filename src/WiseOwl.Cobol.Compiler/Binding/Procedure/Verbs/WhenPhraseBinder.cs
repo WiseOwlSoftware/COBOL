@@ -736,7 +736,9 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBindContext h
     /// (§2023:8.4.2.2.1: qualifiers are "superordinate names from the hierarchy to which a user-defined name belongs"),
     /// so a trailing <c>IN word</c> that names a declared alphabet IS the phrase, and the reference is bound without
     /// it. Only the LAST suffix, only the <c>IN</c> spelling (the phrase prints no <c>OF</c>) and only a bare word
-    /// (the phrase takes no subscript) can be it; any other qualifier keeps its qualification reading.</para>
+    /// (the phrase takes no subscript) can be it; any other qualifier keeps its qualification reading. After a subscript or
+    /// a reference modifier no qualifier can follow, so there the word is the phrase by its place
+    /// (<see cref="WrittenReference.TrailingWordFollowsSuffix"/>).</para>
     /// <para>⛔ THE ARGUMENT HOLDS WITHIN ONE SOURCE ELEMENT ONLY. A contained program or a method
     /// also sees the alphabet-names its container declares, and "a source element's reference to such a name, even
     /// when it is a different type of user-defined word, is to the item which that source element describes"
@@ -750,7 +752,8 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBindContext h
         if (range.cobolWord() is { } written) return (EvaluateOperands.BindValueOperand(host, hiNode), written);
         if (hiNode.arithmeticExpression() is { } expr && SoleOperand.DataRef(expr) is { } dref
             && ReferenceResolver.ReadWritten(dref) is { TrailingInWord: { } word } reference
-            && ctx.Data.SpecialNames.IsAlphabetName(word.GetText()) && !ctx.Refs.DescribesOwnItem(reference))
+            && (reference.TrailingWordFollowsSuffix
+                || (ctx.Data.SpecialNames.IsAlphabetName(word.GetText()) && !ctx.Refs.DescribesOwnItem(reference))))
             return (host.Operand.FieldOperand(reference.WithoutTrailingWord()), word);
         return (EvaluateOperands.BindValueOperand(host, hiNode), null);
     }

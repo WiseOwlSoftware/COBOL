@@ -77,6 +77,8 @@ internal sealed class MethodSearchBinder(BinderContext ctx, StatementBindContext
         bool madeHere = form is InvokeForm.SuperOf || form is InvokeForm.Super && search.Containing!.IsFinal;
         bool classKnown = madeHere || form is InvokeForm.Factory || form is InvokeForm.Instance && invokedWith.Only
             || form is InvokeForm.Self or InvokeForm.Instance && (search.Containing ?? search.Class) is { IsFinal: true };
+        // An argument can be an inline invocation, which makes a search of its own while this one binds its arguments: what each search sets it puts back.
+        bool enclosing = ResolvedByObject;
         ResolvedByObject = ResolvesByMatch && !madeHere && (!classKnown || !OoConformance.MembersHoldResults(host.OoClasses, ctx.Edition.Edition, candidates));
         try
         {
@@ -95,7 +97,7 @@ internal sealed class MethodSearchBinder(BinderContext ctx, StatementBindContext
             if (search.Interface is { } presenting) WarnOfImplementers($"{site.Verb} \"{selected.DisplayName}\"", invoke, presenting);
             return invoke;
         }
-        finally { ResolvedByObject = false; }
+        finally { ResolvedByObject = enclosing; }
 
         // A method of the standard class BASE has a call of its own (§2023:16.2).
         BoundStatement Bind(OoMethodSymbol m) => m.Standard is not StandardMethod.None && search.Class is not null
@@ -114,9 +116,11 @@ internal sealed class MethodSearchBinder(BinderContext ctx, StatementBindContext
 
         MethodMatch Ask(OoMethodSymbol m)
         {
+            bool within = Asking;
             Asking = true;
-            var probe = Silently(m);
-            Asking = false;
+            BoundStatement probe;
+            try { probe = Silently(m); }
+            finally { Asking = within; }
             return probe is not BoundInvoke { NoMatch: null } met ? MethodMatch.None
                 : (met.Args ?? []).Any(a => a.Truncated) ? MethodMatch.Truncating
                 : (met.Args ?? []).All(a => a.MatchesExactly) ? MethodMatch.Exact : MethodMatch.Match;

@@ -52,6 +52,8 @@
   "flag_02_set_of_two_receiving_fields_control",
   "flag_02_turn_and_a_user_function",
   "flag_02_turn_and_a_user_function_control",
+  "flag_02_turn_and_property_ends_a_range",
+  "flag_02_turn_and_property_ends_a_range_control",
   "flag_02_turn_of_a_program_exception",
   "flag_02_turn_of_a_program_exception_control",
   "flag_02_turn_of_two_exceptions",

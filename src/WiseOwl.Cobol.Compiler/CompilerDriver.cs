@@ -182,7 +182,7 @@ public static class CompilerDriver
         string OutputDll,
         string? GeneratedSourcePath)
     {
-        /// <summary>True iff the assembly was produced.</summary>
+        /// <summary>True iff every output asked for was produced: the assembly, and the listing files when a listing was requested.</summary>
         public bool Success => Status == Outcome.Success;
 
         /// <summary>The assembly is a LIBRARY: the group has no main program (DESIGN-external-repository §7.2), so a .NET
@@ -257,6 +257,9 @@ public static class CompilerDriver
             result.Backend is { } used ? BackendNames.Of(used) : null, result.BackendReason) is not { } written) return result;
         return result with
         {
+            // A listing is an output the user asked for: the host's refusal of one fails a compilation that had succeeded, as its refusal
+            // of the assembly does. The listing itself names the outcome of the compilation it lists.
+            Status = result.Success && written.Errors.Count > 0 ? Outcome.OutputNotWritable : result.Status,
             Listing = written.Document,
             OutputFiles = [.. result.OutputFiles, .. written.Files],
             Diagnostics = [.. result.Diagnostics, .. written.Errors],

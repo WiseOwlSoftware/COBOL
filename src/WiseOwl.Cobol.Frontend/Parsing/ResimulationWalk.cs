@@ -117,11 +117,14 @@ internal sealed class ResimulationWalk : ParserATNSimulator
     /// token, so every predicate it meets belongs to that token's position). Its expected set is what the parse
     /// admits there, and the last closure records the words its refusing predicates compared the token with
     /// (<see cref="EvalSemanticContext"/>). Null when it cannot reach the token. Error path only: the runtime restores
-    /// the parser's input after each evaluation.</summary>
-    public static Admitted? AdmittedAt(Parser recognizer, ATNState start, RuleContext context, IToken first, IToken token)
+    /// the parser's input after each evaluation.
+    /// <para>With <paramref name="whateverTheWordIs"/> the closure AT the token evaluates none: the result is what the position takes of a
+    /// word no predicate withholds there (<see cref="OffendingPosition.Admitted"/>).</para></summary>
+    public static Admitted? AdmittedAt(Parser recognizer, ATNState start, RuleContext context, IToken first, IToken token,
+        bool whateverTheWordIs = false)
     {
         var stream = (ITokenStream)recognizer.InputStream;
-        var walk = new ResimulationWalk(recognizer, start, context, evaluateBefore: first);
+        var walk = new ResimulationWalk(recognizer, start, context, evaluateBefore: first, blindAt: whateverTheWordIs ? token : null);
         for (var at = first; at.TokenIndex != token.TokenIndex; )
         {
             if (at.TokenIndex > token.TokenIndex || at.Type == TokenConstants.EOF) return null;
@@ -133,7 +136,7 @@ internal sealed class ResimulationWalk : ParserATNSimulator
         var configs = walk._configs;
         var tokens = TokensOf(configs);
         return new Admitted(tokens, walk._closureWords ?? [], type => walk.WordChangesNothing(configs, tokens, type),
-            EveryWordStandsForALiteral(recognizer.Atn, configs), walk.TakenOnlyAt);
+            EveryWordStandsForALiteral(recognizer.Atn, configs), walk.TakenOnlyAt, whateverTheWordIs);
     }
 
     /// <summary>⛔ DOES THE GENERAL FORMAT PERMIT THE KEYWORD <paramref name="word"/> SPELLS AT ITS POSITION? The question of
@@ -342,6 +345,9 @@ internal sealed class ResimulationWalk : ParserATNSimulator
     /// <summary>Does this walk evaluate the predicates its closures meet (<see cref="AdmittedAt"/>)?</summary>
     private readonly bool _evaluatesPredicates;
 
+    /// <summary>The index of the token before which this walk evaluates no predicate all the same, or -1.</summary>
+    private readonly int _blindAt = -1;
+
     /// <summary>The words the refusing predicates of the last closure tested: the context words the format prints
     /// at the position that closure precedes. Null for a walk that evaluates no predicate.</summary>
     private SortedSet<string>? _closureWords;
@@ -357,7 +363,7 @@ internal sealed class ResimulationWalk : ParserATNSimulator
     /// rule state, which is not the token's): its path stays open, as every path of the other walks does.</summary>
     protected override bool EvalSemanticContext(SemanticContext pred, ParserRuleContext parserCallStack, int alt, bool fullCtx)
     {
-        if (!_evaluatesPredicates || pred is not SemanticContext.Predicate { isCtxDependent: false }
+        if (!_evaluatesPredicates || startIndex == _blindAt || pred is not SemanticContext.Predicate { isCtxDependent: false }
             || parser is not CobolParserCoreBase wordFunnel)
             return true;
         _tested.Clear();
@@ -554,7 +560,7 @@ internal sealed class ResimulationWalk : ParserATNSimulator
     /// closure's at that token (<see cref="AdmittedAt"/>). With <paramref name="skipsErrorProductions"/> its
     /// closures hold no configuration inside an error production (<see cref="WithoutErrorProductions"/>).</para></summary>
     private ResimulationWalk(Parser parser, ATNState start, RuleContext context, IToken? evaluateBefore = null,
-        bool skipsErrorProductions = false)
+        bool skipsErrorProductions = false, IToken? blindAt = null)
         : base(parser, parser.Atn, new DFA[parser.Atn.NumberOfDecisions], new PredictionContextCache())
     {
         mergeCache = new MergeCache();
@@ -562,6 +568,7 @@ internal sealed class ResimulationWalk : ParserATNSimulator
         if (evaluateBefore is not null)
         {
             (_evaluatesPredicates, input) = (true, (ITokenStream)parser.InputStream);
+            _blindAt = blindAt?.TokenIndex ?? -1;
             startIndex = evaluateBefore.TokenIndex;
         }
         for (RuleContext? c = context; c is not null; c = c.Parent)
@@ -690,9 +697,12 @@ internal sealed class ResimulationWalk : ParserATNSimulator
 /// tested; <c>WordChangesNothing</c> says whether a word of the set is an optional word, one after
 /// which the walk admits exactly the set without it. <c>WordsStandForLiterals</c> says that every
 /// configuration taking a user-defined word takes it where a format specifies a literal, so the word is a
-/// constant-name. <c>TakenOnlyAt</c> gives the tokens the position takes at the given places alone.</summary>
+/// constant-name. <c>TakenOnlyAt</c> gives the tokens the position takes at the given places alone.
+/// <c>RefusesTheReservedWord</c> says that the token is a reserved word which every path of the position
+/// refuses by a predicate: the tokens are then what the position takes in its place (<see cref="OffendingPosition.Admitted"/>).</summary>
 internal readonly record struct Admitted(IntervalSet Tokens, IReadOnlyCollection<string> Words,
-    Func<int, bool> WordChangesNothing, bool WordsStandForLiterals, Func<EditionPlace[], IntervalSet> TakenOnlyAt);
+    Func<int, bool> WordChangesNothing, bool WordsStandForLiterals, Func<EditionPlace[], IntervalSet> TakenOnlyAt,
+    bool RefusesTheReservedWord);
 
 /// <summary>What the final closure of <see cref="ClosedFormatResidue"/> found: the innermost closed format whose
 /// error production it reached, the form of the production that list calls, and the tokens that may follow a

@@ -86,6 +86,8 @@ internal static class AdmittedKinds
     /// opening, which the structure around the fault resumes at, so the fault has no tail to discard.
     /// <paramref name="statementOpenAtAPeriod"/> is the name of the statement the parser is inside when <paramref name="token"/> is
     /// the separator period, or null: a period where such a statement's operand is due is refused by naming the statement.
+    /// <paramref name="aReservedWordIsRefused"/> is true for a reserved word which every path of the position refuses by a predicate
+    /// (<c>Admitted.RefusesTheReservedWord</c>): the token's type in <paramref name="admitted"/> stands for another word.
     /// <para>⛔ <c>ZERO_ARITH</c> IS NAMED "the figurative constant ZERO" WHEREVER THE PARSE EXPECTS IT. It is
     /// a token no program writes, and a ZERO written where the parse expects it becomes it: <c>ZeroTokenRewriter</c>
     /// makes it so by the ZERO's neighbours, and where no neighbour shows the arithmetic expression the parse does
@@ -96,12 +98,12 @@ internal static class AdmittedKinds
     public static string? Refusal(IToken token, IntervalSet admitted, IntervalSet unprinted, IReadOnlyCollection<string> words,
         Func<int, bool> aWordChangesNothing, IntervalSet statementStart, Func<bool> aPeriodLetsTheSentenceFollow,
         Func<string, bool> theEditionPrints, bool aUserWordIsPrinted, Func<IntervalSet?> whatTheConstructBeforeCouldTake,
-        EditionInfo edition, string? statementOpenAtAPeriod, out bool anOperandIsDue)
+        EditionInfo edition, string? statementOpenAtAPeriod, bool aReservedWordIsRefused, out bool anOperandIsDue)
     {
         anOperandIsDue = false;
         // The rule that the elements of a general format are written in its sequence, in the edition in force (kb/Work PB4950).
         string sequence = edition.FormatSequenceRule;
-        if (token.Type == TokenConstants.EOF || admitted.Contains(token.Type) || admitted.Count == 0 && words.Count == 0)
+        if (token.Type == TokenConstants.EOF || admitted.Contains(token.Type) && !aReservedWordIsRefused || admitted.Count == 0 && words.Count == 0)
             return null;
         // ⛔ A TOKEN THE CONSTRUCT JUST BEFORE IT COULD HAVE TAKEN IS A FAULT FURTHER ON, NOT A KIND REFUSED HERE.
         // The parser leaves a construct as soon as its prediction allows, so the set the parser admits at the
@@ -170,7 +172,7 @@ internal static class AdmittedKinds
         // position is named above. statementOpenAtAPeriod is the statement the parser is inside when the token is the period (null
         // for any other token, and where no statement is open), so a period ending a data entry or a header says nothing here.
         bool aPeriodEndsAnOperandList = token.Type == CobolLexer.DOT && statementOpenAtAPeriod is not null;
-        if (!named.Statement && (CobolKeywordTokens.IsReservedWord(token) || aPeriodEndsAnOperandList)
+        if (!named.Statement && (CobolKeywordTokens.IsReservedWord(token) || aReservedWordIsRefused || aPeriodEndsAnOperandList)
             && (takesAWord || named.Literals.Count > 0))
         {
             // ⛔ THE GROUPING '(' OPENS AN ARITHMETIC OPERAND (GROUPING-PAREN-ONLY: the plain LPAREN is meant). Where the period stands in an operand list, a '(' the
@@ -188,6 +190,9 @@ internal static class AdmittedKinds
             bool aRelationalOperatorIsDue = aPeriodEndsAnOperandList && takesAWord && !printed.And(ParserGrammarFacts.RelationalOperators).IsNil;
             var operandSet = aGroupingParenIsDue ? printed.Subtract(GroupingParen) : printed;
             if (aRelationalOperatorIsDue) operandSet = operandSet.Subtract(ParserGrammarFacts.RelationalOperators);
+            // Where a predicate refuses the word on every path, nothing before it goes on, so a '+' or '-' beside the literals is the sign
+            // one of them is written with (§2023:8.3.3.3.2), no operator.
+            if (aReservedWordIsRefused && named.Literals.Count > 0) operandSet = operandSet.Subtract(Signs);
             var operand = takesAWord
                 ? Name(operandSet.Subtract(ParserGrammarFacts.UserWordSpellings), unprinted, [.. words.Where(w => !CobolKeywordTokens.TryTokenType(w, out int t)
                                                                                   || !ParserGrammarFacts.UserWordSpellings.Contains(t) && !ParserGrammarFacts.RelationalOperators.Contains(t))],
@@ -217,6 +222,8 @@ internal static class AdmittedKinds
     /// <summary>The token a parenthesized arithmetic expression opens with (<c>LPAREN</c>, never the subscript or function-argument twin;
     /// GROUPING-PAREN-ONLY).</summary>
     private static readonly IntervalSet GroupingParen = IntervalSet.Of(CobolLexer.LPAREN);
+
+    private static readonly IntervalSet Signs = new(CobolLexer.PLUS, CobolLexer.MINUS);
 
     private static bool IsLiteral(int type) => ParserGrammarFacts.WholeLiterals.Contains(type);
 
