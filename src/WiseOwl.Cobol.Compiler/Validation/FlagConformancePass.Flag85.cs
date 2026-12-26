@@ -73,11 +73,11 @@ internal sealed partial class FlagConformancePass
 
     /// <summary>§2002:7.2.11.3 GR4 e: "a function that allows multiple arithmetic expressions as arguments" — an
     /// intrinsic function whose catalog row admits more than one argument and whose argument schema makes its first two
-    /// arithmetic operands (<see cref="IntrinsicArgumentRules.FlagsAsArithmetic"/>: numeric, integer, or the
+    /// arithmetic operands (<see cref="IntrinsicSig.FlagsAsArithmetic"/>: numeric, integer, or the
     /// category-polymorphic MAX/MIN family).</summary>
     private static bool AllowsMultipleArithmeticArguments(IntrinsicSig function) =>
         function.MaxArgs >= 2
-        && IntrinsicArgumentRules.FlagsAsArithmetic(function.Id, 0, function.MaxArgs) && IntrinsicArgumentRules.FlagsAsArithmetic(function.Id, 1, function.MaxArgs);
+        && function.FlagsAsArithmetic(0, function.MaxArgs) && function.FlagsAsArithmetic(1, function.MaxArgs);
 
     // ── FLAG-85 b CORRESPONDING (§2002:7.2.11.3 GR4b): an ADD, MOVE or SUBTRACT with the CORRESPONDING phrase, when
     //    "subscripting with other than a constant is specified on any of the operands". A constant is a numeric literal or a

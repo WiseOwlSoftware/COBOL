@@ -107,7 +107,7 @@ public sealed class ZeroLengthLiteralArgumentDriftTests
         foreach (string name in SpecFunctionsProhibitingZeroLengthArguments())
         {
             if (Adjudicated.ContainsKey(name)) continue;
-            if (IntrinsicFunctionNames.Named(name) is not { } function || !IntrinsicArgumentRules.Verified.TryGetValue(function, out var schema)
+            if (IntrinsicFunctionNames.Named(name) is not { } function || !ScreenedSchemas.ByFunction.TryGetValue(function, out var schema)
                 || !DeclaresZeroLengthRule(schema))
                 missing.Add(name);
         }
@@ -130,7 +130,7 @@ public sealed class ZeroLengthLiteralArgumentDriftTests
     [Fact]
     public void TheCitedClause_IsNotTheClassRulesClause()
     {
-        foreach (var (name, schema) in IntrinsicArgumentRules.Verified)
+        foreach (var (name, schema) in ScreenedSchemas.ByFunction)
         {
             foreach (var rule in schema.Positions.Concat(schema.Tail is { } t ? [t] : Array.Empty<ArgRule>()))
             {

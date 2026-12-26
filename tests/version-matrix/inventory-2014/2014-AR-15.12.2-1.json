@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.12.2-1",
  "rule-digest": "15e398a4ff6d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntegerViolation",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntegerViolation",
  "test-ref": "conformance:wiseowl/cases/15.13.3-Arguments-rules/pb8171_boolean_of_integer_zero; conformance:cases/15.13.3-Arguments-rules/pb65_boolean_wide; conformance:cases/_unassigned/pb58-boolint-arg1-fraction; conformance:cases/A.1-Implementor-defined-language-element-list/l1_argument_default_boolean_length",
  "notes": "§2014:15.12.2 AR1. A positive integer: pb65_boolean_wide and l1_argument_default_boolean_length print its bits. A non-integer: pb58-boolint-arg1-fraction is refused with COBOL1627. A negative integer: the line MINUS ONE of pb8171_boolean_of_integer_zero prints RAISED. Zero: the same case prints its result, by the determination docs/conformance/3/D-BOOLEAN-OF-INTEGER-ZERO.md."
 }

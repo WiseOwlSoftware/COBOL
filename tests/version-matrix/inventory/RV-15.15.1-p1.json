@@ -2,7 +2,7 @@
  "rule-id": "RV-15.15.1-p1",
  "rule-digest": "f43e35ebcf5b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#Char",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#Char",
  "test-ref": "conformance:cases/15.15-CHAR-function/RV-15_15_4-1",
  "editions": "85,2002,2014,2023",
  "notes": "§2023:15.15.1. Lines Z, Y, X, Q: CHAR follows the ordinal position in the program collating sequence.",

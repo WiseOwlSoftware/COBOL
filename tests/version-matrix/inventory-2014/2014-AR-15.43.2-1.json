@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.43.2-1",
  "rule-digest": "0e449d5e7ffa",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntegerViolation",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntegerViolation",
  "test-ref": "conformance:cases/15.43@2014-INTEGER-OF-DAY-function/2014-AR-15_43_2-1; conformance:cases/15.47-INTEGER-OF-DAY-function/AR-15_47_3-1; conformance:cases/_unassigned/pb58-integer-of-day-fraction; conformance:cases/15.46.3-Argument-rule/pb5130_integer_date_form_bounded",
  "notes": "§2014:15.43.2 AR1. Arms: year floor 1600 refused and 1601 accepted, DDD 365 and 366 by leap year, 367 and 000 refused, the placed case; accepted date from 2002, AR-15_47_3-1; year 10000, pb5130; non-integer argument refused, pb58-integer-of-day-fraction."
 }

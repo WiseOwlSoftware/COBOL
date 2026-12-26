@@ -89,10 +89,10 @@ public sealed class IntrinsicCitationConcordanceDriftTests
         @"""§2023:15\.[\d.]+(?: [A-Za-z]+ ?\d+[a-z]?\d?(?:/[A-Z]+\d+)*)?(?: \(via [^""]*\))?""", RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
     /// <summary>Every citation literal the generator read, as the C# reader reads it: the one pattern spelled twice (in Python and
-    /// here) cannot disagree, because each literal of the four sources translates at both editions without a missing row.</summary>
+    /// here) cannot disagree, because each literal of the sources translates at both editions without a missing row.</summary>
     [Theory]
     [InlineData("Binding/Procedure/Verbs/IntrinsicBinder.cs")]
-    [InlineData("Binding/IntrinsicArgumentRules.cs")]
+    [InlineData("Binding/IntrinsicCatalog.cs")]
     [InlineData("Binding/DateTimeFormatArgument.cs")]
     [InlineData("Binding/SpecialNamesBinder.cs")]
     public void EveryCitationLiteralOfTheSources_HasARow(string relative)

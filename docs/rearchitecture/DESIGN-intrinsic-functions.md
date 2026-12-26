@@ -73,7 +73,7 @@ With the runtime's messages the name literals number 1,027 in 46 files.
 |---|---|---|
 | The name is a function of an edition | `IntrinsicFunctionNames` (four lists) | data |
 | Type, arity, fold or runtime, domain, device form, length, value source | `IntrinsicCatalog` (`IntrinsicSig`) | data |
-| Argument classes, predicates, cross rule | `IntrinsicArgumentRules.Verified` (86) and `DeliberatelyUnscreened` (8) | data |
+| Argument classes, predicates, cross rule | `IntrinsicCatalog` (`IntrinsicSig.Arguments`: an `ArgSchema`, or `Unscreened` with its reason) | data |
 | Type rule of an argument-dependent function | `IntrinsicSig.Result`, `IntrinsicResultType.Resolve`, and `BindConvert` for CONVERT | data and code |
 | Keyword phrases, name arguments, folds | 12 bespoke binders in `IntrinsicBinder`, entered by name tests in `BindFunctionResult` | code |
 | What a phrase or a rule left on the call | 24 init-only properties of `BoundIntrinsicCall` (`TrimMode`, `FindLast`, `SubstituteModes`, `LengthInBytes`, …) | fields any call can carry |
@@ -89,7 +89,7 @@ With the runtime's messages the name literals number 1,027 in 46 files.
 
 | Fact | Places | What forces agreement |
 |---|---|---|
-| The set of functions | `IntrinsicFunctionNames`, `IntrinsicCatalog`, `IntrinsicArgumentRules`, each a total row function over `IntrinsicFunction`; the concordance | the build (CS8509) |
+| The set of functions | `IntrinsicFunctionNames`, `IntrinsicCatalog`, each a total row function over `IntrinsicFunction`; the concordance | the build (CS8509) |
 | A function used as a key | every table, label and predicate over `IntrinsicFunction` | the build: a misspelt member does not compile |
 | The carrier of a call | `FunctionCarrierLaw`, asked with what the binder knows of the arguments and with what the renderer knows | `FunctionCarrierLawTests` (the rendered carrier lies in the predicted ones); `NumericRenderer.AssertLane`, an internal error at compile time when it does not |
 | The carriers a function has a body on | `NumericProfile.Columns`; the bodies of its `NumericRecipe` | `FunctionRecipe.Checked`, when the recipe table is built |
@@ -466,8 +466,7 @@ rows with weaker checks, and there is no reader of it outside C#.
 
 ### 5.9 What is deleted
 
-`IntrinsicFunctionNames` (its row function), `IntrinsicSig` and `IntrinsicCatalog.Build`, `IntrinsicArgumentRules.Verified` and
-`DeliberatelyUnscreened`, `IntrinsicCarrierFacts`, `IntrinsicBind.Deferred`, the 24 properties of the call node, the citation regular
+`IntrinsicFunctionNames` (its row function), `IntrinsicSig` and `IntrinsicCatalog.Build`, `IntrinsicCarrierFacts`, `IntrinsicBind.Deferred`, the 24 properties of the call node, the citation regular
 expressions and renumbering tables, and the drift tests that hold one part of the compiler to another. Each goes in the step that
 removes the second home of the fact it guards. Three that carry "drift" in their name are tests of behavior and stay:
 `IntrinsicCarrierAgreementDriftTests` runs the runtime bodies of one function on several carriers and compares their values,
@@ -478,7 +477,7 @@ removes the second home of the fact it guards. Three that carry "drift" in their
 
 | Decision | In | This design |
 |---|---|---|
-| The catalog becomes `intrinsics.json` generating `IntrinsicCatalog.g.cs`; the argument schema joins the JSON row | `DESIGN-architecture-review.md` §8.3 (5) and the `IntrinsicArgumentRules` row of its table | Replaced: one hand-written C# row in `Editions` (§5.8). The content of the row is as decided there: arity, domain, windows, argument schema |
+| The catalog becomes `intrinsics.json` generating `IntrinsicCatalog.g.cs`; the argument schema joins the JSON row | `DESIGN-architecture-review.md` §8.3 (5) and the `IntrinsicArgumentRules` row of its table | Replaced: one hand-written C# row (§5.8), which carries the argument schema already; it moves to `Editions`. The content of the row is as decided there: arity, domain, windows, argument schema |
 | One binder per family (`DateTimeIntrinsicBinder`, …) behind `IIntrinsicFamilyBinder` | the same, (5) | Replaced: one positional binder and one binder per irregular format (§5.5). A family is not what decides how a function binds; its format is |
 | One renderer per family behind `IIntrinsicFamilyRenderer` | the same, the `IntrinsicRenderer` row | Replaced: one renderer per kind of recipe (§5.6) |
 | The row names no runtime member; lowering names bodies through `nameof` constants | the same, (5) | Kept |

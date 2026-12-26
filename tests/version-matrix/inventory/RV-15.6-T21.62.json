@@ -2,7 +2,7 @@
  "rule-id": "RV-15.6-T21.62",
  "rule-digest": "2a9df6a7f7aa",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15.68-NUMVAL-C-function/AR-15_68_3-5; conformance:cases/12.3.7-SPECIAL-NAMES/pb60_currency_sign_set; conformance:cases/15.67.3-Argument-rules/pb60_numval_one_scan; conformance:cases/15.6-Argument-types/RV-15_6-T21_62; conformance:cases/15.6-Argument-types/RV-15_6-T21_62-locale",
  "editions": "2002,2014,2023",
  "notes": "§2023:15.6 Table 21. Alphanumeric and national argument-1, currency-sign argument-2, LOCALE and ANYCASE, numeric value. Probe only, conforms: national currency-sign argument-2 (Nat2) (drafts/new-11/RV-15.6-T21.62.cob)."

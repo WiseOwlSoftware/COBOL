@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.67.2-3",
  "rule-digest": "9a229b27c2c7",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#CrossViolation; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#CrossBlock",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#CrossViolation; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#CrossBlock",
  "test-ref": "conformance:cases/15.67@2014-ORD-MIN-function/2014-AR-15_67_2-3; conformance:cases/15.59@2002-ORD-MIN-FUNCTION/g2-ord-min-class-and-position; conformance:cases/_unassigned/pb58-ordmin-cross; conformance:cases/15.59@2002-ORD-MIN-FUNCTION/g2-ord-min-national-numeric-with-national; conformance:cases/_unassigned/pb305_cross_argument_numeric_edited_85",
  "notes": "§2014:15.67.2 AR3. Arms: one class accepted (NUM, ALNUM, NAT lines of g2-ord-min-class-and-position); alphabetic with alphanumeric accepted (its MIX line); numeric-edited (class alphanumeric) with alphanumeric accepted (pb305); numeric with alphanumeric refused (pb58-ordmin-cross); national with numeric refused (g2-ord-min-national-numeric-with-national); alphanumeric with national refused (the placed case)."
 }

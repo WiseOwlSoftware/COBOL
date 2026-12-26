@@ -600,7 +600,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
         {
             NumX x = num.AsNum(ic.Args[i], ReceiverFor(ic, i), keepWide: true);
             x = StandardArgument(ic, x);
-            if (!IntrinsicArgumentRules.IsIntegerPosition(ic.Sig.Id, i)) return x;
+            if (!ic.Sig.IsIntegerPosition(i)) return x;
             if (x.Real) _floatsAtIntegerPositions[key] = x;
             return AtIntegerPosition(x, UndecidedIntegerSite(ic, i));
         }
@@ -727,7 +727,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     {
         if (ic.Args[i] is not BoundFieldOperand { Place: TableAllPlace all }) return (lowered ? RawArg(ic, i) : RawWideArg(ic, i)).Shape;
         var element = num.ReadShape(all);
-        if (IntrinsicArgumentRules.IsIntegerPosition(ic.Sig.Id, i) && (element.Real || element.Dec || element.Scale != 0))
+        if (ic.Sig.IsIntegerPosition(i) && (element.Real || element.Dec || element.Scale != 0))
             throw new InvalidOperationException($"FUNCTION {ic.Sig.Name}: the table(ALL) argument {i + 1} at an integer position has elements of scale {element.Scale}, "
                 + "which the enumeration takes without the type-6 intake");
         return element;
@@ -1552,7 +1552,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// character source formats (§2023:15.19.3 names no class, and §2023:15.3 Table 21 lists Num1 for CONVERT).
     /// The literal renders through the ONE <c>OperandCharacters.AsString</c> image (raw source text — correct for
     /// §2023:15.18.4 RV1; r3's value conditions are NOT the renderer's to enforce and stay recorded on the
-    /// DeliberatelyUnscreened rows). Never a blanket route — the drift test pins the caller set.</summary>
+    /// ArgumentRule.Unscreened rows). Never a blanket route — the drift test pins the caller set.</summary>
     private EmitExpr StrNum(BoundOperand op) => op.Accept(_strArgNum ??= new StrArgVisitor(this, admitNumeric: true));
     private StrArgVisitor? _strArgNum;
 

@@ -892,7 +892,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // from the context — so the non-neutral arguments are the context, and they are what chooses the body.
         // With every argument neutral (`FUNCTION MAX(ZERO ZERO)`) there is no such context and the numeric reading
         // stands, which is both GR4's first-listed value and §2023:8.8.1.1's.
-        bool comparesStrings = IntrinsicArgumentRules.SchemaOf(sig.Id) is { IsPolymorphic: true } && args.Count > 0
+        bool comparesStrings = sig.Schema is { IsPolymorphic: true } && args.Count > 0
             && args.All(a => IsStringOperand(a) || IsClassNeutralOperand(a))
             && args.Any(IsStringOperand);
 
@@ -1291,7 +1291,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>The LOCALE functions (§2023:15.51 LOCALE-COMPARE, §2023:15.52 LOCALE-DATE, §2023:15.53 LOCALE-TIME, §2023:15.54
     /// LOCALE-TIME-FROM-SECONDS; DESIGN-locale-facility §4.7/§4.8): <c>( argument… [ locale-name-1 ] )</c>
-    /// — the leading positions bind as operands (their §15.x.3 class/width rules screened by the row's Verified
+    /// — the leading positions bind as operands (their §15.x.3 class/width rules screened by the row's argument
     /// schema), and the optional LAST position is a LOCALE-NAME (§2023:15.3 argument type 8; §2023:15.51.3 AR4 / §2023:15.52.3 AR3 /
     /// §2023:15.53.3 AR4 / §2023:15.54.3 AR2 — "shall be associated with a locale in the SPECIAL-NAMES paragraph"), resolved in
     /// the SPECIAL-NAMES locale table to the ONE <see cref="LocaleRef"/>. A word in that position that is not a
@@ -1303,7 +1303,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // The operand positions before the trailing locale-name (ArgClass.LocaleName).
         // The row's arity is the operand count plus the optional locale-name, which
         // IntrinsicArgumentClassDriftTests.EachLocaleFunctionRow_IsItsOperandsAndOneOptionalLocaleName holds together.
-        int operandCount = IntrinsicArgumentRules.SchemaOf(sig.Id)!.OperandCount;
+        int operandCount = sig.Schema!.OperandCount;
         if (RowArityRefused(sig, argCtxs.Count, IntrinsicCitations.Rule(ctx.Edition.Edition, LocaleFunctionClauses(sig.Id).Format)))
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} arity");
         var operands = new List<BoundOperand>(operandCount);
@@ -1356,7 +1356,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>UPPER-CASE / LOWER-CASE with the LOCALE phrase (§2023:15.97.2 / §2023:15.57.2 — <c>( argument-1 [ LOCALE
     /// locale-name-1 ] )</c>): argument-1 binds as the operand (§2023:15.97.3 AR1 / §2023:15.57.3 AR1 through the
-    /// row's Verified schema), the keyword LOCALE must be followed by exactly one locale-name declared by a
+    /// row's argument schema), the keyword LOCALE must be followed by exactly one locale-name declared by a
     /// SPECIAL-NAMES LOCALE clause (COBOL1664 otherwise — the ONE undeclared-locale-name diagnostic), which rides
     /// the bound node's <see cref="BoundIntrinsicCall.Locale"/>.</summary>
     private BoundExpr BindCaseFunctionWithLocale(IntrinsicSig sig, IReadOnlyList<Core.FunctionArgumentContext> argCtxs)
@@ -1736,7 +1736,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
 
             // §2023:15.19.3 AR4/r5/r6/r7 — the source-format keys what argument-1's STORAGE must hold, and the static
             // half of each rule is its REPRESENTATION (IntrinsicArgumentRules.StaticUsageOf — the keyword-dependent
-            // axis the ordinal ArgSchema cannot express; DeliberatelyUnscreened["CONVERT"] records the disposition).
+            // axis the ordinal ArgSchema cannot express; the catalog row's ArgumentRule.Unscreened records the disposition).
             // r4 names the axis outright ("a valid string of hexadecimal digits of display or national usage");
             // r5 wants "a valid string of characters from the program's alphanumeric coded character set", and its
             // NOTE ("distinct from simply requiring the string to be of class alphanumeric") cuts by representation,
@@ -2281,7 +2281,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     }
 
     /// <summary>
-    /// Screen every argument's CLASS against the function's ONE argument schema (<see cref="IntrinsicArgumentRules.Verified"/>;
+    /// Screen every argument's CLASS against the function's ONE argument schema (<see cref="IntrinsicSig.Schema"/>;
     /// ISO §2023:15.3 argument types).
     /// </summary>
     /// <remarks>
@@ -2334,11 +2334,11 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // definitions permit one — §2023:15.50.4 RV7/r8 (LENGTH) and §2023:15.14.4 RV6/r7 (BYTE-LENGTH) define the
         // variable-length-group value — so every other function rejects one, tested by the
         // §2023:8.5.1.12.1 definition (IsVariableLengthGroup — an ODO group is FIXED-length and stays legal).
-        // Placed BEFORE the Verified early-return: a
+        // Placed BEFORE the no-schema early-return: a
         // deliberately-unscreened function is unscreened for CLASS, not for this shape rule.
         // An operand is named by the number the general format gives it (ArgSchema.NumberOf), which its place in the list is not
         // where an optional name stands before it.
-        var schema = IntrinsicArgumentRules.SchemaOf(sig.Id);
+        var schema = sig.Schema;
         // Every rule below is of a POSITION in the list as a table(ALL) writes it out (ArgSchema.WrittenOut).
         var written = ArgSchema.WrittenOut(schema, args).ToList();
         if (sig.Id is not (IntrinsicFunction.Length or IntrinsicFunction.ByteLength))
@@ -2353,7 +2353,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             }
 
         // ⛔ Driven by the SPEC-VERIFIED table, the function's one argument schema (an unaudited per-function hint would declare
-        // BYTE-LENGTH "s" where §2023:15.14.3 admits any class, and default an empty row to numeric, rejecting legal programs). A function absent from Verified is not
+        // BYTE-LENGTH "s" where §2023:15.14.3 admits any class, and default an empty row to numeric, rejecting legal programs). A function with no schema is not
         // screened, so this can only ever ADD rejections that a cited §15 rule demands. `schema.At(i)` counts OPERANDS: a
         // name position its binder consumed (an ordering-name, a locale-name) is no operand.
         var refusedPositions = new HashSet<int>();

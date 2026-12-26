@@ -87,7 +87,7 @@ internal static class NativeArithmeticOperations
     //     operator. For example, IF (A = 1)"; §2002:8.8.4.1.1.3 "the comparison proceeds by the rules of native arithmetic" when
     //     an operand is a native item) or is an argument of a function;
     //   - a numeric or integer function outside them, asked over the
-    //     arguments the function's argument schema makes arithmetic operands (IntrinsicArgumentRules.FlagsAsArithmetic).
+    //     arguments the function's argument schema makes arithmetic operands (IntrinsicSig.FlagsAsArithmetic).
     // A sole operand written as a subscript or reference-modification position selects an occurrence or a character and
     // performs no arithmetic, so it is no operation. The outermost operation asks for all of its nested operands.
 
@@ -134,7 +134,7 @@ internal static class NativeArithmeticOperations
     {
         if (arg.fnArgPhraseWord() is not null) return false;   // LEADING, LAST, START …: a word of the function's format, no operand
         (ParserRuleContext? reference, int position, int count) = ArgumentPosition(arg);
-        if (reference is not null && facts.IntrinsicOf(reference) is { } function) return IntrinsicArgumentRules.FlagsAsArithmetic(function.Id, position, count);
+        if (reference is not null && facts.IntrinsicOf(reference) is { } function) return function.FlagsAsArithmetic(position, count);
         // A subscript is a position of the data reference that writes it; an argument of a user-defined function is none.
         return reference is not CobolParserCore.FunctionCallContext && HasOperator(arg);
     }

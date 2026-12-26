@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.76.2-1",
  "rule-digest": "5e4a69b9f544",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Admissible; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#CheckArgumentClasses",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Admissible; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#CheckArgumentClasses",
  "test-ref": "conformance:cases/15.81.4-Returned-value-rule/pb9_reserved_intrinsic_names; conformance:cases/15.7.4-Returned-value-rule/pb2_float_argument_exact_family; conformance:cases/15.66@2002-SIGN-FUNCTION/g2-sign-alphanumeric-argument",
  "notes": "§2014:15.76.2 AR1: numeric (signed display, float) accepted; an alphanumeric argument alone refused (g2-sign-alphanumeric-argument, COBOL1627 at 2014)."
 }

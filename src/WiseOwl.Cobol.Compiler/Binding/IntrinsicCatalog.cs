@@ -1,254 +1,12 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Frozen;
-using WiseOwl.Cobol.Compiler.Binding.Bound;
-using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Editions.Intrinsics;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Editions.Intrinsics;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
-/// <summary>The ISO §2023:15.2 function-type classification — THE return-type column of the catalog (deep-dive D1):
-/// Integer → scale-0 native integer; Numeric → exact NumX (unscaled long + scale) or double for the §2023:15.4.1
-/// floating-math family; Alphanumeric/National → string; Boolean → bool; Index → occurrence number.</summary>
-public enum IntrinsicType { Alphanumeric, Boolean, National, Numeric, Integer, Index }
-
-/// <summary>The §2023:15.3 arity model: a fixed argument count, optional trailing arguments (e.g. the RANDOM seed,
-/// NUMVAL-C's currency), or a variable-length list (the statistical functions).</summary>
-public enum IntrinsicArity { Fixed, OptionalTrailing, Variadic }
-
-/// <summary>The rational VALUE domain a §15.x.3 "The value of argument-1 shall be …" rule states for a §2023:15.4.1
-/// binary64-family row. §2023:15.3 AR14
-/// makes a value outside it EC-ARGUMENT-FUNCTION, and the renderer screens it on the EXACT operand before the
-/// binary64 conversion (<c>CobolIntrinsics.DomainScaled</c> / <c>DomainDec</c> / <c>DomainReal</c>), because a
-/// correctly-rounded conversion moves a value across the bound. <c>IntrinsicArgumentDomainDriftTests</c> derives
-/// the column from the standard's own rule text, so a new row with such a rule cannot omit it.</summary>
-public enum IntrinsicDomain { None, ClosedUnit, NonNegative, Positive, AboveMinusOne }
-
-/// <summary>⛔ THE DESCRIPTION OF A NUMERIC FUNCTION'S RETURNED-VALUE ITEM, as DISPLAY shows it under
-/// <c>--numeric-display decimal</c> (ISO §2023:15.4 puts the returned value in "a temporary elementary data
-/// item" and §2023:15.4.1 leaves its characteristics to the implementor, so CLAUDE.md rule 1's precedence adopts the description
-/// GnuCOBOL 3.2.0 gives each function's temporary; docs/CONFORMANCE.md DOC-A.1-92). One column, so the next function is
-/// automatic: <see cref="Value"/> is right for every function whose temporary GnuCOBOL derives from the value alone
-/// (<c>CobolNum.DeviceFunctionText</c>), and a function that is anything else says so on its row.
-/// <c>FunctionDeviceFormDriftTests</c> pins the set of rows that say so.</summary>
-public enum FunctionDeviceForm
-{
-    /// <summary>The temporary is described by the returned value alone (<c>cob_alloc_field</c>): ordinary integer and
-    /// numeric functions, the default.</summary>
-    Value,
-    /// <summary>The returned value IS the content of an argument (§2023:15.7.1 ABS, §2023:15.59.4 RV1 MAX, §2023:15.63.4 RV1 MIN,
-    /// §2023:15.61 MEDIAN, §2023:15.60 MEAN of one argument), so the temporary is a copy of that argument's item
-    /// (<c>FunctionValueField</c>); a MEAN of several arguments is a computed value (<see cref="Value"/>).</summary>
-    Argument,
-    /// <summary>The temporary is an UNSIGNED DISPLAY item of exactly <see cref="IntrinsicSig.DeviceDigits"/> digit
-    /// positions (DATE-OF-INTEGER, DAY-OF-INTEGER).</summary>
-    FixedDigits,
-    /// <summary>The call FOLDS at bind time into a numeric literal (LENGTH, BYTE-LENGTH of a fixed item - the two folds
-    /// GnuCOBOL makes too), which DISPLAY shows as written; an unfolded call (a run-time length) is <see cref="Value"/>.</summary>
-    Literal,
-}
-
-/// <summary>How a catalog row binds: <see cref="Runtime"/> — a runtime body; <see cref="Fold"/> — a
-/// compile-time fold; <see cref="Deferred"/> — the renderer's never-hit backstop (P11 drove the backlog to
-/// zero and it stays only so an unregistered row fails LOUD).
-/// <para>⚠ There is no <c>Unsupported</c> member: every A.4.9 element is implemented (owner decision Q1;
-/// DESIGN-locale-facility §12 T1–T7), so the locale rows bind <see cref="Runtime"/>, and an
-/// enum case with zero rows is a lookup nobody reads (feedback_a_dead_lookup_is_also_unverified).</para></summary>
-public enum IntrinsicBind { Runtime, Fold, Deferred }
-
-/// <summary>The number of character positions an alphanumeric or national function's returned value has, where its definition
-/// fixes it at compile time: "The number of character positions in this data item is specified in the function
-/// definition" (§1989:A.2.3 GR1 for the 1989 module's alphanumeric functions). <see cref="Positions"/> is a constant count (CHAR's
-/// one, CURRENT-DATE's 21), <see cref="OfArgument1"/> the length of argument-1 (LOWER-CASE, UPPER-CASE, REVERSE: "the same length
-/// as argument-1"); the default is neither, a length only the run time knows or one this table does not state, which every static
-/// size reader (<c>IntrinsicBinder.KnownWidth</c>) answers as unknown.</summary>
-public readonly record struct IntrinsicResultLength(int? Positions, bool OfArgument1)
-{
-    /// <summary>The most character positions a returned value of run-time length can have, where the definition says so as a number (the 31 of
-    /// EXCEPTION-STATUS). EXCEPTION-STATEMENT's 31 is that of the editions whose FLAG-85 asks it, 2002 and 2014 (§2014:15.29.2 RV2); 2023 has 63.</summary>
-    public int? AtMost { get; private init; }
-
-    /// <summary>The arguments a returned value of run-time length is never longer than.</summary>
-    public IntrinsicLengthBound LongestOf { get; private init; }
-
-    /// <summary>Whether the returned value can have no character positions although no argument is a zero-length item: TRIM of spaces
-    /// (§2014:15.89.3 RV4).</summary>
-    public bool CanBeEmpty { get; private init; }
-
-    /// <summary>A returned value of exactly <paramref name="positions"/> character positions.</summary>
-    public static IntrinsicResultLength Fixed(int positions) => new(positions, false);
-
-    /// <summary>A returned value as long as argument-1.</summary>
-    public static IntrinsicResultLength SameAsArgument1 => new(null, true) { LongestOf = IntrinsicLengthBound.Argument1 };
-
-    /// <summary>A returned value of at most <paramref name="positions"/> character positions, whose own count an edition or the run time fixes.</summary>
-    public static IntrinsicResultLength UpTo(int positions) => new(null, false) { AtMost = positions };
-
-    /// <summary>A returned value of run-time length made of argument-1's characters, or of one character for each of them.</summary>
-    public static IntrinsicResultLength UpToArgument1 => new(null, false) { LongestOf = IntrinsicLengthBound.Argument1 };
-
-    /// <summary>TRIM's: argument-1 without the characters it removes, which can be all of them.</summary>
-    public static IntrinsicResultLength PartOfArgument1 => UpToArgument1 with { CanBeEmpty = true };
-
-    /// <summary>MAX's and MIN's: the content of one of the arguments.</summary>
-    public static IntrinsicResultLength OfOneArgument => new(null, false) { LongestOf = IntrinsicLengthBound.EveryArgument };
-}
-
-/// <summary>Which arguments bound the length of a returned value (<see cref="IntrinsicResultLength.LongestOf"/>).</summary>
-public enum IntrinsicLengthBound
-{
-    /// <summary>None: the definition bounds it by no argument.</summary>
-    None,
-
-    /// <summary>Argument-1.</summary>
-    Argument1,
-
-    /// <summary>The longest of the arguments.</summary>
-    EveryArgument,
-}
-
-/// <summary>
-/// One catalog row (deep-dive D2 — the SINGLE source of result-category truth). The row carries NO argument-class column:
-/// a function's §15.x.3 argument rules, position by position, are its ONE schema
-/// (<c>IntrinsicArgumentRules.Verified</c>, an <c>ArgClass</c> per position), which the class screen, the binder's bespoke
-/// arms (the MAX/MIN polymorphism, the locale-name position) and the FLAG-NATIVE-ARITHMETIC pass all ask. The row's former
-/// <c>ArgKinds</c> character string was a second, unaudited declaration of the same fact keyed by the same codes, and the
-/// two disagreed (BYTE-LENGTH declared "s" where §2023:15.14.3 admits any class; FIND-STRING's "sssii" was its written
-/// phrase words, not its arguments).
-/// <paramref name="DomainRule"/> is the COBOL-2023 rule of the row's <see cref="IntrinsicDomain"/>
-/// and <paramref name="DomainRule1989"/> the NUMBER of the 1989 amendment's rule (the <c>n</c> of §1989:A.2.x.3 ARn; the paragraph x is
-/// <see cref="IntrinsicCatalog.Paragraph1989"/>'s, never written here), the run-time screen's message citing the
-/// compilation's edition's through <c>IntrinsicCitations.DomainRule</c>; <c>IntrinsicArgumentDomainDriftTests</c>
-/// reads both from their texts. The D8 edition window is no column of the row: it is <see cref="IntrinsicFunctionNames"/>'s, the list of
-/// the function names by edition that the front end reads too, and <see cref="Window"/> carries it (enforced by the binder
-/// against <c>--std</c> with a per-edition diagnostic). <paramref name="ValueSource"/> says what fixes the returned value
-/// (<see cref="IntrinsicValueSource"/>).
-/// <para>⛔ THE ROW NAMES NO RUNTIME MEMBER. The function's identity is <see cref="Id"/>, and every
-/// consumer keys on it: the bound layer's carrier rules (<c>IntrinsicCarrierRules</c>, <c>FunctionValueLane</c>) and the backend's
-/// arms (<c>IntrinsicRenderer</c>, <c>FunctionDeviceText</c>), which name each body they emit through the <c>nameof</c>-anchored <c>IntrinsicBody</c> constants.</para>
-/// </summary>
-public readonly record struct IntrinsicSig(
-    IntrinsicType Type, IntrinsicArity Arity, int MinArgs, int MaxArgs,
-    IntrinsicBind Bind,
-    IntrinsicResultRule Result = IntrinsicResultRule.Fixed,
-    IntrinsicDomain Domain = IntrinsicDomain.None, string? DomainRule = null, int? DomainRule1989 = null,
-    FunctionDeviceForm DeviceForm = FunctionDeviceForm.Value, int DeviceDigits = 0,
-    IntrinsicResultLength Length = default,
-    IntrinsicValueSource ValueSource = IntrinsicValueSource.Arguments,
-    string? ArgumentsIntroducedBy = null)
-{
-    /// <summary>The function the row is of, set where the catalog takes the row.</summary>
-    public IntrinsicFunction Id { get; init; }
-
-    /// <summary>Is the function of the §2023:15.4.1 floating-math family, which computes in binary64 (<see cref="NumericProfile.Family"/>)?</summary>
-    internal bool IsOfTheBinary64Family => NumericProfiles.Of(Id)?.Family is NativeFamily.Binary64;
-
-    /// <summary>The function's name as the standard spells it, for a message.</summary>
-    public string Name => IntrinsicFunctionNames.NameOf(Id);
-
-    /// <summary>⛔ DOES THE FUNCTION'S DEFINITION AT <paramref name="edition"/> PERMIT ARGUMENTS — the precondition of
-    /// §2023:8.4.3.2.3 SR6 (§2002:8.4.2.2.2 SR4, §2014:8.4.2.2.2 SR6), under which the '(' after the name is ALWAYS the argument
-    /// list. The DEFINITION is the edition's: a function whose arguments a later edition added (<see cref="ArgumentsIntroducedBy"/>,
-    /// the construct row that introduced them: EXCEPTION-FILE's and EXCEPTION-FILE-N's file-connector argument, new in 2023,
-    /// §2023:15.28.2, where §2002:15.23.1 and §2014:15.25.1 print no argument) takes none below that edition, so there
-    /// <c>FUNCTION EXCEPTION-FILE (1:2)</c> is a reference-modified function-identifier.</summary>
-    public bool PermitsArgumentsAt(EditionInfo edition) =>
-        MaxArgs > 0 && (ArgumentsIntroducedBy is null || ConstructRegistry.IsAvailable(edition, ArgumentsIntroducedBy));
-
-    /// <summary>Is the function an intrinsic-function-name of the edition <paramref name="dialectLevel"/> — inside
-    /// its D8 window (<see cref="Window"/>)? The REPOSITORY's <c>FUNCTION ALL
-    /// INTRINSIC</c> list is the §2023:8.11 names OF THAT EDITION: Annex E.2 item 13 names seven functions whose names
-    /// it prohibits as user-defined words only from 2023 on.</summary>
-    public bool IsDefinedAt(int dialectLevel) => Window.IsInForceAt(dialectLevel);
-
-    /// <summary>The function's D8 edition window (<see cref="IntrinsicFunctionNames.WindowOf"/>, set where the catalog takes the row): the
-    /// availability and the verdict the binder's edition gate reports (COBOL1502 / COBOL1503, at the severity every windowed catalog
-    /// shares) are the window's, never a comparison written here.</summary>
-    public EditionWindow Window { get; init; }
-
-    /// <summary>The edition that introduced the function (85 = the 1989 Intrinsic Function Module amendment, part of the CCVS-85 corpus).</summary>
-    public int IntroducedIn => Window.IntroducedIn;
-
-    /// <summary>The edition that removed the function, or null: no edition has removed one.</summary>
-    public int? RemovedIn => Window.RemovedIn;
-
-    /// <summary>The row's argument-domain rule (<see cref="Domain"/>) as the run-time screen's message cites it at <paramref name="edition"/>,
-    /// through the one citation path of an intrinsic argument rule (<see cref="IntrinsicCitations.DomainRule"/>). The
-    /// back end asks the row, the fact it already reads, rather than the binder's citation class (DESIGN-architecture-review §8.1).</summary>
-    public string DomainRuleAt(EditionInfo edition) => IntrinsicCitations.DomainRule(edition, this);
-
-
-    /// <summary>Does the function's DEFINITION "permit an argument to be repeated a variable number of times"
-    /// (ISO §2023:15.3 — the precondition for the ALL subscript in an argument)? True exactly when the
-    /// §15.x.2 general format carries an ellipsis (<c>{ argument-1 } …</c>, <c>argument-2 …</c>, <c>[ argument-2 ] …</c>),
-    /// which is the same fact the row's UNBOUNDED <see cref="MaxArgs"/> records — the equivalence is pinned against
-    /// the spec's formats by <c>IntrinsicRepeatedArgumentDriftTests</c>, so this is a derivation, not a second column.
-    /// (CONVERT and FIND-STRING are Variadic through their PHRASE words and repeat nothing: MaxArgs 4 and 3.)</summary>
-    public bool RepeatsAnArgument => MaxArgs == int.MaxValue;
-
-    /// <summary>The data category of the function result (§2023:15.2 → §2023:8.4.2) — what MOVE/comparison/DISPLAY consult.
-    /// <para>
-    /// ⚠ For a row whose <see cref="Result"/> rule is not <see cref="IntrinsicResultRule.Fixed"/> this is the
-    /// DECLARED type's category, which is only the answer for a call whose arguments select that row of the
-    /// §15.x.1 table. The binder resolves the call's actual type through
-    /// <c>IntrinsicResultType.Resolve</c> and stores the resulting category on the bound node — read
-    /// <c>BoundIntrinsicCall.ResultCategory</c>, not this, when a call is in hand.
-    /// </para></summary>
-    public PicCategory ResultCategory => CategoryOf(Type);
-
-    /// <summary>THE §2023:15.2-type → §2023:8.4.2-category mapping, in ONE place so the declared and the argument-resolved
-    /// paths cannot disagree. A NATIONAL-type function's result IS category national (§2023:15.2 type 4 — NATIONAL-OF
-    /// §2023:15.66.1: "the type of the function is national"), and a BOOLEAN-type function's result IS class/category
-    /// boolean with implicit usage bit (§2023:15.2 GR2; §2023:8.5.2.5 GR4 lists "a boolean function"), so the
-    /// §2023:14.9.25.3 Table-16 legality and the string channels see the correct class — never an alphanumeric or
-    /// numeric fold.
-    /// <para>
-    /// ⚠ INTEGER, NUMERIC and INDEX all fold to <see cref="PicCategory.Numeric"/> here. That is correct for every
-    /// consumer that exists today — the distinctions are §2023:15.2 TYPE distinctions with no category of their own in
-    /// §2023:8.4.2 — and it is exactly why <c>IntrinsicResultType.Resolve</c> returns an
-    /// <see cref="IntrinsicType"/> rather than a category: the standard's classification survives the fold.
-    /// </para></summary>
-    public static PicCategory CategoryOf(IntrinsicType type) => type switch
-    {
-        IntrinsicType.National => PicCategory.National,
-        IntrinsicType.Alphanumeric => PicCategory.Alphanumeric,
-        IntrinsicType.Boolean => PicCategory.Boolean,
-        _ => PicCategory.Numeric,
-    };
-
-    /// <summary>⛔ THE USAGE ISO §2023:15.2 GIVES A FUNCTION'S RESULT, in ONE place, asked by the category
-    /// that <see cref="CategoryOf"/> folds the §2023:15.2 type to. §2023:15.2 GR1 "Alphanumeric functions have an implicit usage
-    /// display", 2) "Boolean functions have an implicit usage bit" and 3) "National functions have an implicit usage
-    /// national"; 4) numeric, 5) integer and 6) index functions state NO usage (only an operational sign and the shape
-    /// of the value), so they answer <see langword="null"/> — a rule worded "described implicitly or explicitly as
-    /// usage display or national" (STRING §2023:14.9.43.3 SR1, INSPECT §2023:14.9.22.3 SR2) therefore does not admit them.</summary>
-    public static Usage? ImplicitUsageOf(PicCategory resultCategory) => resultCategory switch
-    {
-        PicCategory.Alphanumeric => Usage.Display,
-        PicCategory.National => Usage.National,
-        PicCategory.Boolean => Usage.Bit,
-        _ => null,
-    };
-}
-
-/// <summary>⛔ WHAT FIXES A FUNCTION'S RETURNED VALUE: the type 6 classifier reads two references of a function as ONE
-/// term only when its arguments fix its value (<c>IntrinsicArgumentRules.SameTerm</c>), so <c>FUNCTION SQRT (N) - FUNCTION SQRT (N)</c>
-/// cancels and <c>FUNCTION RANDOM - FUNCTION RANDOM</c> does not. Every catalogued function is held to a reviewed source by
-/// <c>IntrinsicValueSourceDriftTests</c>, so a function added later states it.</summary>
-public enum IntrinsicValueSource
-{
-    /// <summary>The arguments fix the value: two references over the same arguments return the same value.</summary>
-    Arguments,
-
-    /// <summary>The arguments fix the value only when argument-3 is written: an omitted argument-3 is the current year
-    /// (§2023:15.100.3 AR5; DATE-TO-YYYYMMDD and DAY-TO-YYYYDDD by reference to it).</summary>
-    ArgumentsOrCurrentYear,
-
-    /// <summary>The run unit's state fixes the value, which can differ between two references in one statement: RANDOM's sequence,
-    /// the clock, the time of compilation and the last exception raised.</summary>
-    RunUnitState,
-}
+using static ArgSchema;
 
 /// <summary>
 /// The ONE declarative intrinsic-function table (ISO §2023:15.6 summary of functions; deep-dive D2 — replaces the
@@ -349,70 +107,194 @@ public static class IntrinsicCatalog
     {
         // ── The 1989 Intrinsic Function Module (IntroducedIn 85 — the NIST IF101A..IF142A surface) ──────────
         // §2023:15.4.1 floating-math family (NativeFamily.Binary64: double + FromDouble quantization).
-        IntrinsicFunction.Acos => new(IntrinsicType.Numeric, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime, Domain: IntrinsicDomain.ClosedUnit, DomainRule: "§2023:15.8.3 rule 2", DomainRule1989: 2),    // §2023:15.8
-        IntrinsicFunction.Asin => new(IntrinsicType.Numeric, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime, Domain: IntrinsicDomain.ClosedUnit, DomainRule: "§2023:15.10.3 rule 2", DomainRule1989: 2),  // §2023:15.10
-        IntrinsicFunction.Atan => new(IntrinsicType.Numeric, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime),           // §2023:15.11
-        IntrinsicFunction.Cos => new(IntrinsicType.Numeric, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime),             // §2023:15.20
-        IntrinsicFunction.Sin => new(IntrinsicType.Numeric, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime),             // §2023:15.82
-        IntrinsicFunction.Tan => new(IntrinsicType.Numeric, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime),             // §2023:15.89
-        IntrinsicFunction.Sqrt => new(IntrinsicType.Numeric, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime, Domain: IntrinsicDomain.NonNegative, DomainRule: "§2023:15.84.3 rule 2", DomainRule1989: 2),           // §2023:15.84
-        IntrinsicFunction.Log => new(IntrinsicType.Numeric, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime, Domain: IntrinsicDomain.Positive, DomainRule: "§2023:15.55.3 rule 2", DomainRule1989: 2),             // §2023:15.55
-        IntrinsicFunction.Log10 => new(IntrinsicType.Numeric, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime, Domain: IntrinsicDomain.Positive, DomainRule: "§2023:15.56.3 rule 2", DomainRule1989: 2),         // §2023:15.56
-        IntrinsicFunction.Annuity => new(IntrinsicType.Numeric, IntrinsicArity.Fixed, 2, 2, IntrinsicBind.Runtime, Domain: IntrinsicDomain.NonNegative, DomainRule: "§2023:15.9.3 rule 2", DomainRule1989: 2),    // §2023:15.9
-        IntrinsicFunction.PresentValue => new(IntrinsicType.Numeric, IntrinsicArity.Variadic, 2, Unbounded, IntrinsicBind.Runtime, Domain: IntrinsicDomain.AboveMinusOne, DomainRule: "§2023:15.74.3 rule 2", DomainRule1989: 2), // §2023:15.74
-        IntrinsicFunction.Random => new(IntrinsicType.Numeric, IntrinsicArity.OptionalTrailing, 0, 1, IntrinsicBind.Runtime, ValueSource: IntrinsicValueSource.RunUnitState),      // §2023:15.75
-        IntrinsicFunction.StandardDeviation => new(IntrinsicType.Numeric, IntrinsicArity.Variadic, 1, Unbounded, IntrinsicBind.Runtime), // §2023:15.86
-        IntrinsicFunction.Variance => new(IntrinsicType.Numeric, IntrinsicArity.Variadic, 1, Unbounded, IntrinsicBind.Runtime),          // §2023:15.98
+        IntrinsicFunction.Acos => new(IntrinsicType.Numeric, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime,   // §2023:15.8
+            Uniform(ArgClass.Numeric, "§2023:15.8.3 AR1"),   // shall be of class numeric
+            Domain: IntrinsicDomain.ClosedUnit, DomainRule: "§2023:15.8.3 rule 2", DomainRule1989: 2),
+        IntrinsicFunction.Asin => new(IntrinsicType.Numeric, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime,   // §2023:15.10
+            Uniform(ArgClass.Numeric, "§2023:15.10.3 AR1"),   // shall be of class numeric
+            Domain: IntrinsicDomain.ClosedUnit, DomainRule: "§2023:15.10.3 rule 2", DomainRule1989: 2),
+        IntrinsicFunction.Atan => new(IntrinsicType.Numeric, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime,   // §2023:15.11
+            Uniform(ArgClass.Numeric, "§2023:15.11.3 AR1")),   // shall be of class numeric
+        IntrinsicFunction.Cos => new(IntrinsicType.Numeric, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime,   // §2023:15.20
+            Uniform(ArgClass.Numeric, "§2023:15.20.3 AR1")),   // shall be of class numeric
+        IntrinsicFunction.Sin => new(IntrinsicType.Numeric, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime,   // §2023:15.82
+            Uniform(ArgClass.Numeric, "§2023:15.82.3 AR1")),   // shall be of class numeric
+        IntrinsicFunction.Tan => new(IntrinsicType.Numeric, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime,   // §2023:15.89
+            Uniform(ArgClass.Numeric, "§2023:15.89.3 AR1")),   // shall be of class numeric
+        IntrinsicFunction.Sqrt => new(IntrinsicType.Numeric, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime,   // §2023:15.84
+            Uniform(ArgClass.Numeric, "§2023:15.84.3 AR1"),   // shall be of class numeric
+            Domain: IntrinsicDomain.NonNegative, DomainRule: "§2023:15.84.3 rule 2", DomainRule1989: 2),
+        IntrinsicFunction.Log => new(IntrinsicType.Numeric, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime,   // §2023:15.55
+            Uniform(ArgClass.Numeric, "§2023:15.55.3 AR1"),   // shall be of class numeric
+            Domain: IntrinsicDomain.Positive, DomainRule: "§2023:15.55.3 rule 2", DomainRule1989: 2),
+        IntrinsicFunction.Log10 => new(IntrinsicType.Numeric, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime,   // §2023:15.56
+            Uniform(ArgClass.Numeric, "§2023:15.56.3 AR1"),   // shall be of class numeric
+            Domain: IntrinsicDomain.Positive, DomainRule: "§2023:15.56.3 rule 2", DomainRule1989: 2),
+        // §2023:15.9.3 AR1 — argument-1 class numeric; r3 — "Argument-2 shall be a positive integer": a per-position
+        // schema (a Uniform Numeric row would let ANNUITY(0.05, 12.50) through, a non-integer period count).
+        IntrinsicFunction.Annuity => new(IntrinsicType.Numeric, IntrinsicArity.Fixed, 2, 2, IntrinsicBind.Runtime,   // §2023:15.9
+            Schema("§2023:15.9.3 AR1/AR3", [ArgClass.Numeric, ArgClass.Integer]),
+            Domain: IntrinsicDomain.NonNegative, DomainRule: "§2023:15.9.3 rule 2", DomainRule1989: 2),
+        IntrinsicFunction.PresentValue => new(IntrinsicType.Numeric, IntrinsicArity.Variadic, 2, Unbounded, IntrinsicBind.Runtime,   // §2023:15.74
+            Uniform(ArgClass.Numeric, "§2023:15.74.3 AR1"),   // argument-1 and argument-2 class numeric
+            Domain: IntrinsicDomain.AboveMinusOne, DomainRule: "§2023:15.74.3 rule 2", DomainRule1989: 2),
+        // ⛔ RANDOM's argument is §2023:15.3 type 6, INTEGER — Table 21 prints "Int1" — and r1 ("class numeric") is
+        // only the class half of it, with r2 ("zero or a positive integer") the value half (a
+        // Numeric row would let `FUNCTION RANDOM(FUNCTION SQRT(4))` compile although §2023:8.4.3.2.3 SR11 bars a numeric
+        // function from an integer operand position). The Table 21 drift test holds every Int position to Integer.
+        IntrinsicFunction.Random => new(IntrinsicType.Numeric, IntrinsicArity.OptionalTrailing, 0, 1, IntrinsicBind.Runtime,   // §2023:15.75
+            Uniform(ArgClass.Integer, "§2023:15.75.3 AR1/AR2"),
+            ValueSource: IntrinsicValueSource.RunUnitState),
+        // The statistical trio — "Argument-1 shall be of class numeric" (variadic tail form):
+        IntrinsicFunction.StandardDeviation => new(IntrinsicType.Numeric, IntrinsicArity.Variadic, 1, Unbounded, IntrinsicBind.Runtime,   // §2023:15.86
+            Uniform(ArgClass.Numeric, "§2023:15.86.3 AR1")),
+        IntrinsicFunction.Variance => new(IntrinsicType.Numeric, IntrinsicArity.Variadic, 1, Unbounded, IntrinsicBind.Runtime,   // §2023:15.98
+            Uniform(ArgClass.Numeric, "§2023:15.98.3 AR1")),
 
         // Exact numeric / integer family (unscaled Int128 at a known scale — deep-dive D1).
-        IntrinsicFunction.Factorial => new(IntrinsicType.Integer, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime), // §2023:15.36
-        IntrinsicFunction.Integer => new(IntrinsicType.Integer, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime),       // §2023:15.44
-        IntrinsicFunction.IntegerPart => new(IntrinsicType.Integer, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime), // §2023:15.49
-        IntrinsicFunction.Mod => new(IntrinsicType.Integer, IntrinsicArity.Fixed, 2, 2, IntrinsicBind.Runtime),      // §2023:15.64
-        IntrinsicFunction.Rem => new(IntrinsicType.Numeric, IntrinsicArity.Fixed, 2, 2, IntrinsicBind.Runtime),      // §2023:15.77
-        IntrinsicFunction.Max => new(IntrinsicType.Numeric, IntrinsicArity.Variadic, 1, Unbounded, IntrinsicBind.Runtime, Result: IntrinsicResultRule.FollowsUniformArguments, DeviceForm: FunctionDeviceForm.Argument, Length: IntrinsicResultLength.OfOneArgument),  // §2023:15.59.1
-        IntrinsicFunction.Min => new(IntrinsicType.Numeric, IntrinsicArity.Variadic, 1, Unbounded, IntrinsicBind.Runtime, Result: IntrinsicResultRule.FollowsUniformArguments, DeviceForm: FunctionDeviceForm.Argument, Length: IntrinsicResultLength.OfOneArgument),  // §2023:15.63.1
-        IntrinsicFunction.OrdMax => new(IntrinsicType.Integer, IntrinsicArity.Variadic, 1, Unbounded, IntrinsicBind.Runtime), // §2023:15.71
-        IntrinsicFunction.OrdMin => new(IntrinsicType.Integer, IntrinsicArity.Variadic, 1, Unbounded, IntrinsicBind.Runtime), // §2023:15.72
-        IntrinsicFunction.Sum => new(IntrinsicType.Numeric, IntrinsicArity.Variadic, 1, Unbounded, IntrinsicBind.Runtime, Result: IntrinsicResultRule.IntegerFollowsAllArguments),  // §2023:15.88.1
-        IntrinsicFunction.Mean => new(IntrinsicType.Numeric, IntrinsicArity.Variadic, 1, Unbounded, IntrinsicBind.Runtime, DeviceForm: FunctionDeviceForm.Argument), // §2023:15.60
-        IntrinsicFunction.Median => new(IntrinsicType.Numeric, IntrinsicArity.Variadic, 1, Unbounded, IntrinsicBind.Runtime, DeviceForm: FunctionDeviceForm.Argument), // §2023:15.61
-        IntrinsicFunction.Midrange => new(IntrinsicType.Numeric, IntrinsicArity.Variadic, 1, Unbounded, IntrinsicBind.Runtime), // §2023:15.62
-        IntrinsicFunction.Range => new(IntrinsicType.Numeric, IntrinsicArity.Variadic, 1, Unbounded, IntrinsicBind.Runtime, Result: IntrinsicResultRule.IntegerFollowsAllArguments), // §2023:15.76.1
-        IntrinsicFunction.Numval => new(IntrinsicType.Numeric, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime),       // §2023:15.67
-        IntrinsicFunction.NumvalC => new(IntrinsicType.Numeric, IntrinsicArity.OptionalTrailing, 1, 2, IntrinsicBind.Runtime), // §2023:15.68
+        // ⚠ PARTIAL by construction: §2023:15.36.3 AR1 is "an integer GREATER THAN OR EQUAL TO ZERO". The Integer kind
+        // screens the CLASS half (§2023:15.3 type 6); the VALUE half is a run-time property this compile-time
+        // screen cannot see, so FACTORIAL(-1) still passes here and is EC-ARGUMENT-FUNCTION's business.
+        IntrinsicFunction.Factorial => new(IntrinsicType.Integer, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime,   // §2023:15.36
+            Uniform(ArgClass.Integer, "§2023:15.36.3 AR1")),   // shall be an integer (>= 0 is a value rule)
+        IntrinsicFunction.Integer => new(IntrinsicType.Integer, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime,   // §2023:15.44
+            Uniform(ArgClass.Numeric, "§2023:15.44.3 AR1")),   // shall be of class numeric
+        IntrinsicFunction.IntegerPart => new(IntrinsicType.Integer, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime,   // §2023:15.49
+            Uniform(ArgClass.Numeric, "§2023:15.49.3 AR1")),   // shall be of class numeric
+        IntrinsicFunction.Mod => new(IntrinsicType.Integer, IntrinsicArity.Fixed, 2, 2, IntrinsicBind.Runtime,   // §2023:15.64
+            Uniform(ArgClass.Integer, "§2023:15.64.3 AR1")),   // argument-1 and argument-2 integers
+        IntrinsicFunction.Rem => new(IntrinsicType.Numeric, IntrinsicArity.Fixed, 2, 2, IntrinsicBind.Runtime,   // §2023:15.77
+            Uniform(ArgClass.Numeric, "§2023:15.77.3 AR1")),   // argument-1 and argument-2 class numeric
+        // §2023:15.59.3 / §2023:15.63.3 AR1 is the NEGATIVE class list (Polymorphic); r2 is the list-wide agreement. Both halves
+        // fire: `FUNCTION MAX(1 "A")` would be accepted if every argument passed its own position's
+        // check while the LIST was illegal.
+        // r1's "nor shall it be a strongly-typed group item" is the NotStrongGroup predicate and r3's "argument-1 shall
+        // not be a zero-length literal" the NoZeroLengthClause.
+        IntrinsicFunction.Max => new(IntrinsicType.Numeric, IntrinsicArity.Variadic, 1, Unbounded, IntrinsicBind.Runtime,   // §2023:15.59.1
+            Uniform(ArgClass.Polymorphic, "§2023:15.59.3 AR1", CrossArgRule.AllSameClass, "§2023:15.59.3 AR2", "§2023:15.59.3 AR3")
+                .WithTailPredicate(ArgPredicate.NotStrongGroup("§2023:15.59.3 AR1")),
+            Result: IntrinsicResultRule.FollowsUniformArguments, DeviceForm: FunctionDeviceForm.Argument, Length: IntrinsicResultLength.OfOneArgument),
+        IntrinsicFunction.Min => new(IntrinsicType.Numeric, IntrinsicArity.Variadic, 1, Unbounded, IntrinsicBind.Runtime,   // §2023:15.63.1
+            Uniform(ArgClass.Polymorphic, "§2023:15.63.3 AR1", CrossArgRule.AllSameClass, "§2023:15.63.3 AR2", "§2023:15.63.3 AR3")
+                .WithTailPredicate(ArgPredicate.NotStrongGroup("§2023:15.63.3 AR1")),
+            Result: IntrinsicResultRule.FollowsUniformArguments, DeviceForm: FunctionDeviceForm.Argument, Length: IntrinsicResultLength.OfOneArgument),
+        // r1's negative class list (Polymorphic) + "nor shall it be a strongly-typed group item" (the predicate);
+        // r2 no zero-length literal; r3 all-same-class (ORD-MAX/ORD-MIN carry the cross rule MAX
+        // and MIN carry: one arm of a two-arm dispatch).
+        IntrinsicFunction.OrdMax => new(IntrinsicType.Integer, IntrinsicArity.Variadic, 1, Unbounded, IntrinsicBind.Runtime,   // §2023:15.71
+            Uniform(ArgClass.Polymorphic, "§2023:15.71.3 AR1", CrossArgRule.AllSameClass, "§2023:15.71.3 AR3", "§2023:15.71.3 AR2")
+                .WithTailPredicate(ArgPredicate.NotStrongGroup("§2023:15.71.3 AR1"))),
+        IntrinsicFunction.OrdMin => new(IntrinsicType.Integer, IntrinsicArity.Variadic, 1, Unbounded, IntrinsicBind.Runtime,   // §2023:15.72
+            Uniform(ArgClass.Polymorphic, "§2023:15.72.3 AR1", CrossArgRule.AllSameClass, "§2023:15.72.3 AR3", "§2023:15.72.3 AR2")
+                .WithTailPredicate(ArgPredicate.NotStrongGroup("§2023:15.72.3 AR1"))),
+        IntrinsicFunction.Sum => new(IntrinsicType.Numeric, IntrinsicArity.Variadic, 1, Unbounded, IntrinsicBind.Runtime,   // §2023:15.88.1
+            Uniform(ArgClass.Numeric, "§2023:15.88.3 AR1"),
+            Result: IntrinsicResultRule.IntegerFollowsAllArguments),
+        IntrinsicFunction.Mean => new(IntrinsicType.Numeric, IntrinsicArity.Variadic, 1, Unbounded, IntrinsicBind.Runtime,   // §2023:15.60
+            Uniform(ArgClass.Numeric, "§2023:15.60.3 AR1"),   // shall be of class numeric
+            DeviceForm: FunctionDeviceForm.Argument),
+        IntrinsicFunction.Median => new(IntrinsicType.Numeric, IntrinsicArity.Variadic, 1, Unbounded, IntrinsicBind.Runtime,   // §2023:15.61
+            Uniform(ArgClass.Numeric, "§2023:15.61.3 AR1"),   // shall be of class numeric
+            DeviceForm: FunctionDeviceForm.Argument),
+        IntrinsicFunction.Midrange => new(IntrinsicType.Numeric, IntrinsicArity.Variadic, 1, Unbounded, IntrinsicBind.Runtime,   // §2023:15.62
+            Uniform(ArgClass.Numeric, "§2023:15.62.3 AR1")),   // shall be of class numeric
+        IntrinsicFunction.Range => new(IntrinsicType.Numeric, IntrinsicArity.Variadic, 1, Unbounded, IntrinsicBind.Runtime,   // §2023:15.76.1
+            Uniform(ArgClass.Numeric, "§2023:15.76.3 AR1"),   // shall be of class numeric
+            Result: IntrinsicResultRule.IntegerFollowsAllArguments),
+        // The NUMVAL family — argument-1 "an alphanumeric or national literal or … data item":
+        // ⛔ CATEGORY vs CLASS, ROW BY ROW. §2023:15.67.3 AR1 / §2023:15.69.3 AR1 say "an alphanumeric or
+        // national … data item" and §2023:15.68.3 AR1 says "of category alphanumeric or national": the CATEGORY
+        // column (§2023:8.5.2.1's closing sentence; §2023:8.5.2.3 GR4 / §2023:8.5.2.10 GR4 name the data item by category), so
+        // the edited categories are out — the CharacterCategory predicate. §2023:15.93.3 AR1 and §2023:15.95.3 AR1 say "a
+        // data item of CLASS alphanumeric or national", which Table 2 gives numeric-edited (display), so the
+        // two TEST- twins of the class-worded kind carry NO predicate; the golden
+        // `l1_test_numval_f_class_screen` pins that admission.
+        IntrinsicFunction.Numval => new(IntrinsicType.Numeric, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime,   // §2023:15.67
+            Uniform(ArgClass.AlphanumericOrNational, "§2023:15.67.3 AR1").WithTailPredicate(ArgPredicate.CharacterCategory("§2023:15.67.3 AR1"))),
+        // §2023:15.68.3 AR1 makes argument-1 "of category alphanumeric or national"; r2 makes argument-2 "of the
+        // same class as argument-1" — a cross-argument rule, so the currency string cannot be national while
+        // the subject is alphanumeric. ⚠ The screen runs BEFORE the §2023:15.68.3 AR3 default-currency injection,
+        // deliberately: that operand is compiler-supplied, not written by the user, and screening it would
+        // report a class disagreement on source that contains no argument-2 at all.
+        IntrinsicFunction.NumvalC => new(IntrinsicType.Numeric, IntrinsicArity.OptionalTrailing, 1, 2, IntrinsicBind.Runtime,   // §2023:15.68
+            Schema("§2023:15.68.3 AR1/AR2", [ArgClass.AlphanumericOrNational, ArgClass.AlphanumericOrNational], cross: CrossArgRule.MatchArgument1,
+                crossClause: "§2023:15.68.3 AR2")
+                .WithPredicate(0, ArgPredicate.CharacterCategory("§2023:15.68.3 AR1"))),
 
         // Character family + LENGTH/ORD.
-        IntrinsicFunction.Char => new(IntrinsicType.Alphanumeric, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime, Length: IntrinsicResultLength.Fixed(1)),      // §2023:15.15
-        IntrinsicFunction.Ord => new(IntrinsicType.Integer, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime),             // §2023:15.70
-        IntrinsicFunction.Length => new(IntrinsicType.Integer, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Fold, DeviceForm: FunctionDeviceForm.Literal),          // §2023:15.50 (D7 compile-time fold)
-        IntrinsicFunction.LowerCase => new(IntrinsicType.Alphanumeric, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime, Result: IntrinsicResultRule.FollowsArgument1, Length: IntrinsicResultLength.SameAsArgument1), // §2023:15.57.1
-        IntrinsicFunction.UpperCase => new(IntrinsicType.Alphanumeric, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime, Result: IntrinsicResultRule.FollowsArgument1, Length: IntrinsicResultLength.SameAsArgument1), // §2023:15.97.1
-        IntrinsicFunction.Reverse => new(IntrinsicType.Alphanumeric, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime, Result: IntrinsicResultRule.FollowsArgument1, Length: IntrinsicResultLength.SameAsArgument1), // §2023:15.78.1
+        IntrinsicFunction.Char => new(IntrinsicType.Alphanumeric, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime,   // §2023:15.15
+            Uniform(ArgClass.Integer, "§2023:15.15.3 AR1"),   // shall be an integer
+            Length: IntrinsicResultLength.Fixed(1)),
+        // §2023:15.70.3 AR1 is ONE sentence with TWO halves — "shall be ONE CHARACTER POSITION IN LENGTH and shall
+        // be of category alphabetic, alphanumeric, or national".
+        // …and "of CATEGORY alphabetic, alphanumeric, or national" — a category wording, so the edited categories
+        // (a one-position PIC Z item is class alphanumeric and category numeric-edited) are out.
+        // From 2002: the 1989 module says "class alphabetic or alphanumeric" (§1989:A.2.31.3 AR1), and the 1985
+        // alphanumeric class holds the edited categories (§1985:IV.4.3.3), so at --std 85 a one-character PIC Z item is
+        // an ORD argument.
+        IntrinsicFunction.Ord => new(IntrinsicType.Integer, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime,   // §2023:15.70
+            Uniform(ArgClass.AlphabeticAlphanumericOrNational, "§2023:15.70.3 AR1").WithTailPredicate(ArgPredicate.ExactWidth(1, "§2023:15.70.3 AR1"))
+                .WithTailPredicate(ArgPredicate.CharacterCategory("§2023:15.70.3 AR1", since: 2002))),
+        IntrinsicFunction.Length => new(IntrinsicType.Integer, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Fold,   // §2023:15.50 (D7 compile-time fold)
+            new ArgumentRule.Unscreened("§2023:15.50.3 r1 admits an alphanumeric/national/boolean literal, a data item of ANY class or category, a based entry, or a type-name — nothing a class screen could reject; BindLengthFamily owns it"),
+            DeviceForm: FunctionDeviceForm.Literal),
+        // §2023:15.57.3 AR1 / §2023:15.97.3 AR1 are ONE sentence with TWO halves — "of class alphabetic, alphanumeric, or
+        // national" (the class) AND "at least one character position in length" (the width predicate), as REVERSE's is.
+        IntrinsicFunction.LowerCase => new(IntrinsicType.Alphanumeric, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime,   // §2023:15.57.1
+            Uniform(ArgClass.AlphabeticAlphanumericOrNational, "§2023:15.57.3 AR1").WithTailPredicate(ArgPredicate.MinWidth(1, "§2023:15.57.3 AR1")),
+            Result: IntrinsicResultRule.FollowsArgument1, Length: IntrinsicResultLength.SameAsArgument1),
+        IntrinsicFunction.UpperCase => new(IntrinsicType.Alphanumeric, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime,   // §2023:15.97.1
+            Uniform(ArgClass.AlphabeticAlphanumericOrNational, "§2023:15.97.3 AR1").WithTailPredicate(ArgPredicate.MinWidth(1, "§2023:15.97.3 AR1")),
+            Result: IntrinsicResultRule.FollowsArgument1, Length: IntrinsicResultLength.SameAsArgument1),
+        // §2023:15.78.3 AR1 — class alphabetic/alphanumeric/national AND "at least one character position in
+        // length" (the width half).
+        IntrinsicFunction.Reverse => new(IntrinsicType.Alphanumeric, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime,   // §2023:15.78.1
+            Uniform(ArgClass.AlphabeticAlphanumericOrNational, "§2023:15.78.3 AR1").WithTailPredicate(ArgPredicate.MinWidth(1, "§2023:15.78.3 AR1")),
+            Result: IntrinsicResultRule.FollowsArgument1, Length: IntrinsicResultLength.SameAsArgument1),
 
         // Date/time family (CobolDate; integer date form §2023:15.5.2).
-        IntrinsicFunction.CurrentDate => new(IntrinsicType.Alphanumeric, IntrinsicArity.Fixed, 0, 0, IntrinsicBind.Runtime, Length: IntrinsicResultLength.Fixed(21), ValueSource: IntrinsicValueSource.RunUnitState), // §2023:15.21
-        IntrinsicFunction.WhenCompiled => new(IntrinsicType.Alphanumeric, IntrinsicArity.Fixed, 0, 0, IntrinsicBind.Fold, Length: IntrinsicResultLength.Fixed(21), ValueSource: IntrinsicValueSource.RunUnitState),  // §2023:15.99 (compile-time constant, r2)
-        IntrinsicFunction.DateOfInteger => new(IntrinsicType.Integer, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime, DeviceForm: FunctionDeviceForm.FixedDigits, DeviceDigits: 8), // §2023:15.22
-        IntrinsicFunction.DayOfInteger => new(IntrinsicType.Integer, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime, DeviceForm: FunctionDeviceForm.FixedDigits, DeviceDigits: 7),   // §2023:15.24
-        IntrinsicFunction.IntegerOfDate => new(IntrinsicType.Integer, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime), // §2023:15.46
-        IntrinsicFunction.IntegerOfDay => new(IntrinsicType.Integer, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime),   // §2023:15.47
+        IntrinsicFunction.CurrentDate => new(IntrinsicType.Alphanumeric, IntrinsicArity.Fixed, 0, 0, IntrinsicBind.Runtime,   // §2023:15.21
+            Uniform(ArgClass.None, "§2023:15.21.2 — no arguments"),
+            Length: IntrinsicResultLength.Fixed(21), ValueSource: IntrinsicValueSource.RunUnitState),
+        IntrinsicFunction.WhenCompiled => new(IntrinsicType.Alphanumeric, IntrinsicArity.Fixed, 0, 0, IntrinsicBind.Fold,   // §2023:15.99 (compile-time constant, r2)
+            Uniform(ArgClass.None, "§2023:15.99.2 — no arguments"),
+            Length: IntrinsicResultLength.Fixed(21), ValueSource: IntrinsicValueSource.RunUnitState),
+        // The date family — §2023:15.6 Table 21 types every argument Int (§2023:15.3 type 6):
+        IntrinsicFunction.DateOfInteger => new(IntrinsicType.Integer, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime,   // §2023:15.22
+            Uniform(ArgClass.Integer, "§2023:15.22.3 AR1"),   // a value in integer date form
+            DeviceForm: FunctionDeviceForm.FixedDigits, DeviceDigits: 8),
+        IntrinsicFunction.DayOfInteger => new(IntrinsicType.Integer, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime,   // §2023:15.24
+            Uniform(ArgClass.Integer, "§2023:15.24.3 AR1"),   // a value in integer date form
+            DeviceForm: FunctionDeviceForm.FixedDigits, DeviceDigits: 7),
+        IntrinsicFunction.IntegerOfDate => new(IntrinsicType.Integer, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime,   // §2023:15.46
+            Uniform(ArgClass.Integer, "§2023:15.46.3 AR1")),   // an integer of the form YYYYMMDD
+        IntrinsicFunction.IntegerOfDay => new(IntrinsicType.Integer, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime,   // §2023:15.47
+            Uniform(ArgClass.Integer, "§2023:15.47.3 AR1")),   // an integer of the form YYYYDDD
 
         // ── COBOL-2002 additions (every row binds Runtime or Fold; IntrinsicBindDriftTests holds it) ─────────
         // ABS is a 2002 function (ISO/IEC 1989:2002 Annex F.2 item 78 heads the new-function list with it), NOT a
         // 2014 one: the introduction of every row is IntrinsicFunctionNames', held to the committed per-edition introduction
         // lists by IntrinsicIntroductionDriftTests.
-        IntrinsicFunction.Abs => new(IntrinsicType.Numeric, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime, Result: IntrinsicResultRule.IntegerFollowsArgument1, DeviceForm: FunctionDeviceForm.Argument),     // §2023:15.7.1
-        IntrinsicFunction.E => new(IntrinsicType.Numeric, IntrinsicArity.Fixed, 0, 0, IntrinsicBind.Runtime),                 // §2023:15.27
-        IntrinsicFunction.Pi => new(IntrinsicType.Numeric, IntrinsicArity.Fixed, 0, 0, IntrinsicBind.Runtime),               // §2023:15.73
-        IntrinsicFunction.Exp => new(IntrinsicType.Numeric, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime),            // §2023:15.34
-        IntrinsicFunction.Exp10 => new(IntrinsicType.Numeric, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime),        // §2023:15.35
-        IntrinsicFunction.Sign => new(IntrinsicType.Integer, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime),       // §2023:15.81
-        IntrinsicFunction.FractionPart => new(IntrinsicType.Numeric, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime), // §2023:15.42
+        IntrinsicFunction.Abs => new(IntrinsicType.Numeric, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime,   // §2023:15.7.1
+            Uniform(ArgClass.Numeric, "§2023:15.7.3 AR1"),   // shall be of class numeric
+            Result: IntrinsicResultRule.IntegerFollowsArgument1, DeviceForm: FunctionDeviceForm.Argument),
+        IntrinsicFunction.E => new(IntrinsicType.Numeric, IntrinsicArity.Fixed, 0, 0, IntrinsicBind.Runtime,   // §2023:15.27
+            Uniform(ArgClass.None, "§2023:15.27.2 — no arguments")),
+        IntrinsicFunction.Pi => new(IntrinsicType.Numeric, IntrinsicArity.Fixed, 0, 0, IntrinsicBind.Runtime,   // §2023:15.73
+            Uniform(ArgClass.None, "§2023:15.73.2 — no arguments")),
+        IntrinsicFunction.Exp => new(IntrinsicType.Numeric, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime,   // §2023:15.34
+            Uniform(ArgClass.Numeric, "§2023:15.34.3 AR1")),   // shall be of class numeric
+        IntrinsicFunction.Exp10 => new(IntrinsicType.Numeric, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime,   // §2023:15.35
+            Uniform(ArgClass.Numeric, "§2023:15.35.3 AR1")),   // shall be of class numeric
+        IntrinsicFunction.Sign => new(IntrinsicType.Integer, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime,   // §2023:15.81
+            Uniform(ArgClass.Numeric, "§2023:15.81.3 AR1")),   // shall be of class numeric
+        IntrinsicFunction.FractionPart => new(IntrinsicType.Numeric, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime,   // §2023:15.42
+            Uniform(ArgClass.Numeric, "§2023:15.42.3 AR1")),   // shall be of the class numeric
         // BOOLEAN-OF-INTEGER (§2023:15.13) — argument-1's binary value as a boolean item of argument-2 positions
         // (rightmost = low-order digit; zero-filled or TRUNCATED ON THE LEFT — the result is arg-1 mod
         // 2^arg-2, Annex D.10). A boolean function result IS class/category boolean (§2023:15.2 GR2).
-        IntrinsicFunction.BooleanOfInteger => new(IntrinsicType.Boolean, IntrinsicArity.Fixed, 2, 2, IntrinsicBind.Runtime), // §2023:15.13
+        IntrinsicFunction.BooleanOfInteger => new(IntrinsicType.Boolean, IntrinsicArity.Fixed, 2, 2, IntrinsicBind.Runtime,   // §2023:15.13
+            Uniform(ArgClass.Integer, "§2023:15.13.3 AR1/AR2")),   // both arguments positive integers
         // BYTE-LENGTH (§2023:15.14) — a COMPILE-TIME FOLD like LENGTH (§2023:15.50), but counting BYTES, not character
         // positions (the D7 distinction). The per-usage byte widths are IMPLEMENTOR-DEFINED (§2023:13.18.60.4 GR4/6/7/
         // 8/11/12; §2023:8.1.2) — WiseOwl COBOL pins them in DataItem.ByteWidth (documented in INTRINSICS_DESIGN):
@@ -420,38 +302,81 @@ public static class IntrinsicCatalog
         // representation), 2 bytes/position for NATIONAL (UTF-16, D-N1), the binary/packed StorageWidth,
         // 4/8 for the float trio, 8 for index/pointer/object-reference carriers. Runtime-length shapes
         // (ref-mod / ODO / ANY LENGTH) stay loud by name (§2023:15.14.4 RV2/r5, the LENGTH discipline).
-        IntrinsicFunction.ByteLength => new(IntrinsicType.Integer, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Fold, DeviceForm: FunctionDeviceForm.Literal),   // §2023:15.14 (byte size ≠ FUNCTION LENGTH, D7); the runtime body serves the runtime-length shapes
+        IntrinsicFunction.ByteLength => new(IntrinsicType.Integer, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Fold,   // §2023:15.14 (byte size ≠ FUNCTION LENGTH, D7); the runtime body serves the runtime-length shapes
+            new ArgumentRule.Unscreened("§2023:15.14.3 r1 admits an argument of ANY class or category"),
+            DeviceForm: FunctionDeviceForm.Literal),
         // CHAR-NATIONAL (§2023:15.16) — the national twin of CHAR: the character at the 1-based ordinal position of
         // the NATIONAL program collating sequence (native UTF-16 order; a non-native ALPHABET … FOR NATIONAL
         // sequence rides the CollateNat/__COLLATE_NAT channel, P10 Step 4). Result class national (§2023:15.16.1).
-        IntrinsicFunction.CharNational => new(IntrinsicType.National, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime),  // §2023:15.16
+        IntrinsicFunction.CharNational => new(IntrinsicType.National, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime,   // §2023:15.16
+            Uniform(ArgClass.Integer, "§2023:15.16.3 AR1")),   // shall be an integer
         // The Y2K windowing trio (§2023:15.23/§2023:15.25/§2023:15.100) — ONE windowing core (CobolDate.YearToYyyy); the
         // composite pair is defined BY REFERENCE to it (§2023:15.23.4 RV1 / §2023:15.25.4 RV1). The window is ALWAYS 100
         // years ending at maximum-year = argument-2 + argument-3 (argument-2 = a SIGNED offset, default 50 —
         // NOT a window size; argument-3 defaults to the year at EXECUTION time, §2023:15.100.3 AR5).
-        IntrinsicFunction.DateToYyyymmdd => new(IntrinsicType.Integer, IntrinsicArity.OptionalTrailing, 1, 3, IntrinsicBind.Runtime, ValueSource: IntrinsicValueSource.ArgumentsOrCurrentYear), // §2023:15.23
-        IntrinsicFunction.DayToYyyyddd => new(IntrinsicType.Integer, IntrinsicArity.OptionalTrailing, 1, 3, IntrinsicBind.Runtime, ValueSource: IntrinsicValueSource.ArgumentsOrCurrentYear),   // §2023:15.25
-        IntrinsicFunction.YearToYyyy => new(IntrinsicType.Integer, IntrinsicArity.OptionalTrailing, 1, 3, IntrinsicBind.Runtime, ValueSource: IntrinsicValueSource.ArgumentsOrCurrentYear),     // §2023:15.100
+        IntrinsicFunction.DateToYyyymmdd => new(IntrinsicType.Integer, IntrinsicArity.OptionalTrailing, 1, 3, IntrinsicBind.Runtime,   // §2023:15.23
+            Schema("§2023:15.23.3 AR1/AR2/AR4", [ArgClass.Integer, ArgClass.Integer, ArgClass.Integer]),   // positive integer < 1000000; integer; integer 1600<x<10000
+            ValueSource: IntrinsicValueSource.ArgumentsOrCurrentYear),
+        IntrinsicFunction.DayToYyyyddd => new(IntrinsicType.Integer, IntrinsicArity.OptionalTrailing, 1, 3, IntrinsicBind.Runtime,   // §2023:15.25
+            Schema("§2023:15.25.3 AR1/AR2/AR4", [ArgClass.Integer, ArgClass.Integer, ArgClass.Integer]),   // positive integer < 100000; integer; integer 1600<x<10000
+            ValueSource: IntrinsicValueSource.ArgumentsOrCurrentYear),
+        IntrinsicFunction.YearToYyyy => new(IntrinsicType.Integer, IntrinsicArity.OptionalTrailing, 1, 3, IntrinsicBind.Runtime,   // §2023:15.100
+            Schema("§2023:15.100.3 AR1/AR2/AR4", [ArgClass.Integer, ArgClass.Integer, ArgClass.Integer]),   // nonnegative integer < 100; integer; integer 1600<x<10000
+            ValueSource: IntrinsicValueSource.ArgumentsOrCurrentYear),
         // DISPLAY-OF (§2023:15.26) / NATIONAL-OF (§2023:15.66) — the sanctioned national↔alphanumeric repertoire pair
         // (P10 national wave). Argument-2 is a one-character SUBSTITUTION CHARACTER (§2023:15.26.3 AR2 / §2023:15.66.3 AR2 —
         // the 2023 text names no codeset facility), so both argument forms are fully implemented.
-        IntrinsicFunction.DisplayOf => new(IntrinsicType.Alphanumeric, IntrinsicArity.OptionalTrailing, 1, 2, IntrinsicBind.Runtime, Length: IntrinsicResultLength.UpToArgument1),   // §2023:15.26
-        IntrinsicFunction.NationalOf => new(IntrinsicType.National, IntrinsicArity.OptionalTrailing, 1, 2, IntrinsicBind.Runtime, Length: IntrinsicResultLength.UpToArgument1),     // §2023:15.66
-        IntrinsicFunction.ExceptionFile => new(IntrinsicType.Alphanumeric, IntrinsicArity.OptionalTrailing, 0, 1, IntrinsicBind.Runtime, ValueSource: IntrinsicValueSource.RunUnitState, ArgumentsIntroducedBy: Constructs.ExceptionFileArgument2023), // §2023:15.28 (no-arg form r1; the 2023 file-connector-arg form renders loud — VCR row 68)
+        IntrinsicFunction.DisplayOf => new(IntrinsicType.Alphanumeric, IntrinsicArity.OptionalTrailing, 1, 2, IntrinsicBind.Runtime,   // §2023:15.26
+            new ArgumentRule.Unscreened("§2023:15.26.3 r1/r2 (national argument-1; a one-character alphabetic/alphanumeric argument-2) are enforced by CheckRepertoireArgs, a static width included; a width only the run knows is CobolIntrinsics.DisplayOf's"),
+            Length: IntrinsicResultLength.UpToArgument1),
+        IntrinsicFunction.NationalOf => new(IntrinsicType.National, IntrinsicArity.OptionalTrailing, 1, 2, IntrinsicBind.Runtime,   // §2023:15.66
+            new ArgumentRule.Unscreened("§2023:15.66.3 r1/r2/r3 (alphabetic/alphanumeric argument-1; a one-character national argument-2; no zero-length literal) are enforced by CheckRepertoireArgs, a static width included; a width only the run knows is CobolIntrinsics.NationalOf's"),
+            Length: IntrinsicResultLength.UpToArgument1),
+        IntrinsicFunction.ExceptionFile => new(IntrinsicType.Alphanumeric, IntrinsicArity.OptionalTrailing, 0, 1, IntrinsicBind.Runtime,   // §2023:15.28 (no-arg form r1; the 2023 file-connector-arg form renders loud — VCR row 68)
+            new ArgumentRule.Unscreened("§2023:15.28.3 r1 — the optional argument is a FILE-CONNECTOR NAME (a word, not an operand); BindExceptionFile resolves it against the FDs"),
+            ValueSource: IntrinsicValueSource.RunUnitState, ArgumentsIntroducedBy: Constructs.ExceptionFileArgument2023),
         // The EXCEPTION-* family renders the runtime last-exception register (EcFunctions, the §11 EC model).
         // The -N national twins — EXCEPTION-FILE-N §2023:15.29 / EXCEPTION-LOCATION-N §2023:15.31, the ONLY two ISO
         // defines (no -N exists for EXCEPTION-STATEMENT/-STATUS) — are the same renderings projected national
         // through the ONE NationalOf repertoire translator (P10 Step-11 EC-N wave); their National type rows
         // carry the category-national result. EXCEPTION-FILE-N's 2023 file-connector-argument form (§2023:15.29.4
         // r2, E.3.3 item 26) renders loud like the base's — VCR row 69, PHASE-13 Step 9.
-        IntrinsicFunction.ExceptionFileN => new(IntrinsicType.National, IntrinsicArity.OptionalTrailing, 0, 1, IntrinsicBind.Runtime, ValueSource: IntrinsicValueSource.RunUnitState, ArgumentsIntroducedBy: Constructs.ExceptionFileNArgument2023),   // §2023:15.29
-        IntrinsicFunction.ExceptionLocation => new(IntrinsicType.Alphanumeric, IntrinsicArity.Fixed, 0, 0, IntrinsicBind.Runtime, ValueSource: IntrinsicValueSource.RunUnitState),  // §2023:15.30
-        IntrinsicFunction.ExceptionLocationN => new(IntrinsicType.National, IntrinsicArity.Fixed, 0, 0, IntrinsicBind.Runtime, ValueSource: IntrinsicValueSource.RunUnitState),   // §2023:15.31
-        IntrinsicFunction.ExceptionStatement => new(IntrinsicType.Alphanumeric, IntrinsicArity.Fixed, 0, 0, IntrinsicBind.Runtime, ValueSource: IntrinsicValueSource.RunUnitState, Length: IntrinsicResultLength.UpTo(31)), // §2023:15.32
-        IntrinsicFunction.ExceptionStatus => new(IntrinsicType.Alphanumeric, IntrinsicArity.Fixed, 0, 0, IntrinsicBind.Runtime, ValueSource: IntrinsicValueSource.RunUnitState, Length: IntrinsicResultLength.UpTo(31)),    // §2023:15.33
-        IntrinsicFunction.HighestAlgebraic => new(IntrinsicType.Numeric, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Fold, Result: IntrinsicResultRule.IntegerFollowsArgument1), // §2023:15.43.1 (compile-time PICTURE fold)
-        IntrinsicFunction.LowestAlgebraic => new(IntrinsicType.Numeric, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Fold, Result: IntrinsicResultRule.IntegerFollowsArgument1),  // §2023:15.58.1 (compile-time PICTURE fold)
-        IntrinsicFunction.IntegerOfBoolean => new(IntrinsicType.Integer, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime), // §2023:15.45 — the unsigned MSB-first value of the bit configuration (r1)
+        IntrinsicFunction.ExceptionFileN => new(IntrinsicType.National, IntrinsicArity.OptionalTrailing, 0, 1, IntrinsicBind.Runtime,   // §2023:15.29
+            new ArgumentRule.Unscreened("§2023:15.29.3 r1 — the optional argument is a FILE-CONNECTOR NAME (a word, not an operand); BindExceptionFile resolves it against the FDs"),
+            ValueSource: IntrinsicValueSource.RunUnitState, ArgumentsIntroducedBy: Constructs.ExceptionFileNArgument2023),
+        IntrinsicFunction.ExceptionLocation => new(IntrinsicType.Alphanumeric, IntrinsicArity.Fixed, 0, 0, IntrinsicBind.Runtime,   // §2023:15.30
+            Uniform(ArgClass.None, "§2023:15.30.2 — no arguments"),
+            ValueSource: IntrinsicValueSource.RunUnitState),
+        IntrinsicFunction.ExceptionLocationN => new(IntrinsicType.National, IntrinsicArity.Fixed, 0, 0, IntrinsicBind.Runtime,   // §2023:15.31
+            Uniform(ArgClass.None, "§2023:15.31.2 — no arguments"),
+            ValueSource: IntrinsicValueSource.RunUnitState),
+        IntrinsicFunction.ExceptionStatement => new(IntrinsicType.Alphanumeric, IntrinsicArity.Fixed, 0, 0, IntrinsicBind.Runtime,   // §2023:15.32
+            Uniform(ArgClass.None, "§2023:15.32.2 — no arguments"),
+            ValueSource: IntrinsicValueSource.RunUnitState, Length: IntrinsicResultLength.UpTo(31)),
+        IntrinsicFunction.ExceptionStatus => new(IntrinsicType.Alphanumeric, IntrinsicArity.Fixed, 0, 0, IntrinsicBind.Runtime,   // §2023:15.33
+            Uniform(ArgClass.None, "§2023:15.33.2 — no arguments"),
+            ValueSource: IntrinsicValueSource.RunUnitState, Length: IntrinsicResultLength.UpTo(31)),
+        // ⛔ THE ALGEBRAIC FAMILY'S RULE IS A CATEGORY RULE THAT ITS OWN ARM ENFORCES IN FULL. They are not unscreened "until a kind can express 'category numeric or numeric-edited'": BindAlgebraicFold
+        // enforces §2023:15.43.3 AR1 / §2023:15.58.3 AR1 / §2023:15.83.3 AR1 IN FULL — the category test, the index exclusion,
+        // and the half a class screen structurally cannot express ("shall be a data item … and shall not be an integer
+        // function or numeric function"). An admissible set here would be a SECOND mechanism for that rule, so the position's
+        // class (ArgClass.NumericDataItem) has no Admissible set; it is declared so the one schema answers every
+        // per-position question, the FLAG-NATIVE-ARITHMETIC pass's among them.
+        IntrinsicFunction.HighestAlgebraic => new(IntrinsicType.Numeric, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Fold,   // §2023:15.43.1 (compile-time PICTURE fold)
+            Schema("§2023:15.43.3 AR1", [ArgClass.NumericDataItem]),
+            Result: IntrinsicResultRule.IntegerFollowsArgument1),
+        IntrinsicFunction.LowestAlgebraic => new(IntrinsicType.Numeric, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Fold,   // §2023:15.58.1 (compile-time PICTURE fold)
+            Schema("§2023:15.58.3 AR1", [ArgClass.NumericDataItem]),
+            Result: IntrinsicResultRule.IntegerFollowsArgument1),
+        // ⛔ THE ONE THAT DEPENDS ON THE REF-MOD CLASS RULE. §2023:15.45.3 AR1 is "Argument-1 shall be of class BOOLEAN" — the only
+        // rule in the catalogue that names that class, and `Admissible` needs an arm able to say it. It is
+        // listed last because it depends on the ref-mod rule: a reference-modified operand typed class
+        // ALPHANUMERIC on the authority of a clause that does not exist would make this screen
+        // reject the standard's OWN Annex D worked example, `FUNCTION INTEGER-OF-BOOLEAN (bit (1:6))`.
+        // §2023:8.4.3.3.4 GR6 preserves the category, so a ref-modified boolean item is class boolean and the
+        // example is admitted.
+        IntrinsicFunction.IntegerOfBoolean => new(IntrinsicType.Integer, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime,   // §2023:15.45 — the unsigned MSB-first value of the bit configuration (r1)
+            Uniform(ArgClass.Boolean, "§2023:15.45.3 AR1")),   // shall be of class boolean
         // The A.4.9 locale module (optional, claimed: DESIGN-locale-facility): the four locale functions take a bare POSITIONAL
         // [locale-name-1], no LOCALE keyword (§2023:15.51.2 `FUNCTION LOCALE-COMPARE ( argument-1 argument-2 [ locale-name-1 ] )`,
         // and .52.2/.53.2/.54.2 alike). STANDARD-COMPARE (§2023:15.85) is A.4.9 item 11 but NOT locale-dependent: it consumes
@@ -467,31 +392,66 @@ public static class IntrinsicCatalog
         // DESIGN-locale-facility §4.7/§4.8: the trailing position is §2023:15.3 argument type 8 (AR8), a
         // LOCALE-NAME — a word resolved in the SPECIAL-NAMES locale table by IntrinsicBinder.BindLocaleFunction, never an
         // operand (ArgClass.LocaleName in the function's argument schema). The runtime methods are CobolLocale.*.
-        IntrinsicFunction.LocaleCompare => new(IntrinsicType.Alphanumeric, IntrinsicArity.OptionalTrailing, 2, 3, IntrinsicBind.Runtime), // §2023:15.51 (A.4.9 item 2) — Table 21 `Alph1/Anum1/Nat1, Alph2/Anum2/Nat2, Loc3`
-        IntrinsicFunction.LocaleDate => new(IntrinsicType.Alphanumeric, IntrinsicArity.OptionalTrailing, 1, 2, IntrinsicBind.Runtime),     // §2023:15.52 (A.4.9 item 3) — §2023:15.52.3 AR1: alphanumeric/national, 8 character positions
-        IntrinsicFunction.LocaleTime => new(IntrinsicType.Alphanumeric, IntrinsicArity.OptionalTrailing, 1, 2, IntrinsicBind.Runtime),     // §2023:15.53 (A.4.9 item 4) — §2023:15.53.3 AR1: alphanumeric/national, 6 character positions
+        // The LOCALE functions: the trailing locale-name-1 is a NAME (ArgClass.LocaleName — §2023:15.51.3 AR4,
+        // §2023:15.52.3 AR3, §2023:15.53.3 AR4, §2023:15.54.3 AR2) that IntrinsicBinder.BindLocaleFunction consumes; ArgSchema.At
+        // screens the operands before it.
+        // §2023:15.51.3 AR1/r2 (class alphabetic/alphanumeric/national, r3 the two may differ — no cross rule);
+        // §2023:15.52.3 AR1 "class alphanumeric or national and shall be 8 character positions in length";
+        // §2023:15.53.3 AR1 "… 6 character positions in length"; §2023:15.54.3 AR1 "a numeric value in standard numeric time
+        // form" — Numeric, not Integer (a fractional seconds value is legal; its RANGE is the runtime's screen).
+        IntrinsicFunction.LocaleCompare => new(IntrinsicType.Alphanumeric, IntrinsicArity.OptionalTrailing, 2, 3, IntrinsicBind.Runtime,   // §2023:15.51 (A.4.9 item 2) — Table 21 `Alph1/Anum1/Nat1, Alph2/Anum2/Nat2, Loc3`
+            Schema("§2023:15.51.3 AR1/AR2", [ArgClass.AlphabeticAlphanumericOrNational, ArgClass.AlphabeticAlphanumericOrNational, ArgClass.LocaleName])),
+        IntrinsicFunction.LocaleDate => new(IntrinsicType.Alphanumeric, IntrinsicArity.OptionalTrailing, 1, 2, IntrinsicBind.Runtime,   // §2023:15.52 (A.4.9 item 3) — §2023:15.52.3 AR1: alphanumeric/national, 8 character positions
+            Schema("§2023:15.52.3 AR1", [ArgClass.AlphanumericOrNational, ArgClass.LocaleName]).WithPredicate(0, ArgPredicate.ExactWidth(8, "§2023:15.52.3 AR1"))),
+        IntrinsicFunction.LocaleTime => new(IntrinsicType.Alphanumeric, IntrinsicArity.OptionalTrailing, 1, 2, IntrinsicBind.Runtime,   // §2023:15.53 (A.4.9 item 4) — §2023:15.53.3 AR1: alphanumeric/national, 6 character positions
+            Schema("§2023:15.53.3 AR1", [ArgClass.AlphanumericOrNational, ArgClass.LocaleName]).WithPredicate(0, ArgPredicate.ExactWidth(6, "§2023:15.53.3 AR1"))),
         // ⛔ 2014, not 2002: §2014:E.2 item 13 lists LOCALE-TIME-FROM-SECONDS and SECONDS-PAST-MIDNIGHT among
         // "the following new intrinsic function names". A 2002 window would over-accept at --std 2002.
-        IntrinsicFunction.LocaleTimeFromSeconds => new(IntrinsicType.Alphanumeric, IntrinsicArity.OptionalTrailing, 1, 2, IntrinsicBind.Runtime), // §2023:15.54 (A.4.9 item 5)
-        IntrinsicFunction.SecondsPastMidnight => new(IntrinsicType.Numeric, IntrinsicArity.Fixed, 0, 0, IntrinsicBind.Runtime, ValueSource: IntrinsicValueSource.RunUnitState), // §2023:15.80 — NUMERIC (fractional seconds); the RunUnit.Clock seam, scale 7
+        IntrinsicFunction.LocaleTimeFromSeconds => new(IntrinsicType.Alphanumeric, IntrinsicArity.OptionalTrailing, 1, 2, IntrinsicBind.Runtime,   // §2023:15.54 (A.4.9 item 5)
+            Schema("§2023:15.54.3 AR1", [ArgClass.Numeric, ArgClass.LocaleName])),
+        IntrinsicFunction.SecondsPastMidnight => new(IntrinsicType.Numeric, IntrinsicArity.Fixed, 0, 0, IntrinsicBind.Runtime,   // §2023:15.80 — NUMERIC (fractional seconds); the RunUnit.Clock seam, scale 7
+            Uniform(ArgClass.None, "§2023:15.80.2 — no arguments"),
+            ValueSource: IntrinsicValueSource.RunUnitState),
         // STANDARD-COMPARE (§2023:15.85.2: `FUNCTION STANDARD-COMPARE ( argument-1 argument-2 [ ordering-name-1 ]
         // [ argument-4 ] )`) binds through IntrinsicBinder.BindStandardCompare onto CobolIntrinsics.StandardCompare.
-        // ⛔ THE ARGUMENT SCHEMA IS READ FROM THE FORMAT (IntrinsicArgumentRules.Verified): position 3 is the ORDERING-NAME
+        // ⛔ THE ARGUMENT SCHEMA IS READ FROM THE FORMAT (the row's argument column): position 3 is the ORDERING-NAME
         // (§2023:15.3 argument type 12 (AR12), a NAME, never an operand — ArgClass.OrderingName) and position 4 the integer
         // ordering level (§2023:15.85.3 AR6). The bespoke binder consumes the word, so it never reaches an operand list,
-        // and IntrinsicArgumentRules.NonOperandArgumentKinds carries its disposition. IntroducedIn 2002: the 1985 text has neither the function
+        // and ArgSchema.NonOperandArgumentKinds carries its disposition. IntroducedIn 2002: the 1985 text has neither the function
         // nor the ORDER TABLE clause, and the 2002 text has both (§2002:12.2.6.2 SR9); the word ORDER is reserved at every
         // edition and dates neither. VERSION_CHANGE_REFERENCE row 7.19 records the derivation.
-        IntrinsicFunction.StandardCompare => new(IntrinsicType.Alphanumeric, IntrinsicArity.OptionalTrailing, 2, 4, IntrinsicBind.Runtime), // §2023:15.85 (A.4.9 item 11 + A.3 item 25 — support claimed)
+        // §2023:15.85.3 — STANDARD-COMPARE. r1/r2: argument-1 and argument-2 "shall be of class
+        // alphabetic, alphanumeric, or national"; r3 says they "may be of different classes", so there is
+        // deliberately NO cross-argument rule here — adding MatchArgument1 by analogy with TRIM would reject
+        // the exact case r3 permits. r4 prohibits a zero-length LITERAL on both, and r6 makes the ordering
+        // LEVEL a positive nonzero integer — the value half is BindStandardCompare's (a class kind cannot say
+        // "positive nonzero"), the class half is argument-4's Integer.
+        // ⚠ THE POSITIONS ARE WRITTEN ONES, A NAME INCLUDED: §2023:15.85.2's ordering-name-1 sits between
+        // argument-2 and argument-4 (Table 21 numbers it argument-3, "Ord3"), and it is a NAME (§2023:15.3 argument type 12;
+        // §2023:15.85.3 AR5) that BindStandardCompare consumes, so it is no operand: ArgSchema.At counts operands past it and
+        // screens argument-4 by its Integer rule, while a parse-tree walk asks ArgSchema.WrittenAt.
+        IntrinsicFunction.StandardCompare => new(IntrinsicType.Alphanumeric, IntrinsicArity.OptionalTrailing, 2, 4, IntrinsicBind.Runtime,   // §2023:15.85 (A.4.9 item 11 + A.3 item 25 — support claimed)
+            Schema("§2023:15.85.3 AR1/AR2/AR6", [ArgClass.AlphabeticAlphanumericOrNational, ArgClass.AlphabeticAlphanumericOrNational, ArgClass.OrderingName, ArgClass.Integer])
+                .WithNoZeroLength("§2023:15.85.3 AR4", 0, 1)),
         // The TEST validators (§2023:15.90/§2023:15.91/§2023:15.93/§2023:15.94) — verdict chains beside their value parsers:
         // the date pair is year-before-month-before-day (D.31.3.8/9 confirm codes 0/1/2[/3]); the NUMVAL
         // pair is 0 / first-error position (the "0 1"→3 embedded-space sub-note; arithmetic-mode digit caps)
         // / LENGTH+1 (the r1c leg — zero-length, all-spaces, incomplete like " +."). TEST-NUMVAL-C rides the
         // ONE BindNumvalCFamily bespoke bind (currency injection + ANYCASE, §2023:15.94.3 AR1 → §2023:15.68.3).
-        IntrinsicFunction.TestDateYyyymmdd => new(IntrinsicType.Integer, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime), // §2023:15.90
-        IntrinsicFunction.TestDayYyyyddd => new(IntrinsicType.Integer, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime),   // §2023:15.91
-        IntrinsicFunction.TestNumval => new(IntrinsicType.Integer, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime),        // §2023:15.93
-        IntrinsicFunction.TestNumvalC => new(IntrinsicType.Integer, IntrinsicArity.OptionalTrailing, 1, 2, IntrinsicBind.Runtime), // §2023:15.94
+        IntrinsicFunction.TestDateYyyymmdd => new(IntrinsicType.Integer, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime,   // §2023:15.90
+            Uniform(ArgClass.Integer, "§2023:15.90.3 AR1")),   // shall be an integer
+        IntrinsicFunction.TestDayYyyyddd => new(IntrinsicType.Integer, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime,   // §2023:15.91
+            Uniform(ArgClass.Integer, "§2023:15.91.3 AR1")),   // shall be an integer
+        IntrinsicFunction.TestNumval => new(IntrinsicType.Integer, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime,   // §2023:15.93
+            Uniform(ArgClass.AlphanumericOrNational, "§2023:15.93.3 AR1")),
+        // §2023:15.94.3 AR1 imports §2023:15.68's argument rules whole — the NUMVAL-C row's shape, verbatim — and §2014:15.87.2 AR1
+        // the same for NUMVAL-C's 15.63. ⛔ The 2002 text states its own, narrower rules: §2002:15.76.2 AR1 "Argument-1
+        // shall be of CLASS alphanumeric or national" (the edited categories are class alphanumeric, so no category predicate) and AR2
+        // "argument-2 ... of the same class as argument-1" (the cross rule), hence the predicate starts at 2014.
+        IntrinsicFunction.TestNumvalC => new(IntrinsicType.Integer, IntrinsicArity.OptionalTrailing, 1, 2, IntrinsicBind.Runtime,   // §2023:15.94
+            Schema("§2023:15.94.3 AR1 → §2023:15.68.3 AR1/AR2", [ArgClass.AlphanumericOrNational, ArgClass.AlphanumericOrNational], cross: CrossArgRule.MatchArgument1,
+                crossClause: "§2023:15.68.3 AR2 (via §2023:15.94.3 AR1)")
+                .WithPredicate(0, ArgPredicate.CharacterCategory("§2023:15.94.3 AR1 → §2023:15.68.3 AR1", since: 2014))),
         // NOTE — CONCATENATE is NOT an ISO/IEC 1989 function and is intentionally ABSENT from this catalog.
         // The P11 anchor re-scout established (docs/rearchitecture/PHASE-11-scout-notes.md, spec:concat-smallest)
         // that the string "CONCATENATE" has ZERO occurrences anywhere in ISO/IEC 1989:2023 — not in §15, not in
@@ -507,31 +467,144 @@ public static class IntrinsicCatalog
         // ── COBOL-2014 additions: the eleven names of §2014:E.2 item 13 ("the following new intrinsic function
         // names"). NUMVAL-F/TEST-NUMVAL-F are not in this block but 2002 (§2002:F.2 item 78 names them among the new
         // functions), and LOCALE-TIME-FROM-SECONDS/SECONDS-PAST-MIDNIGHT are 2014 here. ──────────────────────────
-        IntrinsicFunction.CombinedDatetime => new(IntrinsicType.Numeric, IntrinsicArity.Fixed, 2, 2, IntrinsicBind.Runtime), // §2023:15.17
+        // §2023:15.17.3 AR1/r2 — argument-1 "in integer date form", argument-2 "in standard numeric time form".
+        // Table 21 types them Int1 and Num2 (§2023:15.3 type 6 and type 10): an integer date, and a time that may
+        // carry fractional seconds (§2023:15.3.3), so position 1 is Integer and position 2 Numeric (a
+        // Uniform Numeric row would let a numeric function stand where the integer date form is required).
+        IntrinsicFunction.CombinedDatetime => new(IntrinsicType.Numeric, IntrinsicArity.Fixed, 2, 2, IntrinsicBind.Runtime,   // §2023:15.17
+            Schema("§2023:15.17.3 AR1/AR2", [ArgClass.Integer, ArgClass.Numeric])),
         // ⚠ The FORMATTED-* family's result type follows argument-1 — the FORMAT literal (§2023:15.38.1/§2023:15.39.1/
         // §2023:15.40.1/§2023:15.41.1) — so FUNCTION FORMATTED-DATE(N"YYYYMMDD" D) is a NATIONAL function even though the
         // date it renders is an integer. §2023:15.38.3 AR1 and siblings admit "a national or alphanumeric literal".
-        IntrinsicFunction.FormattedCurrentDate => new(IntrinsicType.Alphanumeric, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime, Result: IntrinsicResultRule.FollowsArgument1, ValueSource: IntrinsicValueSource.RunUnitState, Length: IntrinsicResultLength.UpToArgument1), // §2023:15.38.1
-        IntrinsicFunction.FormattedDate => new(IntrinsicType.Alphanumeric, IntrinsicArity.Fixed, 2, 2, IntrinsicBind.Runtime, Result: IntrinsicResultRule.FollowsArgument1, Length: IntrinsicResultLength.UpToArgument1),        // §2023:15.39.1
-        IntrinsicFunction.FormattedDatetime => new(IntrinsicType.Alphanumeric, IntrinsicArity.OptionalTrailing, 3, 4, IntrinsicBind.Runtime, Result: IntrinsicResultRule.FollowsArgument1, Length: IntrinsicResultLength.UpToArgument1), // §2023:15.40.1 (a4 = optional offset minutes)
-        IntrinsicFunction.FormattedTime => new(IntrinsicType.Alphanumeric, IntrinsicArity.OptionalTrailing, 2, 3, IntrinsicBind.Runtime, Result: IntrinsicResultRule.FollowsArgument1, Length: IntrinsicResultLength.UpToArgument1),      // §2023:15.41.1 (a3 = optional offset minutes)
-        IntrinsicFunction.IntegerOfFormattedDate => new(IntrinsicType.Integer, IntrinsicArity.Fixed, 2, 2, IntrinsicBind.Runtime), // §2023:15.48
+        // The FORMATTED-* family (§2023:15.38–15.41): argument-1 is "a national or alphanumeric literal" (its
+        // LITERAL-ness is the existing COBOL1517 arm, its CONTENT the format screen); the remaining
+        // positions are date/time VALUES — integer date form (§2023:15.39.3 AR3, §2023:15.40.3 AR3), standard numeric
+        // time form (§2023:15.40.3 AR4, §2023:15.41.3 AR3), and the integer UTC offset (§2023:15.40.3 AR5, §2023:15.41.3 AR4).
+        // ⚠ Standard numeric time form is Numeric, not Integer: §2023:15.3.3 admits a fractional-seconds representation,
+        // so screening it as an integer would reject a legal fractional time.
+        IntrinsicFunction.FormattedCurrentDate => new(IntrinsicType.Alphanumeric, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime,   // §2023:15.38.1
+            Schema("§2023:15.38.3 AR1", [ArgClass.AlphanumericOrNational]),
+            Result: IntrinsicResultRule.FollowsArgument1, ValueSource: IntrinsicValueSource.RunUnitState, Length: IntrinsicResultLength.UpToArgument1),
+        IntrinsicFunction.FormattedDate => new(IntrinsicType.Alphanumeric, IntrinsicArity.Fixed, 2, 2, IntrinsicBind.Runtime,   // §2023:15.39.1
+            Schema("§2023:15.39.3 AR1/AR3", [ArgClass.AlphanumericOrNational, ArgClass.Integer]),
+            Result: IntrinsicResultRule.FollowsArgument1, Length: IntrinsicResultLength.UpToArgument1),
+        IntrinsicFunction.FormattedDatetime => new(IntrinsicType.Alphanumeric, IntrinsicArity.OptionalTrailing, 3, 4, IntrinsicBind.Runtime,   // §2023:15.40.1 (a4 = optional offset minutes)
+            Schema("§2023:15.40.3 AR1/AR3/AR4/AR5", [ArgClass.AlphanumericOrNational, ArgClass.Integer, ArgClass.Numeric, ArgClass.Integer]),
+            Result: IntrinsicResultRule.FollowsArgument1, Length: IntrinsicResultLength.UpToArgument1),
+        IntrinsicFunction.FormattedTime => new(IntrinsicType.Alphanumeric, IntrinsicArity.OptionalTrailing, 2, 3, IntrinsicBind.Runtime,   // §2023:15.41.1 (a3 = optional offset minutes)
+            Schema("§2023:15.41.3 AR1/AR3/AR4", [ArgClass.AlphanumericOrNational, ArgClass.Numeric, ArgClass.Integer]),
+            Result: IntrinsicResultRule.FollowsArgument1, Length: IntrinsicResultLength.UpToArgument1),
+        // §2023:15.48.3 AR1 makes argument-1 a national or alphanumeric LITERAL (its literal-ness is the existing
+        // COBOL1517 arm, its CONTENT the COBOL1631 format screen); r3 makes argument-2 "a data item of
+        // the same type as argument-1". Both positions are therefore in the string family, so one kind serves
+        // both — the same shape SECONDS-FROM-FORMATTED-TIME already uses.
+        // ⚠ RESIDUE: r3 is a CROSS-ARGUMENT rule ("the SAME type as argument-1"), which a per-position screen
+        // cannot express — the sibling of `AR-15.79.3-3`. This closes the class half, which is the half that
+        // was silently accepting a class-numeric argument-2; the cross-argument half stays PARTIAL.
+        // …r3's cross-argument half now rides MatchArgument1 (the class reading of "the same type as
+        // argument-1"), and its "shall be a DATA ITEM" half the DataItemOnly predicate (an arm in
+        // BindIntrinsicCore that admitted a field operand ONLY would refuse the function-identifier that
+        // §2023:8.4.3.2.4 GR1 makes a temporary data item).
+        IntrinsicFunction.IntegerOfFormattedDate => new(IntrinsicType.Integer, IntrinsicArity.Fixed, 2, 2, IntrinsicBind.Runtime,   // §2023:15.48
+            Schema("§2023:15.48.3 AR1/AR3", [ArgClass.AlphanumericOrNational, ArgClass.AlphanumericOrNational],
+                cross: CrossArgRule.MatchArgument1, crossClause: "§2023:15.48.3 AR3")
+                .WithPredicate(1, ArgPredicate.DataItemOnly("§2023:15.48.3 AR3"))),
         // ⛔ 2002, not 2014: §2002:F.2 item 78 names NUMVAL-F and TEST-NUMVAL-F among the new intrinsic functions,
         // and neither is in the 2014 list of new names (§2014:E.2 item 13). A 2014 window would reject legal 2002 COBOL.
-        IntrinsicFunction.NumvalF => new(IntrinsicType.Numeric, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime),        // §2023:15.69
-        IntrinsicFunction.SecondsFromFormattedTime => new(IntrinsicType.Numeric, IntrinsicArity.Fixed, 2, 2, IntrinsicBind.Runtime), // §2023:15.79
-        IntrinsicFunction.TestFormattedDatetime => new(IntrinsicType.Integer, IntrinsicArity.Fixed, 2, 2, IntrinsicBind.Runtime), // §2023:15.92
-        IntrinsicFunction.TestNumvalF => new(IntrinsicType.Integer, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime),   // §2023:15.95 — 2002 per the R28 research (see NUMVAL-F above)
-        IntrinsicFunction.Trim => new(IntrinsicType.Alphanumeric, IntrinsicArity.Variadic, 1, Unbounded, IntrinsicBind.Runtime, Result: IntrinsicResultRule.FollowsArgument1, Length: IntrinsicResultLength.PartOfArgument1), // §2023:15.96.1 — arg-1 + the LEADING/TRAILING phrase + one-or-more argument-2 trim chars (special bind path)
+        IntrinsicFunction.NumvalF => new(IntrinsicType.Numeric, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime,   // §2023:15.69
+            Uniform(ArgClass.AlphanumericOrNational, "§2023:15.69.3 AR1").WithTailPredicate(ArgPredicate.CharacterCategory("§2023:15.69.3 AR1"))),
+        // §2023:15.79.3 AR1/r3 — argument-1 is a national or alphanumeric LITERAL (its literal-ness is enforced by
+        // the existing COBOL1517 arm); argument-2 "shall have the same type as argument-1" — the class
+        // reading of "type", the cross-argument agreement (MatchArgument1 is the shape).
+        IntrinsicFunction.SecondsFromFormattedTime => new(IntrinsicType.Numeric, IntrinsicArity.Fixed, 2, 2, IntrinsicBind.Runtime,   // §2023:15.79
+            Schema("§2023:15.79.3 AR1/AR3", [ArgClass.AlphanumericOrNational, ArgClass.AlphanumericOrNational],
+                cross: CrossArgRule.MatchArgument1, crossClause: "§2023:15.79.3 AR3")),
+        // §2023:15.92.3 AR1/r2 — a format LITERAL (the COBOL1517 arm) and argument-2 "of the same type as
+        // argument-1" (the class reading, MatchArgument1).
+        IntrinsicFunction.TestFormattedDatetime => new(IntrinsicType.Integer, IntrinsicArity.Fixed, 2, 2, IntrinsicBind.Runtime,   // §2023:15.92
+            Schema("§2023:15.92.3 AR1/AR2", [ArgClass.AlphanumericOrNational, ArgClass.AlphanumericOrNational], cross: CrossArgRule.MatchArgument1,
+                crossClause: "§2023:15.92.3 AR2")),
+        IntrinsicFunction.TestNumvalF => new(IntrinsicType.Integer, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime,   // §2023:15.95 — 2002 per the R28 research (see NUMVAL-F above)
+            Uniform(ArgClass.AlphanumericOrNational, "§2023:15.95.3 AR1")),
+        // §2023:15.96.3 AR1 — argument-1 a data item of class alphabetic/alphanumeric/national; r2 — argument-2 "a
+        // single character" of the SAME family as argument-1 (the width predicate + the cross rule).
+        // ⛔ ARGUMENT-2 REPEATS, so it needs a TAIL. §2023:15.96.2 prints `[ argument-2 ] …` and
+        // the catalog row is Variadic 1..∞, but this schema declared only TWO positions with no `tail:`, so
+        // ArgSchema.At returned null for every position past the second and MatchedPositions stopped at the
+        // declared ones: `FUNCTION TRIM(X "A" "BC")` was class-unscreened, width-unscreened AND
+        // cross-unscreened, and the runtime silently kept 'B'. r2 governs EVERY argument-2 identically —
+        // it is one sentence about "argument-2", not about the first one — so the tail carries the same
+        // kind, the same ExactWidth(1) and (through MatchedPositions' tail arm) the same cross rule.
+        IntrinsicFunction.Trim => new(IntrinsicType.Alphanumeric, IntrinsicArity.Variadic, 1, Unbounded, IntrinsicBind.Runtime,   // §2023:15.96.1 — arg-1 + the LEADING/TRAILING phrase + one-or-more argument-2 trim chars (special bind path)
+            Schema("§2023:15.96.3 AR1/AR2", [ArgClass.AlphabeticAlphanumericOrNational, ArgClass.AlphabeticAlphanumericOrNational], tail: ArgClass.AlphabeticAlphanumericOrNational,
+                cross: CrossArgRule.MatchArgument1, crossClause: "§2023:15.96.3 AR2")
+                // AR1's "shall be a DATA ITEM" (§2014:15.89.2 AR1 too) is narrower than its class-worded siblings, which
+                // admit any argument of the class: a literal or figurative constant is refused; a nested function-identifier
+                // is a temporary data item (§2023:8.4.3.2.4 GR1) and is admitted.
+                .WithPredicate(0, ArgPredicate.DataItemOnly("§2023:15.96.3 AR1"))
+                .WithPredicate(1, ArgPredicate.ExactWidth(1, "§2023:15.96.3 AR2"))
+                .WithTailPredicate(ArgPredicate.ExactWidth(1, "§2023:15.96.3 AR2")),
+            Result: IntrinsicResultRule.FollowsArgument1, Length: IntrinsicResultLength.PartOfArgument1),
 
         // ── COBOL-2023 additions (docs/VERSION_CHANGE_REFERENCE.md rows 65–73) ────────────────────────────────
-        IntrinsicFunction.Baseconvert => new(IntrinsicType.Alphanumeric, IntrinsicArity.Fixed, 3, 3, IntrinsicBind.Runtime, Result: IntrinsicResultRule.FollowsArgument1), // §2023:15.12.1
-        IntrinsicFunction.Concat => new(IntrinsicType.Alphanumeric, IntrinsicArity.Variadic, 2, Unbounded, IntrinsicBind.Runtime, Result: IntrinsicResultRule.FollowsConcatArguments), // §2023:15.18.1
-        IntrinsicFunction.Convert => new(IntrinsicType.Alphanumeric, IntrinsicArity.Variadic, 3, 4, IntrinsicBind.Runtime, Result: IntrinsicResultRule.FollowsDestinationFormat), // §2023:15.19.1/.2 — arg-1 source-format destination-format = 3 arguments minimum, 4 with the trailing HEX (bespoke positional bind; the destination keywords, not an argument, decide the type)
-        IntrinsicFunction.FindString => new(IntrinsicType.Integer, IntrinsicArity.Variadic, 2, 3, IntrinsicBind.Runtime), // §2023:15.37 — arg-1 arg-2 [LAST] [[START AFTER] arg-3] [ANYCASE] (special bind path)
-        IntrinsicFunction.ModuleName => new(IntrinsicType.Alphanumeric, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime), // §2023:15.65 — the ACTIVATING/CURRENT/NESTED/STACK/TOP-LEVEL keyword (special bind path)
-        IntrinsicFunction.SmallestAlgebraic => new(IntrinsicType.Numeric, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Fold, Result: IntrinsicResultRule.IntegerFollowsArgument1), // §2023:15.83.1 (compile-time PICTURE fold)
-        IntrinsicFunction.Substitute => new(IntrinsicType.Alphanumeric, IntrinsicArity.Variadic, 3, Unbounded, IntrinsicBind.Runtime, Result: IntrinsicResultRule.FollowsArgument1), // §2023:15.87.1 — arg-1 + one-or-more [ANYCASE][FIRST|LAST] arg-2 arg-3 pairs (special bind path)
+        // §2023:15.12.3 AR1 — TWO sentences, two axes. Argument-1 "shall be a usage display or national data item or
+        // literal" (+ the sub-11 unsigned-integer half) constrains USAGE, which no class kind expresses: its
+        // position is ArgClass.Unscreened and IntrinsicBinder.CheckBaseConvertArgs owns it over StaticUsageOf.
+        // "Argument-2 and argument-3 shall be positive nonzero numeric integer literals or data items" is an
+        // ordinary class rule (§2023:15.3 type 6 — Table 21 prints Int2, Int3), so both positions ride the ONE
+        // screen: class numeric + the §2023:15.3 integer test, and "literals or data items" bars an arithmetic
+        // expression as it does FIND-STRING's integer; a nested integer function-identifier is a
+        // data item and stays legal. The value halves
+        // (positive, range 2 to 16, unequal) stay in CheckBaseConvertArgs and the runtime twins.
+        // Argument-1 is "a usage display or national data item or literal" (the shape half rides position 1's predicate below,
+        // beside the usage half CheckBaseConvertArgs owns): a parenthesized item or literal is neither.
+        IntrinsicFunction.Baseconvert => new(IntrinsicType.Alphanumeric, IntrinsicArity.Fixed, 3, 3, IntrinsicBind.Runtime,   // §2023:15.12.1
+            Schema("§2023:15.12.3 AR1", [ArgClass.Unscreened, ArgClass.Integer, ArgClass.Integer])
+                .WithPredicate(0, ArgPredicate.DataItemOrLiteralOnly("§2023:15.12.3 AR1"))
+                .WithPredicate(1, ArgPredicate.IntegerDataItemOrLiteralOnly("§2023:15.12.3 AR1"))
+                .WithPredicate(2, ArgPredicate.IntegerDataItemOrLiteralOnly("§2023:15.12.3 AR1")),
+            Result: IntrinsicResultRule.FollowsArgument1),
+        // §2023:15.18.3 AR1 — CONCAT admits "class alphabetic, alphanumeric, boolean, numeric or national" (the
+        // Concat kind: everything but index/object/pointer); r2's usage agreement and r3's usage-display +
+        // unsigned-integer conditions are the StaticUsageOf-axis screen in IntrinsicBinder.CheckConcatArgs.
+        // r1 also says argument-1 and argument-2 "shall be data items or literals": every CONCAT argument is one or the other, so
+        // the shape predicate rides the tail. A parenthesized item or literal is an arithmetic expression (§2023:8.8.1.1) and so
+        // neither, although the class kind admits class numeric.
+        IntrinsicFunction.Concat => new(IntrinsicType.Alphanumeric, IntrinsicArity.Variadic, 2, Unbounded, IntrinsicBind.Runtime,   // §2023:15.18.1
+            Uniform(ArgClass.Concat, "§2023:15.18.3 AR1").WithTailPredicate(ArgPredicate.DataItemOrLiteralOnly("§2023:15.18.3 AR1")),
+            Result: IntrinsicResultRule.FollowsConcatArguments),
+        IntrinsicFunction.Convert => new(IntrinsicType.Alphanumeric, IntrinsicArity.Variadic, 3, 4, IntrinsicBind.Runtime,   // §2023:15.19.1/.2 — arg-1 source-format destination-format = 3 arguments minimum, 4 with the trailing HEX (bespoke positional bind; the destination keywords, not an argument, decide the type)
+            new ArgumentRule.Unscreened("§2023:15.19.3 keys the admissible argument-1 on the source-format KEYWORD, an axis this "
+                + "ordinal table cannot express; enforced IN FULL at bind by BindConvert's own positional walk "
+                + "plus its r4/r5/r6/r7 screens over StaticUsageOf. The value halves (r4's digit validity, "
+                + "r5/r6 membership of the coded set) are the runtime screens' territory"),
+            Result: IntrinsicResultRule.FollowsDestinationFormat),
+        // §2023:15.37.3 — r1: argument-1 of class alphabetic, alphanumeric, or national; r2: argument-2 in the
+        // SAME family as argument-1; r3: "argument-3 shall be an integer data item or integer literal".
+        // ⛔ THIS ROW IS THE WHOLE ARGUMENT FOR THE SCHEMA. Under one-kind-per-function it would have
+        // screened argument-3 as a string and REJECTED the legal `FUNCTION FIND-STRING(a b 2)`.
+        // …r3 is NARROWER than §2023:15.3 type 6 — "an integer DATA ITEM or integer LITERAL" — so argument-3 also
+        // carries the operand-shape predicate: an arithmetic expression is barred outright; a nested
+        // integer function-identifier is a data item (§2023:8.4.3.2.4 GR1) and is admitted.
+        IntrinsicFunction.FindString => new(IntrinsicType.Integer, IntrinsicArity.Variadic, 2, 3, IntrinsicBind.Runtime,   // §2023:15.37 — arg-1 arg-2 [LAST] [[START AFTER] arg-3] [ANYCASE] (special bind path)
+            Schema("§2023:15.37.3 AR1/AR2/AR3", [ArgClass.AlphabeticAlphanumericOrNational, ArgClass.AlphabeticAlphanumericOrNational, ArgClass.Integer],
+                cross: CrossArgRule.MatchArgument1, crossClause: "§2023:15.37.3 AR2")
+                .WithPredicate(2, ArgPredicate.IntegerDataItemOrLiteralOnly("§2023:15.37.3 AR3"))),
+        IntrinsicFunction.ModuleName => new(IntrinsicType.Alphanumeric, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime,   // §2023:15.65 — the ACTIVATING/CURRENT/NESTED/STACK/TOP-LEVEL keyword (special bind path)
+            new ArgumentRule.Unscreened("§2023:15.65.3 takes ONE phrase keyword (ACTIVATING/CURRENT/NESTED/STACK/TOP-LEVEL), never an operand — BindModuleName owns it, incl. r1's NESTED-in-a-nested-program rule")),
+        IntrinsicFunction.SmallestAlgebraic => new(IntrinsicType.Numeric, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Fold,   // §2023:15.83.1 (compile-time PICTURE fold)
+            Schema("§2023:15.83.3 AR1", [ArgClass.NumericDataItem]),
+            Result: IntrinsicResultRule.IntegerFollowsArgument1),
+        // §2023:15.87.3 AR1 — argument-1 class alphabetic/alphanumeric/national or a string literal; r2 — every
+        // argument-2/argument-3 pair in argument-1's family (the variadic pairs are the tail); r3 — neither
+        // argument-1 nor argument-2 of zero LENGTH: argument-1's half is the MinWidth predicate here, and
+        // EVERY pair's argument-2 (the odd tail positions, which one tail kind cannot single out) is
+        // BindSubstitute's own walk.
+        IntrinsicFunction.Substitute => new(IntrinsicType.Alphanumeric, IntrinsicArity.Variadic, 3, Unbounded, IntrinsicBind.Runtime,   // §2023:15.87.1 — arg-1 + one-or-more [ANYCASE][FIRST|LAST] arg-2 arg-3 pairs (special bind path)
+            Schema("§2023:15.87.3 AR1/AR2", [ArgClass.AlphabeticAlphanumericOrNational, ArgClass.AlphabeticAlphanumericOrNational, ArgClass.AlphabeticAlphanumericOrNational], tail: ArgClass.AlphabeticAlphanumericOrNational,
+                cross: CrossArgRule.MatchArgument1, crossClause: "§2023:15.87.3 AR2")
+                .WithPredicate(0, ArgPredicate.MinWidth(1, "§2023:15.87.3 AR3")),
+            Result: IntrinsicResultRule.FollowsArgument1),
     };
 #pragma warning restore CS8524
 }

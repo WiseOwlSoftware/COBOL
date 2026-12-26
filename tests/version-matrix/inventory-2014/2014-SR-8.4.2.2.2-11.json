@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-8.4.2.2.2-11",
  "rule-digest": "ad38d8b5a212",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntegerViolation; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified; src/WiseOwl.Cobol.Compiler/Binding/MoveTable16.cs; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntegerViolation; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/MoveTable16.cs; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs",
  "test-ref": "conformance:cases/8.4.3.2-Function-identifier/pb40-numeric-function-in-integer-position; conformance:cases/8.4.3.2-Function-identifier/pb1421-goto-depending-numeric-function; conformance:cases/8.4.3.2-Function-identifier/pb1420-random-numeric-function-seed; conformance:cases/8.4.3.2-Function-identifier/pb1420-combined-datetime-numeric-function-date; conformance:cases/8.4.2.2@2002-FUNCTION-IDENTIFIER/2002-SR-8_4_2_2_2-9",
  "notes": "§2014:8.4.2.2.2 SR11: a numeric function in an integer position refused though it could yield an integer (CHAR of ABS COBOL1627, GO TO DEPENDING SQRT(4) COBOL2324, RANDOM seed, COMBINED-DATETIME date); an integer function there accepted (2002-SR-8_4_2_2_2-9)."
 }
