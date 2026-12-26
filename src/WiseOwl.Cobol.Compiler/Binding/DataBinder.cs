@@ -856,7 +856,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             // subordinate entries stands where the entry written after it can be subordinate to it, or that entry and all that follow would be judged
             // by a hierarchy the program does not have. Read as a level-number, 50 would make the elementary entry before it a group with a PICTURE.
             int? writtenLevel = entry.levelNumber().Value();
-            bool levelRefused = !entry.levelNumber().IsLevelNumber() || WiseOwl.Cobol.Compiler.Validation.LevelNumberRules.IsOfAnotherFormat(entry, writtenLevel!.Value);
+            bool levelRefused = !entry.levelNumber().IsLevelNumber() || LevelNumberRules.IsOfAnotherFormat(entry, writtenLevel!.Value);
             // (Level-numbers 66 and 88 name the format too: written with none of its clauses, the entry is one that has no subordinates.)
             bool describesItem = DescribesElementaryItem(entry) || entry.dataDescriptionBody().renamesClause() is not null
                 || writtenLevel is 66 or 88 && entry.dataDescriptionBody().dataDescriptionClauses() is null or { ChildCount: 0 };
@@ -4157,7 +4157,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 // now a bindable value that §2023:8.4.2.3.4 GR2 ("The value of a subscript shall be a positive
                 // integer") rejects downstream. A long.TryParse here saturated a 20-to-31-digit NEGATIVE subscript
                 // to int.MaxValue, and the screen then quoted a positive number back.
-                int v = WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.TryHostValue(read.Value, out int n) ? n : int.MaxValue;
+                int v = IntegerOperandRules.TryHostValue(read.Value, out int n) ? n : int.MaxValue;
                 if (sub.Start.TokenIndex < toIdx) { from.Add(v); fromWritten.Add(read.Written); }
                 else { to!.Add(v); toWritten!.Add(read.Written); }
             }

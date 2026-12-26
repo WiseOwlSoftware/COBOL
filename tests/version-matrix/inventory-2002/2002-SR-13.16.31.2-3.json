@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-13.16.31.2-3",
  "rule-digest": "6c5d7c7ff1d3",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#levelNumber; src/WiseOwl.Cobol.Compiler/Validation/LevelNumberPass.cs#Classify",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#levelNumber; src/WiseOwl.Cobol.Compiler/Binding/LevelNumberRules.cs#Classify",
  "test-ref": "conformance:cases/8.5.1.3.2-Level-numbers/pb485_level_number_legal_forms",
  "notes": "§2002:13.16.31.2 SR3 'A level-number in the range of 1 through 9 may be specified as 01 through 09.' pb485 (accept [85, 2002]) writes levels 01..09 two-digit and '1 ONEV' one-digit; MATCH at --std 2002 (AB / XYZ / XYZPQ / ON / Z): L9 under 08..02 nests only if 09 is read as level 9, and ONEV displays only if '1' is a level-1 entry. levelNumber is one INTEGERLIT rule for every section (the CD entry's records included), read by its value; the read's communication-reach flag changes nothing for a lexical rule shared by all sections."
 }

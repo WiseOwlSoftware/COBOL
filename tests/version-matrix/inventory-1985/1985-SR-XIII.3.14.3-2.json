@@ -2,7 +2,7 @@
  "rule-id": "1985-SR-XIII.3.14.3-2",
  "rule-digest": "b65945bd500b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Validation/LevelNumberPass.cs#Classify; src/WiseOwl.Cobol.Compiler/Validation/LevelNumberPass.cs",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/LevelNumberRules.cs#Classify; src/WiseOwl.Cobol.Compiler/Validation/LevelNumberPass.cs",
  "test-ref": "conformance:cases/13.15-Report-group-description/pb485-level-66-report-group",
  "notes": "§1985:XIII.3.14.3 SR2 \"Data description entries subordinate to an RD entry must have level-numbers 01 ...\". Observed at 85: 1, 48 and 49 accepted; 50, 77 and 88 refused (COBOL1746). The named suite cases were run at 85 and pass. The code location is that of the linked rule (SR-13.18.33.3-4, SR-13.15.3-3).",
  "next": {

@@ -603,10 +603,10 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
             _pending.Operands.Add((reference, clause));
             return new ScreenOperand(kind, 0, index);
         }
-        if (integer is not null && WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.ValueRefused(integer, Edition.DialectLevel))
+        if (integer is not null && IntegerOperandRules.ValueRefused(integer, Edition.DialectLevel))
             Edition.NoteEntryRefusalReported(_pending.Record);
         long value = constant ? host.IntegerOperands.ConstantOperandValue(reference!, where) ?? (color ? 0 : IntegerOperandConstants.RecoveredIntegerOperand)
-            : integer is null ? 0 : WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.HostValue(integer);
+            : integer is null ? 0 : IntegerOperandRules.HostValue(integer);
         if (color && value is < 0 or > 7)
         {
             bool foreground = clause is Core.ScreenForegroundColorClauseContext;

@@ -2,7 +2,7 @@
  "rule-id": "1985-SR-VI.4.5.3-9",
  "rule-digest": "8efe32eda783",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#CharAt; src/WiseOwl.Cobol.Compiler/Validation/IntegerOperandPass.cs#HostValue; src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#OrdinalCount; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Classes.cs#SwitchBindSymbolic; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Alphabets.cs#CodedCharacterSetOf; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Alphabets.cs#IsLocaleAlphabet; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Classes.cs#ForPhraseIsNational",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#CharAt; src/WiseOwl.Cobol.Compiler/Binding/IntegerOperandRules.cs#HostValue; src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#OrdinalCount; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Classes.cs#SwitchBindSymbolic; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Alphabets.cs#CodedCharacterSetOf; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Alphabets.cs#IsLocaleAlphabet; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Classes.cs#ForPhraseIsNational",
  "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb110-symbolic-sr16; conformance:cases/12.3.7-SPECIAL-NAMES/pb1557-symbolic-ordinal-too-long",
  "notes": "§1985:VI.4.5.3 SR9: \"There must be a one-to-one correspondence between occurrences of symbolic-characters-1 and occurrences of integer-1.\" Observed at --std 85: more names than integers, and more integers than names, refused. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (SR-12.3.7.3-16).",
  "next": {

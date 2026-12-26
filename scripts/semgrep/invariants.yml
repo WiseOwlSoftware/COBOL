@@ -173,7 +173,7 @@ rules:
     severity: ERROR
     message: >-
       kb/Work PB1058 / PB1579 - the TEXT of a COBOL integer literal is read through ONE reader,
-      Validation.IntegerOperandRules.HostValue (an integerLiteral node) or TryHostValue (a token, a bound literal's
+      IntegerOperandRules.HostValue (an integerLiteral node) or TryHostValue (a token, a bound literal's
       Text, a constant's integer text), which saturates an over-range value and says so, and which the pre-bind
       IntegerOperandPass pairs with the COBOL2427 implementation-limit screen (ISO 4.5). An int.Parse here took
       the whole compiler down on PAGE LIMIT / COLUMN / LINAGE 77777777777; an int.TryParse answered "not an integer

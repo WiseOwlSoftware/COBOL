@@ -230,7 +230,7 @@ public sealed partial class DataBinder
     private int? DynamicBoundWithinMaximum(Core.OccursDynamicPhraseContext phrase, string which, Core.IntegerOperandContext operand, int v)
     {
         if (v <= WiseOwl.Cobol.Runtime.CobolDynTable<byte>.MaxOccurrences) return v;
-        if (operand.integerLiteral() is { } literal && WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.BeyondHostLimit(literal)) return null;
+        if (operand.integerLiteral() is { } literal && IntegerOperandRules.BeyondHostLimit(literal)) return null;
         using var _ = Edition.At(phrase);
         Edition.Error(DiagnosticCatalog.OccursDynamicBoundAboveMaximum,
             $"OCCURS DYNAMIC {which} {v}: the value exceeds this implementation's maximum of "
