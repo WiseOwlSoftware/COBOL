@@ -59,7 +59,7 @@ internal sealed class CheckValuePlacementPass : IBindPass
     {
         foreach (var item in binder.CompositionForest())
         {
-            if (item.RawValue is not null || item.TableValues is not null) ScreenItemValue(binder, item);
+            if (item.HasInitialValue) ScreenItemValue(binder, item);
             ScreenConditions(binder, item);
         }
     }
@@ -108,7 +108,7 @@ internal sealed class CheckValuePlacementPass : IBindPass
 
     /// <summary>The clause that tells the user which entry to edit when <paramref name="item"/> or, for the subject of a TYPE or
     /// SAME AS clause itself, the clause at fault (<paramref name="clauseCopied"/>) was copied in.</summary>
-    private static string Via(DataItem item, bool clauseCopied) =>
+    internal static string Via(DataItem item, bool clauseCopied) =>
         item.ViaReference is { Length: > 0 } via ? via
         : clauseCopied ? $" — part of the description '{item.DisplayName}' copies in through its TYPE or SAME AS clause"
         : "";

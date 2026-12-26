@@ -13795,6 +13795,19 @@
       ]
     },
     {
+      "name": "reference_diagnostics_cobol1702_3",
+      "page": "docs/manual/reference/diagnostics/cobol1702.md",
+      "edition": 2023,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. GRPVAL.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  PART-CODE.\n           88  VALUE \"XX00\" IS INVALID.\n           05  PART-CLASS      PIC X(2).\n               88  VALUE \"ZZ\" IS INVALID.\n           05  PART-NUMBER     PIC X(2).\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           MOVE \"AB12\" TO PART-CODE\n           VALIDATE PART-CODE\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL1702",
+          "severity": "error"
+        }
+      ]
+    },
+    {
       "name": "reference_diagnostics_cobol1703_0",
       "page": "docs/manual/reference/diagnostics/cobol1703.md",
       "edition": 2002,

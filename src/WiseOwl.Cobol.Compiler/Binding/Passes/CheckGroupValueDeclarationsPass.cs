@@ -88,11 +88,25 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
     /// implemented ([[two_arm_dispatch]], 9 instances); SR13's second sentence restricts the same subject's
     /// subtree, and SR1 restricts what the subject may BE. All four live here rather than in four places. SR16
     /// makes SR13/SR14 apply to the format 2 (table) VALUE as well, so the subject test reads BOTH VALUE
-    /// carriers.</para></summary>
+    /// carriers.</para>
+    ///
+    /// <para><b>SR13 for format 5.</b> §2023:13.18.63.3 SR36 applies SR13 to the content-validation entries, and SR24 leaves it out for the
+    /// condition-name format, so the VALUE clauses of a group and of its subordinates are weighed within one format, never one format
+    /// against another (<see cref="GroupValueFormat"/>): a condition-name or an initial value below a group with a content-validation entry
+    /// stays legal, and so does a content-validation entry below a group with an initial value. SR14 is not in SR36's list. COBOL-2002 and
+    /// COBOL-2014 state the rule under "FORMATS 1 AND 2" (§2002:13.16.61.2 SR11; §2014:13.18.63.2 SR12) and bar no such entry. SR13's first
+    /// sentence is asked of a format 5 literal with the literals of the condition-names: at entry bind for a bit or national group, and by
+    /// <c>CheckValueLiteralClassesPass</c> for an alphanumeric one.</para></summary>
     public void Run(DataBinder binder)
     {
         foreach (var item in binder.CompositionForest())
         {
+            if (binder.Edition.Edition.ContentEntryTakesGroupValueRule
+                && IsGroupValueSubject(item, GroupValueFormat.ContentValidation)
+                && !AncestorIsGroupValueSubject(item, GroupValueFormat.ContentValidation))
+                foreach (var sub in DataItem.DescendantsOf(item))
+                    ScreenSubordinateValue(binder, item, sub, GroupValueFormat.ContentValidation);
+
             // The SUBJECT: a GROUP entry that WROTE a VALUE clause — format 1 (RawValue) or, per SR16,
             // format 2 (TableValues). A level-88 entry is a condition-name, not a node in the forest
             // (DataBinder's level stack attaches it to its conditional variable), so every descendant
@@ -126,7 +140,7 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
             // nested subject re-walks ground its ancestor covered: `01 A VALUE "XX". 05 B VALUE "YY".
             // 10 C PIC 9 COMP.` reported C's usage violation once per VALUE-carrying ancestor. One offender,
             // one verdict — the outer subject's walk reaches the whole subtree.
-            if (AncestorIsGroupValueSubject(item)) continue;
+            if (AncestorIsGroupValueSubject(item, GroupValueFormat.InitialValue)) continue;
 
             // ⛔ NO BIT-PACKED REFUSAL HERE. A group with a USAGE BIT descendant is not rejected by name on the
             // ground that §2023:13.18.63.4 GR5 has no area to deposit into. It has one, in the OTHER UNIT:
@@ -221,17 +235,7 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
                             y2002: "§2002:13.16.61.2 SR12",
                             y2014: "§2014:13.18.63.2 SR13")})");
 
-                // SR13 sentence 2 — no VALUE clause at subordinate levels within this group. GR5 initializes
-                // the AREA "without consideration for the individual elementary or group items contained
-                // within this group", so a subordinate VALUE has no defined effect; the rule forbids writing
-                // one rather than leaving the two initializations to race.
-                if (sub.RawValue is not null || sub.TableValues is not null)
-                    binder.Edition.Error(DiagnosticCatalog.GroupValueSubordinate, $"data item '{name}' specifies a VALUE "
-                        + $"clause and is subordinate to '{subject}', which specifies a group-level VALUE clause — "
-                        + "the VALUE clause shall not be specified at subordinate levels within this group "
-                        + $"({binder.Edition.Edition.CiteRule("§1985:VI.5.15.6 GR3", "§2023:13.18.63.3 SR13",
-                            y2002: "§2002:13.16.61.2 SR11",
-                            y2014: "§2014:13.18.63.2 SR12")})");
+                ScreenSubordinateValue(binder, item, sub, GroupValueFormat.InitialValue);
 
                 // SR14 conjunct 2 — every data item subordinate to an ALPHANUMERIC group item carrying a VALUE
                 // shall be explicitly or implicitly usage DISPLAY. "Implicitly" is why this pass runs after
@@ -251,6 +255,48 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
                         y2014: "§2014:13.18.63.2 SR13")})");
             }
         }
+    }
+
+    /// <summary>The VALUE clauses §2023:13.18.63.3 SR13 weighs together: the initial value of an item, or its content-validation entries. The
+    /// condition-name format, which SR24 leaves out of the rule, has no member here.</summary>
+    private enum GroupValueFormat
+    {
+        /// <summary>Formats 1 and 2 (SR13; SR16 for format 2).</summary>
+        InitialValue,
+
+        /// <summary>Format 5, a level-88 entry with the VALID or the INVALID phrase (SR36).</summary>
+        ContentValidation,
+    }
+
+    /// <summary>SR13's second sentence, for one item subordinate to a group whose own entry has a VALUE clause of <paramref name="format"/>:
+    /// "The VALUE clause shall not be specified at subordinate levels within this group." An initial value of the group is given to its area
+    /// "without consideration for the individual elementary or group items contained within this group" (§2023:13.18.63.4 GR5), so one below it
+    /// has no defined effect. Each clause of that format the subordinate item has is reported once, at the entry that wrote it, or at the entry
+    /// whose TYPE or SAME AS clause brought it under the group.</summary>
+    private static void ScreenSubordinateValue(DataBinder binder, DataItem group, DataItem sub, GroupValueFormat format)
+    {
+        var sink = binder.Edition;
+        if (format is GroupValueFormat.InitialValue)
+        {
+            if (!sub.HasInitialValue) return;
+            using var _ = sink.At(sub.ReferenceSite);
+            Refuse($"data item '{sub.DisplayName}' specifies a VALUE clause and is", "a group-level VALUE clause", via: "");
+            return;
+        }
+        foreach (var entry in sub.ContentEntryValues)
+        {
+            bool copied = entry.ClonedFrom is not null;
+            using var _ = copied ? sink.At(sub.ReferenceSite) : sink.At(entry.DeclaredAt);
+            string phrase = "a VALUE clause with the VALID or INVALID phrase";
+            Refuse($"{entry.Subject} specifies {phrase}, and '{sub.DisplayName}' is", phrase + " too", CheckValuePlacementPass.Via(sub, copied));
+        }
+
+        void Refuse(string subordinate, string groupClause, string via) =>
+            sink.Error(DiagnosticCatalog.GroupValueSubordinate, $"{subordinate} subordinate to '{group.DisplayName}', which specifies "
+                + $"{groupClause} — the VALUE clause shall not be specified at subordinate levels within this group ("
+                + sink.Edition.CiteRule("§1985:VI.5.15.6 GR3",
+                    $"§2023:13.18.63.3 SR13{(format is GroupValueFormat.ContentValidation ? ", applied to format 5 by SR36" : "")}",
+                    y2002: "§2002:13.16.61.2 SR11", y2014: "§2014:13.18.63.2 SR12") + $"){via}");
     }
 
     /// <summary>The §2023:13.18.63.3 VALUE-clause SUBJECT picture of a GROUP item: its §2023:8.5.2.1 class-and-category and
@@ -282,9 +328,11 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
     };
 
     /// <summary>The subject of §2023:13.18.63.3 SR13/SR14 (and of SR1 as written): a GROUP entry that WROTE a VALUE
-    /// clause. A VALUE this entry only ASSUMED from a type declaration or a SAME AS target belongs to the entry
+    /// clause of <paramref name="format"/>. A VALUE this entry only ASSUMED from a type declaration or a SAME AS target belongs to the entry
     /// that wrote it (see <see cref="DataItem.ValueCopiedFrom"/>), which is screened where it is declared.</summary>
-    private static bool IsGroupValueSubject(DataItem item) => item.HasGroupValue && item.ValueCopiedFrom is null;
+    private static bool IsGroupValueSubject(DataItem item, GroupValueFormat format) => format is GroupValueFormat.InitialValue
+        ? item.HasGroupValue && item.ValueCopiedFrom is null
+        : item.IsGroup && item.ContentEntryValues.Any(static e => e.ClonedFrom is null);
 
     /// <summary>SR1 for a group whose VALUE clause was ASSUMED from <paramref name="source"/> — the TYPE template's
     /// group, the cloned member it reproduces, or the SAME AS target (§2023:13.18.57.4 GR1, §2023:13.18.58.4 GR1,
@@ -318,12 +366,12 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
             + $"({binder.Edition.Edition.CiteRule("§2023:13.18.63.3 SR1", "§2023:13.18.63.3 SR1", y2002: "§2002:13.16.61.2 SR1", y2014: "§2014:13.18.63.2 SR1")}; {binder.Edition.Edition.CiteFrom2002("§2002:13.16.56.3 GR3", "§2023:13.18.58.4 GR3", y2014: "§2014:13.18.58.3 GR3")})");
     }
 
-    /// <summary>Whether any ancestor of <paramref name="item"/> is itself a group-level VALUE subject — the
+    /// <summary>Whether any ancestor of <paramref name="item"/> is itself a group-level VALUE subject of <paramref name="format"/> — the
     /// SR13-sentence-2 shape, already rejected once at the outer subject, whose subtree walk covers this one.</summary>
-    private static bool AncestorIsGroupValueSubject(DataItem item)
+    private static bool AncestorIsGroupValueSubject(DataItem item, GroupValueFormat format)
     {
         for (var p = item.Parent; p is not null; p = p.Parent)
-            if (IsGroupValueSubject(p)) return true;
+            if (IsGroupValueSubject(p, format)) return true;
         return false;
     }
 
