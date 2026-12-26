@@ -1,6 +1,8 @@
 {"rule-digest": "a81f66c2b70c3862",
  "parts": [
   {"id": "xfer", "text": "control goes by the presence or absence of the INVALID KEY and NOT INVALID KEY phrases", "observable": "yes", "restricts": "no"},
-  {"id": "not-invalid-alone", "text": "an unsuccessful DELETE that has the NOT INVALID KEY phrase alone runs the USE procedure and not the phrase", "observable": "yes", "restricts": "no"}],
+  {"id": "not-invalid-alone", "text": "an unsuccessful DELETE that has the NOT INVALID KEY phrase alone runs the USE procedure and not the phrase", "observable": "yes", "restricts": "no"},
+  {"id": "not-invalid-key-alone-successful", "text": "A successful DELETE of an indexed file with the NOT INVALID KEY phrase and no INVALID KEY phrase transfers control to the NOT INVALID KEY statement (the relative sibling row has this part).", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g85_x39", "test-digest": "68f3e106779e9ca2", "shows": ["not-invalid-key-alone-successful"], "how": "read", "reader": "opus"},
   {"test": "pb7032_indexed_invalid_key_and_use_85", "test-digest": "fbed7a77090026bc", "shows": ["xfer", "not-invalid-alone"], "how": "read", "reader": "opus"}]}

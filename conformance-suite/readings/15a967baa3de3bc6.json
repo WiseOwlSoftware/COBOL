@@ -1,6 +1,8 @@
 {"rule-digest": "15a967baa3de3bc6",
  "parts": [
   {"id": "group", "text": "a group item is treated as alphanumeric whatever its subordinate items are", "observable": "yes", "restricts": "no"},
-  {"id": "classes", "text": "the names of the categories and classes", "observable": "no", "restricts": "no", "clause": "§1985:IV.4.3.3", "quote": "There are five categories of data items"}],
+  {"id": "classes", "text": "the names of the categories and classes", "observable": "no", "restricts": "no", "clause": "§1985:IV.4.3.3", "quote": "There are five categories of data items"},
+  {"id": "numeric-edited-is-alphanumeric-class", "text": "A numeric edited item belongs to the class alphanumeric: its relation with a numeric item compares characters, so spaces are not equal to 00000 (the reading holds the classes for names only).", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-IV_4_3_3-p1", "test-digest": "e35ba887d97c1220", "shows": ["group"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-IV_4_3_3-p1", "test-digest": "e35ba887d97c1220", "shows": ["group"], "how": "read", "reader": "opus"},
+  {"test": "pb5771_blank_when_zero_relation_compares_characters_85", "test-digest": "799ff873270f67f3", "shows": ["numeric-edited-is-alphanumeric-class"], "how": "read", "reader": "opus"}]}

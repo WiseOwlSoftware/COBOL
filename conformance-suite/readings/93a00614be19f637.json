@@ -5,7 +5,9 @@
   {"id": "plus-integer", "text": "PLUS integer increases the column position by the integer", "observable": "yes", "restricts": "no"},
   {"id": "plus-identifier", "text": "PLUS identifier-1 increases the column position by its value", "observable": "yes", "restricts": "no"},
   {"id": "minus-integer", "text": "MINUS integer decreases the column position by the integer", "observable": "yes", "restricts": "no"},
-  {"id": "minus-identifier", "text": "MINUS identifier-1 decreases the column position by its value", "observable": "yes", "restricts": "no"}],
+  {"id": "minus-identifier", "text": "MINUS identifier-1 decreases the column position by its value", "observable": "yes", "restricts": "no"},
+  {"id": "column-relative-to-an-item-that-is-not-the-first", "text": "COLUMN PLUS and MINUS in the third or a later item count from the end of the item just before it, which is not the first item of the record", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_14_3-15", "test-digest": "737ff3b0019bfcf6", "shows": ["relative-to-end", "plus-one-adjacent", "plus-integer", "plus-identifier", "minus-integer"], "how": "read", "reader": "opus-screen-1"},
+  {"test": "scr-fmt-screen-description-entry-optional-words", "test-digest": "d49926bb39772c30", "shows": ["column-relative-to-an-item-that-is-not-the-first"], "how": "read", "reader": "opus"},
   {"test": "scr-show-minus-an-identifier", "test-digest": "189f4cee7c329b17", "shows": ["minus-identifier"], "how": "read", "reader": "opus-screen-a"}]}

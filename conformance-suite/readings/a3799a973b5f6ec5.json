@@ -16,7 +16,8 @@
   {"id": "d-1-a-a-factory-reference-without-only-does-not", "text": "d) 1 a: a FACTORY reference without ONLY does not hold the factory object of a class that is neither the class nor a subclass", "observable": "yes", "restricts": "yes"},
   {"id": "e-1-a-factory-of-active-class-reference-holds-th", "text": "e) 1: a FACTORY OF ACTIVE-CLASS reference holds the factory object of the class that was invoked", "observable": "yes", "restricts": "no"},
   {"id": "universal-reference-holds-factory", "text": "b) the content of a universal object reference may be a reference to any object: a factory object", "observable": "yes", "restricts": "no"},
-  {"id": "active-class-from-class-reference", "text": "e) the object referenced by an ACTIVE-CLASS item shall be of the same class as the object used to invoke the method: a reference described with a class-name is refused as the sender", "observable": "yes", "restricts": "yes"}],
+  {"id": "active-class-from-class-reference", "text": "e) the object referenced by an ACTIVE-CLASS item shall be of the same class as the object used to invoke the method: a reference described with a class-name is refused as the sender", "observable": "yes", "restricts": "yes"},
+  {"id": "object-reference-is-of-category-object-reference", "text": "An object reference is of category object-reference: INITIALIZE ... REPLACING OBJECT-REFERENCE DATA BY identifier-2 takes it as a receiving operand and stores the reference.", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "active_class_in_factory_and_object_working_storage", "test-digest": "df52de7e0ab940cd", "shows": ["e-1-a-factory-of-active-class-reference-holds-th"], "how": "read", "reader": "opus"},
   {"test": "l1-set-sr12a2-superclass-sender", "test-digest": "20aa70c7eb8475df", "shows": ["instance"], "how": "read", "reader": "opus"},
@@ -27,6 +28,7 @@
   {"test": "pb389-factory-presence-mismatch", "test-digest": "3745c9382ceab83e", "shows": ["factory"], "how": "read", "reader": "opus"},
   {"test": "pb389-only-receiver-subclass-sender", "test-digest": "32c59de001f5e68d", "shows": ["only-instance"], "how": "read", "reader": "opus"},
   {"test": "pb389-only-receiver-subclass-sender-control", "test-digest": "8a4c66413781b6af", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb415_initialize_replacing_set_form", "test-digest": "d28b53aa9d62c328", "shows": ["object-reference-is-of-category-object-reference"], "how": "read", "reader": "opus"},
   {"test": "pb451-active-class-factory-receiver-in-instance-method", "test-digest": "e38bbc796bb4dba5", "shows": ["active-factory"], "how": "read", "reader": "opus"},
   {"test": "pb451-active-class-receiver-in-factory-method", "test-digest": "9c68c742a9e98e5a", "shows": ["active-instance"], "how": "read", "reader": "opus"},
   {"test": "pb451-classname-sender-only-receiver-subclass", "test-digest": "08d596cef1bb4859", "shows": ["only-factory"], "how": "read", "reader": "opus"},

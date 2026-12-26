@@ -24,12 +24,14 @@
   {"id": "f3-no-on", "text": "SIZE ERROR and NOT SIZE ERROR without the word ON in format 3", "observable": "yes", "restricts": "no"},
   {"id": "f1-reversed", "text": "NOT ON SIZE ERROR then ON SIZE ERROR in format 1", "observable": "yes", "restricts": "no"},
   {"id": "f2-reversed", "text": "NOT ON SIZE ERROR then ON SIZE ERROR in format 2", "observable": "yes", "restricts": "no"},
-  {"id": "f3-reversed", "text": "NOT ON SIZE ERROR then ON SIZE ERROR in format 3", "observable": "yes", "restricts": "no"}],
+  {"id": "f3-reversed", "text": "NOT ON SIZE ERROR then ON SIZE ERROR in format 3", "observable": "yes", "restricts": "no"},
+  {"id": "f3-on-size-error-alone", "text": "Format 3 (CORRESPONDING) with ON SIZE ERROR and no NOT ON SIZE ERROR.", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-14_8_40_1", "test-digest": "ce4429e0961a1665", "shows": ["f1-operands", "f1-size", "f2-literal", "f2-rounded", "f3-corresponding", "both", "on-size-error", "not-on-size-error", "neither", "end-subtract", "no-end-subtract"], "how": "read", "reader": "opus"},
   {"test": "2014-FMT-14_9_40_1", "test-digest": "bcbf8731f1538f1f", "shows": ["f2-literal", "f2-size", "f3-corresponding", "f3-size", "reversed", "end-subtract", "f2-reversed", "f3-reversed"], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_44_3-2", "test-digest": "2d0b4dc0ebdd6259", "shows": ["f2-identifier", "neither", "no-end-subtract"], "how": "read", "reader": "opus"},
   {"test": "optional_on_size_error", "test-digest": "f7b22ac903614c3b", "shows": ["f1-size", "both", "no-on", "end-subtract"], "how": "read", "reader": "opus"},
   {"test": "phrase_order_arithmetic", "test-digest": "19e5d94fab33a318", "shows": ["f1-size", "reversed", "end-subtract", "f1-reversed"], "how": "read", "reader": "opus"},
+  {"test": "subtract_corresponding_pair_of_31_digits", "test-digest": "02926bf48fdc1b64", "shows": ["f3-on-size-error-alone"], "how": "read", "reader": "opus"},
   {"test": "subtract_formats_with_both_phrases", "test-digest": "e7527343cca41b32", "shows": ["f1-operands", "f1-rounded", "f1-size", "f2-identifier", "f2-literal", "f2-receivers", "f2-rounded", "f2-size", "f3-corr", "f3-rounded", "f3-size", "both", "reversed", "neither", "no-on", "end-subtract", "no-end-subtract", "f2-no-on", "f3-no-on", "f2-reversed"], "how": "read", "reader": "opus"},
   {"test": "subtract_rounded_with_several_receivers_and_corr", "test-digest": "00987c244c2316a1", "shows": ["f1-operands", "f1-rounded", "f3-corr", "f3-rounded", "neither", "no-end-subtract"], "how": "read", "reader": "opus"}]}

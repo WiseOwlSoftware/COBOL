@@ -1,7 +1,9 @@
 {"rule-digest": "c95e504863f1037c",
  "parts": [
   {"id": "numeric", "text": "represents the numeric value 0", "observable": "yes", "restricts": "no"},
-  {"id": "characters", "text": "or one or more characters 0", "observable": "yes", "restricts": "no"}],
+  {"id": "characters", "text": "or one or more characters 0", "observable": "yes", "restricts": "no"},
+  {"id": "all-zero-as-the-numeric-value", "text": "[ALL] with the numeric meaning: ALL ZERO, ALL ZEROS and ALL ZEROES as the numeric value 0 (VALUE of a numeric item, ADD, a comparison, COMPUTE)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-IV_4_2_2_2_3-1", "test-digest": "25eb6a82299768a8", "shows": ["numeric", "characters"], "how": "read", "reader": "opus"},
-  {"test": "g85_bf02_01", "test-digest": "33cd06b7ee0e326c", "shows": ["numeric", "characters"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf02_01", "test-digest": "33cd06b7ee0e326c", "shows": ["numeric", "characters"], "how": "read", "reader": "opus"},
+  {"test": "pb1415_all_zero_numeric_85", "test-digest": "e82dc6d1408000fa", "shows": ["all-zero-as-the-numeric-value"], "how": "read", "reader": "opus"}]}

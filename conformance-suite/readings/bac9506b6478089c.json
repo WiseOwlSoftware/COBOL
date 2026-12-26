@@ -14,9 +14,11 @@
   {"id": "previous-relative", "text": "PREVIOUS on a relative file: after OPEN and START the first existing record at or below the indicator, after READ the one below it, across an empty position", "observable": "yes", "restricts": "no"},
   {"id": "indexed-previous-after-start", "text": "the file position indicator was established by a prior START statement, PREVIOUS is specified and the file is an indexed file: the first existing record whose key value is less than or equal to the file position indicator", "observable": "yes", "restricts": "no"},
   {"id": "position-not-relative-key-item", "text": "the setting of the file position indicator at the start of the READ statement is used in determining the record, though the relative key data item was changed after the READ statement before it", "observable": "yes", "restricts": "no"},
-  {"id": "previous-after-open-sparse-relative", "text": "c) 2. the indicator was established by an OPEN statement and PREVIOUS is specified: the record number is less than or equal to the indicator; a relative file whose lowest record number is above 1 has no such record, so the at end condition exists", "observable": "yes", "restricts": "no"}],
+  {"id": "previous-after-open-sparse-relative", "text": "c) 2. the indicator was established by an OPEN statement and PREVIOUS is specified: the record number is less than or equal to the indicator; a relative file whose lowest record number is above 1 has no such record, so the at end condition exists", "observable": "yes", "restricts": "no"},
+  {"id": "previous-within-three-duplicates", "text": "e) 2.a PREVIOUS inside a set of three duplicates, read back from the last: the record immediately before is not also the first of the set (the listed tests step back only within a set of two).", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_29_3-18", "test-digest": "de4d19cf88fae07a", "shows": ["none"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_29_3-23", "test-digest": "a6d507c187d50511", "shows": ["previous-within-three-duplicates"], "how": "read", "reader": "opus"},
   {"test": "GR-12_4_5_7_4-1", "test-digest": "39ab079aaef912fe", "shows": ["collating"], "how": "read", "reader": "opus"},
   {"test": "g2_read_selection_fpi", "test-digest": "59edc3d92a462764", "shows": ["invalid", "optional", "after-read", "duplicates", "key-size", "none"], "how": "read", "reader": "opus"},
   {"test": "g2rd-format-arms", "test-digest": "1459678166644d45", "shows": ["indexed-previous-after-start"], "how": "read", "reader": "opus"},

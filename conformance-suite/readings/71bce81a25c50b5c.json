@@ -22,8 +22,10 @@
   {"id": "screen-is-omitted", "text": "IS left out in the CRT STATUS clause and in the CURSOR clause", "observable": "yes", "restricts": "no"},
   {"id": "paragraph-nothing-second-period-written", "text": "the paragraph with nothing in it and the second period written (\"SPECIAL-NAMES. .\"), the full spelling of the format", "observable": "yes", "restricts": "no"},
   {"id": "alphabet-also-phrase-repeated", "text": "literal-1 { ALSO literal-3 } …: more than one ALSO phrase after one literal-1", "observable": "yes", "restricts": "no"},
-  {"id": "switch-both-statuses-without-mnemonic", "text": "switch-name-1 without IS mnemonic-name-1: one or more of ON STATUS and OFF STATUS, so both together", "observable": "yes", "restricts": "no"}],
+  {"id": "switch-both-statuses-without-mnemonic", "text": "switch-name-1 without IS mnemonic-name-1: one or more of ON STATUS and OFF STATUS, so both together", "observable": "yes", "restricts": "no"},
+  {"id": "dynamic-structure-signed-without-short", "text": "dynamic-length-structure-clause: SIGNED PREFIXED with the optional phrase SHORT left out, and PREFIXED alone (neither SIGNED nor SHORT, no DELIMITED)", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "GR-12_3_7_4-18", "test-digest": "3032efeb1ee6bcf8", "shows": ["dynamic-structure-signed-without-short"], "how": "read", "reader": "opus"},
   {"test": "GR-12_3_7_4-2", "test-digest": "4facc858c6269a29", "shows": ["switch-both-statuses-without-mnemonic"], "how": "read", "reader": "opus"},
   {"test": "GR-14_9_1_4-20", "test-digest": "b83a169589c7b000", "shows": ["screen"], "how": "read", "reader": "opus read this program as 2002-GR-14_8_1_3-20; claude-fable-5-2 read it again under this id"},
   {"test": "alphabet_literal_of_several_characters_and_the_rest", "test-digest": "d98edfb989c18ade", "shows": ["alphabet-also-phrase-repeated"], "how": "read", "reader": "opus"},
