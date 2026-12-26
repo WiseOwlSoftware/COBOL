@@ -30,7 +30,7 @@
   | EC-DATA-PTR-NULL | all | **ends**, except in SET | A based item whose address is NULL is not read, stored or passed to a CALL. `SET pointer UP BY` or `DOWN BY` of a pointer that holds NULL references no storage: it goes on, and the pointer keeps NULL. |
   | EC-EXTERNAL-DATA-MISMATCH | 2023 | goes on | Between elements compiled apart, the activation proceeds. In one compilation group the difference is refused (A.1 item 69, §7). |
   | EC-EXTERNAL-FILE-MISMATCH | 2023 | goes on | Between elements compiled apart, the activation proceeds, and both elements use the one file connector as the first described it. In one compilation group the difference is refused (A.1 item 69, §7). |
-  | EC-EXTERNAL-FORMAT-CONFLICT | 2023 | goes on | The activation proceeds, and each element sees the one storage area through its own description. |
+  | EC-EXTERNAL-FORMAT-CONFLICT | 2023 | goes on | The activation proceeds, and each element sees the one storage area through its own description. The area is as wide as the widest description: the first reference through a wider one adds the positions the area lacks, with that description's initial content. |
   | EC-FLOW-APPLY-COMMIT | 2023 | goes on | The activation proceeds with the APPLY COMMIT clause inactive, and a SET or ALLOCATE statement gives the based item its new address (section 5, A.4.3). |
   | EC-FLOW-COMMIT | 2023 | goes on | The COMMIT is not executed (section 5, A.4.3). |
   | EC-FLOW-GLOBAL-EXIT | all | goes on | The EXIT returns to the activating element. No rule sets the condition at 2023 (D-GLOBAL-EXIT). |

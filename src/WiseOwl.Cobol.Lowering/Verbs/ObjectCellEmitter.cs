@@ -41,7 +41,8 @@ internal static class ObjectCellEmitter
             // item (§2023:14.6.2.3.3 leaves it undefined), so this is consistency, not a corrected answer.
             // The byte image and the area's MANAGED SLOTS are two halves of ONE StorageCell, which every view of the area reads and stores through.
             members.Add(b.Stamp(new PropertyDecl(ext.CellClrName, CellType, Nullability.Oblivious, false, Visibility.Private,
-                b.Block(b.Return(b.Call(RuntimeRefs.ExternalStore.Cell, null, b.Constant(Str, ext.ExternalName), new DataEmitter(ctx).ExternalCellFactory(ext)))))) with
+                b.Block(b.Return(b.Call(RuntimeRefs.ExternalStore.Cell, null, b.Constant(Str, ext.ExternalName),
+                    b.Constant(new PrimitiveType(Primitive.Int32), ext.Width), new DataEmitter(ctx).ExternalCellFactory(ext)))))) with
             { Comments = [OwnLine(b, "EXTERNAL — ONE storage copy per run unit (ISO §2023:8.6.7); survives CANCEL (§2023:14.9.5.4 GR8)")] });
         }
         return members.ToImmutable();
