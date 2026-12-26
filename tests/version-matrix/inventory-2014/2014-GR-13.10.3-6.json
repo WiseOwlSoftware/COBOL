@@ -3,6 +3,6 @@
  "rule-digest": "0acc482b85e7",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/ItemLength.cs#Positions; src/WiseOwl.Cobol.Compiler/Binding/DescriptionDemand.cs#CompleteDescriptionAhead; src/WiseOwl.Cobol.Compiler/Binding/ConstantLengthOperand.cs#BindConstantLength",
- "test-ref": "conformance:cases/13.10-Constant/GR-13_10_4-6; conformance:cases/13.10-Constant/pb1213_varlen_neighbours; conformance:cases/13.10-Constant/pb2465_constant_length_completed_description",
+ "test-ref": "conformance:cases/13.10-Constant/GR-13_10_4-6; conformance:cases/13.10-Constant/pb1213_varlen_neighbours; conformance:cases/13.10-Constant/pb2465_constant_length_completed_description; conformance:cases/13.10-Constant/pb9764_length_of_a_renamed_item",
  "notes": "§2014:13.10.3 GR6. Arms: LENGTH function value in alphanumeric, national and boolean positions (pb1213 K= line); occurs-depending maximum (GR-13_10_4-6 prints 16)."
 }

@@ -33,6 +33,12 @@ internal sealed class SortStore(SortMemory memory)
 
     /// <summary>The USING or GIVING file whose as-if OPEN the SORT made last (<see cref="CobolSort.TransferOpened"/>), or null.</summary>
     public string? OpenTransferFile;
+
+    /// <summary>The records the current GIVING file did not get, or null (<see cref="CobolSort.GivingRefused"/>).</summary>
+    public GivingLoss? GivingLoss;
+
+    /// <summary>The records returned since the last <see cref="CobolSort.Rewind"/>: those the current GIVING file was offered.</summary>
+    public long Returned;
     /// <summary>The extent table of the most recently RETURNed record — null when it carries none.</summary>
     public RecordExtents? LastReturnedExtents;
     /// <summary>The managed-slot values of the most recently RETURNed record (<see cref="StoredFrame.Carried"/>) — null
@@ -53,6 +59,11 @@ internal sealed class SortStore(SortMemory memory)
     /// procedure, so a further RETURN is EC-SORT-MERGE-RETURN.</summary>
     public bool AtEndReached;
 }
+
+/// <summary>The as-if WRITEs of the current GIVING file <paramref name="File"/> that were unsuccessful with no USE procedure run: the first one's
+/// I-O status, whether the file has a FILE STATUS item, and how many (<paramref name="Refused"/>). Reported when the file's processing has ended
+/// (<see cref="CobolSort.Rewind"/>, <see cref="CobolSort.Close"/>) unless the item still holds an unsuccessful status then.</summary>
+internal sealed record GivingLoss(string File, string Status, bool HasStatusItem, long Refused);
 
 /// <summary>A format 1 SORT statement's §2023:14.9.40.4 GR17 registration: "If a USE procedure invoked while
 /// a format 1 SORT statement is active does not complete normally, the SORT statement is terminated."
@@ -81,6 +92,8 @@ internal sealed class SortFileTable
 {
     private readonly Dictionary<string, SortStore> _stores = new(CobolNames.Comparer);
     private long _ordinals;
+    /// <summary>The RELEASE losses already reported, one report to a sort file and rule (<see cref="LostRecords.ReportRelease"/>).</summary>
+    private readonly HashSet<(string File, string Rule)> _releaseReports = [];
     /// <summary>The file-name of the active format 1 SORT that a USE procedure of ANOTHER element terminated by
     /// executing EXIT PROGRAM or GOBACK (<see cref="CobolSort.UseProcedureExited"/>) — landed when that element's
     /// activation returns (<see cref="AfterActivationReturn"/>), else null.</summary>
@@ -108,6 +121,12 @@ internal sealed class SortFileTable
 
     /// <summary>The store of <paramref name="name"/> when a statement has begun on it, else null.</summary>
     internal SortStore? Find(string name) => _stores.GetValueOrDefault(name);
+
+    /// <summary>A RELEASE for <paramref name="name"/> released nothing, <paramref name="why"/> under <paramref name="rule"/>: say so, the first time.</summary>
+    internal void ReleaseLost(string name, string why, string rule)
+    {
+        if (_releaseReports.Add((name, rule))) LostRecords.ReportRelease(CobolFile.SelectNameOf(name), $"{why} ({rule})");
+    }
 
     /// <summary>Drop the store of <paramref name="name"/> — the statement ended (<see cref="CobolSort.Close"/>) — and close
     /// its temporary run files, each of which deletes itself as it closes.</summary>

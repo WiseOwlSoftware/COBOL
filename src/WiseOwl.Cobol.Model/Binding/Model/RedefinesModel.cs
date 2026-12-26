@@ -71,6 +71,11 @@ public sealed class RenamesInfo
     /// <summary>The resolved THRU item (set post-build; <see langword="null"/> for the no-THRU form).</summary>
     public DataItem? Thru { get; set; }
 
+    /// <summary>Whether the operands are resolved and describe data-name-1 (true) or were refused, which is reported once (false);
+    /// <see langword="null"/> until <c>ResolveRedefinesPass.ResolveAlias</c> decides, at the pass or ahead of it for a constant entry's
+    /// length phrase that measures the item.</summary>
+    internal bool? Describes { get; set; }
+
     /// <summary>The STORAGE parts the THRU span covers, in record storage order: each part is one
     /// leaf of the record — a REDEFINES view's leaf as readily as the redefined entry's, since either reads the
     /// storage — and the range of its STORAGE BITS inside the window (a whole leaf is (0, all its bits); a

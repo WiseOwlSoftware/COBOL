@@ -330,17 +330,17 @@ public sealed class ModuleRegistrationTests
                 table.Register("P5398B/INNER", "INNER", "P5398B", initial: false, common: false, recursive: false, _ => new Stub())));
         Assert.Contains("PB154", containee.Message, StringComparison.Ordinal);
 
-        // A static reset that throws as its unit is adopted: the program registered BEFORE it in the same module is not left
-        // behind, and the module is not in the registration set.
+        // A static storage object whose creation throws, between two registrations as the registrar emits it: the program registered
+        // BEFORE it in the same module is not left behind, and the module is not in the registration set.
         int attempts = 0;
         Action body = () =>
         {
             table.Register("P5398C", "P5398C", null, initial: false, common: false, recursive: false, _ => new Stub());
-            table.Register("P5398D", "P5398D", null, initial: false, common: false, recursive: true, _ => new Stub(),
-                staticReset: () => { if (attempts++ == 0) throw new InvalidOperationException("the static reset fails"); });
+            if (attempts++ == 0) throw new InvalidOperationException("the static storage fails");
+            table.Register("P5398D", "P5398D", null, initial: false, common: false, recursive: true, _ => new Stub(), staticReset: () => { });
         };
-        var reset = Assert.Throws<CobolCallException>(() => table.RegisterModule("Cobol.F3.__CobolModule", Current, RuntimeAbi.CallAbi, body));
-        Assert.Contains("the static reset fails", reset.Message, StringComparison.Ordinal);
+        var storage = Assert.Throws<CobolCallException>(() => table.RegisterModule("Cobol.F3.__CobolModule", Current, RuntimeAbi.CallAbi, body));
+        Assert.Contains("the static storage fails", storage.Message, StringComparison.Ordinal);
         Assert.False(Located(table, "P5398C"));
         Assert.False(Located(table, "P5398D"));
         table.RegisterModule("Cobol.F3.__CobolModule", Current, RuntimeAbi.CallAbi, body);   // not remembered as registered

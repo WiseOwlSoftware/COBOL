@@ -52,15 +52,15 @@ public sealed class ConfigurationNamesTests
     public void ADepthCountsEveryLevelADeclarationCameDown()
     {
         var outer = NewTable();
-        outer.Configuration.DeclareSymbolicCharacter(Word("S-ON"), "A", national: false);
+        outer.Configuration.DeclareSwitchCondition(Word("S-ON"), "SWITCH-1", isOn: true);
         var middle = NewTable();
         middle.InheritConfigurationNames(outer);
         var inner = NewTable();
         inner.InheritConfigurationNames(middle);
 
-        Assert.Empty(outer.Configuration.InheritedSymbolicDepths);
-        Assert.Equal(1, middle.Configuration.InheritedSymbolicDepths.Single(e => e.Key == "S-ON").Value);
-        Assert.Equal(2, inner.Configuration.InheritedSymbolicDepths.Single(e => e.Key == "S-ON").Value);
+        Assert.Equal(0, outer.Configuration.SwitchConditionDepth("S-ON"));
+        Assert.Equal(1, middle.Configuration.SwitchConditionDepth("S-ON"));
+        Assert.Equal(2, inner.Configuration.SwitchConditionDepth("S-ON"));
     }
 
     [Fact]
@@ -80,8 +80,10 @@ public sealed class ConfigurationNamesTests
         var containee = NewTable();
         containee.InheritConfigurationNames(container);
 
+        Assert.False(containee.Configuration.HidesSymbolic("SC-A"));
+
         // A name declared at depth 0 hides one inherited from depth 1 (§2023:8.4.6.2.1 GR3a); SC-B has no nearer declaration.
-        containee.Configuration.HideShadowedSymbolics((name, depth) => name == "SC-A" && depth > 0);
+        containee.DataNames.DeclareDataName(new WiseOwl.Cobol.Compiler.Binding.Model.DataItem { Level = 1, CobolName = "SC-A", ClrName = "SC_A" }, "SC-A", method: null);
 
         Assert.True(containee.Configuration.HidesSymbolic("sc-a"));
         Assert.False(containee.Configuration.HidesSymbolic("SC-B"));

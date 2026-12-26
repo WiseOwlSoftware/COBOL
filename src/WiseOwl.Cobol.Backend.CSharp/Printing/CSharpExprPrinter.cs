@@ -320,6 +320,8 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
     string IEmitExprVisitor<string>.Visit(Conversion n) => n.Implicit
         ? throw new InvalidOperationException($"an implicit conversion to {CSharpTypeText.Of(n.To)} stands where C# would not apply it (B2): the lowering writes it explicit")
         : n.Kind == ConversionKind.TryReference ? $"({Print(n.Operand)} as {CSharpTypeText.Of(n.To)})"
+        // the conversion alone is checked, as the IL instruction is: an unchecked addition in the operand stays one
+        : n.Kind == ConversionKind.NumericNarrowChecked ? $"checked(({CSharpTypeText.Of(n.To)})unchecked({Print(n.Operand)}))"
         : $"({CSharpTypeText.Of(n.To)})({Print(n.Operand)})";
 
     string IEmitExprVisitor<string>.Visit(Unary n) => n.Op switch

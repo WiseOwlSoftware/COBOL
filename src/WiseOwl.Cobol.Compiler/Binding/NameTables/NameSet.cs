@@ -1,7 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
+using WiseOwl.Cobol.Compiler.Binding.Bound.Screens;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.ScreenSection;
 
 namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 
@@ -40,8 +42,10 @@ internal enum NameSetClass
     ProcedureName = 1 << 12,
     /// <summary>The source element's own name: its program-name, user-function-name or method-name (this element's own only).</summary>
     ElementName = 1 << 13,
+    /// <summary>A screen-name.</summary>
+    ScreenName = 1 << 14,
     /// <summary>Every class.</summary>
-    All = (1 << 14) - 1,
+    All = (1 << 15) - 1,
 }
 
 /// <summary>⛔ THE NAME SET OF ONE SOURCE ELEMENT: §1985:X.1.3.8.2 GR1's set of names across every class, as ONE ordered list of rows
@@ -50,7 +54,7 @@ internal enum NameSetClass
 /// both views (as declared, and as a reference in a scope can name it); <see cref="NearestInNameSet"/> walks the rows in their order,
 /// so the arm order and the tie rule are written once. The element's table composes it (<see cref="SymbolTable.NameSet"/>), and a
 /// new name class is one table, one token and one row.</summary>
-internal sealed class NameSet(SymbolTable table, ForestSlice forest, ReportScope reports, InheritedGlobals inherited)
+internal sealed class NameSet(SymbolTable table, ForestSlice forest, ReportScope reports, ScreenScope screens, InheritedGlobals inherited)
 {
     /// <summary>The classes of the name set a reference can be refused as naming when it names no data item, the ones
     /// <see cref="Declarations.OtherThanData"/> asks <see cref="NearestInNameSet"/> for in a reference's scope. The
@@ -72,7 +76,7 @@ internal sealed class NameSet(SymbolTable table, ForestSlice forest, ReportScope
     /// <summary>⛔ THE ONE ENUMERATION OF THE CLASSES, IN THE ARM ORDER (at a tie the first row keeps the
     /// answer): data item, report entry, sum counter, constant-name, index-name, file-name, report-name, cd-name, condition-name,
     /// CAPACITY register, record-key-name (which one file-name may qualify), type-name, procedure-name (which one section-name may qualify), the element's own
-    /// name. A class that takes no qualifier (a file-name, report-name, constant-name, cd-name, type-name, the element's own name, sum counter or CAPACITY
+    /// name, screen-name. A class that takes no qualifier (a file-name, report-name, constant-name, cd-name, type-name, the element's own name, sum counter or CAPACITY
     /// register held by spelling) is in the set only for an unqualified reference: qualification is applied first, and a qualified
     /// reference does not identify it. A type declaration's condition-name identifies nothing alone (§2023:13.18.58.4 GR1), so it is
     /// not in the set.</summary>
@@ -98,7 +102,13 @@ internal sealed class NameSet(SymbolTable table, ForestSlice forest, ReportScope
         }),
         new(NameSetClass.ConstantName, static (s, name, key, qualifiers, referencedIn, ref nearest) =>
         {
-            if (qualifiers.Count == 0 && s.Table.Constants.IsConstantName(name))
+            if (qualifiers.Count != 0) return;
+            if (referencedIn is null)
+            {
+                if (s.Table.Constants.DeclaredConstantDepth(key) is { } depth)
+                    Offer(ref nearest, new(DeclarationKind.ConstantName, DeclarationRefused: depth == 0 && s.Table.Constants.IsRefusedConstantName(name), Depth: depth));
+            }
+            else if (s.Table.Constants.IsConstantName(name))
                 Offer(ref nearest, new(DeclarationKind.ConstantName, DeclarationRefused: s.Table.Constants.IsRefusedConstantName(name),
                     Depth: s.Table.Constants.InheritedConstantDepthOf(name)));
         }),
@@ -192,11 +202,17 @@ internal sealed class NameSet(SymbolTable table, ForestSlice forest, ReportScope
             var own = referencedIn is { Method: { } method } ? s.Table.MethodTiers.Find(method)?.ElementName : s.Table.Prototypes.OwnUnitName;
             if (own is var (word, line) && word == key) Offer(ref nearest, new(DeclarationKind.ElementName, Line: line));
         }),
+        // A screen-name: this element's own, else the nearest container's GLOBAL record's (§2023:8.4.6.2.2).
+        new(NameSetClass.ScreenName, static (s, name, key, qualifiers, referencedIn, ref nearest) =>
+        {
+            if (ScreenNames.NearestDepth(s.Screens, name, qualifiers) is { } depth) Offer(ref nearest, new(DeclarationKind.ScreenEntry, Depth: depth));
+        }),
     ];
 
     private SymbolTable Table => table;
     private ForestSlice Forest => forest;
     private ReportScope Reports => reports;
+    private ScreenScope Screens => screens;
     private InheritedGlobals Inherited => inherited;
 
     /// <summary>⛔ THE ONE RESOLVER OF §1985:X.1.3.8.2 ACROSS NAME CLASSES (§2023:8.4.6.2.1 is its successor). GR1:
@@ -212,15 +228,16 @@ internal sealed class NameSet(SymbolTable table, ForestSlice forest, ReportScope
     /// <para>⛔ ONE ENUMERATION, TWO VIEWS OF IT. With <paramref name="referencedIn"/> null the answer ranks every
     /// declaration of the set AS DECLARED: a declaration that its own nearer declaration hides is still in the set at its own depth
     /// (whatever hides it is nearer still, so no "nearer than" answer changes). Every narrowing asks it so — the data-name and
-    /// condition-name tiers (<c>SymbolTable.NearestDeclaringData</c>, <c>SymbolTable.NearestDeclaringConditions</c>), the classes
-    /// resolved before them (<see cref="SymbolTable.NearerNameOfAnotherClassHides"/>), the inherited names a nearer declaration hides
-    /// (<see cref="Declarations.DeclaredNearerThan"/>), and the refusals that say what hides a name
+    /// condition-name tiers (<c>SymbolTable.NearestDeclaringData</c>, <c>SymbolTable.NearestDeclaringConditions</c>), the inherited names
+    /// a nearer declaration hides (<see cref="SymbolTable.NearerNameHides"/>), and the refusals that say what hides a name
     /// (<see cref="Declarations.ConditionNameHiddenByNearerNonDataName"/>, <see cref="Declarations.ReportNameHiddenBy"/>). With a
     /// scope, it ranks only what a reference written in that scope can still NAME, each class read through its own lookup there (the
     /// method tier of an index-name and a condition-name, §2023:11.7.4 GR5; a hidden GLOBAL file or report is no answer; an index-name
     /// its qualifiers reach none of ranks behind every other class): <see cref="Declarations.OtherThanData"/>'s question, asked of
     /// <see cref="ReferenceableOtherThanData"/> only. Each class is ONE row holding both views, so a class added here is ranked against
-    /// every other class in both at once, and no class pair is remembered by hand. At a tie the first row keeps the answer (at one
+    /// every other class in both at once, and no class pair is remembered by hand. In the declared view the element's own words count
+    /// from before their entries bind (<see cref="DeclaredWords"/>), so the answer is the same while the divisions bind and after; an
+    /// unqualified question only, since what qualifies an entry is known when it binds. At a tie the first row keeps the answer (at one
     /// depth one element declares both, a §2023:8.3.2.2 conflict reported at the declaration).</para></summary>
     internal DeclarationFact? NearestInNameSet(string name, IReadOnlyList<string> qualifiers, NameSetClass classes, Scope? referencedIn)
     {
@@ -230,6 +247,7 @@ internal sealed class NameSet(SymbolTable table, ForestSlice forest, ReportScope
         var key = NameKeys.Key(name);
         foreach (var row in Rows)
             if ((classes & row.Class) != 0) row.Answer(this, name, key, qualifiers, referencedIn, ref nearest);
+        if (referencedIn is null && qualifiers.Count == 0 && Table.Words.DeclarationOf(key, classes) is { } written) Offer(ref nearest, written);
         return nearest;
     }
 

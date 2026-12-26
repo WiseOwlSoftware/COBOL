@@ -219,8 +219,7 @@ public sealed class CobolBigExactFormTests
             }
     }
 
-    /// <summary>The published bound: an exact intermediate is below 10^6145 in magnitude (EC-SIZE-OVERFLOW past it), and a power whose
-    /// integer would pass the working cap is refused before it is formed.</summary>
+    /// <summary>The published bound (DOC-A.1-179) is on the VALUE: below 10^6145 in magnitude, EC-SIZE-OVERFLOW past it, whatever the exponent.</summary>
     [Fact]
     public void ThePublishedBound_IsTheSdidiRange()
     {
@@ -229,13 +228,98 @@ public sealed class CobolBigExactFormTests
         Assert.Equal(1, atTheBound.Sign);
         Assert.Throws<CobolSizeError>(() => CobolExact.Pow(ten, 6145));
         Assert.Throws<CobolSizeError>(() => CobolExact.Pow(CobolExact.From(2, 0), 100_000_000));
-        // a base below one raised past the working cap is too small to be contained, not too large
-        CobolSizeError tiny = Assert.Throws<CobolSizeError>(() => CobolExact.Pow(CobolExact.From(5, 1), 100_000_000));
-        Assert.Equal("EC-SIZE-UNDERFLOW", tiny.EcName);
         CobolSizeError huge = Assert.Throws<CobolSizeError>(() => CobolExact.Pow(CobolExact.From(5, 0), 100_000_000));
         Assert.Equal("EC-SIZE-OVERFLOW", huge.EcName);
         // a value on the wide form at a negative scale is checked where it is lowered: 10^6145 is past the decimal128 range
         Assert.Throws<CobolSizeError>(() => CobolExact.Mul(atTheBound, CobolExact.From(10, 0)).Image);
+    }
+
+    /// <summary>⛔ A POWER WHOSE EXACT INTEGER IS TOO LONG TO BE KEPT LANDS AS THE EXACT POWER DOES: its image, its landing at a receiver's scale
+    /// in every ROUNDED mode, and its reciprocal, against the exact power the oracle writes out (up to 1.3 million digits).</summary>
+    [Theory]
+    [InlineData("1.000001", 215_000)]
+    [InlineData("-1.01", 40_001)]
+    [InlineData("1.0000000000123", 9_999)]
+    [InlineData("-0.9999999999999999", 9_000)]
+    [InlineData("0.3", 90_000)]
+    public void Pow_PastTheExactSize_IsTheExactPowerReducedOnce(string text, int e)
+    {
+        Dec b = Parse(text);
+        CobolExact power = CobolExact.Pow(Exact(b), e);
+        BigInteger exact = BigInteger.Pow(b.Value, e);
+        Assert.True(exact.GetBitLength() > CobolBig.MaxBits, "the exact power is past the exact size");
+        // The oracle reads 7 000 digits of the exact power and whether anything follows them.
+        int drop = (int)BigInteger.Log10(BigInteger.Abs(exact)) - 7_000;
+        BigInteger head = BigInteger.DivRem(exact, Ten(drop), out BigInteger rest) * 10 + rest.Sign;
+        int scale = b.Scale * e - drop + 1;
+        if (text == "0.3") Assert.Equal(new CobolDec(1, -6176), power.Image);   // 10^-47060: the least magnitude the SDIDI has is its image
+        else
+        {
+            AssertImage(head, BigInteger.One, -scale, power, $"{text} ** {e}");
+            AssertImage(BigInteger.One, head, scale, CobolExact.Pow(Exact(b), -e), $"{text} ** -{e}");
+        }
+        foreach (int toScale in new[] { 0, 4, 31 })
+        foreach (CobolRounding mode in new[]
+                 { CobolRounding.Truncation, CobolRounding.NearestAwayFromZero, CobolRounding.NearestEven, CobolRounding.NearestTowardZero,
+                   CobolRounding.AwayFromZero, CobolRounding.TowardGreater, CobolRounding.TowardLesser })
+        {
+            BigInteger expected = RoundQuotient(head, Ten(scale - toScale), mode);
+            if (BigInteger.Abs(expected) < Ten(38))
+                Assert.True(expected == (BigInteger)power.ToUnscaled(toScale, mode, checkedTransfer: true), $"{text} ** {e} at {toScale} {mode}");
+            else
+                Assert.Equal("EC-SIZE-TRUNCATION", Assert.Throws<CobolSizeError>(() => power.ToUnscaled(toScale, mode, checkedTransfer: true)).EcName);
+        }
+        Assert.Throws<CobolSizeError>(() => power.ToUnscaled(31, CobolRounding.Prohibited, checkedTransfer: true));
+    }
+
+    /// <summary>The digits a held power keeps are its own where the ones after the first are thousands of places away: <c>(1 + 10^-9000) ** 5</c>
+    /// is greater than 1 by 5 × 10^-9000, and so is the value formed.</summary>
+    [Fact]
+    public void Pow_OfABaseWhoseDigitsAreFarApart_KeepsTheSideOfOne()
+    {
+        CobolExact one = CobolExact.From(1, 0), tiny = CobolExact.Pow(CobolExact.From(1, 1), 9_000);
+        foreach (CobolExact b in new[] { CobolExact.Add(one, tiny), CobolExact.Sub(one, tiny) })
+        {
+            int side = CobolExact.Compare(b, one);
+            Assert.NotEqual(0, side);
+            CobolExact power = CobolExact.Pow(b, 5);
+            Assert.Equal(side, CobolExact.Compare(power, one));
+            Assert.Equal((Int128)(side > 0 ? 1_000_001 : 1_000_000), power.ToUnscaled(6, CobolRounding.AwayFromZero, checkedTransfer: true));
+            Assert.Equal((Int128)(side > 0 ? 1_000_000 : 999_999), power.ToUnscaled(6, CobolRounding.Truncation, checkedTransfer: true));
+        }
+    }
+
+    /// <summary>⛔ NO VALUE IS TOO NEAR TO ZERO: a nonzero power of any exponent keeps its sign and compares and stores as the value near zero it
+    /// is, raising nothing (DOC-A.1-179: the range has no lower bound), while the same exponent on the other side of 1 is past the range.</summary>
+    [Fact]
+    public void APowerNearZero_IsNoSizeError()
+    {
+        foreach ((CobolExact b, Int128 e) in new[]
+                 {
+                     (CobolExact.From(5, 1), (Int128)999_999_999), (CobolExact.From(2, 0), -999_999_999), (CobolExact.From(-5, 1), 999_999_999),
+                     (CobolExact.From(3, 0), -Int128.MaxValue), (CobolExact.From(1, 9), 100_000), (CobolExact.From(2, 0), -30_000),
+                     (CobolExact.From(3, 0), Int128.MinValue),
+                 })
+        {
+            CobolExact power = CobolExact.Pow(b, e);
+            Assert.Equal(b.Sign, power.Sign);
+            Assert.Equal(b.Sign, CobolExact.Compare(power, CobolExact.From(0, 0)));
+            Assert.Equal(Int128.Zero, power.ToUnscaled(31, CobolRounding.Truncation, checkedTransfer: true));
+            Assert.Equal((Int128)b.Sign, power.ToUnscaled(31, CobolRounding.AwayFromZero, checkedTransfer: true));
+            Assert.Equal(new CobolDec(b.Sign, -6176), power.Image);
+            Assert.Equal(1, CobolExact.Mul(power, power).Sign);
+            // a sum with it lies on the side of the other operand that its sign says
+            CobolExact seven = CobolExact.From(7, 0);
+            Assert.Equal(b.Sign, CobolExact.Compare(CobolExact.Add(seven, power), seven));
+            Assert.Equal(-b.Sign, CobolExact.Compare(CobolExact.Sub(seven, power), seven));
+        }
+        foreach ((CobolExact b, Int128 e) in new[]
+                 { (CobolExact.From(5, 1), (Int128)(-999_999_999)), (CobolExact.From(2, 0), 999_999_999), (CobolExact.From(3, 0), Int128.MaxValue) })
+            Assert.Equal("EC-SIZE-OVERFLOW", Assert.Throws<CobolSizeError>(() => CobolExact.Pow(b, e)).EcName);
+        // zero stays zero, and a power of one stays one, at every exponent and scale
+        Assert.Equal(0, CobolExact.Pow(CobolExact.From(0, 9), Int128.MaxValue).Sign);
+        Assert.Equal(0, CobolExact.Compare(CobolExact.Pow(CobolExact.From(1000, 3), Int128.MaxValue), CobolExact.From(1, 0)));
+        Assert.Equal(0, CobolExact.Compare(CobolExact.Pow(CobolExact.From(-1000, 3), -Int128.MaxValue), CobolExact.From(-1, 0)));
     }
 
     /// <summary>The remainder and integer-part members of the third form (MOD and REM past the wide form).</summary>

@@ -54,8 +54,15 @@ internal sealed class LinkRedefinitionsPass : IBindPass
     /// type is diagnosed once, at its declaration.</para></summary>
     public void Run(DataBinder binder)
     {
-        foreach (var item in binder.Forests.CompositionForest())
-            if (item.RedefinesTargetName is { } tname && !(item.Parent is null && item.IsTypedef))
+        Link(binder, binder.Forests.CompositionForest());
+    }
+
+    /// <summary>Links each redefining entry of <paramref name="entries"/> that is not linked yet: the pass's whole forest, or one record
+    /// whose storage a constant entry's length phrase measures ahead of it (<see cref="DescriptionDemand.CompleteDescriptionAhead"/>).</summary>
+    internal static void Link(DataBinder binder, IEnumerable<DataItem> entries)
+    {
+        foreach (var item in entries)
+            if (item.RedefinesTargetName is { } tname && item.RedefinesTarget is null && !(item.Parent is null && item.IsTypedef))
             {
                 item.SetRedefinition(
                     DataItem.RedefinedEntry(binder.Symbols.RedefinitionCandidatesOf(item, RedefinitionScopeOf(binder, item))),

@@ -1075,7 +1075,7 @@ WiseOwl.Cobol.Runtime.ExternalDescriptor.ValueImage.init -> void
 WiseOwl.Cobol.Runtime.ExternalStore
 WiseOwl.Cobol.Runtime.ExternalSwitches
 WiseOwl.Cobol.Runtime.ExternalTable
-WiseOwl.Cobol.Runtime.ExternalTable.Cell(string! name, System.Func<WiseOwl.Cobol.Runtime.StorageCell!>! create) -> WiseOwl.Cobol.Runtime.StorageCell!
+WiseOwl.Cobol.Runtime.ExternalTable.Cell(string! name, int width, System.Func<WiseOwl.Cobol.Runtime.StorageCell!>! create) -> WiseOwl.Cobol.Runtime.StorageCell!
 WiseOwl.Cobol.Runtime.ExternalTable.Cell(string! name, string! initialImage) -> WiseOwl.Cobol.Runtime.StorageCell!
 WiseOwl.Cobol.Runtime.ExternalTable.Describe(string! describer, string! name, WiseOwl.Cobol.Runtime.ExternalDescriptor! desc, WiseOwl.Cobol.Runtime.Exceptions.ExternalChecks gate) -> void
 WiseOwl.Cobol.Runtime.ExternalTable.ExternalTable() -> void
@@ -1867,7 +1867,6 @@ WiseOwl.Cobol.Runtime.Repository.CobolRepositoryAttribute.Registrar.set -> void
 WiseOwl.Cobol.Runtime.Repository.CobolRepositoryAttribute.RuntimeVersion.get -> string!
 WiseOwl.Cobol.Runtime.Repository.CobolRepositoryAttribute.SchemaVersion.get -> int
 WiseOwl.Cobol.Runtime.RunUnit
-WiseOwl.Cobol.Runtime.RunUnit.AdoptStaticStorage(System.Action! reset) -> void
 WiseOwl.Cobol.Runtime.RunUnit.Clock.get -> WiseOwl.Cobol.Runtime.IO.IClock!
 WiseOwl.Cobol.Runtime.RunUnit.Clock.set -> void
 WiseOwl.Cobol.Runtime.RunUnit.DebugMode.get -> bool
@@ -2043,6 +2042,7 @@ const WiseOwl.Cobol.Runtime.ActivationCategory.Object = "object" -> string!
 const WiseOwl.Cobol.Runtime.ActivationCategory.ProgramPointer = "program-pointer" -> string!
 const WiseOwl.Cobol.Runtime.ActivationDescription.Unrestricted = "*" -> string!
 const WiseOwl.Cobol.Runtime.ActivationStack.ActivationReserveBytes = 1048576 -> int
+const WiseOwl.Cobol.Runtime.ActivationStack.RangeReserveBytes = 262144 -> int
 const WiseOwl.Cobol.Runtime.ActivationStack.RunUnitThreadStackBytes = 402653184 -> int
 const WiseOwl.Cobol.Runtime.CobolArg.Unstated = -1 -> int
 const WiseOwl.Cobol.Runtime.CobolDynString.MaxLength = 1073741791 -> int
@@ -2321,6 +2321,7 @@ static WiseOwl.Cobol.Runtime.ArgumentConformance.ParameterViolation(WiseOwl.Cobo
 static WiseOwl.Cobol.Runtime.ActivationMatch.ReturningMatches(WiseOwl.Cobol.Runtime.ActivationDescription! receiving, WiseOwl.Cobol.Runtime.ActivationDescription! sending) -> bool
 static WiseOwl.Cobol.Runtime.ReturningConformance.ReturningViolation(WiseOwl.Cobol.Runtime.ActivationDescription! receiving, WiseOwl.Cobol.Runtime.ActivationDescription! sending) -> string?
 static WiseOwl.Cobol.Runtime.ActivationStack.RequireForMethod(string! method, string! className) -> void
+static WiseOwl.Cobol.Runtime.ActivationStack.RequireForRange() -> void
 static WiseOwl.Cobol.Runtime.__FACTORY_BASE.__Instance.get -> WiseOwl.Cobol.Runtime.__FACTORY_BASE!
 static WiseOwl.Cobol.Runtime.BoundaryItem.operator !=(WiseOwl.Cobol.Runtime.BoundaryItem left, WiseOwl.Cobol.Runtime.BoundaryItem right) -> bool
 static WiseOwl.Cobol.Runtime.BoundaryItem.operator ==(WiseOwl.Cobol.Runtime.BoundaryItem left, WiseOwl.Cobol.Runtime.BoundaryItem right) -> bool
@@ -2744,7 +2745,7 @@ static WiseOwl.Cobol.Runtime.CobolObject.ObjectView<T>(object? value, bool exact
 static WiseOwl.Cobol.Runtime.CobolObject.RequireNonNull<T>(T? receiver) -> T!
 static WiseOwl.Cobol.Runtime.CobolPtr.Allocate(System.Int128 size, char fill, out bool notAvail, System.ReadOnlySpan<int> nullImageAt = default(System.ReadOnlySpan<int>)) -> WiseOwl.Cobol.Runtime.ManagedPointer!
 static WiseOwl.Cobol.Runtime.CobolPtr.AllocateReal(double size, char fill, out bool notAvail) -> WiseOwl.Cobol.Runtime.ManagedPointer!
-static WiseOwl.Cobol.Runtime.CobolPtr.Deref(WiseOwl.Cobol.Runtime.ManagedPointer? p, long classWidth) -> WiseOwl.Cobol.Runtime.StorageCell!
+static WiseOwl.Cobol.Runtime.CobolPtr.Deref(WiseOwl.Cobol.Runtime.ManagedPointer? p, long positions) -> WiseOwl.Cobol.Runtime.StorageCell!
 static WiseOwl.Cobol.Runtime.CobolPtr.DynBaseOf(WiseOwl.Cobol.Runtime.ManagedPointer? p) -> int
 static WiseOwl.Cobol.Runtime.CobolPtr.Free(WiseOwl.Cobol.Runtime.ManagedPointer? p, out bool notAlloc) -> WiseOwl.Cobol.Runtime.ManagedPointer!
 static WiseOwl.Cobol.Runtime.CobolPtr.OffsetOf(WiseOwl.Cobol.Runtime.ManagedPointer? p) -> long
@@ -2778,6 +2779,7 @@ static WiseOwl.Cobol.Runtime.CobolStringOps.UnstringSkipRun(string? source, stri
 WiseOwl.Cobol.Runtime.IntrinsicArguments
 static WiseOwl.Cobol.Runtime.IntrinsicArguments.AllArgs<T>(System.Func<long[]!, long>![]! counts, System.Func<long[]!, T>! element, System.Func<long[]!, T>? lead = null) -> T[]!
 static WiseOwl.Cobol.Runtime.IntrinsicArguments.ArgConcat<T>(params T[]![]! parts) -> T[]!
+static WiseOwl.Cobol.Runtime.CobolTable.AfterTest(long value, long test) -> long
 static WiseOwl.Cobol.Runtime.CobolTable.At<T>(T[]! table, WiseOwl.Cobol.Runtime.Occurrence occurrence) -> T
 static WiseOwl.Cobol.Runtime.CobolTable.At<T>(T[]! table, WiseOwl.Cobol.Runtime.Occurrence occurrence, WiseOwl.Cobol.Runtime.Occurrence depending, int min, int max) -> T
 static WiseOwl.Cobol.Runtime.CobolTable.ConcatImages<T>(T[]! table, int count, System.Func<T, string!>! image) -> string!
@@ -3124,7 +3126,7 @@ static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.TakePropagatedObject(out 
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.TakeRaisedPropagation(string! activatorChecking, out string! name, out bool fatal) -> bool
 static WiseOwl.Cobol.Runtime.ExternalDescriptor.operator !=(WiseOwl.Cobol.Runtime.ExternalDescriptor? left, WiseOwl.Cobol.Runtime.ExternalDescriptor? right) -> bool
 static WiseOwl.Cobol.Runtime.ExternalDescriptor.operator ==(WiseOwl.Cobol.Runtime.ExternalDescriptor? left, WiseOwl.Cobol.Runtime.ExternalDescriptor? right) -> bool
-static WiseOwl.Cobol.Runtime.ExternalStore.Cell(string! name, System.Func<WiseOwl.Cobol.Runtime.StorageCell!>! create) -> WiseOwl.Cobol.Runtime.StorageCell!
+static WiseOwl.Cobol.Runtime.ExternalStore.Cell(string! name, int width, System.Func<WiseOwl.Cobol.Runtime.StorageCell!>! create) -> WiseOwl.Cobol.Runtime.StorageCell!
 static WiseOwl.Cobol.Runtime.ExternalStore.Cell(string! name, string! initialImage) -> WiseOwl.Cobol.Runtime.StorageCell!
 static WiseOwl.Cobol.Runtime.ExternalStore.Describe(string! describer, string! name, WiseOwl.Cobol.Runtime.ExternalDescriptor! desc, int selfMask) -> void
 static WiseOwl.Cobol.Runtime.ExternalStore.DescribeAtMethodActivation(string! describer, System.Action<int>! describe, int selfMask) -> void
@@ -3431,7 +3433,6 @@ virtual WiseOwl.Cobol.Runtime.__FACTORY_BASE.__New() -> WiseOwl.Cobol.Runtime.Co
 virtual WiseOwl.Cobol.Runtime.CobolCollation.KeyOf(string? value) -> WiseOwl.Cobol.Runtime.Collation.CollationKey?
 virtual WiseOwl.Cobol.Runtime.CobolCollation.Snapshot() -> WiseOwl.Cobol.Runtime.CobolCollation!
 virtual WiseOwl.Cobol.Runtime.CobolCollation.SupportsKeys.get -> bool
-virtual WiseOwl.Cobol.Runtime.CobolObject.__AdoptRunUnitStorage(WiseOwl.Cobol.Runtime.RunUnit! runUnit) -> void
 virtual WiseOwl.Cobol.Runtime.CobolObject.__CobolInvoke(string! name, WiseOwl.Cobol.Runtime.CobolInvokeArg![]! args, WiseOwl.Cobol.Runtime.CobolInvokeArg? returning) -> void
 virtual WiseOwl.Cobol.Runtime.CobolObject.__FactoryClassType.get -> System.Type?
 virtual WiseOwl.Cobol.Runtime.CobolObject.__InstanceClassType.get -> System.Type?

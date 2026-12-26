@@ -1636,6 +1636,27 @@
       ]
     },
     {
+      "name": "GivingRefused",
+      "parameters": [
+        {
+          "name": "name",
+          "optional": false
+        },
+        {
+          "name": "file",
+          "optional": false
+        },
+        {
+          "name": "status",
+          "optional": false
+        },
+        {
+          "name": "hasStatusItem",
+          "optional": false
+        }
+      ]
+    },
+    {
       "name": "Init",
       "parameters": [
         {
@@ -1872,6 +1893,19 @@
       "parameters": [
         {
           "name": "useScope",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "name": "UsingEnded",
+      "parameters": [
+        {
+          "name": "name",
+          "optional": false
+        },
+        {
+          "name": "file",
           "optional": false
         }
       ]

@@ -138,11 +138,13 @@ internal sealed partial class IntegerOperandConstants(EditionContext edition, Sy
     /// byte-identical to before.</summary>
     /// <param name="picture">The PICTURE character-string's token: each repetition word is identified where it is written in it.</param>
     /// <param name="where">The entry named in a diagnostic.</param>
-    /// <param name="diagnose">False for a MEASURING caller that reads the expanded string only for its width and
-    /// leaves the diagnosis to the binder of the same entry, so one bad repetition word is reported once.</param>
-    internal string ExpandPicConstants(Antlr4.Runtime.IToken picture, string where, bool diagnose = true)
+    /// <param name="refused">Whether a repetition word names no usable integer constant: reported here (or at the constant's own refused
+    /// entry), so the string states no size and the entry binds as a refused description (<see cref="PicInfo.Recovery"/>), which no later
+    /// rule measures a VALUE literal or an operand against.</param>
+    internal string ExpandPicConstants(Antlr4.Runtime.IToken picture, string where, out bool refused)
     {
-        return ParenthesizedRun().Replace(picture.Text,
+        bool failed = false;
+        string expanded = ParenthesizedRun().Replace(picture.Text,
             m =>
             {
                 string word = m.Groups[1].Value;
@@ -153,20 +155,23 @@ internal sealed partial class IntegerOperandConstants(EditionContext edition, Sy
                 if (!WiseOwl.Cobol.Editions.CobolCharacterRepertoire.IsWordShape(word)
                     || !word.Any(WiseOwl.Cobol.Editions.CobolCharacterRepertoire.IsLetter)) return m.Value;
                 var repetition = new WrittenWord(picture, m.Groups[1].Index, m.Groups[1].Length);
-                if (symbols.Identify(repetition, NameClasses.Constant, report: diagnose)?.Symbol is { } k)
+                if (symbols.Identify(repetition, NameClasses.Constant, report: true)?.Symbol is { } k)
                 {
                     // A signed literal keeps its sign, so X(K) with K AS +5 is refused as X(+5) is (§2023:13.10.4 GR1).
                     if (k is { Category: PicCategory.Numeric, IntegerText: { } it }) return "(" + (k.IsSigned ? k.Text : it) + ")";
-                    if (diagnose)
-                        edition.Error(DiagnosticArms.ConstantEntryRule.PictureRepetitionPositionIntegerConstantName, where, word);
-                    return "(1)";   // recovery shape — the compile has already failed
+                    failed = true;
+                    edition.Error(DiagnosticArms.ConstantEntryRule.PictureRepetitionPositionIntegerConstantName, where, word);
+                    return "(1)";
                 }
-                if (diagnose && !symbols.Constants.IsFailedConstant(repetition))
+                failed = true;
+                if (!symbols.Constants.IsFailedConstant(repetition))
                     edition.Error(ConstantEntryBinder.ConstantNamesExist(edition)
                         ? DiagnosticArms.ConstantEntryRule.PictureRepetitionPositionNotDefinedConstant
                         : DiagnosticArms.ConstantEntryRule.PictureRepetitionPositionNotUnsignedInteger, where, word);
                 return "(1)";
             });
+        refused = failed;
+        return expanded;
     }
 
     /// <summary>A parenthesized run of a PICTURE character-string, the candidate repetition position

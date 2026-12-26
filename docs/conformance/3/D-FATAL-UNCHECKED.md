@@ -18,7 +18,7 @@
   | --- | --- | --- | --- |
   | EC-ARGUMENT-FUNCTION | all | goes on, except without an argument | The function returns the value of A.1 item 90 (§7). An ALL subscript that selects no occurrence gives the function no argument, and the run unit **ends** (section 4, "a table(ALL) intrinsic argument that ranges over NO occurrence"). |
   | EC-BOUND-ODO | all | goes on | The table has the number of occurrences the DEPENDING ON item holds, limited to 0 through the maximum. The DEPENDING ON item keeps its value. A receiving group that holds the item is used at its maximum length, as with a valid value (D-ODO-RECEIVING), and the item takes what is stored. |
-  | EC-BOUND-PTR | all | **ends** | A based item whose address is not the address of allocated storage is not read or stored. |
+  | EC-BOUND-PTR | all | **ends** | A based item whose address is not the address of allocated storage is not read or stored. A description wider than the storage at a valid address is no fault of itself: only a reference that takes a position past the end of that storage is not performed. |
   | EC-BOUND-REF-MOD | all | **ends** | Section 4, "an unchecked out-of-range reference modification ends the run unit". |
   | EC-BOUND-SUBSCRIPT: a value that is not an integer | all | goes on | The fraction is dropped, and the integer is the occurrence number. |
   | EC-BOUND-SUBSCRIPT: a dynamic-capacity table | 2014, 2023 | goes on | A sending operand has the value of a new occurrence. A store past the capacity is no error and makes the table larger, up to the limit of EC-BOUND-TABLE-LIMIT. An argument passed BY REFERENCE past the capacity makes the table larger, whether or not the activated element stores into it. A store at 0 or below is lost, and an argument passed BY REFERENCE from there is an area of the value of a new occurrence that no item of the activating element shares. |
@@ -30,12 +30,12 @@
   | EC-DATA-PTR-NULL | all | **ends**, except in SET | A based item whose address is NULL is not read, stored or passed to a CALL. `SET pointer UP BY` or `DOWN BY` of a pointer that holds NULL references no storage: it goes on, and the pointer keeps NULL. |
   | EC-EXTERNAL-DATA-MISMATCH | 2023 | goes on | Between elements compiled apart, the activation proceeds. In one compilation group the difference is refused (A.1 item 69, §7). |
   | EC-EXTERNAL-FILE-MISMATCH | 2023 | goes on | Between elements compiled apart, the activation proceeds, and both elements use the one file connector as the first described it. In one compilation group the difference is refused (A.1 item 69, §7). |
-  | EC-EXTERNAL-FORMAT-CONFLICT | 2023 | goes on | The activation proceeds, and each element sees the one storage area through its own description. |
+  | EC-EXTERNAL-FORMAT-CONFLICT | 2023 | goes on | The activation proceeds, and each element sees the one storage area through its own description. The area is as wide as the widest description: the first reference through a wider one adds the positions the area lacks, with that description's initial content. |
   | EC-FLOW-APPLY-COMMIT | 2023 | goes on | The activation proceeds with the APPLY COMMIT clause inactive, and a SET or ALLOCATE statement gives the based item its new address (section 5, A.4.3). |
   | EC-FLOW-COMMIT | 2023 | goes on | The COMMIT is not executed (section 5, A.4.3). |
   | EC-FLOW-GLOBAL-EXIT | all | goes on | The EXIT returns to the activating element. No rule sets the condition at 2023 (D-GLOBAL-EXIT). |
   | EC-FLOW-GLOBAL-GOBACK | all | goes on | The GOBACK returns to the activating element. |
-  | EC-FLOW-RELEASE | all | goes on | The record is not released. Within an executing sort or merge: D-SMA (c). |
+  | EC-FLOW-RELEASE | all | goes on | The record is not released, and standard error says so (D-LOST-RECORDS). Within an executing sort or merge: D-SMA (c). |
   | EC-FLOW-REPORT | all | goes on | The GENERATE, INITIATE or TERMINATE is not executed, and the report does not change. |
   | EC-FLOW-RETURN | all | goes on | The at end condition: the AT END phrase is executed. |
   | EC-FLOW-ROLLBACK | 2023 | goes on | The ROLLBACK is not executed (section 5, A.4.3). |

@@ -12,13 +12,12 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 /// (<see cref="SymbolTable.Constants"/>) and enters each declaration through the element's <see cref="ElementEntries"/>;
 /// <paramref name="currentMethod"/> is the method whose data division or statements are being bound, and
 /// <paramref name="bindDeclared"/> binds a declared entry on demand (<see cref="ConstantEntryBinder.BindDeclaredConstant"/>),
-/// so the table holds no binder.</summary>
+/// so the table holds no binder; <paramref name="nearerHides"/> is <see cref="SymbolTable.NearerNameHides"/>.</summary>
 internal sealed class ConstantNames(ElementEntries entries, MethodTiers tiers, Func<OoMethodDataScope?> currentMethod,
-    Action<DeclaredConstant> bindDeclared)
+    Action<DeclaredConstant> bindDeclared, Func<string, IReadOnlyList<string>, int, bool> nearerHides)
 {
     /// <summary>One inherited GLOBAL constant: its folded definition and the containment distance of the container that declared
-    /// it (1 = the direct container), the tier <see cref="DropShadowedConstants"/> weighs against a same-spelled
-    /// name's.</summary>
+    /// it (1 = the direct container), the tier a nearer declaration of the spelling hides it at.</summary>
     private readonly record struct InheritedConstant(ConstantDef Definition, int Depth);
 
     /// <summary>This binder's own source element's constants (<see cref="ConstantTier"/>).</summary>
@@ -27,9 +26,8 @@ internal sealed class ConstantNames(ElementEntries entries, MethodTiers tiers, F
     /// <summary>The GLOBAL constant-names of every containing program, nearest container first (§2023:13.18.27.4 GR1: "A
     /// constant-name, data-name, file-name, report-name, or screen-name described using a GLOBAL clause is a global name"; GR2: a
     /// contained program "may reference that name without describing it again"). A constant occupies no
-    /// storage, so it needs no bridge: the container's folded definition is read here, after the unit's own constants (a
-    /// local constant entry of the spelling hides the inherited one, §2023:8.4.6), and it leaves this table when a name
-    /// declared NEARER hides it (<see cref="DropShadowedConstants"/>; §2023:8.4.6.2.1 GR3a). Written before the unit's first
+    /// storage, so it needs no bridge: the container's folded definition is read here, after the unit's own constants, unless a
+    /// name declared NEARER hides it (<see cref="InheritedConstantOf"/>). Written before the unit's first
     /// data phase (<see cref="InheritConstants"/>).</summary>
     private readonly Dictionary<CobolName, InheritedConstant> _inheritedConstants = [];
 
@@ -61,11 +59,16 @@ internal sealed class ConstantNames(ElementEntries entries, MethodTiers tiers, F
     }
 
     /// <summary>The GLOBAL constant of a container that <paramref name="name"/> names in <paramref name="names"/>, or null: only
-    /// the unit's own element reads the inherited table (a method's constants hide, never inherit, §2023:11.7.4 GR5), and an
-    /// entry of this unit's own that is DECLARED under the name (bound, still to bind or refused) hides it (§2023:8.4.6).</summary>
+    /// the unit's own element reads the inherited table (a method's constants hide, never inherit, §2023:11.7.4 GR5), and a
+    /// declaration of the spelling in a source element NEARER than the container's, of any class and wherever it is written, is the
+    /// item the word names instead (<see cref="VisibleInheritedConstant"/>).</summary>
     private ConstantDef? InheritedConstantOf(ConstantTier names, CobolName name) =>
-        ReferenceEquals(names, _ownConstants) && !names.Declared.ContainsKey(name)
-        && _inheritedConstants.TryGetValue(name, out var inherited) ? inherited.Definition : null;
+        ReferenceEquals(names, _ownConstants) ? VisibleInheritedConstant(name)?.Definition : null;
+
+    /// <summary>The containers' GLOBAL constant of the spelling that no nearer declaration hides (§2023:8.4.6.2.1 GR3), or
+    /// null.</summary>
+    private InheritedConstant? VisibleInheritedConstant(CobolName name) =>
+        _inheritedConstants.TryGetValue(name, out var inherited) && !nearerHides(name.Word, [], inherited.Depth) ? inherited : null;
 
     /// <summary>The constant bound under <paramref name="name"/> in <paramref name="names"/>: the element's own, else the GLOBAL
     /// one a container offered.</summary>
@@ -138,11 +141,14 @@ internal sealed class ConstantNames(ElementEntries entries, MethodTiers tiers, F
         NameKeys.WordOf(written) is { } key && (IsDeclaredConstant(key) || ConstantNamed(key) is not null);
 
     /// <summary>The containment distance of the container whose GLOBAL constant <paramref name="name"/> names here (1 = the
-    /// direct container), 0 when the name is not an inherited constant: this element's own declaration hides it (ISO
-    /// §2023:8.4.6.2.1 GR3: the depth <see cref="NameSet.NearestInNameSet"/> ranks it at).</summary>
-    internal int InheritedConstantDepthOf(string name) =>
-        NameKeys.Key(name) is var key && !_ownConstants.Declared.ContainsKey(key) && _inheritedConstants.TryGetValue(key, out var inherited)
-            ? inherited.Depth : 0;
+    /// direct container), 0 when the name is not an inherited constant or a nearer declaration hides it (§2023:8.4.6.2.1
+    /// GR3).</summary>
+    internal int InheritedConstantDepthOf(string name) => VisibleInheritedConstant(NameKeys.Key(name))?.Depth ?? 0;
+
+    /// <summary>The name set's constant-name row AS DECLARED: the distance of the nearest source element that declares a constant of
+    /// the spelling (0 = this one), hidden by a name of another class or not; null when none does.</summary>
+    internal int? DeclaredConstantDepth(CobolName name) =>
+        _ownConstants.Declared.ContainsKey(name) ? 0 : _inheritedConstants.TryGetValue(name, out var inherited) ? inherited.Depth : null;
 
     /// <summary>Whether a constant, bound or still to bind, is visible here (this unit's own, an inherited one, or the method's
     /// being bound): the guard the PICTURE expansion takes so a constant-free program's PICTURE pipeline is untouched.</summary>
@@ -173,10 +179,6 @@ internal sealed class ConstantNames(ElementEntries entries, MethodTiers tiers, F
         list.Add(constant);
     }
 
-    /// <summary>Declares a word the data division of <paramref name="method"/> defines as something other than a constant-name
-    /// (§2023:11.7.4 GR5): it hides the containing definition's word of the spelling inside the method.</summary>
-    internal void DeclareMethodWord(OoMethodDataScope method, string word) => tiers.Of(method).Constants.OtherWords.Add(NameKeys.Key(word));
-
     /// <summary>A bound constant entry's value joins its element's table under its constant-name, unless the element has
     /// already bound an entry of that name: §2023:13.10.3 SR9's duplicate, which this answers (the earlier definition) so the
     /// caller can compare the two specifications. Read within the entry's own element. The value answers
@@ -192,29 +194,13 @@ internal sealed class ConstantNames(ElementEntries entries, MethodTiers tiers, F
     }
 
     /// <summary>ISO §2023:13.18.27.4 GR1–GR2 for constant-names: the constants a program contained in
-    /// <paramref name="container"/> inherits from it, <paramref name="depth"/> containment levels out, the nearer container's
-    /// kept. They are the container's own bound GLOBAL constants and the GLOBAL constants it inherited itself that no
-    /// declaration of its own hides; <see cref="InheritStep"/> offers each container, nearest first, so the first definition
-    /// of a name wins ("directly or indirectly", with the nearest global declaration taking precedence). A local declaration of
-    /// the same name shadows (§2023:8.4.6): a local constant entry hides the inherited one structurally
-    /// (<see cref="InheritedConstantOf"/>), and a name declared NEARER removes it (<see cref="DropShadowedConstants"/>).</summary>
+    /// <paramref name="container"/> inherits from it, <paramref name="depth"/> containment levels out: the container's own bound
+    /// GLOBAL constants. <see cref="InheritStep"/> offers every container, nearest first, so the first definition
+    /// of a name wins ("directly or indirectly", with the nearest global declaration taking precedence).</summary>
     internal void InheritConstants(ConstantNames container, int depth)
     {
         foreach (var (name, def) in container._ownConstants.Bound)
             if (def.IsGlobal)
                 _inheritedConstants.TryAdd(name, new(def, depth));
-        foreach (var (name, inherited) in container._inheritedConstants)
-            if (inherited.Definition.IsGlobal && !container._ownConstants.Declared.ContainsKey(name))
-                _inheritedConstants.TryAdd(name, new(inherited.Definition, depth));
-    }
-
-    /// <summary>Drops each inherited constant that a declaration in a source element NEARER than its container hides
-    /// (<paramref name="declaredNearerThan"/>: the name and the container's distance; §2023:8.4.6.2.1 GR3a)), so it
-    /// leaves the table before any procedure reference can substitute it. <see cref="InheritStep"/> only.</summary>
-    internal void DropShadowedConstants(Func<string, int, bool> declaredNearerThan)
-    {
-        foreach (var (name, constant) in _inheritedConstants.ToList())
-            if (declaredNearerThan(name.Word, constant.Depth))
-                _inheritedConstants.Remove(name);
     }
 }

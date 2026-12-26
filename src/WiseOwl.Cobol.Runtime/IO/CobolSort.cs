@@ -287,15 +287,30 @@ public static class CobolSort
         {
             ExceptionState.RaiseIfEnabled(CheckedCondition.SortMergeRelease, $"RELEASE for sort file {CobolFile.SelectNameOf(name)}: a {bytes}-byte record is outside "
                 + $"the record range {min} to {max} (ISO §2023:13.18.43.4 GR14b / GR19b)");
-            if (rangeFailsStatement) return false;   // §1985:VII.3.8.4 GR10: unsuccessful, nothing released
+            if (rangeFailsStatement)   // §1985:VII.3.8.4 GR10: unsuccessful, nothing released
+            {
+                Stores.ReleaseLost(name, $"a {bytes}-byte record is outside the record range {min} to {max}", "§1985:VII.3.8.4 GR10");
+                return false;
+            }
         }
-        if (f is null) return false;   // no SORT executing: there is no sort file to release to — never a stranded store
+        if (f is null)   // no SORT executing: there is no sort file to release to — never a stranded store
+        {
+            ReleasedToNothing(name);
+            return false;
+        }
         var frame = new StoredFrame(size is { } s ? Released(image, s) : image, extents,
             Carried: slots is null ? StoredFrame.NotCarried : f.Work.Carry(slots));
-        try { f.Work.Add(frame); }   // a full chunk is sorted into a run here: the SORT's sequencing, marked as its own
+        bool released = false;
+        try { released = f.Work.Add(frame); }   // a full chunk is sorted into a run here: the SORT's sequencing, marked as its own
         catch (CobolFatalException e) when (RaisedByTheStatement(e)) { }
-        return true;
+        if (!released) ReleasedToNothing(name);   // after the sequence phase: an output procedure's RELEASE
+        return released;
     }
+
+    /// <summary>A RELEASE outside the range of an input procedure of an executing SORT released its record to nothing, with checking for
+    /// EC-FLOW-RELEASE not enabled: the record is lost, and the statement has no I-O status (<see cref="LostRecords"/>).</summary>
+    private static void ReleasedToNothing(string name) => Stores.ReleaseLost(name, "it is not within the range of an input procedure being executed by a SORT of that file",
+        ExceptionState.EditionRule("§1985:XI.4.2.3 SR2", "ISO §2023:14.9.32.4 GR1"));
 
     /// <summary>The record area image at the §2023:13.18.43.4 GR13a length <paramref name="size"/> — the lenient
     /// reference modification <c>(1:size)</c> this slicing replaced, kept byte-identical for checking off: a
@@ -488,7 +503,8 @@ public static class CobolSort
         bool got = false;
         try { got = f.Work.Next(out returned); }
         catch (CobolFatalException e) when (RaisedByTheStatement(e)) { }
-        if (!got)
+        if (got) f.Returned++;
+        else
         {
             image = "";
             f.LastReturnedImage = "";
@@ -530,7 +546,44 @@ public static class CobolSort
     /// <summary>Rewind the return phase to the first record — emitted before EACH GIVING file's write-out, so
     /// every file-name-3/-4 receives the FULL sorted/merged result (ISO §2023:14.9.40.4 GR15 / §2023:14.9.24.4 GR12).</summary>
     [GeneratedCodeCallable]
-    public static void Rewind(string name) => Get(name).Work.Rewind();
+    public static void Rewind(string name)
+    {
+        var f = Get(name);
+        ReportGivingLoss(name, f);   // the previous GIVING file's processing has ended
+        f.Work.Rewind();
+        f.Returned = 0;
+    }
+
+    /// <summary>⛔ AN AS-IF WRITE OF A GIVING TRANSFER WAS UNSUCCESSFUL AND NO USE PROCEDURE RAN. §2023:9.1.14 GR4 ends that WRITE and nothing else, and the as-if CLOSE
+    /// (§2023:14.9.40.4 GR15c, §2023:14.9.24.4 GR12c) then sets its own I-O status, normally '00': the FILE STATUS item says nothing of the record. The loss is kept
+    /// here and reported when the file's processing ends (<see cref="ReportGivingLoss"/>).</summary>
+    /// <param name="hasStatusItem">The file has a FILE STATUS item, which tells the program while it holds an unsuccessful status.</param>
+    [GeneratedCodeCallable]
+    public static void GivingRefused(string name, string file, string status, bool hasStatusItem)
+    {
+        var f = Get(name);
+        f.GivingLoss = f.GivingLoss is { } loss ? loss with { Refused = loss.Refused + 1 } : new GivingLoss(file, status, hasStatusItem, 1);
+    }
+
+    /// <summary>Report the records the GIVING file did not get: every record released to the statement less those the file took, so the ones no WRITE was attempted for,
+    /// after a boundary violation or after a MERGE was terminated, are counted too. A FILE STATUS item that still holds an unsuccessful status has told the program.</summary>
+    private static void ReportGivingLoss(string name, SortStore f)
+    {
+        if (f.GivingLoss is not { } loss) return;
+        f.GivingLoss = null;
+        if (loss.HasStatusItem && CobolFile.Status(loss.File) is not ['0', ..]) return;
+        LostRecords.ReportGiving(CobolFile.SelectNameOf(name), CobolFile.SelectNameOf(loss.File), f.Work.Released - (f.Returned - loss.Refused), loss.Status);
+    }
+
+    /// <summary>The as-if READs of a relative USING file have ended. I-O status 14 is an at end condition before the end of the file (§2023:9.1.13.4 GR2): the as-if READ's AT END phrase
+    /// takes it (§2023:14.9.40.4 GR12b, §2023:14.9.24.4 GR7b), so no USE procedure runs, and the as-if CLOSE replaces the status. The records that were not read are
+    /// reported.</summary>
+    [GeneratedCodeCallable]
+    public static void UsingEnded(string name, string file)
+    {
+        if (CobolFile.Status(file) == FileStatusCode.RelativeKeyOverflow)
+            LostRecords.ReportUsing(CobolFile.SelectNameOf(name), CobolFile.SelectNameOf(file), FileStatusCode.RelativeKeyOverflow);
+    }
 
     /// <summary>End the SORT/MERGE statement: drop the store, closing (and so deleting) every temporary run file it
     /// holds (the sort file has no persistent storage — ISO §9 sort-merge file model: only RELEASE/RETURN/SORT/MERGE
@@ -539,7 +592,12 @@ public static class CobolSort
     [GeneratedCodeCallable]
     public static void Close(string name)
     {
-        try { if (Get(name).OpenTransferFile is { } file) CobolFile.CloseLeftOpen(file); }
+        try
+        {
+            var f = Get(name);
+            ReportGivingLoss(name, f);
+            if (f.OpenTransferFile is { } file) CobolFile.CloseLeftOpen(file);
+        }
         finally { Stores.Remove(name); }
     }
 
