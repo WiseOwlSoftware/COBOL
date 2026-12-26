@@ -66,14 +66,14 @@ public sealed class WriteWithLockCompetitionTests
         FileSharing sharing = FileSharing.AllOther)
     {
         var unit = new FileRegistry();
-        unit.Register("F", host, recordWidth: 8, lineSequential: lines, optional: false, varyMin: -1, varyMax: -1);
+        unit.Registration.Register("F", host, recordWidth: 8, lineSequential: lines, optional: false, varyMin: -1, varyMax: -1);
         return Opened(unit, mode, locks, sharing);
     }
 
     private static FileRegistry Opened(FileRegistry unit, FileOpenMode mode, FileLockMode locks = FileLockMode.Manual,
         FileSharing sharing = FileSharing.AllOther)
     {
-        unit.RegisterSharing("F", sharing, locks, multiple: false);
+        unit.Sharing.RegisterSharing("F", sharing, locks, multiple: false);
         unit.OpenStatic("F", mode);
         Assert.Equal("00", unit.Status("F"));
         return unit;
@@ -239,12 +239,12 @@ public sealed class WriteWithLockCompetitionTests
             Assert.Equal("00", Read(writer, FileRecordLock.None, out _));
             medium.BeforeNextRecordLock = () => Assert.Equal("00", Read(reader, FileRecordLock.WithLock, out _));
             int waits = 0;
-            FileRegistry.PauseObserver.Value = _ => { waits++; reader.Close("F"); };
+            RetryDiscipline.PauseObserver.Value = _ => { waits++; reader.Close("F"); };
             try
             {
                 Assert.Equal("00", writer.RewriteShared("F", "REWRITE1", -1, FileRecordLock.WithLock, FileRetryKind.Forever, 0));
             }
-            finally { FileRegistry.PauseObserver.Value = null; }
+            finally { RetryDiscipline.PauseObserver.Value = null; }
             Assert.Equal(1, waits);
 
             var third = Sequential(host, false, FileOpenMode.Input);
@@ -262,9 +262,9 @@ public sealed class WriteWithLockCompetitionTests
         if (organization is "sequential") return Sequential(host, lines: false, mode);
         var unit = new FileRegistry();
         if (organization is "relative")
-            unit.RegisterRelative("F", host, recordWidth: 8, optional: false, (int)KeyedAccess.Sequential, relativeKeyDigits: 4, varyMin: -1, varyMax: -1);
+            unit.Registration.RegisterRelative("F", host, recordWidth: 8, optional: false, (int)KeyedAccess.Sequential, relativeKeyDigits: 4, varyMin: -1, varyMax: -1);
         else
-            unit.RegisterIndexed("F", host, recordWidth: 8, optional: false, (int)KeyedAccess.Sequential, primeKey: [new(0, 8)], varyMin: -1, varyMax: -1);
+            unit.Registration.RegisterIndexed("F", host, recordWidth: 8, optional: false, (int)KeyedAccess.Sequential, primeKey: [new(0, 8)], varyMin: -1, varyMax: -1);
         return Opened(unit, mode);
     }
 

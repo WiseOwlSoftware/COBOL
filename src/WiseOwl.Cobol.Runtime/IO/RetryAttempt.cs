@@ -13,11 +13,11 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// resource while this statement waits. A file connector of the EXECUTING run unit cannot: the run unit is
 /// executing this statement, so its other connectors cannot close a file or release a record lock until the
 /// statement ends. Another run unit, or another process of any language holding the host file, can. The
-/// in-run-unit case is the deadlock <see cref="FileRegistry.RetryLoop"/> detects (Annex A.1 item 109); the other is
+/// in-run-unit case is the deadlock <see cref="RetryDiscipline.RetryLoop"/> detects (Annex A.1 item 109); the other is
 /// a wait that completes when the holder lets go.</para>
 /// <para>Only the attempt knows which holder refused it: the Table 19 arbiter and the record-lock table see this run
 /// unit's connectors, and a host sharing refusal (<see cref="HostFaultClassifier.IsSharingRefusal"/>) is the only way another
-/// run unit's hold is visible. So every attempt names its holder here, and <see cref="FileRegistry.RetryLoop"/> never
+/// run unit's hold is visible. So every attempt names its holder here, and <see cref="RetryDiscipline.RetryLoop"/> never
 /// guesses it from the status digits.</para></summary>
 /// <param name="Status">The I-O status of this attempt (§2023:9.1.13).</param>
 /// <param name="HolderOutsideRunUnit">True when <paramref name="Status"/> is a conflict held outside the executing run

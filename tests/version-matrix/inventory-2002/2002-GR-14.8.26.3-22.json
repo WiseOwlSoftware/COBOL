@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.8.26.3-22",
  "rule-digest": "14b4d331e670",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#OpenShared; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedOpenAttempt; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ImplementorDefaultSharing; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindOpen; src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#EmitOpen; src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#SharingRegistration",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#OpenShared; src/WiseOwl.Cobol.Runtime/IO/OpenStatement.cs#Attempt; src/WiseOwl.Cobol.Runtime/IO/Sharing/SharingPolicy.cs#ImplementorDefaultSharing; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindOpen; src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#EmitOpen; src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#SharingRegistration",
  "test-ref": "conformance:cases/14.9.27-OPEN/pb316_open_group_scope; conformance:cases/14.9.27-OPEN/pb322_default_sharing_by_open_mode; conformance:cases/14.9.27-OPEN/pb322_clauseless_reader_sees_record_lock",
  "notes": "§2002:14.8.26.3 GR22 \"The SHARING phrase overrides any SHARING clause in the file control entry of file-name-1. If there ...\" Observed at 2002: the OPEN phrase overrode the clause (NO OTHER gave the second OPEN '61') and the clause ruled without it. Link right: GR-14.9.27.4-23 has the same words and effect.",
  "next": {

@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-9.1.12.5-6",
  "rule-digest": "5ea19f6e0f12",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedOpenAttempt; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseWithLock; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ClosedWithLock",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/OpenStatement.cs#Attempt; src/WiseOwl.Cobol.Runtime/IO/CloseStatement.cs#ExecuteWithLock; src/WiseOwl.Cobol.Runtime/IO/CloseStatement.cs#LockPreventsOpen",
  "test-ref": "conformance:cases/9.1.12@2002-I-O-status/2002-GR-9_1_12_5-6",
  "notes": "§2002:9.1.12.5 GR6. CLOSE F1 WITH LOCK then OPEN INPUT F1 shows 38; without the rule the reopen would give 00. Run at 2002: MATCH. SharedOpenAttempt answers 38 for a connector closed with lock (the lock is on the file connector from 2002)."
 }

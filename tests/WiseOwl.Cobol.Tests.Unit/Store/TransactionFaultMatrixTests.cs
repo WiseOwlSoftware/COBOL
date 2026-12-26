@@ -123,16 +123,16 @@ public sealed class TransactionFaultMatrixTests
             try
             {
                 if (org == FileOrg.Relative)
-                    u.Reg.RegisterRelative(name, Host, recordWidth: 8, optional: false, accessMode: (int)KeyedAccess.Dynamic,
+                    u.Reg.Registration.RegisterRelative(name, Host, recordWidth: 8, optional: false, accessMode: (int)KeyedAccess.Dynamic,
                         relativeKeyDigits: 4, varyMin: -1, varyMax: -1);
                 else
                 {
-                    u.Reg.RegisterIndexed(name, Host, recordWidth: 8, optional: false, accessMode: (int)KeyedAccess.Dynamic,
+                    u.Reg.Registration.RegisterIndexed(name, Host, recordWidth: 8, optional: false, accessMode: (int)KeyedAccess.Dynamic,
                         primeKey: [new(0, 4)], varyMin: -1, varyMax: -1);
-                    u.Reg.AddAlternateKey(name, [new(4, 4)], duplicates: false);
+                    u.Reg.Registration.AddAlternateKey(name, [new(4, 4)], duplicates: false);
                 }
-                u.Reg.RegisterSharing(name, FileSharing.AllOther, FileLockMode.Manual, multiple: false);
-                if (commit) u.Reg.RegisterCommitControl(name);
+                u.Reg.Sharing.RegisterSharing(name, FileSharing.AllOther, FileLockMode.Manual, multiple: false);
+                if (commit) u.Reg.Transactions.RegisterCommitControl(name);
                 u.Reg.OpenStatic(name, mode);
             }
             finally { PageMediumObserver.Value = null; }

@@ -2,7 +2,7 @@
  "rule-id": "DOC-A.3-33",
  "rule-digest": "c08789eb38d9",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#DOC-A.3-33; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#FileRegistry.NoRewindPhraseEffect",
+ "code-location": "docs/CONFORMANCE.md#DOC-A.3-33; src/WiseOwl.Cobol.Runtime/IO/OpenStatement.cs#NoRewindPhraseEffect",
  "test-ref": "conformance:cases/9.1.13.2-Successful-completion/pb317_open_no_rewind",
  "editions": "2002,2014,2023",
  "notes": "§2023:4.2.6; §2023:A.3 item 33; §2023:14.9.27.4 GR11. Partial, named a standard extension: the phrase is ignored with status 07.",

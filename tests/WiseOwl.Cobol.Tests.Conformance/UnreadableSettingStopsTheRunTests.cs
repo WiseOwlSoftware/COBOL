@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// <summary>
 /// ⛔ AN UNREADABLE IMPLEMENTOR SETTING ENDS THE RUN THROUGH THE ABNORMAL-TERMINATION SURFACE, END TO END (docs/conformance/3/D-SWK.md (a),
 /// docs/conformance/7/DOC-A.1-129.md). The runtime's settings readers sit inside the run-unit activation boundary (<c>SortFileTable.Memory</c> at the first SORT or MERGE,
-/// <c>FileRegistry.KeyCheck</c> at the first keyed file's registration, <c>CollationRuntime.Initialize</c> at the boundary's
+/// <c>FileRegistration.KeyCheck</c> at the first keyed file's registration, <c>CollationRuntime.Initialize</c> at the boundary's
 /// entry) each stop the run with <c>EnvironmentSetting.Unreadable</c>'s message, a <c>CobolImplementorFatalException</c>
 /// that raises no exception condition (an implementor-defined stop). Each case runs a compiled program as its own process with
 /// one setting outside its vocabulary and asserts what the boundary owes it: the termination status of an abnormal

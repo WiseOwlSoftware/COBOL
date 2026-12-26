@@ -1973,7 +1973,8 @@ src/WiseOwl.Cobol.Runtime/                (role-based folders — DESIGN-runtime
   Verbs/       CobolStringOps.cs (STRING/UNSTRING), CobolInspect.cs (INSPECT)
   IO/          FileConnector.cs (abstract base: §2023:9.1.13 status machine + read-position pair) +
                SequentialConnector/RelativeConnector/IndexedConnector, FileRegistry.cs (ONE polymorphic
-               registry), RecordFraming.cs (the ONE 4-byte-LE framing), CobolFile.cs (static facade →
+               registry: the open-file table), FileRegistration.cs, OpenStatement.cs, CloseStatement.cs,
+               DeleteFileStatement.cs, RetryDiscipline.cs, TransactionCoordinator.cs, Sharing/SharingPolicy.cs, RecordFraming.cs (the ONE 4-byte-LE framing), CobolFile.cs (static facade →
                RunUnit.Current.Files), FileStatusCode.cs, HostFaultStatus.cs, IoAreaSizing.cs, Clock.cs (IClock/SystemClock),
                AcceptSource.cs, CobolSort.cs, ReportWriter.cs (CobolReport over ReportControlBreaks.cs,
                PageAdvance.cs, ReportGroupPresentation.cs, SumCounters.cs), Sharing/PhysicalFileTable.cs,

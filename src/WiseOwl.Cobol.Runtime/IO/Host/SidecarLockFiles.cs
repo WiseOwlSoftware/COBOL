@@ -164,7 +164,7 @@ internal static class SidecarLockFiles
 
     /// <summary>Test seam: when set, the pause before retry N of <see cref="Publish"/> is REPORTED (N, 1 for the first retry)
     /// instead of performed, so a test asserts THAT a publication that keeps losing its race waits, and on which retries,
-    /// without timing a sleep (the precedent of <c>FileRegistry.PauseObserver</c>). An
+    /// without timing a sleep (the precedent of <c>RetryDiscipline.PauseObserver</c>). An
     /// <see cref="AsyncLocal{T}"/>, so only the calling test's own flow observes.</summary>
     internal static readonly AsyncLocal<Action<int>?> PauseObserver = new();
 

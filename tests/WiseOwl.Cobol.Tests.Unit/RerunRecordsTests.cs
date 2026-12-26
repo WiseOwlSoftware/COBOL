@@ -25,8 +25,8 @@ public sealed class RerunRecordsTests
     {
         var reg = medium is null ? new FileRegistry() : new FileRegistry { Medium = medium };
         string data = Path.Combine(dir, "data.dat"), device = Path.Combine(dir, "rr.dev");
-        reg.Register(File, data, recordWidth: 4, lineSequential: false, optional: false, varyMin: -1, varyMax: -1);
-        reg.RegisterRerunRecords(File, every, device, File);
+        reg.Registration.Register(File, data, recordWidth: 4, lineSequential: false, optional: false, varyMin: -1, varyMax: -1);
+        reg.Registration.RegisterRerunRecords(File, every, device, File);
         return (reg, data, device);
     }
 
@@ -86,8 +86,8 @@ public sealed class RerunRecordsTests
         {
             var reg = new FileRegistry();
             string device = Path.Combine(dir, "rr.dev");
-            reg.RegisterRelative("R", Path.Combine(dir, "r.dat"), 4, false, (int)KeyedAccess.Random, 4, -1, -1);
-            reg.RegisterRerunRecords("R", 1, device, "R");
+            reg.Registration.RegisterRelative("R", Path.Combine(dir, "r.dat"), 4, false, (int)KeyedAccess.Random, 4, -1, -1);
+            reg.Registration.RegisterRerunRecords("R", 1, device, "R");
             reg.OpenStatic("R", FileOpenMode.Output);   // creates the file; the I-O OPEN below needs it
             reg.Close("R");
             reg.OpenStatic("R", FileOpenMode.IO);
@@ -110,8 +110,8 @@ public sealed class RerunRecordsTests
         {
             var reg = new FileRegistry();
             string device = Path.Combine(dir, "rr.dev");
-            reg.RegisterIndexed("I", Path.Combine(dir, "i.dat"), 8, false, (int)KeyedAccess.Random, [new(0, 4)], -1, -1);
-            reg.RegisterRerunRecords("I", 1, device, "I");
+            reg.Registration.RegisterIndexed("I", Path.Combine(dir, "i.dat"), 8, false, (int)KeyedAccess.Random, [new(0, 4)], -1, -1);
+            reg.Registration.RegisterRerunRecords("I", 1, device, "I");
             reg.OpenStatic("I", FileOpenMode.Output);
             reg.Close("I");
             reg.OpenStatic("I", FileOpenMode.IO);

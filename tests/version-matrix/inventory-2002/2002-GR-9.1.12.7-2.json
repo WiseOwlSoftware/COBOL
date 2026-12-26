@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-9.1.12.7-2",
  "rule-digest": "52aafea5b917",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ExhaustionStatus",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RetryDiscipline.cs#ExhaustionStatus",
  "test-ref": "conformance:cases/9.1.13.8-Record-operation-conflict-condition-with-unsuccessful/retry_forever_on_a_record_of_the_own_run_unit",
  "notes": "§2002:9.1.12.7 GR2 (cite.py OK): '52' for a deadlock; the implementor shall specify when a deadlock is detected. The implementor's specification is docs/conformance/7/DOC-A.1-109.md (shared with 2002 B.1 item 85, docs/conformance/10/2002-DOC-B.1-85.md): a RETRY FOREVER waiting on a record locked by another connector of the same run unit. retry_forever_on_a_record_of_the_own_run_unit (accept from 2002) MATCHES: REWRITE, DELETE, READ and READ NEXT with RETRY FOREVER on a record locked by another connector of the run unit answer 52; a finite RETRY answers 51 (2002-GR-14_8_29_3-8-2, R2T2=51). Without the rule the READ would answer 51 or wait forever. The cited case 2002-GR-9_1_12_7-2 shows only 00 and does not witness the rule. Code: ExhaustionStatus lands Deadlock only for a FOREVER retry on a record conflict. retired-witness: conformance:cases/14.8.29@2002-READ-STATEMENT/2002-GR-14_8_29_3-8-2 (its RETRY FOREVER against the own run unit stands in an unverified test of its own, because the implementor specifies when a deadlock is detected)"
 }

@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-9.1.14-p8",
  "rule-digest": "6878506bb923",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#FileRegistry.SharedOpenAttempt",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/OpenStatement.cs#Attempt",
  "test-ref": "conformance:cases/9.1@2002-Files/2002-GR-9_1_14-p8-2",
  "notes": "§2014:9.1.14 p8. The lock is set by a successful OPEN and only then (A-WHILE-B 61, B-WHILE-A 61; B-CREATE 00 after a failed OPEN would change). Atomicity against a concurrent statement is not observable from one program."
 }

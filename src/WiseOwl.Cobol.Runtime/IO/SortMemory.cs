@@ -21,7 +21,7 @@ internal sealed record SortMemory(long LimitBytes, string Directory)
     /// <summary>The environment variable that sets <see cref="LimitBytes"/>: a byte count with an optional <c>K</c>,
     /// <c>M</c> or <c>G</c> suffix (powers of 1024, case-insensitive) — GnuCOBOL's <c>COB_SORT_MEMORY</c> vocabulary.
     /// ⛔ <c>WISEOWL_COBOL_</c>, never <c>COBOL_</c>: that prefix is the §2023:12.3.7 external-switch family
-    /// (<see cref="SwitchStore.Prefix"/>; the reason <see cref="FileRegistry.KeyCheckVariable"/> gives).</summary>
+    /// (<see cref="SwitchStore.Prefix"/>; the reason <see cref="FileRegistration.KeyCheckVariable"/> gives).</summary>
     public const string MemoryVariable = "WISEOWL_COBOL_SORT_MEMORY";
 
     /// <summary>The environment variable that sets <see cref="Directory"/>; unset or blank, the host's temporary

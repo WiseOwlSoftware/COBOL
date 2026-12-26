@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-9.1.14-3",
  "rule-digest": "848f5cbb50f3",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#FileRegistry.SharedOpenAttempt; src/WiseOwl.Cobol.Runtime/IO/Sharing/OpenTable19.cs#Table19.Cell; src/WiseOwl.Cobol.Runtime/IO/Sharing/ConnectorShare.cs#ConnectorShare.RecordLocksSetUnder",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/OpenStatement.cs#Attempt; src/WiseOwl.Cobol.Runtime/IO/Sharing/OpenTable19.cs#Table19.Cell; src/WiseOwl.Cobol.Runtime/IO/Sharing/ConnectorShare.cs#ConnectorShare.RecordLocksSetUnder",
  "test-ref": "conformance:cases/9.1.15-Sharing-mode/pb771_keyed_file_lock_2002; conformance:cases/12.3.4.8@2002-LOCK-MODE-clause/2002-GR-12_3_4_8_3-4",
  "notes": "§2002:9.1.14 GR3: ALL OTHER admits concurrent input/I-O/extend connectors and record locks are in effect. pb771 L1 (relative ALL OTHER input + extend, both 00) and L3 (indexed input + I-O, both 00) pass at --std 2002; 2002-GR-12_3_4_8_3-4 shows two ALL OTHER connectors where F4's READ of the record F3 locked gets 51 and a different record 00 (locks in effect). Output would be 61 or no-lock if the compiler broke either half. Code: Table19.Cell rows AllOther input/I-O/extend against AllOther columns are Normal open, matching 2002 Table 20; RecordLocksSetUnder keeps locks for ALL OTHER. The full 144-cell Table 20 draft also MATCHES (see 2002-GR-9.1.14-p5). retired-witness: src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#FileRegistry.RecordLocksSetUnder (kb/Work PB2749, PB2759, PB6519, PB6523, PB6543: the member moved)"
 }

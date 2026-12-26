@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Runtime.IO.Host;
 /// <summary>Host-filesystem probes shared by every file organization. ⛔ <b>THIS IS THE ONE PLACE THE RUNTIME
 /// ASKS THE OPERATING ENVIRONMENT ABOUT A PHYSICAL FILE</b> — two questions, each asked once per OPEN by
 /// <see cref="FileConnector.Open"/> and never by an organization body: <see cref="Probe"/> ("is it there, and
-/// may this process observe it?", handed down to <c>OpenCore</c>; <c>FileRegistry.DeleteFile</c> takes the same
+/// may this process observe it?", handed down to <c>OpenCore</c>; <c>DeleteFileStatement.Execute</c> takes the same
 /// answer for §2023:14.9.10.4 GR14/GR16) and <see cref="PermitsWrite"/> ("may this process WRITE it?", §2023:14.9.27.4
 /// GR16 / §2023:9.1.13.6 GR6a). <c>File.Exists</c>,
 /// <c>FileInfo.Exists</c> and <c>File.GetAttributes</c> are forbidden everywhere else under

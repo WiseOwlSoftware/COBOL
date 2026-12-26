@@ -503,8 +503,8 @@ public sealed class RunUnitProcessBoundaryTests : IClassFixture<RunUnitProcessBo
         string prober = Open("pb2485_open_each");
 
         var parent = new FileRegistry();
-        parent.Register("A", SharedFile, recordWidth: 8, lineSequential: false, optional: false, varyMin: -1, varyMax: -1);
-        parent.RegisterSharing("A", FileSharing.NoOther, FileLockMode.Manual, multiple: false);
+        parent.Registration.Register("A", SharedFile, recordWidth: 8, lineSequential: false, optional: false, varyMin: -1, varyMax: -1);
+        parent.Sharing.RegisterSharing("A", FileSharing.NoOther, FileLockMode.Manual, multiple: false);
         try
         {
             parent.OpenStatic("A", FileOpenMode.IO);
@@ -789,7 +789,7 @@ public sealed class RunUnitProcessBoundaryTests : IClassFixture<RunUnitProcessBo
             var open = OpenWithRetry(edition, id, retry, ownHolder: true);
             await Task.Run(() =>
             {
-                FileRegistry.PauseObserver.Value = _ => waits++;
+                RetryDiscipline.PauseObserver.Value = _ => waits++;
                 open(ref argument);
             });
             Assert.Equal(("61", 0), (argument.TrimEnd(), waits));
@@ -877,8 +877,8 @@ public sealed class RunUnitProcessBoundaryTests : IClassFixture<RunUnitProcessBo
     {
         SeedFile("shared.dat");
         var holder = new FileRegistry();
-        holder.Register("A", SharedFile, recordWidth: 8, lineSequential: false, optional: false, varyMin: -1, varyMax: -1);
-        holder.RegisterSharing("A", record ? FileSharing.AllOther : FileSharing.NoOther, record ? FileLockMode.Manual : FileLockMode.None, multiple: false);
+        holder.Registration.Register("A", SharedFile, recordWidth: 8, lineSequential: false, optional: false, varyMin: -1, varyMax: -1);
+        holder.Sharing.RegisterSharing("A", record ? FileSharing.AllOther : FileSharing.NoOther, record ? FileLockMode.Manual : FileLockMode.None, multiple: false);
         string argument = SharedFile.PadRight(240);
         int waits = 0;
         try
@@ -889,7 +889,7 @@ public sealed class RunUnitProcessBoundaryTests : IClassFixture<RunUnitProcessBo
             // The run unit and the seam are both per async flow. The runaway guard ends a retry the holder's release did not.
             Task.Run(() =>
             {
-                FileRegistry.PauseObserver.Value = interval =>
+                RetryDiscipline.PauseObserver.Value = interval =>
                 {
                     Assert.Equal(TimeSpan.FromMilliseconds(100), interval);   // docs/CONFORMANCE.md DOC-A.1-165
                     if (++waits == releaseBeforeAttempt) holder.Close("A");

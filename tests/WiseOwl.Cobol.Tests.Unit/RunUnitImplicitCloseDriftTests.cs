@@ -15,8 +15,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// shall be executed for all open files in the run unit, even when an error occurs during the execution of one or
 /// more of the CLOSE statements."</i>
 /// <para>So <see cref="FileRegistry.CloseAll"/> reaches each connector through the ONE CLOSE dispatch
-/// (<c>FileRegistry.CloseCell</c>, Table 14's plain CLOSE row): no member of <see cref="FileRegistry"/> but that
-/// dispatch calls a connector's own <c>Close()</c>, so the implicit CLOSE cannot drift from the explicit one in its
+/// (<c>CloseStatement.CloseCell</c>, Table 14's plain CLOSE row): no other member of <see cref="CloseStatement"/> or
+/// <see cref="FileRegistry"/> calls a connector's own <c>Close()</c>, so the implicit CLOSE cannot drift from the explicit one in its
 /// not-open guard, its §2023:9.1.15 file-lock removal or its §2023:9.1.16 record-lock release. A connector that is not open is
 /// not touched (the "sequential connectors close unconditionally" behavior stamped '42' on every closed sequential
 /// file at termination), and one close that throws neither stops the others nor is swallowed.</para>
@@ -27,13 +27,13 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class RunUnitImplicitCloseDriftTests
 {
     private static void RegisterSequential(FileRegistry reg, string name, string host) =>
-        reg.Register(name, host, recordWidth: 8, lineSequential: false, optional: false, varyMin: -1, varyMax: -1);
+        reg.Registration.Register(name, host, recordWidth: 8, lineSequential: false, optional: false, varyMin: -1, varyMax: -1);
 
     private static void RegisterIndexed(FileRegistry reg, string name, string host, FileSharing? sharing = null)
     {
-        reg.RegisterIndexed(name, host, recordWidth: 8, optional: false, accessMode: (int)KeyedAccess.Dynamic,
+        reg.Registration.RegisterIndexed(name, host, recordWidth: 8, optional: false, accessMode: (int)KeyedAccess.Dynamic,
             primeKey: [new(0, 4)], varyMin: -1, varyMax: -1);
-        if (sharing is { } s) reg.RegisterSharing(name, s, FileLockMode.Manual, multiple: false);
+        if (sharing is { } s) reg.Sharing.RegisterSharing(name, s, FileLockMode.Manual, multiple: false);
     }
 
     private static string Write(FileRegistry reg, string name, string image) =>
@@ -123,7 +123,7 @@ public sealed class RunUnitImplicitCloseDriftTests
             };
             var runUnit = new FileRegistry { Medium = medium };
             RegisterSequential(runUnit, "C", covered);
-            runUnit.RegisterCommitControl("C");
+            runUnit.Transactions.RegisterCommitControl("C");
             RegisterSequential(runUnit, "S", plain);
             foreach (string name in new[] { "C", "S" })
             {
@@ -207,7 +207,7 @@ public sealed class RunUnitImplicitCloseDriftTests
         finally { FileHarness.TryDelete(host); }
     }
 
-    /// <summary>⛔ THE STRUCTURAL HALF: the CLOSE dispatch is the only member of <see cref="FileRegistry"/> that calls
+    /// <summary>⛔ THE STRUCTURAL HALF: the CLOSE dispatch is the only member of <see cref="CloseStatement"/> or <see cref="FileRegistry"/> that calls
     /// a connector's own <c>Close()</c>. Every implicit close — run-unit termination (<c>CloseAll</c>), a new run
     /// unit's <c>Reset</c>, a displaced registration, a CANCEL's emitted <c>CobolFile.Close</c> behind
     /// <c>CobolFile.IsOpen</c>, an object's <c>CloseAndDrop</c> — is an entry over it, so none can skip its guard or its lock release. No other member
@@ -215,15 +215,16 @@ public sealed class RunUnitImplicitCloseDriftTests
     [Fact]
     public void OnlyTheCloseDispatch_CallsAConnectorsOwnClose()
     {
-        string path = TestRepo.Src("WiseOwl.Cobol.Runtime", "IO", "FileRegistry.cs");
-        var root = CSharpSyntaxTree.ParseText(File.ReadAllText(path)).GetCompilationUnitRoot();
-        var callers = root.DescendantNodes().OfType<InvocationExpressionSyntax>()
+        var callers = new[] { "CloseStatement.cs", "FileRegistry.cs" }
+            .Select(file => TestRepo.Src("WiseOwl.Cobol.Runtime", "IO", file))
+            .SelectMany(path => CSharpSyntaxTree.ParseText(File.ReadAllText(path)).GetCompilationUnitRoot().DescendantNodes())
+            .OfType<InvocationExpressionSyntax>()
             .Where(call => call.Expression is MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Close" }
                            && call.ArgumentList.Arguments.Count == 0)
             .Select(call => call.Ancestors().OfType<MethodDeclarationSyntax>().FirstOrDefault()?.Identifier.ValueText
                             ?? "<outside a method>")
             .ToList();
-        Assert.True(callers.Count > 0, "FileRegistry no longer calls a connector's Close(); re-point this drift test.");
+        Assert.True(callers.Count > 0, "CloseStatement no longer calls a connector's Close(); re-point this drift test.");
         Assert.True(callers.All(m => m == "CloseCell"),
             "A connector's Close() is called outside the ONE CLOSE dispatch, from: "
             + string.Join(", ", callers.Where(m => m != "CloseCell").Distinct())
