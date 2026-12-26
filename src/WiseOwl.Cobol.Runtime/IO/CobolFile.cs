@@ -410,6 +410,10 @@ public static class CobolFile
     [GeneratedCodeCallable]
     public static void RegisterCodeSet(string name, char[] toNative) => _reg.RegisterCodeSet(name, toNative);
 
+    /// <summary>Register the national alphabet of the file's CODE-SET clause (<see cref="FileRegistry.RegisterNationalCodeSet"/>).</summary>
+    [GeneratedCodeCallable]
+    public static void RegisterNationalCodeSet(string name, NationalMediumCode code) => _reg.RegisterNationalCodeSet(name, code);
+
     /// <summary>Declare a file's record format (<see cref="FileRegistry.RegisterRecordFormat"/>).</summary>
     [GeneratedCodeCallable]
     public static void RegisterRecordFormat(string name, RecordFormat format) => _reg.RegisterRecordFormat(name, format);

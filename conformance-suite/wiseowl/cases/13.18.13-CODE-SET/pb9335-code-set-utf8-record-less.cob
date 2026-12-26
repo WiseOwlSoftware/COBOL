@@ -1,0 +1,26 @@
+*>--- conformance-case
+*> id: pb9335-code-set-utf8-record-less
+*> rules: [DOC-A.3-27, GR-13.18.13.4-2]
+*> source-format: free
+*>---
+*> docs/conformance/2/DOC-A.3-27.md: a file with no record description entry may take records of items of any usage, so the set is not provided for it.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. PB9335R2.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+SPECIAL-NAMES.
+    ALPHABET NAT-SET FOR NATIONAL IS UTF-8.
+INPUT-OUTPUT SECTION.
+FILE-CONTROL.
+    SELECT F1 ASSIGN TO "pb9335r2.dat" ORGANIZATION IS SEQUENTIAL.
+DATA DIVISION.
+FILE SECTION.
+FD F1 RECORD CONTAINS 4 CHARACTERS CODE-SET FOR NATIONAL IS NAT-SET.
+WORKING-STORAGE SECTION.
+01 W PIC N(2).
+PROCEDURE DIVISION.
+MAIN-PARA.
+    OPEN OUTPUT F1.
+    WRITE FILE F1 FROM W.
+    CLOSE F1.
+    STOP RUN.
