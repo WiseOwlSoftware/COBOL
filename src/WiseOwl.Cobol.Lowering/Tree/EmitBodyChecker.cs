@@ -1030,7 +1030,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         var subject = Value(n.Operand);
         if (n.Pattern is VarPattern && n.Designation is null) Report(n, "B16: a var pattern has no designation to capture its subject");
         // a Nullable<T> value tested by the property pattern is C#'s `x is { } v`: its designation is the T the value holds (kb/Work PB7251, the message length of a RECEIVE)
-        var held = n.Pattern is PropertyPattern && NullableValue(subject) is { } inner ? inner : null;
+        var held = n.Pattern is PropertyPattern && EmitTypeRules.NullableValue(subject) is { } inner ? inner : null;
         if (n.Pattern is PropertyPattern && held is null && (subject is GenericParameter or ByRefType || EmitDeclarationChecker.IsValueType(_types, subject) || n.Operand is Constant { Value: null }))
             Report(n, $"a property pattern tests a value of type {T(subject)}, which is no reference");
         if (n.Pattern is not VarPattern && held is null) Pattern(n.Pattern, subject);
@@ -1042,10 +1042,6 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         }
         return n.Type;
     }
-
-    /// <summary>The <c>T</c> of a <c>Nullable&lt;T&gt;</c> value type, or null for any other type.</summary>
-    internal static EmitType? NullableValue(EmitType type) =>
-        type is GenericInstance { Definition: RuntimeType { Type: { Namespace: "System", Name: "Nullable`1" } }, Args: [var inner] } ? inner : null;
 
     /// <summary>A throw expression stands only as an arm of a conditional or the right of <c>??</c> (C# CS8115), which <see cref="Operand"/> marks.</summary>
     EmitType IEmitExprVisitor<EmitType>.Visit(ThrowExpr n)
