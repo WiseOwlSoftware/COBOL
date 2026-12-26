@@ -728,18 +728,18 @@ WiseOwl.Cobol.Runtime.DialectBehavior.CompileTimeArithmeticImplementorDefined = 
 WiseOwl.Cobol.Runtime.DialectBehavior.IndexedReadPreviousAfterOpenAtEnd = 0 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehaviors
 WiseOwl.Cobol.Runtime.DialectBehaviors.Row
-WiseOwl.Cobol.Runtime.DialectBehaviors.Row.AnnexRef.get -> string!
-WiseOwl.Cobol.Runtime.DialectBehaviors.Row.AnnexRef.init -> void
+WiseOwl.Cobol.Runtime.DialectBehaviors.Row.ChangeRef.get -> string!
+WiseOwl.Cobol.Runtime.DialectBehaviors.Row.ChangeRef.init -> void
 WiseOwl.Cobol.Runtime.DialectBehaviors.Row.Behavior.get -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehaviors.Row.Behavior.init -> void
 WiseOwl.Cobol.Runtime.DialectBehaviors.Row.ChangedIn.get -> int
 WiseOwl.Cobol.Runtime.DialectBehaviors.Row.ChangedIn.init -> void
-WiseOwl.Cobol.Runtime.DialectBehaviors.Row.Deconstruct(out WiseOwl.Cobol.Runtime.DialectBehavior Behavior, out string! Id, out int ChangedIn, out string! VcrRow, out string! SpecRef, out string! AnnexRef, out string! Title) -> void
+WiseOwl.Cobol.Runtime.DialectBehaviors.Row.Deconstruct(out WiseOwl.Cobol.Runtime.DialectBehavior Behavior, out string! Id, out int ChangedIn, out string! VcrRow, out string! SpecRef, out string! ChangeRef, out string! Title) -> void
 WiseOwl.Cobol.Runtime.DialectBehaviors.Row.Equals(WiseOwl.Cobol.Runtime.DialectBehaviors.Row other) -> bool
 WiseOwl.Cobol.Runtime.DialectBehaviors.Row.Id.get -> string!
 WiseOwl.Cobol.Runtime.DialectBehaviors.Row.Id.init -> void
 WiseOwl.Cobol.Runtime.DialectBehaviors.Row.Row() -> void
-WiseOwl.Cobol.Runtime.DialectBehaviors.Row.Row(WiseOwl.Cobol.Runtime.DialectBehavior Behavior, string! Id, int ChangedIn, string! VcrRow, string! SpecRef, string! AnnexRef, string! Title) -> void
+WiseOwl.Cobol.Runtime.DialectBehaviors.Row.Row(WiseOwl.Cobol.Runtime.DialectBehavior Behavior, string! Id, int ChangedIn, string! VcrRow, string! SpecRef, string! ChangeRef, string! Title) -> void
 WiseOwl.Cobol.Runtime.DialectBehaviors.Row.SpecRef.get -> string!
 WiseOwl.Cobol.Runtime.DialectBehaviors.Row.SpecRef.init -> void
 WiseOwl.Cobol.Runtime.DialectBehaviors.Row.Title.get -> string!
