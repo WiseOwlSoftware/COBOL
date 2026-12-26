@@ -365,6 +365,9 @@ internal static class StatementRaiseDeclarations
         // condition is set to exist": the program-address-identifier is the operand, in a relation (§2023:8.8.4.2.2
         // Format 3) and an INVOKE argument (§2023:14.9.23.3 SR9) alike.
         (p => OperandsIn(p).Any(o => o is BoundAddressOperand { Program: not null }), "EC-PROGRAM-NOT-FOUND"),
+        // §2023:8.4.3.12.4 GR4: "If the runtime system cannot locate the function, the EC-FUNCTION-NOT-FOUND exception condition is set to exist",
+        // for the function-address-identifier in the same positions and as a CALL argument.
+        (p => OperandsIn(p).Any(o => o is BoundAddressOperand { Function: not null }), "EC-FUNCTION-NOT-FOUND"),
         // ⛔ THE FUNCTION REFERENCE. ISO §2023:15.3 AR14 attaches EC-ARGUMENT-FUNCTION to the
         // REFERENCE — "If the evaluation of an argument results in an incorrect value for that argument or for the
         // returned value according to the rules specified in the function definition … the EC-ARGUMENT-FUNCTION exception

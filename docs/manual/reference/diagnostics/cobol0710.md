@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `raised-exception-name-not-level-3`
-- **Rule:** ISO [§2023:14.9.29.3 SR1](../../../standard/2023/clause-14-9-29/#14-9-29-3-sr1)
+- **Rule:** ISO [§2023:14.9.29.3 SR1](../../../standard/2023/clause-14-9-29/#14-9-29-3-sr1); [§2023:14.9.14.3 SR3](../../../standard/2023/clause-14-9-14/#14-9-14-3-sr3); [§2023:14.9.18.3 SR2](../../../standard/2023/clause-14-9-18/#14-9-18-3-sr2)
 - **At `--std 85`:** Exception checking (exception-names, the RAISE and RESUME statements, the RAISING phrase, USE AFTER EXCEPTION, the exception-checking PERFORM and the EXCEPTION-* functions) is not in ANSI X3.23-1985, so the 1985 text has no rule of it; at --std 85 the edition gate refuses the construct.
 
 The exception-name of a RAISE, GOBACK, EXIT or STOP statement is not a level-3 exception-name. [§2023:14.9.29.3 SR1](../../../standard/2023/clause-14-9-29/#14-9-29-3-sr1): "Exception-name-1 shall be a level-3 exception-name as specified in 14.6.13.1, Exception conditions." The statements GOBACK, EXIT and STOP carry the same rule in their own syntax rules.

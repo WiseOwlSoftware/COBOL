@@ -78,11 +78,12 @@ internal sealed class SourceElementScopes
     /// same way (§2023:8.4.6.1), and the data binder records each reference to one here too
     /// (<c>UserWordDeclarations.RecordConfigurationNameUse</c>). False, recording nothing, when no census holds
     /// <paramref name="site"/> (a site in no source element, or in a method that has no symbol).</summary>
-    internal bool RecordReferenceUse(Antlr4.Runtime.RuleContext? site, string name, UserWordKind kind)
+    internal bool RecordReferenceUse(Antlr4.Runtime.RuleContext? site, string name, UserWordKind kind,
+        Antlr4.Runtime.ParserRuleContext? written = null)
     {
         if (CensusOf(site) is not { } elementWords) return false;
         if (elementWords.Record(name, kind, _edition.Edition) is not { } first) return true;
-        using (_edition.At(site as Antlr4.Runtime.ParserRuleContext))
+        using (_edition.At(written ?? site as Antlr4.Runtime.ParserRuleContext))   // at the word, where the caller holds it
             _edition.Error(DiagnosticCatalog.UserWordTypeConflict, UserWordCensus.ConflictMessage(name, first, kind, _edition.Edition));
         return true;
     }

@@ -2,8 +2,8 @@
  "rule-id": "GR-A.3-24",
  "rule-digest": "1b768b0b2e16",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#DOC-A.1-56; docs/CONFORMANCE.md#DOC-A.3-24",
- "test-ref": "conformance:cases/14.9.11-DISPLAY/l1_display_no_advancing",
+ "code-location": "docs/CONFORMANCE.md#DOC-A.1-56; docs/CONFORMANCE.md#DOC-A.3-24; src/WiseOwl.Cobol.Runtime/Screens/StreamTerminal.cs#StreamTerminal; src/WiseOwl.Cobol.Runtime/Screens/ProcessTerminal.cs#ProcessTerminal",
+ "test-ref": "conformance:cases/14.9.11-DISPLAY/l1_display_no_advancing; unit:ScreenProgramTerminalTests.OnAPipe_ThePositionsOfAScreenDisplayAreIgnored",
  "editions": "85,2002,2014,2023",
- "notes": "States what the operating system does with inapplicable positioning; the compiler-side rules are §2023:14.9.11.4 GR9-GR11 (witness: cases/14.9.11-DISPLAY/l1_display_no_advancing); screen positioning is not claimed (DOC-A.3-24)."
+ "notes": "States what the operating system does with inapplicable positioning; the compiler-side rules are §2023:14.9.11.4 GR9-GR11 (witness: cases/14.9.11-DISPLAY/l1_display_no_advancing); of the screen format, a position on standard output that is redirected is ignored and the statement is successful (OnAPipe_ThePositionsOfAScreenDisplayAreIgnored)."
 }

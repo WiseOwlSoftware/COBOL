@@ -83,9 +83,10 @@ internal sealed class CompilerTemps(DataBinder data)
             "__SELF-TEMP-", "__self", "SELF");
 
     /// <summary>Synthesize the "unique data item of class pointer" an address-identifier creates (§2023:8.4.3.11.4 GR1,
-    /// §2023:8.4.3.13.4 GR1), described as the pointer the identifier is: a data-pointer restricted to
+    /// §2023:8.4.3.12.4 GR1, §2023:8.4.3.13.4 GR1), described as the pointer the identifier is: a data-pointer restricted to
     /// the type of identifier-1 when that is a strongly-typed group or a restricted data-pointer (§2023:8.4.3.11.4 GR2), a
-    /// program-pointer restricted to the program-prototype it names (§2023:8.4.3.13.4 GR3). A strongly-typed group that is a
+    /// program-pointer restricted to the program-prototype it names (§2023:8.4.3.13.4 GR3), a function-pointer restricted to
+    /// the function-prototype it names (§2023:8.4.3.12.4 GR3; the identifier-1 arm names none before run time). A strongly-typed group that is a
     /// SUBORDINATE of its type declaration is restricted to its own description, so that item stands as the declaration.</summary>
     internal DataItem ForAddress(BoundAddressOperand address, string written)
     {
@@ -95,11 +96,12 @@ internal sealed class CompilerTemps(DataBinder data)
             var type = StrongTypeModel.AddressOfRestriction(area.Item);
             pic = PicInfo.PointerItem(type.Name) with { RestrictedTypeDecl = type.Member ?? type.Declaration };
         }
-        else pic = PicInfo.ProgramPointerItem(address.Program?.Prototype);
+        else pic = address.Function is { } function ? PicInfo.FunctionPointerItem(function.Prototype ?? "") : PicInfo.ProgramPointerItem(address.Program?.Prototype);
         var model = new DataItem { Level = 1, CobolName = "__ADDR", ClrName = "__addr", Pic = pic };
-        model.RestrictedPrototype = data.Symbols.Prototypes.RestrictedProgramPrototypeOf(model);   // null for a data-pointer and an unrestricted program-pointer
+        model.RestrictedPrototype = address.Function?.Restriction
+            ?? data.Symbols.Prototypes.RestrictedProgramPrototypeOf(model);   // null for a data-pointer and an unrestricted program-pointer
         PrototypeSignatures.StampContentRestrictions([model]);
-        return Create(model, "__ADDR-TEMP-", "__addr", address.Data is null ? "PROGRAM" : "DATA", written);
+        return Create(model, "__ADDR-TEMP-", "__addr", address.Data is not null ? "DATA" : address.Function is null ? "PROGRAM" : "FUNCTION", written);
     }
 
     /// <summary>Synthesize the temporary that holds the object a RECEIVING object-property reference identified:

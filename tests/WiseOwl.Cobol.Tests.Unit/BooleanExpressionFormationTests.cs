@@ -20,7 +20,7 @@ public sealed class BooleanExpressionFormationTests
     private sealed class CollectingDiag : ICtDiagnostics
     {
         public readonly List<(CtDiagCode Code, string Message)> Reports = [];
-        public void Report(CtDiagCode code, string message) => Reports.Add((code, message));
+        public void Report(CtDiagCode code, string message, string about = "") => Reports.Add((code, message));
     }
 
     private static (CtValue? Value, CollectingDiag Diag) EvalOperand(string text, Dictionary<string, CtValue>? names = null)

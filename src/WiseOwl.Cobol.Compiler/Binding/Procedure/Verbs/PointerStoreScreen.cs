@@ -33,12 +33,13 @@ internal sealed class PointerStoreScreen(BinderContext ctx, StatementBinder host
     /// the receiver, the sender); null for a written SET, which leads with the offending operand.</param>
     internal bool ScreenPointerReceiverRestriction(
         Place receiver, string receiverText, StrongTypeModel.TypeRestriction sourceRestriction,
-        string senderText, bool addressSender, string? implicitSet = null)
+        string senderText, bool addressSender, Antlr4.Runtime.ParserRuleContext? writtenSender, string? implicitSet = null)
     {
         var receiverRestriction = StrongTypeModel.PointerRestriction(receiver.Item);
         var fault = StrongTypeModel.DataPointerStore(receiverRestriction, sourceRestriction, ctx.Edition.Edition);
         if (fault is StrongTypeModel.DataPointerStoreFault.ReceiverRestricted)
         {
+            using var atSender = ctx.Edition.At(writtenSender);
             RejectRestriction(implicitSet ?? $"'{senderText}'",
                 $"the receiving data-pointer is restricted to type '{receiverRestriction}', so the sender shall "
                 + "be NULL or a data-pointer restricted to the same type (ISO §2023:14.9.39.3 SR19)");
@@ -46,6 +47,7 @@ internal sealed class PointerStoreScreen(BinderContext ctx, StatementBinder host
         }
         if (fault is StrongTypeModel.DataPointerStoreFault.SenderRestricted)
         {
+            using var atReceiver = ctx.Edition.On(receiver);
             RejectRestriction(implicitSet ?? $"'{receiverText}'",
                 $"{(addressSender ? $"ADDRESS OF '{senderText}'" : $"'{senderText}'")} is a RESTRICTED "
                 + $"data-pointer of type '{sourceRestriction}' "
@@ -143,12 +145,13 @@ internal sealed class PointerStoreScreen(BinderContext ctx, StatementBinder host
     internal bool ScreenImplicitSet(Place receiver, DataItem sender, InitializeReplacingItem replacement, string statement)
     {
         string recvName = receiver.Item.DisplayName, written = replacement.Written;
+        using var atSender = ctx.Edition.On(replacement.Sender);
         string implicitSet = $"{statement} '{written}' — the implicit SET '{recvName}' TO '{written}' ({ctx.Edition.Edition.CiteRule("§2023:14.9.20.4 GR4", "§2023:14.9.20.4 GR4", y2002: "§2002:14.8.19.3 GR4", y2014: "§2014:14.9.19.3 GR4")})";
         if (receiver.Item.Pic?.Category is PicCategory.Pointer)
             return ScreenPointerReceiverRestriction(receiver, recvName, StrongTypeModel.PointerRestriction(sender),
-                replacement.AddressOf ?? written, addressSender: replacement.AddressOf is not null, implicitSet);
+                replacement.AddressOf ?? written, addressSender: replacement.AddressOf is not null, writtenSender: null, implicitSet);
         if (receiver.Item.Pic is { Category: PicCategory.ObjectReference } rpic && sender.Pic is { Category: PicCategory.ObjectReference } spic)
-            return host.Oo.ScreenObjectRefAssignment(spic, rpic, implicitSet);
+            return host.Oo.ScreenObjectRefAssignment(spic, rpic, writtenReceiver: null, implicitSet);
         string? fault = PointerAssignmentReason(receiver.Item, sender);
         if (fault is not { } why) return true;
         ctx.Edition.Error(DiagnosticCatalog.PrototypePointerSignature, $"{implicitSet}: {why}");

@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Frontend.Cst;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
@@ -111,7 +112,7 @@ internal sealed class OdoResolvePass : IBindPass
             // these are positioned at the entry that wrote the clause (DataItem.ReferenceSite), never at the
             // declaration. SR16 above is a fact of the written phrase and stays at the entry that holds it.
             var placedAt = item.ReferenceSite;
-            using var __ = binder.Edition.At(placedAt);
+            using var __ = binder.Edition.At(placedAt, ReferenceEquals(placedAt, item) ? DataClauseKind.Occurs : DataClauseKind.Type | DataClauseKind.SameAs);
             string via = item.ViaReference;
             // ⛔ A FACT OF THE DECLARATION IS NOT REPORTED AGAIN AT A LEGAL REFERENCE. The
             // copied description is itself screened — a TYPE declaration above, a SAME AS source as the written record it is

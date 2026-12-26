@@ -40,6 +40,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
             if (to is not null) addends.Add(GivingSendingOperand(order, "ADD", ArithmeticStatementRule.Add, "TO", ctx.Edition.Edition.Cite("§1985:VI.6.6.2 Format 2", "§2023:14.9.2.2 Format 2", y2002: "§2002:14.8.2.1 Format 2", y2014: "§2014:14.9.2.1 Format 2"), to));
             // The braces after the optional word TO make `{identifier-2 | literal-2}` required (§2023:5.2.6.3), so
             // Format 2 prints two addends at least: `ADD A GIVING D` is no ADD format, never D = A.
+            using var atOnly = ctx.Edition.At(addends.Count < 2 ? operands[0] : null);
             if (addends.Count < 2)
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ArithmeticFormatOperand,
                     $"ADD with GIVING writes one operand, '{WrittenSource.Of(operands[0])}', before GIVING: Format 2 "
@@ -215,6 +216,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
     private BoundExpr GivingSendingOperand(OperandOrder.Sequence order, string verb, ArithmeticStatementRule rule, string phrase, string format,
                                           Core.ArithmeticPhraseOperandContext[] operands)
     {
+        using var atSecond = ctx.Edition.At(operands.Length > 1 ? operands[1] : operands[0]);
         if (operands.Length > 1)
             ctx.Edition.Error(DiagnosticCatalog.ArithmeticFormatOperand,
                 $"{verb} with GIVING writes {operands.Length} {phrase} operands "
@@ -305,6 +307,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
     /// Format 2 / §2023:8.8.2): the diagnostic AND the error node, so the statement never compiles clean.</summary>
     private BoundBoolExpr RefuseNonBooleanComputeOperand(Core.ArithmeticExpressionContext expr)
     {
+        using var atExpression = ctx.Edition.At(expr);
         ctx.Edition.Error(DiagnosticCatalog.BooleanExpressionRule, $"a boolean COMPUTE receiver takes a boolean expression, "
             + $"not '{WrittenSource.Of(expr)}' (ISO {BooleanComputeClause} Format 2 / "
             + ctx.Edition.Edition.CiteFrom2002("§2002:8.8.2", "§2023:8.8.2", y2014: "§2014:8.8.2") + ")");
@@ -417,6 +420,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
             // Null is REPORTED by the chokepoint (an undefined name, a non-receivable identifier form, a constant): a
             // second "is unresolvable" here contradicted the rule it had just named.
             // Each is identified as it is stored (§2023:14.7.7 GR4b, a rule of every arithmetic statement, the boolean COMPUTE among them).
+            using var atReceiver = ctx.Edition.At(store);
             if (host.Expr.ResolveReceivingAtStore(store.receivingIdentifier()) is not { } p) continue;
             // OperandPic — THE ONE category reader (D20): a GROUP-USAGE BIT receiver IS
             // an elementary boolean for SR2 (§2023:13.18.29.4 GR1b's as-if PICTURE 1(m)); raw Pic would reject it

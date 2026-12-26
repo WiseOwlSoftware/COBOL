@@ -80,6 +80,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
     /// the general format requires one of each pair).</summary>
     private BoundStatement SortBindFile(Core.SortStatementContext s, FileModel file)
     {
+        using var atSubject = ctx.Edition.At(SubjectWord(s));
         _phrases.ScreenDeclarativePlacement(merge: false);   // §2023:14.9.40.3 SR3, the declarative leg
         // SR4 is a SYNTAX RULE, so it is decided here and not by a run-time loud.
         if (!file.IsSortMerge)
@@ -130,7 +131,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
         if (collErr is { } ce) return ce;
 
         // Release phase source (ISO §2023:14.9.40.4 GR9a): USING file list or INPUT PROCEDURE pc range.
-        var usingFiles = new List<FileModel>();
+        var usingFiles = new List<NamedFile>();
         if (s.sortUsingPhrase() is { } up && !_phrases.SortMapIoFiles(up.dataReferenceList(), usingFiles, merge: false, giving: false))
             return BoundRejected.Reported(ctx.Edition);   // SortMapIoFiles REPORTED
         PcRange? inputProc = null;
@@ -142,7 +143,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
             _phrases.CheckSegmentation(ipp, ipr, "SORT", "§1985:XVI.3.3.4");
         }
         // Return phase target (GR9c): GIVING file list or OUTPUT PROCEDURE pc range.
-        var givingFiles = new List<FileModel>();
+        var givingFiles = new List<NamedFile>();
         if (s.sortGivingPhrase() is { } gp && !_phrases.SortMapIoFiles(gp.dataReferenceList(), givingFiles, merge: false, giving: true))
             return BoundRejected.Reported(ctx.Edition);   // SortMapIoFiles REPORTED
         PcRange? outputProc = null;
@@ -164,7 +165,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
         if (!_phrases.ScreenTransferRecordSizes(file, usingFiles, givingFiles, merge: false)) return BoundRejected.Reported(ctx.Edition);   // SR5, SR11
 
         return new BoundSort(file, keys, s.sortDuplicatesPhrase() is not null, collating,
-            usingFiles, inputProc, givingFiles, outputProc, _phrases.SortVaryingOf(file), ctx.SourceLine(s));
+            [.. usingFiles.Select(f => f.File)], inputProc, [.. givingFiles.Select(f => f.File)], outputProc, _phrases.SortVaryingOf(file), ctx.SourceLine(s));
     }
 
     /// <summary>Bind the Format-2 in-place TABLE sort (ISO §2023:14.9.40.4 GR18–GR24) over the typed element array.
@@ -172,6 +173,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
     /// docs/ISO2023_CONFORMANCE_PLAN.md) — rejected below <c>--std 2002</c>.</summary>
     private BoundStatement SortBindTable(Core.SortStatementContext s, Core.DataReferenceContext operand, string name)
     {
+        using var atSubject = ctx.Edition.At(operand);
         // table-sort-2002: the pass owns the edition gate (Exec Step E — the F2 shape is syntactic).
 
         // Format 2 has NO USING/GIVING/procedure phrases (ISO §2023:14.9.40.2 — the in-place table sort).
@@ -301,6 +303,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
             }
             foreach (var dref in drefs)
             {
+                using var atKey = ctx.Edition.At(dref);
                 string kn = WrittenSource.Of(dref);
                 // §2023:14.9.40.3 SR14b) — "Key data names shall not be subscripted" — and §2023:8.4.3.3.3's NOTE (no
                 // reference-modifier where the format prints data-name-n): the one data-name-n screen, ahead of
@@ -401,6 +404,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
     public BoundStatement BindMerge(Core.MergeStatementContext m)
     {
         var operand = m.mergeFileName().dataReference();
+        using var atSubject = ctx.Edition.At(operand);
         _phrases.ScreenDeclarativePlacement(merge: true);   // §2023:14.9.24.3 SR1, the declarative leg
         // TWO verdicts, not one: "no such file-name" is §2023:8.4.2.1, "declared but under an FD"
         // is §2023:14.9.24.3 — and neither is answered by a run-time loud.
@@ -428,7 +432,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
         var (collating, collErr) = _phrases.SortBindCollating(m.sortCollatingPhrase(), merge: true);
         if (collErr is { } ce) return ce;
 
-        var usingFiles = new List<FileModel>();
+        var usingFiles = new List<NamedFile>();
         if (!_phrases.SortMapIoFiles(m.mergeUsingPhrase().dataReferenceList(), usingFiles, merge: true, giving: false))
             return BoundRejected.Reported(ctx.Edition);   // SortMapIoFiles REPORTED
         if (usingFiles.Count < 2)
@@ -438,7 +442,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
             return BoundRejected.Reported(ctx.Edition);
         }
 
-        var givingFiles = new List<FileModel>();
+        var givingFiles = new List<NamedFile>();
         if (m.mergeGivingPhrase() is { } gp && !_phrases.SortMapIoFiles(gp.dataReferenceList(), givingFiles, merge: true, giving: true))
             return BoundRejected.Reported(ctx.Edition);   // SortMapIoFiles REPORTED
         PcRange? outputProc = null;
@@ -460,9 +464,10 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
         // — `USING F1 F1`, `USING F1 F2 GIVING F1` and `GIVING F3 F3` are each one name written twice.
         var written = new HashSet<FileModel>(ReferenceEqualityComparer.Instance);
         foreach (var f in usingFiles.Concat(givingFiles))
-            if (!written.Add(f))
+            if (!written.Add(f.File))
             {
-                ctx.Validation.RejectStatementOperand($"MERGE file '{f.DisplayName}' is repeated: "
+                using var atRepeated = ctx.Edition.At(f.Written);
+                ctx.Validation.RejectStatementOperand($"MERGE file '{f.File.DisplayName}' is repeated: "
                     + ctx.Edition.Edition.Cite("\"File-names must not be repeated within the MERGE statement\" (§1985:XI.4.1.3 SR7)",
                         "\"File-names shall not be repeated within the MERGE statement\" (ISO §2023:14.9.24.3 SR7)",
                         y2002: "\"File-names shall not be repeated within the MERGE statement\" (ISO §2002:14.8.23.2 SR7)",
@@ -478,7 +483,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
         // procedure-range cross-pass in VersionConformancePass.GateSortMergeProcedures (the paragraph-pc ranges are
         // available on this BoundMerge/BoundSort). Below 2023 the runtime EC-SORT-MERGE-ACTIVE raise in
         // CobolSort.Init covers the dynamic case when checking is enabled.
-        return new BoundMerge(file, keys, collating, usingFiles, givingFiles, outputProc, _phrases.SortVaryingOf(file), ctx.SourceLine(m));
+        return new BoundMerge(file, keys, collating, [.. usingFiles.Select(f => f.File)], [.. givingFiles.Select(f => f.File)], outputProc, _phrases.SortVaryingOf(file), ctx.SourceLine(m));
     }
 
     // ── RELEASE (ISO §2023:14.9.32) ─────────────────────────────────────────────────────────────────────────────
@@ -499,6 +504,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
                     + "(ISO §2002:14.8.30.2 SR1)",
                 y2014: "record-name-1 \"shall be the name of a logical record in a sort-merge file description entry and it may be qualified\" "
                     + "(ISO §2014:14.9.30.2 SR1)");
+        using var atRecord = ctx.Edition.At(rn);
         if (ctx.Validation.RefuseCounterAsRecordName(rn, "RELEASE", rule)) return BoundRejected.Reported(ctx.Edition);
         if (host.Expr.ResolveSending(rn) is var recordAnswer && recordAnswer.Place is not { } record)
             return recordAnswer.Refusal(ctx.Edition);   // the resolver's answer
@@ -557,6 +563,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
     /// and <c>StatementRaiseDeclarations.NodeKindRaises</c> gives this node its >>TURN gate.</summary>
     public BoundStatement BindReturn(Core.ReturnStatementContext r)
     {
+        using var atFile = ctx.Edition.At(r.fileName());
         string name = r.fileName().GetText();
         // ⛔ TWO VERDICTS, NOT ONE (row SR-14.9.34.3-1). This test does not conflate "no such
         // file-name exists" — a §2023:8.4.2.1 name-resolution failure — with "the file exists but is described by an

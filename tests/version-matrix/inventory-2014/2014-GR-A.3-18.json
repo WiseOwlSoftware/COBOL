@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-A.3-18",
  "rule-digest": "337b07498f55",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Editions/ImplementorNames.cs#ImplementorNames",
- "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-A.3-18",
- "notes": "CONFORMS on the unpopulatable-antecedent derivation DRV-2014-GR-A.3-18 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The item says what a DISPLAY does on a device where positioning is not applicable (§2014:A.3 GR18). No DISPLAY reaches such a device; what the compiled DISPLAY does is carried by the DISPLAY general rules."
+ "code-location": "src/WiseOwl.Cobol.Runtime/Screens/StreamTerminal.cs#StreamTerminal; src/WiseOwl.Cobol.Runtime/Screens/ProcessTerminal.cs#ProcessTerminal",
+ "test-ref": "unit:ScreenProgramTerminalTests.OnAPipe_ThePositionsOfAScreenDisplayAreIgnored",
+ "notes": "§2014:A.3 GR18. Standard output that is redirected to a pipe or a file is a device on which positioning is not applicable: the screen engine keeps its virtual screen and the stream terminal writes nothing, so the LINE and COLUMN positions of the DISPLAY are ignored and the statement is successful. OnAPipe_ThePositionsOfAScreenDisplayAreIgnored runs a DISPLAY screen AT LINE 5 COLUMN 10 on a pipe at this edition: standard output holds the lines of the device DISPLAY statements beside it and nothing else. retired-witness: src/WiseOwl.Cobol.Editions/ImplementorNames.cs#ImplementorNames (the device-names of UPON are no device without positioning; the screen format reaches one (kb/Work PB9835))"
 }

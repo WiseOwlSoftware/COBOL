@@ -778,6 +778,7 @@ WiseOwl.Cobol.Runtime.IO.FileRegistry.OpenShared(string! name, WiseOwl.Cobol.Run
 WiseOwl.Cobol.Runtime.IO.FileRegistry.OpenTape(string! name, WiseOwl.Cobol.Runtime.IO.FileOpenMode mode, WiseOwl.Cobol.Runtime.IO.OpenTapePhrase tape, string! assign, bool assignDynamic, System.Func<WiseOwl.Cobol.Runtime.IO.LinagePage>? page) -> void
 WiseOwl.Cobol.Runtime.IO.FileRegistry.Register(string! cobolName, string! assignTarget, int recordWidth, bool lineSequential, bool optional, int varyMin, int varyMax, string? selectName = null, int edition = 2023, int recordMax = 0, bool printFile = false) -> void
 WiseOwl.Cobol.Runtime.IO.FileRegistry.RegisterCommitControl(string! name) -> void
+WiseOwl.Cobol.Runtime.IO.FileRegistry.RegisterNationalCodeSet(string! name, WiseOwl.Cobol.Runtime.IO.NationalMediumCode code) -> void
 WiseOwl.Cobol.Runtime.IO.FileRegistry.RegisterRecordFormat(string! name, WiseOwl.Cobol.Runtime.IO.RecordFormat! format) -> void
 WiseOwl.Cobol.Runtime.IO.FileRegistry.RegisterRecordSelector(string! name, System.Func<string!, int>! selector) -> void
 WiseOwl.Cobol.Runtime.IO.FileRegistry.RegisterRerunRecords(string! name, long every, string! device, string! file) -> void
@@ -800,6 +801,10 @@ WiseOwl.Cobol.Runtime.IO.KeySegment.Length.get -> int
 WiseOwl.Cobol.Runtime.IO.KeySegment.Length.init -> void
 WiseOwl.Cobol.Runtime.IO.KeySegment.Offset.get -> int
 WiseOwl.Cobol.Runtime.IO.KeySegment.Offset.init -> void
+WiseOwl.Cobol.Runtime.IO.MediumEncoding.NationalCodeSet = 3 -> WiseOwl.Cobol.Runtime.IO.MediumEncoding
+WiseOwl.Cobol.Runtime.IO.NationalMediumCode
+WiseOwl.Cobol.Runtime.IO.NationalMediumCode.Ucs4 = 0 -> WiseOwl.Cobol.Runtime.IO.NationalMediumCode
+WiseOwl.Cobol.Runtime.IO.NationalMediumCode.Utf8 = 1 -> WiseOwl.Cobol.Runtime.IO.NationalMediumCode
 WiseOwl.Cobol.Runtime.IO.RecordFormat
 WiseOwl.Cobol.Runtime.IO.RecordFormat.Failure
 WiseOwl.Cobol.Runtime.IO.RecordFormat.Failure.CharacterWithoutImage = 2 -> WiseOwl.Cobol.Runtime.IO.RecordFormat.Failure
@@ -2483,6 +2488,7 @@ static WiseOwl.Cobol.Runtime.IO.CobolFile.OpenShared(string! name, WiseOwl.Cobol
 static WiseOwl.Cobol.Runtime.IO.CobolFile.OpenTape(string! name, WiseOwl.Cobol.Runtime.IO.FileOpenMode mode, WiseOwl.Cobol.Runtime.IO.OpenTapePhrase tape, string! assign, bool assignDynamic, System.Func<WiseOwl.Cobol.Runtime.IO.LinagePage>? page) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.RecordReadLength(string! name) -> int
 static WiseOwl.Cobol.Runtime.IO.CobolFile.Register(string! cobolName, string! assignTarget, int recordWidth, bool lineSequential, bool optional, int varyMin = -1, int varyMax = -1, string? selectName = null, int edition = 2023, int recordMax = 0, bool printFile = false) -> void
+static WiseOwl.Cobol.Runtime.IO.CobolFile.RegisterNationalCodeSet(string! name, WiseOwl.Cobol.Runtime.IO.NationalMediumCode code) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.RegisterRecordFormat(string! name, WiseOwl.Cobol.Runtime.IO.RecordFormat! format) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.RegisterRecordSelector(string! name, System.Func<string!, int>! selector) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.RegisterRerunRecords(string! name, long every, string! device, string! file) -> void
@@ -2579,6 +2585,8 @@ static WiseOwl.Cobol.Runtime.ProgramRegistry.AddressNotLocated(string! name, boo
 static WiseOwl.Cobol.Runtime.ProgramRegistry.CallPointer(WiseOwl.Cobol.Runtime.ProgramPointer target, string! callerPath, WiseOwl.Cobol.Runtime.CobolArg[]! args, WiseOwl.Cobol.Runtime.CobolArg? returning, bool siteArgMismatchChecking = false, string![]? programSpecifiers = null, bool siteSizeTruncationChecking = false, string? notFoundRule = null, string? resourcesRule = null, string? recursiveCallRule = null, string? pointerNullRule = null) -> void
 static WiseOwl.Cobol.Runtime.ProgramRegistry.CallProgram(string! name, string? callerPath, WiseOwl.Cobol.Runtime.CobolArg[]! args, WiseOwl.Cobol.Runtime.CobolArg? returning, string! notFoundEc = "EC-PROGRAM-NOT-FOUND", bool siteArgMismatchChecking = false, string![]? programSpecifiers = null, bool siteSizeTruncationChecking = false, bool asFunction = false, string? notFoundRule = null, string? resourcesRule = null, string? recursiveCallRule = null) -> void
 static WiseOwl.Cobol.Runtime.ProgramRegistry.Cancel(string! name, string? callerPath, bool refusesEveryActiveProgram) -> void
+static WiseOwl.Cobol.Runtime.ProgramRegistry.FunctionAddressOfArgument(string! name, bool checkNotFound) -> WiseOwl.Cobol.Runtime.FunctionPointer
+static WiseOwl.Cobol.Runtime.ProgramRegistry.FunctionAddressOfOperand(string! name, bool checkNotFound) -> WiseOwl.Cobol.Runtime.FunctionPointer
 static WiseOwl.Cobol.Runtime.ProgramRegistry.InvalidFunctionPointer() -> WiseOwl.Cobol.Runtime.Exceptions.CobolFatalException!
 static WiseOwl.Cobol.Runtime.ProgramRegistry.ModuleNotAvailable(int standIn) -> System.Exception!
 static WiseOwl.Cobol.Runtime.ProgramRegistry.NoteReportNotTerminated() -> void

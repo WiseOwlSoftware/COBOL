@@ -395,6 +395,9 @@ public sealed class DataItem
     /// description.</summary>
     public WrittenEntry? Written { get; init; }
 
+    /// <summary>The entry that describes the item as the source writes it: its own, or for a copy that of the item it copies.</summary>
+    internal WrittenEntry? WrittenDescription => Written ?? ClonedFrom?.WrittenDescription;
+
     /// <summary>Whether this item's own entry writes a clause of <paramref name="kind"/> that its screens admitted
     /// (<see cref="WrittenEntry"/>): false of an item with no entry of its own.</summary>
     public bool Writes(DataClauseKind kind) => Written is { } entry && entry.Writes(kind);

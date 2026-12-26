@@ -158,7 +158,7 @@ internal sealed class ExpandTypesPass(Core.ProgramUnitContext program) : IDescri
             // The refused word restricts nothing, so no later rule compares the pointer's type with an operand's.
             item.Pic = item.Pic with { RestrictedTypeName = null };
             if (item.TypeName is not null || item.ClonedFrom is not null || binder.Edition.GateRefuses(WiseOwl.Cobol.Editions.Constructs.UsagePointer2002)) continue;
-            using var _ = binder.Edition.At(item);
+            using var _ = binder.Edition.At(item, DataClauseKind.Usage);
             binder.Expansion.ReportTypeNameUndefined($"USAGE POINTER TO '{typeName}' on '{item.DisplayName}'", typeName,
                 binder.Edition.Edition.CiteRuleFrom2002("§2002:13.16.58.3 GR15", "§2023:13.18.60.4 GR23", y2014: "§2014:13.18.60.3 GR22"));
         }

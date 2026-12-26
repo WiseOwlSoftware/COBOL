@@ -9,8 +9,9 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
 /// ⛔ A MESSAGE STANDS ON THE NAME IT OPENS WITH (kb/Work PB9225). A message that begins by quoting a name written in the statement, or in the
-/// entry, it stands in is about that name, so its line and column are that name's. The rule is asked of every error the conformance
-/// suites' refused programs draw, each at the latest edition that refuses it.
+/// entry, it stands in is about that name, so its line and column are that name's; or it opens with the operand its statement is known by and then
+/// names the operand or the clause at fault (<c>SEARCH ALL 'T': 'V (IX)' is not referenced …</c>), and stands on that one. It never stands on the first
+/// word of the statement. The rule is asked of every error the conformance suites' refused programs draw, each at the latest edition that refuses it.
 /// <para><b>The list only shrinks.</b> <c>diagnostic-positions.txt</c> holds the messages that do not stand there yet, one line for each
 /// code and opening, up to the name, its quoted text and its
 /// upper-case words blanked so that a second program for one rule adds none. A message that is not
@@ -35,7 +36,7 @@ public sealed partial class OpeningNamePositionTests
                 if (!d.IsError || d.Location is not { } at || Path.GetFileName(at.FileName) != refusal.Id + ".cob") continue;
                 if (OpeningName().Match(d.Message) is not { Success: true } opening) continue;
                 Interlocked.Increment(ref asked);
-                if (source.IsMisplaced(opening.Groups[1].Value, at.Line + 1, at.Column + 1))
+                if (source.IsMisplaced(opening.Groups[1].Value, at.Line + 1, at.Column + 1, d.Message))
                     seen.TryAdd($"{d.Code} {Shape(d.Message)}", $"{refusal.Id} at {edition}: ({at.Line + 1},{at.Column + 1}) {d.Message}");
             }
         });
@@ -63,15 +64,18 @@ public sealed partial class OpeningNamePositionTests
     [InlineData("B", 4, 21, false)]     // on the name
     [InlineData("B", 4, 8, true)]       // on the verb
     [InlineData("A", 4, 21, true)]      // on another operand
+    [InlineData("A", 4, 21, false, "'A' is not admitted with 'B' (§1)")]         // on another operand the message names
+    [InlineData("A", 4, 21, true, "'A' is not admitted (§1: \"B is\")")]         // which its rule, not the message, writes
+    [InlineData("A", 4, 8, true, "MOVE 'A': not admitted")]                      // the verb is no operand
     [InlineData("C", 4, 8, false)]      // the statement does not write the name
     [InlineData("D", 4, 8, false)]      // the next statement does
     [InlineData("A", 2, 8, false)]      // the entry's own name: the message may stand at the entry or at the clause at fault
     [InlineData("A", 2, 15, false)]
     [InlineData("PIC", 2, 8, true)]     // a clause the entry writes
-    public void TheMeasure_AsksTheStatementOrEntryTheMessageStandsIn(string name, int line, int column, bool misplaced)
+    public void TheMeasure_AsksTheStatementOrEntryTheMessageStandsIn(string name, int line, int column, bool misplaced, string message = "")
     {
         var source = new SourceWords("       DATA DIVISION.\n       01  A  PIC 9.\n       PROCEDURE DIVISION.\n       MOVE A TO    B MOVE D TO A.\n", "fixed");
-        Assert.Equal(misplaced, source.IsMisplaced(name, line, column));
+        Assert.Equal(misplaced, source.IsMisplaced(name, line, column, message));
     }
 
     /// <summary>The sequence number area is no part of the entry: a message at a marked entry stands at the entry of its subject.</summary>
@@ -147,8 +151,9 @@ public sealed partial class OpeningNamePositionTests
             }
         }
 
-        /// <summary>Whether the statement or entry at the position writes <paramref name="name"/> and the position is not that word.</summary>
-        public bool IsMisplaced(string name, int line, int column)
+        /// <summary>Whether the statement or entry at the position writes <paramref name="name"/> and the position is neither that word nor another
+        /// word, after the first of the statement or entry, that <paramref name="message"/> writes before the rule it cites.</summary>
+        public bool IsMisplaced(string name, int line, int column, string message = "")
         {
             name = name.ToUpperInvariant();
             int at = _words.FindLastIndex(w => w.Line < line || (w.Line == line && w.Column <= column));
@@ -157,6 +162,7 @@ public sealed partial class OpeningNamePositionTests
             while (first > 0 && !Begins(first) && _words[first - 1].Text != ".") first--;
             while (last + 1 < _words.Count && _words[last].Text != "." && !Begins(last + 1)) last++;
             if (!_inProcedure[first] && first < last && _words[first + 1].Text == name) return false;   // the subject of an entry
+            if (at > first && Regex.IsMatch(message.Split('§')[0], $@"(?<![\w-]){Regex.Escape(_words[at].Text)}(?![\w-])", RegexOptions.IgnoreCase)) return false;
             return _words.FindIndex(first, last - first + 1, w => w.Text == name) >= 0;
         }
 
@@ -167,7 +173,7 @@ public sealed partial class OpeningNamePositionTests
             + "RECEIVE RELEASE RESUME RETURN REWRITE ROLLBACK SEARCH SEND SET SORT START STOP STRING SUBTRACT SUPPRESS TERMINATE UNLOCK UNSTRING USE "
             + "VALIDATE WRITE").Split(' ')];
 
-        [GeneratedRegex(@"\*>|[A-Za-z]{0,2}""[^""]*""|[A-Za-z]{0,2}'[^']*'|[A-Za-z0-9][\w-]*(\.(?=\w)[\w-]+)*|\.|[^\s\w]")]
+        [GeneratedRegex(@"\*>|[A-Za-z]{0,2}""[^""]*""|[A-Za-z]{0,2}'[^']*'|(?<=\s)[+-]\d+|[A-Za-z0-9][\w-]*(\.(?=\w)[\w-]+)*|\.|[^\s\w]")]
         private static partial Regex Word();
     }
 }

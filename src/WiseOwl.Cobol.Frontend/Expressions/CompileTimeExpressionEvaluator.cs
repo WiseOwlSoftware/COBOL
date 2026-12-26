@@ -374,7 +374,7 @@ public sealed class CompileTimeExpressionEvaluator
                 if (ReadsNoNames) return CtValue.Unread(CtCategory.Unread);
                 if (_resolveName(w) is { } cv) return cv;
                 if (IsRefusedName(w)) return null;   // its DEFINE was reported
-                ReportDirective(where, $"'{w.GetText()}' is not a previously-defined compilation variable (ISO §2023:7.3.11 / §2023:13.10.3)");
+                ReportDirective(where, $"'{w.GetText()}' is not a previously-defined compilation variable (ISO §2023:7.3.11 / §2023:13.10.3)", w.GetText());
                 return null;
             }
             // §2023:8.8.2: "a boolean expression enclosed in parentheses" is a boolean expression, and the name of a boolean variable
@@ -689,7 +689,8 @@ public sealed class CompileTimeExpressionEvaluator
 
     /// <summary>Report a compiler-directive expression formation violation through the code-preserving sink (the
     /// frontend routes <see cref="CtDiagCode.DirectiveRule"/> to COBOL1619).</summary>
-    private void ReportDirective(string where, string message) => _diag.Report(CtDiagCode.DirectiveRule, $"{where}: {message}");
+    private void ReportDirective(string where, string message, string about = "") =>
+        _diag.Report(CtDiagCode.DirectiveRule, $"{where}: {message}", about);
 
     /// <summary>The frontend's invocation of the SHARED expression-formation rule (ISO §2023:8.8.1.2 Table 3 /
     /// §2023:8.8.2 Table 4) — <see cref="ArithmeticFormationRules"/>, the same rule the compiler's

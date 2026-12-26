@@ -663,12 +663,12 @@ public sealed class DiagnosticPositionTests : IDisposable
         Assert.Contains(lines, d => d.Contains("t7.cob(6,12): error COBOL2651"));
         Assert.Contains(lines, d => d.Contains("t7.cob(8,12): error COBOL3620"));
         Assert.Contains(lines, d => d.Contains("t7.cob(9,20): error COBOL1641"));
-        // >>SOURCE FORMAT is read by the reference-format stage, not the directive stage: the same indicator column
-        // (train 1055 review — it named column 1)
+        // >>SOURCE FORMAT is read by the reference-format stage, not the directive stage: a report about a word of the operand
+        // stands at that word there too
         Write("s7.cob", Head + "           >>SOURCE FORMAT BOGUS\n       PROCEDURE DIVISION.\n           STOP RUN.\n");
         (ok, lines) = Compile("s7.cob", format: InitialReferenceFormat.Fixed);
         Assert.False(ok);
-        Assert.Contains(lines, d => d.Contains("s7.cob(6,12): error COBOL1911"));
+        Assert.Contains(lines, d => d.Contains("s7.cob(6,28): error COBOL1911"));
     }
 
     [Fact] // the parse-tree conformance arm: an edition gate names the construct's position

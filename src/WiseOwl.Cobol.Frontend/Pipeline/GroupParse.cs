@@ -196,6 +196,10 @@ internal sealed class GroupParse(FrontendOptions options)
                 new BagSink(screened, (line, column) => areas.LineMap.Locate(line, column, sourcePath)));
             diagnostics.AddBeforeEffects(screened.Diagnostics, parseStart);
         }
+        // A syntax error left to the screen above that the screen did not report: a refusal always says why.
+        if (parser.UnreportedParseError is { } unreported && !priorErrors && !diagnostics.HasErrors)
+            new CobolErrorListener(diagnostics, sourcePath, areas.LineMap, areas, edition)
+                .ParseError(parser, unreported.At, unreported.Error);
 
         // ISO §2023:6.3.1 — a token the margin cut in two is read short, and a program that still parses means something else.
         // Asked AFTER the parse so a syntax error's own margin-R note (COBOL5788) has named its line already,

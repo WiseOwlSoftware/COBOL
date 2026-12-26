@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** warning
 - **Reported by:** the descriptor `edition-obsolete-flag`
-- **Rule:** ISO [§2023:4.2.12](../../../standard/2023/clause-4/#4-2-12)/[§2023:4.2.13](../../../standard/2023/clause-4/#4-2-13), ann. F.2
+- **Rule:** ISO [§2023:4.2.12](../../../standard/2023/clause-4/#4-2-12)/[§2023:4.2.13](../../../standard/2023/clause-4/#4-2-13), ann. [§2023:F.2](../../../standard/2023/annex-f/#f-2); [§2023:8.8.1.4](../../../standard/2023/clause-8-8/#8-8-1-4); [§2023:11.9.5](../../../standard/2023/clause-11/#11-9-5)
 - **At `--std 85`:** [§1985:I.1.5.2.3](../../../standard/1985/section-i/#i-1-5-2-3)
 
 An obsolete/archaic element is used (still conforming; flagged).

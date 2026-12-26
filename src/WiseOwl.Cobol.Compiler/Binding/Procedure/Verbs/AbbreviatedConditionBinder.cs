@@ -164,6 +164,7 @@ internal sealed class AbbreviatedConditionBinder(BinderContext ctx, StatementBin
     /// the subject.</summary>
     private void BindBareOperandStandalone(Core.ComparisonOperandContext operand, StandaloneInsertion ins)
     {
+        using var atOperand = ctx.Edition.At(operand);
         var role = BareObjectRoleOf(ins.BooleanRelation, ins.Active);
         if (operand.addressIdentifier() is { } address)
         {
@@ -337,6 +338,7 @@ internal sealed class AbbreviatedConditionBinder(BinderContext ctx, StatementBin
     /// so it is the one carried on.</param>
     internal BoundCondition BindAbbreviatedRelation(Core.AbbreviatedRelationContext ar, AbbrevCarry carry, bool negateOperator, out BoundOperand? statedObject)
     {
+        using var atRelation = ctx.Edition.At(ar);
         statedObject = null;
         if (carry.BooleanRelation)
             return RefuseAbbreviationAfterBooleanRelation(WrittenSource.Of(ar), () => cond.Relation.ComparisonOperand(ar.comparisonOperand()));

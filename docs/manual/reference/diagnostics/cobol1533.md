@@ -33,7 +33,7 @@ A strongly-typed group may be compared only with a group of the same type.
 
 - **Severity:** error
 - **Reported by:** the descriptor `strong-move-mismatch`
-- **Rule:** ISO [§2023:14.9.25.3 SR2](../../../standard/2023/clause-14-9-25/#14-9-25-3-sr2)
+- **Rule:** ISO [§2023:14.9.25.3 SR2](../../../standard/2023/clause-14-9-25/#14-9-25-3-sr2) / [§2023:13.18.60.4 GR22](../../../standard/2023/clause-13-18-60/#13-18-60-4-gr22)
 - **At `--std 85`:** Type declarations (the TYPEDEF and TYPE clauses), strong typing and the SAME AS clause are not in ANSI X3.23-1985, so the 1985 text has no rule of them.
 
 MOVE to/from a strongly-typed group requires a group of the same type.

@@ -62,6 +62,14 @@ public sealed record ConstructDialectStatus(
     /// relaxation row whose 85 message cites no 1985 rule.</summary>
     public string? Rule1985 { get; init; }
 
+    /// <summary><see cref="Rule1985"/>'s COBOL-2002 twin, for a row introduced after 2002 that relaxes a rule the 2002 text has (the
+    /// zero-length literal, §2002:8.3.1.2.1.2 SR1): <see cref="ConstructRegistry.Check"/> cites it at <c>--std 2002</c>. Null where the
+    /// 2002 text has no such rule.</summary>
+    public string? Rule2002 { get; init; }
+
+    /// <summary><see cref="Rule2002"/>'s COBOL-2014 twin, for a row introduced in 2023.</summary>
+    public string? Rule2014 { get; init; }
+
     /// <summary><see cref="Citation"/> in the text of COBOL-2002, on a row that COBOL-2002 introduces or flags and whose
     /// <see cref="Citation"/> names another edition's rule: a refusal cites the text of the edition it names
     /// (docs/VERSION_TEST_MATRIX_DESIGN.md P2.3a), and one that says "requires COBOL-2002" names that one. Null where

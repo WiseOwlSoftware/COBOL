@@ -323,6 +323,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
         Core.ProcedureNameContext pn, string verb, string rule = "",
         ProcedureReferenceKind kind = ProcedureReferenceKind.Other)
     {
+        using var atName = ctx.Edition.At(pn);
         var resolved = Resolve(pn, report: true);
         if (resolved.Procedure is { } procedure)
             return ctx.Validation.CheckDeclarativesBoundary(procedure, ctx.CurrentSection, ProcedureNameShape.AsWritten(pn), verb, kind)

@@ -81,6 +81,8 @@ public static class CompilerDirectiveCatalog
     /// </summary>
     /// <param name="word">The compiler-directive word, from <see cref="CompilerDirectiveLine"/>.</param>
     /// <param name="operand">The operand text — trimmed, inline comment already removed by that same parse.</param>
+    /// <remarks>The report's cursor names the word of the operand it is about, by its 1-based number as the column of line 1, and is the
+    /// caller's own for a report about the directive as a whole: this library reads an operand and holds no source position.</remarks>
     public static void CheckOperand(string word, string operand, EditionInfo edition, IDiagnosticSink sink)
     {
         if (Map.Value.GetValueOrDefault(word) is not { } row) return;
@@ -91,6 +93,7 @@ public static class CompilerDirectiveCatalog
         // row's Form says about the row's other words.
         if (operand.Length > 0 && syntax.NoOperandWords.Contains(word, CobolKeywords.Comparer))
         {
+            using var atOperand = sink.At(1, 1);
             sink.Report(new EditionDiagnostic(
                 Diagnostics.DiagnosticCatalog.DirectiveMalformedOperand.Code, DiagnosticSeverity.Error, row.Id,
                 $">>{CobolKeywords.Spelling(word)} is malformed: '{operand}' follows it, but the general format writes no operand "
@@ -101,8 +104,9 @@ public static class CompilerDirectiveCatalog
         }
         // PRESENCE is the format's own fact and is checked here whoever reads the content: a Text row
         // checks nothing more, a Stage row's owner checks the rest, a Words row checks the closed set.
+        int about = -1;   // the word the complaint is about; none for the operand's absence
         string? complaint = syntax.Form == DirectiveOperandForm.Words
-            ? CheckWords(syntax, operand, edition)
+            ? CheckWords(syntax, operand, edition, out about)
             : syntax.OperandRequired && operand.Length == 0
                 ? "the operand is required and none is written"
                 : null;
@@ -112,6 +116,7 @@ public static class CompilerDirectiveCatalog
         // 2014 message is rewritten where it is recorded (EditionInfo.CitingInForce).
         string cited = edition.Cite(syntax.Citation2002 ?? syntax.Citation, syntax.Citation,
             y2002: syntax.Citation2002 ?? syntax.Citation, y2014: syntax.Citation);
+        using var at = about < 0 ? sink.At(sink.Cursor) : sink.At(1, about + 1);
         sink.Report(new EditionDiagnostic(
             Diagnostics.DiagnosticCatalog.DirectiveMalformedOperand.Code, DiagnosticSeverity.Error, row.Id,
             // Only a closed word set has a list of what the format admits; another row's citation says what its operand is.
@@ -138,7 +143,7 @@ public static class CompilerDirectiveCatalog
         operandWord = "";
         if (Map.Value.GetValueOrDefault(word) is not { DirectiveOperand: { Form: DirectiveOperandForm.Words } s })
             return false;
-        if (SignificantWords(s, operand, out _) is not { Count: <= 1 } words) return false;
+        if (SignificantWords(s, operand, out _, out _) is not { Count: <= 1 } words) return false;
         operandWord = words.Count == 1 ? CobolKeywords.Spelling(words[0]) : "";
         return true;
     }
@@ -148,17 +153,25 @@ public static class CompilerDirectiveCatalog
     /// of a format in the sequence it gives them): each at most once, in the row's order, ahead of the choice. Null when one stands
     /// elsewhere, <paramref name="misplaced"/>. ONE place, because <see cref="TryOperandWord"/> (what the owning stage acts on) and
     /// <see cref="CheckWords"/> (what the diagnostic screens) shall never disagree about which words count.</summary>
-    private static List<string>? SignificantWords(DirectiveOperandSyntax syntax, string operand, out string misplaced)
+    private static List<string>? SignificantWords(DirectiveOperandSyntax syntax, string operand, out string misplaced, out int first)
     {
         misplaced = "";
+        first = -1;   // the place of the first word returned, or of the misplaced one
+        int at = -1;
         var words = new List<string>();
         int next = 0;   // the first optional word that may still be written
         foreach (string w in operand.SplitSpaces())
         {
+            at++;
             int optional = 0;
             while (optional < syntax.OptionalWords.Count && !CobolKeywords.Same(syntax.OptionalWords[optional], w)) optional++;
-            if (optional == syntax.OptionalWords.Count) { words.Add(w); continue; }
-            if (optional < next || words.Count > 0) { misplaced = w; return null; }
+            if (optional == syntax.OptionalWords.Count)
+            {
+                if (words.Count == 0) first = at;
+                words.Add(w);
+                continue;
+            }
+            if (optional < next || words.Count > 0) { misplaced = w; first = at; return null; }
             next = optional + 1;
         }
         return words;
@@ -167,9 +180,9 @@ public static class CompilerDirectiveCatalog
     /// <summary>The closed-word-set arm of <see cref="CheckOperand"/>: the optional words (§2023:5.2.3) may be written
     /// where the format prints them and are ignored; what remains shall be exactly one admissible word, or nothing when the general
     /// format leaves an alternative un-underlined. Returns null when the operand conforms.</summary>
-    private static string? CheckWords(DirectiveOperandSyntax syntax, string operand, EditionInfo edition)
+    private static string? CheckWords(DirectiveOperandSyntax syntax, string operand, EditionInfo edition, out int about)
     {
-        if (SignificantWords(syntax, operand, out string misplaced) is not { } words)
+        if (SignificantWords(syntax, operand, out string misplaced, out about) is not { } words)
             return $"'{misplaced}' stands out of the sequence of the general format, which writes {string.Join(", then ", syntax.OptionalWords)}, "
                 + "each at most once, ahead of the operand";
         if (words.Count == 0)

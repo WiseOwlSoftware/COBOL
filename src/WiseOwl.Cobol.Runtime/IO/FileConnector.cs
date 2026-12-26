@@ -1703,6 +1703,14 @@ public abstract class FileConnector
     /// the connector, so it is declared once rather than re-derived per record.</summary>
     public CodeSetConversion? CodeSet { get; internal set; }
 
+    /// <summary>The conversion of a file whose CODE-SET clause names a national alphabet that is UCS-4 or UTF-8 (§2023:13.18.13.4 GR6), or null.
+    /// Its records are longer on the medium than in the record area (<see cref="NationalCodeSetConversion.MediumLength"/>), so every rule about the
+    /// size of a record is asked of the record area's form and only the codec and the emitters know the medium's.</summary>
+    internal NationalCodeSetConversion? NationalCodeSet { get; set; }
+
+    /// <summary>The bytes one record of a fixed-length file occupies on the medium.</summary>
+    private protected int FixedRecordLength => NationalCodeSet?.MediumLength(Area.Width) ?? Area.Width;
+
     /// <summary>True for a LINE SEQUENTIAL file — a TEXT file, whose default encoding is UTF-8 (<see cref="MediumEncoding"/>).</summary>
     protected virtual bool LineSequential => false;
 
@@ -1712,7 +1720,8 @@ public abstract class FileConnector
     /// one byte per character position under the storage-byte law (ISO/IEC 8859-1, HIGH-VALUE the byte 0xFF —
     /// DOC-A.1-31). Derived, never stored, so it cannot disagree with the two facts it is made of.</summary>
     public MediumEncoding MediumEncoding =>
-        CodeSet is not null ? MediumEncoding.CodeSet : LineSequential && !RecordsAreMediumBytes ? MediumEncoding.Utf8 : MediumEncoding.SingleByte;
+        NationalCodeSet is not null ? MediumEncoding.NationalCodeSet
+        : CodeSet is not null ? MediumEncoding.CodeSet : LineSequential && !RecordsAreMediumBytes ? MediumEncoding.Utf8 : MediumEncoding.SingleByte;
 
     /// <summary>True for a file whose records reach this boundary already in the coded character set of its CODE-SET clause, one character for each byte: the
     /// clause converted them item by item (§2023:13.18.13.4 GR4; <see cref="RecordFormat"/>), so no other encoding applies to them.</summary>
@@ -1721,8 +1730,9 @@ public abstract class FileConnector
     /// <summary>⛔ GR6 a — the NATIVE form of a record image just taken off the storage medium, decoded by the file's
     /// <see cref="MediumEncoding"/>. Every physical read of record data passes through here; see
     /// <see cref="CodeSetConversion"/> for why the framing around the record does not.</summary>
-    protected string FromMedium(string mediumImage) => MediumEncoding is MediumEncoding.Utf8
-        ? LineSequentialEncoding.FromChannel(mediumImage, Area.National)
+    protected string FromMedium(string mediumImage) =>
+        NationalCodeSet is { } national ? national.FromMedium(mediumImage, Area.IsVarying || Area.Width % NationalImage.BytesPerNational != 0)
+        : MediumEncoding is MediumEncoding.Utf8 ? LineSequentialEncoding.FromChannel(mediumImage, Area.National)
         : FileCharacterSet.FromChannel(mediumImage, CodeSet);
 
     /// <summary>⛔ GR6 b — the STORAGE-MEDIUM form of a record image about to be written, encoded by the file's
@@ -1730,18 +1740,25 @@ public abstract class FileConnector
     /// <para>⛔ <paramref name="national"/> is the category of the record being SENT (§2023:14.9.51.4 GR21 / GR22: "If
     /// record-name-1 is specified implicitly or explicitly as national …"), never the connector's area category —
     /// an FD with a national and an alphanumeric record description writes each as what it is.</para></summary>
-    protected string ToMedium(string nativeImage, bool national) => MediumEncoding is MediumEncoding.Utf8
-        ? LineSequentialEncoding.ToChannel(nativeImage, national)
+    protected string ToMedium(string nativeImage, bool national) => ToMedium(nativeImage, national, fill: true);
+
+    /// <summary><see cref="ToMedium(string, bool)"/>, where <paramref name="fill"/> gives a record of a <see cref="NationalCodeSet"/> file its size on the medium; it is false for the text of a
+    /// print line.</summary>
+    private protected string ToMedium(string nativeImage, bool national, bool fill) =>
+        NationalCodeSet is { } converts ? converts.ToMedium(nativeImage, fill)
+        : MediumEncoding is MediumEncoding.Utf8 ? LineSequentialEncoding.ToChannel(nativeImage, national)
         : FileCharacterSet.ToChannel(nativeImage, CodeSet);
 
-    /// <summary>⛔ THE BYTES A RECORD IMAGE OCCUPIES ON THE MEDIUM — <see cref="ToMedium"/>'s length, but TOTAL, so a
+    /// <summary>⛔ THE BYTES A RECORD IMAGE OCCUPIES ON THE MEDIUM — <see cref="ToMedium(string, bool)"/>'s length, but TOTAL, so a
     /// size rule that is stated before a character-set rule can be tested before it (§2023:14.9.35.4 GR17b before d).
-    /// A UTF-8 file counts through <see cref="LineSequentialEncoding.ChannelLength"/>; every other
+    /// A UTF-8 file counts through <see cref="LineSequentialEncoding.ChannelLength"/> and a file with a national alphabet
+    /// through <see cref="NationalCodeSetConversion.MediumLength"/>; every other
     /// encoding is one channel unit per character (<see cref="FileCharacterSet.ToChannel"/> maps character for
     /// character), so a character the file's coded character set has no image for still takes the one byte any
     /// image of it would.</summary>
-    private protected int MediumLength(string nativeImage, bool national) => MediumEncoding is MediumEncoding.Utf8
-        ? LineSequentialEncoding.ChannelLength(nativeImage, national)
+    private protected int MediumLength(string nativeImage, bool national) =>
+        NationalCodeSet is { } converts ? converts.MediumLength(nativeImage.Length)
+        : MediumEncoding is MediumEncoding.Utf8 ? LineSequentialEncoding.ChannelLength(nativeImage, national)
         : nativeImage.Length;
 
     /// <summary>⛔ THE ONE ANSWER TO "can this record be written in the file's coded character set?" for every
@@ -1758,5 +1775,5 @@ public abstract class FileConnector
     /// it cannot encode; a line sequential file reaches '71' first, through its own character set, which excludes
     /// the same characters (<c>SequentialConnector.RecordAreaOutsideLineCharacterSet</c>).</summary>
     protected bool RecordHasCharacterWithoutByteImage(ReadOnlySpan<char> record) =>
-        CodeSet?.HasCharacterWithoutImage(record) ?? FileCharacterSet.HasCharacterWithoutByteImage(record);
+        NationalCodeSet?.HasCharacterWithoutImage(record) ?? CodeSet?.HasCharacterWithoutImage(record) ?? FileCharacterSet.HasCharacterWithoutByteImage(record);
 }

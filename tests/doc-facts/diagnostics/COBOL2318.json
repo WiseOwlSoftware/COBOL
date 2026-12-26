@@ -6,7 +6,7 @@
       "id": "operand-is-not-a-condition",
       "severity": "error",
       "title": "An operand that is not a condition is written where a conditional expression is required (IF, EVALUATE, PERFORM UNTIL, SEARCH WHEN, or an operand of NOT / AND / OR / XOR). ISO §2023:8.8.4.2.1: \"The simple conditions are the relation, boolean, class, condition-name, switch-status, sign, and omitted-argument conditions\"; a complex condition combines them (§2023:8.8.4.1). A data item that is not a one-position boolean item, a literal, an arithmetic expression, a bare class-name or alphabet-name (which needs the identifier it tests, §2023:8.8.4.4.2) and a switch's mnemonic-name (a switch-status condition is written with its condition-name, §2023:8.8.4.6.2) are none of them, and neither are the words TRUE and FALSE, which are written only as an EVALUATE selection subject or selection object (§2023:14.9.13.3 SR7b). Parentheses around a simple condition change nothing (§2023:8.8.4.2.1), and make nothing else one. Within an abbreviated combined relation condition the same operand is the object of the carried relation (§2023:8.8.4.12) and is not refused.",
-      "rule": "ISO §2023:8.8.4.2.1; §2023:8.8.4.1",
+      "rule": "ISO §2023:8.8.4.2.1; §2023:8.8.4.1; §2023:8.8.4.7.3 SR1",
       "rule1985": "§1985:VI.6.3.1"
     }
   ]
