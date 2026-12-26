@@ -7,4 +7,6 @@
   {"id": "method", "text": "END METHOD with and without the method-name", "observable": "yes", "restricts": "no"},
   {"id": "interface", "text": "END INTERFACE", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "FMT-10_7_2", "test-digest": "d8fe763490c75346", "shows": ["program"], "how": "read", "reader": "opus"}]}
+  {"test": "FMT-10_7_2", "test-digest": "d8fe763490c75346", "shows": ["program"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_4_3_9_4-2", "test-digest": "15b4a2ee43395740", "shows": ["program"], "how": "read", "reader": "opus-last"},
+  {"test": "pb988_end_markers", "test-digest": "a1e7789bda5b98c8", "shows": ["program", "prototype", "function", "class", "method", "interface"], "how": "read", "reader": "opus-last"}]}

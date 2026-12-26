@@ -5,5 +5,9 @@
   {"id": "paragraphs", "text": "the function-id, class-id, factory, object, method-id and interface-id paragraphs", "observable": "yes", "restricts": "no"},
   {"id": "options", "text": "the options paragraph", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-9_3_14_1-p1", "test-digest": "75896ef7c22daca1", "shows": ["no-header", "header"], "how": "read", "reader": "opus-last"},
   {"test": "2002-SR-11_8_5_2-1", "test-digest": "c2f769a952cc674f", "shows": ["header", "options"], "how": "read", "reader": "opus"},
-  {"test": "pb829_identification_header_optional", "test-digest": "464feea7c8a0ae5a", "shows": ["no-header"], "how": "read", "reader": "opus"}]}
+  {"test": "pb829_identification_header_optional", "test-digest": "464feea7c8a0ae5a", "shows": ["no-header"], "how": "read", "reader": "opus"},
+  {"test": "pb988_end_markers", "test-digest": "a1e7789bda5b98c8", "shows": ["no-header", "header", "paragraphs"], "how": "read", "reader": "opus-last"},
+  {"test": "suite23_every_id_paragraph", "test-digest": "599894e216db9f3a", "shows": ["no-header", "header", "paragraphs", "options"], "how": "read", "reader": "opus-last"},
+  {"test": "units_without_identification_division_header", "test-digest": "592d8ed97c5938ba", "shows": ["no-header"], "how": "read", "reader": "opus-last"}]}
