@@ -21,7 +21,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// </list>
 /// <para>EC-OO-UNIVERSAL is set to exist "if checking for it is enabled in both the activated method and the activating runtime element"
 /// (GR7c): the method's half is a property of its source, <c>enabledInMethod</c>, and the activator's
-/// <see cref="ExceptionState.OoUniversalChecking"/>. Unchecked, no condition exists, and a crossing that does not conform still cannot proceed into
+/// <see cref="CheckedCondition.OoUniversal"/>. Unchecked, no condition exists, and a crossing that does not conform still cannot proceed into
 /// typed code, so the run unit stops with no exception-name.</para>
 /// </summary>
 [GeneratedCodeCallable]
@@ -72,7 +72,7 @@ public static class UniversalInvocation
         if (violation is null && returned is not null)
             violation = ReturningConformance.ReturningViolation(returning!.Description, returned, ConformanceClauses.InForce);
         if (violation is not null) Stop(enabledInMethod, $"{what}: {violation}{(byName ? ByNameRule : ByMatchRule)}");
-        if (enabledInMethod && ExceptionState.OoUniversalChecking && ActiveClassViolation(args, returning, formals, returned) is { } why)
+        if (enabledInMethod && ExceptionState.IsChecked(CheckedCondition.OoUniversal) && ActiveClassViolation(args, returning, formals, returned) is { } why)
             throw new CobolFatalException("EC-OO-UNIVERSAL", $"{what}: {why}{ByMatchRule}");
         // GR7c bans the DESCRIPTION, so an omitted argument's formal parameter is refused too: no activation of the method is made.
         if (returned is { AnyLength: true } || Array.Exists(formals, f => f.AnyLength))
@@ -135,6 +135,6 @@ public static class UniversalInvocation
 
     [System.Diagnostics.CodeAnalysis.DoesNotReturn]
     private static void Stop(bool enabledInMethod, string detail) =>
-        throw (enabledInMethod && ExceptionState.OoUniversalChecking
+        throw (enabledInMethod && ExceptionState.IsChecked(CheckedCondition.OoUniversal)
             ? new CobolFatalException("EC-OO-UNIVERSAL", detail) : new CobolImplementorFatalException(detail));
 }

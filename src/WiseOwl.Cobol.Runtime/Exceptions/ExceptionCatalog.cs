@@ -33,6 +33,20 @@ public readonly record struct EcInfo(string Name, int Level, string? Level2Paren
     /// <see cref="Fatality"/>.</summary>
     public bool IsFatal =>
         Fatality is EcFatality.Fatal || (Fatality is EcFatality.Imp && !string.Equals(Name, ExceptionCatalog.ScreenImplementor, StringComparison.Ordinal));
+
+    /// <summary>The condition by which the executing statement's checking for this name reaches the run time (<see cref="CheckingFlags"/>), or null for a name
+    /// whose every raise site is told at compile time.</summary>
+    public CheckedCondition? Gate { get; init; }
+
+    /// <summary>True for a condition a raise site inside a statement throws whether or not <see cref="Gate"/> is set: the compiler chose the raising kernel, or
+    /// told the runtime call to raise, because checking is enabled at the statement. The statement guard then catches it and sets no bit. The size error
+    /// conditions are thrown so (§2023:14.7.5: the condition "may occur as a result of … the evaluation of an arithmetic expression", in a condition, an argument
+    /// or a subscript as in an arithmetic statement; <c>CobolSizeError</c>), and the locate miss of an address identifier's operand (§2023:8.4.3.12.4 GR4,
+    /// §2023:8.4.3.13.4 GR4, §2023:14.9.39.4 GR14).</summary>
+    public bool ThrownByOperand { get; init; }
+
+    /// <summary>What a nonfatal condition's own rule says of the interrupted operation once a procedure has run for it.</summary>
+    internal AfterProcedure After { get; init; }
 }
 
 /// <summary>
@@ -147,47 +161,48 @@ public static class ExceptionCatalog
         // EC-FLOW-APPLY-COMMIT/-COMMIT/-ROLLBACK, EC-CONTINUE-*, EC-EXTERNAL-*, EC-I-O-WARNING, EC-I-O-RECORD-CONTENT). The
         // IntroducedIn is observably inert where the enabling construct is itself edition-gated (a dynamic-capacity table
         // cannot exist below 2014 to overflow), but a written name is gated by it (ExceptionNameRule.Window).
-        void L3(string name, EcFatality f, int introduced = ModelIntroducedIn) =>
-            t[name] = new EcInfo(name, 3, Level2OfName(name), f, introduced);
+        void L3(string name, EcFatality f, int introduced = ModelIntroducedIn, CheckedCondition? gate = null, bool thrown = false,
+            AfterProcedure after = AfterProcedure.LeavesTheStatement) =>
+            t[name] = new EcInfo(name, 3, Level2OfName(name), f, introduced) { Gate = gate, ThrownByOperand = thrown, After = after };
 
-        L3("EC-ARGUMENT-FUNCTION", EcFatality.Fatal);
+        L3("EC-ARGUMENT-FUNCTION", EcFatality.Fatal, gate: CheckedCondition.ArgumentFunction);
         L3("EC-ARGUMENT-IMP", EcFatality.Imp);
         L3("EC-BOUND-FUNC-RET-VALUE", EcFatality.Nonfatal, 2023);
         L3("EC-BOUND-IMP", EcFatality.Imp);
-        L3("EC-BOUND-ODO", EcFatality.Fatal);
-        L3("EC-BOUND-OVERFLOW", EcFatality.Nonfatal, 2014);   // dynamic-capacity tables — §2023:8.5.1.9 (COBOL-2014)
-        L3("EC-BOUND-PTR", EcFatality.Fatal);
-        L3("EC-BOUND-REF-MOD", EcFatality.Fatal);
-        L3("EC-BOUND-SET", EcFatality.Nonfatal, 2014);
-        L3("EC-BOUND-SUBSCRIPT", EcFatality.Fatal);
-        L3("EC-BOUND-TABLE-LIMIT", EcFatality.Fatal, 2014);
+        L3("EC-BOUND-ODO", EcFatality.Fatal, gate: CheckedCondition.BoundOdo);
+        L3("EC-BOUND-OVERFLOW", EcFatality.Nonfatal, 2014, gate: CheckedCondition.BoundOverflow, after: AfterProcedure.GoesOnAfterResumeNext);   // dynamic-capacity tables — §2023:8.5.1.9 (COBOL-2014)
+        L3("EC-BOUND-PTR", EcFatality.Fatal, gate: CheckedCondition.BoundPtr);
+        L3("EC-BOUND-REF-MOD", EcFatality.Fatal, gate: CheckedCondition.BoundRefMod);
+        L3("EC-BOUND-SET", EcFatality.Nonfatal, 2014, gate: CheckedCondition.BoundSet, after: AfterProcedure.GoesOnEitherWay);
+        L3("EC-BOUND-SUBSCRIPT", EcFatality.Fatal, gate: CheckedCondition.BoundSubscript);
+        L3("EC-BOUND-TABLE-LIMIT", EcFatality.Fatal, 2014, gate: CheckedCondition.BoundTableLimit);
         L3("EC-CONTINUE-IMP", EcFatality.Imp, 2023);
         L3("EC-CONTINUE-LESS-THAN-ZERO", EcFatality.Nonfatal, 2023);
-        L3("EC-DATA-CONVERSION", EcFatality.Nonfatal);
+        L3("EC-DATA-CONVERSION", EcFatality.Nonfatal, gate: CheckedCondition.DataConversion);
         L3("EC-DATA-IMP", EcFatality.Imp);
-        L3("EC-DATA-INCOMPATIBLE", EcFatality.Fatal);
-        L3("EC-DATA-NOT-FINITE", EcFatality.Fatal, 2014);
-        L3("EC-DATA-OVERFLOW", EcFatality.Fatal, 2014);
-        L3("EC-DATA-PTR-NULL", EcFatality.Fatal);
-        L3("EC-EXTERNAL-DATA-MISMATCH", EcFatality.Fatal, 2023);
-        L3("EC-EXTERNAL-FILE-MISMATCH", EcFatality.Fatal, 2023);
-        L3("EC-EXTERNAL-FORMAT-CONFLICT", EcFatality.Fatal, 2023);
+        L3("EC-DATA-INCOMPATIBLE", EcFatality.Fatal, gate: CheckedCondition.DataIncompatible);
+        L3("EC-DATA-NOT-FINITE", EcFatality.Fatal, 2014, gate: CheckedCondition.DataNotFinite);
+        L3("EC-DATA-OVERFLOW", EcFatality.Fatal, 2014, gate: CheckedCondition.DataOverflow);
+        L3("EC-DATA-PTR-NULL", EcFatality.Fatal, gate: CheckedCondition.DataPtrNull);
+        L3("EC-EXTERNAL-DATA-MISMATCH", EcFatality.Fatal, 2023, gate: CheckedCondition.ExternalDataMismatch);
+        L3("EC-EXTERNAL-FILE-MISMATCH", EcFatality.Fatal, 2023, gate: CheckedCondition.ExternalFileMismatch);
+        L3("EC-EXTERNAL-FORMAT-CONFLICT", EcFatality.Fatal, 2023, gate: CheckedCondition.ExternalFormatConflict);
         L3("EC-EXTERNAL-IMP", EcFatality.Imp, 2023);
-        L3("EC-FLOW-APPLY-COMMIT", EcFatality.Fatal, 2023);
-        L3("EC-FLOW-COMMIT", EcFatality.Fatal, 2023);
-        L3("EC-FLOW-GLOBAL-EXIT", EcFatality.Fatal);
-        L3("EC-FLOW-GLOBAL-GOBACK", EcFatality.Fatal);
+        L3("EC-FLOW-APPLY-COMMIT", EcFatality.Fatal, 2023, gate: CheckedCondition.FlowApplyCommit);
+        L3("EC-FLOW-COMMIT", EcFatality.Fatal, 2023, gate: CheckedCondition.FlowCommit);
+        L3("EC-FLOW-GLOBAL-EXIT", EcFatality.Fatal, gate: CheckedCondition.FlowGlobalExit);
+        L3("EC-FLOW-GLOBAL-GOBACK", EcFatality.Fatal, gate: CheckedCondition.FlowGlobalGoback);
         L3("EC-FLOW-IMP", EcFatality.Imp);
-        L3("EC-FLOW-RELEASE", EcFatality.Fatal);
-        L3("EC-FLOW-REPORT", EcFatality.Fatal);
-        L3("EC-FLOW-RETURN", EcFatality.Fatal);
-        L3("EC-FLOW-ROLLBACK", EcFatality.Fatal, 2023);
-        L3("EC-FLOW-SEARCH", EcFatality.Fatal, 2014);
-        L3("EC-FLOW-USE", EcFatality.Fatal);
-        L3("EC-FUNCTION-ARG-OMITTED", EcFatality.Fatal, 2014);
+        L3("EC-FLOW-RELEASE", EcFatality.Fatal, gate: CheckedCondition.FlowRelease);
+        L3("EC-FLOW-REPORT", EcFatality.Fatal, gate: CheckedCondition.FlowReport);
+        L3("EC-FLOW-RETURN", EcFatality.Fatal, gate: CheckedCondition.FlowReturn);
+        L3("EC-FLOW-ROLLBACK", EcFatality.Fatal, 2023, gate: CheckedCondition.FlowRollback);
+        L3("EC-FLOW-SEARCH", EcFatality.Fatal, 2014, gate: CheckedCondition.FlowSearch);
+        L3("EC-FLOW-USE", EcFatality.Fatal, gate: CheckedCondition.FlowUse);
+        L3("EC-FUNCTION-ARG-OMITTED", EcFatality.Fatal, 2014, gate: CheckedCondition.FunctionArgOmitted);
         L3("EC-FUNCTION-IMP", EcFatality.Imp, 2023);
-        L3("EC-FUNCTION-NOT-FOUND", EcFatality.Fatal, 2014);
-        L3("EC-FUNCTION-PTR-INVALID", EcFatality.Fatal, 2014);
+        L3("EC-FUNCTION-NOT-FOUND", EcFatality.Fatal, 2014, thrown: true);
+        L3("EC-FUNCTION-PTR-INVALID", EcFatality.Fatal, 2014, thrown: true);
         L3("EC-FUNCTION-PTR-NULL", EcFatality.Fatal, 2014);
         L3("EC-I-O-AT-END", EcFatality.Nonfatal);
         L3(IoEop, EcFatality.Nonfatal);
@@ -202,11 +217,11 @@ public static class ExceptionCatalog
         L3("EC-I-O-RECORD-OPERATION", EcFatality.Nonfatal);
         L3("EC-I-O-WARNING", EcFatality.Nonfatal, 2023);
         L3("EC-LOCALE-IMP", EcFatality.Imp);
-        L3("EC-LOCALE-INCOMPATIBLE", EcFatality.Fatal);
-        L3("EC-LOCALE-INVALID", EcFatality.Fatal);
-        L3("EC-LOCALE-INVALID-PTR", EcFatality.Fatal);
-        L3("EC-LOCALE-MISSING", EcFatality.Fatal);
-        L3("EC-LOCALE-SIZE", EcFatality.Fatal);
+        L3("EC-LOCALE-INCOMPATIBLE", EcFatality.Fatal, gate: CheckedCondition.LocaleIncompatible);
+        L3("EC-LOCALE-INVALID", EcFatality.Fatal, gate: CheckedCondition.LocaleInvalid);
+        L3("EC-LOCALE-INVALID-PTR", EcFatality.Fatal, gate: CheckedCondition.LocaleInvalidPtr);
+        L3("EC-LOCALE-MISSING", EcFatality.Fatal, gate: CheckedCondition.LocaleMissing);
+        L3("EC-LOCALE-SIZE", EcFatality.Fatal, gate: CheckedCondition.LocaleSize);
         L3("EC-MCS-ABNORMAL-TERMINATION", EcFatality.Nonfatal, 2023);
         L3("EC-MCS-IMP", EcFatality.Imp, 2023);
         L3("EC-MCS-INVALID-TAG", EcFatality.Nonfatal, 2023);
@@ -215,69 +230,69 @@ public static class ExceptionCatalog
         L3("EC-MCS-NO-SERVER", EcFatality.Nonfatal, 2023);
         L3("EC-MCS-NORMAL-TERMINATION", EcFatality.Nonfatal, 2023);
         L3("EC-MCS-REQUESTOR-FAILED", EcFatality.Nonfatal, 2023);
-        L3("EC-OO-ARG-OMITTED", EcFatality.Fatal, 2014);
-        L3("EC-OO-CONFORMANCE", EcFatality.Fatal);
+        L3("EC-OO-ARG-OMITTED", EcFatality.Fatal, 2014, gate: CheckedCondition.OoArgOmitted);
+        L3("EC-OO-CONFORMANCE", EcFatality.Fatal, gate: CheckedCondition.OoConformance);
         L3("EC-OO-EXCEPTION", EcFatality.Fatal);
         L3("EC-OO-IMP", EcFatality.Imp);
-        L3("EC-OO-METHOD", EcFatality.Fatal);
-        L3("EC-OO-NULL", EcFatality.Fatal);
-        L3("EC-OO-RESOURCE", EcFatality.Fatal);
-        L3("EC-OO-UNIVERSAL", EcFatality.Fatal);
+        L3("EC-OO-METHOD", EcFatality.Fatal, gate: CheckedCondition.OoMethod);
+        L3("EC-OO-NULL", EcFatality.Fatal, gate: CheckedCondition.OoNull);
+        L3("EC-OO-RESOURCE", EcFatality.Fatal, gate: CheckedCondition.OoResource);
+        L3("EC-OO-UNIVERSAL", EcFatality.Fatal, gate: CheckedCondition.OoUniversal);
         L3("EC-ORDER-IMP", EcFatality.Imp);
-        L3("EC-ORDER-NOT-SUPPORTED", EcFatality.Fatal);
+        L3("EC-ORDER-NOT-SUPPORTED", EcFatality.Fatal, gate: CheckedCondition.OrderNotSupported);
         L3("EC-OVERFLOW-IMP", EcFatality.Imp);
         L3("EC-OVERFLOW-STRING", EcFatality.Nonfatal);
         L3("EC-OVERFLOW-UNSTRING", EcFatality.Nonfatal);
         L3("EC-PROGRAM-ARG-MISMATCH", EcFatality.Fatal);
-        L3("EC-PROGRAM-ARG-OMITTED", EcFatality.Fatal);
+        L3("EC-PROGRAM-ARG-OMITTED", EcFatality.Fatal, gate: CheckedCondition.ProgramArgOmitted);
         L3("EC-PROGRAM-CANCEL-ACTIVE", EcFatality.Fatal);
         L3("EC-PROGRAM-IMP", EcFatality.Imp);
-        L3("EC-PROGRAM-NOT-FOUND", EcFatality.Fatal);
+        L3("EC-PROGRAM-NOT-FOUND", EcFatality.Fatal, thrown: true);
         L3("EC-PROGRAM-PTR-NULL", EcFatality.Fatal);
         L3("EC-PROGRAM-RECURSIVE-CALL", EcFatality.Fatal);
         L3("EC-PROGRAM-RESOURCES", EcFatality.Fatal);
         L3("EC-RAISING-IMP", EcFatality.Imp);
         L3("EC-RAISING-NOT-SPECIFIED", EcFatality.Fatal);
         L3("EC-RANGE-IMP", EcFatality.Imp);
-        L3("EC-RANGE-INDEX", EcFatality.Fatal);
-        L3("EC-RANGE-INSPECT-SIZE", EcFatality.Fatal);
-        L3("EC-RANGE-INVALID", EcFatality.Nonfatal);
-        L3("EC-RANGE-PERFORM-VARYING", EcFatality.Fatal);
-        L3("EC-RANGE-PTR", EcFatality.Fatal);
+        L3("EC-RANGE-INDEX", EcFatality.Fatal, gate: CheckedCondition.RangeIndex);
+        L3("EC-RANGE-INSPECT-SIZE", EcFatality.Fatal, gate: CheckedCondition.RangeInspectSize);
+        L3("EC-RANGE-INVALID", EcFatality.Nonfatal, gate: CheckedCondition.RangeInvalid, after: AfterProcedure.GoesOn);
+        L3("EC-RANGE-PERFORM-VARYING", EcFatality.Fatal, gate: CheckedCondition.RangePerformVarying);
+        L3("EC-RANGE-PTR", EcFatality.Fatal, gate: CheckedCondition.RangePtr);
         L3("EC-RANGE-SEARCH-INDEX", EcFatality.Nonfatal);
         L3("EC-RANGE-SEARCH-NO-MATCH", EcFatality.Nonfatal);
-        L3("EC-REPORT-ACTIVE", EcFatality.Fatal);
-        L3("EC-REPORT-COLUMN-OVERLAP", EcFatality.Nonfatal);
-        L3("EC-REPORT-FILE-MODE", EcFatality.Fatal);
+        L3("EC-REPORT-ACTIVE", EcFatality.Fatal, gate: CheckedCondition.ReportActive);
+        L3("EC-REPORT-COLUMN-OVERLAP", EcFatality.Nonfatal, gate: CheckedCondition.ReportColumnOverlap);
+        L3("EC-REPORT-FILE-MODE", EcFatality.Fatal, gate: CheckedCondition.ReportFileMode);
         L3("EC-REPORT-IMP", EcFatality.Imp);
-        L3("EC-REPORT-INACTIVE", EcFatality.Fatal);
-        L3("EC-REPORT-LINE-OVERLAP", EcFatality.Nonfatal);
-        L3("EC-REPORT-NOT-TERMINATED", EcFatality.Nonfatal);
-        L3("EC-REPORT-PAGE-LIMIT", EcFatality.Nonfatal);
-        L3("EC-REPORT-PAGE-WIDTH", EcFatality.Nonfatal);
-        L3("EC-REPORT-SUM-SIZE", EcFatality.Fatal);
-        L3("EC-REPORT-VARYING", EcFatality.Fatal);
+        L3("EC-REPORT-INACTIVE", EcFatality.Fatal, gate: CheckedCondition.ReportInactive);
+        L3("EC-REPORT-LINE-OVERLAP", EcFatality.Nonfatal, gate: CheckedCondition.ReportLineOverlap);
+        L3("EC-REPORT-NOT-TERMINATED", EcFatality.Nonfatal, gate: CheckedCondition.ReportNotTerminated, after: AfterProcedure.GoesOn);
+        L3("EC-REPORT-PAGE-LIMIT", EcFatality.Nonfatal, gate: CheckedCondition.ReportPageLimit);
+        L3("EC-REPORT-PAGE-WIDTH", EcFatality.Nonfatal, gate: CheckedCondition.ReportPageWidth);
+        L3("EC-REPORT-SUM-SIZE", EcFatality.Fatal, gate: CheckedCondition.ReportSumSize);
+        L3("EC-REPORT-VARYING", EcFatality.Fatal, gate: CheckedCondition.ReportVarying);
         L3("EC-SCREEN-FIELD-OVERLAP", EcFatality.Nonfatal);
         L3("EC-SCREEN-IMP", EcFatality.Imp);
         L3("EC-SCREEN-ITEM-TRUNCATED", EcFatality.Nonfatal);
         L3("EC-SCREEN-LINE-NUMBER", EcFatality.Nonfatal);
         L3("EC-SCREEN-STARTING-COLUMN", EcFatality.Nonfatal);
-        L3("EC-SIZE-ADDRESS", EcFatality.Fatal);
-        L3("EC-SIZE-EXPONENTIATION", EcFatality.Fatal);
+        L3("EC-SIZE-ADDRESS", EcFatality.Fatal, gate: CheckedCondition.SizeAddress);
+        L3("EC-SIZE-EXPONENTIATION", EcFatality.Fatal, thrown: true);
         L3("EC-SIZE-IMP", EcFatality.Imp);
-        L3("EC-SIZE-OVERFLOW", EcFatality.Fatal);
-        L3("EC-SIZE-TRUNCATION", EcFatality.Fatal);
-        L3("EC-SIZE-UNDERFLOW", EcFatality.Fatal);
-        L3("EC-SIZE-ZERO-DIVIDE", EcFatality.Fatal);
-        L3("EC-SORT-MERGE-ACTIVE", EcFatality.Fatal);
-        L3("EC-SORT-MERGE-FILE-OPEN", EcFatality.Fatal);
+        L3("EC-SIZE-OVERFLOW", EcFatality.Fatal, gate: CheckedCondition.SizeOverflow, thrown: true);
+        L3("EC-SIZE-TRUNCATION", EcFatality.Fatal, gate: CheckedCondition.SizeTruncation, thrown: true);
+        L3("EC-SIZE-UNDERFLOW", EcFatality.Fatal, gate: CheckedCondition.SizeUnderflow, thrown: true);
+        L3("EC-SIZE-ZERO-DIVIDE", EcFatality.Fatal, thrown: true);
+        L3("EC-SORT-MERGE-ACTIVE", EcFatality.Fatal, gate: CheckedCondition.SortMergeActive);
+        L3("EC-SORT-MERGE-FILE-OPEN", EcFatality.Fatal, gate: CheckedCondition.SortMergeFileOpen);
         L3("EC-SORT-MERGE-IMP", EcFatality.Imp);
-        L3("EC-SORT-MERGE-RELEASE", EcFatality.Fatal);
-        L3("EC-SORT-MERGE-RETURN", EcFatality.Fatal);
-        L3("EC-SORT-MERGE-SEQUENCE", EcFatality.Fatal);
+        L3("EC-SORT-MERGE-RELEASE", EcFatality.Fatal, gate: CheckedCondition.SortMergeRelease);
+        L3("EC-SORT-MERGE-RETURN", EcFatality.Fatal, gate: CheckedCondition.SortMergeReturn);
+        L3("EC-SORT-MERGE-SEQUENCE", EcFatality.Fatal, gate: CheckedCondition.SortMergeSequence);
         L3("EC-STORAGE-IMP", EcFatality.Imp);
         L3("EC-STORAGE-NOT-ALLOC", EcFatality.Nonfatal);
-        L3("EC-STORAGE-NOT-AVAIL", EcFatality.Nonfatal);
+        L3("EC-STORAGE-NOT-AVAIL", EcFatality.Nonfatal, gate: CheckedCondition.StorageNotAvail, after: AfterProcedure.GoesOn);
         // The EC-VALIDATE family is OBSOLETE in 2023 (Table 13 NOTE; VERSION_CHANGE_REFERENCE row 125).
         L3("EC-VALIDATE-CONTENT", EcFatality.Nonfatal);
         L3("EC-VALIDATE-FORMAT", EcFatality.Nonfatal);
@@ -286,6 +301,29 @@ public static class ExceptionCatalog
         L3("EC-VALIDATE-VARYING", EcFatality.Fatal);
         return t;
     }
+
+    /// <summary>The row of each <see cref="CheckedCondition"/>, by its value.</summary>
+    private static readonly EcInfo[] Gated = GatedRows();
+
+    private static EcInfo[] GatedRows()
+    {
+        var conditions = Enum.GetValues<CheckedCondition>();
+        var rows = new EcInfo[conditions.Length];
+        foreach (var row in Table.Values)
+            if (row.Gate is { } condition)
+                rows[(int)condition] = rows[(int)condition].Name is null ? row
+                    : throw new InvalidOperationException($"{condition} is the gate of {rows[(int)condition].Name} and of {row.Name}");
+        foreach (var condition in conditions)
+            if (rows[(int)condition].Name is null) throw new InvalidOperationException($"no exception-name has the gate {condition}");
+        return rows;
+    }
+
+    /// <summary>The exception-name, fatality and rules of <paramref name="condition"/>.</summary>
+    public static EcInfo Of(CheckedCondition condition) => Gated[(int)condition];
+
+    /// <summary>Is a raise of <paramref name="name"/> processed as fatal (<see cref="EcInfo.IsFatal"/>)? A name that is no exception-name is: the
+    /// loud-failure doctrine (DESIGN §1.4).</summary>
+    public static bool IsFatal(string name) => !TryGet(name, out var info) || info.IsFatal;
 
     /// <summary>Look up a name's catalog row. Handles the Table 13 fixed names AND the one open family: an
     /// <c>EC-USER-suffix</c> (always nonfatal — §2023:14.6.13.1.1: "The name is defined by specifying it anywhere that an

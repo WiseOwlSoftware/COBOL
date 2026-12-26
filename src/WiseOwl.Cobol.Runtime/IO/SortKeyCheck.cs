@@ -38,7 +38,7 @@ internal sealed class SortKeyCheck
     /// condition the statement checks for, so the records are compared with no check at all.</summary>
     public static SortKeyCheck? ForStatement(CobolSort.Key[] keys)
     {
-        var check = new SortKeyCheck(ExceptionState.DataIncompatibleChecking, ExceptionState.FloatNotFiniteChecking);
+        var check = new SortKeyCheck(ExceptionState.IsChecked(CheckedCondition.DataIncompatible), ExceptionState.IsChecked(CheckedCondition.DataNotFinite));
         return Array.Exists(keys, k => check.Covers(k)) ? check : null;
     }
 
@@ -59,10 +59,10 @@ internal sealed class SortKeyCheck
         if (_referenced is not { } key) return;
         string where = $"SORT/MERGE on {name}: the key at byte position {key.Offset + 1} of a record it compared ";
         if (key.IsFloat)
-            ExceptionState.FloatNotFiniteError(where
+            ExceptionState.RaiseIfEnabled(CheckedCondition.DataNotFinite, where
                 + "is a NaN or infinite standard-float item (ISO §2023:14.9.40.4 GR8 / §2023:14.9.24.4 GR3; §2023:14.6.13.2 GR3)");
         else
-            ExceptionState.DataIncompatibleError(where
+            ExceptionState.RaiseIfEnabled(CheckedCondition.DataIncompatible, where
                 + "is not valid for its data description (ISO §2023:14.9.40.4 GR8 / §2023:14.9.24.4 GR3; §2023:14.6.13.2 GR2 — "
                 + "it would evaluate to false in a numeric class condition)");
     }

@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// programs because it is an arithmetic property of the window (31 vs 32 characters, and CHARACTER positions vs
 /// DIGIT characters) that a program-level golden can only reach one value at a time.
 /// <para>The checked twin <c>FromAlphanumericSending</c> is NOT tested here on purpose: it reads the process-wide
-/// <c>ExceptionState.DataIncompatibleChecking</c> flag, which the generated program sets, and toggling a global
+/// <c>ExceptionState.IsChecked(CheckedCondition.DataIncompatible)</c> flag, which the generated program sets, and toggling a global
 /// from a parallel test assembly would make this file's verdict depend on execution order.
 /// <c>MoveAlphanumericSenderTests</c> measures it the way a program does.</para>
 /// </summary>

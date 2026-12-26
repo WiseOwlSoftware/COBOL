@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Exceptions;
 using WiseOwl.Cobol.Lowering.Verbs;
 using WiseOwl.Cobol.Lowering.Tree;
 using System.Collections.Immutable;
@@ -591,14 +592,14 @@ internal sealed class EcState
     public SizeChecks EnabledChecks => Info is null ? SizeChecks.None : ChecksOf(Info.Enabled.Select(p => p.Ec));
 
     /// <summary>The rows of the ONE table that says which size error conditions have a per-name check: the Table 13 name,
-    /// its <see cref="SizeChecks"/> bit, and the <c>ExceptionState</c> flag the presenting GENERATE or TERMINATE sets for
+    /// its <see cref="SizeChecks"/> bit, and the condition the presenting GENERATE or TERMINATE enables for
     /// the report compose. <c>SizeChecksDriftTests</c> holds the table against the enum and the
     /// runtime flags, so a fourth name joins by construction.</summary>
-    internal static readonly (string Ec, SizeChecks Bit, string Flag)[] SizeCheckRows =
+    internal static readonly (string Ec, SizeChecks Bit, CheckedCondition Gate)[] SizeCheckRows =
     [
-        ("EC-SIZE-OVERFLOW", SizeChecks.Overflow, nameof(Runtime.Exceptions.ExceptionState.SizeOverflowChecking)),
-        ("EC-SIZE-UNDERFLOW", SizeChecks.Underflow, nameof(Runtime.Exceptions.ExceptionState.SizeUnderflowChecking)),
-        ("EC-SIZE-TRUNCATION", SizeChecks.Truncation, nameof(Runtime.Exceptions.ExceptionState.SizeTruncationChecking)),
+        ("EC-SIZE-OVERFLOW", SizeChecks.Overflow, CheckedCondition.SizeOverflow),
+        ("EC-SIZE-UNDERFLOW", SizeChecks.Underflow, CheckedCondition.SizeUnderflow),
+        ("EC-SIZE-TRUNCATION", SizeChecks.Truncation, CheckedCondition.SizeTruncation),
     ];
 
     /// <summary>The checks of the exception names <paramref name="enabled"/> (the names with no per-name check add

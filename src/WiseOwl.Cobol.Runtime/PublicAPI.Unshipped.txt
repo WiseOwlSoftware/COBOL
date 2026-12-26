@@ -7,7 +7,221 @@
 *REMOVED*WiseOwl.Cobol.Runtime.Collation.CollationOptions.Deconstruct(out WiseOwl.Cobol.Runtime.Collation.CollationStrength Strength, out WiseOwl.Cobol.Runtime.Collation.AlternateHandling Alternate, out WiseOwl.Cobol.Runtime.Collation.MaxVariable MaxVariable, out WiseOwl.Cobol.Runtime.Collation.CaseFirst CaseFirst, out bool BackwardsSecondary) -> void
 *REMOVED*WiseOwl.Cobol.Runtime.Collation.Collator.With(WiseOwl.Cobol.Runtime.Collation.CollationStrength? strength = null, WiseOwl.Cobol.Runtime.Collation.AlternateHandling? alternate = null, WiseOwl.Cobol.Runtime.Collation.CollationTable? table = null, WiseOwl.Cobol.Runtime.Collation.MaxVariable? maxVariable = null, WiseOwl.Cobol.Runtime.Collation.CaseFirst? caseFirst = null, bool? backwardsSecondary = null) -> WiseOwl.Cobol.Runtime.Collation.Collator!
 *REMOVED*WiseOwl.Cobol.Runtime.DebugItem.DebugItem() -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.ArgumentFunction -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.BoundOdo -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.BoundOverflow -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.BoundPtr -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.BoundRefMod -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.BoundSet -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.BoundSubscript -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.BoundTableLimit -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.DataConversion -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.DataIncompatible -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.DataPtrNull -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.ExternalDataMismatch -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.ExternalFileMismatch -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.ExternalFormatConflict -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.FloatNotFinite -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.FloatOverflow -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.FlowGlobalGoback -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.FlowRelease -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.FlowReport -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.FlowReturn -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.FlowSearch -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.FlowUse -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.FunctionArgOmitted -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.LocaleIncompatible -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.LocaleInvalid -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.LocaleInvalidPtr -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.LocaleMissing -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.LocaleSize -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.OoArgOmitted -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.OoConformance -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.OoResource -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.OoUniversal -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.OrderNotSupported -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.PerformVarying -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.ProgramArgOmitted -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.RangeIndex -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.RangeInspectSize -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.RangeInvalid -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.RangePtr -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.ReportActive -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.ReportColumnOverlap -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.ReportFileMode -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.ReportInactive -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.ReportLineOverlap -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.ReportPageLimit -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.ReportPageWidth -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.ReportSumSize -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.ReportVarying -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.SizeAddress -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.SortMergeActive -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.SortMergeFileOpen -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.SortMergeRelease -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.SortMergeReturn -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.SortMergeSequence -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.StorageNotAvail -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ArgumentFunctionChecking.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ArgumentFunctionChecking.set -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.BoundOdoChecking.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.BoundOdoChecking.set -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.BoundOverflowChecking.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.BoundOverflowChecking.set -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.BoundOverflowError(string! detail) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.BoundPtrChecking.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.BoundPtrChecking.set -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.BoundPtrError(string! detail) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.BoundRefModChecking.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.BoundRefModChecking.set -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.BoundSetChecking.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.BoundSetChecking.set -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.BoundSetError(string! detail) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.BoundSubscriptChecking.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.BoundSubscriptChecking.set -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.BoundTableLimitChecking.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.BoundTableLimitChecking.set -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.BoundTableLimitError(string! detail) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.DataConversionChecking.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.DataConversionChecking.set -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.DataConversionError(string! detail) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.DataIncompatibleChecking.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.DataIncompatibleChecking.set -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.DataIncompatibleError(string! detail) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.DataPtrNullChecking.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.DataPtrNullChecking.set -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.DataPtrNullError(string! detail) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ExternalDataMismatchChecking.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ExternalDataMismatchChecking.set -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ExternalFileMismatchChecking.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ExternalFileMismatchChecking.set -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ExternalFormatConflictChecking.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ExternalFormatConflictChecking.set -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.FloatNotFiniteChecking.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.FloatNotFiniteChecking.set -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.FloatNotFiniteError(string! detail) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.FloatOverflowChecking.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.FloatOverflowChecking.set -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.FloatOverflowError(string! detail) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.FlowGlobalGobackChecking.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.FlowGlobalGobackChecking.set -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.FlowGlobalGobackError(string! detail) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.FlowReleaseChecking.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.FlowReleaseChecking.set -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.FlowReleaseError(string! detail) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.FlowReportChecking.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.FlowReportChecking.set -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.FlowReportError(string! detail) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.FlowReturnChecking.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.FlowReturnChecking.set -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.FlowReturnError(string! detail) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.FlowSearchChecking.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.FlowSearchChecking.set -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.FlowSearchError(string! detail) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.FlowUseChecking.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.FlowUseChecking.set -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.FlowUseError(string! detail) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.FunctionArgOmittedChecking.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.FunctionArgOmittedChecking.set -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.FunctionArgOmittedError(string! detail) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.LocaleIncompatibleChecking.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.LocaleIncompatibleChecking.set -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.LocaleIncompatibleError(string! detail) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.LocaleInvalidChecking.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.LocaleInvalidChecking.set -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.LocaleInvalidError(string! detail) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.LocaleInvalidPtrChecking.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.LocaleInvalidPtrChecking.set -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.LocaleInvalidPtrError(string! detail) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.LocaleMissingChecking.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.LocaleMissingChecking.set -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.LocaleMissingError(string! detail) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.LocaleSizeChecking.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.LocaleSizeChecking.set -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.LocaleSizeError(string! detail) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.OdoError(string! detail) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.OoArgOmittedChecking.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.OoArgOmittedChecking.set -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.OoArgOmittedError(string! detail) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.OoConformanceChecking.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.OoConformanceChecking.set -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.OoConformanceError(string! detail) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.OoResourceChecking.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.OoResourceChecking.set -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.OoResourceError(string! detail) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.OoUniversalChecking.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.OoUniversalChecking.set -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.OrderNotSupportedChecking.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.OrderNotSupportedChecking.set -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.OrderNotSupportedError(string! detail) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.PerformVaryingChecking.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.PerformVaryingChecking.set -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ProgramArgOmittedChecking.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ProgramArgOmittedChecking.set -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ProgramArgOmittedError(string! detail) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.RangeIndexChecking.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.RangeIndexChecking.set -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.RangeIndexError(string! detail) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.RangeInspectSizeChecking.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.RangeInspectSizeChecking.set -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.RangeInspectSizeError(string! detail) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.RangeInvalidChecking.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.RangeInvalidChecking.set -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.RangeInvalidError(string! detail) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.RangePtrChecking.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.RangePtrChecking.set -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.RangePtrError(string! detail) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.RefModError(string! detail) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ReportActiveChecking.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ReportActiveChecking.set -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ReportActiveError(string! detail) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ReportColumnOverlapChecking.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ReportColumnOverlapChecking.set -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ReportColumnOverlapError(string! detail) -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ReportFileModeChecking.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ReportFileModeChecking.set -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ReportFileModeError(string! detail) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ReportInactiveChecking.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ReportInactiveChecking.set -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ReportInactiveError(string! detail) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ReportLineOverlapChecking.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ReportLineOverlapChecking.set -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ReportLineOverlapError(string! detail) -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ReportPageLimitChecking.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ReportPageLimitChecking.set -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ReportPageLimitError(string! detail) -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ReportPageWidthChecking.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ReportPageWidthChecking.set -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ReportPageWidthError(string! detail) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ReportSumSizeChecking.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ReportSumSizeChecking.set -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ReportSumSizeError(string! detail) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ReportVaryingChecking.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ReportVaryingChecking.set -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ReportVaryingError(string! detail) -> void
 *REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.RunTopFrame(string! ec, string? file, out bool handled) -> int
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SizeAddressChecking.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SizeAddressChecking.set -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SizeAddressError(string! detail) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SortMergeActiveChecking.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SortMergeActiveChecking.set -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SortMergeActiveError(string! detail) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SortMergeFileOpenChecking.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SortMergeFileOpenChecking.set -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SortMergeFileOpenError(string! detail) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SortMergeReleaseChecking.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SortMergeReleaseChecking.set -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SortMergeReleaseError(string! detail) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SortMergeReturnChecking.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SortMergeReturnChecking.set -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SortMergeReturnError(string! detail) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SortMergeSequenceChecking.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SortMergeSequenceChecking.set -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SortMergeSequenceError(string! detail) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.StorageNotAvailChecking.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.StorageNotAvailChecking.set -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.StorageNotAvailError(string! detail) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SubscriptError(string! detail) -> void
 *REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExitPerformSignal
 *REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExitPerformSignal.ExitPerformSignal(int id) -> void
 *REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExitPerformSignal.Id.get -> int
@@ -239,7 +453,162 @@
 *REMOVED*static WiseOwl.Cobol.Runtime.EcFunctions.Statement() -> string!
 *REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile.FromEvents(System.Collections.Generic.IEnumerable<(string! Ec, bool On)>! events) -> WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile!
 *REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionCatalog.DirectiveCovers(string! directiveName, string! level3) -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ArgumentFunctionChecking.get -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ArgumentFunctionChecking.set -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.BoundOdoChecking.get -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.BoundOdoChecking.set -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.BoundOverflowChecking.get -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.BoundOverflowChecking.set -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.BoundOverflowError(string! detail) -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.BoundPtrChecking.get -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.BoundPtrChecking.set -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.BoundPtrError(string! detail) -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.BoundRefModChecking.get -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.BoundRefModChecking.set -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.BoundSetChecking.get -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.BoundSetChecking.set -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.BoundSetError(string! detail) -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.BoundSubscriptChecking.get -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.BoundSubscriptChecking.set -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.BoundTableLimitChecking.get -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.BoundTableLimitChecking.set -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.BoundTableLimitError(string! detail) -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.DataConversionChecking.get -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.DataConversionChecking.set -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.DataConversionError(string! detail) -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.DataIncompatibleChecking.get -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.DataIncompatibleChecking.set -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.DataIncompatibleError(string! detail) -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.DataPtrNullChecking.get -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.DataPtrNullChecking.set -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.DataPtrNullError(string! detail) -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ExternalDataMismatchChecking.get -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ExternalDataMismatchChecking.set -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ExternalFileMismatchChecking.get -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ExternalFileMismatchChecking.set -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ExternalFormatConflictChecking.get -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ExternalFormatConflictChecking.set -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.FloatNotFiniteChecking.get -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.FloatNotFiniteChecking.set -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.FloatNotFiniteError(string! detail) -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.FloatOverflowChecking.get -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.FloatOverflowChecking.set -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.FloatOverflowError(string! detail) -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.FlowGlobalGobackChecking.get -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.FlowGlobalGobackChecking.set -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.FlowGlobalGobackError(string! detail) -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.FlowReleaseChecking.get -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.FlowReleaseChecking.set -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.FlowReleaseError(string! detail) -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.FlowReportChecking.get -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.FlowReportChecking.set -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.FlowReportError(string! detail) -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.FlowReturnChecking.get -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.FlowReturnChecking.set -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.FlowReturnError(string! detail) -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.FlowSearchChecking.get -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.FlowSearchChecking.set -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.FlowSearchError(string! detail) -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.FlowUseChecking.get -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.FlowUseChecking.set -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.FlowUseError(string! detail) -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.FunctionArgOmittedChecking.get -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.FunctionArgOmittedChecking.set -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.LocaleIncompatibleChecking.get -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.LocaleIncompatibleChecking.set -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.LocaleIncompatibleError(string! detail) -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.LocaleInvalidChecking.get -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.LocaleInvalidChecking.set -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.LocaleInvalidError(string! detail) -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.LocaleInvalidPtrChecking.get -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.LocaleInvalidPtrChecking.set -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.LocaleInvalidPtrError(string! detail) -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.LocaleMissingChecking.get -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.LocaleMissingChecking.set -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.LocaleMissingError(string! detail) -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.LocaleSizeChecking.get -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.LocaleSizeChecking.set -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.LocaleSizeError(string! detail) -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.OdoError(string! detail) -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.OoArgOmittedChecking.get -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.OoArgOmittedChecking.set -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.OoConformanceChecking.get -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.OoConformanceChecking.set -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.OoConformanceError(string! detail) -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.OoResourceChecking.get -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.OoResourceChecking.set -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.OoResourceError(string! detail) -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.OoUniversalChecking.get -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.OoUniversalChecking.set -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.OrderNotSupportedChecking.get -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.OrderNotSupportedChecking.set -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.OrderNotSupportedError(string! detail) -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.PerformVaryingChecking.get -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.PerformVaryingChecking.set -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ProgramArgOmittedChecking.get -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ProgramArgOmittedChecking.set -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.RangeIndexChecking.get -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.RangeIndexChecking.set -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.RangeIndexError(string! detail) -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.RangeInspectSizeChecking.get -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.RangeInspectSizeChecking.set -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.RangeInspectSizeError(string! detail) -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.RangeInvalidChecking.get -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.RangeInvalidChecking.set -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.RangeInvalidError(string! detail) -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.RangePtrChecking.get -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.RangePtrChecking.set -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.RangePtrError(string! detail) -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ReportActiveChecking.get -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ReportActiveChecking.set -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ReportActiveError(string! detail) -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ReportColumnOverlapChecking.get -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ReportColumnOverlapChecking.set -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ReportColumnOverlapError(string! detail) -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ReportFileModeChecking.get -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ReportFileModeChecking.set -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ReportFileModeError(string! detail) -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ReportInactiveChecking.get -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ReportInactiveChecking.set -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ReportInactiveError(string! detail) -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ReportLineOverlapChecking.get -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ReportLineOverlapChecking.set -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ReportLineOverlapError(string! detail) -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ReportPageLimitChecking.get -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ReportPageLimitChecking.set -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ReportPageLimitError(string! detail) -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ReportPageWidthChecking.get -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ReportPageWidthChecking.set -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ReportPageWidthError(string! detail) -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ReportSumSizeChecking.get -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ReportSumSizeChecking.set -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ReportSumSizeError(string! detail) -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ReportVaryingChecking.get -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ReportVaryingChecking.set -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ReportVaryingError(string! detail) -> void
 *REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.RunTopFrame(string! ec, string? file, out bool handled) -> int
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.SizeAddressChecking.get -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.SizeAddressChecking.set -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.SizeAddressError(string! detail) -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.SortMergeActiveChecking.get -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.SortMergeActiveChecking.set -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.SortMergeActiveError(string! detail) -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.SortMergeFileOpenChecking.get -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.SortMergeFileOpenChecking.set -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.SortMergeFileOpenError(string! detail) -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.SortMergeReleaseChecking.get -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.SortMergeReleaseChecking.set -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.SortMergeReleaseError(string! detail) -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.SortMergeReturnChecking.get -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.SortMergeReturnChecking.set -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.SortMergeReturnError(string! detail) -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.SortMergeSequenceChecking.get -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.SortMergeSequenceChecking.set -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.SortMergeSequenceError(string! detail) -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.StorageNotAvailChecking.get -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.StorageNotAvailChecking.set -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.StorageNotAvailError(string! detail) -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.SubscriptError(string! detail) -> void
 *REMOVED*static WiseOwl.Cobol.Runtime.ExternalStore.Cell(string! name, string! initialImage) -> WiseOwl.Cobol.Runtime.StorageCell!
 *REMOVED*static WiseOwl.Cobol.Runtime.FloatResultant.FromDecOrRaise(WiseOwl.Cobol.Runtime.CobolDec v, WiseOwl.Cobol.Runtime.CobolRounding mode, bool single) -> double
 *REMOVED*static WiseOwl.Cobol.Runtime.FloatResultant.FromRealOrRaise(double v, WiseOwl.Cobol.Runtime.CobolRounding mode, bool single) -> double
@@ -655,69 +1024,100 @@ WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.HandledNonfatals.init -> void
 WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.IsCobol85.get -> bool
 WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.Selector.get -> WiseOwl.Cobol.Runtime.Exceptions.INonfatalSelector?
 WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.Selector.init -> void
-WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.FlowApplyCommit -> bool
-WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.FlowCommit -> bool
-WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.FlowGlobalExit -> bool
-WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.FlowRollback -> bool
-WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.IdentificationEndsStatement -> bool
-WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.NonfatalGoesOn -> bool
-WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.OoMethod -> bool
-WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.OoNull -> bool
-WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.ReportNotTerminated -> bool
-WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.SizeOverflow -> bool
-WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.SizeTruncation -> bool
-WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.SizeUnderflow -> bool
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.ArgumentFunction = 0 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.BoundOdo = 1 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.BoundOverflow = 2 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.BoundPtr = 3 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.BoundRefMod = 4 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.BoundSet = 5 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.BoundSubscript = 6 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.BoundTableLimit = 7 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.DataConversion = 8 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.DataIncompatible = 9 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.DataNotFinite = 10 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.DataOverflow = 11 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.DataPtrNull = 12 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.ExternalDataMismatch = 13 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.ExternalFileMismatch = 14 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.ExternalFormatConflict = 15 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.FlowApplyCommit = 16 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.FlowCommit = 17 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.FlowGlobalExit = 18 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.FlowGlobalGoback = 19 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.FlowRelease = 20 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.FlowReport = 21 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.FlowReturn = 22 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.FlowRollback = 23 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.FlowSearch = 24 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.FlowUse = 25 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.FunctionArgOmitted = 26 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.LocaleIncompatible = 27 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.LocaleInvalid = 28 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.LocaleInvalidPtr = 29 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.LocaleMissing = 30 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.LocaleSize = 31 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.OoArgOmitted = 32 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.OoConformance = 33 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.OoMethod = 34 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.OoNull = 35 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.OoResource = 36 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.OoUniversal = 37 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.OrderNotSupported = 38 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.ProgramArgOmitted = 39 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.RangeIndex = 40 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.RangeInspectSize = 41 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.RangeInvalid = 42 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.RangePerformVarying = 43 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.RangePtr = 44 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.ReportActive = 45 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.ReportColumnOverlap = 46 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.ReportFileMode = 47 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.ReportInactive = 48 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.ReportLineOverlap = 49 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.ReportNotTerminated = 50 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.ReportPageLimit = 51 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.ReportPageWidth = 52 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.ReportSumSize = 53 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.ReportVarying = 54 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.SizeAddress = 55 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.SizeOverflow = 56 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.SizeTruncation = 57 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.SizeUnderflow = 58 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.SortMergeActive = 59 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.SortMergeFileOpen = 60 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.SortMergeRelease = 61 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.SortMergeReturn = 62 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.SortMergeSequence = 63 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.StorageNotAvail = 64 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.EcInfo.Gate.get -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition?
+WiseOwl.Cobol.Runtime.Exceptions.EcInfo.Gate.init -> void
+WiseOwl.Cobol.Runtime.Exceptions.EcInfo.ThrownByOperand.get -> bool
+WiseOwl.Cobol.Runtime.Exceptions.EcInfo.ThrownByOperand.init -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ArgumentFunctionViolation(string! detail) -> WiseOwl.Cobol.Runtime.Exceptions.CobolImplementorFatalException!
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ArgumentObjectOutcomeOf(int selected) -> int
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ArgumentOutcomeOf(int selected, bool fatal) -> int
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.BeginArguments() -> int
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.BoundPtrViolation(string! detail) -> WiseOwl.Cobol.Runtime.Exceptions.CobolImplementorFatalException!
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ClauseChecking.get -> string!
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ClauseChecking.set -> void
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.DataPtrNullViolation(string! detail) -> WiseOwl.Cobol.Runtime.Exceptions.CobolImplementorFatalException!
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.Edition.get -> int
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.EditionRule(string! rule1985, string! later) -> string!
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.EndArguments(int outer) -> void
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.FlowApplyCommitChecking.get -> bool
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.FlowApplyCommitChecking.set -> void
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.FlowApplyCommitError(string! detail) -> void
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.FlowCommitChecking.get -> bool
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.FlowCommitChecking.set -> void
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.FlowCommitError(string! detail) -> void
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.FlowGlobalExitChecking.get -> bool
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.FlowGlobalExitChecking.set -> void
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.FlowGlobalExitError(string! detail) -> void
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.FlowRollbackChecking.get -> bool
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.FlowRollbackChecking.set -> void
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.FlowRollbackError(string! detail) -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.HandledNonfatals.get -> int
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.HandledWarning(int selected) -> int
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.IdentificationEndsStatement.get -> bool
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.IdentificationEndsStatement.set -> void
+WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.IsChecked(WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition condition) -> bool
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.IsCobol85.get -> bool
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.NonfatalGoesOnChecking.get -> bool
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.NonfatalGoesOnChecking.set -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.NonfatalOutcomeOf(int selected, bool fatal) -> int
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ObjectOutcomeOf(int selected) -> int
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.OoMethodChecking.get -> bool
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.OoMethodChecking.set -> void
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.OoMethodError(string! detail) -> void
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.OoMethodViolation(string! detail) -> WiseOwl.Cobol.Runtime.Exceptions.CobolImplementorFatalException!
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.OoNullChecking.get -> bool
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.OoNullChecking.set -> void
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.OoNullError(string! detail) -> void
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.OoNullViolation(string! detail) -> WiseOwl.Cobol.Runtime.Exceptions.CobolImplementorFatalException!
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ReportNotTerminatedChecking.get -> bool
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ReportNotTerminatedChecking.set -> void
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ReportNotTerminatedError() -> void
+WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.RaiseIfEnabled(WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition condition, string! detail) -> bool
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.RunTopFrame(string! ec, string? file) -> int
+WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SetChecking(WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition condition, bool enabled) -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SizeChecksEnabled.get -> WiseOwl.Cobol.Runtime.SizeChecks
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SizeOverflowChecking.get -> bool
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SizeOverflowChecking.set -> void
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SizeTruncationChecking.get -> bool
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SizeTruncationChecking.set -> void
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SizeUnderflowChecking.get -> bool
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SizeUnderflowChecking.set -> void
+WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.Violation(WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition condition, string! detail) -> WiseOwl.Cobol.Runtime.Exceptions.CobolImplementorFatalException!
 WiseOwl.Cobol.Runtime.Exceptions.HandlerExit
 WiseOwl.Cobol.Runtime.Exceptions.HandlerExit.Paragraph = 1 -> WiseOwl.Cobol.Runtime.Exceptions.HandlerExit
 WiseOwl.Cobol.Runtime.Exceptions.HandlerExit.Perform = 0 -> WiseOwl.Cobol.Runtime.Exceptions.HandlerExit
@@ -2479,56 +2879,34 @@ static WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.operator ==(WiseOwl.Co
 static WiseOwl.Cobol.Runtime.Exceptions.DispatchResult.CompletedNotNormally(int result) -> bool
 static WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile.FromEvents(System.Collections.Generic.IEnumerable<(string! Ec, bool On)>! events, int dialectLevel) -> WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile!
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionCatalog.DirectiveCovers(string! directiveName, string! level3, int dialectLevel) -> bool
+static WiseOwl.Cobol.Runtime.Exceptions.ExceptionCatalog.IsFatal(string! name) -> bool
+static WiseOwl.Cobol.Runtime.Exceptions.ExceptionCatalog.Of(WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition condition) -> WiseOwl.Cobol.Runtime.Exceptions.EcInfo
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ArgumentFunctionViolation(string! detail) -> WiseOwl.Cobol.Runtime.Exceptions.CobolImplementorFatalException!
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ArgumentObjectOutcomeOf(int selected) -> int
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ArgumentOutcomeOf(int selected, bool fatal) -> int
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ArgumentsEvaluated<T>(int outer, T value) -> T
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.AssociatedFile() -> string!
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.BeginArguments() -> int
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.BoundPtrViolation(string! detail) -> WiseOwl.Cobol.Runtime.Exceptions.CobolImplementorFatalException!
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ClauseChecking.get -> string!
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ClauseChecking.set -> void
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.DataPtrNullViolation(string! detail) -> WiseOwl.Cobol.Runtime.Exceptions.CobolImplementorFatalException!
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.EditionRule(string! rule1985, string! later) -> string!
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.EndArguments(int outer) -> void
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.FlowApplyCommitChecking.get -> bool
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.FlowApplyCommitChecking.set -> void
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.FlowCommitChecking.get -> bool
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.FlowCommitChecking.set -> void
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.FlowGlobalExitChecking.get -> bool
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.FlowGlobalExitChecking.set -> void
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.FlowGlobalExitError(string! detail) -> void
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.FlowRollbackChecking.get -> bool
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.FlowRollbackChecking.set -> void
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.HandledNonfatals.get -> int
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.HandledWarning(int selected) -> int
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.IdentificationEndsStatement.get -> bool
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.IdentificationEndsStatement.set -> void
+static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.IsChecked(WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition condition) -> bool
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.IsCobol85.get -> bool
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.NonfatalGoesOnChecking.get -> bool
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.NonfatalGoesOnChecking.set -> void
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.NonfatalOutcomeOf(int selected, bool fatal) -> int
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ObjectOutcomeOf(int selected) -> int
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.OoMethodChecking.get -> bool
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.OoMethodChecking.set -> void
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.OoMethodError(string! detail) -> void
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.OoMethodViolation(string! detail) -> WiseOwl.Cobol.Runtime.Exceptions.CobolImplementorFatalException!
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.OoNullChecking.get -> bool
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.OoNullChecking.set -> void
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.OoNullError(string! detail) -> void
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.OoNullViolation(string! detail) -> WiseOwl.Cobol.Runtime.Exceptions.CobolImplementorFatalException!
+static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.RaiseIfEnabled(WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition condition, string! detail) -> bool
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.RaiseNotEnabled(string! ec) -> WiseOwl.Cobol.Runtime.Exceptions.CobolImplementorFatalException!
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ReportNotTerminatedChecking.get -> bool
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ReportNotTerminatedChecking.set -> void
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ReportNotTerminatedError() -> void
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.RunTopFrame(string! ec, string? file) -> int
+static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.SetChecking(WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition condition, bool enabled) -> void
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.SizeChecksEnabled.get -> WiseOwl.Cobol.Runtime.SizeChecks
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.SizeOverflowChecking.get -> bool
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.SizeOverflowChecking.set -> void
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.SizeTruncationChecking.get -> bool
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.SizeTruncationChecking.set -> void
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.SizeUnderflowChecking.get -> bool
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.SizeUnderflowChecking.set -> void
+static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.Violation(WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition condition, string! detail) -> WiseOwl.Cobol.Runtime.Exceptions.CobolImplementorFatalException!
 static WiseOwl.Cobol.Runtime.Exceptions.IsoCitations.Restate(string! message, System.Collections.Generic.IReadOnlyDictionary<string!, string!>! rules, System.Collections.Generic.IReadOnlyDictionary<string!, string!>! clauses) -> string!
 static WiseOwl.Cobol.Runtime.Exceptions.SortTerminationSignal.EndsActivation(ref bool ended) -> bool
 static WiseOwl.Cobol.Runtime.ExternalFileDescriptor.ConditionsOf(WiseOwl.Cobol.Runtime.ExternalFileItem item, bool itemsCompared) -> WiseOwl.Cobol.Runtime.Exceptions.ExternalChecks

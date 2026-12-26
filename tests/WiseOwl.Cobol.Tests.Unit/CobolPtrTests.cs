@@ -52,13 +52,13 @@ public sealed class CobolPtrTests
         // EC-SIZE-ADDRESS exception condition is set to exist, the execution of the SET statement is
         // unsuccessful, and the content of identifier-9 is unchanged" — so checking ON raises the named
         // condition, and checking OFF leaves the operand alone. It is never a silent truncation either way.
-        ExceptionState.SizeAddressChecking = true;
+        ExceptionState.SetChecking(CheckedCondition.SizeAddress, true);
         try
         {
             Assert.Equal("EC-SIZE-ADDRESS",
                 Assert.Throws<CobolFatalException>(() => CobolPtr.UpByAmount(p, 25, 1, down: false)).EcName);
         }
-        finally { ExceptionState.SizeAddressChecking = false; }
+        finally { ExceptionState.SetChecking(CheckedCondition.SizeAddress, false); }
 
         // Checking OFF: GR19's "content of identifier-9 is unchanged" — the operand comes back as it went in.
         Assert.Equal(0, ((CellPointer)CobolPtr.UpByAmount(p, 25, 1, down: false)).Offset);
@@ -76,7 +76,7 @@ public sealed class CobolPtrTests
         Assert.Equal(20, ((CellPointer)CobolPtr.UpByAmount(p, 2, -1, down: false)).Offset);   // PIC 9P holding 20
         RunUnit.Run(_ =>
         {
-            ExceptionState.RangePtrChecking = true;
+            ExceptionState.SetChecking(CheckedCondition.RangePtr, true);
             Assert.Equal("EC-RANGE-PTR",
                 Assert.Throws<CobolFatalException>(() => CobolPtr.UpByAmount(p, 1, -39, down: false)).EcName);
         });
@@ -87,13 +87,13 @@ public sealed class CobolPtrTests
     public void UpBy_Null_RaisesWhenChecked_AndIsUnchangedWhenNot()
     {
         // §2023:14.9.39.4 GR18 — a NULL identifier-9 sets EC-DATA-PTR-NULL.
-        ExceptionState.DataPtrNullChecking = true;
+        ExceptionState.SetChecking(CheckedCondition.DataPtrNull, true);
         try
         {
             Assert.Equal("EC-DATA-PTR-NULL",
                 Assert.Throws<CobolFatalException>(() => CobolPtr.UpBy(ManagedPointer.Null, 1)).EcName);
         }
-        finally { ExceptionState.DataPtrNullChecking = false; }
+        finally { ExceptionState.SetChecking(CheckedCondition.DataPtrNull, false); }
 
         // Checking OFF is LENIENT here and loud at Deref — the owner's rule, because GR19 names the unchanged
         // outcome for a SET while §2023:13.18.5.4 GR3/GR4 name none for a dereference (see Deref_Null_… below, which
@@ -193,13 +193,13 @@ public sealed class CobolPtrTests
     {
         var p = CobolPtr.Allocate(5, ' ', out _);
         // 1.0E19 IS an integer, so GR19's antecedent is FALSE: EC-SIZE-ADDRESS must not be set even armed.
-        ExceptionState.SizeAddressChecking = true;
+        ExceptionState.SetChecking(CheckedCondition.SizeAddress, true);
         try { Assert.Same(p, CobolPtr.UpByAmountReal(p, 1.0E19, down: false)); }
-        finally { ExceptionState.SizeAddressChecking = false; }
+        finally { ExceptionState.SetChecking(CheckedCondition.SizeAddress, false); }
 
         // The condition the standard supplies for it is GR20's, and its two other consequents are the operand
         // unchanged (checking off) and the fatal raise (checking on).
-        ExceptionState.RangePtrChecking = true;
+        ExceptionState.SetChecking(CheckedCondition.RangePtr, true);
         try
         {
             Assert.Equal("EC-RANGE-PTR",
@@ -208,7 +208,7 @@ public sealed class CobolPtrTests
             Assert.Equal("EC-RANGE-PTR",
                 Assert.Throws<CobolFatalException>(() => CobolPtr.UpByAmountReal(p, 1.0E300, down: false)).EcName);
         }
-        finally { ExceptionState.RangePtrChecking = false; }
+        finally { ExceptionState.SetChecking(CheckedCondition.RangePtr, false); }
     }
 
     // ⛔ the SCALED arm of the same two-rule split, and the WRAP of
@@ -220,7 +220,7 @@ public sealed class CobolPtrTests
         var cell = new StorageCell { Ref = "ABCDEFGHIJ" };
         var p = ManagedPointer.At(cell, 0);
         Int128 twoPow64Plus2 = Int128.Parse("18446744073709551618");
-        ExceptionState.SizeAddressChecking = true;
+        ExceptionState.SetChecking(CheckedCondition.SizeAddress, true);
         try
         {
             // An integer at any magnitude: GR19 does not apply, so nothing is raised through it …
@@ -232,11 +232,11 @@ public sealed class CobolPtrTests
             Assert.Equal(1844674407370955162L,
                 ((CellPointer)CobolPtr.UpByAmount(p, Int128.Parse("18446744073709551620"), 1, down: false)).Offset);
         }
-        finally { ExceptionState.SizeAddressChecking = false; }
+        finally { ExceptionState.SetChecking(CheckedCondition.SizeAddress, false); }
         // … and above all it did NOT move by 2 — GR20's outcome is the operand unchanged, never a wrap.
         Assert.Equal(0, ((CellPointer)CobolPtr.UpByAmount(p, twoPow64Plus2, 0, down: false)).Offset);
 
-        ExceptionState.RangePtrChecking = true;
+        ExceptionState.SetChecking(CheckedCondition.RangePtr, true);
         try
         {
             Assert.Equal("EC-RANGE-PTR", Assert.Throws<CobolFatalException>(
@@ -249,7 +249,7 @@ public sealed class CobolPtrTests
             Assert.Equal("EC-RANGE-PTR", Assert.Throws<CobolFatalException>(
                 () => CobolPtr.UpByAmount(ManagedPointer.At(cell, CobolPtr.MinAddress), 1, 0, down: true)).EcName);
         }
-        finally { ExceptionState.RangePtrChecking = false; }
+        finally { ExceptionState.SetChecking(CheckedCondition.RangePtr, false); }
         // Checking OFF: GR20's "the value of the data item referenced by identifier-9 is unchanged".
         Assert.Equal(CobolPtr.MaxAddress - 1,
             ((CellPointer)CobolPtr.UpByAmount(ManagedPointer.At(cell, CobolPtr.MaxAddress - 1), 2, 0, down: false)).Offset);

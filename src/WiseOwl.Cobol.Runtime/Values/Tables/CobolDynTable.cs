@@ -144,12 +144,12 @@ public sealed class CobolDynTable<T>
     /// completes normally, or one that executes RESUME AT NEXT STATEMENT, returns here and the change is made —
     /// §2023:8.5.1.9.6 GR1) names that continuation for exactly this condition ("the operation shall be allowed to
     /// continue, thus exceeding the receiving table's specified expected capacity"), which is why
-    /// <see cref="ExceptionEngine.BoundOverflowError"/> does not unwind on the NEXT STATEMENT resume.
+    /// the raise of <see cref="CheckedCondition.BoundOverflow"/> does not unwind on the NEXT STATEMENT resume.
     ///A RESUME AT procedure-name still transfers control out of the statement.</para></summary>
     private void RaiseImplicitOverflow(Int128 newCapacity, string operation, string? shown = null)
     {
         if (_expected is { } exp && newCapacity > exp && _count <= exp)
-            ExceptionState.BoundOverflowError(
+            ExceptionState.RaiseIfEnabled(CheckedCondition.BoundOverflow,
                 $"OCCURS DYNAMIC {operation} to {shown ?? newCapacity.ToString()} exceeds the expected capacity {exp} (ISO §2023:8.5.1.9.6 GR1)");
     }
 
@@ -196,7 +196,7 @@ public sealed class CobolDynTable<T>
     /// than an unconditional throw that would abort the run unit; with checking on it throws the fatal
     /// condition for the statement's EC dispatch.</summary>
     private static void TableLimit(string requested, string limit) =>
-        ExceptionState.BoundTableLimitError(
+        ExceptionState.RaiseIfEnabled(CheckedCondition.BoundTableLimit,
             $"OCCURS DYNAMIC growth to {requested} exceeds {limit} — ISO §2023:8.5.1.9.6 GR2");
 
     /// <summary>A store at least <paramref name="target"/> long holding <paramref name="store"/>'s occurrences —
@@ -225,7 +225,7 @@ public sealed class CobolDynTable<T>
             // §2023:14.9.39.4 GR31 states the outcome outright — "the EC-FLOW-SEARCH exception condition is set to
             // exist AND THE SET STATEMENT IS NOT EXECUTED" — so with checking off this returns having done
             // nothing, rather than an unconditional throw that would abort the run unit.
-            ExceptionState.FlowSearchError(
+            ExceptionState.RaiseIfEnabled(CheckedCondition.FlowSearch,
                 "SET of a dynamic-capacity table's capacity during a SEARCH of that same table "
                 + "(ISO §2023:14.9.39.4 GR31)");
             return;   // GR31: the SET statement is not executed
@@ -251,7 +251,7 @@ public sealed class CobolDynTable<T>
         // (§2023:14.6.13.1.4 GR3) or one that executes RESUME AT NEXT STATEMENT, the change is made; RESUME AT
         // procedure-name abandons it with the rest of the statement. Nonfatal (Table 13) — it records the status only while checking is enabled.
         if (n <= MaxOccurrences && _expected is { } exp && n > exp)
-            ExceptionState.BoundSetError(
+            ExceptionState.RaiseIfEnabled(CheckedCondition.BoundSet,
                 $"SET of an OCCURS DYNAMIC capacity to {n} exceeds the expected capacity {exp} (ISO §2023:14.9.39.4 GR30)");
         if (n > _count) { GrowTo(n); return; }               // grow: n > _count ≥ _min, so no clamp can apply
         // GR30's minimum clamp — "If the new capacity of the table is less than the minimum capacity defined in

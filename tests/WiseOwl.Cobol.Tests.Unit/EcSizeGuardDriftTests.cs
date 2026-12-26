@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// the EC-SIZE family reaches NON-arithmetic statements through the generic fatal statement guard
-/// (<c>EcEmitter.FatalAmbientGates</c>), while ARITHMETIC statements own their §2023:14.7.5 shape in
+/// (<c>EcEmitter.Gates</c>), while ARITHMETIC statements own their §2023:14.7.5 shape in
 /// <c>SizeErrorScope.EmitArith</c>. The seam between the two is the <see cref="IArithmeticStatement"/> marker: a
 /// statement that carries a SIZE ERROR phrase and does not declare it would be guarded TWICE (its own dispatch and
 /// the guard's), and one that declares it without EmitArith would be guarded by nobody. The test below holds the

@@ -193,39 +193,39 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
   site of its own** while reading as wired: `ExceptionCatalog` carried its Table 13 row and
   `FlagConformancePass` asked `_turn.Enabled("EC-RANGE-INDEX", …)` in order to FLAG a SET, so a grep for the
   name returned four hits and none of them was a raise.
-- **THE RAISE RULE IS WRITTEN ONCE (`ExceptionEngine.FatalIfEnabled` / `NonfatalIfEnabled`).**
+- **THE RAISE RULE IS WRITTEN ONCE (`ExceptionEngine.RaiseIfEnabled`).**
   §2023:14.6.13.1.1 is ONE sentence — "if checking for an exception that occurs is not enabled, no exception condition
-  is raised" — applied once per (ambient checking flag, exception-name) pair, and that PAIR is declared in exactly
-  one place: `EcEmitter`'s `FatalAmbientGates` / `NonfatalAmbientGates`, which say which flag the statement guard
-  sets when a TURN enables the name. Every `ExceptionEngine.…Error` helper is therefore ONE expression naming its
-  pair — `public void SubscriptError(string detail) => FatalIfEnabled(BoundSubscriptChecking, "EC-BOUND-SUBSCRIPT",
-  detail);` — and never a hand-written copy of the gate/`Set`/throw shape (it was copied twenty-two times, and a
-  copy carrying a NEIGHBOUR's flag or the wrong `fatal:` argument read exactly like its siblings). **Adding a
-  condition** = a `CheckingFlags` field + a delegating engine property (+ its static shim forwarder) + a gate-table
-  row + a one-line helper. Nothing else.
+  is raised" — and everything it needs about a condition is ONE row of `ExceptionCatalog`: the exception-name, Table 13's
+  fatality, the `CheckedCondition` its raise site asks for (`EcInfo.Gate`), whether an operand throws it because the
+  compiler told it to (`EcInfo.ThrownByOperand`: EC-PROGRAM-NOT-FOUND, the EC-SIZE family) and where control goes after a
+  nonfatal one's procedure (`EcInfo.After`). `CheckingFlags` is one bit set over `CheckedCondition`; a raise site is
+  `RaiseIfEnabled(CheckedCondition.BoundSubscript, detail)`; the statement guard's list, `EcEmitter.Gates`, is the
+  catalog's rows. **Adding a condition** = a `CheckedCondition` member, that member on the catalog row, and the raise site.
+  The catalog refuses to load when a member has no row or two. A member of its own exists only where the raise
+  does more than the rule: the argument-error substitutes, `RefModViolation`, `PerformVaryingIndexError`.
 - **A VIOLATION THAT HAS NO RESULT TO RETURN ENDS THE RUN UNIT, AND WITH CHECKING OFF IT NAMES NO CONDITION.**
   Four sites cannot fall back to a lenient value when checking is off — a reference modification outside its item
-  (`RefModViolation`), a dereference of NULL (`DataPtrNullViolation`) or of an invalid address (`BoundPtrViolation`), and an
+  (`RefModViolation`), a dereference of NULL or of an invalid address (`Violation` with that condition), and an
   ALL subscript over no occurrence (`ArgumentFunctionViolation`, behind `IntrinsicArguments.RequireOccurrences` and
-  `IntrinsicArguments.RequireArguments`). Each is its `…Error` helper (the raise when enabled) followed by the ONE shared stop,
+  `IntrinsicArguments.RequireArguments`). Each is `RaiseIfEnabled` followed by the ONE shared stop,
   `UncheckedAbort`, a `CobolImplementorFatalException`: §2023:14.6.13.1.1 says that with checking not enabled "no exception
   condition is raised", and a `CobolFatalException` carrying the name would be selected by the emitted guard of an enclosing or
   activating statement that enables it (`catch … when (EcName == …)`), which would set the last exception status and run a USE
   declarative for a condition no element raised. The stop's text names the condition and says it was not raised. No
-  runtime source constructs a named `CobolFatalException` outside `FatalIfEnabled` or a listed, gated site.
+  runtime source constructs a named `CobolFatalException` outside `RaiseIfEnabled` or a listed, gated site.
 - **The EC-ARGUMENT-FUNCTION ambient statement gate.** Intrinsics render inline inside arbitrary expressions;
   threading a checked-mask through every runtime signature would fork each intrinsic into twins. Instead the guard
-  wraps the STATEMENT (`ExceptionState.ArgumentFunctionChecking` in the statement's checking scope + try/catch for the F3 dispatch), and
+  wraps the STATEMENT (`CheckedCondition.ArgumentFunction` in the statement's checking scope + try/catch for the F3 dispatch), and
   EVERY §2023:15.3 default-result site in the intrinsic runtime routes through `ExceptionState.ArgumentError` (raise
   when enabled, the documented default — 0 / one space — when off): `FromDouble` NaN/∞, FACTORIAL, MOD/REM zero
   divisor, NUMVAL/NUMVAL-C malformed, the CobolDate range checks, CHAR/ORD out-of-domain.
 - **THE AMBIENT FLAGS ARE A SCOPE, NEVER A SET/RESET PAIR.** Enablement belongs to the
   SOURCE TEXT of the executing statement (§2023:7.3.25.4 GR6; GR5 — a TURN inside a statement "applies to any
   succeeding statement … whether or not that succeeding statement is within the scope of the statement in which the
-  TURN directive is specified"); the `ExceptionState.<Flag>` bits are only how a raise site deep in the runtime
+  TURN directive is specified"); the `CheckingFlags` bits are only how a raise site deep in the runtime
   learns it. So there is ONE discipline, realized at every boundary: a statement guard SAVES the state
-  (`ExceptionState.SaveChecking`), sets its own flags, and RESTORES it in its `finally`
-  (`EcEmitter.OpenGateScope` → `RestoreChecking`) — never `= false`, which cleared an ENCLOSING guard's enable (an
+  (`ExceptionState.SaveChecking`), sets its own conditions, and RESTORES it in its `finally`
+  (`EcEmitter.GateScope` → `RestoreChecking`) — never `= false`, which cleared an ENCLOSING guard's enable (an
   inline-PERFORM's UNTIL stopped raising and the loop ran off the table). And wherever control reaches OTHER source
   statements while a guard's flags stand, those statements start from ALL-OFF (`PushAllCheckingOff` … `RestoreChecking`):
   a nested statement list (`EcEmitter.EnterNestedStatements` → `EnterCheckingBaseline`), a procedure range run by a
@@ -313,7 +313,7 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
   MOVE), `conformance:cases/_unassigned/pb230_class_numeric_image` (the shared predicate over zoned / signed / packed / binary windows).
 - **The float EC-DATA ambient statement gates (EC-DATA-NOT-FINITE / EC-DATA-OVERFLOW).** A float item's value is
   read inline in expressions, so — exactly like EC-ARGUMENT-FUNCTION / EC-BOUND-REF-MOD — the guard wraps the
-  STATEMENT (`FloatNotFiniteChecking` / `FloatOverflowChecking` in the statement's checking scope via `FatalAmbientGates` + the try/catch F3
+  STATEMENT (`CheckedCondition.DataNotFinite` / `DataOverflow` in the statement's checking scope via `EcEmitter.Gates` + the try/catch F3
   dispatch) and the runtime raise sites consult the flag. Both are **always-emitted** (the singular pattern —
   `CobolString.RefMod`, not an emit-time fork) so a directive-free build is byte-identical (the flag defaults OFF ⇒
   the wrap is a pass-through). **EC-DATA-NOT-FINITE (§2023:14.6.13.2 GR3)** is wrapped at the TWO float sending-read
@@ -434,7 +434,7 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
   subscript, an INVOKE argument, all rendered inline — and without a phrase "processing proceeds as specified in
   14.6.13.1.3". So `CobolSizeError` IS a `CobolFatalException` (its EcName the Table 13 level-3 name); the binder's
   ambient tail queries the family for every non-arithmetic statement (`EcNameSetBinder.EcWrap`) and `EcEmitter.
-  FatalAmbientGates` carries the four names with no flag (unconditional raise sites, like EC-PROGRAM-NOT-FOUND) — a checked
+  Gates` holds the four names as thrown by their operand (the guard sets nothing for them, like EC-PROGRAM-NOT-FOUND) — a checked
   IF / DISPLAY / MOVE gets the generic guard: status set, the F3 selection (USE F3 / the enclosing PERFORM's WHEN,
   #4/#5), RESUME or the abnormal termination (#7). ARITHMETIC statements are excluded from that guard by the
   structural marker `IArithmeticStatement` (every bound statement carrying a `SizeErrorPhrase`; `EmitArith` owns
@@ -840,7 +840,7 @@ the right consequence and was for a long time the ONLY one — EC-FLOW-USE exist
 Fatal default could never fire. The raise is written in `DispatchEmitter.EmitRunUseBody`, the ONE body every
 selection path reaches the active procedure through (`__IoCheck`, `__IoCheckEc`, `__EcDispatch`,
 `__EcObjDispatch`, the container's `__RunGlobalUse`, and the report engine's BEFORE REPORTING hook — a per-path
-copy is exactly how an arm comes to disagree), and it calls `ExceptionState.FlowUseError`, the same
+copy is exactly how an arm comes to disagree), and it calls `ExceptionState.RaiseIfEnabled(CheckedCondition.FlowUse, …)`, the same
 `FatalIfEnabled(flag, name, detail)` one-liner every other fatal condition uses. With checking enabled the fatal
 condition unwinds to the RAISING statement's own guard for the §2023:14.6.13.1.3 #5/#7 dispatch (a USE AFTER EXCEPTION
 CONDITION EC-FLOW-USE declarative and its RESUME, else abnormal termination); with checking off nothing is raised
@@ -965,7 +965,7 @@ homes, each read mechanically, never from a hand list:
 - **The implicit CLOSE of a CANCEL is the CANCEL's**:
   its EC-REPORT-NOT-TERMINATED (`§2023:14.9.6.4 GR5`) is decided by the CANCEL statement's checking, not the cancelled program's.
   The emitted `CloseFiles()` notes a close that completed on a file with an active report; `ProgramTable.Cancel` raises the notes
-  through the nonfatal ambient gate `ReportNotTerminatedChecking` once the CANCEL's own effects are complete. An INITIAL
+  through `RaiseIfEnabled(CheckedCondition.ReportNotTerminated, …)` once the CANCEL's own effects are complete. An INITIAL
   program's return runs the same `CloseFiles()` and raises nothing.
 - **A `RAISING` ACTIVE-CLASS reference with a FACTORY disagreement** is a syntax error from COBOL-2014 in an EXIT statement and from
   COBOL-2023 in GOBACK (`EcRaiseSite.ActiveClassFactoryAgreement`); before, it is bound as `EXCEPTION EC-OO-EXCEPTION` instead of
