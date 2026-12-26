@@ -138,23 +138,6 @@ public static class NamingConvention
     private static string AccessorSuffix(string propertyName) =>
         CsNames.IdentifierCharacters(CobolNames.UpperFold(propertyName));
 
-    // ── COBOL-word-derived synthesized C# names ────────────────────────────────────────────
-    // A synthesized member whose C# name EMBEDS a user-defined word lives in the same identifier space as the
-    // emitter's own fixed `__X` members (`__N` the paragraph count, `__pc`, `__V`, `__NEW`, `__PROP`, …). A family
-    // is collision-free only when it carries a NON-EMPTY TAG that no fixed emitter name starts with: the bare
-    // `"__" + WORD` shape (the old method-formal parameter name) let a LINKAGE formal named N become `__N` and
-    // shadow the paragraph-count constant (CS1628 inside the dispatch local function). The families are listed
-    // ONCE here; every emitter-fixed `__X` literal in the compiler sources falls outside every family, and no
-    // other site derives a `__` name from a user word.
-
-    /// <summary>Every COBOL-word-derived family prefix. Adding a family = one entry.</summary>
-    public static readonly IReadOnlyList<string> CobolWordDerivedPrefixes =
-    [
-        FormalParameterPrefix, AddressCarrierPrefix, InstanceFileKeyPrefix, CapacityRegisterPrefix,
-        DebugRegisterPrefix, SumCounterPrefix, "__GET_", "__SET_", FactoryClassPrefix, ClassNamedMethodPrefix,
-        ClassInterfacePrefix, FactoryInterfacePrefix, CopyClassPrefix, SuperTargetPrefix, SuperEntryPrefix,
-    ];
-
     /// <summary>A method formal's C# <c>ref</c> parameter (the carrier; the body reads the capturable LOCAL
     /// named <see cref="DataItem.ClrName"/>, and a C# local may not shadow a parameter — CS0136).</summary>
     public const string FormalParameterPrefix = "__formal_";

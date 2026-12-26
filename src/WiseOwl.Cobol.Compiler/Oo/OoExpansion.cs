@@ -507,26 +507,10 @@ internal static class OoExpansion
             ? e.CiteRuleFrom2002("§2002:12.2.7.3 GR8", "§2023:12.3.8.4 GR8", "§2014:12.3.7.3 GR8")
             : e.CiteRuleFrom2002("§2002:12.2.7.3 GR5", "§2023:12.3.8.4 GR5", "§2014:12.3.7.3 GR5");
 
-        /// <summary>GR5 and GR8 together, where a message speaks of the expansion of either.</summary>
-        public static string ExpansionEither(EditionInfo e) =>
-            e.CiteRuleFrom2002("§2002:12.2.7.3 GR5/GR8", "§2023:12.3.8.4 GR5/GR8", "§2014:12.3.7.3 GR5/GR8");
-
-        /// <summary>GR1 and GR5, with the user-defined words: an expansion cannot be created under the skeleton's own name.</summary>
-        public static string ExpansionGround(EditionInfo e) => e.CiteRuleFrom2002("§2002:12.2.7.3 GR1/GR5; §2002:8.3.1.1.1",
-            "§2023:12.3.8.4 GR1/GR5; §2023:8.3.2.2", "§2014:12.3.7.3 GR1/GR5; §2014:8.3.1.1.1");
-
         /// <summary>The parameterized class (§2023:9.3.12) or interface (§2023:9.3.13): two expansions of one name are one externalized name.</summary>
         public static string Identity(EditionInfo e, bool isInterface) => isInterface
             ? e.CiteRuleFrom2002("§2002:9.3.13", "§2023:9.3.13", "§2014:9.3.13")
             : e.CiteRuleFrom2002("§2002:9.3.12", "§2023:9.3.12", "§2014:9.3.12");
-
-        /// <summary>Both clauses, where a message speaks of a parameterized definition of either kind.</summary>
-        public static string IdentityEither(EditionInfo e) =>
-            e.CiteRuleFrom2002("§2002:9.3.12/§2002:9.3.13", "§2023:9.3.12/§2023:9.3.13", "§2014:9.3.12/§2014:9.3.13");
-
-        /// <summary>The scope of the class and interface names and the user-defined words they share: unique within a compilation group.</summary>
-        public static string UniqueName(EditionInfo e) => e.CiteRuleFrom2002("§2002:8.4.5.3 / §2002:8.3.1.1.1",
-            "§2023:8.4.6.4 / §2023:8.3.2.2", "§2014:8.4.5.3 / §2014:8.3.1.1.1");
     }
 
     /// <summary>The rules of a parameterized definition's header that <c>AddSkeleton</c> asks, each cited in the edition the program

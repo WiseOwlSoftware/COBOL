@@ -119,52 +119,6 @@ internal static class IntegerOperandRules
             ? IntegerSlot.Zero("ISO §2023:13.18.35.3 SR3")
             : IntegerSlot.Default;
 
-    /// <summary>⛔ EVERY grammar rule that may still spell a BARE <c>integerLiteral</c>, each with the REASON a constant-name
-    /// does not need the <c>integerOperand</c> rule there ISO §2023:13.10.3 SR2 —
-    /// "constant-name-1 may be used anywhere that a format specifies a literal of the class and category of
-    /// constant-name-1" — makes every <c>integer-n</c> (§2023:5.5 SR1) a position a constant-name stands in, so a clause that
-    /// prints an <c>integer-n</c> writes <c>integerOperand</c> and this table is where the exceptions are argued, never
-    /// the default. <c>IntegerOperandSlotDriftTests</c> derives the rules that write a bare <c>integerLiteral</c> from the
-    /// generated parser and holds them to THIS set in both directions: a new clause that forgets <c>integerOperand</c>
-    /// is red until it is either fixed or argued here.</summary>
-    internal static readonly IReadOnlyDictionary<Type, string> LiteralOnlySlots = new Dictionary<Type, string>
-    {
-        [typeof(Core.SendAdvancingPhraseContext)] =
-            "the phrase's identifier-3 alternative is a sendingIdentifier, whose dataReference reads a constant-name (WRITE's writeBeforeAfter is the same shape)",
-        [typeof(Core.MemorySizeClauseContext)] = Removed85,
-        [typeof(Core.SegmentLimitClauseContext)] = Removed85,
-        [typeof(Core.MultipleFileTapeEntryContext)] = Removed85,
-        [typeof(Core.RerunEveryContext)] = Removed85,
-        [typeof(Core.SymbolicCharacterEntryContext)] =
-            "the entry's FIRST alternative, the literal ordinals every program wrote before constant entries existed, listed "
-            + "first so that such a program parses exactly as it did; its second and third alternatives write integerOperand "
-            + "and bare words (SpecialNamesBinder.SymbolicClauseOperands), because a constant-name ordinal is the same kind of token as "
-            + "the next symbolic-character-1 and only the constant table tells them apart",
-        [typeof(Core.SectionDefinitionContext)] = "the 1985 Segmentation module's priority-number, not an integer-n; deleted at 2002",
-        [typeof(Core.DeclarativeSectionContext)] = "the 1985 Segmentation module's priority-number, not an integer-n; deleted at 2002",
-        [typeof(Core.ScreenLineClauseContext)] = DataNameOrInteger,
-        [typeof(Core.ScreenColumnClauseContext)] = DataNameOrInteger,
-        [typeof(Core.ScreenForegroundColorClauseContext)] = DataNameOrInteger,
-        [typeof(Core.ScreenBackgroundColorClauseContext)] = DataNameOrInteger,
-        [typeof(Core.ScreenPositionLegContext)] = DataNameOrInteger,
-        [typeof(Core.LinageClauseContext)] = DataNameOrInteger,
-        [typeof(Core.LinageFootingPhraseContext)] = DataNameOrInteger,
-        [typeof(Core.LinageLinesAtTopPhraseContext)] = DataNameOrInteger,
-        [typeof(Core.LinageLinesAtBottomPhraseContext)] = DataNameOrInteger,
-        [typeof(Core.PerformTimesContext)] = DataNameOrInteger,
-        [typeof(Core.WriteBeforeAfterContext)] = DataNameOrInteger,
-    };
-
-    private const string Removed85 =
-        "an X3.23-1985 element ISO 2002 deleted; CONSTANT entries first exist at 2002 (constant-entry-2002), so no edition "
-        + "holds both the clause and a constant-name to stand in it";
-
-    private const string DataNameOrInteger =
-        "the format prints 'data-name-1 or integer-1': a constant-name parses as the dataReference arm and the binder reads "
-        + "the constant's integer there (LINAGE, PERFORM TIMES, the LINE, COLUMN and color clauses of a screen description entry "
-        + "and the AT phrase of ACCEPT and DISPLAY: IntegerOperandConstants.ConstantIntegerText; WRITE ADVANCING: "
-        + "LiteralOperandBinder's constant substitution)";
-
     /// <summary>⛔ The grammar rules whose <c>integer-n</c> is NOT bound into the compiler's model as an
     /// <see cref="int"/>, because its value is meaningful at any magnitude and is carried at full width:
     /// <list type="bullet">
