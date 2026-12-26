@@ -43,18 +43,19 @@ using WiseOwl.Cobol.Frontend.Expressions;
 internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
 {
     /// <summary>FUNCTION call in an expression position (the <c>BindPrimary</c> hook). A trailing
-    /// <c>refModPart</c> reference-modifies the RESULT (ISO §2023:8.4.3.3.3 SR2).</summary>
-    public BoundExpr BindIntrinsic(Core.FunctionCallContext fc)
+    /// <c>refModPart</c> reference-modifies the RESULT (ISO §2023:8.4.3.3.3 SR2), unless <paramref name="resultModified"/> is false: the
+    /// object of a property is the function's value, and a modifier written after it is the property value's (§2023:8.4.3.1.4 GR1g).</summary>
+    public BoundExpr BindIntrinsic(Core.FunctionCallContext fc, bool resultModified = true)
     {
         using var _ = ctx.Edition.At(fc);   // a rule of the function stands at the function-identifier
         // A numeric or integer function that is an operation of its own binds under the arithmetic its own operands put in
         // force (§2002:8.8.1.3; BinderContext.OperationArithmetic), and carries it to the renderer.
-        if (ctx.OperationArithmetic(fc) is not { } native) return BindIntrinsicCall(fc).PlacedAt(fc);
+        if (ctx.OperationArithmetic(fc) is not { } native) return BindIntrinsicCall(fc, resultModified).PlacedAt(fc);
         using var arithmetic = ctx.InOperationArithmetic(native);
-        return (BindIntrinsicCall(fc) with { NativeArithmeticOperation = native }).PlacedAt(fc);
+        return (BindIntrinsicCall(fc, resultModified) with { NativeArithmeticOperation = native }).PlacedAt(fc);
     }
 
-    private BoundExpr BindIntrinsicCall(Core.FunctionCallContext fc)
+    private BoundExpr BindIntrinsicCall(Core.FunctionCallContext fc, bool resultModified)
     {
         // The KEYWORD-OMITTED alternative for a reserved intrinsic name (RANDOM / SIGN / SUM —
         // §2023:8.9-reserved words that are also §2023:8.11 intrinsic function names). §2023:8.4.3.2.3 SR2 permits the omission
@@ -93,7 +94,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             var args = sp is null ? [] : ArgumentsOf(sp);
             return args is null
                 ? BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {fn} arguments")
-                : FinishIntrinsic(fc, BindIntrinsicCore(fc, fw, reservedToken, args), fn);
+                : FinishIntrinsic(fc, BindIntrinsicCore(fc, fw, reservedToken, args), fn, resultModified);
         }
         IToken nameToken = fc.functionName().Start;
         var functionWord = FunctionWord.OfToken(nameToken, ctx.CobolWords);
@@ -118,7 +119,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, display);
         }
         return ReadArguments(fc.functionArgList)
-            ? FinishIntrinsic(fc, BindIntrinsicCore(fc, functionWord, nameToken, fc.functionArgList()?.functionArgument() ?? []), display)
+            ? FinishIntrinsic(fc, BindIntrinsicCore(fc, functionWord, nameToken, fc.functionArgList()?.functionArgument() ?? []), display, resultModified)
             : BoundFailure.Refused<BoundExprError>(ctx.Edition, $"{display} arguments");
     }
 
@@ -244,11 +245,10 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// <summary>The tail both <c>functionCall</c> alternatives share: the §2023:8.4.3.3.3 ref-mod on the RESULT.
     /// Shared so the FUNCTION-keyword form and the reserved-name keyword-omitted form cannot
     /// drift apart on SR2/SR3/SR6.</summary>
-    private BoundExpr FinishIntrinsic(Core.FunctionCallContext fc, BoundExpr call, string display)
+    private BoundExpr FinishIntrinsic(Core.FunctionCallContext fc, BoundExpr call, string display, bool resultModified)
     {
         if (call is BoundNumRef { Place.Item: { } returned }) ctx.Data.State.ResolvedOperands.RecordResult(fc, returned);
-        var refMods = fc.refModPart();
-        if (refMods.Length == 0) return call;
+        if (!resultModified || fc.refModPart() is not { Length: > 0 } refMods) return call;
         // §2023:8.4.3.3.3 SR3, enforced by the ONE count screen rather than by the grammar's arity, so that a function
         // result, an inline invocation and a data reference report the SAME diagnostic.
         if (!ctx.Refs.RefMods.ScreenRefModCount(refMods.Length, fc, display))
@@ -400,10 +400,10 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
               + $"function-pointer data item ({rule})";
     }
 
-    /// <summary>Is <paramref name="dref"/> a function-identifier written without the word FUNCTION (ISO §2023:8.4.3.2.3 SR2)? The
+    /// <summary>Is <paramref name="reference"/> a function-identifier written without the word FUNCTION (ISO §2023:8.4.3.2.3 SR2)? The
     /// classification of <see cref="KeywordOmittedFunction"/> alone (<see cref="KeywordOmittedFunctionName"/>): nothing is bound and nothing is
     /// reported, for a position that refuses the format before it reads the operand (a receiving operand, SR1).</summary>
-    internal bool IsKeywordOmittedFunction(Core.DataReferenceContext dref) => KeywordOmittedFunctionName(dref) is not null;
+    internal bool IsKeywordOmittedFunction(WrittenReference reference) => KeywordOmittedFunctionName(reference) is not null;
 
     /// <summary>⛔ THE ONE DIAGNOSTIC-FREE ANSWER TO "WHICH USER FUNCTION DOES THIS FUNCTION-IDENTIFIER ACTIVATE": the signature of
     /// the REPOSITORY-declared user function or the containing function itself (function-prototype-name-1) and of a
@@ -432,10 +432,10 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// SR2), or null: the diagnostic-free question a routing predicate or an argument reduction asks before anything is bound, over the
     /// suffix shapes and the names <see cref="KeywordOmittedFunction"/> binds. A catalogued function the REPOSITORY does not
     /// declare is not answered: that reference is the binder's to refuse.</summary>
-    internal IToken? KeywordOmittedFunctionName(Core.DataReferenceContext dref)
+    internal IToken? KeywordOmittedFunctionName(WrittenReference reference)
     {
         if (!ConstructRegistry.IsAvailable(ctx.Edition.Edition, Constructs.RepositoryFunction2002)
-            || dref.cobolWord() is not { } word || !FunctionSuffixes.TryRead(dref, out var suffixes)) return null;
+            || reference.Head is not { } word || !FunctionSuffixes.TryRead(reference, out var suffixes)) return null;
         var name = word.Start;
         if (suffixes.Arguments is not null && FunctionPointerNamed(name, report: false) is not null) return name;
         var functionWord = FunctionWord.OfToken(name, ctx.CobolWords);
@@ -461,7 +461,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// an irreducible ambiguity with subscripted <c>dataReference</c>). Data-item-safe: a name that ALSO resolves
     /// to a declared data item stays a subscript (a data item wins — zero regression). Called at the two
     /// dataReference chokepoints (<see cref="RefExpr"/> / <see cref="FieldOperand"/>). Null = not one.</summary>
-    public BoundExpr? KeywordOmittedFunction(Core.DataReferenceContext dref)
+    public BoundExpr? KeywordOmittedFunction(WrittenReference reference)
     {
         // Keyword omission via the REPOSITORY FUNCTION specifier is a COBOL-2002 introduction (§2023:12.3.8) — below
         // 2002 the routing is inert, so the 85/NIST surface is byte-invariant (a lone name(args) stays a data
@@ -469,7 +469,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // the construct catalogue row of the declaration that licenses the omission: the entry's own gate
         // (VersionConformancePass ParseArm.VisitRepositoryEntry) and this route read ONE fact, not two copies of 2002.
         if (!ConstructRegistry.IsAvailable(ctx.Edition.Edition, Constructs.RepositoryFunction2002)) return null;
-        if (dref.cobolWord() is not { } cw) return null;                    // special registers (LINAGE/LINE/PAGE-COUNTER) are never functions
+        if (reference.Head is not { } cw) return null;                    // special registers (LINAGE/LINE/PAGE-COUNTER) are never functions
         // ⛔ ZERO SUFFIXES IS A LEGAL FORM, and requiring exactly one made every ZERO-ARGUMENT intrinsic
         // unreachable in the keyword-omitted form. §2023:15.21.2's general format is
         // `FUNCTION CURRENT-DATE` with no parentheses at all, so with the keyword omitted it is a BARE NAME —
@@ -493,7 +493,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // Anything else — two argument lists, a qualification, a second ref-mod (§2023:8.4.3.3.3 SR3) — is not a function
         // reference and stays a data reference, which reports through the ordinary unresolved-name path rather than being turned
         // into a function-arity error here.
-        if (!FunctionSuffixes.TryRead(dref, out var suffixes)) return null;
+        if (!FunctionSuffixes.TryRead(reference, out var suffixes)) return null;
         var sp = suffixes.Arguments;
         var capturedRefMod = sp is null ? suffixes.ResultRefMod : null;   // `name (start:len)` — a zero-argument result
         var tailRefMod = sp is null ? null : suffixes.ResultRefMod;       // `name (args) (start:len)`
@@ -532,8 +532,8 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // E (COBOL1543 is not drawn for a class or a formal spelled like a zero-argument intrinsic).
         // So are an index-name, a constant-name, a symbolic-character and a report's VARYING counter: the forms ClassifyBareReference asks for next.
         if (!repositoryIntrinsic && (ctx.Symbols.DeclaresDataName(name, ctx.ActiveScope)
-            || host.Expr.NamesAnotherForm(dref)
-            || host.OoClasses?.Names.Lookup(dref, cw, Compiler.Oo.OoNameWant.Either)
+            || host.Expr.NamesAnotherForm(reference)
+            || host.OoClasses?.Names.Lookup(reference.Node, cw, Compiler.Oo.OoNameWant.Either)
                 is { Ok: true } or { IsFormal: true }))
             return null;
         if (!declaredFn)
@@ -580,7 +580,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             // reference: for a name that merely COLLIDES with the catalog, the ordinary unresolved-name path
             // is the honest verdict, not an arity error about a function never intended.
             if (!catalogued || sig.MinArgs != 0) return null;
-            var bare = BindIntrinsicCore(dref, functionWord, cw.Start, []);
+            var bare = BindIntrinsicCore(reference.Whole, functionWord, cw.Start, []);
             // `CURRENT-DATE (1:8)` — the parenthesis carries a colon, so it is a reference modification of the
             // RESULT, not an argument list: SR6 was answered above (a zero-argument
             // definition permits none), so the group is applied to the result exactly as the FUNCTION-keyword
@@ -590,10 +590,10 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                 : ResultRefMod(bare, capturedRefMod, name));
         }
         // A numeric or integer intrinsic that is an operation of its own binds under its own arithmetic, as BindIntrinsic's does.
-        bool? native = ctx.OperationArithmetic(dref);
+        bool? native = ctx.OperationArithmetic(reference.Node);
         using var arithmetic = native is { } ofItsOwn ? ctx.InOperationArithmetic(ofItsOwn) : (Scoped<bool>.RestoreScope?)null;
         var call = ArgumentsOf(sp) is { } args
-            ? BindIntrinsicCore(dref, functionWord, cw.Start, args) is var bound && native is not null
+            ? BindIntrinsicCore(reference.Whole, functionWord, cw.Start, args) is var bound && native is not null
                 ? bound with { NativeArithmeticOperation = native } : bound
             : BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name} arguments");
         return Activated(tailRefMod is null
@@ -604,8 +604,9 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // is made so the migration-flag pass (§2023:7.3.14.4 GR4b) need not re-derive it from syntax.
         BoundExpr Activated(BoundExpr result)
         {
-            ctx.Data.State.ActivationSites.Add(dref);
-            if (result is BoundNumRef { Place.Item: { } returned }) ctx.Data.State.ResolvedOperands.RecordResult(dref, returned);
+            if (reference.Whole is not { } whole) return result;
+            ctx.Data.State.ActivationSites.Add(whole);
+            if (result is BoundNumRef { Place.Item: { } returned }) ctx.Data.State.ResolvedOperands.RecordResult(whole, returned);
             return result;
         }
     }
@@ -666,7 +667,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// <summary>Bind one FUNCTION reference from its name + argument parse trees (shared by the FUNCTION-keyword
     /// entry, the keyword-omitted re-parse, and — through <c>BindExpr</c>'s <c>BindPrimary</c> — every nested
     /// FUNCTION recursion).</summary>
-    private BoundExpr BindIntrinsicCore(ParserRuleContext reference, FunctionWord word, IToken written,
+    private BoundExpr BindIntrinsicCore(ParserRuleContext? reference, FunctionWord word, IToken written,
         IReadOnlyList<Core.FunctionArgumentContext> argCtxs)
     {
         // ⛔ THE ONE POINT EVERY BOUND FUNCTION RESULT PASSES (the FUNCTION-keyword entry, the reserved-name and the
@@ -686,7 +687,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         if (result is BoundNumLiteral folded)
             result = folded with { FunctionValue = true, DecimalSeparator = ctx.Data.State.Configuration.DecimalSeparator };
         // What the reference names and the value it has, for the reader that asks a parse node after binding (the migration flags).
-        if (IntrinsicNamedBy(word, written) is { } intrinsic)
+        if (reference is not null && IntrinsicNamedBy(word, written) is { } intrinsic)
             ctx.Data.State.ResolvedOperands.RecordIntrinsic(reference, new(intrinsic, OperandOf(result, functionValue: true)));
         RecordKeywordArguments(argCtxs);
         return result;

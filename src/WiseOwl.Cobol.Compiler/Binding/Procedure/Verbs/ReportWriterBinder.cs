@@ -473,9 +473,8 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
     /// may be referenced only within its entry or a subordinate entry). Asked by the operand and expression binders
     /// right after the report counters, ahead of name resolution: a counter is "not defined elsewhere in the source
     /// element" (SR2), so no ordinary name can answer the word.</summary>
-    public BoundExpr? VaryingExpr(Core.DataReferenceContext dref) =>
-        ctx.Refs.VaryingScope is not null && dref.dataReferenceSuffix().Length == 0
-            && dref.cobolWord() is { } w
+    public BoundExpr? VaryingExpr(WrittenReference reference) =>
+        ctx.Refs.VaryingScope is not null && reference is { IsBareWord: true, Head: { } w }
             && ctx.Data.Symbols.Identify(w, NameClasses.VaryingCounter, report: true, reportSite: ctx.Refs.ReportSite)?.Symbol
                 is { } counter
             ? new BoundVaryingCounterRef(counter.Local) : null;

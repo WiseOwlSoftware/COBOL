@@ -31,20 +31,37 @@ internal readonly struct WrittenReference
 {
     private readonly WrittenPart[]? _parts;
     private readonly string[]? _qualifiers;
+    private readonly IToken? _stop;
 
     internal WrittenReference(Core.DataReferenceContext written, WrittenPart[]? parts)
     {
-        Node = written;
+        Node = Whole = written;
         Head = written.cobolWord();
         _parts = parts;
         _qualifiers = QualifierWords(parts);
     }
 
+    /// <summary>A slice: <paramref name="head"/> and <paramref name="parts"/> of a reference, written at <paramref name="node"/> and ending
+    /// at <paramref name="stop"/>.</summary>
+    private WrittenReference(ParserRuleContext node, Core.CobolWordContext head, WrittenPart[] parts, IToken stop)
+    {
+        Node = node;
+        Head = head;
+        _parts = parts.Length == 0 ? null : parts;
+        _qualifiers = QualifierWords(_parts);
+        _stop = stop;
+    }
+
     /// <summary>The reference written at <paramref name="written"/>, decomposed (<see cref="ReferenceResolver.ReadWritten"/>).</summary>
     public static implicit operator WrittenReference(Core.DataReferenceContext written) => ReferenceResolver.ReadWritten(written);
 
-    /// <summary>The node the programmer wrote: where a report about the reference stands, and what <see cref="ReferenceReports"/> counts one report by.</summary>
-    public Core.DataReferenceContext Node { get; }
+    /// <summary>The node the programmer wrote the reference at: where a report about it stands, and what <see cref="ReferenceReports"/> counts one
+    /// report by.</summary>
+    public ParserRuleContext Node { get; }
+
+    /// <summary>The whole <c>dataReference</c> this value decomposes, or null for a slice of one: a fact about what a parse node names
+    /// (<see cref="ResolvedOperands"/>) is the whole reference's, never a part's.</summary>
+    public Core.DataReferenceContext? Whole { get; }
 
     /// <summary>The word the reference begins with; null for a counter register, which names no word, and for a parse-error recovery node.</summary>
     public Core.CobolWordContext? Head { get; }
@@ -68,6 +85,68 @@ internal readonly struct WrittenReference
 
     /// <summary>The OF/IN qualifiers' words, inner → outer; empty for an unqualified reference.</summary>
     public IReadOnlyList<string> Qualifiers => _qualifiers ?? [];
+
+    /// <summary>The last word of the reference when it is a qualifier written with IN and carries no subscript or modifier, else null: the words
+    /// the phrase <c>IN alphabet-name-1</c> of a THROUGH range is parsed as after an identifier.</summary>
+    public Core.CobolWordContext? TrailingInWord => Parts is [.., { ByIn: true, Node: Core.CobolWordContext word }] ? word : null;
+
+    /// <summary>The slice of this reference without its last qualifier (<see cref="TrailingInWord"/>): the reference the programmer wrote when the
+    /// symbols show that the word belongs to the enclosing construct.</summary>
+    public WrittenReference WithoutTrailingWord()
+    {
+        var kept = Parts[..^1].ToArray();
+        return new(Node, Head!, kept, kept is [.., var last] ? last.Node.Stop : Head!.Stop);
+    }
+
+    /// <summary>The slice that is identifier-3 of a property reference written as a word chain: the reference less its head word (the
+    /// property-name) and its reference modifiers (§2023:8.4.3.1.4 GR1g applies them to the property's value, last), keeping every
+    /// qualifier, the subscripts and a trailing non-word object. It is written at its own first word. Null when no qualifier follows the
+    /// head, so identifier-3 is the non-word object alone.</summary>
+    public WrittenReference? ObjectOfProperty()
+    {
+        var parts = Parts;
+        int first = 0;
+        while (first < parts.Length && parts[first].Node is not Core.CobolWordContext) first++;
+        if (first == parts.Length) return null;
+        var kept = new List<WrittenPart>(parts.Length);
+        foreach (var part in parts[(first + 1)..])
+            if (part.Node is not Core.RefModPartContext) kept.Add(part);
+        var head = (Core.CobolWordContext)parts[first].Node;
+        return new WrittenReference(head, head, [.. kept], kept is [.., var last] ? StopWithoutResultRefMods(last.Node) : head.Stop);
+    }
+
+    /// <summary>The slice that is the subject of the object view this reference ends in: the head word, the parts before the view and
+    /// the view's own operand, <paramref name="term"/>, as the last qualifier (<c>A OF G AS C</c> is a view of <c>A OF G</c>).</summary>
+    public WrittenReference SubjectOfView(WrittenReference term)
+    {
+        var parts = new List<WrittenPart>();
+        foreach (var part in Parts)
+        {
+            if (part.Node is Core.PropertyObjectContext) break;
+            parts.Add(part);
+        }
+        parts.Add(new WrittenPart(term.Head!));
+        parts.AddRange(term.Parts);
+        return new(Node, Head!, [.. parts], term.Stop);
+    }
+
+    /// <summary>The non-word object (<see cref="PropertyObject"/>) as written, without its OF: with the reference modifiers of a function's
+    /// result where this reference has them, and without them where it is a slice that does not.</summary>
+    public string ObjectText
+    {
+        get
+        {
+            var written = PropertyObject!;
+            var last = RefModPart is null ? StopWithoutResultRefMods(written) : written.Stop;
+            return WrittenSource.Of(written.Start, last)[written.OF().Symbol.Text.Length..].Trim();
+        }
+    }
+
+    /// <summary>The last token of <paramref name="part"/>, a function object's result modifiers left out.</summary>
+    private static IToken StopWithoutResultRefMods(ParserRuleContext part) =>
+        part is Core.PropertyObjectContext written && ObjectPropertyResolver.ResultRefModsOf(written) is [var first, ..]
+            ? written.functionCall().FNARG_RPAREN().Symbol
+            : part.Stop;
 
     /// <summary>True when the first qualifier is written with IN: an object property prints OF alone (§2023:8.4.3.9.2).</summary>
     public bool FirstQualifierByIn
@@ -125,7 +204,10 @@ internal readonly struct WrittenReference
     }
 
     /// <summary>The reference as the source spells it (<see cref="WrittenSource"/>).</summary>
-    public string Text => WrittenSource.Of(Node);
+    public string Text => _stop is null ? WrittenSource.Of(Node) : WrittenSource.Of(Head!.Start, _stop);
+
+    /// <summary>The last token of the reference.</summary>
+    public IToken Stop => _stop ?? Node.Stop;
 
     private T? First<T>() where T : ParserRuleContext
     {

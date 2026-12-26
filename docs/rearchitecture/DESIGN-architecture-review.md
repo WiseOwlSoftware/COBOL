@@ -1076,12 +1076,15 @@ builds those windows over `StatementLocal` positions.
 *The written reference is the funnel's input.* `ReferenceResolver.ReadWritten` is the one decomposition of a
 written reference, and the funnel reads the suffix chain only through it: `WrittenReference` (`Binding/WrittenReference.cs`), an
 immutable value every funnel member takes, carries the head word, then each part in written order (a qualifier's word, a
-subscript list, a reference modifier, the property object), and the node the programmer
-wrote, which is the key of `ReferenceReports`. A parsed `dataReference` converts to it, so a caller passes the node. A reference the resolved symbols split (a THROUGH range's alphabet-name, the
-subject of an object view, identifier-3 of a property reference, a function result's reference modifier) is a SLICE of that
-value and never a new parse node: no binder constructs a generated context for a data reference.
-The steps, each a note of the register: the model complete and the funnel reading through it; the trailing-qualifier
-slice; then the object-property slices, the report key and the ban.
+subscript list, a reference modifier, the property object), and the node the programmer wrote it at. A parsed `dataReference`
+converts to it, so a caller passes the node. A reference the resolved symbols split is a SLICE of that value and never a new
+parse node: `WithoutTrailingWord` (a THROUGH range's alphabet-name), `SubjectOfView` (the subject of an object view),
+`ObjectOfProperty` (identifier-3 of a property reference); a function result's reference modifier is the property's, so the object
+is bound without it (`IntrinsicBinder.BindIntrinsic`, `resultModified`). A slice's node, the key of `ReferenceReports`, is the node
+the programmer wrote it at: the data reference for a slice that keeps the head word, the qualifier's word for identifier-3, because
+the property reference and its object each have reports of their own (`SET P IN LK TO O` breaks a rule at each). `Whole` is null for
+a slice: a fact recorded about a parse node (`ResolvedOperands`, `ActivationSites`) is the whole reference's. No binder constructs a
+generated context for a data reference (semgrep rule `wiseowl-cobol-no-constructed-reference-context`).
 
 **(5) `WiseOwl.Cobol.Binding.Procedure.IntrinsicBinder`** (one file; its hand `case Bound…` arms are counted
 by its Extract note); with `IntrinsicArgumentRules` and `IntrinsicCatalog` (a table written as

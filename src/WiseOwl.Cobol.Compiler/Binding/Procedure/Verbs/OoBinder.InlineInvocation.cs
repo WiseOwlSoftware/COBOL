@@ -256,7 +256,7 @@ internal sealed partial class OoBinder
         // asks it too, and it never reaches the receiver dispatch a second time.
         Place? chained = null;
         if (OoBindComputedAtom(target) is { } computed
-            && (chained = OoObjectReferenceTemporary(computed, target, DiagnosticCatalog.InlineInvocationReceiver.Code,
+            && (chained = OoObjectReferenceTemporary(computed, target, WrittenSource.Of(target), DiagnosticCatalog.InlineInvocationReceiver.Code,
                 $"an inline method invocation's identifier-1 shall be of class object ({InlineReceiverRule})")) is null)
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, "inline method invocation through a non-object identifier-1");
         // The receiver AS WRITTEN (spaces kept), which every diagnostic about a chained receiver names — never the

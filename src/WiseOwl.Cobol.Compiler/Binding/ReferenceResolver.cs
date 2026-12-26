@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
-using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions.Diagnostics;
@@ -93,32 +92,6 @@ public sealed class ReferenceResolver
 
     /// <summary>The ONE-REPORT-PER-REFERENCE ledger this resolver and its <see cref="Prober"/> share.</summary>
     internal ReferenceReports Reports { get; }
-    /// <summary>A SYNTHETIC copy of <paramref name="dref"/> without its LAST <c>dataReferenceSuffix</c> — for a
-    /// caller whose resolved SYMBOL has shown that the trailing word the parser attached as a qualifier belongs to
-    /// the enclosing construct instead (a THROUGH range's <c>IN alphabet-name-1</c>). The copy ADOPTS
-    /// the original children (the <c>BinderDriver.Reparent</c> technique) and never mutates the parse tree, so every
-    /// resolver walk — each reads <c>dataReferenceSuffix()</c> off the node it is handed — sees the reference the
-    /// symbol decided, with no second resolution path to keep in step.</summary>
-    internal static Core.DataReferenceContext WithoutTrailingSuffix(Core.DataReferenceContext dref)
-    {
-        var cut = new Core.DataReferenceContext(dref.Parent as ParserRuleContext, dref.invokingState);
-        int keep = dref.ChildCount - 1;
-        for (int i = 0; i < keep; i++)
-            switch (dref.GetChild(i))
-            {
-                case ParserRuleContext rc: cut.AddChild(rc); break;
-                case ITerminalNode t: cut.AddChild(t); break;
-            }
-        cut.Start = dref.Start;
-        cut.Stop = dref.GetChild(keep - 1) switch
-        {
-            ParserRuleContext rc => rc.Stop,
-            ITerminalNode t => t.Symbol,
-            _ => dref.Start,
-        };
-        return cut;
-    }
-
     /// <summary>Resolve <paramref name="reference"/> to a <see cref="Place"/>, or <see langword="null"/> if unsupported
     /// here — the DEMANDING form: a name that identifies NO declared item reports <c>COBOL1639</c> (kb/Work
     /// R30 — §2023:8.4.2.1: "a statement shall contain a reference that uniquely identifies that resource"; before
@@ -459,7 +432,7 @@ public sealed class ReferenceResolver
         // to BoundLinageCounterRef / BoundReportCounterRef (StatementBinder.ReportWriter.cs). The early return is
         // LOAD-BEARING for the QUALIFIED form (`LINAGE-COUNTER OF file`, `LINE-COUNTER OF report`): there
         // the leading word is the FILE-/REPORT-NAME qualifier and would otherwise mis-resolve here as a base data-name.
-        if (reference.Node.Register() != SpecialRegister.None) return Ends(Deferred(DeferredShape.UnroutedSpecialRegister));
+        if (reference.Whole?.Register() is not (null or SpecialRegister.None)) return Ends(Deferred(DeferredShape.UnroutedSpecialRegister));
         // No base word outside a special register is a parse-error recovery node: the parser reported it.
         if (reference.Head is null) return Ends(Refused());
         // Its name and qualifiers as the symbol table keys them, the head word read off its token once, here, for every arm below.
@@ -502,7 +475,7 @@ public sealed class ReferenceResolver
             && _data.Symbols.Identify(reference.Head, NameClasses.DebugRegister, report) is { Symbol: var dbg })
         {
             if (!RefMods.ScreenRefModCount(reference.RefModCount, reference.Node, name)) return Ends(Refused());
-            if (Site is not null) _data.State.ResolvedOperands.RecordItem(reference.Node, dbg.RegisterItem);   // the register, also where an entry takes its name in error
+            if (Site is not null && reference.Whole is { } whole) _data.State.ResolvedOperands.RecordItem(whole, dbg.RegisterItem);   // the register, also where an entry takes its name in error
             return new Identified(null, dbg.RegisterItem, [], dbg);
         }
 
@@ -548,7 +521,7 @@ public sealed class ReferenceResolver
         {
             if (ObjectProperties.ViewOfQualifiedItem(reference, report) is { } viewOfItem) return Ends(viewOfItem);
             var (temp, final) = ObjectProperties.ResolveObjectProperty(reference);
-            if (temp is { } property && report && Site is not null) _data.State.ResolvedOperands.RecordResult(reference.Node, property);
+            if (temp is { } property && report && Site is not null && reference.Whole is { } activation) _data.State.ResolvedOperands.RecordResult(activation, property);
             if (final is not null) return Ends(final);
             objectProperty = (item = temp) is not null;
         }
@@ -565,7 +538,7 @@ public sealed class ReferenceResolver
         {
             // The declaration this written reference names, recorded where the procedure binder decides it:
             // a post-bind reader asks the node, never the name again.
-            if (Site is not null) _data.State.ResolvedOperands.RecordItem(reference.Node, item);
+            if (Site is not null && reference.Whole is { } whole) _data.State.ResolvedOperands.RecordItem(whole, item);
             if (report) Names.ScreenLinkageReference(reference, item);
             if (Subscripts.ReadSubscripts(reference, item, out var subscripts) is { } subscriptFailure)
                 return Ends(subscriptFailure);

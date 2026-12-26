@@ -1972,7 +1972,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                         CheckContentEntryConnective(value, validPhrase, subject);
                     // `[ IN alphabet-name-1 ]`, IN optional — decided BEFORE the operand loop,
                     // because with IN omitted the parser has handed the word in AS the last operand.
-                    var (alphaWord, alphaOperand) = RangeAlphabetPhraseOf(value);
+                    var (alphaWord, alphaOperand, highWord) = RangeAlphabetPhraseOf(value);
                     string? alphaName = alphaWord?.GetText();
                     string alphaNameWritten = WrittenSource.Of(alphaWord, "");
                     foreach (var vi in value.valueItem())
@@ -2021,7 +2021,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                             // NULL = the operand is not a literal position at all and has been reported;
                             // the range binds nothing rather than storing a raw word.
                             string? rawLo = RawValueOperandText(range.valueClauseOperand(0), subject);
-                            string? rawHi = RawValueOperandText(range.valueClauseOperand(1), subject);
+                            string? rawHi = RawValueOperandText(range.valueClauseOperand(1), subject, word: vi == value.valueItem()[^1] ? highWord : null);
                             if (rawLo is null || rawHi is null) continue;
                             // ⛔ NATIONAL IS NOT EXCLUDED FROM THE CATEGORY FUNNEL, and that is half of the
                             // national THROUGH rule rather than an afterthought: a national range kept
@@ -2057,7 +2057,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                                 // Fold ONCE (a §2023:8.8.3 concat folds in RawValueOperandText) so the category
                                 // check and the stored value share one text without double diagnostics.
                                 // NULL = a non-literal operand, already reported.
-                                if (RawValueOperandText(op, subject) is not { } raw) continue;
+                                if (RawValueOperandText(op, subject, word: vi == value.valueItem()[^1] && op == vi.valueClauseOperand()[^1] ? highWord : null) is not { } raw) continue;
                                 if (parent.OperandPic is { } sp)
                                     raw = ValueLiterals.ScreenValueLiteral(sp, raw, subject,
                                         ValueSubject.ForConditionName(sp, Edition.Edition));
@@ -2146,35 +2146,27 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// <para>⛔ AND THE IN SPELLING HAS THE SAME AMBIGUITY THE EVALUATE ARM HAS: over a
     /// constant-name operand — <c>VALUE "M" THRU K IN AL</c> — the greedy qualification loop takes <c>IN AL</c> as
     /// a qualifier of K, and the clause's own <c>IN</c> is never parsed. A trailing <c>IN word</c> suffix naming a
-    /// declared alphabet is the phrase by the same §2023:8.3.2.2 argument; the operand is registered in
-    /// <see cref="_alphabetPeeledOperands"/> so every literal-position reader sees K alone.</para></summary>
-    private (Antlr4.Runtime.ParserRuleContext? Word, Core.ValueClauseOperandContext? Operand) RangeAlphabetPhraseOf(Core.ValueClauseContext value)
+    /// declared alphabet is the phrase by the same §2023:8.3.2.2 argument; <c>LastWord</c> is then the last operand's word
+    /// without it, which the literal-position readers take.</para></summary>
+    private (Antlr4.Runtime.ParserRuleContext? Word, Core.ValueClauseOperandContext? Operand, WrittenReference? LastWord) RangeAlphabetPhraseOf(Core.ValueClauseContext value)
     {
-        if (value.IN() is not null) return (value.cobolWord(), null);
+        if (value.IN() is not null) return (value.cobolWord(), null, null);
         var items = value.valueItem();
-        if (items.Length == 0) return (null, null);
+        if (items.Length == 0) return (null, null, null);
         var ops = items[^1].valueClauseOperand();
         var last = items[^1].valueClauseRange() is { } range ? range.valueClauseOperand(1) : ops.LastOrDefault();
-        if (last is null || WrittenValueOperandWord(last) is not { } dref) return (null, null);
-        // The IN spelling, claimed as a qualifier.
-        if (dref.dataReferenceSuffix() is { Length: > 0 } suffixes)
-        {
-            if (suffixes[^1].qualification() is { } q && q.IN() is not null && q.ChildCount == 2
-                && q.cobolWord().GetText() is var qualWord && SpecialNames.IsAlphabetName(qualWord))
-            {
-                _alphabetPeeledOperands[last] = ReferenceResolver.WithoutTrailingSuffix(dref);
-                return (q.cobolWord(), null);
-            }
-            return (null, null);
-        }
+        if (last is null || BareValueOperandWord(last) is not { } dref) return (null, null, null);
+        if (!dref.IsBareWord)
+            // The IN spelling, claimed as a qualifier.
+            return dref.TrailingInWord is { } named && SpecialNames.IsAlphabetName(named.GetText()) ? (named, null, dref.WithoutTrailingWord()) : (null, null, null);
         // The IN-omitted spelling: a bare last operand, after at least one literal-2.
-        if (items[^1].valueClauseRange() is not null || (items.Length == 1 && ops.Length == 1)) return (null, null);
+        if (items[^1].valueClauseRange() is not null || (items.Length == 1 && ops.Length == 1)) return (null, null, null);
         // The §2023:8.3.2.2 argument holds within ONE source element: a contained program or a method also sees its
         // container's alphabet-names, and "a source element's reference to such a name, even when it is a
         // different type of user-defined word, is to the item which that source element describes" (§2023:8.4.6.1),
         // so the element's own constant-name of the spelling keeps its literal-2 reading.
-        return WrittenSource.Of(dref) is var word && SpecialNames.IsAlphabetName(word) && Constants.ConstantOf(dref) is null
-            ? (dref, last) : (null, null);
+        return dref.Text is var word && SpecialNames.IsAlphabetName(word) && Constants.ConstantOf(dref) is null
+            ? (dref.Node, last, null) : (null, null, null);
     }
 
     /// <summary>Screen <c>[ WHEN SET TO FALSE IS literal-4 ]</c> — Format 3's SECOND literal position (ISO
@@ -3705,7 +3697,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // withheld when any operand failed, so no glued spelling reaches the emitter.
         bool ok = true;
         foreach (var op in ops.Concat(item.valueClauseRange()?.valueClauseOperand() ?? []))
-            if (!IsLiteralValueOperand(op)) { ReportNonLiteralValueOperand(op, where); ok = false; }
+            if (BareValueOperandWord(op) is var word && !IsLiteralValueOperand(op, word)) { ReportNonLiteralValueOperand(op, word, where); ok = false; }
         if (!ok) return null;
         return item.GetText() is { } raw ? SpecialNames.NormalizeIfNumericLiteral(raw) : null;
     }
@@ -3781,12 +3773,18 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// unconditional <c>op.GetText()</c> would promote an UNDEFINED WORD to an alphanumeric literal of its
     /// own spelling (a silent wrong answer on an alphanumeric subject) or hand the C# backend an identifier
     /// that does not exist (CS0103, exit 70, on a numeric one).</para></summary>
+    /// <param name="op">The operand.</param>
+    /// <param name="where">The clause, for a report.</param>
+    /// <param name="position">The literal position the operand stands in, null for the VALUE clause's.</param>
+    /// <param name="word">The word the operand names when the symbols split what the parser read as its reference
+    /// (<see cref="RangeAlphabetPhraseOf"/>); null for the operand's own.</param>
     internal string? RawValueOperandText(Core.ValueClauseOperandContext op, string where,
-        LiteralPosition? position = null)
+        LiteralPosition? position = null, WrittenReference? word = null)
     {
+        word ??= BareValueOperandWord(op);
         // THE literal-position screen (§2023:13.18.63.2 — every format writes literal-n), asked BEFORE any folding so
         // a rejected operand draws exactly one diagnostic and the ConcatFolder is never entered for it.
-        if (!IsLiteralValueOperand(op)) { ReportNonLiteralValueOperand(op, where, position); return null; }
+        if (!IsLiteralValueOperand(op, word)) { ReportNonLiteralValueOperand(op, word, where, position); return null; }
         string text = op.nonNumericLiteral()?.concatenationExpression() is { } ce
             ? ConcatFolder.Fold(ce, Edition, LiteralEnv).RawText
             // ALL literal-1 (§2023:8.3.3.6.3 SR2): `ALL` + literal-1 folded by the ONE Format 6
@@ -3797,7 +3795,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             ? "ALL" + literal1.RawText
             // [ALL] symbolic-character-1 (§2023:8.3.3.6.2 Format 7; §2023:12.3.7.4 GR11): the figurative's ONE
             // character as an ALL literal of its class — GR2's fill in a VALUE association, exactly like ALL "c".
-            : op.nonNumericLiteral()?.figurativeConstant()?.cobolWord() is { } symAll && SymbolicRaw(symAll) is { } rawAll
+            : op.nonNumericLiteral()?.figurativeConstant()?.cobolWord() is { } symAll && SymbolicRaw(SpecialNames.SymbolicOf(symAll)) is { } rawAll
             ? rawAll
             // A constant-name substitutes its literal AS WRITTEN and that literal then takes the path the written
             // literal takes (§2023:13.10.4 GR1 "as if literal-1 … were written"): `VALUE K` where
@@ -3806,8 +3804,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             // ExpressionBinder.LiteralAliasOf): a symbolic-character a CONTAINING element declares yields to the
             // element's own constant-name of the spelling (§2023:8.4.6.1), and its resolution records
             // a §2023:8.3.2.2 use. In one element the two cannot coexist (COBOL2692), so the order decides nothing there.
-            : ConstantValueRawText(op) is { } constantRaw ? SpecialNames.NormalizeIfNumericLiteral(constantRaw)
-            : SymbolicValueRawText(op) is { } rawBare ? rawBare
+            : ConstantValueRawText(word) is { } constantRaw ? SpecialNames.NormalizeIfNumericLiteral(constantRaw)
+            : SymbolicValueRawText(word) is { } rawBare ? rawBare
             : SpecialNames.NormalizeIfNumericLiteral(op.GetText());
         Demand.ReadValueOperand(op, text);
         return text;
@@ -3828,7 +3826,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// <para>The <c>valueClauseOperand : unaryExpression | nonNumericLiteral</c> grammar is a deliberate
     /// superset (a constant-name and a symbolic-character are spelled as ordinary words, and only the symbol
     /// tables tell them from a data-name), so this is a BIND rule, never a grammar screen.</para></summary>
-    private bool IsLiteralValueOperand(Core.ValueClauseOperandContext op)
+    private bool IsLiteralValueOperand(Core.ValueClauseOperandContext op, WrittenReference? word)
     {
         if (op.nonNumericLiteral() is { } nn)
             // ALL cobolWord is the ONE word-bearing figurative alternative: Format 7 (§2023:8.3.3.6.2), whose word SR4
@@ -3854,35 +3852,21 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // LITERAL, so `VALUE -K` (K a constant-name) is a sign applied to a NAME and is no literal at all; a
         // sign-stripping lookup here would have called it a literal while ConstantValueRawText, which does not
         // strip, still falls through — re-opening the very sink the screen closes, on `-K` instead of `K`.
-        return BareValueOperandWord(op) is { } dref
-            && (Constants.ConstantOf(dref) is not null || SpecialNames.NamesSymbolic(dref));
+        return word is { } written && (Constants.ConstantOf(written) is not null || SpecialNames.NamesSymbolic(written));
     }
 
     /// <summary>The BARE (unqualified, unsubscripted, UNSIGNED) word reference a VALUE operand reduces to, or
     /// null — the ONE accessor for "which word does this operand name", shared by
     /// <see cref="IsLiteralValueOperand"/>, <see cref="ReportNonLiteralValueOperand"/>,
     /// <see cref="SymbolicValueRawText"/> and <c>ConstantValueRawText</c> (one sole-child walk, not one per reader). Any operator or suffix on the way down makes the operand a
-    /// non-constant, non-symbolic shape, which is exactly what a null says.
-    /// <para>An operand whose trailing <c>IN alphabet-name-1</c> the parser took as a qualifier answers with the
-    /// reference WITHOUT that suffix (<see cref="_alphabetPeeledOperands"/>), so every reader sees
-    /// the word the symbol decided.</para></summary>
-    private Core.DataReferenceContext? BareValueOperandWord(Core.ValueClauseOperandContext op) =>
-        _alphabetPeeledOperands.TryGetValue(op, out var peeled) ? peeled : WrittenValueOperandWord(op);
-
-    /// <summary>The sole-child walk <see cref="BareValueOperandWord"/> answers with when no phrase was peeled.</summary>
-    private static Core.DataReferenceContext? WrittenValueOperandWord(Core.ValueClauseOperandContext op)
+    /// non-constant, non-symbolic shape, which is exactly what a null says.</summary>
+    private static WrittenReference? BareValueOperandWord(Core.ValueClauseOperandContext op)
     {
         Antlr4.Runtime.Tree.IParseTree? n = op.unaryExpression();
         while (n is not null and not Core.DataReferenceContext)
             n = n.ChildCount == 1 ? n.GetChild(0) : null;
-        return n as Core.DataReferenceContext;
+        return n is Core.DataReferenceContext written ? ReferenceResolver.ReadWritten(written) : default(WrittenReference?);
     }
-
-    /// <summary>VALUE operands whose written reference ended in the <c>IN alphabet-name-1</c> phrase that the
-    /// greedy qualification loop claimed (<c>VALUE "M" THRU K IN AL</c>, K a constant-name) → the reference with
-    /// that suffix cut off (<see cref="ReferenceResolver.WithoutTrailingSuffix"/>). Filled only by
-    /// <see cref="RangeAlphabetPhraseOf"/>.</summary>
-    private readonly Dictionary<Core.ValueClauseOperandContext, Core.DataReferenceContext> _alphabetPeeledOperands = [];
 
     /// <summary>The VALUE operands this binder has already diagnosed — one report per source operand even when
     /// two callers read the same node (<see cref="ExtractValue"/> screens a THRU range or a glued literal list
@@ -3905,7 +3889,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// </list>
     /// §2023:4.2.2 is the obligation to indicate both ("An implementation shall provide a warning mechanism …
     /// to indicate violations of the general formats and the explicit syntax rules of standard COBOL").</summary>
-    private void ReportNonLiteralValueOperand(Core.ValueClauseOperandContext op, string where,
+    private void ReportNonLiteralValueOperand(Core.ValueClauseOperandContext op, WrittenReference? written, string where,
         LiteralPosition? position = null)
     {
         if (!_valueOperandDiagnosed.Add(op)) return;
@@ -3944,8 +3928,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // The BARE-word arm only (the SAME accessor the predicate used): a SIGNED or suffixed operand is not a
         // word in a literal position at all — §2023:8.3.3.3.2 SR2's sign belongs to a numeric literal — so it
         // falls to the general-format verdict below, which quotes the operand as written.
-        if (BareValueOperandWord(op) is { } dref && dref.dataReferenceSuffix().Length == 0
-            && dref.cobolWord()?.GetText() is { } word)
+        if (written is { IsBareWord: true, Head: { } bare } && bare.GetText() is var word)
         {
             // A constant entry refused where it is written declares no constant: the operand is that refusal's cascade.
             if (Symbols.Constants.IsRefusedConstantName(word) && Edition.NoteCauseReportedAtEntry(Symbols.Constants.DeclaredEntriesOf(word))) return;
@@ -3983,23 +3966,23 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// operand is not a bare constant-name reference. The raw-text form feeds the existing VALUE data path
     /// (ValidateValueCategory → FieldEmitter → ValueInitializer), which stores raw literal text and decodes at
     /// emit time — the ConcatFolder RawText precedent.</summary>
-    private string? ConstantValueRawText(Core.ValueClauseOperandContext op) =>
+    private string? ConstantValueRawText(WrittenReference? word) =>
         // A word operand parses through the unaryExpression spine to a bare dataReference —
         // BareValueOperandWord is the ONE walk (any operator or suffix makes the operand a
         // non-constant shape, and returns null); it is the SAME accessor IsLiteralValueOperand's word arm
         // consults, so the screen and this substitution cannot disagree.
-        BareValueOperandWord(op) is { } dref ? Constants.ConstantOf(dref)?.RawText : null;
+        word is { } written ? Constants.ConstantOf(written)?.RawText : null;
 
     /// <summary>The raw <c>ALL"c"</c> text a symbolic-character VALUE operand substitutes (bare-word form), or
     /// null when the operand names no symbolic character (the <see cref="ConstantValueRawText"/> shape).</summary>
-    private string? SymbolicValueRawText(Core.ValueClauseOperandContext op) =>
-        BareValueOperandWord(op) is { } dref ? SymbolicRaw(dref) : null;
+    private string? SymbolicValueRawText(WrittenReference? word) =>
+        word is { } written ? SymbolicRaw(SpecialNames.SymbolicNamedBy(written)) : null;
 
     /// <summary>The raw ALL-literal text of the symbolic character named <paramref name="word"/>, or null: the
     /// class-prefixed re-quoted one-character literal (embedded delimiters doubled per §2023:8.3.3.2.3 SR3). A
     /// resolution of the written word, recorded as a use (§2023:8.3.2.2).</summary>
-    private string? SymbolicRaw(Antlr4.Runtime.ParserRuleContext word) =>
-        SpecialNames.SymbolicOf(word) is not { } sym ? null
+    private string? SymbolicRaw((string Value, bool National)? symbolic) =>
+        symbolic is not { } sym ? null
         : "ALL" + (sym.National ? "N" : "") + "\"" + sym.Value.Replace("\"", "\"\"") + "\"";
 
     /// <summary>PICTURE Format 2 (locale), `LOCALE [IS locale-name-1] SIZE IS integer-1` (§2023:13.18.40.2), decoded ONCE for a data

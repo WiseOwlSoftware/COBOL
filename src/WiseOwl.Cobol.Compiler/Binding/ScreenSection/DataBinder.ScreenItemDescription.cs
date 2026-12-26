@@ -59,7 +59,7 @@ public sealed partial class DataBinder
     internal List<string>? ScreenValueLiterals(Core.ValueClauseContext value, string where) => ExtractValueOperandList(value, where);
 
     /// <summary>The word of a VALUE operand written as one bare word (a constant-name), or null.</summary>
-    internal Core.DataReferenceContext? ScreenValueWord(Core.ValueClauseOperandContext operand) => BareValueOperandWord(operand);
+    internal WrittenReference? ScreenValueWord(Core.ValueClauseOperandContext operand) => BareValueOperandWord(operand);
 
     /// <summary>The PICTURE of an elementary screen item: the written one, analyzed under the item's usage, sign, editing and locale,
     /// or the one its VALUE literal implies (§2023:13.17.3 SR10, by the classifier of §2023:13.16.3 SR9); null when it has neither.</summary>
