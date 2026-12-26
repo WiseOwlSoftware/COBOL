@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.12-p2",
  "rule-digest": "2cddacd77171",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntegerViolation",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntegerArgumentRules.cs#IntegerViolation",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_12-p2",
  "notes": "§2002:15.12 p2 (cite.py OK): the function is integer. Case passes at 2002: FUNCTION MOD requires integer arguments (§2002:15.52.2 AR1) and a numeric function there is refused (§2002:8.4.2.2.2 SR9; my control MOD(ACOS(1) 3) is refused with COBOL1627), so accepting MOD(BYTE-LENGTH(X) 3) = 1 for a 7-byte item shows BYTE-LENGTH is typed integer. Catalog row BYTE-LENGTH has type Integer."
 }

@@ -124,7 +124,7 @@ public sealed class ArgumentPolynomialTests
         BoundExpr e = new BoundBinary(new BoundBinary(n, '*', new BoundBinary(n, '+', new BoundNumLiteral("1"))), '/', new BoundNumLiteral("2"));
         for (int i = 0; i < 40; i++) e = new BoundBinary(e, '+', new BoundNumLiteral("1"));
         int before = Polynomial.GridEvaluations;
-        Assert.True(IntrinsicArgumentRules.IsAlwaysIntegral(e, ArithmeticMode.Native));
+        Assert.True(TypeSixClassifier.IsAlwaysIntegral(e, ArithmeticMode.Native));
         Assert.InRange(Polynomial.GridEvaluations - before, 1, 2);
     }
 
@@ -138,8 +138,8 @@ public sealed class ArgumentPolynomialTests
     public void SameTerm_OnePlaceIsOneTerm_TwoItemsAreTwo()
     {
         var s = Item("S");
-        Assert.True(IntrinsicArgumentRules.SameTerm(Ref(s), Ref(s)));
-        Assert.False(IntrinsicArgumentRules.SameTerm(Ref(s), Ref(Item("S"))));
+        Assert.True(TypeSixClassifier.SameTerm(Ref(s), Ref(s)));
+        Assert.False(TypeSixClassifier.SameTerm(Ref(s), Ref(Item("S"))));
     }
 
     private static BoundNumRef Element(DataItem table, DataItem subscript) =>
@@ -154,21 +154,21 @@ public sealed class ArgumentPolynomialTests
     {
         var t = Item("T");
         var (i, j) = (IntegerItem("I"), IntegerItem("J"));
-        Assert.True(IntrinsicArgumentRules.SameTerm(Element(t, i), Element(t, i)));
-        Assert.False(IntrinsicArgumentRules.SameTerm(Element(t, i), Element(t, j)));
+        Assert.True(TypeSixClassifier.SameTerm(Element(t, i), Element(t, i)));
+        Assert.False(TypeSixClassifier.SameTerm(Element(t, i), Element(t, j)));
     }
 
     [Fact]
     public void SameTerm_APureFunctionOverOneArgumentIsOneTerm_AnImpureOneNever()
     {
         var s = Item("S");
-        Assert.True(IntrinsicArgumentRules.SameTerm(Call("SQRT", new BoundFieldOperand(Ref(s).Place)),
+        Assert.True(TypeSixClassifier.SameTerm(Call("SQRT", new BoundFieldOperand(Ref(s).Place)),
             Call("SQRT", new BoundFieldOperand(Ref(s).Place))));
-        Assert.False(IntrinsicArgumentRules.SameTerm(Call("SQRT", new BoundFieldOperand(Ref(s).Place)),
+        Assert.False(TypeSixClassifier.SameTerm(Call("SQRT", new BoundFieldOperand(Ref(s).Place)),
             Call("SQRT", new BoundFieldOperand(Ref(Item("T")).Place))));
         var random = Call("RANDOM");
-        Assert.False(IntrinsicArgumentRules.SameTerm(random, random));
-        Assert.False(IntrinsicArgumentRules.SameTerm(Call("ABS", new BoundComputedOperand(Call("RANDOM"))),
+        Assert.False(TypeSixClassifier.SameTerm(random, random));
+        Assert.False(TypeSixClassifier.SameTerm(Call("ABS", new BoundComputedOperand(Call("RANDOM"))),
             Call("ABS", new BoundComputedOperand(Call("RANDOM")))));
     }
 }

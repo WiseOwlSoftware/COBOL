@@ -2,7 +2,7 @@
  "rule-id": "2014-FMT-15.59.1",
  "rule-digest": "43f1355c21bd",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#RowArityRefused",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#RowArityRefused",
  "test-ref": "conformance:cases/15.59.4-Returned-value-rules/max_min_leftmost_tie; conformance:cases/15.3-Arguments/pb5886_integer_term_shapes; conformance-test:IntrinsicArgumentCount2014Tests.ArgumentCount_IsTheOneTheGeneralFormatPrints",
  "notes": "§2014:15.59.1. FUNCTION MIN, the printed format. Suite cases run at 2014: two and three arguments: its MIN lines change [max_min_leftmost_tie]; one argument [pb5886_integer_term_shapes]. The unit test's MIN row compiles the fewest and the most arguments the format prints and requires one COBOL1504 for no argument (the empty list and the bare name); the format repeats its last argument, so there is no upper bound."
 }

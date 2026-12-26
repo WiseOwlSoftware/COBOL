@@ -382,7 +382,7 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBindCo
         if (place is null)
             ctx.Edition.Error(code,
                 $"{prefix}: identifier-1 shall be of category alphanumeric or national ({rule}) — '{text}' is of "
-                + $"category {(IntrinsicResultType.OperandCategory(operand) is { } category ? ItemCategory.CategoryName(category) : "(none)")}");
+                + $"category {(OperandClass.OperandCategory(operand) is { } category ? ItemCategory.CategoryName(category) : "(none)")}");
         return null;
     }
 }

@@ -369,7 +369,7 @@ internal sealed class CallTargetResolver(BinderContext ctx, StatementBindContext
         BoundOperandError => null,
         BoundFieldOperand { Place: var place } => NameTargetRefusal(place),
         BoundComputedOperand { Expr: BoundLinageCounterRef or BoundReportCounterRef } => "an unsigned integer data item",
-        _ => IntrinsicArgumentRules.FunctionIdentifierCategory(target) is not { } category
+        _ => OperandUsage.FunctionIdentifierCategory(target) is not { } category
              || category is PicCategory.Alphanumeric or PicCategory.National
             ? null
             : $"a function-identifier of category {ItemCategory.CategoryName(category)}",
@@ -381,14 +381,14 @@ internal sealed class CallTargetResolver(BinderContext ctx, StatementBindContext
     /// and §2023:8.5.2.1 — "Use of the name of a data class or data category in the rules of COBOL refers to the category
     /// unless class is specifically indicated" — makes that the CATEGORY, the reading <see cref="ItemCategory"/> holds
     /// for every rule so worded (ASSIGN USING, the record keys, SET … ADDRESS OF PROGRAM). The screen asked the class
-    /// lattice instead (<c>IntrinsicArgumentRules.ClassOf</c>), whose answer for a strongly-typed group is
+    /// lattice instead (<c>OperandClass.ClassOf</c>), whose answer for a strongly-typed group is
     /// ALPHANUMERIC — §2023:15.3 AR2's reading of a function ARGUMENT, not the group's own class, which §2023:8.5.2.1 makes
     /// its type-name — so a strongly-typed group (and a variable-length one, which §2023:13.18.29.4 GR3 excludes from the
     /// alphanumeric group items) was accepted and its character image read as a program-name at run time.
     /// <para>⚠ An operand whose class is not statically decidable (a recovery profile for an entry whose PICTURE was
     /// already refused) is admitted, exactly as every class screen over the lattice fails open.</para></summary>
     private string? NameTargetRefusal(Place target) =>
-        IntrinsicArgumentRules.ClassOfPlace(target) is null || ItemCategory.IsAlphanumericOrNational(target, ctx.Edition.Edition)
+        OperandClass.ClassOfPlace(target) is null || ItemCategory.IsAlphanumericOrNational(target, ctx.Edition.Edition)
             ? null
             : ItemCategory.Face(target, ctx.Edition.Edition);
 

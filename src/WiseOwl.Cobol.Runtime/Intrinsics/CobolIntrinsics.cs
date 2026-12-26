@@ -140,7 +140,7 @@ public static partial class CobolIntrinsics
     // (§1993:p.B-46), so there the run unit is terminated (docs/conformance D-INTEGER-ARGUMENT-SCREEN). Which of the two a breach
     // takes is not this check's to decide: it is the activation's edition, read by the one answer to every broken argument rule,
     // ExceptionEngine.ArgumentError. The emitter renders the check only for an undecided argument
-    // (IntrinsicArgumentRules.NeedsRunTimeIntegerCheck), so a proven or literal argument carries no test it cannot fail.
+    // (TypeSixClassifier.NeedsRunTimeIntegerCheck), so a proven or literal argument carries no test it cannot fail.
 
     /// <summary>The check of an undecided fixed-point integer argument at its own scale; the value is returned unchanged.</summary>
     [GeneratedCodeCallable]

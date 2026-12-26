@@ -30,7 +30,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// path is unreachable" is potentially wrong in the permissive lane, which only this test probes. Without it:
 /// ten functions emit calls to <c>…Real</c> bodies that do not exist (Roslyn CS0117 on a program the front end had
 /// accepted). <c>FloatIntegerArgumentPermissiveTests</c> covers the functions that crash names; this covers the
-/// POPULATION, derived from <see cref="IntrinsicArgumentRules.Verified"/> — the spec-verified schemas the strict
+/// POPULATION, derived from <see cref="IntrinsicSig.Schema"/> — the spec-verified schemas the strict
 /// screen itself reads.</para>
 ///
 /// <para><b>The probe is the RUN.</b> One program, every fixture three times: over a <c>FLOAT-LONG</c> holding the
@@ -87,7 +87,7 @@ public sealed class IntrinsicIntegerPositionPermissiveDriftTests : WiseOwlCobolT
     private static List<string> IntegerPositions()
     {
         var keys = new List<string>();
-        foreach (var (key, schema) in IntrinsicArgumentRules.Verified)
+        foreach (var (key, schema) in ScreenedSchemas.ByFunction)
         {
             var sig = IntrinsicCatalog.Of(key);
             int positions = Math.Min(sig.MaxArgs, IntrinsicFloatLaneArgumentRunDriftTests.PastEveryDeclaredPosition);

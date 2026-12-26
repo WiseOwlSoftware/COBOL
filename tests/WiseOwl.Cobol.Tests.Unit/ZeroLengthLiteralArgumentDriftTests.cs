@@ -28,7 +28,7 @@ public sealed class ZeroLengthLiteralArgumentDriftTests
     private static readonly Dictionary<string, string> Adjudicated = new(StringComparer.OrdinalIgnoreCase)
     {
         ["NATIONAL-OF"] =
-            "enforced in IntrinsicBinder.CheckRepertoireArgs, where its NARROWER class rule already lives: "
+            "enforced in RepertoireArgumentScreen.CheckRepertoireArgs, where its NARROWER class rule already lives: "
             + "§2023:15.66.3 r1 admits argument-1 of class alphabetic or alphanumeric but NOT national, which no "
             + "single ArgKind code expresses ('s' spans national). Moving only the zero-length half into the "
             + "schema would split ONE function's argument rules across two mechanisms to unify one rule across "
@@ -107,7 +107,7 @@ public sealed class ZeroLengthLiteralArgumentDriftTests
         foreach (string name in SpecFunctionsProhibitingZeroLengthArguments())
         {
             if (Adjudicated.ContainsKey(name)) continue;
-            if (IntrinsicFunctionNames.Named(name) is not { } function || !IntrinsicArgumentRules.Verified.TryGetValue(function, out var schema)
+            if (IntrinsicFunctionNames.Named(name) is not { } function || !ScreenedSchemas.ByFunction.TryGetValue(function, out var schema)
                 || !DeclaresZeroLengthRule(schema))
                 missing.Add(name);
         }
@@ -130,7 +130,7 @@ public sealed class ZeroLengthLiteralArgumentDriftTests
     [Fact]
     public void TheCitedClause_IsNotTheClassRulesClause()
     {
-        foreach (var (name, schema) in IntrinsicArgumentRules.Verified)
+        foreach (var (name, schema) in ScreenedSchemas.ByFunction)
         {
             foreach (var rule in schema.Positions.Concat(schema.Tail is { } t ? [t] : Array.Empty<ArgRule>()))
             {

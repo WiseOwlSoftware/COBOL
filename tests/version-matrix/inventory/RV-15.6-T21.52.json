@@ -2,7 +2,7 @@
  "rule-id": "RV-15.6-T21.52",
  "rule-digest": "f787e8d07719",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindAlgebraicFold",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AlgebraicLimitBinder.cs#BindAlgebraicFold",
  "test-ref": "conformance:cases/15.58.3-Argument-rules/l1_lowest_algebraic_value_rule; conformance:cases/15.58.3-Argument-rules/l1-lowest-algebraic-argument-1-shape; conformance:cases/15.6-Argument-types/RV-15_6-T21_52",
  "editions": "2023",
  "notes": "§2023:15.6 Table 21. Numeric, integer and alphanumeric numeric-edited items give the lowest value; the refusal pins the argument shape. Probe only, conforms: national numeric-edited argument-1 (Nat1) (drafts/new-11/RV-15.6-T21.52.cob)."

@@ -88,7 +88,7 @@ internal sealed class SendingIdentifierBinder(BinderContext ctx, StatementBindCo
     {
         BoundStringLiteral { Category: PicCategory.Alphanumeric or PicCategory.National } folded => (folded.Value, null),
         BoundFieldOperand { Place: var place } => (null, place),
-        _ when IntrinsicResultType.OperandCategory(temporary) is PicCategory.Alphanumeric or PicCategory.National =>
+        _ when OperandClass.OperandCategory(temporary) is PicCategory.Alphanumeric or PicCategory.National =>
             (null, host.SendingValue.Materialize(temporary, tag)),
         _ => (null, null),
     };

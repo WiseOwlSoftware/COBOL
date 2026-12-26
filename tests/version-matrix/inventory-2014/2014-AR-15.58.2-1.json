@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.58.2-1",
  "rule-digest": "5e4a69b9f544",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#CheckArgumentClasses; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#ClassOfPlace; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#KnownWidth",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#CheckArgumentClasses; src/WiseOwl.Cobol.Compiler/Binding/OperandClass.cs#ClassOfPlace; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OperandWidth.cs#KnownWidth",
  "test-ref": "conformance:cases/15.62.3-Argument-rule/stat-midrange-arg-class-numeric; conformance:cases/15.62-MIDRANGE-function/AR-15_62_3-1",
  "notes": "§2014:15.58.2 AR1: non-numeric refused (stat-midrange argument-3); numeric accepted."
 }

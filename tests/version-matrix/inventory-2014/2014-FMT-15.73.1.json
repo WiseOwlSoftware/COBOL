@@ -2,7 +2,7 @@
  "rule-id": "2014-FMT-15.73.1",
  "rule-digest": "774b4d1809fa",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#RowArityRefused",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#RowArityRefused",
  "test-ref": "conformance:cases/15.78-REVERSE-function/FMT-15_78_2; conformance-test:IntrinsicArgumentCount2014Tests.ArgumentCount_IsTheOneTheGeneralFormatPrints",
  "notes": "§2014:15.73.1. FUNCTION REVERSE, the printed format. Suite cases run at 2014: one argument: its reversed text changes [FMT-15_78_2]. The unit test's REVERSE row compiles the fewest and the most arguments the format prints and requires one COBOL1504 for no argument (the empty list and the bare name) and for one argument beyond the last."
 }

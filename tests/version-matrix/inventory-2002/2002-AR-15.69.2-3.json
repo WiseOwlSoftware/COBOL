@@ -2,7 +2,7 @@
  "rule-id": "2002-AR-15.69.2-3",
  "rule-digest": "54b51afd91a5",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindStandardCompare; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#StandardCompare",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StandardCompareBinder.cs#BindStandardCompare; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#StandardCompare",
  "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb101_standard_compare",
  "notes": "§2002:15.69.2 AR3: \"Argument-1 and argument-2 may be of different classes\". Observed at --std 2002: mixed classes, trailing spaces, all spaces, levels and the three results, length 1, are as derived. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (AR-15.85.3-3).",
  "next": {

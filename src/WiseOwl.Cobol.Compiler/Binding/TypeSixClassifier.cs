@@ -9,8 +9,29 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// <summary>⛔ THE TYPE 6 CLASSIFIER: "is this arithmetic expression always an integer", answered PROVEN, REFUTED or UNDECIDED by a
 /// polynomial normal form (docs/INTRINSICS_DESIGN.md, the type-6 intake, which states the design this
 /// file builds).</summary>
-internal static partial class IntrinsicArgumentRules
+internal static class TypeSixClassifier
 {
+    /// <summary>An arithmetic expression in COBOL notation for a diagnostic, every operation parenthesized but the outermost; an
+    /// argument of a nested call that is not an item or a literal prints as "...".</summary>
+    private static string ExprText(BoundExpr e) => e switch
+    {
+        BoundNumRef { Place.Item: { } item } => $"{item.DisplayName}",
+        BoundNumLiteral l => l.Text,
+        BoundIntrinsicCall call => $"FUNCTION {call.Sig.Name}" + (call.Args.Count == 0 ? ""
+            : " (" + string.Join(", ", call.Args.Select(a => a switch
+            {
+                BoundFieldOperand { Place.Item: { } item } => $"{item.DisplayName}",
+                BoundNumericLiteral l => l.Text,
+                _ => "...",
+            })) + ")"),
+        BoundBinary b => $"{OperandText(b.Left)} {b.Op} {OperandText(b.Right)}",
+        BoundNegate n => $"- {OperandText(n.Operand)}",
+        BoundPower pw => $"{OperandText(pw.Base)} ** {OperandText(pw.Exp)}",
+        _ => "...",
+    };
+
+    private static string OperandText(BoundExpr e) => e is BoundBinary or BoundNegate or BoundPower ? $"({ExprText(e)})" : ExprText(e);
+
     /// <summary>⛔ THE ONE ANSWER TO "IS THIS ARITHMETIC EXPRESSION ALWAYS AN INTEGER" :
     /// <c>IntrinsicResultType.IsIntegerArgument</c> reads it for the type tables of the functions whose type depends on their arguments, so
     /// <c>FUNCTION MAX (N * (N + 1) / 2)</c> is an integer function as <c>N * (N + 1) / 2</c> is an integer argument (§2023:15.3 AR6;
@@ -43,7 +64,7 @@ internal static partial class IntrinsicArgumentRules
     /// <c>FUNCTION ORD (A) / 2</c> and <c>S2 - FUNCTION MAX (S2)</c> are undecided, as is <c>WN / 3 * 3</c> (the proof fails on the inexact
     /// quotient, and the exact value is WN). The verdict is the same at every edition (the requirement is the same in both texts); the
     /// ARITHMETIC in force decides which intermediates are exact.</para></summary>
-    private static TypeSixVerdict ClassifyTypeSix(BoundExpr expr, ArithmeticMode arithmetic)
+    internal static TypeSixVerdict ClassifyTypeSix(BoundExpr expr, ArithmeticMode arithmetic)
     {
         // ⛔ ONCE PER ARGUMENT AND ARITHMETIC (kb/Work PB5889): the binder's screen, the result-type rows and every render of an integer
         // position ask the same bound node, and an undecided one runs the refutation's points; the verdict is a function of the
@@ -57,10 +78,10 @@ internal static partial class IntrinsicArgumentRules
     }
 
     /// <summary>The verdicts of <see cref="ClassifyTypeSix"/>, by the node they were asked of (its reference) and the arithmetic.</summary>
-    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<BoundExpr, Dictionary<ArithmeticMode, TypeSixVerdict>>
+    internal static readonly System.Runtime.CompilerServices.ConditionalWeakTable<BoundExpr, Dictionary<ArithmeticMode, TypeSixVerdict>>
         Verdicts = new();
 
-    private static TypeSixVerdict Classify(BoundExpr expr, ArithmeticMode arithmetic)
+    internal static TypeSixVerdict Classify(BoundExpr expr, ArithmeticMode arithmetic)
     {
         // ARITHMETIC IS STANDARD-BINARY is declined at bind (COBOL0806, ArithmeticModes): no expression is evaluated under it, so nothing
         // more is said of an argument; asking its intermediate precision would crash the compiler.
@@ -150,7 +171,7 @@ internal static partial class IntrinsicArgumentRules
     /// <see cref="BoundExpr"/> kind is named.</summary>
     private static bool CollectOperands(BoundExpr e, List<BoundNumRef> operands)
     {
-        if (ExactValue(e) is not null) return true;
+        if (IntegralExpression.ExactValue(e) is not null) return true;
         switch (e)
         {
             case BoundNumRef { Place.DescribedItem: { IsGroup: false, Pic: { Category: PicCategory.Numeric } p } } item
@@ -178,11 +199,11 @@ internal static partial class IntrinsicArgumentRules
 
     /// <summary>The EXACT value of the expression when its operands (<see cref="CollectOperands"/>) hold <paramref name="values"/>, as a
     /// polynomial in its integer terms (<paramref name="terms"/>' atoms), or null where it has none the walk can state (a division by
-    /// zero or by a term, a power whose exponent is no integer constant or is past <see cref="MaxFoldedExponent"/>): every concrete
+    /// zero or by a term, a power whose exponent is no integer constant or is past <see cref="IntegralExpression.MaxFoldedExponent"/>): every concrete
     /// <see cref="BoundExpr"/> kind is named.</summary>
     private static Polynomial? ValueAt(BoundExpr e, List<BoundNumRef> operands, ExactRational[] values, TypeSixContext terms)
     {
-        if (ExactValue(e) is { } constant) return Polynomial.Constant(constant);
+        if (IntegralExpression.ExactValue(e) is { } constant) return Polynomial.Constant(constant);
         switch (e)
         {
             case BoundNumRef item:
@@ -199,7 +220,7 @@ internal static partial class IntrinsicArgumentRules
             case BoundNegate n:
                 return ValueAt(n.Operand, operands, values, terms)?.Scale(-ExactRational.One);
             case BoundPower pw when ValueAt(pw.Exp, operands, values, terms) is { } exp && exp.Terms.All(t => t.Factors.Length == 0)
-                && exp.ConstantTerm is { IsInteger: true } ev && BigInteger.Abs(ev.Numerator) <= MaxFoldedExponent
+                && exp.ConstantTerm is { IsInteger: true } ev && BigInteger.Abs(ev.Numerator) <= IntegralExpression.MaxFoldedExponent
                 && ValueAt(pw.Base, operands, values, terms) is { } bv:
                 if (bv.Terms.All(t => t.Factors.Length == 0))
                     return bv.ConstantTerm.Sign != 0 || ev.Sign > 0 ? Polynomial.Constant(bv.ConstantTerm.Pow((int)ev.Numerator)) : null;
@@ -227,10 +248,10 @@ internal static partial class IntrinsicArgumentRules
     }
 
     /// <summary>The three outcomes of the type 6 screen of an arithmetic expression (<see cref="ClassifyTypeSix"/>).</summary>
-    private enum TypeSixOutcome { Proven, Refuted, Undecided }
+    internal enum TypeSixOutcome { Proven, Refuted, Undecided }
 
     /// <summary>An outcome, and for REFUTED the counterexample the diagnostic names.</summary>
-    private readonly record struct TypeSixVerdict(TypeSixOutcome Outcome, string? Refutation);
+    internal readonly record struct TypeSixVerdict(TypeSixOutcome Outcome, string? Refutation);
 
     /// <summary>The atoms of one classification and the arithmetic in force: whether it is a decimal engine (every operation on the
     /// SDIDI) and its significant-digit cap (null for native arithmetic, whose lanes say their own, <see cref="NumericLanes"/>).</summary>
@@ -273,8 +294,8 @@ internal static partial class IntrinsicArgumentRules
     {
         // A LITERAL-ONLY SUBTREE is a constant at its exact fold, trusted as the computed value only when the arithmetic stores every
         // quotient in it exactly (`1 / 3 * 3` folds to 1 and the arithmetic stores 0.9999).
-        if (ExactValue(e) is { } constant)
-            return QuotientsAreExact(e) ? Polynomial.Constant(constant) : null;
+        if (IntegralExpression.ExactValue(e) is { } constant)
+            return IntegralExpression.QuotientsAreExact(e) ? Polynomial.Constant(constant) : null;
         switch (e)
         {
             case BoundBinary { Op: '+' or '-' } b:
@@ -290,8 +311,8 @@ internal static partial class IntrinsicArgumentRules
             }
             // ⛔ A QUOTIENT BY A NONZERO LITERAL c IS THE PRODUCT BY 1/c, exact when its own value keeps within the guard digits a nested
             // quotient keeps (Intermediate): `WN / 2 * 2` and `N * (N + 1) / 2` are proven, `WN / 3 * 3` is not.
-            case BoundBinary { Op: '/', Left: var dividend, Right: var divisor } when ExactValue(divisor) is { Sign: not 0 } c
-                && QuotientsAreExact(divisor):
+            case BoundBinary { Op: '/', Left: var dividend, Right: var divisor } when IntegralExpression.ExactValue(divisor) is { Sign: not 0 } c
+                && IntegralExpression.QuotientsAreExact(divisor):
                 return Build(dividend, ctx) is { } d ? Intermediate(e, d.Scale(ExactRational.One / c), quotient: true, ctx) : null;
             // ⛔ ANY OTHER QUOTIENT IS NO POLYNOMIAL: a divisor that is an item, a function or an expression moves with
             // the valuation (A / A is a size error at A = 0).
@@ -301,8 +322,8 @@ internal static partial class IntrinsicArgumentRules
             case BoundNegate n:
                 return Build(n.Operand, ctx)?.Scale(-ExactRational.One);
             // A power to a non-negative integer literal is the product of that many bases.
-            case BoundPower pw when ExactValue(pw.Exp) is { IsInteger: true, Sign: >= 0 } n && QuotientsAreExact(pw.Exp)
-                && n.Numerator <= MaxFoldedExponent:
+            case BoundPower pw when IntegralExpression.ExactValue(pw.Exp) is { IsInteger: true, Sign: >= 0 } n && IntegralExpression.QuotientsAreExact(pw.Exp)
+                && n.Numerator <= IntegralExpression.MaxFoldedExponent:
             {
                 if (Build(pw.Base, ctx) is not { } b) return null;
                 return b.Power((int)n.Numerator) is { } power ? Intermediate(e, power, quotient: false, ctx) : Unexpanded(e, ctx);
@@ -317,7 +338,7 @@ internal static partial class IntrinsicArgumentRules
                 // renderer asserts its carrier against. A power the renderer may evaluate as a binary64 approximation (an exponent integer
                 // by its polynomial but not by its carrier, `N ** (U / 2 * 2)`, or a wide one, `1 ** (X * X)`) is no integer atom.
                 bool approximate = ctx.LanesOf(e).Any(NumericLanes.IsBinary64);
-                return IsIntegerPower(pw.Base, pw.Exp, exponentIntegral) && !approximate
+                return IntegralExpression.IsIntegerPower(pw.Base, pw.Exp, exponentIntegral) && !approximate
                     ? Polynomial.OfAtom(ctx.AtomOf(e, integer: true, digits: null, scale: 0), ExactRational.One)
                     : null;
             }
@@ -361,7 +382,7 @@ internal static partial class IntrinsicArgumentRules
     /// <summary>⛔ EXACTNESS FIRST, ON THE LANE THE CODE GENERATOR EVALUATES IT ON (docs/INTRINSICS_DESIGN.md, the type-6 intake, rule 4): the intermediate <paramref name="e"/>, whose exact value is
     /// <paramref name="value"/>, as <paramref name="lane"/> (<see cref="NumericLanes.Combine"/>, the rule <c>NumericRenderer.CombineCore</c>
     /// dispatches on) computes it. (a) A real monomial is not shown exact. (b) A quotient's value keeps within the
-    /// <see cref="Tables.ExactFractionDigits"/> guard digits every nested quotient keeps. (c) On binary64 the value is an integer (binary64
+    /// <see cref="IntegralExpression.ExactFractionDigits"/> guard digits every nested quotient keeps. (c) On binary64 the value is an integer (binary64
     /// holds an integer below 10^15 exactly, and rounds a larger one to an integer). (d) On the SDIDI (every operation under a decimal
     /// engine; natively, an operation beside a floating-point literal, a numeric function's value or another SDIDI value) a value with
     /// fraction digits fits the lane's significant digits (<see cref="NumericLanes.SignificantDigits"/>), and an integer that does not
@@ -375,7 +396,7 @@ internal static partial class IntrinsicArgumentRules
         var caps = lanes.Select(lane => NumericLanes.SignificantDigits(lane, ctx.Cap)).OfType<int>().Distinct().Order().ToList();
         if (!quotient && !binary64 && caps.Count == 0) return value;
         int? digits = value.FractionDigits(out _);
-        if (quotient && (digits is null || digits > Tables.ExactFractionDigits)) return null;
+        if (quotient && (digits is null || digits > IntegralExpression.ExactFractionDigits)) return null;
         bool rounded = false;
         int? high = value.DigitHigh(ctx.DigitsOf);
         if (binary64)
@@ -395,9 +416,9 @@ internal static partial class IntrinsicArgumentRules
     private const int Binary64ExactDigits = 15;
 
     /// <summary>A product or power past <see cref="Polynomial.MaxMonomials"/>: an integer atom when its structure alone shows it an
-    /// integer term (<see cref="ProvablyIntegral"/>), otherwise not shown.</summary>
+    /// integer term (<see cref="IntegralExpression.ProvablyIntegral"/>), otherwise not shown.</summary>
     private static Polynomial? Unexpanded(BoundExpr e, TypeSixContext ctx) =>
-        ProvablyIntegral(e) && !ctx.LanesOf(e).Any(NumericLanes.IsBinary64)
+        IntegralExpression.ProvablyIntegral(e) && !ctx.LanesOf(e).Any(NumericLanes.IsBinary64)
             ? Polynomial.OfAtom(ctx.AtomOf(e, integer: true, digits: null, scale: 0), ExactRational.One)
             : null;
 

@@ -95,8 +95,8 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
             var value = host.SendingId.Bind(identifier, "the CODE clause");
             if (value is BoundOperandError || code.Item is not null) return value;
             bool alphanumeric = value is BoundFieldOperand { Place: { } item } ? ItemCategory.IsAlphanumeric(item.Item, ctx.Edition.Edition)
-                : IntrinsicResultType.OperandCategory(value) is PicCategory.Alphanumeric;
-            width = IntrinsicBinder.KnownWidth(value);
+                : OperandClass.OperandCategory(value) is PicCategory.Alphanumeric;
+            width = OperandWidth.KnownWidth(value);
             string? why = !alphanumeric ? "does not reference an alphanumeric data item"
                 : width is null ? "references a data item whose length only its evaluation gives, so the characters it occupies in every logical record are not a fixed number"
                 : null;
@@ -431,10 +431,10 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
     /// literal, a computed value or the figurative ZERO (§2023:8.8.1.1's list of what an arithmetic operand may be).</summary>
     private static BoundExpr? NumberOf(BoundOperand operand) => operand switch
     {
-        BoundFieldOperand { Place: var place } when IntrinsicArgumentRules.IsArithmeticOperandClass(operand) => new BoundNumRef(place),
+        BoundFieldOperand { Place: var place } when OperandClass.IsArithmeticOperandClass(operand) => new BoundNumRef(place),
         BoundNumericLiteral literal => new BoundNumLiteral(literal.Text, literal.Carrier),
         // A function-identifier written as identifier-1 is a number only when its result is numeric.
-        BoundComputedOperand computed when IntrinsicResultType.OperandCategory(computed) is PicCategory.Numeric => computed.Expr,
+        BoundComputedOperand computed when OperandClass.OperandCategory(computed) is PicCategory.Numeric => computed.Expr,
         BoundFigurative { Kind: 'Z' } => new BoundNumLiteral("0"),
         _ => null,
     };

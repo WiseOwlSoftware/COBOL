@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.67.2-2",
  "rule-digest": "ee1404c10555",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#CheckArgumentClasses; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Violation",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#CheckArgumentClasses; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Violation",
  "test-ref": "conformance:cases/15.72.3-Argument-rules/stat-ord-min-zero-length-literal-argument",
  "notes": "§2014:15.67.2 AR2. One arm: zero-length literal refused (COBOL1627 citing §2014:15.67.2 AR2)."
 }

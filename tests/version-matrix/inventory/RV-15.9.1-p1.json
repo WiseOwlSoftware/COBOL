@@ -2,7 +2,7 @@
  "rule-id": "RV-15.9.1-p1",
  "rule-digest": "046221b3632c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Annuity",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Annuity",
  "test-ref": "conformance:cases/15.9-ANNUITY-function/AR-15_9_3-1; conformance:cases/15.9-ANNUITY-function/FMT-15_9_2",
  "editions": "85,2002,2014,2023",
  "notes": "§2023:15.9.1. Lines 0.25, 2.00 and 0.2500, 1.3333: ratio per period paid at the end of each period (ANNUITY(1 1) = 2.00; an annuity due gives 1.00).",

@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.47.2-4",
  "rule-digest": "54eb4443769a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindLocaleFunction; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Locales.cs#ResolveLocaleName",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/LocaleFunctionBinder.cs#BindLocaleFunction; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Locales.cs#ResolveLocaleName",
  "test-ref": "conformance:cases/15.40@2002-LOCALE-COMPARE-FUNCTION/g2lc02-locale-name-undeclared; conformance:cases/15.51-LOCALE-COMPARE-function/AR-15_51_3-4; conformance:cases/15.40@2002-LOCALE-COMPARE-FUNCTION/g2lc01-locale-compare",
  "notes": "§2014:15.47.2 AR4. Arms: undeclared name refused, g2lc02 (COBOL1664 on LOCALE-COMPARE) would compile if broken; declared name accepted, g2lc01, AR-15_51_3-4."
 }

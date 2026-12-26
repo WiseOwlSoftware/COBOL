@@ -2,7 +2,7 @@
  "rule-id": "2014-FMT-15.89.1",
  "rule-digest": "ee74795a0203",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindTrim",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/TrimBinder.cs#BindTrim",
  "test-ref": "conformance:cases/15.89@2014-TRIM-function/2014-RV-15_89_3-1; conformance:cases/15.96-TRIM/pb124-trim-all-below-2023; conformance:cases/15.96-TRIM/suite14_trim_formats; conformance:cases/15.96-TRIM/suite14-trim-leading-and-trailing; conformance:cases/15.96-TRIM/suite14-trim-no-argument",
  "notes": "§2014:15.89.1 general format. Format: argument-1 [LEADING|TRAILING]. Arms: neither, the BOTH-LEN=03 line; LEADING, the LEAD-LEN and LEAD lines; TRAILING, the TRAIL lines (all 2014-RV-15_89_3-1); a second argument refused at 2014 (the 2023 argument-2), pb124-trim-all-below-2023 (COBOL1502); LEADING with TRAILING refused and no argument refused, suite14_trim_formats, suite14-trim-leading-and-trailing, suite14-trim-no-argument."
 }

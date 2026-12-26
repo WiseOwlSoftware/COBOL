@@ -1098,7 +1098,7 @@ admitted to `cobolWord` as a user word BELOW 2002 and listed in the funnel's `Ch
 as a name is 0901'd (the B-AND / SHARING precedent); `constructs/` row `group-usage-2002` (introducedIn 2002;
 VCR row) with the ParseArm gate on `VisitGroupUsageClause`; the edition-gate sweep (the 85 corpus keeps parsing).
 
-**Consumers to switch to `OperandPic` (the sweep list, each with its rule):** `IntrinsicResultType.OperandCategory`
+**Consumers to switch to `OperandPic` (the sweep list, each with its rule):** `OperandClass.OperandCategory`
 (the National/Boolean arms are already written against a group Pic — they become live), `ClassOfPlace`,
 `RefModPlace.Category` (§2023:8.4.3.3.3 SR1 last sentence), `RefModBinder.RefModExclusion`, `MoveBinder`'s
 `MoveReceiverCategory` + the sender category (Table 16 national row), `Table16Operand.Of(Place)`,
@@ -1820,7 +1820,7 @@ current capacity: corresponding elements first, then each remaining element of t
 tables alike; what a remaining item is that has no comparison with spaces is the determination D-STRONG-TABLE-SPACES.
 Correspondence is by leaf POSITION (§2023:8.5.3.1 defines equivalence over elementary items, not group structure);
 REDEFINES entries are set aside (⚠ determination — the redefined entry's storage is already compared at its
-position). §2023:8.8.4.2.3 SR4's equality-only screen asks the §2023:8.5.2.1 class lattice (`IntrinsicArgumentRules.ClassOfItem`),
+position). §2023:8.8.4.2.3 SR4's equality-only screen asks the §2023:8.5.2.1 class lattice (`OperandClass.ClassOfItem`),
 so all three pointer categories are class pointer.
 
 **Implemented (the CORE increments).** (1)

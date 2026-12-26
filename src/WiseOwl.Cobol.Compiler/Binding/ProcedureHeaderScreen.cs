@@ -104,7 +104,7 @@ internal sealed class ProcedureHeaderScreen(EditionContext edition, string where
     private static void ReturningIndexItem(EditionContext edition, DataItem item, string subject)
     {
         // COBOL-85 has no RETURNING phrase: its edition gate is the one report there.
-        if (ConstructRegistry.IsAvailable(edition.Edition, Constructs.ProcedureReturning2002) && IntrinsicArgumentRules.ClassOfItem(item) is CobolClass.Index)
+        if (ConstructRegistry.IsAvailable(edition.Edition, Constructs.ProcedureReturning2002) && OperandClass.ClassOfItem(item) is CobolClass.Index)
             edition.Error(DiagnosticCatalog.IndexDataItemContext, $"{subject} is an index data item "
                 + $"({edition.Edition.IndexDataItemRule()})");
     }
@@ -115,20 +115,20 @@ internal sealed class ProcedureHeaderScreen(EditionContext edition, string where
     /// class message-tag is the MCS module (not modeled, so undeclarable). Asked of every BY VALUE formal by BOTH
     /// header arms — the program/function arm and the method arm — so the class set is written once.
     /// <para>⛔ THE CLASS IS ASKED OF THE ONE TABLE-2 CLASSIFIER, never spelled as a PicCategory list:
-    /// <see cref="IntrinsicArgumentRules.ClassOfItem"/> is ISO §2023:8.5.2.1's class of a data item, the same answer the
+    /// <see cref="OperandClass.ClassOfItem"/> is ISO §2023:8.5.2.1's class of a data item, the same answer the
     /// argument side takes (<c>CallOperandScreens.ValueClassScreen</c>, §2023:14.9.4.3 SR22; <c>UdfBinder</c>'s function-argument screen). The list
     /// this replaced read the STORAGE category, and a USAGE INDEX item carries category numeric for its storage model
     /// (<c>PicInfo.IndexItem</c>) while Table 2 puts it in class index, so an index formal passed as BY VALUE; it also
     /// re-diagnosed a recovery profile (no class) that every other screen over the table fails open on.</para>
-    /// <para>The refusal names the class through <see cref="IntrinsicArgumentRules.ClassNameOf(DataItem)"/>: a
+    /// <para>The refusal names the class through <see cref="OperandClass.ClassNameOf(DataItem)"/>: a
     /// strongly-typed group is refused because its class is its type-name (§2023:8.5.2.1), and the message says so rather
-    /// than the "alphanumeric" <see cref="IntrinsicArgumentRules.ClassOfItem"/> answers for a function argument.</para></summary>
+    /// than the "alphanumeric" <see cref="OperandClass.ClassOfItem"/> answers for a function argument.</para></summary>
     public void ByValueClass(string written, DataItem item)
     {
-        var cls = IntrinsicArgumentRules.ClassOfItem(item);
+        var cls = OperandClass.ClassOfItem(item);
         if (cls is null or CobolClass.MessageTag or CobolClass.Numeric or CobolClass.Object or CobolClass.Pointer) return;
         edition.Error(DiagnosticCatalog.ByValueFormalClass,
-            $"{where}: BY VALUE formal parameter '{written}' is of class {IntrinsicArgumentRules.ClassNameOf(item)}; it shall "
+            $"{where}: BY VALUE formal parameter '{written}' is of class {OperandClass.ClassNameOf(item)}; it shall "
             // Class message-tag is COBOL-2023's: §2002:14.1.2 SR2 and §2014:14.2.2 SR2 name "numeric, object, or pointer".
             + edition.Edition.Cite("be of class numeric, object, or pointer", "be of class numeric, message-tag, object, or pointer",
                 y2002: "be of class numeric, object, or pointer", y2014: "be of class numeric, object, or pointer")

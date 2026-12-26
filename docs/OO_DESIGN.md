@@ -1252,7 +1252,7 @@ conformance:cases/8.4.3.1-Identifier/pb1425_predefined_object_operands):
   anywhere but an invocation's receiver (`OoBindByReceiver`) is §2023:8.4.3.8.3 SR3 — COBOL2900; outside a method,
   SR1 — COBOL6002. In an arithmetic expression an object reference is §2023:8.8.1.1's COBOL0844 under every
   dialect: `--permissive`'s digit decoding reads characters, which class object and class pointer do not have
-  (`IntrinsicArgumentRules.IsDigitDecodable`).
+  (`OperandClass.IsDigitDecodable`).
   The object of an object-property identifier (`BAL OF SELF`, `BAL OF [K OF] SUPER`, `BAL OF U AS C`) is Format 7's
   identifier-3 — see the PROPERTY paragraph above (`ObjectPropertyResolver.ResolveObjectProperty`).
   OUTSIDE the expression tier a sending identifier is the grammar's `sendingIdentifier`, which has the same formats, bound by

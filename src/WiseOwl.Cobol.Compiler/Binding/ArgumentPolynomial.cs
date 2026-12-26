@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Compiler.Binding.Bound;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>An exact rational in lowest terms with a positive denominator: the carrier of the type 6 classifier's literal fold
-/// (<c>IntrinsicArgumentRules.ExactValue</c>) and of its polynomial coefficients (<see cref="Polynomial"/>). A decimal literal is
+/// (<c>IntegralExpression.ExactValue</c>) and of its polynomial coefficients (<see cref="Polynomial"/>). A decimal literal is
 /// num/10^k; a quotient of literals may leave any denominator, which is why this is not a scaled decimal.</summary>
 internal readonly record struct ExactRational
 {
@@ -107,7 +107,7 @@ internal readonly record struct PolynomialAtom(BoundExpr Term, bool Integer, int
 internal sealed class Polynomial
 {
     /// <summary>The most monomials an expansion may hold; a product or power past it is not expanded (the classifier then reads the
-    /// node's structure, <c>IntrinsicArgumentRules.ProvablyIntegral</c>).</summary>
+    /// node's structure, <c>IntegralExpression.ProvablyIntegral</c>).</summary>
     public const int MaxMonomials = 1024;
 
     /// <summary>⛔ THE CAP OF THE GRID TEST (docs/INTRINSICS_DESIGN.md, the type-6 intake, rule 3): the grid is evaluated only for a

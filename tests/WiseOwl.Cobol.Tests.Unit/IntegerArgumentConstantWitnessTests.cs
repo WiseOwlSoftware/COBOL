@@ -92,8 +92,8 @@ public sealed class IntegerArgumentConstantWitnessTests
     private static (Screen Outcome, string? Why) OutcomeOf(BoundExpr expr, ArithmeticMode arithmetic)
     {
         var op = new BoundComputedOperand(expr);
-        return IntrinsicArgumentRules.IntegerViolation(op, arithmetic, EditionInfo.Latest) is { } why ? (Refuted, (string?)why)
-            : IntrinsicArgumentRules.NeedsRunTimeIntegerCheck(op, arithmetic) ? (Checked, null) : (Proven, null);
+        return IntegerArgumentRules.IntegerViolation(op, arithmetic, EditionInfo.Latest) is { } why ? (Refuted, (string?)why)
+            : TypeSixClassifier.NeedsRunTimeIntegerCheck(op, arithmetic) ? (Checked, null) : (Proven, null);
     }
 
     [Theory]

@@ -209,14 +209,14 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBindContext ho
     private static bool IsMessageTag(Place place) => place.DenotedItem is not null && ItemCategory.IsMessageTag(place.Item);
 
     /// <summary>RECEIVE SR3's test, "an integer data item of the class numeric", through the ONE integer classifier.</summary>
-    private static bool IsIntegerNumeric(Place place) => IntrinsicResultType.IsIntegerOperand(new BoundFieldOperand(place));
+    private static bool IsIntegerNumeric(Place place) => OperandClass.IsIntegerOperand(new BoundFieldOperand(place));
 
     /// <summary>Report an operand that is not of the class its syntax rule requires (COBOL6265), quoting the rule's text.</summary>
     private BoundStatement RefuseOperandClass(Core.DataReferenceContext operand, string face, string required, Place actual, string rule, string sentence)
     {
         using var at = ctx.Edition.At(operand);
         return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.MessagingOperandClass,
-            $"{face} '{WrittenSource.Of(operand)}' (class {IntrinsicArgumentRules.ClassNameOf(actual)}) is not {required}; {rule}: \"{sentence}\"");
+            $"{face} '{WrittenSource.Of(operand)}' (class {OperandClass.ClassNameOf(actual)}) is not {required}; {rule}: \"{sentence}\"");
     }
 
     /// <summary>⛔ SEND SR3 AND RECEIVE SR2, ONE WALK OVER identifier-1 AND ITS SUBORDINATES. "The data description entries of identifier-1 or any data items

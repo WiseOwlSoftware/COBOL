@@ -84,7 +84,7 @@ internal sealed class ClassConditionBinder(BinderContext ctx, RelationConditionB
         // fail open over them, and `IF FUNCTION UPPER-CASE(A) IS NEAREST-TO-ZERO` would reach a renderer that has no
         // numeric description to test. The one reader already answers them (numeric for a register, the §2023:15.2
         // type for a function), and the renderer asks the same reader, so the two halves cannot disagree.
-        PicCategory? category = IntrinsicResultType.OperandCategory(op);
+        PicCategory? category = OperandClass.OperandCategory(op);
         Usage? usage = op switch
         {
             BoundFieldOperand { Place: RefModPlace rm } => rm.Inner.Item.OperandPic?.Usage,
@@ -100,7 +100,7 @@ internal sealed class ClassConditionBinder(BinderContext ctx, RelationConditionB
         // the operand as written, and a folded one is BoundNumericLiteral { FunctionValue: true }, a
         // numeric function by its type (§2023:15.2), so §1985:VI.6.3.1.2 GR5 refuses it as it refuses FUNCTION NUMVAL ("1").
         // The third lowering, FUNCTION LENGTH of a variable-length group, is BoundComputedOperand { FunctionValue: true, Expr: BoundBinary }
-        // (IntrinsicBinder.VariableLengthGroupSum): the binder's FunctionValue statement is read, never the tree shape.
+        // (LengthBinder.VariableLengthGroupSum): the binder's FunctionValue statement is read, never the tree shape.
         bool function = op is BoundComputedOperand { Expr: BoundIntrinsicCall } or BoundComputedOperand { FunctionValue: true } or BoundNumericLiteral { FunctionValue: true };
         // The edition's rule set: §1985:VI.6.3.1.2 at COBOL-85, §2023:8.8.4.4.3 (worded so from the 2002 text) after.
         var rules = alt.RulesAt(ctx.Edition.Edition);

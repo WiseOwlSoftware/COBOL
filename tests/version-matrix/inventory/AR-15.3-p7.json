@@ -2,7 +2,7 @@
  "rule-id": "AR-15.3-p7",
  "rule-digest": "6aae470ac9a9",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#TryBindAllArgument",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicArgumentBinder.cs#TryBindAllArgument",
  "test-ref": "conformance:cases/8.4.2.3-Subscripts/pb62_all_subscript_runtime_ranges; conformance:cases/15.3-Arguments/pb4162_table_all_dynamic_capacity_held_for_order; conformance:cases/15.3-Arguments/pb7934_all_subscript_run_time_count; conformance:cases/15.3-Arguments/pb7934_present_value_dynamic_table",
  "editions": "2014,2023",
  "notes": "§2023:15.3. pb62 DYN3=60 after SET CAP TO 3 and NEST=6, where each outer occurrence has its own capacity; a range past the current capacity changes them. kb/Work PB7934: a range that is a run-time value (OCCURS DEPENDING ON or a dynamic-capacity table) is accepted as the whole argument list of a function that takes two arguments or more, and gives as many arguments as there are elements: CONCAT (E (ALL)) and PRESENT-VALUE (A (ALL)) after the table has grown. A range that gives too few is determination D-ALL-SUBSCRIPT-ARGUMENTS (docs/conformance/3).",

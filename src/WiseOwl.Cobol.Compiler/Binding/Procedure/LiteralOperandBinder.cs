@@ -25,7 +25,7 @@ internal sealed class LiteralOperandBinder(BinderContext ctx)
     /// the expression path for a comparison operand.
     /// <para>
     /// ⛔ WHY THIS IS EXTRACTED. This chain existed in THREE hand-maintained copies — here, in
-    /// <c>IntrinsicBinder.NonNumericOperand</c>, and inline in <c>ConditionBinder</c>'s comparison-operand binder —
+    /// <c>IntrinsicArgumentBinder.NonNumericOperand</c>, and inline in <c>ConditionBinder</c>'s comparison-operand binder —
     /// and that duplication IS the defect DA3 reported. A hexadecimal-alphanumeric literal was simply MISSING from
     /// one copy, so <c>IF G = X"6162"</c> (conforming source) staged loud as a "comparison operand" at run time
     /// while the same literal worked in a MOVE. Three copies of one dispatch guarantee that the next literal form

@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.51.3-3",
  "rule-digest": "3dbb65e90802",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#OperandCategory; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#OperandCategory; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15.63.4-Returned-value-rules/min_national_size_of_selected; conformance:cases/A.2.23@1985-MAX-FUNCTION/w85_pb7024_max_min_alpha",
  "notes": "§2002:15.51.3 RV3: \"If the type of the function is alphanumeric or national, the size of the returned value is the same as the size of the selected argument-1\". Observed at --std 2002: the result has the size of the argument selected. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (RV-15.63.4-3). retired-witness: conformance:cases/15.26.3-Argument-rules/pb59_operand_category_total (pb59_operand_category_total never calls the function of this rule)",
  "next": {

@@ -2,7 +2,7 @@
  "rule-id": "2002-AR-15.2-p4",
  "rule-digest": "a131a3f2b5f7",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#TryBindAllArgument; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#AllArgsExpr",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicArgumentBinder.cs#TryBindAllArgument; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#AllArgsExpr",
  "test-ref": "conformance:cases/15.58@2002-ORD-MAX-FUNCTION/2002-AR-15_58_2-1-legal; conformance:cases/15.3-Arguments/pb4162_table_all_argument_held_for_order",
  "notes": "§2002:15.2 p4 'When the definition of a function permits an argument to be repeated a variable number of times, a table may be referenced ... where one or more of the subscripts is the word ALL.' ORD-MAX(WS-ELT (ALL)) over a 4-element table = 4 (needs all four elements as arguments); pb4162 (accept from 2002) gives SUM(F (ALL) 0)=34, SUM(G (ALL ALL))=21, SUM(G (2 ALL))=15, SUM(G (ALL 1))=5; both MATCH at 2002. TryBindAllArgument also refuses ALL for a function whose format repeats no argument (AllSubscriptNotRepeatable)."
 }

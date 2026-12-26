@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.5.2.4-3",
  "rule-digest": "16ca5033d3bf",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/ItemCategory.cs#GroupKindsOf; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#ClassOfItem; src/WiseOwl.Cobol.Compiler/Binding/MoveTable16.cs#Table16Operand.Of; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#ClassNameOf; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ArithmeticOperandScreen.cs#NonNumericOperandKind",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/ItemCategory.cs#GroupKindsOf; src/WiseOwl.Cobol.Compiler/Binding/OperandClass.cs#ClassOfItem; src/WiseOwl.Cobol.Compiler/Binding/MoveTable16.cs#Table16Operand.Of; src/WiseOwl.Cobol.Compiler/Binding/OperandClass.cs#ClassNameOf; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ArithmeticOperandScreen.cs#NonNumericOperandKind",
  "test-ref": "conformance:cases/8.5.2@2002-Class-and-category-of-data-items/2002-GR-8_5_2_4-3; conformance:cases/8.5.2.5-Boolean-category/pb1400_group_usage_operand_class; conformance:cases/8.5.2.5-Boolean-category/pb522_group_usage_travels_with_the_description",
  "notes": "§2014:8.5.2.4 GR3. Explicit GROUP-USAGE BIT group (2002-GR-8_5_2_4-3 compares and moves as boolean) and implicitly described subordinate group (pb1400 'GBS-AND=01'); an alphanumeric reading would refuse the boolean operators. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#NonNumericOperandKind (kb/Work PB2322 split the class into one binder per question; the member moved to the file the row cites now)"
 }

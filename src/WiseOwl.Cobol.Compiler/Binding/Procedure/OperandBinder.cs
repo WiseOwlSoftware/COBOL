@@ -140,7 +140,7 @@ internal sealed class OperandBinder(BinderContext ctx, StatementBindContext host
     /// <summary>The reusable operand-CLASS screen: a statement operand slot whose syntax rule
     /// closes a class list ("shall not reference a data item of class …", or a closed reference list like
     /// §2023:13.18.60.3 SR10's for an index DATA item) rejects here, over the ONE classifier
-    /// (<see cref="IntrinsicArgumentRules.ClassOf"/> — so "class pointer" spans data-, function- and
+    /// (<see cref="OperandClass.ClassOf"/> — so "class pointer" spans data-, function- and
     /// program-pointer, class object the object references, class index the index data items, and the
     /// grammar-carried NULL word (class pointer via its CandidateClasses singleton — NULL is NOT a §2023:8.3.3.6.2
     /// figurative constant) rejects through the same gate). A figurative whose class the context would choose
@@ -149,9 +149,9 @@ internal sealed class OperandBinder(BinderContext ctx, StatementBindContext host
         string where, string cite)
     {
         using var _ = ctx.Edition.On(op);
-        if (IntrinsicArgumentRules.ClassOf(op) is not { } cls || !excluded.Contains(cls)) return false;
+        if (OperandClass.ClassOf(op) is not { } cls || !excluded.Contains(cls)) return false;
         ctx.Edition.Error(DiagnosticCatalog.OperandClassExcluded,
-            $"{where} operand '{sourceText}' is {(cls is CobolClass.Index ? ctx.Edition.Edition.Choose("an index data item", "of class index") : $"of class {IntrinsicArgumentRules.ClassNameOf(op, cls)}")}, which the "
+            $"{where} operand '{sourceText}' is {(cls is CobolClass.Index ? ctx.Edition.Edition.Choose("an index data item", "of class index") : $"of class {OperandClass.ClassNameOf(op, cls)}")}, which the "
             + $"statement's rules exclude — {cite}");
         return true;
     }

@@ -90,7 +90,7 @@ internal sealed class CallOperandScreens(BinderContext ctx, StatementBindContext
     /// unwraps a bare identifier (BoundNumRef) and an index-name (BoundIndexRef, class index). It is
     /// the SAME class answer the function-identifier's §2023:8.4.3.2.3 SR10 screen asks, and every arm
     /// asks it, so no arm classifies by its own reading. The refusal names the class through
-    /// <c>IntrinsicArgumentRules.ClassNameOf</c>: a strongly-typed group's class is its type-name (§2023:8.5.2.1).
+    /// <c>OperandClass.ClassNameOf</c>: a strongly-typed group's class is its type-name (§2023:8.5.2.1).
     /// </para>
     /// <para>
     /// Strict-reject with the leniency dialect-gated, the disposition DA6 established for the sibling §2023:8.8.1.1
@@ -108,7 +108,7 @@ internal sealed class CallOperandScreens(BinderContext ctx, StatementBindContext
         using var atOperand = ctx.Edition.On(operand);
         if (ParameterConformance.ValueArgumentClass(operand) is not { } actual
             || actual is CobolClass.Numeric or CobolClass.Object or CobolClass.Pointer) return;
-        string rule = $"CALL USING BY VALUE operand '{what}' is of class {IntrinsicArgumentRules.ClassNameOf(operand, actual)}; "
+        string rule = $"CALL USING BY VALUE operand '{what}' is of class {OperandClass.ClassNameOf(operand, actual)}; "
             + $"{CallSyntaxRules.Rule(ctx.Edition.Edition, 22)} admits only class numeric, object or pointer by value";
         if (ctx.Edition.Permissive)
             ctx.Edition.Warning(DiagnosticCatalog.CallByValueOperandClass, $"{rule}; accepted under --permissive");

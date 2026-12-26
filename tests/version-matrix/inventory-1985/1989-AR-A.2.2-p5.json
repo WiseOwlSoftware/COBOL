@@ -2,7 +2,7 @@
  "rule-id": "1989-AR-A.2.2-p5",
  "rule-digest": "0af771e3c0c1",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#ArgumentsOf; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#TryBindAllArgument",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#ArgumentsOf; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicArgumentBinder.cs#TryBindAllArgument",
  "test-ref": "conformance:cases/A.2@1985-EVOLUTION-OF-CODASYL-COBOL/1989-AR-A_2_2-p4; conformance:cases/15.3-Arguments/pb7934_present_value_run_time_count",
  "notes": "Own witness from the read lineage-reads-1985/s-19.json: the reader showed the compiler correct at 85 with its probe (s19_p20_fn_all.cob), placed as the row's own test; its expected output is the reader's judged run, equal on this build. The read: \"the next specification being the same identifier with the rightmost subscript specified by the word ALL incremented by one ... If the ALL subscript is associated with an OCCURS DEPENDING ON clause, the range of values is determined by the object\". ORD-MAX/ORD-MIN expose the order. The 15.3 candidates have no 85 case. Code location located after the read: ArgumentsOf expands ALL subscripts into one argument per table element kb/Work PB7934: a range that is a run-time value (OCCURS DEPENDING ON) is accepted as the whole argument list of a function that takes two arguments or more, and gives as many arguments as there are elements: PRESENT-VALUE (A (ALL)) with 3 and with 2 elements. A range that gives too few is determination D-ALL-SUBSCRIPT-ARGUMENTS (docs/conformance/3)."
 }

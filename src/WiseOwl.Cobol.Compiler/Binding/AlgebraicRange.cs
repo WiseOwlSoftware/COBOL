@@ -37,7 +37,7 @@ internal readonly record struct AlgebraicRange(string Farthest, string? Farthest
 /// standard gives that one quantity TWO surfaces and says so itself:
 /// <list type="bullet">
 /// <item>the §2023:15.43 / §2023:15.58 / §2023:15.83 HIGHEST-ALGEBRAIC / LOWEST-ALGEBRAIC / SMALLEST-ALGEBRAIC intrinsics
-/// (<c>IntrinsicBinder.BindAlgebraicFold</c>), and</item>
+/// (<c>AlgebraicLimitBinder.BindAlgebraicFold</c>), and</item>
 /// <item>the §2023:14.9.39.2 Format 15 <c>SET CONTENT OF … TO FARTHEST-FROM-ZERO / NEAREST-TO-ZERO</c> statement
 /// (<c>SetContentBinder.BindSetContent</c>).</item>
 /// </list>

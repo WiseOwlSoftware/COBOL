@@ -139,7 +139,7 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBindContex
     {
         BoundFieldOperand { Place: var place } => ItemCategory.IsAlphanumeric(place, ctx.Edition.Edition),
         BoundOperandError => true,
-        _ => IntrinsicArgumentRules.ClassOf(key) is null or CobolClass.Alphanumeric,
+        _ => OperandClass.ClassOf(key) is null or CobolClass.Alphanumeric,
     };
 
     /// <summary>A.2.4: <c>PURGE cd-name-1</c>.</summary>
@@ -183,7 +183,7 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBindContex
         BoundOperand? text = s.sendingIdentifier() is { } written ? order.Operand(() => host.SendingId.Bind(written, "SEND FROM")) : null;
         // SR2 asks a CLASS (§2002:A.2.6.2 SR2), so the refined numeric-edited member is read through Table 2's class column: a display
         // numeric-edited item is class alphanumeric (§2002:8.5.2), a national one class national.
-        CobolClass? sendClass = text is null ? null : IntrinsicArgumentRules.ClassOf(text) is { } sent ? IntrinsicArgumentRules.TableTwoClass(sent) : null;
+        CobolClass? sendClass = text is null ? null : OperandClass.ClassOf(text) is { } sent ? OperandClass.TableTwoClass(sent) : null;
         if (sendClass is not (null or CobolClass.Alphanumeric)
             && !(ctx.Edition.Edition.AlphabeticIsAlphanumeric && sendClass is CobolClass.Alphabetic))
         {
@@ -289,13 +289,13 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBindContex
         BoundFieldOperand { Place: { Item.Pic: { } pic } place } =>
             OperandClassScreen.IsIn(place, OperandClasses.IntegerItem) && (describedAs?.Invoke(pic) ?? true),
         // A folded function value (FUNCTION LENGTH of a fixed item) answers by its function's type, never its text (IsIntegerOperand).
-        BoundNumericLiteral { FunctionValue: true } folded => describedAs is null && IntrinsicResultType.IsIntegerOperand(folded),
+        BoundNumericLiteral { FunctionValue: true } folded => describedAs is null && OperandClass.IsIntegerOperand(folded),
         // A constant-name of an integer value stands for integer-1 (§2023:13.10.3 SR2: "anywhere that a format specifies a
         // literal of the class and category of constant-name-1").
         BoundNumericLiteral number => describedAs is null && number.Text.All(char.IsAsciiDigit),
         BoundComputedOperand { Expr: var register } when AlgebraicRanges.CounterRegisterDescription(register) is { } pic =>
             pic.IsIntegerDescription && (describedAs?.Invoke(pic) ?? true),
-        BoundComputedOperand function => describedAs is null && IntrinsicResultType.IsIntegerOperand(function),
+        BoundComputedOperand function => describedAs is null && OperandClass.IsIntegerOperand(function),
         _ => false,
     };
 }

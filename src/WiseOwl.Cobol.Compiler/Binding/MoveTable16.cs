@@ -177,7 +177,7 @@ public static class MoveTable16
     /// MOVE. ⛔ It is a Table 16 POSITION, not a category: its <see cref="PicCategory.Group"/> is the
     /// §2023:14.9.25.4 GR4 group move, which no rule names as a category, so a rule worded by CATEGORY (the FROM-phrase
     /// function-class rules, §2023:14.9.32.3 SR2 · §2023:14.9.51.3 SR4 · §2023:14.9.35.3 SR9) asks
-    /// <see cref="IntrinsicResultType.OperandCategory"/>, which gives an alphanumeric group §2023:8.5.2.1's alphanumeric
+    /// <see cref="OperandClass.OperandCategory"/>, which gives an alphanumeric group §2023:8.5.2.1's alphanumeric
     ///.</para></summary>
     public static Table16Operand SenderPosition(BoundOperand source) => source switch
     {
@@ -189,7 +189,7 @@ public static class MoveTable16
         // A FOLDED function value (HIGHEST-ALGEBRAIC of PIC ZZ9 folds to 999) is the function, not a literal: its row is
         // its §2023:15.2 TYPE, asked of the ONE integer classifier exactly as the unfolded call below asks it, never its text's form.
         BoundNumericLiteral { FunctionValue: true } =>
-            new Table16Operand(PicCategory.Numeric, IsNonInteger: !IntrinsicResultType.IsIntegerOperand(source)),
+            new Table16Operand(PicCategory.Numeric, IsNonInteger: !OperandClass.IsIntegerOperand(source)),
         BoundNumericLiteral nl => new Table16Operand(PicCategory.Numeric, IsNonInteger: nl.Text.Contains('.')),
         // An INTRINSIC sender's Table-16 row is its §2023:15.2 TYPE (kb/Work PB73): an
         // INTEGER function ("no digits to the right of the decimal point", §2023:15.2 GR5 — resolved per call by
@@ -199,7 +199,7 @@ public static class MoveTable16
         // admits every function as integer (IsNonInteger: false), with a warning at the caller.
         BoundComputedOperand { Expr: BoundIntrinsicCall ic } =>
             new Table16Operand(ic.ResultCategory, ic.ResultIsAlphabetic,
-                IsNonInteger: ic.ResultCategory is PicCategory.Numeric && !IntrinsicResultType.IsIntegerOperand(source)),
+                IsNonInteger: ic.ResultCategory is PicCategory.Numeric && !OperandClass.IsIntegerOperand(source)),
         BoundComputedOperand { Expr: BoundHeldValue held } computed => SenderPosition(computed with { Expr = held.Source }),
         BoundComputedOperand => new Table16Operand(PicCategory.Numeric),
         _ => new Table16Operand(PicCategory.Group),   // figuratives (ShapeRefusal's own arms) / errors — category-exempt
@@ -470,14 +470,14 @@ public static class MoveTable16
     /// <para>⛔ IT IS A READER RATHER THAN A CHECK because its two askers frame it differently: <c>MoveBinder</c>
     /// reports it as COBOL0809 about the MOVE the programmer wrote, and <c>InitializeBinder</c> reports it as
     /// §2023:14.9.20.3 SR4 about a MOVE that exists only in the rule. One rule, one classifier
-    /// (<c>IntrinsicArgumentRules.ClassOf</c> — the ONE §2023:8.5.2.1 Table-2 reader), two framings.</para>
-    /// <para>⛔ THE CLASS COMES FROM <c>IntrinsicArgumentRules.ClassOf</c>, NEVER FROM A RE-DERIVED USAGE TEST.
+    /// (<c>OperandClass.ClassOf</c> — the ONE §2023:8.5.2.1 Table-2 reader), two framings.</para>
+    /// <para>⛔ THE CLASS COMES FROM <c>OperandClass.ClassOf</c>, NEVER FROM A RE-DERIVED USAGE TEST.
     /// The two arms this replaced each pattern-matched ONE operand shape — a field whose usage is index, and an
     /// intrinsic call whose §2023:15.2 GR6 type is index — so the THIRD shape, an index-NAME operand
     /// (<c>BoundIndexRef</c>, which the same classifier has reported as class index since kb/Work R27), was
     /// class index to every other screen in the compiler and numeric to this one.</para></summary>
     public static string? SenderClassRefusal(BoundOperand sender, EditionInfo edition, bool procedureDivisionStatement = true) =>
-        Sr1ClassRefusal(edition, IntrinsicArgumentRules.ClassOf(sender),
+        Sr1ClassRefusal(edition, OperandClass.ClassOf(sender),
             sender is BoundComputedOperand { Expr: BoundIntrinsicCall ic }
                 ? $"{edition.CiteFrom2002("§2002:15.1 GR6", "§2023:15.2 GR6", y2014: "§2014:15.2 GR6")} — FUNCTION {ic.Sig.Name} over index arguments is an INDEX function, of the "
                   + "class and category index"
@@ -493,12 +493,12 @@ public static class MoveTable16
     /// <c>USAGE POINTER</c> item reached ROSLYN and surfaced <c>CS0029: Cannot implicitly convert type 'string'
     /// to 'WiseOwl.Cobol.Runtime.ManagedPointer'</c>, a message about generated C#, in place of a COBOL diagnostic.
     /// Both arms now read one core, so the answer cannot differ by position.</para>
-    /// <para>A reference-modified receiver is classified through <c>IntrinsicArgumentRules.ClassOfPlace</c> like
+    /// <para>A reference-modified receiver is classified through <c>OperandClass.ClassOfPlace</c> like
     /// any other place: §2023:8.4.3.3.4 GR6's unique data item has the class its rules give it, and §2023:8.4.3.3.3 SR5
     /// admits reference modification only over class alphanumeric, boolean or national anyway, so no excluded
     /// class can arrive wearing a modifier.</para></summary>
     public static string? ReceiverClassRefusal(Place receiver, EditionInfo edition) =>
-        Sr1ClassRefusal(edition, IntrinsicArgumentRules.ClassOfPlace(receiver), null, procedureDivisionStatement: true);
+        Sr1ClassRefusal(edition, OperandClass.ClassOfPlace(receiver), null, procedureDivisionStatement: true);
 
     /// <summary>
     /// ⭐ ISO §2023:14.9.25.3 SR1 ITSELF — <i>"The class of identifier-1 or identifier-2 shall not be index,

@@ -493,7 +493,7 @@ public sealed record PicInfo(
     /// doomed emit crash-free. <see cref="Category"/> answers "what shape does the carrier have";
     /// this answers "what category did the program declare", and for an entry whose declaration was already
     /// rejected the honest answer is <i>none known</i>. Every §2023:8.5.2.1 class/category READER that a syntax-rule
-    /// screen consults (<c>IntrinsicArgumentRules.ClassOfItem</c>, <c>IntrinsicResultType.OperandCategory</c>,
+    /// screen consults (<c>OperandClass.ClassOfItem</c>, <c>OperandClass.OperandCategory</c>,
     /// <c>ArithmeticReceiverBinder.ScreenResultant</c>) reads THIS, so the nullable type forces it to handle the recovery
     /// case, and each handles it by their existing contract — "not statically decidable" fails OPEN. Reading
     /// <see cref="Category"/> there turned <c>PIC 9V9V9</c> into "item 'W-BAD' of category alphanumeric is not
@@ -732,7 +732,7 @@ public sealed record PicInfo(
     /// (§2023:14.6.8.3 — "a data item described with the FLOAT-SHORT usage, the FLOAT-LONG usage, the FLOAT-EXTENDED
     /// usage, or any standard floating-point usage", plus the COMP-1/COMP-2 synonyms) is PICTURE-less, so
     /// <see cref="FloatItem"/> gives it <c>Scale: 0</c> and the radix-point conjunct is VACUOUSLY satisfied.
-    /// Both the §2023:15.3 type-6 intrinsic-argument screen and <c>IntrinsicResultType.IsIntegerOperand</c> tested
+    /// Both the §2023:15.3 type-6 intrinsic-argument screen and <c>OperandClass.IsIntegerOperand</c> tested
     /// the scale alone; a <c>USAGE COMP-2</c> item therefore read as an integer at both, and
     /// <c>PERFORM … F TIMES</c> over 3.7 iterated three times with no diagnostic (§2023:14.9.28.3 SR2). The two
     /// screens are complements over <see cref="Scale"/> (one asks <c>&gt; 0</c>, the other <c>&lt;= 0</c>), so a

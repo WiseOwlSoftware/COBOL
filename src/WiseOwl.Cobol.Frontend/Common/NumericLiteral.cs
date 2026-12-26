@@ -86,7 +86,7 @@ public static class NumericLiteral
     /// literal that contains no decimal point." It is the FORM, not the value: <c>1.0</c> is not an integer literal
     /// though its value is integral, and no §2023:8.3.3.3.3 floating-point literal is one (its significand includes a
     /// decimal point). Either separator counts — the text may be as written (a ',' under DECIMAL-POINT IS COMMA) or
-    /// canonical. Read by the compiler's integer classifier (<c>IntrinsicResultType.IsIntegerOperand</c>) and the
+    /// canonical. Read by the compiler's integer classifier (<c>OperandClass.IsIntegerOperand</c>) and the
     /// compile-time boolean-shift count, so the two lanes answer §2023:5.5 SR2a the same way.</summary>
     public static bool IsIntegerLiteralForm(string text) => !text.Contains('.') && !text.Contains(',');
 

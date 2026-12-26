@@ -88,13 +88,19 @@ public sealed class IntrinsicCitationConcordanceDriftTests
     private static readonly Regex CitationLiteral = new(
         @"""§2023:15\.[\d.]+(?: [A-Za-z]+ ?\d+[a-z]?\d?(?:/[A-Z]+\d+)*)?(?: \(via [^""]*\))?""", RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
+    /// <summary>The files the generator reads: the tables whose rows carry a citation, and the procedure binders that ask for one.</summary>
+    public static TheoryData<string> Sources() =>
+    [
+        "Binding/IntrinsicCatalog.cs", "Binding/DateTimeFormatArgument.cs", "Binding/SpecialNamesBinder.cs",
+        .. Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs"), "*.cs")
+            .Where(file => File.ReadLines(file).Any(line => !line.TrimStart().StartsWith("//", StringComparison.Ordinal) && CitationLiteral.IsMatch(line)))
+            .Select(file => "Binding/Procedure/Verbs/" + Path.GetFileName(file)).Order(StringComparer.Ordinal),
+    ];
+
     /// <summary>Every citation literal the generator read, as the C# reader reads it: the one pattern spelled twice (in Python and
-    /// here) cannot disagree, because each literal of the four sources translates at both editions without a missing row.</summary>
+    /// here) cannot disagree, because each literal of the sources translates at both editions without a missing row.</summary>
     [Theory]
-    [InlineData("Binding/Procedure/Verbs/IntrinsicBinder.cs")]
-    [InlineData("Binding/IntrinsicArgumentRules.cs")]
-    [InlineData("Binding/DateTimeFormatArgument.cs")]
-    [InlineData("Binding/SpecialNamesBinder.cs")]
+    [MemberData(nameof(Sources))]
     public void EveryCitationLiteralOfTheSources_HasARow(string relative)
     {
         string path = TestRepo.Src(["WiseOwl.Cobol.Compiler", .. relative.Split('/')]);

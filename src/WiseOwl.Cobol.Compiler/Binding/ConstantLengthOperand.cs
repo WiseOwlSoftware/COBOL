@@ -222,7 +222,7 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
         // §2023:13.10.4 GR6 — "determined as specified in the LENGTH intrinsic function": THE §2023:15.50.4 RV1/r2/r3 fold, the
         // one FUNCTION LENGTH takes (not DataItem.ImageWidth, a drifted second copy).
         // §2023:13.10.4 GR5 — "determined as specified in the BYTE-LENGTH intrinsic function": DataItem.ByteWidth, the one
-        // FUNCTION BYTE-LENGTH folds a fixed item to (IntrinsicBinder.BindLengthFold in bytes).
+        // FUNCTION BYTE-LENGTH folds a fixed item to (LengthBinder.BindLengthFold in bytes).
         // In 64 bits: a constant entry binds while the data division does, before the size limit screens the item it measures, so
         // an item past the limit has its true length here and is refused by CheckStorageLimitsPass.
         long width = bytes ? RecordLayout.ExactByteWidth(item) : ItemLength.ExactPositions(item);

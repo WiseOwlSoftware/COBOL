@@ -100,7 +100,7 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericStoreEmitter numeri
         // The character CONTEXT a figurative operand is read in: identifier-1's §2023:8.5.2.1 Table 2 CLASS, never its raw
         // PICTURE category (a GROUP-USAGE NATIONAL identifier-1 takes the national collating
         // sequence rather than the alphanumeric one; one projection, so a numeric-edited USAGE NATIONAL one is national too).
-        var cat = IntrinsicArgumentRules.CharacterContext(IntrinsicArgumentRules.ClassOf(ins.Target));
+        var cat = OperandClass.CharacterContext(OperandClass.ClassOf(ins.Target));
 
         // ⛔ EVERY FUNCTION-IDENTIFIER OPERAND IS EVALUATED ONCE, AS THE FIRST OPERATION, IN SOURCE ORDER — IN WHICHEVER PHRASE
         // IT STANDS (§2023:14.9.22.4 GR6, §2023:8.4.3.2.4 GR1; §1985:VI.6.18.4 GR5). The TALLYING operands, then

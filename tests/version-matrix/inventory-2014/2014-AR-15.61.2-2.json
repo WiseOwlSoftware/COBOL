@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.61.2-2",
  "rule-digest": "ed2021621e54",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#CheckRepertoireArgs; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#KnownWidth",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RepertoireArgumentScreen.cs#CheckRepertoireArgs; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OperandWidth.cs#KnownWidth",
  "test-ref": "conformance:cases/15.53@2002-NATIONAL-OF-FUNCTION/g2-national-of-argument-2-national-one-char; conformance:cases/15.53@2002-NATIONAL-OF-FUNCTION/g2-national-of-argument-2-not-national; conformance:cases/_unassigned/pb59-national-of-refmod-substitution; conformance:cases/15.70.3-Argument-rule/pb8170_one_character_argument_at_run_time; conformance:cases/15.70.3-Argument-rule/pb8170_one_character_argument_dynamic_length",
  "notes": "§2014:15.61.2 AR2. Category national, one character: g2-national-of-argument-2-national-one-char. Another category: g2-national-of-argument-2-not-national is refused with COBOL1546. A width fixed by reference modification: pb59-national-of-refmod-substitution. A length known at run time only: the pb8170 cases print the argument-exception line for an argument-2 that is not one character."
 }

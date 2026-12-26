@@ -409,7 +409,7 @@ internal sealed class InvocationArgumentBinder(BinderContext ctx, StatementBindC
             else if (fnOperand is BoundComputedOperand { IsNumericFunctionValue: true } && _formal.IsPlainGroup) { }
             // ⛔ A NUMERIC FUNCTION'S VALUE IS MOVED INTO AN ITEM OF THE FORMAL'S DESCRIPTION (§2023:14.2.3 GR9), never into one the compiler chose: its value has no
             // description, and any chosen item would cut the digits a longer one has. Rule 2 d)'s question is asked of the function, not of that item.
-            else if (IntrinsicResultType.OperandCategory(fnOperand) is PicCategory.Numeric)
+            else if (OperandClass.OperandCategory(fnOperand) is PicCategory.Numeric)
             {
                 if (host.ArgumentVerdicts.ContentArgumentVerdict(oof, LiteralArg(fnOperand)).Refusal is { } unfit) { Err(ContentRefusal(WrittenSource.Of(soleFn), unfit)); return false; }
                 _inlinePlace = host.SendingValue.MaterializeFor(fnOperand, _formal, "invokearg");

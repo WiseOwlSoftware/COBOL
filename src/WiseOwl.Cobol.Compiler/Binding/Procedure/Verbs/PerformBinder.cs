@@ -242,7 +242,7 @@ internal sealed class PerformBinder(BinderContext ctx, StatementBindContext host
     /// <summary>The TIMES count (§2023:14.9.28.2 Format 2 — <c>{identifier-1 | integer-1}</c>): an integer literal, or an
     /// identifier in any format (<see cref="SendingIdentifierBinder"/>). §2023:14.9.28.3
     /// SR2 "Identifier-1 shall be an integer" is enforced HERE for every shape through the ONE integer classifier
-    /// (<see cref="IntrinsicResultType.IsIntegerOperand"/>): a scale-0 numeric elementary item that is not USAGE
+    /// (<see cref="OperandClass.IsIntegerOperand"/>): a scale-0 numeric elementary item that is not USAGE
     /// INDEX, or a function whose resolved type is integer (§2023:15.2 type 5). Accepting a non-integer item would
     /// iterate its unscaled digits, and a function count would run once.</summary>
     private BoundOperand CountOperand(Core.PerformTimesContext t)
@@ -258,7 +258,7 @@ internal sealed class PerformBinder(BinderContext ctx, StatementBindContext host
             : host.SendingId.Bind(t.sendingIdentifier(), "PERFORM TIMES count");
         // A count whose description was refused at its entry has no category to ask SR2 of (kb/Work PB7383).
         if (op is not BoundOperandError and not BoundFieldOperand { Place.DenotedItem.Pic.IsRecovery: true }
-            && !IntrinsicResultType.IsIntegerOperand(op))
+            && !OperandClass.IsIntegerOperand(op))
             ctx.Edition.Error(DiagnosticCatalog.PerformTimesCountNotInteger,
                 $"PERFORM TIMES count '{WrittenSource.Of(t.sendingIdentifier(), "")}' "
                 + $"shall be an integer ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.28.3 SR2", y2002: "§2002:14.8.27.2 SR2", y2014: "§2014:14.9.27.2 SR2")}) — "

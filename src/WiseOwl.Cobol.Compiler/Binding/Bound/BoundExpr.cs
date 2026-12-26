@@ -49,14 +49,14 @@ public sealed record BoundNumLiteral(string Text, BinaryFloatCarrier? Carrier = 
     /// (§2023:8.8.2), which the literal 0 is not: <c>RelationConditionBinder.CheckedRelational</c> asks it.</summary>
     public bool FigurativeZero { get; init; }
 
-    /// <summary>The §2023:15.2 type of the folded function, set where the fold is made (<c>IntrinsicBinder.Folded</c>);
+    /// <summary>The §2023:15.2 type of the folded function, set where the fold is made (<c>IntrinsicCallTail.Folded</c>);
     /// null for a literal the source wrote. The folded TEXT does not carry the type: HIGHEST-ALGEBRAIC of a PIC ZZ9
     /// item folds to <c>999</c> and is a NUMERIC function (§2023:15.43.1), which §2023:8.4.3.2.3 SR11 refuses where an integer
     /// is required "even though a particular reference … might yield an integer value".</summary>
     public IntrinsicType? FunctionType { get; init; }
 
     /// <summary>The folded function (LENGTH, HIGHEST-ALGEBRAIC …), set where the fold is made
-    /// (<c>IntrinsicBinder.Folded</c>); null for a literal the source wrote. DISPLAY's device form asks it: a fold GnuCOBOL
+    /// (<c>IntrinsicCallTail.Folded</c>); null for a literal the source wrote. DISPLAY's device form asks it: a fold GnuCOBOL
     /// makes too (<see cref="FunctionDeviceForm.Literal"/>) shows as the literal it is, and any other folded value shows as the
     /// returned value of the call it replaced.</summary>
     public IntrinsicFunction? FoldedFunction { get; init; }
@@ -234,7 +234,7 @@ public sealed record BoundIntrinsicCall(
     }
 
     /// <summary>⛔ THE ARITHMETIC IN FORCE FOR THE STATEMENT THAT REFERENCES THE FUNCTION (§2023:11.9.5, the ARITHMETIC clause). Required, so no call is bound without it: whether an argument such as <c>B27 / 0.0001 / 16384 * 16384</c> is
-    /// always an integer depends on the digits that arithmetic keeps (<see cref="IntrinsicArgumentRules.IsAlwaysIntegral"/>), and the
+    /// always an integer depends on the digits that arithmetic keeps (<see cref="TypeSixClassifier.IsAlwaysIntegral"/>), and the
     /// call's type (MAX of an integer argument is an integer function) is decided from it, once, here.</summary>
     public required ArithmeticMode Arithmetic
     {
@@ -418,7 +418,7 @@ public sealed record BoundIntrinsicCall(
     /// §2023:15.50.4 RV7 / §2023:15.14.4 RV6 sum the group's fixed parts and every variable-length
     /// member's current length, which for a table of variable-length ELEMENTS under OCCURS DEPENDING or dynamic
     /// capacity is a per-occurrence loop over run-time storage that the binder's term-by-term sum
-    /// (<c>IntrinsicBinder.VariableLengthGroupSum</c>) cannot write down. The group's own <c>CurrentImage</c> IS that
+    /// (<c>LengthBinder.VariableLengthGroupSum</c>) cannot write down. The group's own <c>CurrentImage</c> IS that
     /// sum by construction (A.1 item 57: <c>LENGTH(G)</c> equals the displayed width), so the renderer takes its
     /// length — the image is in storage characters, which are bytes.</summary>
     public bool OverCurrentImage { get; init; }
@@ -432,7 +432,7 @@ public sealed record BoundIntrinsicCall(
     public bool ResultIsAlphabetic { get; init; }
 
     /// <summary>BASECONVERT (§2023:15.12.3 AR1): argument-1 is "an unsigned integer data item or literal"
-    /// (<c>IntrinsicArgumentRules.UnsignedIntegerItemOrLiteralViolation</c>), which the rule requires when the base in
+    /// (<c>IntegerArgumentRules.UnsignedIntegerItemOrLiteralViolation</c>), which the rule requires when the base in
     /// argument-2 is less than 11. A literal base is screened at bind; under a data-item base the run time raises
     /// EC-ARGUMENT-FUNCTION when this is false and the base's value is below 11. False for every other function.</summary>
     public bool BaseConvertIntegerSource { get; init; }

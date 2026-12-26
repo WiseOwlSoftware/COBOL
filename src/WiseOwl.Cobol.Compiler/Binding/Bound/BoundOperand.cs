@@ -39,7 +39,7 @@ public sealed record BoundStringLiteral(string Value) : BoundOperand
     /// <summary>⛔ A LITERAL ITS EDITION GATE REFUSES (kb/Work PB7431): a national or boolean literal below COBOL-2002 is no
     /// literal of the edition, refused once by its format gate (<c>LiteralScreen.GateFormat</c>). It has no category a rule
     /// may judge — the literal twin of a refused description (<c>PicInfo.IsRecovery</c>, <c>PicInfo.RefusedByGate</c>) — so
-    /// the operand classifiers (<c>IntrinsicResultType.OperandCategory</c>, <c>IntrinsicArgumentRules.CandidateClasses</c>,
+    /// the operand classifiers (<c>OperandClass.OperandCategory</c>, <c>OperandClass.CandidateClasses</c>,
     /// <c>MoveTable16.SenderPosition</c>) answer "not statically decidable" for it, and every rule they serve fails open.
     /// <see cref="Category"/> stays the written one for the storage a generated program would use. Set by
     /// <c>ConcatFolder.StringLiteral</c>, the one constructor from a written literal.</summary>
@@ -145,7 +145,7 @@ public sealed record BoundComputedOperand(BoundExpr Expr) : BoundOperand
 {
     /// <summary>True when the operand is a FUNCTION-IDENTIFIER's value (§2023:15.4: "a temporary elementary data item"), whatever
     /// tree the binder lowered the call to - a <see cref="BoundIntrinsicCall"/>, or the <see cref="BoundBinary"/> sum
-    /// <c>IntrinsicBinder.VariableLengthGroupSum</c> writes for FUNCTION LENGTH of a variable-length group. It is the ONE
+    /// <c>LengthBinder.VariableLengthGroupSum</c> writes for FUNCTION LENGTH of a variable-length group. It is the ONE
     /// reader that tells a function value (a MOVE sender, §2023:14.9.25.4 GR1) from an arithmetic expression (no MOVE sender)
     /// when both are a <see cref="BoundBinary"/>. Set only through <c>IntrinsicBinder.OperandOf</c>.</summary>
     public bool FunctionValue { get; init; }
@@ -156,7 +156,7 @@ public sealed record BoundComputedOperand(BoundExpr Expr) : BoundOperand
     /// <c>(LINAGE-COUNTER)</c> is an arithmetic expression enclosed in parentheses (§2023:8.8.1.1), no data item,
     /// yet the expression binder drops the parentheses and gives the same <see cref="Expr"/>, so the data-item screens ask THIS, never
     /// the tree: <c>IntrinsicArgumentRules.IsDataItem</c>, the LENGTH and BYTE-LENGTH folds, the ALGEBRAIC folds and the
-    /// description of an activation's argument (<c>ActivationDescriptions.OfValue</c>). Set by <c>IntrinsicBinder.BindArgOperandCore</c>
+    /// description of an activation's argument (<c>ActivationDescriptions.OfValue</c>). Set by <c>IntrinsicArgumentBinder.BindArgOperandCore</c>
     /// for a function's argument and by <c>OperandBinder.FieldOperand</c> for every bare reference.</summary>
     public bool CounterRegisterValue { get; init; }
 

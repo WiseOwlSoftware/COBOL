@@ -370,7 +370,7 @@ internal sealed class ValueInitializer(EmitContext ctx)
     internal char? FigurativeFill(string raw, PicInfo pic) =>
         FigurativeKind(raw) is { } k
             ? FigurativeConstants.FillChar(k, ctx.Data.Configuration.CollatingSequence,
-                IntrinsicArgumentRules.CharacterContext(IntrinsicArgumentRules.ClassOfPic(pic)), ctx.Data.Configuration.NationalCollating)
+                OperandClass.CharacterContext(OperandClass.ClassOfPic(pic)), ctx.Data.Configuration.NationalCollating)
             : null;
 
     /// <summary>The figurative KIND of a VALUE text — Formats 1–5, where the word <c>ALL</c> is OPTIONAL

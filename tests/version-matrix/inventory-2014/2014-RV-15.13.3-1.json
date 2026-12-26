@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.13.3-1",
  "rule-digest": "9473334b0930",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindLengthFold",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/LengthBinder.cs#BindLengthFold",
  "test-ref": "conformance:cases/13.18.29-GROUP-USAGE/pb61_length_byte_length_rule_branches; conformance:cases/15.14-BYTE-LENGTH-function/RV-15_14_4-3",
  "notes": "Length in bytes, not characters: the national and COMP legs (GG=, GH=, DL=) change otherwise."
 }
