@@ -11,6 +11,12 @@ from standard_streams import ensure_utf8
 T = selftest_cases.subject(__file__)   # conformance-suite/harness/implementor_names.py
 
 
+def case_the_placeholders_are_those_of_the_shared_fixture(expect):
+    # SuiteImplementorNamesTests holds the C# table to the same list: a word one runner replaces and the other leaves is two programs.
+    fixture = Path(T.__file__).resolve().parent / "implementor-names-fixture.json"
+    expect.equal("the words of the table", sorted(T.PLACEHOLDERS), sorted(json.loads(fixture.read_text(encoding="utf-8"))["placeholders"]))
+
+
 def case_the_substitution_holds_the_shared_fixture(expect):
     # The one fixture both runners' substitutions are held to (SuiteImplementorNamesTests holds the C# one).
     fixture = Path(T.__file__).resolve().parent / "implementor-names-fixture.json"
