@@ -8,81 +8,6 @@ using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
-/// <summary>The ISO §2023:8.5.2.1 Table-2 CLASSES.</summary>
-/// <remarks>
-/// Distinct from <see cref="PicCategory"/>, which is the CATEGORY axis — several categories map to one class, and
-/// §15's argument rules are written against the CLASS. The two rows that matter here and are easy to read the
-/// wrong way: <b>numeric-edited (usage display) is class ALPHANUMERIC</b>, not numeric; and a group item takes
-/// its class from its own kind rather than from an (absent) PICTURE.
-/// <para>
-/// ⚠ <see cref="Alphabetic"/> IS a member: a class the model could not produce would make the §2023:15.3
-/// type-1 arm dead code that reads as coverage. <see cref="PicCategory"/> does fold <c>PIC A</c> into
-/// <see cref="PicCategory.Alphanumeric"/>, but the CLASS question is answered from
-/// <c>PicInfo.IsAlphabetic</c> in <see cref="ClassOfPlace"/>, not from the category — so the member is
-/// reachable and the exclusions that name it (§2023:15.95.3 AR1, §2023:15.93.3 AR1) are enforced.
-/// </para>
-/// </remarks>
-internal enum CobolClass
-{
-    Alphanumeric,
-
-    /// <summary>Class ALPHABETIC — §2023:8.5.2.1 Table 2's own first row ("Alphabetic | Alphabetic"), distinct from
-    /// Alphanumeric (AR-15.3-1). The STORAGE model folds PIC A into
-    /// PicCategory.Alphanumeric (one string carrier); the CLASS question un-folds here via
-    /// <c>PicInfo.IsAlphabetic</c>, so a category-worded rule ("shall be of category alphanumeric or
-    /// national" — NUMVAL and the AlphanumericOrNational kind's rows) rejects a PIC A item while a class-worded rule
-    /// ("class alphabetic, alphanumeric, or national" — UPPER-CASE and the AlphabeticAlphanumericOrNational kind's rows) admits it.
-    /// Cross rules treat alphabetic and alphanumeric as ONE block — §2023:15.59.3 AR2's own exception ("mixing of
-    /// arguments of alphabetic and alphanumeric classes is allowed"), the same two-block shape §2023:15.87.3 AR2
-    /// and §2023:15.96.3 AR2 write out — see <see cref="CrossViolation"/>.</summary>
-    Alphabetic,
-
-    /// <summary>
-    /// NUMERIC-EDITED with usage display — Table 2 class ALPHANUMERIC, modelled apart so the STRING family can
-    /// admit it as the alphanumeric item Table 2 says it is, without the screen having to pretend it is numeric.
-    /// </summary>
-    /// <remarks>
-    /// ⚠ Anywhere a rule says "shall be of CLASS alphanumeric", this counts as alphanumeric — that is what
-    /// Table 2 says and this member does not change it.
-    /// <para>
-    /// ⛔ THE NAME IS HISTORICAL: THE REASONING "such an item DE-EDITS to a defined numeric value and is therefore a
-    /// legal arithmetic operand" IS FALSE (owner decision). §2023:8.8.1.1 admits "an identifier referencing a NUMERIC data
-    /// item"; §2023:8.5.2.13 calls this a "numeric-edited data item", a distinct defined term; and §2023:15.43.3 AR1 shows
-    /// that when the standard means to admit one it says "category numeric OR NUMERIC-EDITED" explicitly, which
-    /// §2023:15.3's integer and numeric types do not. De-editing is granted by the MOVE rules (§2023:14.9.25.4 GR5/GR6d1)
-    /// and nowhere extended to arithmetic. The <c>Integer</c> and <c>Numeric</c> arms therefore BOTH exclude it now;
-    /// only the <c>AlphabeticAlphanumericOrNational</c> string family admits it. See DEVLOG 1142 and <c>pb1-integer-arg-numeric-edited</c>.
-    /// </para>
-    /// </remarks>
-    NumericEditedDeEditing,
-
-    /// <summary>NUMERIC-EDITED with usage NATIONAL — ISO §2023:8.5.2.1 Table 2 class NATIONAL ("National | National,
-    /// National-edited, Numeric-edited (if usage is national)"), the national twin of
-    /// <see cref="NumericEditedDeEditing"/>. Reading the class off the CATEGORY
-    /// alone cannot see the usage Table 2 splits the row on, so a national numeric-edited item would answer
-    /// "alphanumeric" and INSPECT's §2023:14.9.22.3 SR4 would refuse the legal N" " operand beside it while admitting the
-    /// illegal " ". Every CLASS-worded rule reads it as national through <see cref="IntrinsicArgumentRules.TableTwoClass"/>.</summary>
-    NumericEditedNational,
-    Boolean,
-    National,
-    Numeric,
-    Object,
-    Pointer,
-
-    /// <summary>Class INDEX (§2023:8.5.2.1 Table 2 — a distinct class, never numeric; §2023:13.18.60's index data items
-    /// and INDEXED BY index-names both present it). No §15 argument rule admits it, so classifying it is what
-    /// REJECTS an index argument (kb/Work R27 — the lattice previously could not express it: an index DATA
-    /// item's <see cref="PicInfo.IndexItem"/> carries category Numeric for storage, so it passed every Numeric
-    /// screen, and an index-NAME fell into the computed-operand-is-numeric arm).</summary>
-    Index,
-
-    /// <summary>Class MESSAGE-TAG (§2023:8.5.2.1 Table 2; §2023:13.18.60.4 GR9 — "The class and category of a message-tag data item
-    /// are message-tag"). No §15 argument rule admits it, so classifying it is what REJECTS a message-tag
-    /// argument, where an unclassified operand would fail open. The disposition is recorded in
-    /// <c>IntrinsicArgumentClassDriftTests.EveryUsageMember_HasATable2ClassDisposition</c>.</summary>
-    MessageTag,
-}
-
 /// <summary>
 /// The ISO §2023:15.3 ARGUMENT-TYPE screen — the one place a catalogued intrinsic's declared per-argument class is
 /// checked against the operand actually written.
@@ -138,142 +63,6 @@ internal enum CobolClass
 /// </remarks>
 internal static partial class IntrinsicArgumentRules
 {
-    /// <summary>The ISO §2023:8.5.2.1 Table-2 class of an operand, or <see langword="null"/> when it is not statically
-    /// decidable (an index item and other PIC-less leaves included — those are simply not screened).</summary>
-    /// <remarks>
-    /// ⛔ THIS IS A VIEW OF <see cref="CandidateClasses"/>, NOT A SECOND CLASSIFIER. "The class of this operand"
-    /// is the right question only for an operand that HAS one; a figurative constant does not (§2023:8.3.3.6.4 GR4 —
-    /// ZERO is "the numeric value '0' … or … the character '0' … DEPENDING ON CONTEXT"). Modelling the answer as
-    /// a SET and reading the singleton off it keeps both questions on one table
-    /// (<c>feedback_model_the_rule_shape_not_one_case</c>); the previous scalar-only shape is why a figurative
-    /// had to fall out of the screen entirely as "not statically decidable".
-    /// <para>⚠ THE TWO ARMS BELOW ARE ONE TABLE, NOT TWO. Everything except a figurative constant and an ALL
-    /// literal reaches <see cref="CandidateClasses"/>'s own <c>_ =&gt; ClassOf1(op)</c> arm, so calling
-    /// <see cref="ClassOf1"/> directly for those shapes is the SAME lookup with the one-element array elided —
-    /// the two multi-candidate shapes still go through the set. This matters because the §2023:8.8.4.2.2 Format 3
-    /// relation screen asks this of BOTH operands of EVERY relation in the program, and a
-    /// throwaway array per operand per relation is a bind-path allocation with nothing to show for it. If a
-    /// third multi-candidate shape is ever added to <see cref="CandidateClasses"/>, it must be added to the
-    /// first arm here as well — hence the type test names the shapes rather than defaulting to them.</para>
-    /// </remarks>
-    public static CobolClass? ClassOf(BoundOperand op) =>
-        op is BoundFigurative or BoundAllLiteral or BoundPredefinedNull
-            ? (CandidateClasses(op) is [var only] ? only : null)
-            : ClassOf1(op);
-
-    /// <summary>⛔ THE ONE ISO §2023:8.8.1.1 OPERAND-CLASS ANSWER: "An arithmetic expression may be an identifier referencing a numeric data item, a numeric literal,
-    /// the figurative constant ZERO …", so an operand is admissible in an arithmetic-expression position iff its
-    /// class is (or, for a figurative, may be) NUMERIC.
-    /// <para>
-    /// Before this, that question was answered by FOUR independent mechanisms — <c>ExpressionBinder</c>'s private
-    /// <c>NonNumericOperandKind</c> category switch (which had no index-data-item arm, so
-    /// <c>COMPUTE N = IDX + 1</c> compiled clean under STRICT and returned the occurrence number), its
-    /// <c>BindPrimary</c> <c>ResultCategory</c> test (which folds §2023:15.2 GR6's INDEX functions into numeric),
-    /// the receiving-side <c>ScreenResultant</c> (which DID have the index arm), and this table, which nothing in
-    /// the arithmetic funnel used. Expressing the rule over <see cref="CandidateClasses"/> closes the index hole,
-    /// the pointer/object hole and the bit/national-group hole in one stroke, and preserves the owner
-    /// decision on numeric-edited BY CONSTRUCTION (Table 2 puts category numeric-edited in class alphanumeric,
-    /// which this table reports as <see cref="CobolClass.NumericEditedDeEditing"/> — never Numeric).
-    /// </para>
-    /// <para>An EMPTY candidate set means "not statically decidable", and fails OPEN: the screen exists to reject
-    /// what the standard names, never to reject what this compiler cannot classify.</para></summary>
-    public static bool IsArithmeticOperandClass(BoundOperand op) =>
-        CandidateClasses(op) is var set && (set.Length == 0 || set.Contains(CobolClass.Numeric));
-
-    /// <summary>Whether an operand §2023:8.8.1.1 refuses can still be read by the <c>--permissive</c> digit-decoding
-    /// extension (an alphanumeric item's digit characters decoded as an unsigned integer). An
-    /// item of class object or class pointer (§2023:8.5.2.1 Table 2) holds a REFERENCE, not characters, so there is
-    /// nothing to decode and the extension cannot reach it: `COMPUTE N = SELF` or `= O` with O an object reference
-    /// goes on to a C# conversion error in the generated program.</summary>
-    public static bool IsDigitDecodable(BoundOperand op) => ClassOf(op) is not (CobolClass.MessageTag or CobolClass.Object or CobolClass.Pointer);
-
-    /// <summary>The §2023:8.8.1.1 answer for a resolved data item — the <see cref="ClassOfItem"/> lane, for the
-    /// <c>ReferenceResolver</c> fast path that never builds a <see cref="Place"/>.</summary>
-    public static bool IsArithmeticOperandClass(DataItem item) =>
-        ClassOfItem(item) is not { } cls || cls == CobolClass.Numeric;
-
-    /// <summary>
-    /// Every ISO §2023:8.5.2.1 Table-2 class this operand is capable of presenting — a singleton for everything with a
-    /// fixed class, EMPTY when the class is not statically decidable, and genuinely plural only for a figurative
-    /// constant, whose class is chosen by the context it appears in.
-    /// </summary>
-    /// <remarks>
-    /// <para>
-    /// <b>§2023:8.3.3.6.4 GR1 + GR4–GR8, read as the table they are.</b> GR1: "When a figurative constant is used in a
-    /// context requiring national characters, the figurative constant represents a national character value.
-    /// Otherwise, when a figurative constant represents a character value, the figurative constant represents an
-    /// alphanumeric character value." GR4 (Format 1) then makes ZERO the exceptional one: it "represents the
-    /// numeric value '0', one or more of the boolean character '0', or one or more of the character '0' in the
-    /// computer's runtime coded character set, depending on context." GR5/GR6/GR7/GR8 give SPACE, HIGH-VALUE,
-    /// LOW-VALUE and QUOTE a CHARACTER reading only — none of them names a numeric or boolean value.
-    /// </para>
-    /// <para>
-    /// ⛔ SO THE ASYMMETRY IS THE POINT, and it is what a scalar column could not express: <b>ZERO is admissible
-    /// in a numeric argument position and in a string one; SPACE and its siblings are admissible only in a string
-    /// one.</b> §2023:8.3.3.6.3 SR1a says the same thing from the other side — "If the literal is restricted to a
-    /// numeric literal, the only figurative constant permitted is ZERO (ZEROS, ZEROES) without the ALL phrase" —
-    /// and §2023:8.8.1.1 lists exactly one figurative among the operands an arithmetic expression may be built from.
-    /// </para>
-    /// <para>
-    /// ⚠ <c>ALL literal-1</c> is NOT class-neutral and is deliberately screened here: SR1a's "without the ALL
-    /// phrase" bars even <c>ALL "5"</c> from a numeric position, so it carries its literal's own class. Before
-    /// this, <c>FUNCTION ABS(ALL "5")</c> compiled clean and aborted at run time on <c>bound operand
-    /// 'BoundAllLiteral'</c> — the wrong-stage family again, on source the standard rejects.
-    /// </para>
-    /// </remarks>
-    public static CobolClass[] CandidateClasses(BoundOperand op) => op switch
-    {
-        // §2023:8.3.3.6.4 GR4 — the zero format is the numeric value '0', the boolean character '0', OR the character
-        // '0'; GR1 makes that character national in a national context. Four candidates, and the context picks.
-        BoundFigurative { Kind: 'Z' } =>
-            [CobolClass.Numeric, CobolClass.Alphanumeric, CobolClass.National, CobolClass.Boolean],
-        // GR5/GR6/GR7/GR8 — SPACE, HIGH-VALUE, LOW-VALUE, QUOTE are CHARACTER values, alphanumeric by GR1 or
-        // national in a national context. Never numeric, never boolean.
-        BoundFigurative { Kind: 'S' or 'H' or 'L' or 'Q' } => [CobolClass.Alphanumeric, CobolClass.National],
-        // NULL is NOT a figurative constant — §2023:8.3.3.6.2 lists Formats 1–7 and NULL is none of them. It is the predefined address (§2023:8.4.3.10.1, class pointer) / object reference (§2023:8.4.3.7), an
-        // identifier with its own grammar rule and bound node: class pointer, so every
-        // class-closed slot of an SR1 context (an INITIALIZE MOVE-form category, a non-slot formal) rejects it.
-        BoundPredefinedNull => [CobolClass.Pointer],
-        BoundFigurative => [],                                   // an unmodelled kind screens as before: fail open
-        // A literal its edition gate refuses has no class a rule may judge (kb/Work PB7431): the empty set, which fails open.
-        BoundStringLiteral { IsRefused: true } or BoundAllLiteral { IsRefused: true } => [],
-        BoundAllLiteral all => ClassOfCategory(all.Category) is { } ac ? [ac] : [],
-        _ => ClassOf1(op) is { } c ? [c] : [],
-    };
-
-    /// <summary>The single-class classifier for every operand whose class is fixed — the original body of
-    /// <see cref="ClassOf"/>, now reached through <see cref="CandidateClasses"/> so there is one table.</summary>
-    private static CobolClass? ClassOf1(BoundOperand op) => op switch
-    {
-        // ⛔ A LITERAL HAS A CATEGORY, AND THIS IGNORED IT — the PB1 trap, sprung a second time and caught by the
-        // corpus, not by reading. `BoundStringLiteral` carries `Category` (Alphanumeric by default, but National
-        // for N"…" and BOOLEAN for B"…"), and returning a flat Alphanumeric made the brand-new §2023:15.45.3 AR1
-        // boolean screen REJECT `FUNCTION INTEGER-OF-BOOLEAN(B"00000101")` — legal source, written in
-        // `conformance:cases/15.2-Types-of-functions/intrinsics_boolean_conv` and in a spec-derived unit test. A screen is only as good as its
-        // classifier, and a classifier that flattens a category is how a correct rule rejects a correct program.
-        BoundStringLiteral { IsRefused: true } => null,   // a literal its edition gate refuses (kb/Work PB7431)
-        BoundStringLiteral sl => ClassOfCategory(sl.Category) ?? CobolClass.Alphanumeric,
-        BoundNumericLiteral => CobolClass.Numeric,
-        BoundFieldOperand f => ClassOfPlace(f.Place),
-        // An arithmetic expression IS a numeric argument (§2023:15.3 types 6 and 10 admit one outright); a nested
-        // intrinsic contributes the class of ITS result category — resolved through the SAME
-        // type the binder gave the call (BoundIntrinsicCall.ResultType): §2023:15.2 GR6
-        // makes MAX/MIN over index arguments an INDEX function ("these are of the class and category index"),
-        // and the storage model's ResultCategory folds Index into Numeric, so reading the category alone let
-        // FUNCTION SQRT(FUNCTION MAX(IX1 IX2)) pass a class-numeric screen (GR-15.2-6 / AR-15.3-10).
-        BoundComputedOperand { Expr: BoundIntrinsicCall ic } =>
-            ic.ResultType is IntrinsicType.Index
-                ? CobolClass.Index : ClassOfCategory(ic.ResultCategory),
-        // An INDEX-NAME operand (kb/Work R27): class index (§2023:8.5.2.1 Table 2), which no §15 argument rule
-        // admits — BEFORE the generic computed arm, whose is-numeric answer let `FUNCTION INTEGER(IX)`
-        // compute the occurrence number silently.
-        BoundComputedOperand { Expr: BoundIndexRef } => CobolClass.Index,
-        BoundComputedOperand => CobolClass.Numeric,
-        BoundBoolOperand => CobolClass.Boolean,   // a boolean EXPRESSION argument (§2023:8.4.3.2.3 SR8)
-        BoundAddressOperand => CobolClass.Pointer,   // §2023:8.4.3.11.4 GR1 / §2023:8.4.3.13.4 GR1 — "a unique data item of class pointer"
-        _ => null,
-    };
-
     internal static CobolClass? ClassOfPlace(Place p)
     {
         // ISO §2023:8.4.3.3.4 GR6 — the unique data item reference modification creates has the SAME class and
@@ -285,7 +74,7 @@ internal static partial class IntrinsicArgumentRules
         // `N-EL (ALL) (1:1)` is a TableAllPlace OVER the reference-modified element, and testing only `p is RefModPlace`
         // fell to the decorator's Item, the numeric element, where §1985:IV.4.3.8.4.4 GR3a applies the reference-modifier
         // to each implicitly specified element and GR5 makes each class and category alphanumeric (§2023:8.4.3.3.4 GR6
-        // the same). IntrinsicResultType.OperandCategory already peels it, so the two readers of one class now agree.
+        // the same). OperandClass.OperandCategory already peels it, so the two readers of one class now agree.
         if (p is TableAllPlace all)
             return ClassOfPlace(all.Element);
         // A ref-modded GROUP is an elementary alphanumeric item (GR6). A ref-modded ALPHABETIC item stays class
@@ -293,372 +82,11 @@ internal static partial class IntrinsicArgumentRules
         // folds PIC A into PicCategory.Alphanumeric, so the category alone cannot answer and the ONE place classifier's
         // alphabetic rider does, as ClassOfPic reads IsAlphabetic for the whole item.
         if (p is RefModPlace rmp)
-            return Table16Operand.Of(rmp).IsAlphabetic ? CobolClass.Alphabetic : ClassOfCategory(rmp.Category);
-        return ClassOfItem(p.Item);
+            return Table16Operand.Of(rmp).IsAlphabetic ? CobolClass.Alphabetic : OperandClass.ClassOfCategory(rmp.Category);
+        return OperandClass.ClassOfItem(p.Item);
     }
 
-    /// <summary>The ISO §2023:8.5.2.1 class of a place SPELLED for a diagnostic that names why an operand was refused —
-    /// <see cref="ClassOfPlace"/>'s answer through <see cref="Name"/>, so a message never states a class of its own.
-    /// <para>⛔ ONE RULE, ONE PLACE. <c>ExpressionBinder.NonNumericOperandKind</c> spelled the class
-    /// itself — <c>"group item … (class alphanumeric, ISO §2023:8.5)"</c> for EVERY group and <c>"class alphanumeric"</c>
-    /// for every reference-modified operand — so a <c>GROUP-USAGE BIT</c> group (class boolean, §2023:8.5.2.5 GR3), a
-    /// <c>GROUP-USAGE NATIONAL</c> group (class national, §2023:8.5.2.10 GR3) and a reference-modified national item
-    /// (class national, §2023:8.4.3.3.4 GR6 b)/c)) were each told they were alphanumeric while LENGTH, MOVE and the
-    /// class screen itself read them correctly.</para>
-    /// <para>⚠ The ONE place this differs from <see cref="ClassOfItem"/> is the strongly-typed group, and it is
-    /// a reading, not a fork: §2023:8.5.2.1 — "Both the class and the category of a strongly-typed group item are the
-    /// type-name specified in the TYPE clause" — while <see cref="ClassOfItem"/> answers ALPHANUMERIC for it on
-    /// §2023:15.3 AR2's ARGUMENT-position reading. A diagnostic outside a function argument names §2023:8.5.2.1's class.
-    /// A strongly-typed SUBORDINATE group (§2023:8.5.3.1: "subordinate to a group item described with the TYPE clause")
-    /// writes no TYPE clause of its own, so it names the type of the nearest TYPE clause it is typed by.</para>
-    /// <para>Three overloads, one reading: a caller holding a <see cref="Place"/>, a
-    /// resolved <see cref="DataItem"/> (a procedure-header formal) or an operand whose class its screen already
-    /// computed asks THIS family, never <see cref="Name"/> over <see cref="ClassOfItem"/> — that pair states
-    /// "alphanumeric" for a strongly-typed group outside a function argument (<c>ClassSpellingDriftTests</c>).</para></summary>
-    internal static string ClassNameOf(Place p) =>
-        (p.DenotedItem is not null ? StrongGroupClassName(p.Item) : null)
-            ?? (ClassOfPlace(p) is { } cls ? Name(cls) : "unknown");
-
-    /// <summary><see cref="ClassNameOf(Place)"/> for a caller holding only the resolved data item.</summary>
-    internal static string ClassNameOf(DataItem item) =>
-        StrongGroupClassName(item) ?? (ClassOfItem(item) is { } cls ? Name(cls) : "unknown");
-
-    /// <summary><see cref="ClassNameOf(Place)"/> for an operand whose screen already holds its class
-    /// (<paramref name="cls"/>, from <see cref="ClassOf"/> or a screen-specific reading of it): a field operand that
-    /// denotes a strongly-typed group names its type-name; every other operand names <paramref name="cls"/>.</summary>
-    internal static string ClassNameOf(BoundOperand op, CobolClass cls) =>
-        (StrongGroupOf(op) is { } group ? StrongGroupClassName(group) : null) ?? Name(cls);
-
-    /// <summary>⛔ "OF THE SAME CLASS" FOR TWO OPERANDS OUTSIDE A FUNCTION ARGUMENT — the identity a
-    /// pair rule worded in CLASS asks (§2023:14.9.13.3 SR4's range-expression, "The two operands in a range-expression
-    /// shall be of the same class"). <paramref name="ca"/> and <paramref name="cb"/> are the lattice's answers
-    /// (<see cref="ClassOf"/>, projected through <see cref="TableTwoClass"/> where the rule says class), and they
-    /// are NOT enough: for a strongly-typed group the lattice answers ALPHANUMERIC — §2023:15.3 AR2's reading of a
-    /// function ARGUMENT — while §2023:8.5.2.1 makes its class the type-name, so comparing the answers called a strongly
-    /// typed group "the same class" as any alphanumeric item and as a strongly-typed group of another type. A
-    /// strongly-typed group is of the class of another operand only when that operand is a strongly-typed group of
-    /// the same type (§2023:8.5.3.3; the type identity the relation checkpoint asks too).</summary>
-    internal static bool SameClass(BoundOperand a, CobolClass ca, BoundOperand b, CobolClass cb, EditionInfo edition) =>
-        (StrongGroupOf(a), StrongGroupOf(b)) switch
-        {
-            (null, null) => ca == cb,
-            ({ } ga, { } gb) => StrongTypeModel.SameType(ga, gb, edition),
-            _ => false,
-        };
-
-    /// <summary>⛔ "OF THE SAME CLASS" WHEN AN END CAN PRESENT MORE THAN ONE CLASS — a figurative constant
-    /// (§2023:14.9.13.3 SR4; §1985:VI.6.13.3 SR4). <see cref="ClassOf"/> abstains for such an operand, and a screen that
-    /// skips its same-class test on an abstention lets <c>SPACE THRU 9</c> through though no class SPACE can present is
-    /// numeric: SPACE, QUOTE, HIGH-VALUE and LOW-VALUE represent character values, alphanumeric (national in a national
-    /// context), never numeric (§2023:8.3.3.6.4 GR1; §1985:IV.4.2.2.2.3 and IV.4.2.2.2.1.3 GR3 make them nonnumeric
-    /// literals, of category alphanumeric), while ZERO alone also stands for the numeric value 0 and so pairs with any class (§2023:8.3.3.6.4 GR4: "The zero format represents the
-    /// numeric value '0'"; GR1 governs only the character-value representation).
-    /// Two operands can be of the same class exactly when their <see cref="CandidateClasses"/>, projected through
-    /// <see cref="TableTwoClass"/>, intersect; an empty set is "not statically decidable" and fails open, like every
-    /// screen here. For two single-class operands this IS <see cref="SameClass"/>'s equality.</summary>
-    internal static bool CanShareClass(BoundOperand a, BoundOperand b)
-    {
-        var ca = CandidateClasses(a);
-        var cb = CandidateClasses(b);
-        return ca.Length == 0 || cb.Length == 0 || ca.Any(x => cb.Any(y => TableTwoClass(x) == TableTwoClass(y)));
-    }
-
-    /// <summary>The classes an operand can present, spelled for a diagnostic (<see cref="CandidateClasses"/>).</summary>
-    internal static string DescribeClasses(BoundOperand op, EditionInfo edition) => Describe(CandidateClasses(op), edition);
-
-    /// <summary>The strongly-typed group an operand denotes, or null — a whole data item (a reference-modified view
-    /// denotes none, §2023:8.4.3.3.4 GR6: it is an elementary alphanumeric item).</summary>
-    private static DataItem? StrongGroupOf(BoundOperand op) =>
-        op is BoundFieldOperand { Place: { DescribedItem: { } item } } && StrongTypeModel.IsStrongGroup(item)
-            ? item : null;
-
-    /// <summary>§2023:8.5.2.1's class of a strongly-typed group item — its type-name — spelled for a diagnostic, or null
-    /// when <paramref name="item"/> is not a strongly-typed group.</summary>
-    private static string? StrongGroupClassName(DataItem item) =>
-        StrongTypeModel.IsStrongGroup(item) && StrongTypeModel.TypeAnchor(item)?.TypeName is { } typeName
-            ? $"{typeName}, the type-name of a strongly-typed group item"
-            : null;
-
-    /// <summary>The ISO §2023:8.5.2.1 Table-2 class of a DATA ITEM — the half of <see cref="ClassOfPlace"/> that does
-    /// not need a <see cref="Place"/>, so a caller holding only the resolved item asks the SAME table.
-    /// <para>⛔ IT IS A SPLIT, NOT A SECOND CLASSIFIER. <c>ReferenceResolver</c> resolves a
-    /// subscript / reference-modification operand to a <see cref="DataItem"/> and renders its position read
-    /// WITHOUT ever building a <c>Place</c> or entering the expression binder, so the §2023:8.8.1.1 screen could not
-    /// reach it: <c>T(XE)</c> with <c>XE PIC X(4)</c> compiled clean and digit-decoded under STRICT. Giving that
-    /// path its own category switch would have been the FIFTH place answering "is this operand class numeric";
-    /// this entry is what lets it ask the first.</para></summary>
-    internal static CobolClass? ClassOfItem(DataItem item)
-    {
-        // §2023:8.5.2.1 — an alphanumeric group item has class alphanumeric, a bit group boolean, a national group
-        // national. A group has no PICTURE of its own, so it cannot fall through to the category table.
-        // ⚠ A STRONGLY-TYPED group answers Alphanumeric TOO, and that is the §2023:15.3 reading, not a missing arm (refuted
-        // reading): §2023:8.5.2.1 gives it the class and category of its TYPE-NAME, but §2023:15.3 AR2 says "Strongly-typed
-        // group items are treated as though they were of class and category alphanumeric, unless they are prohibited as
-        // arguments of a function" — this classifier answers ARGUMENT positions, where that sentence governs, and the
-        // functions that do prohibit one (MAX, MIN, ORD-MAX, ORD-MIN) carry ArgPredicateKind.NotStrongGroup. Every
-        // other consumer that must tell a strong group apart (STRING / UNSTRING, the MOVE table, a relation) asks
-        // StrongTypeModel itself, so a new CobolClass member would change none of them and would reject
-        // UPPER-CASE(G), which §2023:15.3 admits.
-        if (item.IsGroup)
-        {
-            return item.AsIfPic?.Category switch   // D20 — a bit / national group's as-if picture
-            {
-                PicCategory.National => CobolClass.National,
-                PicCategory.Boolean => CobolClass.Boolean,
-                _ => CobolClass.Alphanumeric,
-            };
-        }
-        return item.Pic is { } pic ? ClassOfPic(pic) : null;
-    }
-
-    /// <summary>The ISO §2023:8.5.2.1 Table-2 class of an ELEMENTARY item's description — the half of
-    /// <see cref="ClassOfItem"/> a caller holding only the <see cref="PicInfo"/> (a VALUE clause's initializer) asks,
-    /// so it reads the SAME table rather than the raw category.</summary>
-    internal static CobolClass? ClassOfPic(PicInfo pic)
-    {
-        // The USAGE-keyed arm rides BEFORE the category table (kb/Work R27): an index DATA item's PicInfo
-        // carries category NUMERIC for the storage model (PicInfo.IndexItem), but §2023:8.5.2.1 Table 2 puts it in
-        // class INDEX — a distinct class no §15 argument rule admits. Keying the usage first is what stops the
-        // storage category from answering the CLASS question.
-        if (pic is { Usage: Usage.Index }) return CobolClass.Index;
-        // Class ALPHABETIC before the category table: the storage model folds PIC A
-        // into PicCategory.Alphanumeric, so the category cannot answer — IsAlphabetic can, exactly as the
-        // Usage.Index arm above un-folds the index item's storage category.
-        if (pic.IsAlphabetic) return CobolClass.Alphabetic;
-        // Table 2 splits the numeric-edited row on USAGE — class alphanumeric "if usage is display", national "if
-        // usage is national" — so the category table below cannot answer it alone.
-        if (pic is { AnalyzedCategory: PicCategory.NumericEdited, Usage: Usage.National })
-            return CobolClass.NumericEditedNational;
-        // ⛔ THE ANALYZED category, never the storage one: a recovery profile — the placeholder
-        // for an entry whose PICTURE was already rejected — has NO class, so it reads "not statically decidable"
-        // and every screen over this table fails OPEN instead of re-diagnosing the item as alphanumeric.
-        return pic.AnalyzedCategory is { } category ? ClassOfCategory(category) : null;
-    }
-
-    /// <summary>⛔ THE CHARACTER CONTEXT OF A CLASS, written once: the category whose characters,
-    /// coded character set and program collating sequence a figurative constant reads against an operand of
-    /// class <paramref name="cls"/>. §2023:8.3.3.6.4 GR1 makes a figurative "a national character value" in "a context
-    /// requiring national characters" and an alphanumeric one otherwise; §2023:14.9.25.4 Table 17 spells that out for
-    /// the MOVE statement by the receiving operand — national for categories national, national-edited and
-    /// numeric-edited "if usage is national", which is exactly Table 2's class national (§2023:8.5.2.1) — and gives
-    /// SPACE and ZERO a boolean category against a boolean receiver (GR4's boolean zero, determination D-B2's
-    /// boolean space). So the answer is the CLASS projected through <see cref="TableTwoClass"/>: National,
-    /// Boolean, or Alphanumeric for every other class and for an operand with no decidable class. It is never
-    /// the raw PICTURE category, which is how a <c>PIC ZZ9 USAGE NATIONAL</c> receiver took the ALPHANUMERIC
-    /// program collating sequence's HIGH-VALUE and LOW-VALUE.</summary>
-    public static PicCategory CharacterContext(CobolClass? cls) => cls is { } c
-        ? TableTwoClass(c) switch
-        {
-            CobolClass.National => PicCategory.National,
-            CobolClass.Boolean => PicCategory.Boolean,
-            _ => PicCategory.Alphanumeric,
-        }
-        : PicCategory.Alphanumeric;
-
-    /// <summary>The character a figurative of a kind NO collating sequence changes fills a receiver of character context <paramref name="context"/> with
-    /// (§2023:14.9.25.4 Table 17; §2023:8.3.3.6.4 GR4 ZERO, GR5 SPACE, GR8 QUOTE): ZERO is '0', QUOTE is '"', SPACE is ' ' and, against a BOOLEAN receiver, '0'
-    /// (DETERMINATION D-B2, <see cref="FigurativeConstants.FillChar"/>'s remarks); null for HIGH-VALUE and LOW-VALUE, which a sequence decides, and
-    /// the NULL kinds the caller has already mapped. <see cref="FigurativeConstants.FillChar"/> reads this, so the rule is written once.</summary>
-    public static char? ConstantFill(char kind, PicCategory? context) => kind switch
-    {
-        'Z' => '0',
-        'S' when context is PicCategory.Boolean => '0',
-        'S' => ' ',
-        'Q' => '"',
-        'H' or 'L' => null,
-        _ => ' ',
-    };
-
-    /// <summary>ISO §2023:8.5.2.1 Table 2, read as written.</summary>
-    private static CobolClass? ClassOfCategory(PicCategory category) => category switch
-    {
-        PicCategory.Alphanumeric => CobolClass.Alphanumeric,
-        // ⛔ NumericEdited sits under ALPHANUMERIC in Table 2 when its usage is display — which is why it is not
-        // a legal argument to a rule demanding CLASS NUMERIC (ABS). It is reported as its own REFINED member so
-        // that a CATEGORY-worded rule can still see the category Table 2 folds away (§2023:15.68.3 AR1, "shall be of
-        // category alphanumeric or national"); every CLASS-worded rule reads it through TableTwoClass.
-        // ⚠ A numeric-edited item does NOT de-edit into a rule demanding §2023:15.3's INTEGER TYPE: the owner decision
-        // refutes that reading, and the member's own doc comment says so.
-        PicCategory.NumericEdited => CobolClass.NumericEditedDeEditing,
-        PicCategory.National => CobolClass.National,
-        PicCategory.Numeric => CobolClass.Numeric,
-        PicCategory.Boolean => CobolClass.Boolean,
-        PicCategory.ObjectReference => CobolClass.Object,
-        // ISO §2023:8.5.2.1 Table 2 collapses all THREE pointer categories — data-pointer, function-pointer and
-        // program-pointer — into class Pointer, and all three are now declarable, so all three are named
-        // here. USAGE FUNCTION-POINTER is a real declaration, not a staged-loud refusal, and the
-        // justification "documented non-support, COBOL1564, Annex A.3" is false in every
-        // clause — A.3 does not contain function-pointer, A.4's entire SET inventory is three items and
-        // contains neither format 8 nor format 15, and docs/CONFORMANCE.md §4 carries no such item.
-        PicCategory.Pointer or PicCategory.ProgramPointer or PicCategory.FunctionPointer => CobolClass.Pointer,
-        PicCategory.MessageTag => CobolClass.MessageTag,    // Table 2's class message-tag (§2023:13.18.60.4 GR9)
-        _ => null,                                         // Group is handled by the caller
-    };
-
-    /// <summary>
-    /// ISO §2023:8.5.2.1 Table 2's CLASS column, read over THIS LATTICE'S REFINED MEMBERS — the ONE answer to
-    /// "what class is this operand, for a rule that says CLASS".
-    /// </summary>
-    /// <remarks>
-    /// <para>
-    /// ⛔ <see cref="CobolClass"/> IS NOT THE CLASS COLUMN. One of its members is FINER than the class it
-    /// belongs to, kept apart on purpose so a CATEGORY-worded rule can see the category Table 2 folds away:
-    /// <see cref="CobolClass.NumericEditedDeEditing"/> is category numeric-edited, whose CLASS is alphanumeric.
-    /// §2023:8.4.3.3.4 GR6c says it in words — "the categories numeric and numeric-edited are considered class and
-    /// category national if the usage is national; otherwise they are considered class and category
-    /// alphanumeric" — and §2023:8.5.2.1's own closing sentence is why the distinction has to exist at all: "Use of
-    /// the name of a data class or data category in the rules of COBOL refers to the category unless class is
-    /// specifically indicated." §2023:15.68.3 is the proof that BOTH readings are needed of the same operand: r1 is
-    /// category-worded ("shall be of category alphanumeric or national") and r2 is class-worded ("shall be of
-    /// the same class as argument-1").
-    /// <para>⚠ <see cref="CobolClass.Alphabetic"/> is NOT such a member and must not be folded here — Table 2
-    /// gives category alphabetic its own CLASS row. Cross rules merge it with alphanumeric by a rule-level
-    /// exception they each state (see <see cref="CrossBlock"/>), which is a different fact.</para>
-    /// </para>
-    /// <para>
-    /// ⛔ IT IS A PROJECTION AND NOT A FOLD, and that distinction is the point.
-    /// A hand-written ONE-CASE fold (Alphabetic → Alphanumeric) in <see cref="CrossViolation"/> would
-    /// reject <c>FUNCTION FIND-STRING(&lt;PIC ZZ9 item&gt; "5")</c> — legal under §2023:15.37.3
-    /// r2, which admits "a data item or literal of either class alphabetic or alphanumeric" — as COBOL1627 with a
-    /// message that NAMES the operand's class "alphanumeric (numeric-edited)" in the same
-    /// sentence in which it refuses it for not being alphanumeric. TEN catalogued functions would inherit it, because
-    /// every cross rule intersects these same candidate sets. A class the lattice refines is un-refined ONCE,
-    /// here, never remembered at each screen.
-    /// </para>
-    /// <para>
-    /// The national half of GR6 c) is <see cref="CobolClass.NumericEditedNational"/> (a <c>PIC ZZ9 USAGE NATIONAL</c>
-    /// item, witnessed by <c>conformance:cases/13.18.63-VALUE/pb876_national_value_no_editing_bwz_inert</c>);
-    /// this projection un-refines it to <see cref="CobolClass.National"/> exactly as it un-refines its display twin.
-    /// </para>
-    /// </remarks>
-    public static CobolClass TableTwoClass(CobolClass c) => c switch
-    {
-        CobolClass.NumericEditedDeEditing => CobolClass.Alphanumeric,
-        CobolClass.NumericEditedNational => CobolClass.National,
-        _ => c,
-    };
-
-    /// <summary>Every lattice member whose §2023:8.5.2.1 Table-2 CLASS is one of <paramref name="classes"/>, in the
-    /// rule's own wording order with each class's refinements following it — how a CLASS-worded §15 argument rule
-    /// states its admissible set, so a refined member is admitted BY ITS CLASS and never by being remembered in
-    /// the list.</summary>
-    /// <remarks>⛔ THE LITERAL LISTS IT REPLACES WERE THE HAND-MAINTAINED FORM OF <see cref="TableTwoClass"/>
-    /// (CLAUDE.md rule 5 — "never a hand-maintained list where a structure belongs"). The AlphabeticAlphanumericOrNational,
-    /// Concat, Numeric, Integer and Boolean arms each spelled out which refined members their class admits, so the NEXT refined
-    /// member would have to be remembered at five sites plus <see cref="CrossViolation"/> — and the sixth site
-    /// had already been forgotten. A CATEGORY-worded rule is not a set here at all: it is a class set plus the
-    /// <see cref="ArgPredicateKind.CharacterCategory"/> predicate, because the class column cannot
-    /// derive a category set.</remarks>
-    private static CobolClass[] ByClass(params CobolClass[] classes) =>
-        [.. classes.SelectMany(cls => Enum.GetValues<CobolClass>().Where(m => TableTwoClass(m) == cls)).Distinct()];
-
-    /// <summary>The static storage REPRESENTATION of an intrinsic argument, as a <see cref="Usage"/> — the axis
-    /// the keyword-keyed §2023:15.19.3 argument rules key on, and the one <see cref="IntrinsicArgumentRules.ClassOfCategory"/>
-    /// cannot answer twice over: Table 2 collapses pointer and program-pointer into ONE class, and class NUMERIC
-    /// spans display digits and binary words. §2023:15.19.3 AR4 names the axis outright ("hexadecimal digits <b>of
-    /// display or national usage</b>"); r5's NOTE ("distinct from simply requiring the string to be of class
-    /// alphanumeric") cuts by representation, not class — a numeric or edited DISPLAY item holds alphanumeric
-    /// characters and qualifies, a COMP item's storage is not characters at all and does not; r7's exclusion
-    /// list is six usages. §2023:15.12.3 AR1 (BASECONVERT argument-1, display-or-national) rides the same axis. A literal
-    /// answers the usage its category implies (§2023:8.3.3.5 / §2023:8.3.3.2 — an N"…" literal is national characters, any other
-    /// string literal display characters), as does an ALL literal of a national literal and a nested intrinsic's STRING result; null = no statically
-    /// fixed representation (a group, a figurative, an ALL literal of another class, a numeric value) — every caller reads null
-    /// as "leave it to the runtime value screen".</summary>
-    public static Usage? StaticUsageOf(BoundOperand op) => op switch
-    {
-        // ⛔ OperandPic, NOT `IsGroup: false` + raw Pic (D20's ONE category/usage reader). §2023:13.18.29.4 GR1b/GR2b make a bit / national GROUP "an elementary data item of usage
-        // bit" / "of usage national", so it HAS a static representation and the keyword-keyed screens must see
-        // it. Measured before the change: `FUNCTION CONVERT(<PIC 1(8) USAGE BIT leaf> ANUM NAT)` was correctly
-        // rejected COBOL1514 by §2023:15.19.3 AR5, while the byte-identical GROUP-USAGE BIT group was ADMITTED —
-        // one rule, one usage, two verdicts, because the group's raw `Pic` is null. An ordinary ALPHANUMERIC
-        // group still answers null (OperandPic is null for it), which is the "leave it to the runtime value
-        // screen" answer this contract documents.
-        // ⚠ DELIBERATELY NOT ItemCategory.UsageOf, which answers the OTHER usage question:
-        // that reader gives an alphanumeric group §2023:8.5.2.1's "treated as though it had a usage
-        // of display" because the rules it serves — §2023:14.9.18.3 SR6, §2023:8.4.3.3.4 GR6 — ask what usage the item
-        // HAS. This one asks whether the argument has a statically fixed REPRESENTATION the §2023:15.19.3 keyword
-        // screens may key on, and a group's storage is its leaves', not a character string of its own. The two
-        // answers differ for exactly one shape and the divergence is stated here so neither is mistaken for a
-        // duplicate of the other.
-        BoundFieldOperand { Place.Item.OperandPic: { } pic } => pic.Usage,
-        // ⛔ A PARENTHESIZED CLASS-BOOLEAN ITEM, `(BB)`, IS THE BOUND BOOLEAN OPERAND OF §2023:8.8.2 ("a boolean expression enclosed in
-        // parentheses"), NOT THE FIELD OPERAND (IntrinsicBinder.OperandOfWritten), yet it holds the
-        // item's own bits or characters: it answers the item's usage, so the usage screens (CONCAT §2023:15.18.3 AR2, BASECONVERT
-        // §2023:15.12.3 AR1, CONVERT §2023:15.19.3 AR5/r6) refuse `(BT)` as they refuse `BT`. A compound boolean
-        // expression (`BB B-AND BC`) is usage display, as a boolean literal is (docs/CONFORMANCE.md D-B3).
-        BoundBoolOperand { Expr: BoundBoolRef { Place.Item.OperandPic: { } pic } } => pic.Usage,
-        BoundBoolOperand => Usage.Display,
-        BoundStringLiteral { Category: PicCategory.National } or BoundAllLiteral { Category: PicCategory.National } => Usage.National,
-        BoundStringLiteral => Usage.Display,
-        // An ADDRESS-IDENTIFIER "creates a unique data item of class pointer" of category data-pointer
-        // (§2023:8.4.3.11.4 GR1), program-pointer (§2023:8.4.3.13.4 GR1) or function-pointer (§2023:8.4.3.12.4 GR1) — the items USAGE
-        // POINTER / PROGRAM-POINTER / FUNCTION-POINTER
-        // describe — so the §2023:15.19.3 AR7 and §2023:15.12.3 AR1 screens refuse it as they refuse those items. It answered
-        // null ("leave it to the runtime"), and `CONVERT(ADDRESS OF X ANY ANUM HEX)` / `BASECONVERT(ADDRESS OF X
-        // 16 10)` compiled and aborted in a NotImplemented render (train 1021 review C-2).
-        BoundAddressOperand a => a.Usage,
-        // §2023:15.2 items 1-3 (GR-15.2-2): "Boolean functions … have an implicit usage bit." A
-        // Display answer would let a boolean FUNCTION pass CONCAT's §2023:15.18.3 AR2 usage screen as a display argument, though
-        // §2023:15.18.1's own result table enumerates only display and national boolean rows — usage bit satisfies neither of
-        // r2's families, so the screen rejects it. A numeric result answers null here (a VALUE, not a stored character
-        // string): §2023:15.2 states no usage for it. The usage-by-type table is the ONE IntrinsicSig.ImplicitUsageOf.
-        // An INDEX function (§2023:15.2 GR6) is an index data item (§2023:8.5.2.8), whose usage is index: the screens refuse
-        // `BASECONVERT(MAX(IX1 IX2) 16 10)` and `CONVERT(MAX(IX1 IX2) ANY ANUM HEX)` as they refuse IX1. Asked before the category,
-        // which folds index into numeric.
-        BoundComputedOperand { Expr: BoundIntrinsicCall { ResultType: IntrinsicType.Index } } => Usage.Index,
-        BoundComputedOperand { Expr: BoundIntrinsicCall ic } => IntrinsicSig.ImplicitUsageOf(ic.ResultCategory),
-        // ⛔ A COUNTER REGISTER IS AN ITEM WITH A USAGE LINAGE-COUNTER's description is a DISPLAY
-        // integer item and LINE-/PAGE-COUNTER's an unsigned 32-bit BINARY one (AlgebraicRanges.CounterRegisterUsage, the ONE
-        // statement of the registers' description, which STRING / UNSTRING and the relation already screen by). Answering null
-        // let CONCAT (§2023:15.18.3 AR2, r3) and BASECONVERT (§2023:15.12.3 AR1) fail open on a register that has no display or national image.
-        BoundComputedOperand { Expr: var register } when AlgebraicRanges.CounterRegisterUsage(register) is { } registerUsage => registerUsage,
-        _ => null,
-    };
-
-    /// <summary>The §2023:15.2 result category of a FUNCTION-IDENTIFIER operand (§2023:8.4.3.1.2 Format 1), or
-    /// <see langword="null"/> when the operand is not one. A function reaches a verb binder in three shapes — the
-    /// runtime call (<see cref="BoundIntrinsicCall"/>), an arithmetic tree it was lowered to (FUNCTION LENGTH of a
-    /// variable-length group, <see cref="BoundComputedOperand.FunctionValue"/>) and a literal it was FOLDED to at bind
-    /// (FUNCTION LENGTH of a fixed item, <see cref="BoundNumericLiteral.FunctionValue"/>) — and only the first carries
-    /// its type, so the other two answer numeric, the only category the folds and the lowering produce.</summary>
-    public static PicCategory? FunctionIdentifierCategory(BoundOperand op) => op switch
-    {
-        BoundComputedOperand { Expr: BoundIntrinsicCall ic } => ic.ResultCategory,
-        BoundComputedOperand { FunctionValue: true } or BoundNumericLiteral { FunctionValue: true } => PicCategory.Numeric,
-        _ => null,
-    };
-
-    /// <summary>⛔ ISO §2023:15.2 AS THE ANSWER TO "DESCRIBED IMPLICITLY OR EXPLICITLY AS USAGE DISPLAY OR NATIONAL" FOR A
-    /// FUNCTION-IDENTIFIER, the function twin of <see cref="ItemCategory.IsDisplayOrNationalUsage"/>:
-    /// true when <paramref name="op"/> is a function-identifier whose result is NOT of usage display or national —
-    /// a numeric or integer function (§2023:15.2 4), 5): no usage stated), an index function (6)) or a boolean one
-    /// (2): usage bit). <paramref name="category"/> is the result category. STRING SR1 and INSPECT SR2 ask this
-    /// beside the data-item predicate, so a rule that refuses a COMP item refuses the function that has no better
-    /// description; the folded LENGTH literal is a function-identifier, never "a numeric literal" (§2023:8.4.3.2.1: it
-    /// "references the unique data item that results from the evaluation of a function").</summary>
-    public static bool FunctionIsNotDisplayOrNational(BoundOperand op, out PicCategory category)
-    {
-        category = default;
-        if (FunctionIdentifierCategory(op) is not { } result) return false;
-        category = result;
-        return IntrinsicSig.ImplicitUsageOf(result) is not (Usage.Display or Usage.National);
-    }
-
-    /// <summary>The words that say WHY a function-identifier of <paramref name="category"/> is not usage display or
-    /// national — the one spelling STRING and INSPECT put in their diagnostic, citing the function-type rule of
-    /// <paramref name="edition"/>: §2002:15.1 GR2, GR4, GR5 and GR6; §2014:15.2 GR2, GR4, GR5 and GR6; §2023:15.2 GR2, GR4, GR5 and GR6. COBOL-85
-    /// defines no intrinsic function (§1985 has no function-type rule), so its reason carries no citation.</summary>
-    public static string FunctionUsageReason(PicCategory category, EditionInfo edition) => category == PicCategory.Boolean
-        ? edition.Cite("a boolean function, which has no usage description in COBOL-85",
-            "a boolean function, which §2023:15.2 GR2 gives the implicit usage bit",
-            "a boolean function, which §2002:15.1 GR2 gives the implicit usage bit",
-            "a boolean function, which §2014:15.2 GR2 gives the implicit usage bit")
-        : edition.Cite("a numeric, integer or index function, which has no usage description in COBOL-85",
-            "a numeric, integer or index function, to which §2023:15.2 GR4, GR5 and GR6 give no usage",
-            "a numeric, integer or index function, to which §2002:15.1 GR4, GR5 and GR6 give no usage",
-            "a numeric, integer or index function, to which §2014:15.2 GR4, GR5 and GR6 give no usage");
-
-    /// <summary>§15's "shall be of class NUMERIC" rows (Numeric and Integer) — <see cref="ByClass"/>-derived, so
+    /// <summary>§15's "shall be of class NUMERIC" rows (Numeric and Integer) — <see cref="OperandClass.ByClass"/>-derived, so
     /// numeric-edited stays excluded BY ITS CLASS (Table 2 puts it under alphanumeric) rather than by absence,
     /// which is what preserves the owner decision by construction.</summary>
 
@@ -671,13 +99,13 @@ internal static partial class IntrinsicArgumentRules
 
     /// <summary>The AlphanumericOrNational rows — "class alphanumeric or national", with class ALPHABETIC left out (Table 2 gives it
     /// its own row, and §2023:15.93.3 AR1 / §2023:15.52.3 AR1 write "alphanumeric or national" where §2023:15.96.3 AR1 writes
-    /// "alphabetic, alphanumeric, or national"). <see cref="ByClass"/>-derived, so a refined member (the
+    /// "alphabetic, alphanumeric, or national"). <see cref="OperandClass.ByClass"/>-derived, so a refined member (the
     /// numeric-edited ones) is admitted by its class. The CATEGORY-worded rows (NUMVAL, NUMVAL-F, NUMVAL-C) share
     /// this set and add the <see cref="ArgPredicateKind.CharacterCategory"/> predicate on top.</summary>
 
     /// <summary>The classes a verified class code admits, or <see langword="null"/> for "no general screen" —
     /// the function's rule is a NEGATIVE list and its own arm owns it.</summary>
-    /// <remarks>⚠ Every arm returns a SHARED, PRE-COMPUTED array: a <see cref="ByClass"/>-derived set must be
+    /// <remarks>⚠ Every arm returns a SHARED, PRE-COMPUTED array: a <see cref="OperandClass.ByClass"/>-derived set must be
     /// computed once, and the screen runs per argument of every intrinsic call in the compilation unit.</remarks>
     public static CobolClass[]? Admissible(ArgClass cls) => cls switch
     {
@@ -759,7 +187,7 @@ internal static partial class IntrinsicArgumentRules
         if (IntrinsicCatalog.Of(function).Schema is not { } schema
             || schema.At(position) is not { } rule
             || Admissible(rule.Class) is not { } classes
-            || ClassOfCategory(category) is not { } cls
+            || OperandClass.ClassOfCategory(category) is not { } cls
             || classes.Contains(cls))
             return null;
         return EditionInfo.Designated(IntrinsicCitations.Clause(edition, function, rule.Clause));
@@ -773,7 +201,7 @@ internal static partial class IntrinsicArgumentRules
     /// <remarks>
     /// ⛔ THE TEST IS AN INTERSECTION, NOT AN EQUALITY, and that is what admits a figurative constant. An operand
     /// is inadmissible only when NONE of the classes it is capable of presenting
-    /// (<see cref="CandidateClasses"/>) is one the rule permits — so ZERO passes both a class-numeric rule and a
+    /// (<see cref="OperandClass.CandidateClasses"/>) is one the rule permits — so ZERO passes both a class-numeric rule and a
     /// class-alphanumeric one (§2023:8.3.3.6.4 GR4, "depending on context"), while SPACE passes only the second.
     /// For every operand with a fixed class the set is a singleton and the intersection IS the old equality, so
     /// no previously-screened shape changes verdict.
@@ -791,7 +219,7 @@ internal static partial class IntrinsicArgumentRules
         // `FUNCTION CHAR(FUNCTION ABS(<scaled item>))` would compile clean. This arm is the other half.
         if (cls == ArgClass.Integer && IntegerViolation(op, arithmetic, edition) is { } notInteger) return notInteger;
 
-        var candidates = CandidateClasses(op);
+        var candidates = OperandClass.CandidateClasses(op);
         if (candidates.Length == 0) return null;                          // not statically decidable — fail open
 
         if (cls == ArgClass.Polymorphic)
@@ -801,7 +229,7 @@ internal static partial class IntrinsicArgumentRules
             // right: `FUNCTION MAX(SPACE "A")` is two alphanumeric arguments (§2023:15.59.3 AR2 — the same class).
             // The clause is the ROW's (for MAX it is §2023:15.59.3 AR1, never §2023:15.71.3).
             return candidates.All(Tables.PolymorphicExcluded.Contains)
-                ? $"is of class {Describe(candidates, edition)}, which {EditionInfo.Designated(IntrinsicCitations.Clause(edition, function, rule.Clause))} excludes from a MAX/MIN-family argument list"
+                ? $"is of class {OperandClass.Describe(candidates, edition)}, which {EditionInfo.Designated(IntrinsicCitations.Clause(edition, function, rule.Clause))} excludes from a MAX/MIN-family argument list"
                 : null;
         }
 
@@ -810,10 +238,10 @@ internal static partial class IntrinsicArgumentRules
         if (candidates.Any(c => ok.Contains(c) || (alphabeticStandsAsAlphanumeric && c == CobolClass.Alphabetic))) return null;
 
         string wanted = Wanted(ok, edition);
-        string byClass = $"is of class {Describe(candidates, edition)}; {EditionInfo.Designated(IntrinsicCitations.ArgumentTypes(edition))} requires class {wanted}";
+        string byClass = $"is of class {OperandClass.Describe(candidates, edition)}; {EditionInfo.Designated(IntrinsicCitations.ArgumentTypes(edition))} requires class {wanted}";
         foreach (var p in rule.Predicates)
             if (p.Kind == ArgPredicateKind.CharacterCategory)
-                return p.Words(edition, stated: $"is of class {Describe(candidates, edition)}, and shall be of category {wanted}", otherwise: byClass);
+                return p.Words(edition, stated: $"is of class {OperandClass.Describe(candidates, edition)}, and shall be of category {wanted}", otherwise: byClass);
         return byClass;
     }
 
@@ -823,8 +251,8 @@ internal static partial class IntrinsicArgumentRules
     /// <see cref="ArgPredicateKind.CharacterCategory"/> predicate, which the caller reads for the word "category") refuses it.</summary>
     private static string Wanted(CobolClass[] admissible, EditionInfo edition)
     {
-        string[] names = [.. admissible.Select(TableTwoClass).Distinct()
-            .Where(c => c != CobolClass.National || edition.HasClassNational).Select(Name)];
+        string[] names = [.. admissible.Select(OperandClass.TableTwoClass).Distinct()
+            .Where(c => c != CobolClass.National || edition.HasClassNational).Select(OperandClass.Name)];
         return names.Length == 1 ? names[0] : string.Join(", ", names[..^1]) + " or " + names[^1];
     }
 
@@ -1114,7 +542,7 @@ internal static partial class IntrinsicArgumentRules
             case BoundComputedOperand { Expr: not BoundIntrinsicCall }:
                 return null;
         }
-        PicCategory? category = IntrinsicResultType.OperandCategory(op);
+        PicCategory? category = OperandClass.OperandCategory(op);
         if (category is null) return null;
         if (category is not PicCategory.Numeric)
             return op switch
@@ -1424,11 +852,6 @@ internal static partial class IntrinsicArgumentRules
         && exp10 < 0
         && System.Numerics.BigInteger.Abs(sig) % System.Numerics.BigInteger.Pow(10, -exp10) != 0;
 
-    /// <summary>The operand's class for a diagnostic — the one it has, or the choice it offers.</summary>
-    private static string Describe(CobolClass[] candidates, EditionInfo edition) => candidates.Length == 1
-        ? Name(candidates[0])
-        : string.Join(" or ", candidates.Where(c => edition.HasClassNational || c is not (CobolClass.National or CobolClass.Boolean)).Select(Name));
-
     /// <summary>The first argument that violates the schema's cross-argument rule and why, or <see langword="null"/>.</summary>
     /// <remarks>
     /// ⛔ THE CANDIDATE-SET MODEL MAKES THIS AN INTERSECTION, and that is the whole reason it is three lines
@@ -1455,7 +878,7 @@ internal static partial class IntrinsicArgumentRules
         foreach (var (operand, i) in args)
         {
             if (governed?.Contains(i) is false || refusedPositions.Contains(i)) continue;
-            var cs = CandidateClasses(operand);
+            var cs = OperandClass.CandidateClasses(operand);
             if (cs.Length == 0) continue;                       // not statically decidable — contributes nothing
             // ⛔ TWO NORMALIZATIONS, AND THEY ARE DIFFERENT THINGS — conflating them into the one-case fold
             // would make ten catalogued functions inherit it. See
@@ -1465,9 +888,9 @@ internal static partial class IntrinsicArgumentRules
             common = common is null ? cs : [.. common.Intersect(cs)];
             if (common.Length == 0)
                 return (operand, schema.Cross == CrossArgRule.AllSameClass
-                    ? $"argument-{schema.NumberOf(i)} is of class {Describe(cs, edition)}, which cannot agree with the earlier "
+                    ? $"argument-{schema.NumberOf(i)} is of class {OperandClass.Describe(cs, edition)}, which cannot agree with the earlier "
                       + $"arguments; {EditionInfo.Designated(IntrinsicCitations.Clause(edition, function, schema.CrossClause))} requires all arguments to be of the same class"
-                    : $"argument-{schema.NumberOf(i)} is of class {Describe(cs, edition)}, which cannot agree with argument-1; "
+                    : $"argument-{schema.NumberOf(i)} is of class {OperandClass.Describe(cs, edition)}, which cannot agree with argument-1; "
                       + $"{EditionInfo.Designated(IntrinsicCitations.Clause(edition, function, schema.CrossClause))} requires it to be of the same class as argument-1");
         }
         return null;
@@ -1475,7 +898,7 @@ internal static partial class IntrinsicArgumentRules
 
     /// <summary>
     /// The BLOCK a candidate class occupies for a CROSS-argument rule: its §2023:8.5.2.1 Table-2 class
-    /// (<see cref="TableTwoClass"/>), with class alphabetic and class alphanumeric then merged.
+    /// (<see cref="OperandClass.TableTwoClass"/>), with class alphabetic and class alphanumeric then merged.
     /// </summary>
     /// <remarks>
     /// <para>
@@ -1502,42 +925,25 @@ internal static partial class IntrinsicArgumentRules
     /// </para>
     /// </remarks>
     private static CobolClass CrossBlock(CobolClass c) =>
-        TableTwoClass(c) is var cls && cls == CobolClass.Alphabetic ? CobolClass.Alphanumeric : cls;
+        OperandClass.TableTwoClass(c) is var cls && cls == CobolClass.Alphabetic ? CobolClass.Alphanumeric : cls;
 
-    internal static string Name(CobolClass c) => c switch
-    {
-        CobolClass.Alphabetic => "alphabetic",
-        CobolClass.Alphanumeric => "alphanumeric",
-        CobolClass.NumericEditedDeEditing => "alphanumeric (numeric-edited)",
-        CobolClass.Boolean => "boolean",
-        CobolClass.National => "national",
-        CobolClass.NumericEditedNational => "national (numeric-edited)",
-        CobolClass.Numeric => "numeric",
-        CobolClass.MessageTag => "message-tag",
-        CobolClass.Object => "object",
-        CobolClass.Pointer => "pointer",
-        CobolClass.Index => "index",
-        // Exhaustive: a member added to CobolClass is spelled here, never by its C# name.
-        _ => throw new System.Diagnostics.UnreachableException($"CobolClass.{c} has no §2023:8.5.2.1 Table 2 class name"),
-    };
-
-    /// <summary>⛔ THE CLASS SETS, HELD IN THEIR OWN CLASS SO THEY ARE BUILT ON FIRST USE: the class reader (<see cref="ClassOf"/>) is asked by every MOVE and every arithmetic
+    /// <summary>⛔ THE CLASS SETS, HELD IN THEIR OWN CLASS SO THEY ARE BUILT ON FIRST USE: the class reader (<see cref="OperandClass.ClassOf"/>) is asked by every MOVE and every arithmetic
     /// statement, and would otherwise run their initializer with it, though a clean compile that calls no intrinsic function reads none.</summary>
     private static class Tables
     {
-        public static readonly CobolClass[] ClassNumeric = ByClass(CobolClass.Numeric);
+        public static readonly CobolClass[] ClassNumeric = OperandClass.ByClass(CobolClass.Numeric);
 
-        public static readonly CobolClass[] ClassBoolean = ByClass(CobolClass.Boolean);
+        public static readonly CobolClass[] ClassBoolean = OperandClass.ByClass(CobolClass.Boolean);
 
         public static readonly CobolClass[] ClassStringRules =
-            ByClass(CobolClass.Alphabetic, CobolClass.Alphanumeric, CobolClass.National);
+            OperandClass.ByClass(CobolClass.Alphabetic, CobolClass.Alphanumeric, CobolClass.National);
 
-        public static readonly CobolClass[] ClassConcat = ByClass(
+        public static readonly CobolClass[] ClassConcat = OperandClass.ByClass(
             CobolClass.Alphabetic, CobolClass.Alphanumeric, CobolClass.National, CobolClass.Numeric,
             CobolClass.Boolean);
 
         public static readonly CobolClass[] ClassAlphanumericOrNational =
-            ByClass(CobolClass.Alphanumeric, CobolClass.National);
+            OperandClass.ByClass(CobolClass.Alphanumeric, CobolClass.National);
 
         public static readonly CobolClass[] PolymorphicExcluded =
             [CobolClass.Boolean, CobolClass.MessageTag, CobolClass.Object, CobolClass.Pointer];

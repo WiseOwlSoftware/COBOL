@@ -224,7 +224,7 @@ internal sealed class IntrinsicCallTail(BinderContext ctx)
         // (ExpressionBinder). Otherwise `BASECONVERT("1A" P 10)` / `ABS(P)` under --permissive would warn, then die in
         // Roslyn (CS1503: ManagedPointer to Int128).
         void ReportClass(string where, BoundOperand operand, bool isRead = false) =>
-            Emit(where, !isRead && IntrinsicArgumentRules.IsDigitDecodable(operand));
+            Emit(where, !isRead && OperandClass.IsDigitDecodable(operand));
 
         void Report(string where) => Emit(where, coercible: true);
 
@@ -242,7 +242,7 @@ internal sealed class IntrinsicCallTail(BinderContext ctx)
     /// stays an error whose text does not advertise --permissive; <c>ReportClass</c>).</summary>
     private void CheckConcatArgs(IReadOnlyList<(BoundOperand Operand, int Position)> args, Action<string, BoundOperand> report)
     {
-        bool anyNational = args.Any(a => IntrinsicArgumentRules.StaticUsageOf(a.Operand) is Usage.National);
+        bool anyNational = args.Any(a => OperandUsage.StaticUsageOf(a.Operand) is Usage.National);
         foreach (var (a, i) in args)
         {
             using var _ = ctx.Edition.On(a);
@@ -299,7 +299,7 @@ internal sealed class IntrinsicCallTail(BinderContext ctx)
                 // beside a national argument like a numeric display item.
             }
             // r2: the usage family.
-            if ((a is BoundNumericLiteral ? Usage.Display : IntrinsicArgumentRules.StaticUsageOf(a)) is not { } u) continue;   // fail open
+            if ((a is BoundNumericLiteral ? Usage.Display : OperandUsage.StaticUsageOf(a)) is not { } u) continue;   // fail open
             if (u is not (Usage.Display or Usage.National))
                 report($"FUNCTION CONCAT argument-{i + 1} is of usage {u}; " + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.18.3 AR2") + " requires every argument "
                     + "to be usage national or every argument to be usage display", a);

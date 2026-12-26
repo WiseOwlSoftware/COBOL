@@ -847,8 +847,8 @@ sum `OverStorageChildren` among them, and none re-filters `Children` by the clau
   - **Bound operands.** A bound literal built from a written one carries `IsRefused`
     (`BoundStringLiteral.IsRefused`, `BoundAllLiteral.IsRefused`), set by its one constructor (`ConcatFolder.StringLiteral`,
     `ConcatFolder.AllLiteral`) from `LiteralScreen.EditionHasClass`. The operand classifiers answer "not statically
-    decidable" for it, as they do for a recovery profile: `IntrinsicResultType.OperandCategory` null,
-    `IntrinsicArgumentRules.CandidateClasses` empty, `MoveTable16.SenderPosition` no Table 16 heading. So every rule they
+    decidable" for it, as they do for a recovery profile: `OperandClass.OperandCategory` null,
+    `OperandClass.CandidateClasses` empty, `MoveTable16.SenderPosition` no Table 16 heading. So every rule they
     serve fails open: MOVE, the relation and EVALUATE checkpoints, INITIALIZE REPLACING, and the STRING, UNSTRING and
     INSPECT class rules. A reader that tests a literal's category directly asks the same flag: the UNSTRING delimiter, the
     program-name literal (`ProgramNameFault.RefusedLiteral`, the CALL binding quietly), and the arithmetic operand.

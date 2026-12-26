@@ -163,7 +163,7 @@ internal static class IntrinsicResultType
     {
         IntrinsicResultRule.Fixed or IntrinsicResultRule.FollowsDestinationFormat => Resolve(sig, args, arithmetic),
         IntrinsicResultRule.IntegerFollowsArgument1 or IntrinsicResultRule.IntegerFollowsAllArguments => IntrinsicType.Integer,
-        IntrinsicResultRule.FollowsArgument1 when args.Count > 0 && OperandCategory(args[0]) is PicCategory.Alphanumeric or PicCategory.National =>
+        IntrinsicResultRule.FollowsArgument1 when args.Count > 0 && OperandClass.OperandCategory(args[0]) is PicCategory.Alphanumeric or PicCategory.National =>
             Resolve(sig, args, arithmetic),
         // One class of argument, whatever other rule refused the list: §2023:15.59.3 AR2 / §2023:15.63.3 AR2 ask no more for a row of the table.
         IntrinsicResultRule.FollowsUniformArguments when UniformClass(args) is CobolClass.Alphabetic or CobolClass.Alphanumeric or CobolClass.Index
@@ -175,7 +175,7 @@ internal static class IntrinsicResultType
     /// <summary>The §2023:8.5.2.1 Table 2 class every argument is of, or null where two differ or one has none.</summary>
     private static CobolClass? UniformClass(IReadOnlyList<BoundOperand> args)
     {
-        var classes = args.Select(static a => IntrinsicArgumentRules.ClassOf(a) is { } c ? IntrinsicArgumentRules.TableTwoClass(c) : (CobolClass?)null).Distinct().ToList();
+        var classes = args.Select(static a => OperandClass.ClassOf(a) is { } c ? OperandClass.TableTwoClass(c) : (CobolClass?)null).Distinct().ToList();
         return classes is [{ } one] ? one : null;
     }
 
@@ -264,7 +264,7 @@ internal static class IntrinsicResultType
 
     /// <summary>
     /// §2023:15.59.1 / §2023:15.63.1. The rows of the table are CLASSES (§2023:8.5.2.1 Table 2), so the arguments answer through THE
-    /// one class reader, <see cref="IntrinsicArgumentRules.ClassOf"/> projected by <see cref="IntrinsicArgumentRules.TableTwoClass"/>,
+    /// one class reader, <see cref="OperandClass.ClassOf"/> projected by <see cref="OperandClass.TableTwoClass"/>,
     /// and never through a <see cref="PicCategory"/>, which cannot see two of the rows: an index data item and an index function
     /// (§2023:8.5.2.8) are carried with category Numeric, and a numeric-edited item is class national "if usage is national".
     /// <para>The list is uniform in class (§2023:15.59.3 AR2 / §2023:15.63.3 AR2; alphabetic and alphanumeric share a row), so the first
@@ -280,13 +280,13 @@ internal static class IntrinsicResultType
         bool characterFigurative = false;
         foreach (var a in args)
         {
-            uniform = IntrinsicArgumentRules.ClassOf(a);
+            uniform = OperandClass.ClassOf(a);
             if (uniform is not null) break;
-            characterFigurative |= a is BoundFigurative && IntrinsicArgumentRules.CandidateClasses(a) is { Length: > 0 } candidates
+            characterFigurative |= a is BoundFigurative && OperandClass.CandidateClasses(a) is { Length: > 0 } candidates
                 && !candidates.Contains(CobolClass.Numeric);
         }
         if (uniform is null && characterFigurative) return IntrinsicType.Alphanumeric;
-        return uniform is { } cls ? IntrinsicArgumentRules.TableTwoClass(cls) switch
+        return uniform is { } cls ? OperandClass.TableTwoClass(cls) switch
         {
             CobolClass.Index => IntrinsicType.Index,
             CobolClass.National => IntrinsicType.National,
@@ -300,95 +300,18 @@ internal static class IntrinsicResultType
 
     /// <summary>"Argument-<paramref name="i"/> is of class OR USAGE national" (§2023:15.18.4 RV2's wording; the §15.x.1
     /// "Argument type National" row) — THE one reader, so the result type and the §2023:15.18.3 AR2 argument screen
-    /// (<c>IntrinsicCallTail.CheckConcatArgs</c>, over the same <see cref="IntrinsicArgumentRules.StaticUsageOf"/>)
+    /// (<c>IntrinsicCallTail.CheckConcatArgs</c>, over the same <see cref="OperandUsage.StaticUsageOf"/>)
     /// cannot disagree about which arguments are national. The category limb covers a national literal, item,
     /// group and nested national function result; the usage limb a numeric or boolean item of usage national,
     /// whose category is Numeric / Boolean.</summary>
     private static bool IsNationalArgument(IReadOnlyList<BoundOperand> args, int i) =>
         i < args.Count
-        && (OperandCategory(args[i]) is PicCategory.National
-            || IntrinsicArgumentRules.StaticUsageOf(args[i]) is Usage.National);
+        && (OperandClass.OperandCategory(args[i]) is PicCategory.National
+            || OperandUsage.StaticUsageOf(args[i]) is Usage.National);
 
     /// <summary>Whether an argument of <paramref name="args"/> is of class or usage national: the context of the figurative constants written beside it in a
     /// list uniform in class or usage (§2023:8.3.3.6.4 GR1).</summary>
     internal static bool HasNationalArgument(IReadOnlyList<BoundOperand> args) => Enumerable.Range(0, args.Count).Any(i => IsNationalArgument(args, i));
-
-    /// <summary>
-    /// ISO §2023:8.5.2.1 — the data category of a bound OPERAND, TOTAL over the statically categorized
-    /// shapes THE one definition; <c>IntrinsicBinder</c> reads it from here rather
-    /// than keeping its own copy (<c>feedback_one_rule_one_place</c>), and so does
-    /// <see cref="CollatingSelection.OperandCategory"/>, the comparison/collation face of the same question.
-    /// <para>⛔ IT WAS WRITTEN DOWN TWICE, AND THE SECOND COPY DROPPED THREE SHAPES.
-    /// <c>CollatingSelection.OperandCategory</c> carried its own switch that answered NULL for a
-    /// <c>BoundComputedOperand</c>, for a numeric-result <c>BoundIntrinsicCall</c> and for a
-    /// <c>BoundBoolOperand</c>, and <see cref="CollatingSelection.ForComparison"/> reads a null as the
-    /// ALPHANUMERIC arm — so an EVALUATE THROUGH range with ARITHMETIC-EXPRESSION ends (§2023:14.9.13.2's
-    /// arithmetic-expression-3/-4, numeric by §2023:8.8.1.1) classified ALPHANUMERIC and slipped past §2023:14.9.13.3
-    /// SR3's class screen: <c>EVALUATE N WHEN A + 1 THRU B + 2 IN AL</c> compiled clean and was evaluated as a
-    /// STRING range under AL (measured). One reader now, so a shape added here is seen by both faces.</para>
-    /// A categorized literal (plain or ALL —
-    /// §2023:8.3.3.6.4 GR9 gives an ALL literal its literal's category), a field reference, a nested intrinsic's own
-    /// result category, or numeric for a computed arithmetic expression; null only for the genuinely
-    /// context-dependent shapes (figuratives, §2023:8.3.3.6.4 GR1/GR4; error operands).
-    /// <para>
-    /// ⛔ A REF-MOD VIEW TAKES §2023:8.4.3.3.4 GR6's REWRITES THROUGH THE ONE READER (<see cref="RefModPlace.CategoryOf"/>).
-    /// An earlier revision read the INNER item's category while its own comment cited GR6 — GR6c rewrites a
-    /// numeric view to class-and-category ALPHANUMERIC, so <c>FUNCTION MAX(N9(1:1) "A")</c> is a UNIFORM
-    /// alphanumeric list (§2023:15.59.3 AR2) whose answer is "A" by the §2023:8.8.4.2.7 relation — and the skipped rewrite
-    /// sent it down the numeric row, where it ANSWERED 0 (measured). One citation, two behaviors — the code now
-    /// implements the clause it names.
-    /// </para>
-    /// <para>
-    /// ⛔ A GROUP ANSWERS ITS §2023:8.5.2.1 CLASS — "an alphanumeric group item has class and category alphanumeric"
-    /// — NOT null. The former null was defended as "the honest answer", and its OWN analysis refuted that: a group
-    /// with no GROUP-USAGE clause that is not strongly typed is an alphanumeric group item (§2023:13.18.29.4 GR3), a
-    /// fixed, statically-known category that null mis-reported as unknowable. The cost was measured twice:
-    /// <c>FUNCTION MAX(G1 G2)</c> resolved its TYPE through the numeric row while <c>IsStringOperand</c> chose the string
-    /// BODY, and the two halves of one decision disagreeing crashed at run time ("no numeric render recipe" —
-        /// the shape both sites' comments warn about); and <c>DISPLAY-OF(group)</c> sailed past the
-    /// §2023:15.26.3 AR1 class-national screen. A bit or national group never reaches the Alphanumeric fallback: it
-    /// answers its as-if picture's category through <c>OperandPic</c> (§2023:13.18.29.4 GR1b/GR2b). A strongly-typed
-    /// group does reach it, though its class is its type-name (§2023:8.5.2.1): Alphanumeric is §2023:15.3 AR2's reading
-    /// of it as an argument ("treated as though they were of class and category alphanumeric"), and the relation
-    /// screen asks <c>StrongTypeModel</c> before this (§2023:8.8.4.2.3 SR1).
-    /// </para>
-    /// </summary>
-    public static PicCategory? OperandCategory(BoundOperand op) => op switch
-    {
-        // A literal its edition gate refuses has no category a rule may judge (kb/Work PB7431): "not statically decidable",
-        // as a recovery profile is.
-        BoundStringLiteral { IsRefused: true } or BoundAllLiteral { IsRefused: true } => null,
-        BoundStringLiteral sl => sl.Category,
-        BoundNumericLiteral => PicCategory.Numeric,
-        BoundFieldOperand { Place: RefModPlace rmp } => rmp.Category,
-        // ⛔ A table(ALL) ARGUMENT IS ITS ELEMENT AS A STATIC CLASSIFIER SEES IT (TableAllPlace's own contract): `NE (ALL) (3:1)` is a
-        // TableAllPlace OVER the reference-modified element, and reading the decorator's Item answered the numeric item's category
-        // where §2023:8.4.3.3.4 GR6c makes the view alphanumeric — so `FUNCTION MAX (NE (ALL) (3:1))` typed NUMERIC while
-        // `MAX (NE (1) (3:1) NE (2) (3:1))` typed alphanumeric (the COBOL-85 placement screen asks the type).
-        BoundFieldOperand { Place: TableAllPlace all } => OperandCategory(new BoundFieldOperand(all.Element)),
-        // D20 — THE ONE READER: a bit / national group answers its as-if picture's category (§2023:13.18.29.4
-        // GR1a/GR2a), an alphanumeric group ALPHANUMERIC (§2023:8.5.2.1), an elementary item its own.
-        // ⛔ THROUGH <c>DataItem.OperandPic</c>, NEVER <c>Pic</c> GUARDED BY <c>IsGroup</c>. The
-        // guarded pair spells out exactly what OperandPic (<c>Pic ?? AsIfPic</c>) already is — the same two
-        // spellings of one reading that D20 keeps out of the renderer — and the ONLY part that is not
-        // OperandPic's is the alphanumeric-group fallback, which is §2023:8.5.2.1's own answer for the item whose
-        // OperandPic is null BECAUSE it is an ordinary group (an elementary PICTURE-less usage — INDEX — keeps
-        // its honest null).
-        // The ANALYZED category: a recovery profile answers null — "not statically decidable" —
-        // never its storage placeholder's Alphanumeric.
-        BoundFieldOperand f => f.Place.Item.OperandPic is { } opPic ? opPic.AnalyzedCategory
-            : f.Place.Item.IsGroup ? PicCategory.Alphanumeric : null,
-        BoundComputedOperand { Expr: BoundIntrinsicCall ic } => ic.ResultCategory,
-        BoundComputedOperand => PicCategory.Numeric,
-        BoundAllLiteral al => al.Category,
-        // A boolean EXPRESSION operand (the B-op tier, §2023:8.8.2) is class and category boolean — the classifier is
-        // TOTAL over the operand kinds so the relation checkpoint asks it instead of re-deriving.
-        BoundBoolOperand => PicCategory.Boolean,
-        // An ADDRESS-IDENTIFIER operand: §2023:8.4.3.11.4 GR1 data-pointer / §2023:8.4.3.13.4 GR1
-        // program-pointer — the category §2023:8.8.4.2.3 SR5's same-category test reads.
-        BoundAddressOperand ao => ao.Category,
-        _ => null,
-    };
 
     /// <summary>
     /// §2023:15.2 type 5 — an INTEGER argument: a numeric value with no digit positions to the right of the decimal

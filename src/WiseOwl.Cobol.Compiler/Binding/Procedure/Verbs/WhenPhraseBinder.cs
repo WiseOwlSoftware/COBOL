@@ -301,8 +301,8 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
     /// <see cref="EvaluateObjectOperand.RangeExpression"/> row and never looks inside it, which is correct,
     /// because Table 15 is about the subject↔object PAIRING and not about a range's internals.</para>
     /// <para>CLASS here is §2023:8.5.2.1 Table 2's, read through the ONE Table-2 lattice
-    /// (<see cref="IntrinsicArgumentRules.ClassOf"/>, projected onto the class column by
-    /// <see cref="IntrinsicArgumentRules.TableTwoClass"/>) — never <see cref="CollatingSelection.ForComparison"/>,
+    /// (<see cref="OperandClass.ClassOf"/>, projected onto the class column by
+    /// <see cref="OperandClass.TableTwoClass"/>) — never <see cref="CollatingSelection.ForComparison"/>,
     /// which answers the different question of which §2023:8.8.4.2 comparison rule a RELATION selects and deliberately
     /// collapses alphabetic onto alphanumeric and numeric-against-alphanumeric onto alphanumeric. A null class is
     /// a figurative constant (§2023:8.3.3.6.4 GR1 gives it its context's category, so the lattice answers a SET and
@@ -330,7 +330,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
             ok = false;
             ctx.Edition.Error(DiagnosticCatalog.EvaluateRangeOperandInvalid,
                 $"the {(end == 0 ? "first" : "second")} operand of the range-expression "
-                + $"'{WrittenSource.Of(range)}' is of class {IntrinsicArgumentRules.Name(c)}; {ctx.Edition.Edition.CiteRule("§2023:14.9.13.3 SR4", "§2023:14.9.13.3 SR4", y2002: "§2002:14.8.12.2 SR4", y2014: "§2014:14.9.12.2 SR4")} "
+                + $"'{WrittenSource.Of(range)}' is of class {OperandClass.Name(c)}; {ctx.Edition.Edition.CiteRule("§2023:14.9.13.3 SR4", "§2023:14.9.13.3 SR4", y2002: "§2002:14.8.12.2 SR4", y2014: "§2014:14.9.12.2 SR4")} "
                 + ctx.Edition.Edition.CiteFrom2002("excludes class boolean, object and pointer from a range-expression",
                     "excludes class boolean, message-tag, object and pointer from a range-expression",   // class message-tag is COBOL-2023's
                     y2014: "excludes class boolean, object and pointer from a range-expression"));
@@ -341,12 +341,12 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
         // alphanumeric for it (§2023:15.3 AR2, a function ARGUMENT), so the pair asks the one same-class identity.
         if (!excluded && loClass is { } lc && hiClass is { } hc)
         {
-            if (!IntrinsicArgumentRules.SameClass(lo, lc, hi, hc, ctx.Edition.Edition))
+            if (!OperandClass.SameClass(lo, lc, hi, hc, ctx.Edition.Edition))
             {
                 ok = false;
                 ctx.Edition.Error(DiagnosticCatalog.EvaluateRangeOperandInvalid,
                     $"the two operands of the range-expression '{WrittenSource.Of(range)}' are of class "
-                    + $"{IntrinsicArgumentRules.ClassNameOf(lo, lc)} and class {IntrinsicArgumentRules.ClassNameOf(hi, hc)}; "
+                    + $"{OperandClass.ClassNameOf(lo, lc)} and class {OperandClass.ClassNameOf(hi, hc)}; "
                     + ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.13.3 SR4", y2002: "§2002:14.8.12.2 SR4", y2014: "§2014:14.9.12.2 SR4")
                     + " requires them to be of the same class (" + ctx.Edition.Edition.Cite("§1985:IV.4.3.3", "§2023:8.5.2.1 Table 2", y2002: "§2002:8.5.2 Table 3", y2014: "§2014:8.5.2 Table 3") + " — CLASS, not "
                     + "category, so alphabetic and alphanumeric are two classes)");
@@ -356,12 +356,12 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
         // HIGH-VALUE and LOW-VALUE are character values (§2023:8.3.3.6.4 GR1; §1985:IV.4.2.2.2.3 — nonnumeric literals,
         // category alphanumeric by §1985:IV.4.2.2.2.1.3 GR3), so `SPACE THRU 9` and `1 THRU HIGH-VALUE` join two
         // classes exactly as `"A" THRU 9` does. Only ZERO also stands for the numeric value 0 and so pairs with any class (§2023:8.3.3.6.4 GR4: "The zero format represents the numeric value '0'").
-        else if (!excluded && (loClass is null || hiClass is null) && !IntrinsicArgumentRules.CanShareClass(lo, hi))
+        else if (!excluded && (loClass is null || hiClass is null) && !OperandClass.CanShareClass(lo, hi))
         {
             ok = false;
             ctx.Edition.Error(DiagnosticCatalog.EvaluateRangeOperandInvalid,
                 $"the two operands of the range-expression '{WrittenSource.Of(range)}' are of class "
-                + $"{IntrinsicArgumentRules.DescribeClasses(lo, ctx.Edition.Edition)} and class {IntrinsicArgumentRules.DescribeClasses(hi, ctx.Edition.Edition)}, "
+                + $"{OperandClass.DescribeClasses(lo, ctx.Edition.Edition)} and class {OperandClass.DescribeClasses(hi, ctx.Edition.Edition)}, "
                 + "which share no class; "
                 + ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.13.3 SR4", y2002: "§2002:14.8.12.2 SR4", y2014: "§2014:14.9.12.2 SR4")
                 + " requires them to be of the same class (a figurative "
@@ -388,13 +388,13 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
     }
 
     /// <summary>The operand's ISO §2023:8.5.2.1 Table 2 CLASS COLUMN — the lattice's answer projected through
-    /// <see cref="IntrinsicArgumentRules.TableTwoClass"/>, so category numeric-edited answers with the class
+    /// <see cref="OperandClass.TableTwoClass"/>, so category numeric-edited answers with the class
     /// Table 2 gives it (alphanumeric) rather than with the refined member the lattice keeps for the
     /// category-worded rules. §2023:14.9.13.3 SR4 says CLASS, and §2023:8.5.2.1's closing sentence is why the projection
     /// is not optional: "Use of the name of a data class or data category in the rules of COBOL refers to the
     /// category unless class is specifically indicated."</summary>
     private static CobolClass? TableTwoClassOf(BoundOperand o) =>
-        IntrinsicArgumentRules.ClassOf(o) is { } c ? IntrinsicArgumentRules.TableTwoClass(c) : null;
+        OperandClass.ClassOf(o) is { } c ? OperandClass.TableTwoClass(c) : null;
 
     // The object's pair of the two parse spellings of a selection operand (EvaluateSubjectBinder holds the
     // subject's and the comment that explains them).

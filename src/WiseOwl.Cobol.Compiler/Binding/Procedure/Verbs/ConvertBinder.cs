@@ -105,7 +105,7 @@ internal sealed class ConvertBinder(BinderContext ctx, IntrinsicArgumentBinder a
                 ctx.Edition.Error(DiagnosticCatalog.ConvertFunctionRule, "FUNCTION CONVERT: argument-1 is of zero length (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.19.3 AR1") + ")");
 
             // §2023:15.19.3 AR4/r5/r6/r7 — the source-format keys what argument-1's STORAGE must hold, and the static
-            // half of each rule is its REPRESENTATION (IntrinsicArgumentRules.StaticUsageOf — the keyword-dependent
+            // half of each rule is its REPRESENTATION (OperandUsage.StaticUsageOf — the keyword-dependent
             // axis the ordinal ArgSchema cannot express; the catalog row's ArgumentRule.Unscreened records the disposition).
             // r4 names the axis outright ("a valid string of hexadecimal digits of display or national usage");
             // r5 wants "a valid string of characters from the program's alphanumeric coded character set", and its
@@ -114,7 +114,7 @@ internal sealed class ConvertBinder(BinderContext ctx, IntrinsicArgumentBinder a
             // national characters. The VALUE halves (r4's digit validity, r5/r6 membership of the coded set) are
             // the runtime screens' territory (the hex-digit screen, the Annex A.1 item-33 total correspondence), except
             // r4 over a LITERAL, whose characters are known here (below); shapes with no static representation pass to runtime.
-            if (IntrinsicArgumentRules.StaticUsageOf(operands[0]) is { } u)
+            if (OperandUsage.StaticUsageOf(operands[0]) is { } u)
             {
                 if (src == 1 && u is not Usage.Display)
                     ctx.Edition.Error(DiagnosticCatalog.ConvertFunctionRule, "FUNCTION CONVERT: an ANUM source-format reads argument-1 as "

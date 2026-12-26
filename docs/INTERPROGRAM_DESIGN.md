@@ -320,7 +320,7 @@ of class pointer" (§2023:8.4.3.11.4 GR1 / §2023:8.4.3.13.4 GR1). Both surfaces
 and the 2002 introduction gate reach them with no change of their own, and both bind through the ONE
 `AddressIdentifierBinder.BindAddressIdentifier` into a `BoundAddressOperand` — a `BoundOperand` of its own, because the item it
 denotes has no storage and therefore no `Place`. The ONE category / class classifiers
-(`IntrinsicResultType.OperandCategory`, `IntrinsicArgumentRules.ClassOf`) answer data-pointer / program-pointer / function-pointer
+(`OperandClass.OperandCategory`, `OperandClass.ClassOf`) answer data-pointer / program-pointer / function-pointer
 and class pointer for it, so the §2023:8.8.4.2.3 SR5 band screens it like any pointer operand, and
 `ConditionRenderer`'s pointer arms read it through the ONE value renderer (`PtrEmitter.AddressOperand`). An
 INVOKE argument crosses the pointer carrier verbatim and never writes back. A program arm that cannot be located as

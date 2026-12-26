@@ -139,7 +139,7 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBinder hos
     {
         BoundFieldOperand { Place: var place } => ItemCategory.IsAlphanumeric(place, ctx.Edition.Edition),
         BoundOperandError => true,
-        _ => IntrinsicArgumentRules.ClassOf(key) is null or CobolClass.Alphanumeric,
+        _ => OperandClass.ClassOf(key) is null or CobolClass.Alphanumeric,
     };
 
     /// <summary>A.2.4: <c>PURGE cd-name-1</c>.</summary>
@@ -183,7 +183,7 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBinder hos
         BoundOperand? text = s.sendingIdentifier() is { } written ? order.Operand(() => host.SendingId.Bind(written, "SEND FROM")) : null;
         // SR2 asks a CLASS (§2002:A.2.6.2 SR2), so the refined numeric-edited member is read through Table 2's class column: a display
         // numeric-edited item is class alphanumeric (§2002:8.5.2), a national one class national.
-        CobolClass? sendClass = text is null ? null : IntrinsicArgumentRules.ClassOf(text) is { } sent ? IntrinsicArgumentRules.TableTwoClass(sent) : null;
+        CobolClass? sendClass = text is null ? null : OperandClass.ClassOf(text) is { } sent ? OperandClass.TableTwoClass(sent) : null;
         if (sendClass is not (null or CobolClass.Alphanumeric)
             && !(ctx.Edition.Edition.AlphabeticIsAlphanumeric && sendClass is CobolClass.Alphabetic))
         {

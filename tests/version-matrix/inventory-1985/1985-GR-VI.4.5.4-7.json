@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-VI.4.5.4-7",
  "rule-digest": "8ff49278a95a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Alphabets.cs#AlphabetFigurative; src/WiseOwl.Cobol.Compiler/Binding/FigurativeConstants.cs#FillChar; src/WiseOwl.Cobol.Runtime/Values/Text/NativeCollatingSequence.cs#NativeCollatingSequence; src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#LowValue; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#CharacterContext; src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#Emit",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Alphabets.cs#AlphabetFigurative; src/WiseOwl.Cobol.Compiler/Binding/FigurativeConstants.cs#FillChar; src/WiseOwl.Cobol.Runtime/Values/Text/NativeCollatingSequence.cs#NativeCollatingSequence; src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#LowValue; src/WiseOwl.Cobol.Compiler/Binding/OperandClass.cs#CharacterContext; src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#Emit",
  "test-ref": "conformance:cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/g85_bf03_03",
  "notes": "§1985:VI.4.5.4 GR7: \"When specified as literals in the SPECIAL-NAMES paragraph, the figurative constants HIGH-VALUE and LOW-VALUE are associated with those ...\" Observed at --std 85: HIGH-VALUE and LOW-VALUE as ALPHABET and CLASS literals are the native extremes even under another program sequence. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (GR-12.3.7.4-10, GR-8.3.3.6.4-6, GR-8.3.3.6.4-7).",
  "next": {

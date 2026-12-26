@@ -718,17 +718,17 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>§2023:14.9.23.3 SR15 — a BY VALUE identifier-5 "shall be of class message-tag, numeric, object or pointer"
     /// — asked of the operand's CLASS, the answer CALL's SR22 screen reads
-    /// (<see cref="IntrinsicArgumentRules.ClassOf"/>), and named through <c>IntrinsicArgumentRules.ClassNameOf</c>, so
+    /// (<see cref="OperandClass.ClassOf"/>), and named through <c>OperandClass.ClassNameOf</c>, so
     /// a strongly-typed group is named by its type-name. Shared by the typed lane and the
     /// NULL receiver's screen. False having reported.</summary>
     private bool ByValueClassAdmitted(BoundOperand operand, string written, string subject)
     {
-        if (IntrinsicArgumentRules.ClassOf(operand) is not { } valueClass
+        if (OperandClass.ClassOf(operand) is not { } valueClass
             || valueClass is CobolClass.MessageTag or CobolClass.Numeric or CobolClass.Object or CobolClass.Pointer)
             return true;
         ctx.Edition.Error(DiagnosticCatalog.InvokeByValueOperandClass,
             $"{subject}: BY VALUE operand '{written}' is of class "
-            + $"{IntrinsicArgumentRules.ClassNameOf(operand, valueClass)}; "
+            + $"{OperandClass.ClassNameOf(operand, valueClass)}; "
             + ctx.Edition.Edition.CiteFrom2002(
                 "ISO §2002:14.8.22.2 SR15 admits only class numeric, object or pointer by value",
                 "ISO §2023:14.9.23.3 SR15 admits only class message-tag, numeric, object or pointer by value",
@@ -1675,7 +1675,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             else if (fnOperand is BoundComputedOperand { IsNumericFunctionValue: true } && formal.IsPlainGroup) { }
             // ⛔ A NUMERIC FUNCTION'S VALUE IS MOVED INTO AN ITEM OF THE FORMAL'S DESCRIPTION (§2023:14.2.3 GR9), never into one the compiler chose: its value has no
             // description, and any chosen item would cut the digits a longer one has. Rule 2 d)'s question is asked of the function, not of that item.
-            else if (IntrinsicResultType.OperandCategory(fnOperand) is PicCategory.Numeric)
+            else if (OperandClass.OperandCategory(fnOperand) is PicCategory.Numeric)
             {
                 if (ContentArgumentVerdict(oof, LiteralArg(fnOperand)).Refusal is { } unfit) { Err(ContentRefusal(WrittenSource.Of(soleFn), unfit)); return null; }
                 inlinePlace = host.SendingValue.MaterializeFor(fnOperand, formal, "invokearg");

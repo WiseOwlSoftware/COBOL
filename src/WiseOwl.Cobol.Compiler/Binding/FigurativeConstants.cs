@@ -79,7 +79,7 @@ internal static class FigurativeConstants
     /// sequence's extremes, U+FFFF / U+0000 for both classes (<see cref="WiseOwl.Cobol.Runtime.NativeCollatingSequence"/>,
     /// owner decision kb/Work R52).
     /// <para>⛔ <paramref name="cat"/> IS A CHARACTER CONTEXT, NOT A PICTURE CATEGORY: a caller
-    /// anchored on a data item passes <c>IntrinsicArgumentRules.CharacterContext</c> of the item's Table 2 class, so
+    /// anchored on a data item passes <c>OperandClass.CharacterContext</c> of the item's Table 2 class, so
     /// a numeric-edited USAGE NATIONAL item (category numeric-edited, class national) is National here, as
     /// §2023:14.9.25.4 Table 17 and §2023:8.3.3.6.4 GR1 require.</para>
     /// <para>⛔ <b>DETERMINATION D-B2 — the figurative SPACE against a BOOLEAN receiving operand is the boolean
@@ -99,7 +99,7 @@ internal static class FigurativeConstants
     {
         bool pinned = cat is PicCategory.National or PicCategory.Boolean;
         bool nat = cat is PicCategory.National && natCollate is not null;
-        if (IntrinsicArgumentRules.ConstantFill(kind, cat) is { } constant) return constant;   // ZERO, SPACE (DETERMINATION D-B2 above), QUOTE
+        if (OperandClass.ConstantFill(kind, cat) is { } constant) return constant;   // ZERO, SPACE (DETERMINATION D-B2 above), QUOTE
         return kind switch
         {
             'H' when nat => natCollate!.HighValue,

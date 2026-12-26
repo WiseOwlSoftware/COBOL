@@ -1237,7 +1237,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         BoundOperandError => null,
         BoundFieldOperand { Place: var place } => NameTargetRefusal(place),
         BoundComputedOperand { Expr: BoundLinageCounterRef or BoundReportCounterRef } => "an unsigned integer data item",
-        _ => IntrinsicArgumentRules.FunctionIdentifierCategory(target) is not { } category
+        _ => OperandUsage.FunctionIdentifierCategory(target) is not { } category
              || category is PicCategory.Alphanumeric or PicCategory.National
             ? null
             : $"a function-identifier of category {ItemCategory.CategoryName(category)}",
@@ -1249,7 +1249,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
     /// and §2023:8.5.2.1 — "Use of the name of a data class or data category in the rules of COBOL refers to the category
     /// unless class is specifically indicated" — makes that the CATEGORY, the reading <see cref="ItemCategory"/> holds
     /// for every rule so worded (ASSIGN USING, the record keys, SET … ADDRESS OF PROGRAM). The screen asked the class
-    /// lattice instead (<c>IntrinsicArgumentRules.ClassOf</c>), whose answer for a strongly-typed group is
+    /// lattice instead (<c>OperandClass.ClassOf</c>), whose answer for a strongly-typed group is
     /// ALPHANUMERIC — §2023:15.3 AR2's reading of a function ARGUMENT, not the group's own class, which §2023:8.5.2.1 makes
     /// its type-name — so a strongly-typed group (and a variable-length one, which §2023:13.18.29.4 GR3 excludes from the
     /// alphanumeric group items) was accepted and its character image read as a program-name at run time.
@@ -1636,7 +1636,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
     /// unwraps a bare identifier (BoundNumRef) and an index-name (BoundIndexRef, class index). It is
     /// the SAME class answer the function-identifier's §2023:8.4.3.2.3 SR10 screen asks, and every arm
     /// asks it, so no arm classifies by its own reading. The refusal names the class through
-    /// <c>IntrinsicArgumentRules.ClassNameOf</c>: a strongly-typed group's class is its type-name (§2023:8.5.2.1).
+    /// <c>OperandClass.ClassNameOf</c>: a strongly-typed group's class is its type-name (§2023:8.5.2.1).
     /// </para>
     /// <para>
     /// Strict-reject with the leniency dialect-gated, the disposition DA6 established for the sibling §2023:8.8.1.1
@@ -1654,7 +1654,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         using var atOperand = ctx.Edition.On(operand);
         if (ParameterConformance.ValueArgumentClass(operand) is not { } actual
             || actual is CobolClass.Numeric or CobolClass.Object or CobolClass.Pointer) return;
-        string rule = $"CALL USING BY VALUE operand '{what}' is of class {IntrinsicArgumentRules.ClassNameOf(operand, actual)}; "
+        string rule = $"CALL USING BY VALUE operand '{what}' is of class {OperandClass.ClassNameOf(operand, actual)}; "
             + $"{CallSyntaxRules.Rule(ctx.Edition.Edition, 22)} admits only class numeric, object or pointer by value";
         if (ctx.Edition.Permissive)
             ctx.Edition.Warning(DiagnosticCatalog.CallByValueOperandClass, $"{rule}; accepted under --permissive");

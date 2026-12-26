@@ -246,7 +246,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
             {
                 ctx.Edition.Error(DiagnosticCatalog.ByValueArgumentClass,
                     $"FUNCTION {name.ToUpperInvariant()} argument {i + 1} is of class "
-                    + $"{IntrinsicArgumentRules.ClassNameOf(operand, cls)}; an argument passed to a BY VALUE formal parameter "
+                    + $"{OperandClass.ClassNameOf(operand, cls)}; an argument passed to a BY VALUE formal parameter "
                     + "shall be of class numeric, object, or pointer ("
                     + ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.4.2.2.2 SR8", "§2023:8.4.3.2.3 SR10", y2014: "§2014:8.4.2.2.2 SR10") + ")");
                 return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name} argument {i + 1} BY VALUE class");

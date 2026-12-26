@@ -465,7 +465,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
     /// when the FILE phrase is not specified, and the FILE phrase's rows (<see cref="FromPhraseRules.WriteFile"/>,
     /// <see cref="FromPhraseRules.RewriteFile"/>) are the narrower set. A scalar "must be alphanumeric" column would reject legal
     /// source on the REWRITE arm. The category is read off the BOUND operand through the one operand-category reader
-    /// (<see cref="IntrinsicResultType.OperandCategory"/>), so a folded integer function (FUNCTION LENGTH constant-folds to a
+    /// (<see cref="OperandClass.OperandCategory"/>), so a folded integer function (FUNCTION LENGTH constant-folds to a
     /// numeric literal, which is how it escaped every earlier reading of this position) still answers "numeric", not "unknown".
     /// <para>⛔ NOT TABLE 16's SENDER POSITION: that position answers <see cref="PicCategory.Group"/>
     /// for an alphanumeric group, which is §2023:14.9.25.4 GR4's conversion-free copy and no category at all. A user-defined
@@ -485,7 +485,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
         string category;
         if (source is BoundFieldOperand { Place.Item: var resultItem } && StrongTypeModel.StrongGroupType(resultItem).Name is { } typeName)
             category = typeName;
-        else if (IntrinsicResultType.OperandCategory(source) is not { } cat || admitted.Contains(cat)) return true;
+        else if (OperandClass.OperandCategory(source) is not { } cat || admitted.Contains(cat)) return true;
         else category = ItemCategory.CategoryName(cat);
         // §2002:14.8.33.2 SR8 / SR9 restrict only "an intrinsic function"; a user-defined function (a signature the unit's
         // functions hold) is judged by the verb's MOVE-validity rule alone until COBOL-2014 widens the rule to "a function"
@@ -686,7 +686,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
         // storage category (Numeric) made it indistinguishable from a numeric sender here, so
         // MOVE FUNCTION MAX(IX1 IX2) TO 9(n) silently stored an occurrence-number image (GR-15.2-6).
         // ⛔ BOTH SENDER ARMS ASK ONE READER: MoveTable16.SenderClassRefusal classifies
-        // through IntrinsicArgumentRules.ClassOf — the ONE §2023:8.5.2.1 Table-2 answer — so §2023:14.9.20.3 SR4's
+        // through OperandClass.ClassOf — the ONE §2023:8.5.2.1 Table-2 answer — so §2023:14.9.20.3 SR4's
         // hypothetical MOVE (INITIALIZE REPLACING) gets the identical verdict, and the index-NAME sender shape
         // neither hand-written arm matched is covered by construction.
         // ⛔ AND SO DOES THE RECEIVING ARM, not one hand-written USAGE test: all of the index, message-tag, object and

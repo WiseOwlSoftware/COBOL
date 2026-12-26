@@ -16,7 +16,7 @@ internal static class OperandWidth
     /// so a six-position group or <c>ALL "QQ"</c> as a substitution character would sail past the §2023:15.26.3 AR2 /
     /// §2023:15.66.3 AR2 one-position rule with no diagnostic, while the equivalent plain literal is rejected: a
     /// partial function where the rule needs a total one.</summary>
-    /// <remarks>The CATEGORY twin (<see cref="IntrinsicResultType.OperandCategory"/>) is TOTAL as well: groups answer their §2023:8.5.2.1 class, ALL literals their literal's category,
+    /// <remarks>The CATEGORY twin (<see cref="OperandClass.OperandCategory"/>) is TOTAL as well: groups answer their §2023:8.5.2.1 class, ALL literals their literal's category,
     /// and a ref-mod view the §2023:8.4.3.3.4 GR6 rewrite, with MAX/MIN's type resolution and body choice aligned
     /// on the one classifier.</remarks>
     internal static int? KnownWidth(BoundOperand op) => op switch

@@ -214,7 +214,7 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBinder host)
     {
         using var at = ctx.Edition.At(operand);
         return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.MessagingOperandClass,
-            $"{face} '{WrittenSource.Of(operand)}' (class {IntrinsicArgumentRules.ClassNameOf(actual)}) is not {required}; {rule}: \"{sentence}\"");
+            $"{face} '{WrittenSource.Of(operand)}' (class {OperandClass.ClassNameOf(actual)}) is not {required}; {rule}: \"{sentence}\"");
     }
 
     /// <summary>⛔ SEND SR3 AND RECEIVE SR2, ONE WALK OVER identifier-1 AND ITS SUBORDINATES. "The data description entries of identifier-1 or any data items

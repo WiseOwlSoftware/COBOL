@@ -275,7 +275,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host, I
         PicCategory? category = operand is BoundFieldOperand { Place.Item: var returningItem }
                 && StrongTypeModel.StrongGroupType(returningItem).Name is not null
             ? null
-            : IntrinsicResultType.OperandCategory(operand);
+            : OperandClass.OperandCategory(operand);
         // §2023:8.4.3.3.3 SR2. NumericEdited is NOT admitted: SR2 names the three FUNCTION types (§2023:15.2), and no
         // intrinsic is numeric-edited — the category exists here only for a user-function RETURNING item.
         if (category is not (PicCategory.Alphanumeric or PicCategory.National or PicCategory.Boolean))
@@ -328,7 +328,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host, I
     {
         var operand = OperandOf(bound, functionValue: true);
         if (!ConstructRegistry.IsAvailable(ctx.Edition.Edition, Constructs.NumericFunctionIdentifierOperand2002)
-            && IntrinsicResultType.OperandCategory(operand) is PicCategory.Numeric)
+            && OperandClass.OperandCategory(operand) is PicCategory.Numeric)
         {
             using var _ = ctx.Edition.At(fc);
             ConstructRegistry.Check(ctx.Edition.Edition, ctx.Edition.Sink, Constructs.NumericFunctionIdentifierOperand2002,

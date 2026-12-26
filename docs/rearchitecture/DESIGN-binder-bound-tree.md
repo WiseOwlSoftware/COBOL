@@ -547,7 +547,7 @@ to offer, and `dialect_two_axes` constrains the leniencies this compiler impleme
 "identifier-n shall reference a data item of class …", the position is declared once — statement, operand, rule,
 the rule's own words, the admitted `OperandClasses` set and the diagnostic — and the binder makes one call.
 `OperandClassScreen.ClassesOf` answers the classes an operand is in from the ONE §2023:8.5.2.1 Table-2 classifier
-(`IntrinsicArgumentRules.ClassOfItem`) and the ONE §2023:5.5 integer primitive (`PicInfo.IsIntegerDescription`); a
+(`OperandClass.ClassOfItem`) and the ONE §2023:5.5 integer primitive (`PicInfo.IsIntegerDescription`); a
 reference-modified operand is none of them (§2023:8.4.3.3.4 GR6c), and an undecidable (recovery) class fails OPEN.
 GO TO DEPENDING, SEARCH VARYING and the SET receiver were the SAME absence found three times — a bare
 `FieldOperand` / `Refs.Resolve` and nothing asked — and the sibling sweep found the PERFORM VARYING induction
@@ -569,7 +569,7 @@ operand is an arithmetic expression and the first is a §2023:15.2 sending item.
 express that, which is why the comparand positions short-circuit their sole operands (data reference, numeric
 literal, non-numeric literal, **function call**) instead of splitting the enum.
 
-**⛔ "Is this operand of class numeric?" has exactly ONE answer**, `IntrinsicArgumentRules.CandidateClasses`
+**⛔ "Is this operand of class numeric?" has exactly ONE answer**, `OperandClass.CandidateClasses`
 (the §2023:8.5.2.1 Table-2 classifier) via `IsArithmeticOperandClass`; the receiving-side `ScreenResultant` asks the same classifier. A private category
 switch misses the index arm and a `ResultCategory` test folds §2023:15.2 GR6 index functions into numeric; the one
 classifier closes the index-data-item, pointer and object holes without a new rule, and keeps the owner's
@@ -850,14 +850,14 @@ identifier-2 and the report CODE clause. The emitter reads every such
 name through `PtrEmitter.NameImage`, the operand's character image, because a group's `Read` is its record struct.
 
 **A strongly-typed group's class is its type-name outside a function argument.**
-`IntrinsicArgumentRules.ClassOf` answers ALPHANUMERIC for a strongly-typed group, and that is §2023:15.3 AR2's reading of a
+`OperandClass.ClassOf` answers ALPHANUMERIC for a strongly-typed group, and that is §2023:15.3 AR2's reading of a
 function ARGUMENT; §2023:8.5.2.1 makes the class and the category of the group its type-name everywhere else, so a rule outside
 an argument position must not read the lattice's alphanumeric answer. Two shapes, two readers: a rule worded in a CATEGORY
 ("Identifier-1 shall be defined as an alphanumeric or national data item" — CALL §2023:14.9.4.3 SR1, CANCEL §2023:14.9.5.3 SR1, the
 report CODE clause §2023:13.18.12.3 SR2; §2023:8.5.2.1: a class or category named in the rules "refers to the category unless class
 is specifically indicated") asks `ItemCategory.IsAlphanumericOrNational(Place, EditionInfo)` / `IsAlphanumeric(DataItem, EditionInfo)` and prints
 `ItemCategory.Face`; a PAIR rule worded in CLASS (EVALUATE's range-expression §2023:14.9.13.3 SR4, "the same class") asks
-`IntrinsicArgumentRules.SameClass`, which takes a strongly-typed group to be of the class of another operand only when that
+`OperandClass.SameClass`, which takes a strongly-typed group to be of the class of another operand only when that
 operand is a strongly-typed group of the same type. None of the three screens asks the lattice: asking it accepts the group in CALL and CANCEL and reads its character
 image as a program-name at run time. No Binding source but a function-argument position or a lattice consumer reads `CobolClass.Alphanumeric` /
 `National`. Moving the CALL / CANCEL / CODE screens from class to category also

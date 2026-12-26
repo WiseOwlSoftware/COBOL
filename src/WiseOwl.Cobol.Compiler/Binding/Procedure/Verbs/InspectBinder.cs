@@ -186,7 +186,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
         // TALLYING counter (identifier-2) is not named. The rule shape STRING SR1 and UNSTRING SR3 share, asked of
         // the ONE predicate (AllOrNothingClass).
         _sr4Operands = [Sr4Entry(targetOperand)];
-        _identifier1IsBoolean = IntrinsicArgumentRules.ClassOf(targetOperand) == CobolClass.Boolean;
+        _identifier1IsBoolean = OperandClass.ClassOf(targetOperand) == CobolClass.Boolean;
         try
         {
             var bound = BindPhraseOperands(targetOperand, ins);
@@ -470,7 +470,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
     /// triggers. A bit group and a national group are treated as elementary items (§2023:13.18.29.4 GR1b / GR2b), so they
     /// trigger it (a national-group identifier-1 with an alphanumeric literal violates it).</summary>
     private static (CobolClass? Class, bool Triggers) Sr4Entry(BoundOperand op) =>
-        (IntrinsicArgumentRules.ClassOf(op), op is not BoundFieldOperand { Place: var place } || ItemCategory.IsElementaryOrBitNationalGroupReference(place));
+        (OperandClass.ClassOf(op), op is not BoundFieldOperand { Place: var place } || ItemCategory.IsElementaryOrBitNationalGroupReference(place));
 
     /// <summary>⛔ SR3's last sentence, asked of every literal position: "Literal-1, literal-2,
     /// literal-3, literal-4, or literal-5 shall not be a zero-length literal" — a zero-length literal has no

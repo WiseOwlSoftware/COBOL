@@ -177,7 +177,7 @@ public static class MoveTable16
     /// MOVE. ⛔ It is a Table 16 POSITION, not a category: its <see cref="PicCategory.Group"/> is the
     /// §2023:14.9.25.4 GR4 group move, which no rule names as a category, so a rule worded by CATEGORY (the FROM-phrase
     /// function-class rules, §2023:14.9.32.3 SR2 · §2023:14.9.51.3 SR4 · §2023:14.9.35.3 SR9) asks
-    /// <see cref="IntrinsicResultType.OperandCategory"/>, which gives an alphanumeric group §2023:8.5.2.1's alphanumeric
+    /// <see cref="OperandClass.OperandCategory"/>, which gives an alphanumeric group §2023:8.5.2.1's alphanumeric
     ///.</para></summary>
     public static Table16Operand SenderPosition(BoundOperand source) => source switch
     {
@@ -470,14 +470,14 @@ public static class MoveTable16
     /// <para>⛔ IT IS A READER RATHER THAN A CHECK because its two askers frame it differently: <c>MoveBinder</c>
     /// reports it as COBOL0809 about the MOVE the programmer wrote, and <c>InitializeBinder</c> reports it as
     /// §2023:14.9.20.3 SR4 about a MOVE that exists only in the rule. One rule, one classifier
-    /// (<c>IntrinsicArgumentRules.ClassOf</c> — the ONE §2023:8.5.2.1 Table-2 reader), two framings.</para>
-    /// <para>⛔ THE CLASS COMES FROM <c>IntrinsicArgumentRules.ClassOf</c>, NEVER FROM A RE-DERIVED USAGE TEST.
+    /// (<c>OperandClass.ClassOf</c> — the ONE §2023:8.5.2.1 Table-2 reader), two framings.</para>
+    /// <para>⛔ THE CLASS COMES FROM <c>OperandClass.ClassOf</c>, NEVER FROM A RE-DERIVED USAGE TEST.
     /// The two arms this replaced each pattern-matched ONE operand shape — a field whose usage is index, and an
     /// intrinsic call whose §2023:15.2 GR6 type is index — so the THIRD shape, an index-NAME operand
     /// (<c>BoundIndexRef</c>, which the same classifier has reported as class index since kb/Work R27), was
     /// class index to every other screen in the compiler and numeric to this one.</para></summary>
     public static string? SenderClassRefusal(BoundOperand sender, EditionInfo edition, bool procedureDivisionStatement = true) =>
-        Sr1ClassRefusal(edition, IntrinsicArgumentRules.ClassOf(sender),
+        Sr1ClassRefusal(edition, OperandClass.ClassOf(sender),
             sender is BoundComputedOperand { Expr: BoundIntrinsicCall ic }
                 ? $"{edition.CiteFrom2002("§2002:15.1 GR6", "§2023:15.2 GR6", y2014: "§2014:15.2 GR6")} — FUNCTION {ic.Sig.Name} over index arguments is an INDEX function, of the "
                   + "class and category index"

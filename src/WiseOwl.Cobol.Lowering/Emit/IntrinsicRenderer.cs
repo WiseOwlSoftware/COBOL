@@ -1601,7 +1601,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
             // BASECONVERT argument-1 (§2023:15.12.3 AR1) admit it bare and it compiled clean and died on the loud arm below (the
             // wrong-stage family). Its image is the unsigned integer item's, the ONE form OperandCharacters.AsString gives a register in a
             // string context (its digits zero-filled to the register's implicit digit count, AlgebraicRanges.CounterRegisterDigits).
-            // The usage screens see the register through IntrinsicArgumentRules.StaticUsageOf (its description's usage), so CONCAT
+            // The usage screens see the register through OperandUsage.StaticUsageOf (its description's usage), so CONCAT
             // r2/r3 and BASECONVERT r1 refuse LINE-/PAGE-COUNTER (binary) as they refuse a declared BINARY item, and only
             // LINAGE-COUNTER (a DISPLAY item) reaches this arm; it renders.
             : OperandCharacters.IsCounterRegister(n)
