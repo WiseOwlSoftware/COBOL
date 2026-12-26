@@ -23,8 +23,8 @@ public sealed class EvaluatedConditionIoStatusTests
         var reg = new FileRegistry();
         FileHarness.Register(reg, "A", host, FileOrg.Sequential);
         var plan = new RecordPlan(8, new RecordStep(RecordStepKind.Display, 0, 8));
-        reg.RegisterRecordFormat("A", new RecordFormat(RecordFormatKinds.Character, [plan, plan], selectorOffset: 0));
-        reg.RegisterRecordSelector("A", select);
+        reg.Registration.RegisterRecordFormat("A", new RecordFormat(RecordFormatKinds.Character, [plan, plan], selectorOffset: 0));
+        reg.Registration.RegisterRecordSelector("A", select);
         return reg;
     }
 

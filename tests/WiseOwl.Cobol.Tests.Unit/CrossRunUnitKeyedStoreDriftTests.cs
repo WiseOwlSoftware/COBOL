@@ -167,7 +167,7 @@ public sealed class CrossRunUnitKeyedStoreDriftTests
             Assert.Equal("00", Read(a, "A", org, 1, out _, phrase: FileRecordLock.WithLock));
 
             int pauses = 0;
-            FileRegistry.PauseObserver.Value = _ =>
+            RetryDiscipline.PauseObserver.Value = _ =>
             {
                 Assert.False(MutexHeld(host, writable: true), "a retry waits outside the store mutex");
                 if (++pauses == 2) a.Unlock("A", records: true);   // the first re-attempt still meets the lock
@@ -178,7 +178,7 @@ public sealed class CrossRunUnitKeyedStoreDriftTests
                     retry: kind, amount: 3));
                 Assert.Equal(Rec(1, "AAAA"), image);
             }
-            finally { FileRegistry.PauseObserver.Value = null; }
+            finally { RetryDiscipline.PauseObserver.Value = null; }
             Assert.Equal(2, pauses);
             a.Close("A");
             b.Close("B");
@@ -248,10 +248,10 @@ public sealed class CrossRunUnitKeyedStoreDriftTests
         {
             void Indexed(FileRegistry reg, string name, FileSharing? sharing)
             {
-                reg.RegisterIndexed(name, host, recordWidth: 8, optional: false, accessMode: (int)KeyedAccess.Dynamic,
+                reg.Registration.RegisterIndexed(name, host, recordWidth: 8, optional: false, accessMode: (int)KeyedAccess.Dynamic,
                     primeKey: [new(0, 4)], varyMin: -1, varyMax: -1);
-                reg.AddAlternateKey(name, key: [new(4, 1)], duplicates: true);
-                if (sharing is { } s) reg.RegisterSharing(name, s, FileLockMode.Manual, multiple: false);
+                reg.Registration.AddAlternateKey(name, key: [new(4, 1)], duplicates: true);
+                if (sharing is { } s) reg.Sharing.RegisterSharing(name, s, FileLockMode.Manual, multiple: false);
             }
             string W(FileRegistry reg, string name, string image) =>
                 reg.WriteShared(name, image, -1, FileRecordLock.None, FileRetryKind.None, 0, page: null);
@@ -315,10 +315,10 @@ public sealed class CrossRunUnitKeyedStoreDriftTests
         {
             void Indexed(FileRegistry reg)
             {
-                reg.RegisterIndexed("F", host, recordWidth: 6, optional: false, accessMode: (int)KeyedAccess.Dynamic,
+                reg.Registration.RegisterIndexed("F", host, recordWidth: 6, optional: false, accessMode: (int)KeyedAccess.Dynamic,
                     primeKey: [new(0, 4)], varyMin: -1, varyMax: -1);
-                reg.AddAlternateKey("F", key: [new(4, 1)], duplicates: true);
-                reg.AddAlternateKey("F", key: [new(5, 1)], duplicates: true);
+                reg.Registration.AddAlternateKey("F", key: [new(4, 1)], duplicates: true);
+                reg.Registration.AddAlternateKey("F", key: [new(5, 1)], duplicates: true);
             }
             var writer = new FileRegistry();
             Indexed(writer);

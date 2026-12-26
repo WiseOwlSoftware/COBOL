@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-9.1.14-p3",
  "rule-digest": "c4c14e0086a9",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#FileRegistry.SharedOpenAttempt",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/OpenStatement.cs#Attempt",
  "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-9.1.14-p3",
  "notes": "CONFORMS on the unfalsifiable-under-determination derivation DRV-2002-GR-9.1.14-p3 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row says other facilities' interaction with COBOL file sharing is 'defined by the implementor'; the NOTE only encourages. The determination is registered for 2002 as 2002-DOC-B.1-56, shared with DOC-A.1-75: other facilities see COBOL file sharing only as a host lock. Under the term's meaning, whatever interaction an implementation defines satisfies §2002:9.1.14 p3, so no program can fail on the rule; the derivation depends on that entry."
 }

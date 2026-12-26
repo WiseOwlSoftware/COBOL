@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// refused it), registered an OPEN phrase's record-locking posture, set the REVERSED request, associated the physical
 /// file's state and handed down the request's sharing mode — all on the STILL-OPEN connector — and only then let
 /// <see cref="FileConnector.Open"/> refuse it would let the unsuccessful OPEN change how the open file shares, locks and
-/// releases its records. <c>FileRegistry.RefusedAsAlreadyOpen</c> answers first.</para>
+/// releases its records. <c>OpenStatement.RefusedAsAlreadyOpen</c> answers first.</para>
 /// </summary>
 public sealed class AlreadyOpenOpenDriftTests
 {
@@ -39,7 +39,7 @@ public sealed class AlreadyOpenOpenDriftTests
         try
         {
             var reg = new FileRegistry();
-            reg.Register("F", host, recordWidth: 4, lineSequential: false, optional: true, varyMin: -1, varyMax: -1);
+            reg.Registration.Register("F", host, recordWidth: 4, lineSequential: false, optional: true, varyMin: -1, varyMax: -1);
             reg.OpenShared("F", FileOpenMode.Extend, hasSharingOverride: true, FileSharing.AllOther, FileRetryKind.None, 0,
                 OpenTapePhrase.None, reg.HostPathOf("F"), assignDynamic: false, page: null);
             Assert.Equal("05", reg.Status("F"));
@@ -61,7 +61,7 @@ public sealed class AlreadyOpenOpenDriftTests
 
             // A clause-less connector re-opened WITH a SHARING phrase gains no record-locking posture.
             var plain = new FileRegistry();
-            plain.Register("P", host, recordWidth: 4, lineSequential: false, optional: false, varyMin: -1, varyMax: -1);
+            plain.Registration.Register("P", host, recordWidth: 4, lineSequential: false, optional: false, varyMin: -1, varyMax: -1);
             plain.OpenStatic("P", FileOpenMode.Input);
             Assert.Equal("00", plain.Status("P"));
             plain.OpenShared("P", FileOpenMode.Input, hasSharingOverride: true, FileSharing.AllOther, FileRetryKind.None, 0,
@@ -84,8 +84,8 @@ public sealed class AlreadyOpenOpenDriftTests
         {
             File.WriteAllText(host, "AAAABBBB");
             var reg = new FileRegistry();
-            reg.Register("F", host, recordWidth: 4, lineSequential: false, optional: false, varyMin: -1, varyMax: -1);
-            reg.Register("G", host, recordWidth: 4, lineSequential: false, optional: false, varyMin: -1, varyMax: -1);
+            reg.Registration.Register("F", host, recordWidth: 4, lineSequential: false, optional: false, varyMin: -1, varyMax: -1);
+            reg.Registration.Register("G", host, recordWidth: 4, lineSequential: false, optional: false, varyMin: -1, varyMax: -1);
             reg.OpenStatic("F", FileOpenMode.Input);
             reg.OpenStatic("G", FileOpenMode.Input);
             Assert.Equal("00", reg.Status("G"));

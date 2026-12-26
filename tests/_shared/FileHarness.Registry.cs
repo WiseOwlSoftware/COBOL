@@ -70,22 +70,22 @@ public static partial class FileHarness
         switch (org)
         {
             case FileOrg.Sequential:
-                reg.Register(name, host, recordWidth: 8, lineSequential: false, optional: optional, varyMin: -1, varyMax: -1,
+                reg.Registration.Register(name, host, recordWidth: 8, lineSequential: false, optional: optional, varyMin: -1, varyMax: -1,
                     edition: edition);
                 break;
             case FileOrg.Relative:
-                reg.RegisterRelative(name, host, recordWidth: 8, optional: optional, accessMode: (int)access,
+                reg.Registration.RegisterRelative(name, host, recordWidth: 8, optional: optional, accessMode: (int)access,
                     relativeKeyDigits: 4, varyMin: -1, varyMax: -1, edition: edition);
                 break;
             case FileOrg.Indexed:
-                reg.RegisterIndexed(name, host, recordWidth: 8, optional: optional, accessMode: (int)access,
+                reg.Registration.RegisterIndexed(name, host, recordWidth: 8, optional: optional, accessMode: (int)access,
                     primeKey: [new(0, 4)], varyMin: -1, varyMax: -1, edition: edition);
                 break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(org), org, "a new organization owes its arm here");
         }
-        if (alternateKey) reg.AddAlternateKey(name, [new(4, 4)], duplicates: true);
-        if (sharing is { } s) reg.RegisterSharing(name, s, lockMode, multiple: false);
+        if (alternateKey) reg.Registration.AddAlternateKey(name, [new(4, 4)], duplicates: true);
+        if (sharing is { } s) reg.Sharing.RegisterSharing(name, s, lockMode, multiple: false);
     }
 
     /// <summary>Make record <paramref name="n"/> the one the next statement names: a RELATIVE file's relative key; an

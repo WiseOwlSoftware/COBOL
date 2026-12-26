@@ -574,7 +574,7 @@ public sealed class TransactionControlTests
         else
             r.Activate(this, clause, "F");
         Assert.False(r.Txn.AnyActive);
-        Assert.False(r.Reg.IsCommitControlled("F"));
+        Assert.False(r.Reg.Transactions.IsCommitControlled("F"));
         Assert.Equal(0, clause.Saves);
         Assert.False(r.Unit.Exceptions.IsChecked(CheckedCondition.FlowApplyCommit));
     }
@@ -709,7 +709,7 @@ public sealed class TransactionControlTests
         }
         finally { r.Unit.Modules.Pop(); }
         Assert.False(r.Txn.AnyActive);
-        Assert.False(r.Reg.IsCommitControlled("F"));
+        Assert.False(r.Reg.Transactions.IsCommitControlled("F"));
         Assert.Equal(0, clause.Saves);
         Assert.False(r.Unit.Exceptions.IsChecked(CheckedCondition.FlowApplyCommit));
     }
@@ -736,7 +736,7 @@ public sealed class TransactionControlTests
         Assert.Null(r.Txn.Rollback());
         Assert.Equal("GONE-CHANGED", gone.Item);             // GR4/GR5: the canceled element's items are not restored
         Assert.Equal("INITIAL", kept.Item);
-        Assert.True(r.Reg.IsCommitControlled("F"));          // the live clause still names F
+        Assert.True(r.Reg.Transactions.IsCommitControlled("F"));          // the live clause still names F
         Assert.Null(r.Txn.Commit());
         Assert.Equal(1, gone.Saves);                         // GR6: deactivated by the ROLLBACK, never saved again
         Assert.Equal(3, kept.Saves);                         // the activation, the ROLLBACK and the COMMIT
@@ -745,7 +745,7 @@ public sealed class TransactionControlTests
         Assert.Null(r.Txn.Commit());                         // §2023:14.9.7.4 GR3: the COMMIT deactivates the last clause
         Assert.False(r.Txn.AnyActive);
         Assert.Equal(3, kept.Saves);
-        Assert.False(r.Reg.IsCommitControlled("F"));         // no active clause names F
+        Assert.False(r.Reg.Transactions.IsCommitControlled("F"));         // no active clause names F
     }
 
     /// <summary>⛔ A FILE WHOSE LAST CLAUSE IS DEACTIVATED LEAVES COMMIT CONTROL. §2023:14.9.7.4 GR3 (<i>"The COMMIT
@@ -771,8 +771,8 @@ public sealed class TransactionControlTests
         r.OpenIO("G");
         r.Txn.Retire(canceled);
         Assert.Null(byCommit ? r.Txn.Commit() : r.Txn.Rollback());
-        Assert.False(r.Reg.IsCommitControlled("F"));
-        Assert.True(r.Reg.IsCommitControlled("G"));
+        Assert.False(r.Reg.Transactions.IsCommitControlled("F"));
+        Assert.True(r.Reg.Transactions.IsCommitControlled("G"));
         Assert.True(r.Txn.AnyActive);
         if (!byCommit)                                       // GR3: opened since the start of the run unit, so the ROLLBACK closed both
         {
@@ -844,7 +844,7 @@ public sealed class TransactionControlTests
         Assert.Equal("F", r.Txn.Rollback());
         r.Refuse = null;
         Assert.Equal("30", r.Reg.Status("F"));
-        Assert.False(r.Reg.IsCommitControlled("F"));         // GR6: the clause is deactivated all the same
+        Assert.False(r.Reg.Transactions.IsCommitControlled("F"));         // GR6: the clause is deactivated all the same
         Assert.NotEqual(0UL, r.Reg.TransactionOf("F"));      // ... and F's transaction is owed
         Assert.Null(r.Txn.Rollback());                       // the next ROLLBACK finishes it
         Assert.Equal(0UL, r.Reg.TransactionOf("F"));
@@ -883,14 +883,14 @@ public sealed class TransactionControlTests
         r.Refuse = null;
         Assert.Equal("30", r.Reg.Status("F"));
         Assert.Equal("30", kept.StatusItems.GetValueOrDefault("F"));
-        Assert.True(r.Reg.IsCommitControlled("F"));          // the refused COMMIT deactivated nothing
+        Assert.True(r.Reg.Transactions.IsCommitControlled("F"));          // the refused COMMIT deactivated nothing
         Assert.Equal(1, kept.Saves);                         // ... and saved nothing (GR5 is the COMMIT's)
         Item8(r, "F");                                       // §2023:14.6.13.1.3 GR8: due, F is still subject to a clause
         Assert.Equal(Seeded(), r.Contents("F"));             // GR3: F restored
         Assert.Equal(Seeded(), r.Contents("G"));             // ... with every other file under commit control
         Assert.Equal("INITIAL", kept.Item);                  // ... and the live clause's items
-        Assert.False(r.Reg.IsCommitControlled("F"));         // GR6: item 8's ROLLBACK deactivated the retired clause
-        Assert.True(r.Reg.IsCommitControlled("G"));
+        Assert.False(r.Reg.Transactions.IsCommitControlled("F"));         // GR6: item 8's ROLLBACK deactivated the retired clause
+        Assert.True(r.Reg.Transactions.IsCommitControlled("G"));
         Assert.True(r.Txn.AnyActive);
         Assert.Null(r.Txn.Commit());
         Assert.Equal(1, gone.Saves);                         // deactivated: never saved again

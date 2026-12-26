@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-9.1.12-8",
  "rule-digest": "0a93c5f3a576",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#FileRegistry.SharedOpenAttempt; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#FileStatusCode.FileSharingConflict",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/OpenStatement.cs#Attempt; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#FileStatusCode.FileSharingConflict",
  "test-ref": "conformance:cases/9.1@2002-Files/2002-GR-9_1_12-8",
  "notes": "§2002:9.1.12 GR8 and §2002:9.1.12.8 GR1 a) (open while another connector holds the physical file in sharing with no other mode, status 61). Case passes at 2002: OPEN INPUT SHARING WITH NO OTHER F1 then OPEN INPUT F2 gives S2=61; without the sharing arbitration it would be 00."
 }

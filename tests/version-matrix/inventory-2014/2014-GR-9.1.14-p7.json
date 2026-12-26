@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-9.1.14-p7",
  "rule-digest": "41b89e474bac",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#FileRegistry.SharedOpenAttempt; src/WiseOwl.Cobol.Runtime/IO/Sharing/RunUnitFileLock.cs#Take",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/OpenStatement.cs#Attempt; src/WiseOwl.Cobol.Runtime/IO/Sharing/RunUnitFileLock.cs#Take",
  "test-ref": "unit:RunUnitProcessBoundaryTests.EveryPathOfAccessOfA2014Program_IsOpenBesideTheOthers_AndIsArbitrated; unit:SharingFacilityEditionTests.ASecondRunUnitIsNotRefusedAtCobol85; conformance:cases/9.1@2002-Files/2002-GR-9_1_14-p7-2",
  "notes": "§2014:9.1.14 p7. A program compiled at 2014 and a second process hold one physical file open for I-O at the same time through five connectors. Arms: the same element (two \"SAME ELEMENT 00\" lines), a contained element (\"CONTAINED 00\"), a separate element of the run unit (\"SEPARATE 00\"), a different run unit (the other process). Each is arbitrated: a request for exclusive access is 61 while that path is the only other one and 00 when none is left."
 }

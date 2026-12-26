@@ -26,10 +26,10 @@ public sealed class SharedRecordStoreTests
     {
         var reg = new FileRegistry();
         string host = FileHarness.Tmp("two");
-        reg.RegisterRelative("A", host, 8, false, Random, 4, -1, -1);
-        reg.RegisterRelative("B", host, 8, false, Random, 4, -1, -1);
-        reg.RegisterSharing("A", FileSharing.AllOther, FileLockMode.Manual, multiple: false);
-        reg.RegisterSharing("B", FileSharing.AllOther, FileLockMode.Manual, multiple: false);
+        reg.Registration.RegisterRelative("A", host, 8, false, Random, 4, -1, -1);
+        reg.Registration.RegisterRelative("B", host, 8, false, Random, 4, -1, -1);
+        reg.Sharing.RegisterSharing("A", FileSharing.AllOther, FileLockMode.Manual, multiple: false);
+        reg.Sharing.RegisterSharing("B", FileSharing.AllOther, FileLockMode.Manual, multiple: false);
         reg.OpenStatic("A", FileOpenMode.Output);
         for (int i = 0; i < records.Length; i++)
         {
@@ -108,10 +108,10 @@ public sealed class SharedRecordStoreTests
     {
         var reg = new FileRegistry();
         string host = FileHarness.Tmp("ix");
-        reg.RegisterIndexed("A", host, 8, false, Random, [new(0, 2)], -1, -1);
-        reg.RegisterIndexed("B", host, 8, false, Random, [new(0, 2)], -1, -1);
-        reg.RegisterSharing("A", FileSharing.AllOther, FileLockMode.Manual, multiple: false);
-        reg.RegisterSharing("B", FileSharing.AllOther, FileLockMode.Manual, multiple: false);
+        reg.Registration.RegisterIndexed("A", host, 8, false, Random, [new(0, 2)], -1, -1);
+        reg.Registration.RegisterIndexed("B", host, 8, false, Random, [new(0, 2)], -1, -1);
+        reg.Sharing.RegisterSharing("A", FileSharing.AllOther, FileLockMode.Manual, multiple: false);
+        reg.Sharing.RegisterSharing("B", FileSharing.AllOther, FileLockMode.Manual, multiple: false);
         try
         {
             reg.OpenStatic("A", FileOpenMode.Output);

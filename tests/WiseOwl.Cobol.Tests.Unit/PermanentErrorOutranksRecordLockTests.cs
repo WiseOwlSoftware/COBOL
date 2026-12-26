@@ -21,7 +21,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <para>The cells are the three organizations, the holder in the same run unit and in another one (a second
 /// <see cref="FileRegistry"/>, whose record locks reach the first through the host's region locks, on
 /// both region hosts), and each verb the organization has (§2023:14.9.10.3 SR1: DELETE RECORD is not for a sequential file). The
-/// producer is <see cref="FileRegistry.ReadExceedsRecordMaximum"/>, the '34' of §2023:9.1.13.6 item 4 b), which starts the
+/// producer is <see cref="GovernedStatement.ReadExceedsRecordMaximum"/>, the '34' of §2023:9.1.13.6 item 4 b), which starts the
 /// condition on an OPEN connector exactly as a host failure's '30' does.</para>
 /// </summary>
 public sealed class PermanentErrorOutranksRecordLockTests
@@ -105,7 +105,7 @@ public sealed class PermanentErrorOutranksRecordLockTests
         using var forced = RegionHostSeam.Use(place == Place.OtherRunUnitSidecarHost ? RegionHostKind.LockFiles : RegionHostKind.OfThisProcess);
         string host = FileHarness.Tmp($"pb3416-{org}");
         var pauses = new List<TimeSpan>();
-        FileRegistry.PauseObserver.Value = pauses.Add;
+        RetryDiscipline.PauseObserver.Value = pauses.Add;
         try
         {
             FileHarness.Seed(host, org, Payloads);
@@ -122,7 +122,7 @@ public sealed class PermanentErrorOutranksRecordLockTests
             // The control: with no condition in effect the statement meets A's lock — '51' (§2023:14.9.35.4 GR11 / §2023:14.9.10.4
             // GR6 b), §2023:9.1.13.8 GR1). A RETRY phrase re-attempts its bounded number of times (§2023:14.7.9.3 GR4)
             // and pauses between attempts only for a holder outside the run unit — the one case a wait
-            // can change the answer (FileRegistry.Reattempt).
+            // can change the answer (RetryDiscipline.Reattempt).
             AimAtRecordOne(b, org);
             Assert.Equal("51", Mutate(b, verb, FileRetryKind.None, 0));
             Assert.Empty(pauses);
@@ -162,7 +162,7 @@ public sealed class PermanentErrorOutranksRecordLockTests
         }
         finally
         {
-            FileRegistry.PauseObserver.Value = null;
+            RetryDiscipline.PauseObserver.Value = null;
             FileHarness.TryDelete(host);
         }
     }
@@ -181,7 +181,7 @@ public sealed class PermanentErrorOutranksRecordLockTests
         using var forced = RegionHostSeam.Use(place == Place.OtherRunUnitSidecarHost ? RegionHostKind.LockFiles : RegionHostKind.OfThisProcess);
         string host = FileHarness.Tmp($"pb3416-{org}");
         var pauses = new List<TimeSpan>();
-        FileRegistry.PauseObserver.Value = pauses.Add;
+        RetryDiscipline.PauseObserver.Value = pauses.Add;
         try
         {
             FileHarness.Seed(host, org, Payloads);
@@ -217,7 +217,7 @@ public sealed class PermanentErrorOutranksRecordLockTests
         }
         finally
         {
-            FileRegistry.PauseObserver.Value = null;
+            RetryDiscipline.PauseObserver.Value = null;
             FileHarness.TryDelete(host);
         }
     }

@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-VIII.4.2.4-1",
  "rule-digest": "b4152c377ea4",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseWithLock; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Close; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseByFormat; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#Unlock",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/CloseStatement.cs#ExecuteWithLock; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Close; src/WiseOwl.Cobol.Runtime/IO/CloseStatement.cs#Execute; src/WiseOwl.Cobol.Runtime/IO/Sharing/GovernedStatement.cs#Unlock",
  "test-ref": "conformance:cases/9.1.13.7-Logic-error-condition-with-unsuccessful-completion/pb140_close_status",
  "notes": "§1985:VIII.4.2.4 GR1: \"A CLOSE statement may only be executed for a file in an open mode.\" Observed at --std 85: CLOSE of a file never opened, or already closed, gave 42. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-14.9.6.4-1, GR-9.1.13.7-2).",
  "next": {

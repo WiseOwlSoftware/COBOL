@@ -117,7 +117,7 @@ public sealed class CloseTable14Tests
         string dir = ScratchDirectory.Create("pb235-");
         try
         {
-            reg.Register("S", Path.Combine(dir, "s.dat"), 8, lineSequential: false, optional: false, -1, -1);
+            reg.Registration.Register("S", Path.Combine(dir, "s.dat"), 8, lineSequential: false, optional: false, -1, -1);
             reg.OpenStatic("S", FileOpenMode.Output);
 
             reg.CloseReelUnit("S");                     // Non-unit × CLOSE UNIT = e
@@ -130,8 +130,8 @@ public sealed class CloseTable14Tests
             Assert.Equal(FileStatusCode.FileNotOpen, reg.Status("S"));
 
             // (d) Non-sequential: every phrase cell is N/A.
-            reg.RegisterRelative("R", Path.Combine(dir, "r.dat"), 8, false, 0, 4, -1, -1);
-            reg.RegisterIndexed("I", Path.Combine(dir, "i.dat"), 8, false, 0, [new(0, 4)], -1, -1);
+            reg.Registration.RegisterRelative("R", Path.Combine(dir, "r.dat"), 8, false, 0, 4, -1, -1);
+            reg.Registration.RegisterIndexed("I", Path.Combine(dir, "i.dat"), 8, false, 0, [new(0, 4)], -1, -1);
             Assert.Throws<InvalidOperationException>(() => reg.CloseReelUnit("R"));
             Assert.Throws<InvalidOperationException>(() => reg.CloseReelUnitForRemoval("R"));
             Assert.Throws<InvalidOperationException>(() => reg.CloseNoRewind("I"));
@@ -149,7 +149,7 @@ public sealed class CloseTable14Tests
     /// <para>⛔ THIS IS THE DRIFT TEST FOR GR12'S VACUITY. GR12 is unreachable only while every connector a
     /// sequential OPEN can name answers (a) <see cref="PhysicalFileCategory.NonUnit"/>. The moment one answers
     /// (b) or (c) — a medium that DOES permit rewinding — the first assertion below throws instead of reporting
-    /// '07', because <c>FileRegistry.NoRewindPhraseEffect</c> refuses a category it has no rule for; the row
+    /// '07', because <c>OpenStatement.NoRewindPhraseEffect</c> refuses a category it has no rule for; the row
     /// must then be re-adjudicated rather than inherit its closure, exactly as the owner-signed determination for
     /// the CLOSE twin (§2023:14.9.6.4 GR3e.1, carried in row <c>GR-14.9.6.4-3</c>'s notes) says.
     /// </para></summary>
@@ -160,7 +160,7 @@ public sealed class CloseTable14Tests
         string dir = ScratchDirectory.Create("pb317-");
         try
         {
-            reg.Register("S", Path.Combine(dir, "s.dat"), 8, lineSequential: false, optional: false, -1, -1);
+            reg.Registration.Register("S", Path.Combine(dir, "s.dat"), 8, lineSequential: false, optional: false, -1, -1);
 
             // (a) Non-unit × OPEN … WITH NO REWIND = §2023:14.9.27.4 GR11: successful, and '07' (§2023:9.1.13.2 GR6).
             reg.OpenNoRewindStatic("S", FileOpenMode.Output);
@@ -175,7 +175,7 @@ public sealed class CloseTable14Tests
 
             // (d) Non-sequential: §2023:14.9.27.3 SR5 rejects the phrase at bind time (COBOL1802), so the runtime
             // arm behind it is loud — the OPEN twin of the CLOSE N/A cells asserted above.
-            reg.RegisterRelative("R", Path.Combine(dir, "r.dat"), 8, false, 0, 4, -1, -1);
+            reg.Registration.RegisterRelative("R", Path.Combine(dir, "r.dat"), 8, false, 0, 4, -1, -1);
             Assert.Throws<InvalidOperationException>(() => reg.OpenNoRewindStatic("R", FileOpenMode.Input));
         }
         finally { ScratchDirectory.Remove(dir); }
@@ -183,7 +183,7 @@ public sealed class CloseTable14Tests
 
     /// <summary>The determination's consequence, stated as the invariant the dispatch relies on: no category a
     /// connector can report carries a symbol that needs a reel/unit-structured medium (a, b, d or f), so
-    /// <c>FileRegistry.CloseCell</c>'s loud arm for those is genuinely unreachable today.</summary>
+    /// <c>CloseStatement.CloseCell</c>'s loud arm for those is genuinely unreachable today.</summary>
     [Fact]
     public void ReachableCategories_NeedNoUnitStructuredSymbol()
     {

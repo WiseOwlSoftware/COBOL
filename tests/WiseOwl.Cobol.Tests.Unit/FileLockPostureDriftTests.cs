@@ -51,7 +51,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class FileLockPostureDriftTests
 {
     /// <summary>The four spellings a connector's §2023:9.1.15 sharing mode can have at the registry. The first is the
-    /// implementor default of the open mode (<c>FileRegistry.ImplementorDefaultSharing</c>)
+    /// implementor default of the open mode (<c>SharingPolicy.ImplementorDefaultSharing</c>)
     /// reached the way a program reaches it — by writing no clause at all.</summary>
     public enum Mode { ClauseLess, NoOther, ReadOnly, AllOther }
 
@@ -63,7 +63,7 @@ public sealed class FileLockPostureDriftTests
         Mode.NoOther => FileSharing.NoOther,
         Mode.ReadOnly => FileSharing.ReadOnly,
         Mode.AllOther => FileSharing.AllOther,
-        _ => FileRegistry.ImplementorDefaultSharing(open, 2023),
+        _ => SharingPolicy.ImplementorDefaultSharing(open, 2023),
     };
 
     public static TheoryData<Mode, FileOpenMode, Mode, FileOpenMode, FileOrg> EveryPair()
@@ -152,16 +152,16 @@ public sealed class FileLockPostureDriftTests
         try
         {
             var reg = new FileRegistry();
-            reg.Register("S", host, 4, false, false, -1, -1);
+            reg.Registration.Register("S", host, 4, false, false, -1, -1);
             reg.OpenStatic("S", FileOpenMode.Output);
             reg.Write("S", "AAAA", -1, page: null);
             reg.Write("S", "BBBB", -1, page: null);
             reg.Close("S");
 
-            reg.Register("A", host, 4, false, false, -1, -1);
-            reg.Register("B", host, 4, false, false, -1, -1);
-            reg.RegisterSharing("A", FileSharing.AllOther, FileLockMode.Manual, multiple: false);
-            reg.RegisterSharing("B", FileSharing.AllOther, FileLockMode.Manual, multiple: false);
+            reg.Registration.Register("A", host, 4, false, false, -1, -1);
+            reg.Registration.Register("B", host, 4, false, false, -1, -1);
+            reg.Sharing.RegisterSharing("A", FileSharing.AllOther, FileLockMode.Manual, multiple: false);
+            reg.Sharing.RegisterSharing("B", FileSharing.AllOther, FileLockMode.Manual, multiple: false);
 
             reg.OpenStatic("A", FileOpenMode.Input);
             Assert.Equal(FileStatusCode.Success, reg.Status("A"));
@@ -507,14 +507,14 @@ public sealed class FileLockPostureDriftTests
         try
         {
             var reg = new FileRegistry();
-            reg.Register("S", host, 4, false, false, -1, -1);
+            reg.Registration.Register("S", host, 4, false, false, -1, -1);
             reg.OpenStatic("S", FileOpenMode.Output);
             reg.Write("S", "SEED", -1, page: null);
             reg.Close("S");
 
-            reg.Register("A", host, 4, false, false, -1, -1);
-            reg.Register("B", host, 4, false, false, -1, -1);
-            reg.Register("C", host, 4, false, false, -1, -1);
+            reg.Registration.Register("A", host, 4, false, false, -1, -1);
+            reg.Registration.Register("B", host, 4, false, false, -1, -1);
+            reg.Registration.Register("C", host, 4, false, false, -1, -1);
 
             reg.OpenStatic("A", FileOpenMode.Input);
             (bool alone, string why) = ExpectedOutsideWriter(Mode.ClauseLess, isoAnswer: false);
@@ -558,14 +558,14 @@ public sealed class FileLockPostureDriftTests
         try
         {
             var reg = new FileRegistry();
-            reg.Register("S", host, 4, false, false, -1, -1);
+            reg.Registration.Register("S", host, 4, false, false, -1, -1);
             reg.OpenStatic("S", FileOpenMode.Output);
             reg.Write("S", "SEED", -1, page: null);
             reg.Close("S");
 
-            reg.Register("F", host, 4, false, false, -1, -1);
-            reg.RegisterSharing("F", SharingOf(mode, FileOpenMode.Input), FileLockMode.Manual, multiple: false);
-            reg.Register("Q", host, 4, false, false, -1, -1);   // the observer; never opened, so Table 19 is silent
+            reg.Registration.Register("F", host, 4, false, false, -1, -1);
+            reg.Sharing.RegisterSharing("F", SharingOf(mode, FileOpenMode.Input), FileLockMode.Manual, multiple: false);
+            reg.Registration.Register("Q", host, 4, false, false, -1, -1);   // the observer; never opened, so Table 19 is silent
 
             reg.OpenStatic("F", FileOpenMode.Input);
             Assert.Equal(FileStatusCode.Success, reg.Status("F"));
@@ -822,7 +822,7 @@ public sealed class FileLockPostureDriftTests
     /// property that makes "the arbiter decides, the handle obeys" true by construction: no handle is ever
     /// rebuilt to admit a sibling, because none needs widening.
     /// <para>It is a theorem about THREE sharing modes, which is why it can be stated at all:
-    /// every connector holds one of them (<see cref="FileRegistry.ImplementorDefaultSharing"/> gives the
+    /// every connector holds one of them (<see cref="SharingPolicy.ImplementorDefaultSharing"/> gives the
     /// clause-less ones theirs from the open mode). While the default was <i>undetermined</i> the property
     /// failed for it — a clause-less reader (<see cref="FileShare.Read"/>) had to be widened to admit a sibling
     /// appender the arbiter admitted — and a widening and handle-rebuild machinery existed to compensate.</para></summary>

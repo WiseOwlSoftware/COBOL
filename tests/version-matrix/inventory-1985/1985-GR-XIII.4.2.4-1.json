@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-XIII.4.2.4-1",
  "rule-digest": "b4152c377ea4",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseWithLock; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Close; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseByFormat; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#Unlock",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/CloseStatement.cs#ExecuteWithLock; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Close; src/WiseOwl.Cobol.Runtime/IO/CloseStatement.cs#Execute; src/WiseOwl.Cobol.Runtime/IO/Sharing/GovernedStatement.cs#Unlock",
  "test-ref": "conformance:cases/9.1.13.7-Logic-error-condition-with-unsuccessful-completion/pb140_close_status",
  "notes": "§1985:XIII.4.2.4 GR1 \"A CLOSE statement may only be executed for a file in an ...\". Observed at 85: CLOSE of a report file not open gives 42. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-14.9.6.4-1, GR-9.1.13.7-2).",
  "next": {

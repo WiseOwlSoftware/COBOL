@@ -2,7 +2,7 @@
  "rule-id": "GR-9.1.15-p7",
  "rule-digest": "41b89e474bac",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#FileRegistry.SharedOpenAttempt",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/OpenStatement.cs#Attempt",
  "test-ref": "conformance:cases/14.9.30-READ/pb338_random_read_conflict_position; conformance:wiseowl/cases/14.9.27-OPEN-STATEMENT/pb6161_second_select_opens_an_open_file; conformance:cases/14.9.5-CANCEL/pb5685_cancel_report_close_terminated; conformance:cases/9.1.15-Sharing-mode/paths_in_contained_and_separate_programs; unit:RunUnitProcessBoundaryTests.ARefusedOpenIsStatus61_AndTheHoldersCloseGivesTheLockBack_WhileTheHolderLives; unit:RunUnitProcessBoundaryTests.AnOpenThatTable19Permits_SucceedsBesideALiveHolderInAnotherProcess_AndOneItRefusesDoesNot",
  "editions": "2002,2014,2023",
  "notes": "§2023:9.1.15: multiple paths in one runtime element (pb338, pb6161: several SELECTs on one file). Contained and separately compiled elements each have a path (paths_in_contained_and_separate_programs); two run units are RunUnitProcessBoundaryTests."

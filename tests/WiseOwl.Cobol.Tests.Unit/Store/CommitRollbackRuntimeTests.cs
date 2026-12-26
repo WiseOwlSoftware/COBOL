@@ -58,16 +58,16 @@ public abstract class CommitRollbackRuntimeHarness
         FileSharing sharing = FileSharing.AllOther, bool optional = false)
     {
         if (org == FileOrg.Relative)
-            reg.RegisterRelative(name, host, recordWidth: 8, optional: optional, accessMode: (int)KeyedAccess.Dynamic,
+            reg.Registration.RegisterRelative(name, host, recordWidth: 8, optional: optional, accessMode: (int)KeyedAccess.Dynamic,
                 relativeKeyDigits: 4, varyMin: -1, varyMax: -1);
         else
         {
-            reg.RegisterIndexed(name, host, recordWidth: 8, optional: optional, accessMode: (int)KeyedAccess.Dynamic,
+            reg.Registration.RegisterIndexed(name, host, recordWidth: 8, optional: optional, accessMode: (int)KeyedAccess.Dynamic,
                 primeKey: [new(0, 4)], varyMin: -1, varyMax: -1);
-            reg.AddAlternateKey(name, [new(4, 4)], duplicates: false);
+            reg.Registration.AddAlternateKey(name, [new(4, 4)], duplicates: false);
         }
-        reg.RegisterSharing(name, sharing, LockModeRequiredBy(sharing), multiple: false);
-        if (commit) reg.RegisterCommitControl(name);
+        reg.Sharing.RegisterSharing(name, sharing, LockModeRequiredBy(sharing), multiple: false);
+        if (commit) reg.Transactions.RegisterCommitControl(name);
     }
 
     private protected static void Position(FileRegistry reg, FileOrg org, int n, string name = "F")
@@ -253,15 +253,15 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
             var b = Open(host, org, commit: false);
             // A sibling connector of A's own run unit, outside the APPLY COMMIT clause (D.2.5's independent connector).
             if (org == FileOrg.Relative)
-                a.RegisterRelative("S", host, recordWidth: 8, optional: false, accessMode: (int)KeyedAccess.Dynamic,
+                a.Registration.RegisterRelative("S", host, recordWidth: 8, optional: false, accessMode: (int)KeyedAccess.Dynamic,
                     relativeKeyDigits: 4, varyMin: -1, varyMax: -1);
             else
             {
-                a.RegisterIndexed("S", host, recordWidth: 8, optional: false, accessMode: (int)KeyedAccess.Dynamic,
+                a.Registration.RegisterIndexed("S", host, recordWidth: 8, optional: false, accessMode: (int)KeyedAccess.Dynamic,
                     primeKey: [new(0, 4)], varyMin: -1, varyMax: -1);
-                a.AddAlternateKey("S", [new(4, 4)], duplicates: false);
+                a.Registration.AddAlternateKey("S", [new(4, 4)], duplicates: false);
             }
-            a.RegisterSharing("S", FileSharing.AllOther, FileLockMode.Manual, multiple: false);
+            a.Sharing.RegisterSharing("S", FileSharing.AllOther, FileLockMode.Manual, multiple: false);
             a.OpenStatic("S", FileOpenMode.IO);
             Assert.Equal("00", Delete(a, org, 5));
             Assert.Equal("00", Write(a, org, 8, "A008"));
@@ -310,7 +310,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
             Assert.Equal("00", Rewrite(transaction, org, 2, "T002"));
             string competing = "";
             int waits = 0;
-            FileRegistry.PauseObserver.Value = _ =>
+            RetryDiscipline.PauseObserver.Value = _ =>
             {
                 waits++;
                 if (waits == 1)
@@ -328,7 +328,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
                     ? writer.DeleteShared("F", Rec(2, "    "), FileRetryKind.Times, 1)
                     : writer.RewriteShared("F", Rec(2, "W002"), -1, FileRecordLock.None, FileRetryKind.Times, 1);
             }
-            finally { FileRegistry.PauseObserver.Value = null; }
+            finally { RetryDiscipline.PauseObserver.Value = null; }
             Assert.Equal("00", competing);
             Assert.Equal(holderGoes ? "00" : "51", status);
             Assert.Equal(2, waits);
@@ -435,7 +435,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
             Assert.Equal("00", Write(b, org, 9, "Z009"));
             Assert.Equal("51", Write(b, org, 5, "Z005"));   // A alive at B's test, no RETRY phrase
             int pauses = 0;
-            FileRegistry.PauseObserver.Value = _ =>
+            RetryDiscipline.PauseObserver.Value = _ =>
             {
                 if (pauses++ > 0) return;
                 medium!.DieAfter = medium.Writes;   // A dies while B waits outside its statement
@@ -447,7 +447,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
                 Position(b, org, 5);
                 retried = b.WriteShared("F", Rec(5, "Z005"), -1, FileRecordLock.None, FileRetryKind.Times, 3, page: null);
             }
-            finally { FileRegistry.PauseObserver.Value = null; }
+            finally { RetryDiscipline.PauseObserver.Value = null; }
             Assert.Equal(1, pauses);
             Assert.Equal("22", retried);
             Assert.Equal("00", Read(b, org, 5, out var five));
@@ -547,7 +547,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
             Assert.Equal("00", a.Status("F"));
             var b = new FileRegistry();
             Register(b, "B", host, org, FileSharing.NoOther);
-            if (org == FileOrg.Indexed) b.AddAlternateKey("B", [new(4, 4)], duplicates: false);   // GR10: the same attributes
+            if (org == FileOrg.Indexed) b.Registration.AddAlternateKey("B", [new(4, 4)], duplicates: false);   // GR10: the same attributes
             b.OpenStatic("B", FileOpenMode.IO);
             Assert.Equal("61", b.Status("B"));
             Assert.Null(commit ? a.Transactions.Commit() : a.Transactions.Rollback());
@@ -756,7 +756,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
             Assert.Equal("00", Write(a, org, 7, "A007"));
             a.Close("F");
             Assert.Equal("00", a.Status("F"));
-            a.RegisterSharing("F", FileSharing.ReadOnly, FileLockMode.Automatic, multiple: true);
+            a.Sharing.RegisterSharing("F", FileSharing.ReadOnly, FileLockMode.Automatic, multiple: true);
             a.OpenStatic("F", FileOpenMode.Input);
             Assert.Equal("00", a.Status("F"));
             Assert.NotEqual(0ul, a.TransactionOf("F"));
@@ -981,7 +981,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
 
             var b = new FileRegistry();
             Declare(b, host, org, commit: true, name: "B", sharing: FileSharing.ReadOnly);
-            b.RegisterSharing("B", FileSharing.ReadOnly, FileLockMode.Automatic, multiple: true);
+            b.Sharing.RegisterSharing("B", FileSharing.ReadOnly, FileLockMode.Automatic, multiple: true);
             var log = new ColumnRequestLog();
             var (kept, own) = (Table19.Column(FileSharing.ReadOnly, FileOpenMode.IO), Table19.Column(FileSharing.ReadOnly, FileOpenMode.Input));
             using (log.Install())
@@ -1053,7 +1053,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
             a.Close("F");
             Assert.Equal("00", a.Status("F"));
             var b = Open(host, org, commit: false, name: "B", sharing: FileSharing.AllOther);
-            a.RegisterSharing("F", FileSharing.ReadOnly, FileLockMode.Automatic, multiple: true);
+            a.Sharing.RegisterSharing("F", FileSharing.ReadOnly, FileLockMode.Automatic, multiple: true);
             a.OpenStatic("F", FileOpenMode.IO);
             Assert.Equal("61", a.Status("F"));
             Assert.Equal(id, a.TransactionOf("F"));
@@ -1111,7 +1111,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
             ulong id = a.TransactionOf("F");
             a.Close("F");
             Assert.Equal("00", a.Status("F"));
-            a.RegisterSharing("F", FileSharing.NoOther, FileLockMode.Automatic, multiple: true);
+            a.Sharing.RegisterSharing("F", FileSharing.NoOther, FileLockMode.Automatic, multiple: true);
             refuseOnce = true;
             a.OpenStatic("F", FileOpenMode.IO);
             Assert.Equal("30", a.Status("F"));
@@ -3124,7 +3124,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
             Declare(a, host, org, commit: true, sharing: FileSharing.NoOther);   // the registration displaces the first connector
             var b = new FileRegistry();
             Register(b, "B", host, org, FileSharing.NoOther);
-            if (org == FileOrg.Indexed) b.AddAlternateKey("B", [new(4, 4)], duplicates: false);
+            if (org == FileOrg.Indexed) b.Registration.AddAlternateKey("B", [new(4, 4)], duplicates: false);
             b.OpenStatic("B", FileOpenMode.IO);
             Assert.Equal("61", b.Status("B"));
             Assert.Null(commit ? a.Transactions.Commit() : a.Transactions.Rollback());
@@ -3215,7 +3215,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
             if (writes) Assert.Equal("00", Read(a, org, 7, out _));
             var other = new FileRegistry();
             Register(other, "B", host, org, FileSharing.NoOther);
-            if (org == FileOrg.Indexed) other.AddAlternateKey("B", [new(4, 4)], duplicates: false);
+            if (org == FileOrg.Indexed) other.Registration.AddAlternateKey("B", [new(4, 4)], duplicates: false);
             other.OpenStatic("B", FileOpenMode.IO);
             Assert.Equal("61", other.Status("B"));   // the file lock stands against the other run unit until the COMMIT
             Assert.Null(commit ? a.Transactions.Commit() : a.Transactions.Rollback());
@@ -3257,7 +3257,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
             Assert.Equal("00", Write(a, org, 7, "A007", name: key));
             var b = new FileRegistry();
             Register(b, "B", host, org, FileSharing.NoOther);
-            if (org == FileOrg.Indexed) b.AddAlternateKey("B", [new(4, 4)], duplicates: false);
+            if (org == FileOrg.Indexed) b.Registration.AddAlternateKey("B", [new(4, 4)], duplicates: false);
             if (how == "drop")
             {
                 a.CloseAndDrop(key);
@@ -3302,7 +3302,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
             a.Close("F");
             var b = new FileRegistry();
             Register(b, "B", host, org, FileSharing.NoOther);
-            if (org == FileOrg.Indexed) b.AddAlternateKey("B", [new(4, 4)], duplicates: false);
+            if (org == FileOrg.Indexed) b.Registration.AddAlternateKey("B", [new(4, 4)], duplicates: false);
             b.OpenStatic("B", FileOpenMode.IO);
             Assert.Equal("61", b.Status("B"));
             if (boundary == "reset") a.Reset(); else a.CloseAll();

@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.26.3-24",
  "rule-digest": "3ab02402338d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#FileRegistry.CloseWithLock; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#FileRegistry.ClosedWithLock; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#FileRegistry.SharedOpenAttempt",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/CloseStatement.cs#ExecuteWithLock; src/WiseOwl.Cobol.Runtime/IO/CloseStatement.cs#LockPreventsOpen; src/WiseOwl.Cobol.Runtime/IO/OpenStatement.cs#Attempt",
  "test-ref": "conformance:cases/14.8.26@2002-OPEN-STATEMENT/pb5210_close_lock_locks_file_connector; conformance:cases/14.8.26@2002-OPEN-STATEMENT/2002-GR-14_8_26_3-24",
  "notes": "Arms: 38 for a connector closed WITH LOCK (pb5210 'SEQ OPEN INPUT S1' 38, and the EXTEND, relative and indexed legs); another connector on the file still opens (S2 00)."
 }
