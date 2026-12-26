@@ -561,9 +561,7 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
         // An unsubscripted read: an item inside a table has no path without its subscripts (§2023:8.4.2.3.3 SR3's count).
         if (PlaceBuilder.BuildAccessPath(item, []) is not { } path) return null;
         return new PositionItemRead(path, item,
-            !numeric ? PositionReadForm.Digits
-            : position == SegmentPosition.Subscript ? PositionReadForm.Subscript
-            : PositionReadForm.RefMod);
+            PositionItemRead.FormOf(item, position == SegmentPosition.Subscript ? PositionReadForm.Subscript : PositionReadForm.RefMod));
     }
 
     /// <summary>An index-name reference as a position: its declaration's cell, or — for a failed reference whose

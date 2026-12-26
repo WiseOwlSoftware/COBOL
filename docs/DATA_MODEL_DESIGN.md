@@ -2017,7 +2017,7 @@ second sentence: the condition "is set to exist for a class condition and a VALI
 detected during item identification" — so a subscript inside a class test is checked, NOTE 1). The codegen-time
 twin — every integer count read at an operation site: the OCCURS DEPENDING object, a RECORD VARYING DEPENDING
 length, a report DEPENDING count, SEARCH's bound — is `PlaceTree.CountRead`, the one builder of the same
-profile read. Only a NON-numeric `--permissive` operand (COBOL0844) keeps the profile-less `CobolPosition.Digits(path)`
+profile read: it holds the count as a `Place`, and asks the binder's own choice of the read (`PositionItemRead.FormOf`). Only a NON-numeric `--permissive` operand (COBOL0844) keeps the profile-less `CobolPosition.Digits(path)`
 digit decode.
 
 ⛔ **THE SUBSCRIPT READ RETURNS AN `Occurrence`, NOT A BARE `long`.** The narrowing to `long`

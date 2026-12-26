@@ -188,7 +188,16 @@ public enum PositionReadForm
 
 /// <summary>A data item read as an ordinal position (the item's VALUE, never its unscaled storage).
 /// <paramref name="Path"/> is the item's structural access path; the profile is <paramref name="Item"/>'s.</summary>
-public sealed record PositionItemRead(AccessPath Path, DataItem Item, PositionReadForm Form) : Position;
+public sealed record PositionItemRead(AccessPath Path, DataItem Item, PositionReadForm Form) : Position
+{
+    /// <summary>THE ONE choice of how <paramref name="item"/> is read as an integer position: a numeric item in the form its use has
+    /// (<paramref name="numericForm"/>: a subscript or a reference modifier), any other item, which only <c>--permissive</c> admits
+    /// (COBOL0844), by its digits. The binder asks it for a written position. The count an OCCURS or RECORD clause's DEPENDING
+    /// phrase names is a <see cref="Place"/> (data-name-1 may be a view of an external, based or redefined area, which has no
+    /// access path of its own), so its reader, <c>PlaceTree.CountRead</c>, asks it of the place's item.</summary>
+    public static PositionReadForm FormOf(DataItem item, PositionReadForm numericForm) =>
+        item.Pic is { Category: PicCategory.Numeric } ? numericForm : PositionReadForm.Digits;
+}
 
 /// <summary>A statement-local integer <paramref name="Local"/> — a report VARYING counter (rendered as a <c>long</c> when
 /// <paramref name="AsLong"/>), a hoisted item identification (ISO §2023:14.6.4), a loop variable — by its identity, never
