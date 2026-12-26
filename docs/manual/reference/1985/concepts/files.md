@@ -196,6 +196,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-IO-STATUS-37-WRITE** (determination): I-O status '37' write capability on OPEN ([§2023:14.9.27.4 GR16](../../../../standard/2023/clause-14-9-27/#14-9-27-4-gr16); [§2023:9.1.13.6 GR6a](../../../../standard/2023/clause-9/#9-1-13-6-gr6))
 - **D-IO-STATUS-39** (determination): I-O status '39' (fixed-file-attribute conflict, [§2023:9.1.13.6 GR7](../../../../standard/2023/clause-9/#9-1-13-6-gr7); E.3.3 item 35) — TWO DIFFERENT CASES, and only one of them is a gap
 - **D-KEY-LOCALE** (determination): an indexed file whose key sequence is locale based ([§2023:12.4.5.7](../../../../standard/2023/clause-12/#12-4-5-7)) and its locale conditions
+- **D-LOST-RECORDS** (determination): a report on standard error where the standard takes records away and nothing in the program can tell
 - **D-NONFATAL-PROCEDURE-COMPLETION** (determination): where execution goes on after the procedure of a nonfatal exception condition, and the interrupted statement's NOT phrase ([§2023:14.6.13.1.4](../../../../standard/2023/clause-14-6/#14-6-13-1-4) 2) and 3), [§2023:14.9.49.4 GR13](../../../../standard/2023/clause-14-9-49/#14-9-49-4-gr13) a), [§2023:14.9.28.4 GR20](../../../../standard/2023/clause-14-9-28/#14-9-28-4-gr20)…
 - **D-ODO2** (determination): a READ of a record made variable by OCCURS DEPENDING ON is judged AFTER the record lands, against the file's maximum record size
 - **D-PERFORM-WHEN-FILE-ENABLES** (determination): what a WHEN phrase that names a file or an open mode enables ([§2023:14.9.28.4 GR14](../../../../standard/2023/clause-14-9-28/#14-9-28-4-gr14), GR17)
@@ -382,7 +383,7 @@ WRITE, OPEN INPUT     48
 ## Proven by
 
 <!-- generated:proven-by -->
-158 conformance-suite test(s) name a rule of this entry in their header:
+159 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.9@2002-DELETE-STATEMENT/2002-GR-14_8_9_3-2`
 - `conformance-suite/cases/14.9.30-READ/pb344_use_mode_invalid_key_85`
@@ -541,5 +542,6 @@ WRITE, OPEN INPUT     48
 - `conformance-suite/cases/XI.1.2@1985-LANGUAGE-CONCEPTS/1985-GR-XI_1_2_1-p1`
 - `conformance-suite/cases/XI.1@1985-INTRODUCTION-OF-THE-SORT-MERGE-MODULE/1985-GR-XI_1_1-p1`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb7033_sort_sd_forms_85`
+- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/sort_using_ends_at_a_too_large_record_number_85`
 - `conformance-suite/wiseowl/cases/14.9.27-OPEN-STATEMENT/pb6161_second_select_opens_an_open_file_85`
 <!-- /generated:proven-by -->
