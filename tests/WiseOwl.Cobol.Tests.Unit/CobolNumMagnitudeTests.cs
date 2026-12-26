@@ -5,7 +5,7 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
-/// <summary>⛔ THE MAGNITUDE OF AN Int128 CARRIER VALUE IS <see cref="CobolDec.UAbs"/>'S, AND IT IS
+/// <summary>⛔ THE MAGNITUDE OF AN Int128 CARRIER VALUE IS <see cref="DecUnscaled.UAbs"/>'S, AND IT IS
 /// MinValue-SAFE. ISO §2023:14.9.25.4 GR6 b — "When an unsigned numeric item is the receiving item,
 /// the absolute value of the sending value is used" — and §2023:14.7.5 case 3 — a size error only when the result is
 /// "further from zero than permitted for the associated resultant data item" — are both about the absolute
@@ -27,10 +27,10 @@ public sealed class CobolNumMagnitudeTests
     [Fact]
     public void Magnitude_OfMinValue_IsTwoToTheOneTwentySeven()
     {
-        Assert.Equal((UInt128)1 << 127, CobolDec.UAbs(Int128.MinValue));
-        Assert.Equal((UInt128)Int128.MaxValue, CobolDec.UAbs(Int128.MaxValue));
-        Assert.Equal((UInt128)5, CobolDec.UAbs(-5));
-        Assert.Equal((UInt128)0, CobolDec.UAbs(0));
+        Assert.Equal((UInt128)1 << 127, DecUnscaled.UAbs(Int128.MinValue));
+        Assert.Equal((UInt128)Int128.MaxValue, DecUnscaled.UAbs(Int128.MaxValue));
+        Assert.Equal((UInt128)5, DecUnscaled.UAbs(-5));
+        Assert.Equal((UInt128)0, DecUnscaled.UAbs(0));
     }
 
     /// <summary>An unsigned 16-byte receiver HOLDS 2^127: the checked store accepts it and returns the

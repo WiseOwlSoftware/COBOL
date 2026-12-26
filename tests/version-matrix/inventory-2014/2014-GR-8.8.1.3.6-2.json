@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.8.1.3.6-2",
  "rule-digest": "20fce72a882c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#Power; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#PowStandard; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#PowMagnitude; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#MulStep",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#Power; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#PowStandard; src/WiseOwl.Cobol.Runtime/Values/Numeric/DecPower.cs#PowMagnitude; src/WiseOwl.Cobol.Runtime/Values/Numeric/DecPower.cs#MulStep",
  "test-ref": "conformance:cases/8.8.1.3@2014-Standard-arithmetic/2014-GR-8_8_1_3_6-2; conformance:cases/8.8.1.3@2002-STANDARD-ARITHMETIC/2002-GR-8_8_1_3_6-2",
  "notes": "§2014:8.8.1.3.6 GR2. a) to d) exponents 1 to 4, as literal and as item, are the stated products with each product cut to 32 digits: the placed program prints stored digits derived outside the compiler, where an exact cube or fourth power, or ((Y*Y)*Y)*Y, would differ in the last digit. e) other exponents are implementor-defined and have no prescribed value."
 }

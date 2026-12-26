@@ -84,7 +84,7 @@ NUMERIC-EDITED formatting: PORT the proven two-pass legacy `PicRuntime.FormatByE
 > take the preferred exponent: `0.000 + 2.5` is held at 3 places as `0.001 + 2.5` is, a zero quotient at the dividend's
 > less the divisor's, `CobolDec.Zero`, `pb3538_zero_operand_precision`; an EXACT quotient or square root
 > the same, at the preferred exponent and never padded to 34 digits: `6 / 3` and `SQRT (4)` are held at 0 places,
-> `FUNCTION MEAN (1 2 3)` is 2 as the literal is, `CobolDec.ToPreferredExponent`,
+> `FUNCTION MEAN (1 2 3)` is 2 as the literal is, `DecUnscaled.ToPreferredExponent`,
 > `pb3954_exact_quotient_places`; only a result the SDIDI rounded
 > holds its 34 significant digits), also known only at run time (`NumX.RuntimePrecision`). So the NOTATION never changes the
 > precision: `2.50`, `2.50E0`, `NUMVAL ("2.50")` and a `PIC 9V99` item all truncate a quotient at 16 places with no
@@ -737,7 +737,7 @@ sees the discarded fraction; PROHIBITED is therefore never a rounding DIRECTION.
 `RoundingRule`, raises `CobolSizeError.ProhibitedInexact` for it from `RoundingRule.StepOf`, which every
 lane asks only once it knows the value is inexact: the scaled carrier's divide kernels (`RoundDiv`, `LandQuotient`,
 through `RoundingRule.Bumps`; so `Rescale`, `Store`, `RescaleStoreCap`, `Divide`, `CobolFloat.TryExactScaled` and
-`CobolIntrinsics.FromDouble` all raise), `CobolExact`'s quotient, and the SDIDI's `CobolDec.RoundFromRemainder`
+`CobolIntrinsics.FromDouble` all raise), `CobolExact`'s quotient, and the SDIDI's `DecUnscaled.RoundFromRemainder`
 (`ToUnscaled`, `MulAtScale`'s `TransferWide`, `CobolWide.ToUnscaled`) — and the two float resultants raise from their own outcome (`FloatResultant`'s
 unchecked entries, `CobolEdit.FormatFloatStore`). A Try form (`TryStore`, `TryStoreU`, `FloatResultant.TryFrom*`,
 `TryFormatFloat`) answers false instead. So one mechanism serves every receiver category, carrier and statement:
@@ -1194,7 +1194,7 @@ EC-SIZE-TRUNCATION so storing rule 2 can leave the receiver unchanged), `TryStor
 from zero than ANY fixed-point receiver permits, because the widest decimal capacity is 10^38 − 1 and the widest
 binary container is `Int128` itself. It is MinValue-safe by construction (the bound is written on the signed
 value, never through `Int128.Abs`, which throws on `Int128.MinValue` — reachable through the R10 bits contract).
-**The magnitude has one spelling too: `CobolDec.UAbs(Int128) → UInt128`**, which holds 2^127
+**The magnitude has one spelling too: `DecUnscaled.UAbs(Int128) → UInt128`**, which holds 2^127
 exactly, so an unsigned receiver's absolute value (§2023:14.9.25.4 GR6b, every digit-capacity test (`CobolNum.Fits`, which the class test `IsNumericImage` asks too,
 `CobolEdit.TryFormat`, `CobolLocaleEdit`) and `InBinaryRange`/`WrapBinary` read the same MinValue-safe form; a signed
 16-byte COMP-5 holding −2^127 stored into an unsigned one is 2^127 and no size error.
@@ -1323,7 +1323,7 @@ and `MoveAlphanumericSenderTests`.
    GnuCOBOL, whose `cob_decimal_mul` / `_add` / `_sub` are exact, so `A * B - C * D` over PIC 9(21) operands is exactly 1
    where the 34-digit SDIDI it replaced stored 10000000. The sums, differences and negations above it stay on the wide
    form, and it is SETTLED once, at the renderer's public entry (`NumericRenderer.Settle`, the only way it leaves): into
-   the receiver's scale and mode at the final transfer (`CobolWide.ToUnscaled`, the `CobolDec.TransferWide` kernel
+   the receiver's scale and mode at the final transfer (`CobolWide.ToUnscaled`, the `DecUnscaled.TransferWide` kernel
    `MulAtScale` shares — ROUNDED sees every digit whatever the receiver's width) when the resultant rounds at its own
    scale (`ReceiverContext.RoundsAtItsScale`: not receiver-less, not floating-point, and not a FLOATING-POINT
    numeric-edited item, whose scale is only the mask's hint and whose value normalizes into the mask, §2023:14.6.8.4; the
@@ -1386,7 +1386,7 @@ and `MoveAlphanumericSenderTests`.
    (RANGE(0.6, −0.5) into a scale-0 receiver is 1.1 → 1, but arguments cut to scale 0 first give 0 − 0): the arguments keep
    their own digits and the CARRIER is what changes. The DIVIDE kernel's radix alignment (`CobolNum.Divide`) never wraps for the
    same reason: a dividend that scales up past the carrier is the exact 256-bit numerator, divided by the 128-bit divisor
-   with its true remainder and rounded once at the result scale (`CobolDec.QuotientAtScale` — a 38-digit quotient reaches a
+   with its true remainder and rounded once at the result scale (`DecUnscaled.QuotientAtScale` — a 38-digit quotient reaches a
    16-byte COMP-5 receiver whole); only a divisor scaled past the carrier takes the SDIDI (`CobolDec.DivToOdd`,
    round-to-odd); a quotient past the carrier is EC-SIZE-OVERFLOW. The rounding decision is ONE type for every lane
    (`RoundingRule`: `StepOf` restates the mode on the magnitude as a `MagnitudeStep`; `Bumps` takes that step,
@@ -1464,7 +1464,7 @@ of the same answer (`NumericLanes.SignificantDigits`; docs/INTRINSICS_DESIGN.md,
 of unknown bound may be anything — goes through `CobolDec.FromParsed(unscaled, -scale, mode)`, which rounds ONCE under the
 INTERMEDIATE ROUNDING mode (§2023:8.8.1.5.2 GR1: "If the operand value cannot be expressed exactly in an SDIDI, the value is
 rounded according to the rules in 11.9.11"; PROHIBITED ⇒ EC-SIZE-TRUNCATION, §2023:11.9.11.2 GR3d) and is `Int128.MinValue`-safe
-(the magnitude is `CobolDec.UAbs`). An unsigned-wide operand takes `CobolDec.FromUnsigned` (its range [0, 2^128) is past the
+(the magnitude is `DecUnscaled.UAbs`). An unsigned-wide operand takes `CobolDec.FromUnsigned` (its range [0, 2^128) is past the
 Int128 the arithmetic funnel admits, but a relation's operand and a function argument are VALUES). The rule holds in every
 mode, with the bound the lane can carry exactly (`NumericRenderer.ExactLiftDigits`): 34 under STANDARD-DECIMAL; 38 in a
 NATIVE statement with a Dec operand (a NUMVAL value, an approximation; CONFORMANCE.md DOC-A.1-82), whose operations carry

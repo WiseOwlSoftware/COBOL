@@ -31,31 +31,31 @@
     },
     {
       "rule": "wiseowl-cobol-no-biginteger",
-      "path": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs",
-      "match": "private static System.Numerics.BigInteger",
+      "path": "src/WiseOwl.Cobol.Runtime/Values/Numeric/DecUnscaled.cs",
+      "match": "public static System.Numerics.BigInteger",
       "ordinal": 1,
-      "reason": "tolerated debt that no note decides: SQRT's exact integer square root, over the significand scaled to at least 71 digits (CobolDec.Sqrt, ISqrt)"
+      "reason": "tolerated debt that no note decides: SQRT's exact integer square root, over the significand scaled to at least 71 digits (CobolDec.Sqrt, DecUnscaled.ISqrt)"
     },
     {
       "rule": "wiseowl-cobol-no-biginteger",
       "path": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs",
       "match": "var n = sig * System.Numerics.BigInteger",
       "ordinal": 1,
-      "reason": "tolerated debt that no note decides: SQRT's exact integer square root, over the significand scaled to at least 71 digits (CobolDec.Sqrt, ISqrt)"
+      "reason": "tolerated debt that no note decides: SQRT's exact integer square root, over the significand scaled to at least 71 digits (CobolDec.Sqrt, DecUnscaled.ISqrt)"
     },
     {
       "rule": "wiseowl-cobol-no-biginteger",
       "path": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs",
       "match": "var sig = (System.Numerics.BigInteger",
       "ordinal": 1,
-      "reason": "tolerated debt that no note decides: SQRT's exact integer square root, over the significand scaled to at least 71 digits (CobolDec.Sqrt, ISqrt)"
+      "reason": "tolerated debt that no note decides: SQRT's exact integer square root, over the significand scaled to at least 71 digits (CobolDec.Sqrt, DecUnscaled.ISqrt)"
     },
     {
       "rule": "wiseowl-cobol-no-biginteger",
-      "path": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs",
+      "path": "src/WiseOwl.Cobol.Runtime/Values/Numeric/DecUnscaled.cs",
       "match": "var x = System.Numerics.BigInteger",
       "ordinal": 1,
-      "reason": "tolerated debt that no note decides: SQRT's exact integer square root, over the significand scaled to at least 71 digits (CobolDec.Sqrt, ISqrt)"
+      "reason": "tolerated debt that no note decides: SQRT's exact integer square root, over the significand scaled to at least 71 digits (CobolDec.Sqrt, DecUnscaled.ISqrt)"
     },
     {
       "rule": "wiseowl-cobol-no-biginteger",

@@ -246,7 +246,7 @@ public static partial class CobolEdit
         // digits of the true value (§2023:14.6.8.2 GR5: a numeric-edited receiver takes "further alignment, zero fill or truncation"), not the low-order
         // digits of an Int128 wrap. MOVE 10^30 TO PIC Z(8)9.9(9) showed 123822295.304634368 for 0.000000000.
         Int128 scaled = CobolNum.RescaleStoreCap(value, valueScale, fracDigits, CobolRounding.Truncation);
-        string digits = CobolDec.UAbs(scaled).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        string digits = DecUnscaled.UAbs(scaled).ToString(System.Globalization.CultureInfo.InvariantCulture);
         if (digits.Length < effectiveDigitCount) digits = digits.PadLeft(effectiveDigitCount, '0');
         else if (digits.Length > effectiveDigitCount) digits = digits[^effectiveDigitCount..];
 
@@ -688,7 +688,7 @@ public static partial class CobolEdit
         // land back inside `capacity` — a guard that silently passes exactly the magnitudes it exists to catch.
         if (!CobolNum.WideningFits(value, fracDigits - valueScale)) { image = string.Empty; return false; }
         Int128 scaled = CobolNum.Rescale(value, valueScale, fracDigits, CobolRounding.Truncation);
-        if (CobolDec.UAbs(scaled) >= (UInt128)CobolNum.Pow10Wide(capacity)) { image = string.Empty; return false; }
+        if (DecUnscaled.UAbs(scaled) >= (UInt128)CobolNum.Pow10Wide(capacity)) { image = string.Empty; return false; }
         image = Format(value, valueScale, picture, blankWhenZero, currency, commaMode, edits, currencyString);
         return true;
     }

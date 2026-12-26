@@ -3506,7 +3506,9 @@ then are deleted. Pure win, no behavior change (identical values, table-driven).
 (never a divide-by-ten loop) and `StripTrailingZeros(sig, exp, ceiling)` moves trailing zero digits into the exponent up to
 a ceiling (0 normalizes the fraction places; a zero rises straight to the ceiling). `CobolDec` (its order, ln reduction,
 SQRT, SIDI and quotient prescales, binary64 lift, integer tests) and `CobolIntrinsics` (`NvfScan`'s capacity test,
-`TryExactInteger`) read it; a second spelling is a defect.
+`TryExactInteger`) read it; a second spelling is a defect. The other arithmetic over a raw significand is there too: the
+magnitude (`UAbs`), the digit drops, the division by a power of ten and its rounding, the scaled quotient, the integer
+square root and the transfer of a 256-bit value into the carrier. The development of a power is `DecPower`.
 
 ⛔ **There is deliberately NO `double` view.** The 10^n-as-double table existed for
 exactly one purpose — scaling a binary64 before landing it in a fixed-point receiver — and that multiply was the
@@ -3632,7 +3634,7 @@ two intakes, and which one is not a property of the renderer arm — it is a pro
   (EC-SIZE-OVERFLOW, §2023:8.8.1.5.2 GR2), the same at n = 10^6 and n = 10^20 — never an EC-ARGUMENT-FUNCTION that
   depends on whether n fits a native integer.
   That is standard-decimal arithmetic, where the value equals the expression's (§2023:15.4.1). Native arithmetic approximates the
-  expression's value, so `AnnuityExact` divides by `CobolDec.AnnuityDivisor`, which forms neither a `1 + rate` that has lost the rate nor a
+  expression's value, so `AnnuityExact` divides by `DecPower.AnnuityDivisor`, which forms neither a `1 + rate` that has lost the rate nor a
   power past the range: `ANNUITY(1.0E-38, 1.0E+38)` is 1.58E-38 there and a zero divisor under standard-decimal arithmetic.
 
 ⚠ **The membership is not a maintained list anywhere.** Declaring the body's carrier IS the claim, and the

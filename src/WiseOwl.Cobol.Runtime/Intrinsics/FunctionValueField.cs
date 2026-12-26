@@ -132,7 +132,7 @@ public readonly struct FunctionValueField
     {
         // The integer digits of the (integer) value: its significand's, and an exponent's trailing zeros.
         int written = value.Sig == 0 ? 1
-            : CobolDec.UAbs(value.Sig).ToString(System.Globalization.CultureInfo.InvariantCulture).Length + Math.Max(value.Exp, 0);
+            : DecUnscaled.UAbs(value.Sig).ToString(System.Globalization.CultureInfo.InvariantCulture).Length + Math.Max(value.Exp, 0);
         return OfLiteral(value, Math.Max(digits, written), 0, signed: false);
     }
 

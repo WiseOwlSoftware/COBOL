@@ -270,11 +270,11 @@ public static partial class CobolNum
     /// test ("further from zero than permitted for the associated resultant data item"). A BinaryCapacity receiver
     /// (COMP-5 / the BINARY-CHAR family) is bounded by the native two's-complement range of its byte width
     /// (§2023:13.18.60.4 GR12 / DOC-A.1-208, <see cref="InBinaryRange"/>); every other by its digit count, 10^Digits.
-    /// MinValue-safe: the digit bound is taken on <see cref="CobolDec.UAbs"/>, never <c>Int128.Abs</c>.</summary>
+    /// MinValue-safe: the digit bound is taken on <see cref="DecUnscaled.UAbs"/>, never <c>Int128.Abs</c>.</summary>
     private static bool Fits(Int128 aligned, in NumProfile receiver) =>
         receiver.Truncation == NumericTruncation.BinaryCapacity
             ? InBinaryRange(aligned, receiver)
-            : CobolDec.UAbs(aligned) < (UInt128)Pow10Wide(receiver.Digits);
+            : DecUnscaled.UAbs(aligned) < (UInt128)Pow10Wide(receiver.Digits);
 
     /// <summary>The truncating commit — the no-ON-SIZE-ERROR disposition (<c>CONFORMANCE.md</c> DOC-A.1-70: the
     /// LOW-ORDER digits): a BinaryCapacity receiver keeps the container's residue (<see cref="WrapBinary"/>), every other
@@ -345,7 +345,7 @@ public static partial class CobolNum
                  : BinaryMagnitude(value);                           // |MinValue| = 2^127: its own bit pattern
         Int128 modulus = (Int128)1 << bits;
         if (!receiver.Signed)
-            return (Int128)(CobolDec.UAbs(value) % (UInt128)modulus);    // |MinValue| = 2^127, reduced like any other
+            return (Int128)(DecUnscaled.UAbs(value) % (UInt128)modulus);    // |MinValue| = 2^127, reduced like any other
         Int128 m = ((value % modulus) + modulus) % modulus;   // non-negative residue in [0, 2^bits)
         return m >= (modulus >> 1) ? m - modulus : m;          // fold the high half to the negative range
     }
@@ -362,7 +362,7 @@ public static partial class CobolNum
         if (bits >= 128) return true;
         Int128 modulus = (Int128)1 << bits;
         if (!receiver.Signed)
-            return CobolDec.UAbs(value) < (UInt128)modulus;
+            return DecUnscaled.UAbs(value) < (UInt128)modulus;
         Int128 half = modulus >> 1;
         return value >= -half && value < half;
     }
@@ -372,7 +372,7 @@ public static partial class CobolNum
     /// (only <see cref="Int128.MinValue"/> has it) is its own bit pattern, which the 16-byte tier's
     /// <c>unchecked((UInt128))</c> store reinterprets exactly (kb/Work R10); every narrower container's
     /// magnitude is below 2^120 and converts unchanged.</summary>
-    private static Int128 BinaryMagnitude(Int128 value) => unchecked((Int128)CobolDec.UAbs(value));
+    private static Int128 BinaryMagnitude(Int128 value) => unchecked((Int128)DecUnscaled.UAbs(value));
 
     // ── The UNSIGNED WIDE lane (owner decision: unsigned COMP-5 carriers are
     // ulong / UInt128, and the item owns its full container range, DOC-A.1-208). A value in
@@ -499,7 +499,7 @@ public static partial class CobolNum
         // the R10 bits contract lets a 16-byte unsigned carrier's top-half value arrive as MinValue). A 39-digit
         // magnitude always takes the cap branch below anyway, so pre-reducing modulo 10^38 loses nothing the
         // result could have used and brings it back inside the carrier.
-        Int128 mag = (Int128)(CobolDec.UAbs(value) % (UInt128)Pow10Wide(38));
+        Int128 mag = (Int128)(DecUnscaled.UAbs(value) % (UInt128)Pow10Wide(38));
         Int128 keep = Pow10Wide(Math.Max(0, 38 - shift));
         if (mag >= keep)
         {
@@ -662,7 +662,7 @@ public static partial class CobolNum
         < 0 when unscaled == 0 => 0,
         // |unscaled| ≤ long.MaxValue and at most 18 places keep the product inside Int128 (< 10^37); beyond
         // either bound the value is past every table's range, so it saturates by sign.
-        < 0 when -scale <= 18 && CobolDec.UAbs(unscaled) <= (UInt128)long.MaxValue => Position(unscaled * Pow10Wide(-scale)),
+        < 0 when -scale <= 18 && DecUnscaled.UAbs(unscaled) <= (UInt128)long.MaxValue => Position(unscaled * Pow10Wide(-scale)),
         < 0 => unscaled > 0 ? long.MaxValue : long.MinValue,
         _ => Position(unscaled),
     };
@@ -758,7 +758,7 @@ public static partial class CobolNum
         if (unscaled == 0) return 0;
         // |unscaled| ≥ 1 and at most 37 places keep the product inside Int128; beyond either bound the value is
         // past the temporary's capacity, so it saturates by sign.
-        if (-scale > 37 || CobolDec.UAbs(unscaled) > (UInt128)(PositionTempMax / Pow10Wide(-scale))) return unscaled > 0 ? PositionTempMax : -PositionTempMax;
+        if (-scale > 37 || DecUnscaled.UAbs(unscaled) > (UInt128)(PositionTempMax / Pow10Wide(-scale))) return unscaled > 0 ? PositionTempMax : -PositionTempMax;
         return unscaled * Pow10Wide(-scale);
     }
 
@@ -1042,7 +1042,7 @@ public static partial class CobolNum
     public static string FormatFunctionText(Int128 unscaled, int scale, bool deSign = false, bool commaMode = false) =>
         // The magnitude is the UNSIGNED one: negating the signed value leaves Int128.MinValue (-2^127) NEGATIVE,
         // which printed as "--170141…" here.
-        FunctionText(unscaled < 0, CobolDec.UAbs(unscaled).ToString(CultureInfo.InvariantCulture), scale, deSign, commaMode);
+        FunctionText(unscaled < 0, DecUnscaled.UAbs(unscaled).ToString(CultureInfo.InvariantCulture), scale, deSign, commaMode);
 
     /// <summary>The same text for a returned value carried on the EXACT WIDE intermediate (<paramref name="value"/> at
     /// <paramref name="scale"/> fraction digits): every digit of an exact function's value over an argument expression
@@ -1369,17 +1369,17 @@ public static partial class CobolNum
         if (a == 0) return 0;                        // 0 ÷ b at any scale (b ≠ 0, checked above)
         bool fits = exp >= 0 ? WideningFits(a, exp) : WideningFits(b, -exp);
         // A dividend that scales up past the carrier: the exact quotient is formed on the 256-bit numerator and rounded
-        // once by its true remainder (CobolDec.QuotientAtScale), so a receiver that holds more than the SDIDI's 34 digits
+        // once by its true remainder (DecUnscaled.QuotientAtScale), so a receiver that holds more than the SDIDI's 34 digits
         // — a 16-byte COMP-5 item, 38 — still gets every digit. Only a scale-down
         // alignment (a divisor scaled past the carrier, whose quotient is below one unit of the carrier's own range) or
         // an exponent past 10^38 takes the SDIDI.
         if (!fits)
         {
-            if (exp is >= 0 and <= 38) return CobolDec.QuotientAtScale(a, b, exp, mode);
+            if (exp is >= 0 and <= 38) return DecUnscaled.QuotientAtScale(a, b, exp, mode);
             // ROUNDED MODE IS PROHIBITED asks the EXACT quotient (§2023:14.7.4.3 GR7), which the SDIDI's 34 digits below
             // may not show: a scale-down alignment leaves the whole (nonzero) dividend as the remainder, and past 10^38
             // the 256-bit remainder answers (the test DivideOrThrow made, now the one kernel's).
-            if (mode == CobolRounding.Prohibited && (exp < 0 || CobolDec.QuotientHasRemainder(a, b, exp)))
+            if (mode == CobolRounding.Prohibited && (exp < 0 || DecUnscaled.QuotientHasRemainder(a, b, exp)))
                 throw CobolSizeError.ProhibitedInexact();
             return CobolDec.DivToOdd(CobolDec.From(a, aScale), CobolDec.From(b, bScale))
                 .ToUnscaledIntermediate(resultScale, mode);
@@ -1438,7 +1438,7 @@ public static partial class CobolNum
     /// value whose magnitude has no signed twin, so the sign-normalising negation <c>RoundDiv</c> needs is not total.</summary>
     private static Int128 DivideByMagnitude(Int128 num, Int128 den, CobolRounding mode)
     {
-        UInt128 n = CobolDec.UAbs(num), d = CobolDec.UAbs(den);
+        UInt128 n = DecUnscaled.UAbs(num), d = DecUnscaled.UAbs(den);
         return LandQuotient(n / d, n % d, d, (num < 0) ^ (den < 0), mode);
     }
 
