@@ -17,19 +17,22 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class OoClassReferenceClrNamesTests
 {
-    public static TheoryData<string, bool> Classes => new()
+    public static TheoryData<string?, bool> Classes => new()
     {
-        { "P5580A", false },                              // a class of the group
-        { "P5580A", true },                               // a carried class of the group
-        { "global::Cobol.P5580LIB.P5580A", false },       // an imported class (DESIGN-external-repository §10.1: its full name under global::)
-        { "global::Cobol.P5580LIB.P5580A", true },        // an imported carried class: the case the census once missed
+        { null, false },             // a class of the group
+        { null, true },              // a carried class of the group
+        { "P5580LIB", false },       // an imported class (DESIGN-external-repository §10.1)
+        { "P5580LIB", true },        // an imported carried class: the case the census once missed
     };
+
+    private static ClrTypeName Imported(string name) => new(name, CsNames.ModuleNamespaceOf("P5580LIB"));
 
     [Theory]
     [MemberData(nameof(Classes))]
-    public void EveryTypedReferenceToTheClass_IsTypedByANameOfItsCensus(string clrName, bool carried)
+    public void EveryTypedReferenceToTheClass_IsTypedByANameOfItsCensus(string? library, bool carried)
     {
-        var cls = new OoClassSymbol("P5580A", clrName, clrName.StartsWith("global::", StringComparison.Ordinal) ? OoSymbolOrigin.Imported : OoSymbolOrigin.Source)
+        ClrTypeName clrName = library is null ? new("P5580A") : Imported("P5580A");
+        var cls = new OoClassSymbol("P5580A", clrName, library is null ? OoSymbolOrigin.Source : OoSymbolOrigin.Imported)
         {
             IsCarried = carried,
         };
@@ -38,22 +41,22 @@ public sealed class OoClassReferenceClrNamesTests
                 foreach (bool only in new[] { false, true })
                 {
                     var reference = new ObjectRefDescriptor(kind, "P5580A", factory, only, ClrName: clrName, Carried: carried);
-                    Assert.Contains(reference.Class.TypeName, cls.ReferenceClrNames);
+                    Assert.Contains(reference.Class, cls.ReferenceClrNames);
                 }
     }
 
     [Fact]
     public void AnImportedCarriedClass_NamesItsLibrarysInterfaces()
     {
-        var cls = new OoClassSymbol("P5580A", "global::Cobol.P5580LIB.P5580A", OoSymbolOrigin.Imported) { IsCarried = true };
+        var cls = new OoClassSymbol("P5580A", Imported("P5580A"), OoSymbolOrigin.Imported) { IsCarried = true };
         Assert.Equal(
-            ["global::Cobol.P5580LIB.P5580A", NamingConvention.FactoryClassName("global::Cobol.P5580LIB.P5580A"),
-             "global::Cobol.P5580LIB." + NamingConvention.ClassInterfacePrefix + "P5580A", "global::Cobol.P5580LIB." + NamingConvention.FactoryInterfacePrefix + "P5580A"],
+            [Imported("P5580A"), Imported(NamingConvention.FactoryClassPrefix + "P5580A"),
+             Imported(NamingConvention.ClassInterfacePrefix + "P5580A"), Imported(NamingConvention.FactoryInterfacePrefix + "P5580A")],
             cls.ReferenceClrNames);
     }
 
     [Fact]
     public void AClassNotCarried_NamesOnlyItsTwoHalves() =>
-        Assert.Equal(new OoClassSymbol("P5580A", "P5580A", OoSymbolOrigin.Source).FactoryOrInstanceClrNames,
-            new OoClassSymbol("P5580A", "P5580A", OoSymbolOrigin.Source).ReferenceClrNames);
+        Assert.Equal(new OoClassSymbol("P5580A", new("P5580A"), OoSymbolOrigin.Source).FactoryOrInstanceClrNames,
+            new OoClassSymbol("P5580A", new("P5580A"), OoSymbolOrigin.Source).ReferenceClrNames);
 }

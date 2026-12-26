@@ -77,7 +77,7 @@ public abstract class TreePrinterBackend : CodeGenBackend
         foreach (string name in classNames)
         {
             if (program.Units.FirstOrDefault(u => u.ClassName == name) is { } unit) return $"the {(unit.IsFunction ? "function" : "program")} {unit.WrittenName}";
-            if (program.ClassUnits.FirstOrDefault(c => c.Symbol.ClrName == name || c.Symbol.FactoryClrName == name) is { } type) return $"the class {type.Symbol.DisplayName}";
+            if (program.ClassUnits.FirstOrDefault(c => c.Symbol.FactoryOrInstanceClrNames.Contains(new ClrTypeName(name))) is { } type) return $"the class {type.Symbol.DisplayName}";
         }
         return "the compilation group";
     }

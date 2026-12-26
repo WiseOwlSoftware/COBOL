@@ -386,9 +386,9 @@ internal sealed partial class EcEmitter(EmitContext ctx, EcState ecState, Dispat
         var @int = new PrimitiveType(Primitive.Int32);
         EmitStmt Run(int i) => b.Return(dispatch.RunUseNode(b, self, i, decls[i].Range, returnsAction: true));
         var body = new List<EmitStmt>();
-        EmitObjDispatchPass(decls, eo => (eo as BoundEoClass)?.Symbol.FactoryOrInstanceClasses,
+        EmitObjDispatchPass(decls, eo => (eo as BoundEoClass)?.Symbol.FactoryOrInstanceClrNames,
             "GR14 a) — object-class-name-1 entries, in the order the USE statements are specified", b, obj, Run, body);
-        EmitObjDispatchPass(decls, eo => (eo as BoundEoInterface)?.Symbol.ImplementedClrNames.Select(n => new ClassRef(n)).ToList(),
+        EmitObjDispatchPass(decls, eo => (eo as BoundEoInterface)?.Symbol.ImplementedClrNames,
             "GR14 b) — \"all of the USE statements in the source element are analyzed again\": the interface-name-1 entries", b, obj, Run, body);
         body.Add(b.Commented(b.Return(b.Constant(@int, DispatchResult.NoHandler)), "no qualifying declarative (GR14 b) tail → 14.6.13.1.5)"));
         return Declared(b, "__EcObjDispatch", [b.Stamp(new ParameterDecl("__obj", obj, Nullability.Nullable, null))], @int, b.Block([.. body]));
@@ -404,7 +404,7 @@ internal sealed partial class EcEmitter(EmitContext ctx, EcState ecState, Dispat
     /// <see cref="CarrierTypes.OfClass"/>: the object classes and interfaces of the compilation (the module's TypeDecls, or a type it only names, <see cref="EmitModule.OoTypes"/>), and the standard
     /// class BASE's halves, which are the runtime's types. <paramref name="run"/> returns declarative <c>i</c>'s selection, the
     /// <c>return __RunUse(…);</c> of the selector's placement.</summary>
-    private static void EmitObjDispatchPass(IReadOnlyList<BoundDeclarative> decls, Func<BoundEoOperand, IReadOnlyList<ClassRef>?> census, string banner,
+    private static void EmitObjDispatchPass(IReadOnlyList<BoundDeclarative> decls, Func<BoundEoOperand, IReadOnlyList<ClrTypeName>?> census, string banner,
         EmitBuilder b, EmitType obj, Func<int, EmitStmt> run, List<EmitStmt> body)
     {
         bool any = false;

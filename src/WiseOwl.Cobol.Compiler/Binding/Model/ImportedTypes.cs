@@ -20,6 +20,6 @@ internal sealed record ImportedTypes(IReadOnlyList<OoClassSymbol> Classes, IRead
 
     /// <summary>Whether <paramref name="clrName"/> is the instance or factory type of an imported class, or an imported
     /// interface: a type that lives in another assembly, whose internal members this module never names.</summary>
-    public bool Declares(string clrName) =>
+    public bool Declares(ClrTypeName clrName) =>
         Classes.Any(c => c.ClrName == clrName || c.FactoryClrName == clrName) || Interfaces.Any(i => i.ClrName == clrName);
 }
