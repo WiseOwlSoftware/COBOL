@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-12.4.6.3-1",
  "rule-digest": "a9a0d9d82c17",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#BindIoControl",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IoControlBinder.cs#BindIoControl",
  "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-12.4.6.3-1",
  "notes": "CONFORMS on the definitional derivation DRV-2014-GR-12.4.6.3-1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence limits the program, with no consequence for a violation, so no program that obeys can observe it (§2014:12.4.6.3 GR1)."
 }

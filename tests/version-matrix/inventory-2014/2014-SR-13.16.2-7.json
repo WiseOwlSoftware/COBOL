@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.16.2-7",
  "rule-digest": "76154300747a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataDescription/EntryClausePlacement.cs#ScreenClausePlacement; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#ScreenFileRecordEntryNames",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataDescription/EntryClausePlacement.cs#ScreenClausePlacement; src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#ScreenFileRecordEntryNames",
  "test-ref": "conformance:cases/13.14@2002-DATA-DESCRIPTION-ENTRY/g2-dde-ws-unnamed-global; conformance:cases/13.14@2002-DATA-DESCRIPTION-ENTRY/g2-dde-ws-filler-external; conformance:cases/13.14@2002-DATA-DESCRIPTION-ENTRY/g2-dde-fd-external-filler-record; conformance:cases/13.14@2002-DATA-DESCRIPTION-ENTRY/g2-dde-fd-global-unnamed-record; conformance:cases/13.16-Data-description/pb518-external-fd-filler-record; conformance:cases/13.14@2002-DATA-DESCRIPTION-ENTRY/2002-SR-13_14_2-7-legal; conformance:cases/13.16-Data-description/SR-13_16_3-7",
  "notes": "§2014:13.16.2 SR7. Arms: a GLOBAL entry and an EXTERNAL entry without a data-name refused; a record of an EXTERNAL file and of a GLOBAL file without a data-name refused (each COBOL2404 would go); named forms accepted (2002-SR-13_14_2-7-legal, SR-13_16_3-7)."
 }

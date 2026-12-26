@@ -130,6 +130,6 @@ public sealed class OpenGroupScopeDriftTests
         var entries = BindOpenEntries(open);
 
         // file | RETRY kind (empty for none) | SHARING mode (empty for none)
-        Assert.Equal(expected, entries.Select(e => $"{e.File.SelectName}|{e.Retry?.Kind}|{e.Sharing}"));
+        Assert.Equal(expected, entries.Select(e => $"{e.File.CobolName}|{e.Retry?.Kind}|{e.Sharing}"));
     }
 }

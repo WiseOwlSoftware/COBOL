@@ -2,9 +2,9 @@
  "rule-id": "DOC-A.3-43",
  "rule-digest": "07f0071eebff",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#DOC-A.3-43; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#FileControlBinder.BindRecordClause",
+ "code-location": "docs/CONFORMANCE.md#DOC-A.3-43; src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#FileSectionBinder.BindRecordClause",
  "test-ref": "conformance:cases/8.5.4-Zero-length-items/pb721_zero_length_record",
  "editions": "2002,2014,2023",
- "notes": "§2023:4.2.6; §2023:A.3 item 43. Claimed on sequential and relative files.",
+ "notes": "§2023:4.2.6; §2023:A.3 item 43. Claimed on sequential and relative files. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#FileControlBinder.BindRecordClause (the FILE SECTION binder is a type of its own (kb/Work PB7044))",
  "enumerates": "none"
 }

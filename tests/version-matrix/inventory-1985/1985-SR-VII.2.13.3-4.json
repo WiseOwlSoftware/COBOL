@@ -2,7 +2,7 @@
  "rule-id": "1985-SR-VII.2.13.3-4",
  "rule-digest": "65d6450d23ce",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#SameRecordAreaPeers; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#BindIoControl",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#SameRecordAreaPeers; src/WiseOwl.Cobol.Compiler/Binding/IoControlBinder.cs#BindIoControl",
  "test-ref": "conformance:cases/12.4.6.4-SAME/l1c28_same_area_mixed_org",
  "notes": "§1985:VII.2.13.3 SR4: \"The files referenced in the SAME AREA or SAME RECORD AREA clause need not ...\" Observed at --std 85: sequential, relative and indexed files are accepted together in both clauses. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (SR-12.4.6.4.3-4).",
  "next": {

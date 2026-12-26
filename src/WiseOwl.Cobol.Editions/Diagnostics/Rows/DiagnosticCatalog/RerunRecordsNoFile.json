@@ -13,7 +13,7 @@
   "citation": "X3.23-1985 RERUN clause general format (§1985:VII.2.12.2)",
   "comment": [
     "`RERUN ON SYSRR EVERY 100 RECORDS.` compiled clean at --std 85, because the grammar transcribed the",
-    "RECORDS arm as `integer-1 RECORDS [OF file-name-2]`. Emitted by FileControlBinder.ScreenRerunClauses at every edition:",
+    "RECORDS arm as `integer-1 RECORDS [OF file-name-2]`. Emitted by IoControlBinder.ScreenRerunClauses at every edition:",
     "from 2002 the clause is also COBOL0902 (removed), and a removed clause written without its file is malformed too."
   ]
 }

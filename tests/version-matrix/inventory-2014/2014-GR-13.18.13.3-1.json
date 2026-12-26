@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.13.3-1",
  "rule-digest": "72622113247d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindCodeSetClause; src/WiseOwl.Cobol.Runtime/IO/CodeSetConversion.cs#ToNative; src/WiseOwl.Cobol.Runtime/IO/CodeSetConversion.cs#ToMedium",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#BindCodeSetClause; src/WiseOwl.Cobol.Runtime/IO/CodeSetConversion.cs#ToNative; src/WiseOwl.Cobol.Runtime/IO/CodeSetConversion.cs#ToMedium",
  "test-ref": "conformance:cases/13.18.13-CODE-SET/pb793_code_set_ebcdic",
  "notes": "§2014:13.18.13.3 GR1. Arms: output conversion (MEDIUM-1=194 would read 066); input conversion (ROUNDTRIP=[AB012] would differ)."
 }

@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-12.4.4.6.2-2",
  "rule-digest": "7af61d2451db",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#ResolveFileCollating",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileCollatingResolver.cs#ResolveFileCollating",
  "test-ref": "conformance:cases/12.4.4.6@2014-COLLATING-SEQUENCE-clause/2014-SR-12_4_4_6_2-2; conformance:cases/12.3.4.6@2002-COLLATING-SEQUENCE-CLAUSE/2002-SR-12_3_4_6_2-2; conformance:cases/12.3.4.6@2002-COLLATING-SEQUENCE-CLAUSE/g2col03_national_alphabet_name_2; conformance:cases/12.4.5.7-COLLATING-SEQUENCE/pb7695_national_literal_key_sequence",
- "notes": "§2014:12.4.4.6.2 SR2 \"Alphabet-name-2 shall reference an alphabet that defines a national\". alphabet-name-2 shall reference a national alphabet: an alphanumeric one refused in the FOR NATIONAL spelling (2002-SR-12_3_4_6_2-2) and written by position (placed, COBOL1583); a national one accepted by position (g2col03_national_alphabet_name_2) and FOR NATIONAL (pb7695_national_literal_key_sequence)."
+ "notes": "§2014:12.4.4.6.2 SR2 \"Alphabet-name-2 shall reference an alphabet that defines a national\". alphabet-name-2 shall reference a national alphabet: an alphanumeric one refused in the FOR NATIONAL spelling (2002-SR-12_3_4_6_2-2) and written by position (placed, COBOL1583); a national one accepted by position (g2col03_national_alphabet_name_2) and FOR NATIONAL (pb7695_national_literal_key_sequence). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#ResolveFileCollating (the COLLATING SEQUENCE clauses of a file control entry are resolved by a type of their own (kb/Work PB7045))"
 }

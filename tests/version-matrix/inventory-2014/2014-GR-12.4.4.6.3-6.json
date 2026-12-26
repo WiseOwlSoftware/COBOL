@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-12.4.4.6.3-6",
  "rule-digest": "c4879d71df13",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#ResolveKeyCollating",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileCollatingResolver.cs#ResolveKeyCollating",
  "test-ref": "conformance:cases/12.4.4.6@2014-COLLATING-SEQUENCE-clause/2014-GR-12_4_4_6_3-6; conformance:cases/12.4.5.7-COLLATING-SEQUENCE/SR-12_4_5_7_3-5; conformance:cases/12.4.5.7-COLLATING-SEQUENCE/pb703_collating_key_named_twice",
- "notes": "§2014:12.4.4.6.3 GR6 \"Alphabet-name-3 applies to record keys identified by data-name-1 or\". data-name-1 arm: SR-12_4_5_7_3-5, pb703_collating_key_named_twice; record-key-name-1 arm, prime and alternate SOURCE keys (placed: P 3 2 1, A 2 1 3)."
+ "notes": "§2014:12.4.4.6.3 GR6 \"Alphabet-name-3 applies to record keys identified by data-name-1 or\". data-name-1 arm: SR-12_4_5_7_3-5, pb703_collating_key_named_twice; record-key-name-1 arm, prime and alternate SOURCE keys (placed: P 3 2 1, A 2 1 3). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#ResolveKeyCollating (the COLLATING SEQUENCE clauses of a file control entry are resolved by a type of their own (kb/Work PB7045))"
 }

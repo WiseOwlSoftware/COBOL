@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-IX.4.6.4-17",
  "rule-digest": "21876b921ed5",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Rewrite; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#KeySuppressionOf; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#RewriteRecordSequential; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#RewriteLine",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Rewrite; src/WiseOwl.Cobol.Compiler/Binding/FileResolver.cs#KeySuppressionOf; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#RewriteRecordSequential; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#RewriteLine",
  "test-ref": "conformance:cases/IX.4.6@1985-REWRITE-STATEMENT/g85_f16_07",
  "notes": "§1985:IX.4.6.4 GR17: failed REWRITE: file and record area unchanged, status set. The code location is that of the linked rule (GR-14.9.35.4-25, GR-14.9.35.4-14).",
  "next": {

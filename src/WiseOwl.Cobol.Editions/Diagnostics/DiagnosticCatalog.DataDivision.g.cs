@@ -399,7 +399,7 @@ public static partial class DiagnosticCatalog
     /// <summary>COBOL2636 — a file description entry or a sort-merge file description entry names a file-name that
     /// no file control entry specifies (ISO §2023:13.4.5.3 SR1 for an FD, §2023:13.4.6.3 SR1 for an SD).
     /// The binder must not synthesize a file with an empty
-    /// assignment, or the program would compile and even run I-O against it. Reported by <c>FileControlBinder.BindFileSection</c>
+    /// assignment, or the program would compile and even run I-O against it. Reported by <c>FileSectionBinder.BindFileSection</c>
     /// at the entry.</summary>
     public static readonly DiagnosticDescriptor FileDescriptionWithoutSelect = new(
         "COBOL2636", "file-description-without-select", DiagnosticSeverity.Error,
@@ -522,7 +522,7 @@ public static partial class DiagnosticCatalog
         No1985Rule: "The rule on an SD record description in an input-output statement is COBOL-2002's (§2002:13.3.5.2 SR4) and ScreenSortMergeRecordReferences returns below 2002; the 1985 SD entry's rule, §1985:XI.3.2.3 SR3, forbids only input-output statements for the sort or merge file itself ('no input-output statements may be executed for this sort or merge file').");
 
     /// <summary>COBOL3983 — the READ half of the record-less entry's verb rules. The implied record
-    /// <c>FileControlBinder.MaterializeImpliedRecord</c> builds has no record-name, so a READ without INTO would fill an
+    /// <c>FileSectionBinder.MaterializeImpliedRecord</c> builds has no record-name, so a READ without INTO would fill an
     /// area the program can never name; the standard gives that READ no meaning, because §2023:14.9.30.4 GR6 defines the
     /// implied record only for the INTO form. SR3 b), the WRITE/REWRITE half, needs no code of its own: the
     /// record-name-1 alternative cannot name a record-less file (§2023:14.9.51.3 SR5, §2023:14.9.35.3 SR1), and the

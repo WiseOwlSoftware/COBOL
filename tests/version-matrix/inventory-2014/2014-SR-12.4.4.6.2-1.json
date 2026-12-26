@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-12.4.4.6.2-1",
  "rule-digest": "ce36947e08d3",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#ResolveFileCollating; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Alphabets.cs#CollatingAlphabetFault",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Alphabets.cs#CollatingAlphabetFault; src/WiseOwl.Cobol.Compiler/Binding/FileCollatingResolver.cs#ResolveFileCollating",
  "test-ref": "conformance:cases/12.4.4.6@2014-COLLATING-SEQUENCE-clause/2014-SR-12_4_4_6_2-1; conformance:cases/12.4.5.7-COLLATING-SEQUENCE/SR-12_4_5_7_3-1; conformance:cases/12.4.5.7-COLLATING-SEQUENCE/pb1074-file-collating-alphabet-class; conformance:cases/12.4.4.6@2014-COLLATING-SEQUENCE-clause/2014-SR-12_4_4_6_2-1-2",
- "notes": "§2014:12.4.4.6.2 SR1 \"Alphabet-name-1 shall reference an alphabet that defines an alphanumeric\". alphabet-name-1 shall reference an alphanumeric alphabet: a national one refused written by position and FOR ALPHANUMERIC (placed, COBOL1583); an alphanumeric one accepted (SR-12_4_5_7_3-1)."
+ "notes": "§2014:12.4.4.6.2 SR1 \"Alphabet-name-1 shall reference an alphabet that defines an alphanumeric\". alphabet-name-1 shall reference an alphanumeric alphabet: a national one refused written by position and FOR ALPHANUMERIC (placed, COBOL1583); an alphanumeric one accepted (SR-12_4_5_7_3-1). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#ResolveFileCollating (the COLLATING SEQUENCE clauses of a file control entry are resolved by a type of their own (kb/Work PB7045))"
 }

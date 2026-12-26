@@ -1226,7 +1226,7 @@ public static partial class DiagnosticCatalog
     // ⛔ TWO CODES, BECAUSE THE TWO KINDS OF VIOLATION HAVE DIFFERENT SUBJECTS AND DIFFERENT REMEDIES. SR5 and
     // SR9 are about the CLAUSE's own pair of integers and are repaired by editing the clause; SR3 and SR4 are
     // about a RECORD DESCRIPTION ENTRY disagreeing with the clause and may be repaired at either end. Both arms
-    // are rows of ONE table, `Binding.RecordClauseRules`, run from `FileControlBinder.ResolveFiles`.
+    // are rows of ONE table, `Binding.RecordClauseRules`, run from `FileResolver.ResolveFiles`.
     /// <summary>COBOL2009 — the RECORD clause's own integer pair is inconsistent: ISO §2023:13.18.43.3 SR5
     /// ("Integer-3 shall be greater than integer-2") for Format 2, SR9 ("Integer-5 shall be greater than
     /// integer-4") for Format 3. The two rules are the same sentence one format apart, so they share one code

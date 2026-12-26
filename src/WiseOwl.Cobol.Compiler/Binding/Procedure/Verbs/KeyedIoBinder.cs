@@ -31,7 +31,7 @@ using Core = CobolParserCore;
 /// ENTRY's own syntax rules on the first keyed verb that named the file, behind a <c>_keyedCheckedFiles</c> memo
 /// that exists only to make that once-per-file — so an entry whose keys break those rules would compile clean when
 /// no keyed verb names it. Those rules are <see cref="FileControlKeyRules"/>'s, which
-/// <c>FileControlBinder.ResolveFiles</c> runs over every declared file. Nothing about a key clause belongs here; a rule
+/// <c>FileResolver.ResolveFiles</c> runs over every declared file. Nothing about a key clause belongs here; a rule
 /// belongs here only if the standard states it about a STATEMENT.</para></summary>
 internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, FileLockBinder fileLock)
 {

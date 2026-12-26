@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-12.4.6.3-3",
  "rule-digest": "4c20aa6df4b1",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#BindIoControl",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IoControlBinder.cs#BindIoControl",
  "test-ref": "conformance:cases/12.4.6.4-SAME/l1c28_same_sort_merge_area; conformance:cases/12.4.6.4-SAME/GR-12_4_6_4_4-4",
  "notes": "§2014:12.4.6.3 GR3. c): non-sort files do not share storage (l1c28 line 'C F3-ONE F4-ONE' would show F4-ONE twice). a) and b) are reuse permissions (b's extent is §2014:A.1 item 150, need not be documented); the sorts stay correct."
 }

@@ -2,7 +2,7 @@
  "rule-id": "1985-FMT-VII.3.7.2",
  "rule-digest": "40c137b203fa",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#linageClause; src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataNameOperands.cs#ClauseDataName; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindLinageClause",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#linageClause; src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataNameOperands.cs#ClauseDataName; src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#BindLinageClause",
  "test-ref": "conformance:cases/13.18.34-LINAGE/pb489_linage_qualified_operands",
  "notes": "§1985:VII.3.7.2 General format: LINAGE with integers and (qualified) data-names, FOOTING, TOP and BOTTOM accepted in the written forms; illegal forms refused. The code location is that of the linked rule (FMT-13.18.34.2).",
  "next": {

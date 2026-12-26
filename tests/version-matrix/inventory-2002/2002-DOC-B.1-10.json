@@ -2,7 +2,7 @@
  "rule-id": "2002-DOC-B.1-10",
  "rule-digest": "acbb67cec224",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-10; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#FileControlBinder.ResolveAssignUsing",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-10; src/WiseOwl.Cobol.Compiler/Binding/FileResolver.cs#FileResolver.ResolveAssignUsing",
  "test-ref": "conformance:cases/B@2002-Rules/2002-DOC-B_1-10",
- "notes": "§2002:B.1 item 10 with §2002:12.3.4.3 GR4. The item asks for the meaning and rules of the ASSIGN USING operand and for the consistency rules; the entry shares DOC-A.1-73 (the content of data-name-1 names the file, trailing spaces are not part of the name, a blank content is I-O status 31 at OPEN) and DOC-A.1-10 (no consistency rules). The case shows BLANK 31, OPENA 00, OPENB 00 and READ HELLO. FileControlBinder.ResolveAssignUsing binds the operand."
+ "notes": "§2002:B.1 item 10 with §2002:12.3.4.3 GR4. The item asks for the meaning and rules of the ASSIGN USING operand and for the consistency rules; the entry shares DOC-A.1-73 (the content of data-name-1 names the file, trailing spaces are not part of the name, a blank content is I-O status 31 at OPEN) and DOC-A.1-10 (no consistency rules). The case shows BLANK 31, OPENA 00, OPENB 00 and READ HELLO. FileResolver.ResolveAssignUsing binds the operand. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#FileControlBinder.ResolveAssignUsing (the resolution of the file clauses' operands is a type of its own (kb/Work PB7046))"
 }

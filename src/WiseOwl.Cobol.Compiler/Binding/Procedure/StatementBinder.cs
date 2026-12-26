@@ -991,9 +991,9 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
                 $"{verb} shall not be specified in a recursive source element ({EditionInfo.Designated(cite)}; a function or "
                 + "method is always recursive, §2023:8.6.6)");
         }
-        // The files of a CONTAINER's clause this element names (FileControlBinder.ForeignCommitFiles): a refusal of one is told by
+        // The files of a CONTAINER's clause this element names (ApplyCommitBinder.ForeignCommitFiles): a refusal of one is told by
         // its describing element, and a TURN directive here that names it still decides the checking of that refusal
         // (BoundCommitRollback.ForeignFiles).
-        return new BoundCommitRollback(isCommit, [.. Ctx.Data.FileControl.ApplyCommit?.Files ?? []], Ctx.Data.FileControl.ForeignCommitFiles());
+        return new BoundCommitRollback(isCommit, [.. Ctx.Data.ApplyCommit.Clause?.Files ?? []], Ctx.Data.ApplyCommit.ForeignCommitFiles());
     }
 }

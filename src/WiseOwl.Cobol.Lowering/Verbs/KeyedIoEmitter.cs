@@ -58,20 +58,20 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         {
             var relative = RuntimeRefs.CobolFile.RegisterRelative;
             list.Add(b.Do(b.Call(relative, null, key, assign, b.Constant(Int, file.RecordWidth), optional, access, b.Constant(Int, file.RelativeKeyItem?.Pic?.Digits ?? 0),
-                Bound(relative, 6, file.VaryMin), Bound(relative, 7, file.VaryMax), b.Constant(Str, file.SelectName), b.Constant(Int, ctx.Data.DialectLevel))));
+                Bound(relative, 6, file.VaryMin), Bound(relative, 7, file.VaryMax), b.Constant(Str, file.CobolName), b.Constant(Int, ctx.Data.DialectLevel))));
             list.AddRange(seqIo.Registration.AreaRegistrations(b, file));   // §2023:14.9.30.4 GR15 + §2023:13.18.13.4 GR2
             return list.ToImmutable();
         }
         if (file.PrimeKey is not { } pk || KeyWindows(pk, file.FixedFormRecords) is not { } primeWindows)
         {
-            list.Add(LoudStmt(b, $"indexed file '{file.CobolName}': RECORD KEY missing or not locatable in the record image (ISO §2023:12.4.5.12)"));
+            list.Add(LoudStmt(b, $"indexed file '{file.ConnectorKey.Text}': RECORD KEY missing or not locatable in the record image (ISO §2023:12.4.5.12)"));
             return list.ToImmutable();
         }
         var indexed = RuntimeRefs.CobolFile.RegisterIndexed;
         list.Add(b.Do(b.Call(indexed, null, key, assign, b.Constant(Int, file.RecordWidth), optional, access, KeySegments(b, primeWindows),
             Bound(indexed, 6, file.VaryMin), Bound(indexed, 7, file.VaryMax), FileRegistrationEmitter.Or(b, indexed, 8, Collation(b, file.PrimeKeyCollation)),
             FileRegistrationEmitter.Or(b, indexed, 9, NationalSequence(b, file.PrimeKeyCollation)),
-            b.Constant(Str, file.SelectName), b.Constant(Int, ctx.Data.DialectLevel))));
+            b.Constant(Str, file.CobolName), b.Constant(Int, ctx.Data.DialectLevel))));
         // In the CONNECTOR'S order (ConnectorKeyIndex): the verbs below name a key by that index.
         var registrations = AlternateRegistrations(file);
         var add = RuntimeRefs.CobolFile.AddAlternateKey;
@@ -79,7 +79,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         {
             if (registrations[i] is not { } alternate)
             {
-                list.Add(LoudStmt(b, $"indexed file '{file.CobolName}': ALTERNATE RECORD KEY '{file.AlternateKeys[i].Key.Face}' not locatable in the record image (ISO §2023:12.4.5.6)"));
+                list.Add(LoudStmt(b, $"indexed file '{file.ConnectorKey.Text}': ALTERNATE RECORD KEY '{file.AlternateKeys[i].Key.Face}' not locatable in the record image (ISO §2023:12.4.5.6)"));
                 continue;
             }
             list.Add(b.Do(b.Call(add, null, UseTierEmitter.FileKey(b, file, ctx.Tree?.Self), KeySegments(b, alternate.Windows), b.Constant(Flag, alternate.Duplicates),
@@ -226,7 +226,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
     /// the registration, for every other key.</summary>
     private static EmitExpr? NationalSequence(EmitBuilder b, AlphabetDef? def) => def is { IsNational: true } ? b.Constant(Flag, true) : null;
 
-    /// <summary>§2023:12.4.5.6.4 GR6's key suppression value, already sized to the key (FileControlBinder.KeySuppressionOf), or null for none: the connector compares key
+    /// <summary>§2023:12.4.5.6.4 GR6's key suppression value, already sized to the key (FileResolver.KeySuppressionOf), or null for none: the connector compares key
     /// IMAGES, so a national key's value rides the ONE national serializer (<c>NationalImage.Bytes</c>).</summary>
     private static EmitExpr? Suppression(EmitBuilder b, KeySuppression? suppress) =>
         suppress is not { } s ? null
@@ -256,7 +256,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
             // byte decode (the legacy proved byte-decoding COMP relative keys breaks; brief §2.1).
             if (Rrn(file) is not { } rrn)
             {
-                body.Add(LoudStmt(b, $"relative READ on '{file.CobolName}' without a resolvable RELATIVE KEY item"));
+                body.Add(LoudStmt(b, $"relative READ on '{file.ConnectorKey.Text}' without a resolvable RELATIVE KEY item"));
                 body.AddRange(debug.LandAfterAction());
                 return body.ToImmutable();
             }
@@ -398,7 +398,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
             // RRN to write; read it through the typed field.
             if (Rrn(file) is not { } rrn)
             {
-                body.Add(LoudStmt(b, $"relative WRITE on '{file.CobolName}' without a resolvable RELATIVE KEY item"));
+                body.Add(LoudStmt(b, $"relative WRITE on '{file.ConnectorKey.Text}' without a resolvable RELATIVE KEY item"));
                 return body.ToImmutable();
             }
             body.Add(b.Do(b.Call(RuntimeRefs.CobolFile.SetRelativeKey, null, key, rrn)));
@@ -453,7 +453,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
             // §2023:14.9.35.4 GR21 — random/dynamic: the slot to replace is named by the RELATIVE KEY item.
             if (Rrn(file) is not { } rrn)
             {
-                body.Add(LoudStmt(b, $"relative REWRITE on '{file.CobolName}' without a resolvable RELATIVE KEY item"));
+                body.Add(LoudStmt(b, $"relative REWRITE on '{file.ConnectorKey.Text}' without a resolvable RELATIVE KEY item"));
                 return body.ToImmutable();
             }
             body.Add(b.Do(b.Call(RuntimeRefs.CobolFile.SetRelativeKey, null, key, rrn)));
@@ -497,7 +497,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
             // §2023:14.9.10.4 GR4 — relative random/dynamic deletes the record named by the RELATIVE KEY item.
             if (Rrn(file) is not { } rrn)
             {
-                body.Add(LoudStmt(b, $"relative DELETE on '{file.CobolName}' without a resolvable RELATIVE KEY item"));
+                body.Add(LoudStmt(b, $"relative DELETE on '{file.ConnectorKey.Text}' without a resolvable RELATIVE KEY item"));
                 body.AddRange(debug.LandAfterAction());
                 return body.ToImmutable();
             }

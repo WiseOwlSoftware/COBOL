@@ -2,7 +2,7 @@
  "rule-id": "1985-SR-X.4.6.3-3",
  "rule-digest": "3e7c6a16495b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#ScreenSameClauses",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IoControlBinder.cs#ScreenSameClauses",
  "test-ref": "conformance:cases/13.18.27-GLOBAL/pb1242-same-record-area-global-fd; conformance:cases/13.18.27-GLOBAL/pb1242-same-record-area-global-record",
  "notes": "§1985:X.4.6.3 SR3: \"If the SAME RECORD AREA clause is specified for several files, the record description entries or the file description entries for these ...\" Observed at --std 85: SAME RECORD AREA without GLOBAL accepted; with GLOBAL on the file or the record refused by the test-refs. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (SR-13.18.27.3-2).",
  "next": {

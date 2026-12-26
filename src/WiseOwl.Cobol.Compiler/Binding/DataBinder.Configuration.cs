@@ -23,10 +23,36 @@ public sealed partial class DataBinder
     /// point and currency signs. One per binder, made with it; every reader of these facts asks it here.</summary>
     public SpecialNamesBinder SpecialNames => field ??= new(this, Edition);
 
-    /// <summary>The unit's INPUT-OUTPUT SECTION binder (ISO §2023:12.4): the FILE-CONTROL entries it captures into
-    /// <see cref="FileSlice.Declared"/> and the I-O-CONTROL paragraph (the APPLY COMMIT clause, the SAME clauses) bound against them.
+    /// <summary>The unit's FILE-CONTROL binder (ISO §2023:12.4.5): the entries it captures into <see cref="FileSlice.Declared"/>.
     /// One per binder, made with it.</summary>
     public FileControlBinder FileControl => field ??= new(this, Edition);
+
+    /// <summary>The unit's FILE SECTION binder (ISO §2023:13.4.5, §2023:13.4.6): the FD and SD entries, attached to the files the
+    /// FILE-CONTROL paragraph declared. One per binder, made with it.</summary>
+    internal FileSectionBinder FileSection => field ??= new(this, Edition);
+
+    /// <summary>The binder of the FD and SD clauses COBOL-2002 deleted: DATA RECORDS, VALUE OF and LABEL RECORDS. One per binder, made
+    /// with it.</summary>
+    internal ObsoleteFdClauseBinder ObsoleteFdClauses => field ??= new(this, Edition);
+
+    /// <summary>The binder of the file control entries' PADDING CHARACTER clauses. One per binder, made with it.</summary>
+    internal PaddingClauseBinder PaddingClause => field ??= new(this, Edition);
+
+    /// <summary>The file control entries' COLLATING SEQUENCE clauses (ISO §2023:12.4.5.7) and their resolution to each key's alphabet.
+    /// One per binder, made with it.</summary>
+    internal FileCollatingResolver FileCollating => field ??= new(this, Edition);
+
+    /// <summary>The resolution of every file's clause operands to data items, once the data division is built. One per binder, made with
+    /// it.</summary>
+    internal FileResolver FileResolution => field ??= new(this, Edition);
+
+    /// <summary>The unit's I-O-CONTROL binder (ISO §2023:12.4.6): the SAME, MULTIPLE FILE and RERUN clauses, bound against the files
+    /// the FILE-CONTROL paragraph declared. One per binder, made with it.</summary>
+    internal IoControlBinder IoControl => field ??= new(this, Edition);
+
+    /// <summary>The binder of the unit's APPLY COMMIT clause (ISO §2023:12.4.6.3), its rules and the items it saves. One per binder,
+    /// made with it.</summary>
+    internal ApplyCommitBinder ApplyCommit => field ??= new(this, Edition);
 
     /// <summary>The literal environment of a position OUTSIDE the SPECIAL-NAMES paragraph.</summary>
     internal LiteralEnvironment LiteralEnv => LiteralEnvironment.Program(this);

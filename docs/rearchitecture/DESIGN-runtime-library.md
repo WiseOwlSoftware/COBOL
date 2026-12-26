@@ -2197,7 +2197,7 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   covered connectors changed, which is what D.2.5's *"components of the same run unit where the files are also accessed by
   independent file connectors that are not specified in APPLY COMMIT clauses"* describes.
 - **The compiler half**, as built. The binder accepts the clause for a RELATIVE or INDEXED file
-  (`FileControlBinder.BindApplyCommitClause`, then `ResolveApplyCommit` once the data division is bound: §2023:12.4.6.3.3 SR1-SR11,
+  (`ApplyCommitBinder.BindApplyCommitClause`, then `ResolveApplyCommit` once the data division is bound: §2023:12.4.6.3.3 SR1-SR11,
   one diagnostic, COBOL4709; SR6 for a factory or instance definition is `OoEnvironmentRules`'. A bare word is file-name-1
   only when the element's own FILE-CONTROL selects it; a word that resolves to no data item but IS a file of a containing
   element is SR11's (a GLOBAL file) or SR1's (any other) violation, and so is a container's GLOBAL record area, written bare
@@ -3459,7 +3459,7 @@ existing PREVIOUS and REVERSED cases stay byte-identical.
 §1985:VII.2.12.4 GR2 requires the implementor to provide at least one of the clause's seven forms; the form provided is d, `RERUN ON implementor-name-1 EVERY integer-1
 RECORDS OF file-name-2`, because it applies to every organization and access and needs no reel device. The determination (the device, the line written, what "processed"
 counts, the failure status, the six forms not provided) is docs/CONFORMANCE.md section 3.11. The shape is RESERVE's: a property of the I-O-CONTROL paragraph told to the
-connector right after registration. `FileControlBinder.RecordRerunRecords` keeps the clause on `FileModel.RerunRecords`; `FileRegistrationEmitter.EmitAreaRegistrations`, the one
+connector right after registration. `IoControlBinder.RecordRerunRecords` keeps the clause on `FileModel.RerunRecords`; `FileRegistrationEmitter.EmitAreaRegistrations`, the one
 call site every registering arm makes, emits `CobolFile.RegisterRerunRecords(file, every, device, file-name)`; the connector holds a `RerunRecordsPoint`. **One count, one
 writer:** `FileConnector.RecordProcessed(status)` is asked at the terminal of every READ (through `ReadSucceeded`, the one terminal of a successful read of every
 organization), WRITE, WRITE ADVANCING, REWRITE and DELETE (the public entries of the sequential connector, the success returns of the relative and indexed ones). A status of

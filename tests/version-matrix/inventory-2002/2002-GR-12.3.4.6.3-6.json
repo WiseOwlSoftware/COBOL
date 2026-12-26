@@ -2,9 +2,9 @@
  "rule-id": "2002-GR-12.3.4.6.3-6",
  "rule-digest": "c4879d71df13",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#ResolveKeyCollating",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileCollatingResolver.cs#ResolveKeyCollating",
  "test-ref": "conformance:cases/12.4.5.7-COLLATING-SEQUENCE/pb703_collating_key_named_twice; conformance:cases/12.4.5.7-COLLATING-SEQUENCE/pb7695_national_literal_key_sequence",
- "notes": "§2002:12.3.4.6.3 GR6: \"Alphabet-name-3 applies to record keys identified by data-name-1 or record-key-name-1\". Observed at --std 2002: primary and alternate keys follow the alphabets named for them. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-12.4.5.7.4-6).",
+ "notes": "§2002:12.3.4.6.3 GR6: \"Alphabet-name-3 applies to record keys identified by data-name-1 or record-key-name-1\". Observed at --std 2002: primary and alternate keys follow the alphabets named for them. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-12.4.5.7.4-6). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#ResolveKeyCollating (the COLLATING SEQUENCE clauses of a file control entry are resolved by a type of their own (kb/Work PB7045))",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

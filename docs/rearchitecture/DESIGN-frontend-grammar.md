@@ -2444,7 +2444,7 @@ join the table the same way, which is the table doing its job: a tenth format is
   otherwise a REPORT clause anywhere in the entry makes it Format 3; else Format 1), and the same file's table
   keys each alternative's context type to the formats that print it, in the edition's text (`FormatsIn`: a row's
   `Formats1985` where ANSI X3.23-1985's entries differ, as its report-file entry, §1985:XIII.3.2.2, prints no DATA RECORDS
-  clause). `FileControlBinder.FileDescriptionClauseAdmitted`
+  clause). `FileSectionBinder.FileDescriptionClauseAdmitted`
   refuses a clause its entry's format does not contain (COBOL2604) and does not bind it; the same table
   carries the five FILE CONTROL ENTRY clauses the grammar superset-parses in the FD position (ORGANIZATION,
   ACCESS MODE, RECORD KEY, ALTERNATE RECORD KEY, FILE STATUS) with no admitting format and a home entry, so they

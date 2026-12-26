@@ -930,7 +930,7 @@ public static partial class DiagnosticCatalog
         + "so there is no 1985 rule to cite.");
 
     // `MULTIPLE FILE TAPE.` and `MULTIPLE FILE.` compiled clean at --std 85, where `TAPE CONTAINS.`
-    // drew COBOL0001. Emitted by FileControlBinder.BindIoControl, the I-O-CONTROL clauses' own syntax rules, at every edition:
+    // drew COBOL0001. Emitted by IoControlBinder.BindIoControl, the I-O-CONTROL clauses' own syntax rules, at every edition:
     // from 2002 the clause is also COBOL0902 (removed), and a removed clause written without its files is malformed too.
     public static readonly DiagnosticDescriptor MultipleFileNamesNoFile = new(
         "COBOL5944", "multiple-file-names-no-file", DiagnosticSeverity.Error,
@@ -1007,7 +1007,7 @@ public static partial class DiagnosticCatalog
         "§1985:XV.3.2.3 SR11");
 
     // `RERUN ON SYSRR EVERY 100 RECORDS.` compiled clean at --std 85, because the grammar transcribed the
-    // RECORDS arm as `integer-1 RECORDS [OF file-name-2]`. Emitted by FileControlBinder.ScreenRerunClauses at every edition:
+    // RECORDS arm as `integer-1 RECORDS [OF file-name-2]`. Emitted by IoControlBinder.ScreenRerunClauses at every edition:
     // from 2002 the clause is also COBOL0902 (removed), and a removed clause written without its file is malformed too.
     public static readonly DiagnosticDescriptor RerunRecordsNoFile = new(
         "COBOL6496", "rerun-records-no-file", DiagnosticSeverity.Error,
@@ -1019,7 +1019,7 @@ public static partial class DiagnosticCatalog
         "X3.23-1985 RERUN clause general format (§1985:VII.2.12.2)");
 
     // The RERUN clause's syntax rules were never checked, so `RERUN ON REL-FILE EVERY END OF REEL OF F`
-    // compiled clean at --std 85. Emitted by FileControlBinder.ScreenRerunClauses at every edition, as COBOL6496 is.
+    // compiled clean at --std 85. Emitted by IoControlBinder.ScreenRerunClauses at every edition, as COBOL6496 is.
     public static readonly DiagnosticDescriptor RerunFileNotSequential = new(
         "COBOL6529", "rerun-file-not-sequential", DiagnosticSeverity.Error,
         "A file of the X3.23-1985 RERUN clause is not a sequentially organized file where the clause requires one. "
@@ -1202,7 +1202,7 @@ public static partial class DiagnosticCatalog
     /// <summary>COBOL6849 — an operand of an obsolete COBOL-85 file description clause breaks the clause's syntax rules:
     /// a DATA RECORDS data-name that names no 01 record description of the entry (§1985:VII.3.5.3 SR1), or a
     /// VALUE OF data-name-1 described USAGE IS INDEX or outside the Working-Storage Section (§1985:VII.3.9.3 SR1, SR2). Emitted
-    /// by <c>FileControlBinder.ScreenDataRecords</c> and <c>FileControlBinder.ResolveValueOfDataNames</c>; both clauses exist at
+    /// by <c>ObsoleteFdClauseBinder.ScreenDataRecords</c> and <c>ObsoleteFdClauseBinder.ResolveValueOfDataNames</c>; both clauses exist at
     /// COBOL-85 and are deleted from COBOL-2002.</summary>
     public static readonly DiagnosticDescriptor FileDescriptionClauseOperand = new(
         "COBOL6849", "file-description-clause-operand", DiagnosticSeverity.Error,

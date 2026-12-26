@@ -2,7 +2,7 @@
  "rule-id": "1985-SR-X.4.3.3-2",
  "rule-digest": "07ebdea9a405",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataDescription/EntryClausePlacement.cs#ScreenClausePlacement; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindFileSection; src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#AcquireExternalFromType",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataDescription/EntryClausePlacement.cs#ScreenClausePlacement; src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#BindFileSection; src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#AcquireExternalFromType",
  "test-ref": "conformance:cases/13.16-Data-description/pb518_clause_placement_legal",
  "notes": "§1985:X.4.3.3 SR2: \"The EXTERNAL clause may be specified only in data description entries in the Working-Storage Section whose level-number is 01.\" Observed at --std 85: 01 in Working-Storage accepted; level 02, Linkage and File Section refused. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (SR-13.18.22.3-1).",
  "next": {

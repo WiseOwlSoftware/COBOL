@@ -236,11 +236,11 @@ public sealed class ReportItemReferenceTests
         // carries the COBOL-85 edge.
         Assert.Contains("ReportItemOperandRefused(",
             MethodText(operands, "internal DataItem? ResolveClauseOperand("));
-        string fileResolve = Path.Combine(root, "Binding", "FileControlBinder.Resolve.cs");   // the file binder's post-build half
+        string fileResolve = Path.Combine(root, "Binding", "FileResolver.cs");   // the file binder's post-build half
         foreach (string arm in new[]
                  {
                      "private void ResolveAssignUsing(",          // ASSIGN … USING
-                     "internal void ResolveFiles(",               // RECORD KEY / ALTERNATE RECORD KEY
+                     "private RecordKey? ResolveKey(",            // RECORD KEY / ALTERNATE RECORD KEY
                  })
             Assert.Contains("_host.DataNameOperands.ResolveClauseOperand(", MethodText(fileResolve, arm));   // through the one resolver
 

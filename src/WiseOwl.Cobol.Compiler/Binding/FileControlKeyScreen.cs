@@ -11,12 +11,12 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>⛔ THE ONE SCREEN OF A FILE CONTROL ENTRY: the driver that runs the rows <see cref="FileControlKeyRules.RulesFor"/> holds at the edition compiled, and the general
 /// format's required clauses (<see cref="FileEntryFormats.RequiredClauses"/>), over one entry. Called once per file from
-/// <c>FileControlBinder.ResolveFiles</c>; why the rules are the entry's and not a statement's is <see cref="FileControlKeyRules"/>'
+/// <c>FileResolver.ResolveFiles</c>; why the rules are the entry's and not a statement's is <see cref="FileControlKeyRules"/>'
 /// opening paragraph.</summary>
 internal static class FileControlKeyScreen
 {
     /// <summary>Screen one file control entry against every rule of its organization. Called once per file from
-    /// <c>FileControlBinder.ResolveFiles</c>, so a file is reported once however many statements name it — the
+    /// <c>FileResolver.ResolveFiles</c>, so a file is reported once however many statements name it — the
     /// one-report-per-file property the old per-verb memo (<c>_keyedCheckedFiles</c>) existed to provide, now a
     /// consequence of WHERE the screen runs rather than a set the screen has to carry.</summary>
     /// <remarks>A key operand already REFUSED and reported while it was resolved (<see cref="FileKeyOperand.Refused"/>) is one no

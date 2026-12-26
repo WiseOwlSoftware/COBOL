@@ -172,7 +172,7 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
         // in it (CommitItem, SavedDataItems), and a cell is the one storage that holds every category §2023:12.4.6.3.3 SR7 and SR10 admit. Claimed for this
         // element's own items, each clause's operands and SR9's file status, LINAGE and RECORD items, and for the GLOBAL ones a contained program's
         // clause makes subject. A formal parameter is its argument's storage already.
-        var commitItems = (binder.FileControl.ApplyCommit?.Items ?? []).Select(i => i.Item)
+        var commitItems = (binder.ApplyCommit.Clause?.Items ?? []).Select(i => i.Item)
             .Concat(containedPrograms.SelectMany(binder.ClaimScans.CommitOperands)
                 .Select(written => ResolveStorageClaimHead(binder, written, null, contained: true, firstOfSeveral: false)).OfType<DataItem>());
         foreach (var root in commitItems.Select(i => i.Root).Distinct())

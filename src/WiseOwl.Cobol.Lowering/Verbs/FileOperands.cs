@@ -19,7 +19,7 @@ internal static class FileOperands
 
     /// <summary>The connector key of <paramref name="file"/> as a node: the qualified-name literal, or the minted-key field of an object's file (<see cref="UseTierEmitter.FileKey"/>).</summary>
     public static EmitExpr Key(EmitContext ctx, EmitBuilder b, FileModel file) =>
-        file.InstanceKeyField is null ? b.Constant(Str, file.CobolName) : UseTierEmitter.FileKey(b, file, ctx.RequiredTree("an object's file key").Self);
+        !file.ConnectorKey.IsPerObject ? b.Constant(Str, file.ConnectorKey.Text) : UseTierEmitter.FileKey(b, file, ctx.RequiredTree("an object's file key").Self);
 
     /// <summary>A value of a run-time enumeration as the constant of <paramref name="target"/>'s parameter <paramref name="parameter"/>.</summary>
     public static EmitExpr EnumArg<T>(EmitBuilder b, MethodTarget target, int parameter, T value) where T : struct, Enum =>

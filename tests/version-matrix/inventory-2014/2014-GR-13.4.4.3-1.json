@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.4.4.3-1",
  "rule-digest": "f5573691ab4a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindFileSection; src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#FileRegistration",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#BindFileSection; src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#FileRegistration",
  "test-ref": "conformance:cases/13.4.5-File-description/pb345_record_less_fd_area_2023; conformance:cases/13.4.5-File-description/l1_fd_clauses_any_order",
  "notes": "§2014:13.4.4.3 GR1. Each file-name's entry reaches its own connector: records written are read back through that file-name (a mis-association would change the R1/R2/Q1 lines)."
 }

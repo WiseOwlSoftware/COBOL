@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-12.4.6.2-6",
  "rule-digest": "427eadbf4e4f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#ScreenSameClauses; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#SameOccurrenceRule",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IoControlBinder.cs#ScreenSameClauses; src/WiseOwl.Cobol.Compiler/Binding/IoControlBinder.cs#SameOccurrenceRule",
  "test-ref": "conformance:cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/1985-SR-XI_2_5_3-5; conformance:cases/12.4.6.4-SAME/pb1087_same_clauses_legal; conformance:cases/12.4.6.4-SAME/pb1087-same-sort-file-two-record-areas; conformance:cases/12.4.6.4-SAME/pb1087-same-sort-file-file-area",
  "notes": "§2014:12.4.6.2 SR6. A sort file in no file-area clause (pb1087-same-sort-file-file-area), at most one record-area clause (pb1087-same-sort-file-two-record-areas) and at most one sort-merge-area clause (1985-SR-XI_2_5_3-5, one COBOL2738); one record-area with one sort-merge-area clause is accepted (pb1087_same_clauses_legal)."
 }

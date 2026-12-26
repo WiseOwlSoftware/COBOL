@@ -1223,9 +1223,9 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         {
             clause = store switch
             {
-                FileConnectorStore.Status => $"the FILE STATUS item of file '{file.SelectName}'",
-                FileConnectorStore.RelativeKey => $"the RELATIVE KEY item of file '{file.SelectName}'",
-                FileConnectorStore.Depending => $"the DEPENDING ON item of the RECORD clause of file '{file.SelectName}'",
+                FileConnectorStore.Status => $"the FILE STATUS item of file '{file.CobolName}'",
+                FileConnectorStore.RelativeKey => $"the RELATIVE KEY item of file '{file.CobolName}'",
+                FileConnectorStore.Depending => $"the DEPENDING ON item of the RECORD clause of file '{file.CobolName}'",
                 _ => null,
             };
             foreach (var place in ctx.Refs.Places.ConnectorStores(file, store)) yield return place;

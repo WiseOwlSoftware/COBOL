@@ -171,7 +171,7 @@ fileReserveClause
 // rejected: NIST SQ216A writes `PADDING CHARACTER IS "9"` and SQ217A the operand form `PADDING PADDING-CHARACTER`
 // (both compiled at --std 85), so the 85/2002 reading has to stay. WiseOwl COBOL has no blocking model, so the
 // padding character changes no I-O, but the clause IS captured (FileModel.Padding, kb/Work PB5069, PB5070) for its two
-// readers: its own syntax rules (§1985:VII.2.7.3 SR1, SR3; FileControlBinder.CapturePadding, COBOL6848) and the external file
+// readers: its own syntax rules (§1985:VII.2.7.3 SR1, SR3; PaddingClauseBinder.CapturePadding, COBOL6848) and the external file
 // connector's entry identity (§1985:VII.2.7.4 GR6; FileEntryIdentity.Segments, ExternalFileConnectorRules).
 // ⛔ TWO ARMS, ONE TOKEN (kb/Work PB300 — the second arm is why a decline may not cost the user the WORD):
 // PADDING is also a `reservationGated` row in tests/version-matrix/cobol-words.json, so `01 PADDING PIC X.` is a
@@ -337,7 +337,7 @@ ioControlParagraph
 // (96.8%), while ON's box 228.49–243.51 has NO horizontal rule in its band at all.
 // ⛔ THE OPERAND LIST MAY BE EMPTY IN THE GRAMMAR (kb/Work PB1096). The format repeats an ALL-OPTIONAL pair, so
 // `APPLY COMMIT.` is a spelling of the format; §2023:12.4.6.3.3 SR4 ("At least one file or data-item shall be
-// specified") is a SYNTAX RULE, checked at bind (FileControlBinder.BindIoControl), so the empty clause is refused by name
+// specified") is a SYNTAX RULE, checked at bind (IoControlBinder.BindIoControl), so the empty clause is refused by name
 // rather than by a parse error. file-name-1 and identifier-1 both arrive as dataReference: only the symbol table
 // tells them apart (SR1 vs SR3), so the binder classifies each operand. COMMIT stays the required anchor, so the
 // clause can never match on APPLY alone: its predicate leaves an APPLY without COMMIT to the name slots of the lists.
@@ -378,10 +378,10 @@ sameClause
 // one physical reel — irrelevant to disk storage, so parsed and ignored.
 // The file list is optional HERE ON PURPOSE (kb/Work PB4307): a required list would send `MULTIPLE FILE TAPE.` to
 // the I-O-CONTROL error production (COBOL1970 "not a clause", false) and lose the clause's COBOL0902 from 2002 on;
-// FileControlBinder.ScreenMultipleFileClause refuses the empty list by name (COBOL5944).
+// IoControlBinder.ScreenMultipleFileClause refuses the empty list by name (COBOL5944).
 // §1985:VII.2.11.2 `MULTIPLE FILE TAPE CONTAINS {file-name-1 [POSITION integer-1]} ...`: the file list is required, but
 // it is optional HERE, and CONTAINS optional on its own, so `MULTIPLE FILE [TAPE] [CONTAINS].` with no file parses and
-// reaches FileControlBinder.ScreenMultipleFileClause, which reports the missing file-name as COBOL5944 (kb/Work PB7394).
+// reaches IoControlBinder.ScreenMultipleFileClause, which reports the missing file-name as COBOL5944 (kb/Work PB7394).
 multipleFileClause
     : multipleKeyword FILE TAPE? CONTAINS? (refMultipleFileTapeEntry1=multipleFileTapeEntry ({!EditionWords.keywordContinuesHere()}? COMMA? refMultipleFileTapeEntry2=multipleFileTapeEntry)*)?
     ;
@@ -405,7 +405,7 @@ multipleFileTapeEntry
 // and file-name-2 is REQUIRED after integer-1 RECORDS as after REEL/UNIT, because one brace pair shares the trailing
 // `OF file-name-2` (kb/Work PB4919). The RECORDS arm keeps file-name-2 optional HERE ON PURPOSE, the MULTIPLE FILE
 // posture above: a required file-name sends `RERUN ON X EVERY 100 RECORDS.` to a bare "unexpected '.'", so
-// FileControlBinder.ScreenRerunClauses refuses the missing file by name (COBOL6496).
+// IoControlBinder.ScreenRerunClauses refuses the missing file by name (COBOL6496).
 // The ON operand and condition-name-1 (a switch-status condition) are both plain words → cobolWord.
 rerunClause
     : RERUN (ON refCobolWord1=cobolWord)? EVERY? refRerunEvery1=rerunEvery

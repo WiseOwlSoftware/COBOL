@@ -2,7 +2,7 @@
  "rule-id": "2002-DOC-B.3-30",
  "rule-digest": "3869857cd302",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2002-DOC-B.3-30; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#FileControlBinder.BindRecordClause",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.3-30; src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#FileSectionBinder.BindRecordClause",
  "test-ref": "conformance:cases/13.18.43-RECORD/pb721_zero_length_record_2002",
- "notes": "§2002:B.3 item 30 with §2002:13.16.41.2 SR6 (checked). Shares A.3 item 43, Claimed from 2002: the case writes and reads a zero-length record on a sequential and a relative file with status 00 and LEN=0000 (MATCH at 2002)."
+ "notes": "§2002:B.3 item 30 with §2002:13.16.41.2 SR6 (checked). Shares A.3 item 43, Claimed from 2002: the case writes and reads a zero-length record on a sequential and a relative file with status 00 and LEN=0000 (MATCH at 2002). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#FileControlBinder.BindRecordClause (the FILE SECTION binder is a type of its own (kb/Work PB7044))"
 }

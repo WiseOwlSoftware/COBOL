@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-9.1.1-1",
  "rule-digest": "479ec697808f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#FileControlBinder.BindBlockContainsClause",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#FileSectionBinder.BindBlockContainsClause",
  "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-9.1.1-1",
- "notes": "CONFORMS on the informative derivation DRV-2002-GR-9.1.1-1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row is item 1 of the list that the lead-in introduces with 'include such features as'; it is a noun phrase that requires nothing. Blocking is specified by the BLOCK CONTAINS clause rules (§2002:9.1.1 GR1)."
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-9.1.1-1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row is item 1 of the list that the lead-in introduces with 'include such features as'; it is a noun phrase that requires nothing. Blocking is specified by the BLOCK CONTAINS clause rules (§2002:9.1.1 GR1). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#FileControlBinder.BindBlockContainsClause (the FILE SECTION binder is a type of its own (kb/Work PB7044))"
 }

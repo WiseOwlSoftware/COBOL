@@ -2,7 +2,7 @@
  "rule-id": "1985-FMT-XI.2.5.2",
  "rule-digest": "ead585d80b3b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#sameClause; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#ScreenSameOperands; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#SameClauseKind; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#BindIoControl",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#sameClause; src/WiseOwl.Cobol.Compiler/Binding/IoControlBinder.cs#ScreenSameOperands; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#SameClauseKind; src/WiseOwl.Cobol.Compiler/Binding/IoControlBinder.cs#BindIoControl",
  "test-ref": "conformance:cases/12.4.6.4-SAME/pb1087-same-one-file; conformance:cases/12.4.6.4-SAME/l1c28_same_sort_merge_area",
  "notes": "§1985:XI.2.5.2 (general format). Observed at --std 85: SAME RECORD AREA, SAME SORT AREA, SAME SORT-MERGE with and without AREA and FOR accepted; one file alone is refused by the test-ref. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (FMT-12.4.6.4.2, SR-12.4.6.4.3-1).",
  "next": {

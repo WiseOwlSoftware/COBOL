@@ -2,9 +2,9 @@
  "rule-id": "1985-GR-IX.2.7.4-1",
  "rule-digest": "ca8b92eca754",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#OrderOf; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#KeyOrder; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#ResolveKeyCollating; src/WiseOwl.Cobol.Runtime/IO/WeightedKeyOrder.cs#WeightedKeyOrder; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Write",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#OrderOf; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#KeyOrder; src/WiseOwl.Cobol.Runtime/IO/WeightedKeyOrder.cs#WeightedKeyOrder; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Write; src/WiseOwl.Cobol.Compiler/Binding/FileCollatingResolver.cs#ResolveKeyCollating",
  "test-ref": "conformance:cases/IX.2.7@1985-RECORD-KEY-CLAUSE/g85_f16_05",
- "notes": "§1985:IX.2.7.4 GR1: a second record with the same prime key: 22, file unchanged. The code location is that of the linked rule (GR-12.4.5.12.4-1, GR-14.9.51.4-36).",
+ "notes": "§1985:IX.2.7.4 GR1: a second record with the same prime key: 22, file unchanged. The code location is that of the linked rule (GR-12.4.5.12.4-1, GR-14.9.51.4-36). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#ResolveKeyCollating (the COLLATING SEQUENCE clauses of a file control entry are resolved by a type of their own (kb/Work PB7045))",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

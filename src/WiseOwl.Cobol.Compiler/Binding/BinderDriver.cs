@@ -297,10 +297,10 @@ internal sealed class BinderDriver
         // Each program's file connectors take their run-unit registry keys (FileConnectorKey: a program's file is internal to it,
         // §2023:8.6.3, an EXTERNAL file is one connector per run unit, §2023:13.18.22.4 GR4a). Each FileModel lives in exactly ONE
         // unit's Files list (a container's GLOBAL file is reached through the contained unit's VisibleFiles only), so no model is
-        // renamed twice.
+        // keyed twice.
         foreach (var unit in units)
             foreach (var file in unit.Data.Files.Declared)
-                FileConnectorKey.Qualify(file, unit.RegistryKey, FileKeyOwner.Program);
+                file.ConnectorKey = FileConnectorKey.Of(file, unit.RegistryKey, FileKeyOwner.Program);
         foreach (var unit in units)
             foreach (var cd in unit.Data.Communication.Declared)
                 cd.Key = unit.RegistryKey + "::" + cd.Name;
@@ -318,7 +318,7 @@ internal sealed class BinderDriver
         ExternalRecordDescriptionRules.Check(externalRecordDescribers, edition);
         edition.WithdrawReportsBehindAGate(ctx.Texts);   // every report of the group is made: a gate's message stands alone
         // An OBJECT or FACTORY file connector is scoped to its class, not a program unit, so the program loop above never sees it.
-        foreach (var cls in classes) QualifyClassFiles(cls);
+        foreach (var cls in classes) KeyClassFiles(cls);
         // The finished symbol table, once every file connector has its run-unit name (DESIGN-listing.md sections 6.6 and 6.7.1).
         // A copy source's text is its own module's, whose compilation reported every warning of it: the group answers for its errors only
         // (a definition that does not bind here), never again for a warning (docs/OO_DESIGN.md, "A copy of an imported class").
@@ -1054,11 +1054,11 @@ internal sealed class BinderDriver
         }
     }
 
-    /// <summary>Qualify a class's OBJECT and FACTORY file connectors into the run-unit registry namespace, each half under its own
+    /// <summary>State the run-unit keys of a class's OBJECT and FACTORY file connectors, each half under its own
     /// band (<see cref="FileConnectorKey"/>, the one rule every owner's files are keyed by).</summary>
-    private static void QualifyClassFiles(OoClassUnit cls)
+    private static void KeyClassFiles(OoClassUnit cls)
     {
-        foreach (var f in cls.Data.Files.Declared) FileConnectorKey.Qualify(f, cls.Symbol.RunUnitKey, FileKeyOwner.ObjectHalf);
-        foreach (var f in cls.FactoryData.Files.Declared) FileConnectorKey.Qualify(f, cls.Symbol.RunUnitKey, FileKeyOwner.FactoryHalf);
+        foreach (var f in cls.Data.Files.Declared) f.ConnectorKey = FileConnectorKey.Of(f, cls.Symbol.RunUnitKey, FileKeyOwner.ObjectHalf);
+        foreach (var f in cls.FactoryData.Files.Declared) f.ConnectorKey = FileConnectorKey.Of(f, cls.Symbol.RunUnitKey, FileKeyOwner.FactoryHalf);
     }
 }

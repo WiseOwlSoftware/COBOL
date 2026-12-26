@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Compiler.Binding;
 
-/// <summary>The COBOL-85 designations of the LINAGE clause's syntax rules that <c>FileControlBinder.ResolveLinage</c> screens inline:
+/// <summary>The COBOL-85 designations of the LINAGE clause's syntax rules that <c>FileResolver.ResolveLinage</c> screens inline:
 /// §1985:VII.3.7.3 SR1 is §2023:13.18.34.3 SR2 and §1985:VII.3.7.3 SR3 is §2023:13.18.34.3 SR3, so a refusal at
 /// <c>--std 85</c> cites the rule that edition prints (<see cref="Rule1985.CitationAt"/>). <c>RecordClauseRuleDriftTests</c>
 /// re-derives both from <c>specs/ANSI_COBOL_1985.md</c>. §2023:13.18.34.3 SR1 (no OCCURS) has no 1985 rule of its own: at COBOL-85 an
