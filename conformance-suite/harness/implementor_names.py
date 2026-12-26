@@ -49,6 +49,7 @@ SUITE_WIDER_LC_CTYPE = "SUITE-WIDER-LC-CTYPE"
 SUITE_DISTINCT_LC_NUMERIC = "SUITE-DISTINCT-LC-NUMERIC"
 SUITE_LOCALE_NAME = "SUITE-LOCALE-NAME"
 SUITE_LOCALE_MISSING = "SUITE-LOCALE-MISSING"
+SUITE_LOCALE_INCOMPLETE = "SUITE-LOCALE-INCOMPLETE"
 SUITE_ORDER_TABLE = "SUITE-ORDER-TABLE"
 SUITE_ORDER_TABLE_MISSING = "SUITE-ORDER-TABLE-MISSING"
 SUITE_OTHER_ORDER_TABLE = "SUITE-OTHER-ORDER-TABLE"
@@ -134,6 +135,9 @@ PLACEHOLDERS: dict[str, Placeholder] = {
                                                  "are those of the value of SUITE-LOCALE"),
     SUITE_LOCALE_MISSING: Placeholder(LITERAL, "a literal the LOCALE clause accepts though no locale of it is available when the "
                                                "program runs"),
+    SUITE_LOCALE_INCOMPLETE: Placeholder(LITERAL, "a literal of a locale that is available when the program runs and has no complete "
+                                                  "LC_TIME content, so an operation that needs its dates or times sets "
+                                                  "EC-LOCALE-INVALID"),
     SUITE_ORDER_TABLE: Placeholder(LITERAL, "a literal of an ORDER TABLE clause that names an ordering table the compiler has, in "
                                             "which the letters o and U+00F8 are equal at level 1"),
     SUITE_ORDER_TABLE_MISSING: Placeholder(LITERAL, "a literal the ORDER TABLE clause accepts though no ordering table of it is available "

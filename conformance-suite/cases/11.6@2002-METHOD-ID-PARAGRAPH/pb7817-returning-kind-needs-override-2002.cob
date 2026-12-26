@@ -1,14 +1,21 @@
       *>--- conformance-case
       *> id: pb7817-returning-kind-needs-override-2002
       *> rules: [2002-SR-11.6.2-4]
+      *> flag: {kind: syntax, at: [2002]}
+      *> control: pb7817-returning-kind-with-override-2002
       *> source-format: fixed
       *>---
-      *> kb/Work PB7817 - the class of
-      *> pb7817_redefinition_by_returning_kind at COBOL-2002, which
-      *> has no method resolution signature: "If the OVERRIDE
-      *> phrase is not specified, there shall be no method with the
-      *> same name as the method declared by this method definition
-      *> defined in a superclass" (§2002:11.6.2 SR4 a)).
+      *> kb/Work PB7817 - §2002:11.6.2 SR4 a): "if this method
+      *> definition is contained in a class definition, no inherited
+      *> method shall have the same name as the method declared by this
+      *> method definition", when the OVERRIDE phrase is not specified.
+      *> COBOL 2002 has no method resolution signature. The two methods
+      *> RX have no parameters, and their returning items differ in
+      *> kind: a PIC X(4) item and a group of four characters, which
+      *> 2014 takes for two signatures
+      *> (pb7817_redefinition_by_returning_kind). The control has
+      *> OVERRIDE.
+      *> Fails if the signatures are compared and the class is accepted.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. T7817MN.
        ENVIRONMENT DIVISION.
@@ -68,7 +75,7 @@
        IDENTIFICATION DIVISION.
        OBJECT.
        PROCEDURE DIVISION.
-       METHOD-ID. RX.
+<<     METHOD-ID. RX.
        DATA DIVISION.
        LINKAGE SECTION.
        01  R.
