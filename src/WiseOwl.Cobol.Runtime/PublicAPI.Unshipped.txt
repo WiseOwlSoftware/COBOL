@@ -2579,6 +2579,8 @@ static WiseOwl.Cobol.Runtime.ProgramRegistry.AddressNotLocated(string! name, boo
 static WiseOwl.Cobol.Runtime.ProgramRegistry.CallPointer(WiseOwl.Cobol.Runtime.ProgramPointer target, string! callerPath, WiseOwl.Cobol.Runtime.CobolArg[]! args, WiseOwl.Cobol.Runtime.CobolArg? returning, bool siteArgMismatchChecking = false, string![]? programSpecifiers = null, bool siteSizeTruncationChecking = false, string? notFoundRule = null, string? resourcesRule = null, string? recursiveCallRule = null, string? pointerNullRule = null) -> void
 static WiseOwl.Cobol.Runtime.ProgramRegistry.CallProgram(string! name, string? callerPath, WiseOwl.Cobol.Runtime.CobolArg[]! args, WiseOwl.Cobol.Runtime.CobolArg? returning, string! notFoundEc = "EC-PROGRAM-NOT-FOUND", bool siteArgMismatchChecking = false, string![]? programSpecifiers = null, bool siteSizeTruncationChecking = false, bool asFunction = false, string? notFoundRule = null, string? resourcesRule = null, string? recursiveCallRule = null) -> void
 static WiseOwl.Cobol.Runtime.ProgramRegistry.Cancel(string! name, string? callerPath, bool refusesEveryActiveProgram) -> void
+static WiseOwl.Cobol.Runtime.ProgramRegistry.FunctionAddressOfArgument(string! name, bool checkNotFound) -> WiseOwl.Cobol.Runtime.FunctionPointer
+static WiseOwl.Cobol.Runtime.ProgramRegistry.FunctionAddressOfOperand(string! name, bool checkNotFound) -> WiseOwl.Cobol.Runtime.FunctionPointer
 static WiseOwl.Cobol.Runtime.ProgramRegistry.InvalidFunctionPointer() -> WiseOwl.Cobol.Runtime.Exceptions.CobolFatalException!
 static WiseOwl.Cobol.Runtime.ProgramRegistry.ModuleNotAvailable(int standIn) -> System.Exception!
 static WiseOwl.Cobol.Runtime.ProgramRegistry.NoteReportNotTerminated() -> void

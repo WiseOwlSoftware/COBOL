@@ -63,6 +63,10 @@ internal static class ConcatFolder
     /// <summary>The folded equivalent literal (§2023:8.8.3.3 GR3): its class and its decoded character value.</summary>
     public readonly record struct Folded(PicCategory Category, string Value)
     {
+        /// <summary>The literal, or a literal the expression concatenates, breaks its own format, so it denotes no value
+        /// (<see cref="CobolLiteral.HasNoValue"/>); LiteralScreen reports it.</summary>
+        public bool NoValue { get; init; }
+
         /// <summary>The equivalent literal as RAW source text (re-quoted, embedded delimiters doubled per
         /// §2023:8.3.3.2.3 SR3; <c>N"…"</c>/<c>B"…"</c> prefixes per class §2023:8.3.3.5/§2023:8.3.3.4) — the currency of the
         /// text-plumbed paths (DATA-division VALUE capture, ALPHABET/CLASS operands), which store raw literal
@@ -75,7 +79,7 @@ internal static class ConcatFolder
         };
 
         /// <summary>The quoted literal <paramref name="literal"/> as itself folded: its class and its value.</summary>
-        public static Folded Of(QuotedLiteral literal) => new(CategoryOf(literal.Class), literal.Value);
+        public static Folded Of(QuotedLiteral literal) => new(CategoryOf(literal.Class), literal.Value) { NoValue = CobolLiteral.HasNoValue(literal.Written) };
     }
 
     /// <summary>The category a literal of class <paramref name="cls"/> has: a literal's class and category are one
@@ -95,19 +99,19 @@ internal static class ConcatFolder
     /// the <see cref="Folded"/> overload. Both live here, beside the fold, so the bound node names no binding type.</summary>
     public static BoundAllLiteral AllLiteral(string rawLiteral, EditionContext edition) =>
         AllLiteral(new Folded(CobolLiteral.ClassOf(rawLiteral) is { } cls ? CategoryOf(cls) : PicCategory.Alphanumeric,
-            CobolLiteral.Decode(rawLiteral)), edition);
+            CobolLiteral.Decode(rawLiteral)) { NoValue = CobolLiteral.HasNoValue(rawLiteral) }, edition);
 
     /// <summary>The ALL figurative over a literal-1 already folded by <see cref="FoldAllLiteral"/>: the fold's class and
     /// decoded value as they are (a concatenated literal-1's class is the pairwise §2023:8.8.3.3 GR1 fold, never its first
     /// operand's prefix).</summary>
     public static BoundAllLiteral AllLiteral(Folded literal1, EditionContext edition) =>
-        new(literal1.Value) { Category = literal1.Category, IsRefused = RefusedAt(literal1.Category, edition) };
+        new(literal1.Value) { Category = literal1.Category, IsRefused = RefusedAt(literal1.Category, edition), NoValue = literal1.NoValue };
 
     /// <summary>⛔ THE ONE CONSTRUCTOR OF A BOUND LITERAL FROM A WRITTEN ONE (a quoted literal, a folded concatenation, a
     /// constant-name's value, a VALUE literal re-produced): its value and category, and whether its edition gate refuses it
-    /// (<see cref="BoundStringLiteral.IsRefused"/>, kb/Work PB7431).</summary>
+    /// (<see cref="BoundStringLiteral.IsRefused"/>, kb/Work PB7431) or its content breaks its format (<see cref="BoundStringLiteral.NoValue"/>).</summary>
     public static BoundStringLiteral StringLiteral(Folded literal, EditionContext edition) =>
-        new(literal.Value) { Category = literal.Category, IsRefused = RefusedAt(literal.Category, edition) };
+        new(literal.Value) { Category = literal.Category, IsRefused = RefusedAt(literal.Category, edition), NoValue = literal.NoValue };
 
     /// <summary>Whether the edition lacks literals of <paramref name="category"/> — LiteralScreen's own reading of the
     /// literal's format gate (<see cref="LiteralScreen.EditionHasClass"/>), so the bound literal and the gate's report agree.</summary>
@@ -357,7 +361,8 @@ internal static class ConcatFolder
             left = pair;                                // from here on the left operand is a concatenation expression
             leftAllFigurative &= right.Class is null;
         }
-        return new Folded(left ?? PicCategory.Alphanumeric, sb.ToString());
+        return new Folded(left ?? PicCategory.Alphanumeric, sb.ToString())
+            { NoValue = ops.Any(op => op.quotedLiteral() is { } q && CobolLiteral.HasNoValue(q.GetText())) };
     }
 
     /// <summary>Classify one operand, reporting the rules that belong to the operand ALONE (an ALL figurative, a word

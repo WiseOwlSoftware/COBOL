@@ -130,6 +130,7 @@ internal sealed partial class EcEmitter(EmitContext ctx, EcState ecState, Dispat
         // shapes (EmitSetEntry's in-statement selection; CobolCallException), which this catch never sees.
         ("EC-FUNCTION-PTR-INVALID", null),                      // §2023:14.9.39.4 GR14 — a function address a SET sends (ProgramRegistry.InvalidFunctionPointer), the same shape
         ("EC-PROGRAM-NOT-FOUND", null),                         // §2023:8.4.3.13.4 GR4 — a program-address-identifier operand's locate miss
+        ("EC-FUNCTION-NOT-FOUND", null),                        // §2023:8.4.3.12.4 GR4 — a function-address-identifier operand's (ProgramRegistry.FunctionAddressOfOperand)
         // FLAGGED, as every condition whose raise site runs inside the guard: §2023:14.9.23.4 GR5 ("If identifier-1
         // is null, the EC-OO-NULL exception condition is set to exist and execution of the INVOKE statement is terminated") and
         // GR7b (the method is not found, or its activation's resources are not available) raise only when checking is enabled

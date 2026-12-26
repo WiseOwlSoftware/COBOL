@@ -5,6 +5,8 @@
  "diagnosticCode": "COBOL1567",
  "citation": "ISO §2023:8.3.2.1; Annex E.3.3 item 11 (the 63-character relaxation)",
  "rule1985": "§1985:III.2 (a COBOL word is not more than 30 characters)",
+ "rule2002": "§2002:8.3.1.1 (a COBOL word is not more than 31 characters)",
+ "rule2014": "§2014:8.3.1.1 (a COBOL word is not more than 31 characters)",
  "introducedIn": 2023,
  "removedIn": null,
  "expectDiagnostic": "COBOL1567",

@@ -277,7 +277,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
                 // alone, so two contiguous ones leave a receiving area space-/zero-filled (GR8).
                 if (v is BoundAllLiteral allLit)
                 {
-                    v = new BoundStringLiteral(allLit.Literal) { Category = allLit.Category, IsRefused = allLit.IsRefused };
+                    v = new BoundStringLiteral(allLit.Literal) { Category = allLit.Category, IsRefused = allLit.IsRefused, NoValue = allLit.NoValue };
                     all |= allLit.BeginsWithAll;
                 }
                 delims.Add(new BoundUnstringDelimiter(v, all));
@@ -721,7 +721,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
     /// figurative constant has no length of its own and is never one. ONE predicate for both verbs, so the rule cannot
     /// be implemented at one of its two statements.</summary>
     private static bool IsZeroLengthLiteral(BoundOperand op) =>
-        op is BoundStringLiteral { Value.Length: 0 } or BoundAllLiteral { Literal.Length: 0 };
+        op is BoundStringLiteral { IsZeroLength: true } or BoundAllLiteral { Literal.Length: 0, NoValue: false };
 
     /// <summary>⛔ STRING's integer rule as the edition in force numbers it: §1985:VI.6.25.3 SR6,
     /// §2002:14.8.39.2 SR7, §2014:14.9.39.2 SR8, §2023:14.9.43.3 SR8, each edition's own text ("it shall be described as an

@@ -245,6 +245,36 @@ public static class ProgramRegistry
     public static FunctionPointer FunctionAddressOf(string name, out bool notFound)
         => RunUnit.Current.Programs.FunctionAddressOf(name, out notFound);
 
+    /// <summary>A §2023:8.4.3.12 FUNCTION-ADDRESS-IDENTIFIER evaluated as a CALL ARGUMENT, the twin of <see cref="EntryOfArgument"/>:
+    /// §2023:8.4.3.12.4 GR4's miss, with EC-FUNCTION-NOT-FOUND checking enabled (<paramref name="checkNotFound"/>), is the CALL's own
+    /// pre-transfer failure (§2023:14.9.4.4 GR3a), and the predefined address NULL when it is not.</summary>
+    [GeneratedCodeCallable]
+    public static FunctionPointer FunctionAddressOfArgument(string name, bool checkNotFound)
+    {
+        var p = FunctionAddressOf(name, out bool notFound);
+        if (notFound && checkNotFound)
+            throw new CobolCallException(
+                $"{AddressNotLocated(name, function: true)} (ISO §2023:8.4.3.12.4 GR4 — "
+                + "EC-FUNCTION-NOT-FOUND; §2023:14.9.4.4 GR3a — no program is called)", "EC-FUNCTION-NOT-FOUND");
+        return p;
+    }
+
+    /// <summary>A §2023:8.4.3.12 FUNCTION-ADDRESS-IDENTIFIER evaluated as an ordinary OPERAND, the twin of <see cref="EntryOfOperand"/>:
+    /// §2023:8.4.3.12.4 GR4's EC-FUNCTION-NOT-FOUND is FATAL (Table 13), raised where its checking is enabled
+    /// (<paramref name="checkNotFound"/>); unchecked, the value is GR4's NULL.</summary>
+    [GeneratedCodeCallable]
+    public static FunctionPointer FunctionAddressOfOperand(string name, bool checkNotFound)
+    {
+        var p = FunctionAddressOf(name, out bool notFound);
+        if (notFound && checkNotFound)
+        {
+            string detail = $"{AddressNotLocated(name, function: true)} (ISO §2023:8.4.3.12.4 GR4)";
+            ExceptionState.Set("EC-FUNCTION-NOT-FOUND", fatal: true);
+            throw new CobolFatalException("EC-FUNCTION-NOT-FOUND", detail);
+        }
+        return p;
+    }
+
     /// <inheritdoc cref="ProgramTable.FunctionSignatureMatches"/>
     [GeneratedCodeCallable]
     public static bool FunctionSignatureMatches(FunctionPointer p, int expectedFormals)
