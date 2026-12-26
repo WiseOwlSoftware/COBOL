@@ -46,18 +46,18 @@ public sealed class WholeRangeBodiesDriftTests
     public void Trig_ReducesTheExactArgumentModuloTwoPi()
     {
         // Oracle: x mod 2π centred on [−π, π) by an independent Python decimal computation (prec 6400, π by Machin).
-        Assert.Equal(-0.9985382319830978, CobolIntrinsics.Sin(Pow10(400)), 1e-14);
-        Assert.Equal(-0.054049970102390536, CobolIntrinsics.Cos(Pow10(400)), 1e-14);
-        Assert.Equal(18.474353086440175, CobolIntrinsics.Tan(Pow10(400)), 1e-11);
-        Assert.Equal(0.9985382319830978, CobolIntrinsics.Sin(new CobolDec(-1, 400)), 1e-14);   // odd
-        Assert.Equal(-0.5696334009536362, CobolIntrinsics.Sin(Pow10(40)), 1e-14);              // inside binary64
-        Assert.Equal(0.9168078385445297, CobolIntrinsics.Sin(Pow10(6144)), 1e-14);             // the SDIDI's top place
-        Assert.Equal(-0.8296453523350967, CobolIntrinsics.Cos(                                  // its largest value
+        Assert.Equal(-0.9985382319830978, TrigonometricFunctions.Sin(Pow10(400)), 1e-14);
+        Assert.Equal(-0.054049970102390536, TrigonometricFunctions.Cos(Pow10(400)), 1e-14);
+        Assert.Equal(18.474353086440175, TrigonometricFunctions.Tan(Pow10(400)), 1e-11);
+        Assert.Equal(0.9985382319830978, TrigonometricFunctions.Sin(new CobolDec(-1, 400)), 1e-14);   // odd
+        Assert.Equal(-0.5696334009536362, TrigonometricFunctions.Sin(Pow10(40)), 1e-14);              // inside binary64
+        Assert.Equal(0.9168078385445297, TrigonometricFunctions.Sin(Pow10(6144)), 1e-14);             // the SDIDI's top place
+        Assert.Equal(-0.8296453523350967, TrigonometricFunctions.Cos(                                  // its largest value
             new CobolDec(Int128.Parse("9999999999999999999999999999999999"), 6111)), 1e-14);
-        Assert.Equal(-0.06632189735120068, CobolIntrinsics.Sin(new CobolDec(125, -1)), 1e-15);  // a negative Exp
-        Assert.Equal(0.22506860600748407, CobolIntrinsics.Sin(                                  // 34 digits, Exp −10
+        Assert.Equal(-0.06632189735120068, TrigonometricFunctions.Sin(new CobolDec(125, -1)), 1e-15);  // a negative Exp
+        Assert.Equal(0.22506860600748407, TrigonometricFunctions.Sin(                                  // 34 digits, Exp −10
             new CobolDec(Int128.Parse("1234567890123456789012345678901234"), -10)), 1e-14);
-        Assert.Equal(Math.Sin(0.5), CobolIntrinsics.Sin(new CobolDec(5, -1)));                  // below π/4: the double body
+        Assert.Equal(Math.Sin(0.5), TrigonometricFunctions.Sin(new CobolDec(5, -1)));                  // below π/4: the double body
     }
 
     /// <summary>⛔ Every EXACT-INTAKE arm, each against an independent oracle — Python
@@ -115,13 +115,13 @@ public sealed class WholeRangeBodiesDriftTests
         var x = new CobolDec(Int128.Parse(sig), exp);
         double actual = method switch
         {
-            "Sin" => CobolIntrinsics.Sin(x),
-            "Cos" => CobolIntrinsics.Cos(x),
-            "Tan" => CobolIntrinsics.Tan(x),
+            "Sin" => TrigonometricFunctions.Sin(x),
+            "Cos" => TrigonometricFunctions.Cos(x),
+            "Tan" => TrigonometricFunctions.Tan(x),
             "Log" => NumericFunctions.Log((CobolDec?)x),
             "Log10" => NumericFunctions.Log10((CobolDec?)x),
-            "Acos" => CobolIntrinsics.Acos((CobolDec?)x),
-            "Asin" => CobolIntrinsics.Asin((CobolDec?)x),
+            "Acos" => TrigonometricFunctions.Acos((CobolDec?)x),
+            "Asin" => TrigonometricFunctions.Asin((CobolDec?)x),
             "Exp" => NumericFunctions.Exp(x),
             "Exp10" => NumericFunctions.Exp10(x),
             _ => throw new ArgumentOutOfRangeException(nameof(method), method, "no such arm"),
@@ -173,14 +173,14 @@ public sealed class WholeRangeBodiesDriftTests
         "Exp10" => (NumericFunctions.Exp10, NumericFunctions.Exp10, NumericFunctions.Exp10Wide, NumericFunctions.Exp10),
         // A wide or run-time-formed argument of these two is narrowed (their recipes: Binary64Intake.SdidiLead and Doubles).
         "Sqrt" => (NumericFunctions.Sqrt, x => NumericFunctions.Sqrt(x), (x, s) => NumericFunctions.Sqrt(x.ToDec(s)), x => NumericFunctions.Sqrt(x.Image)),
-        "Atan" => (CobolIntrinsics.Atan, x => CobolIntrinsics.Atan(x.ToDouble()), (x, s) => CobolIntrinsics.Atan(x.ToDouble(s)), x => CobolIntrinsics.Atan(x.ToDouble())),
-        "Sin" => (CobolIntrinsics.Sin, CobolIntrinsics.Sin, CobolIntrinsics.SinWide, CobolIntrinsics.Sin),
-        "Cos" => (CobolIntrinsics.Cos, CobolIntrinsics.Cos, CobolIntrinsics.CosWide, CobolIntrinsics.Cos),
-        "Tan" => (CobolIntrinsics.Tan, CobolIntrinsics.Tan, CobolIntrinsics.TanWide, CobolIntrinsics.Tan),
+        "Atan" => (TrigonometricFunctions.Atan, x => TrigonometricFunctions.Atan(x.ToDouble()), (x, s) => TrigonometricFunctions.Atan(x.ToDouble(s)), x => TrigonometricFunctions.Atan(x.ToDouble())),
+        "Sin" => (TrigonometricFunctions.Sin, TrigonometricFunctions.Sin, TrigonometricFunctions.SinWide, TrigonometricFunctions.Sin),
+        "Cos" => (TrigonometricFunctions.Cos, TrigonometricFunctions.Cos, TrigonometricFunctions.CosWide, TrigonometricFunctions.Cos),
+        "Tan" => (TrigonometricFunctions.Tan, TrigonometricFunctions.Tan, TrigonometricFunctions.TanWide, TrigonometricFunctions.Tan),
         "Log" => (NumericFunctions.Log, x => NumericFunctions.Log(x), (x, s) => NumericFunctions.LogWide(x, s), x => NumericFunctions.Log(x)),
         "Log10" => (NumericFunctions.Log10, x => NumericFunctions.Log10(x), (x, s) => NumericFunctions.Log10Wide(x, s), x => NumericFunctions.Log10(x)),
-        "Acos" => (CobolIntrinsics.Acos, x => CobolIntrinsics.Acos(x), (x, s) => CobolIntrinsics.AcosWide(x, s), x => CobolIntrinsics.Acos(x)),
-        "Asin" => (CobolIntrinsics.Asin, x => CobolIntrinsics.Asin(x), (x, s) => CobolIntrinsics.AsinWide(x, s), x => CobolIntrinsics.Asin(x)),
+        "Acos" => (TrigonometricFunctions.Acos, x => TrigonometricFunctions.Acos(x), (x, s) => TrigonometricFunctions.AcosWide(x, s), x => TrigonometricFunctions.Acos(x)),
+        "Asin" => (TrigonometricFunctions.Asin, x => TrigonometricFunctions.Asin(x), (x, s) => TrigonometricFunctions.AsinWide(x, s), x => TrigonometricFunctions.Asin(x)),
         _ => throw new ArgumentOutOfRangeException(nameof(method), method, "no such body"),
     };
 
@@ -198,7 +198,7 @@ public sealed class WholeRangeBodiesDriftTests
             Assert.Null(Screen(CobolExact.FromBinary64(double.NaN)));
             Assert.NotNull(Screen(X("1")));
             Assert.Null(Screen(X("1000000000000000000000000000000001", -33)));
-            Assert.True(double.IsNaN(CobolIntrinsics.Acos((CobolExact?)null)));
+            Assert.True(double.IsNaN(TrigonometricFunctions.Acos((CobolExact?)null)));
         });
         UnderChecking(true, () => Assert.Throws<CobolFatalException>(() => Screen(CobolExact.FromBinary64(2))));
     }
@@ -275,11 +275,11 @@ public sealed class WholeRangeBodiesDriftTests
     [Fact]
     public void TheNewDomainArms_TurnARejectedArgumentIntoNaN()
     {
-        Assert.True(double.IsNaN(CobolIntrinsics.Acos((CobolDec?)null)));
-        Assert.True(double.IsNaN(CobolIntrinsics.Asin((CobolDec?)null)));
-        Assert.Equal(0.0, CobolIntrinsics.Acos((CobolDec?)new CobolDec(1, 0)));                 // the bound itself
-        Assert.Equal(Math.PI, CobolIntrinsics.Acos((CobolDec?)new CobolDec(-1, 0)));
-        Assert.Equal(Math.PI / 2, CobolIntrinsics.Asin((CobolDec?)new CobolDec(1, 0)));
+        Assert.True(double.IsNaN(TrigonometricFunctions.Acos((CobolDec?)null)));
+        Assert.True(double.IsNaN(TrigonometricFunctions.Asin((CobolDec?)null)));
+        Assert.Equal(0.0, TrigonometricFunctions.Acos((CobolDec?)new CobolDec(1, 0)));                 // the bound itself
+        Assert.Equal(Math.PI, TrigonometricFunctions.Acos((CobolDec?)new CobolDec(-1, 0)));
+        Assert.Equal(Math.PI / 2, TrigonometricFunctions.Asin((CobolDec?)new CobolDec(1, 0)));
         Assert.Equal(0.0, NumericFunctions.Log((CobolDec?)new CobolDec(1, 0)));
     }
 

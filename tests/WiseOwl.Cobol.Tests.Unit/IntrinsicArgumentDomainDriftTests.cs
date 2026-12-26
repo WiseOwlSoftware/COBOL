@@ -194,7 +194,7 @@ public sealed class IntrinsicArgumentDomainDriftTests
         {
             double arg = NumericArguments.DomainScaled(Ten30 + 1, 30, NumericArguments.ArgumentDomain.ClosedUnit, "ASIN", "§2023:15.10.3 rule 2");
             Assert.True(double.IsNaN(arg));
-            Assert.Equal(0.0, NumericResults.RealResult(CobolIntrinsics.Asin(arg)));
+            Assert.Equal(0.0, NumericResults.RealResult(TrigonometricFunctions.Asin(arg)));
         });
     }
 }

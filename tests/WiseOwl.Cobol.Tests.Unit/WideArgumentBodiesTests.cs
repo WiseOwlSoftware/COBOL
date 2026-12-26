@@ -93,13 +93,13 @@ public sealed class WideArgumentBodiesTests
         CobolWide x = W(digits);
         double actual = method switch
         {
-            "Sin" => CobolIntrinsics.SinWide(x, scale),
-            "Cos" => CobolIntrinsics.CosWide(x, scale),
-            "Tan" => CobolIntrinsics.TanWide(x, scale),
+            "Sin" => TrigonometricFunctions.SinWide(x, scale),
+            "Cos" => TrigonometricFunctions.CosWide(x, scale),
+            "Tan" => TrigonometricFunctions.TanWide(x, scale),
             "Log" => NumericFunctions.LogWide(x, scale),
             "Log10" => NumericFunctions.Log10Wide(x, scale),
-            "Acos" => CobolIntrinsics.AcosWide(x, scale),
-            "Asin" => CobolIntrinsics.AsinWide(x, scale),
+            "Acos" => TrigonometricFunctions.AcosWide(x, scale),
+            "Asin" => TrigonometricFunctions.AsinWide(x, scale),
             _ => throw new ArgumentOutOfRangeException(nameof(method), method, "no such wide body"),
         };
         Near(expected, actual, $"{method}({digits}E-{scale})");
@@ -112,8 +112,8 @@ public sealed class WideArgumentBodiesTests
     {
         CobolWide x = W("998999999999999998002000000000000000999");
         CobolDec image = x.ToDec(0);
-        Assert.NotEqual(0.932559711390065, CobolIntrinsics.Sin(image), 6);
-        Assert.Equal(0.932559711390065, CobolIntrinsics.SinWide(x, 0), 12);
+        Assert.NotEqual(0.932559711390065, TrigonometricFunctions.Sin(image), 6);
+        Assert.Equal(0.932559711390065, TrigonometricFunctions.SinWide(x, 0), 12);
     }
 
     /// <summary>The domain screen is the SDIDI overload's own predicate on the exact wide value: the bounds themselves are
@@ -136,7 +136,7 @@ public sealed class WideArgumentBodiesTests
             Assert.Null(NumericArguments.DomainWideAdmitted(W("-" + past), 45, closed, "ACOS", "§2023:15.8.3 rule 2"));
             Assert.Null(NumericArguments.DomainWideAdmitted(W("0"), 45, positive, "LOG", "§2023:15.55.3 rule 2"));
             Assert.NotNull(NumericArguments.DomainWideAdmitted(W("1"), 45, positive, "LOG", "§2023:15.55.3 rule 2"));
-            Assert.True(double.IsNaN(CobolIntrinsics.AcosWide(null, 45)));
+            Assert.True(double.IsNaN(TrigonometricFunctions.AcosWide(null, 45)));
             Assert.True(double.IsNaN(NumericFunctions.LogWide(null, 45)));
             ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, true);
             Assert.Throws<CobolFatalException>(() =>
