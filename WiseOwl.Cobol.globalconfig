@@ -20,3 +20,10 @@ dotnet_diagnostic.CA1508.severity = none
 # name needs is noise and hides which namespaces a file really depends on (owner 2026-12-16). Directory.Build.props turns
 # on the two build properties the rule needs (EnforceCodeStyleInBuild, GenerateDocumentationFile).
 dotnet_diagnostic.IDE0005.severity = warning
+
+# IDE0051 (an unused private member) and IDE0052 (a private member assigned and never read) are warnings, and so errors
+# under TreatWarningsAsErrors: dead private code is reported by the build that introduces it (kb/Work PB2781). A member whose
+# one caller the analyzer cannot see (a record's PrintMembers, called by the generated ToString) says so with a
+# [SuppressMessage] naming that caller.
+dotnet_diagnostic.IDE0051.severity = warning
+dotnet_diagnostic.IDE0052.severity = warning

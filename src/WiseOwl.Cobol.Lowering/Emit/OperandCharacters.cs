@@ -248,10 +248,8 @@ internal sealed class OperandCharacters(NumericRenderer num)
         // alphanumeric" (§1985:IV.4.3.8.4.4 GR5; §2023:8.4.3.3.4 GR6), so `N3 (1:3) = 5` compares characters, never the
         // inner numeric item's value.
         public bool Visit(BoundFieldOperand n) => n.Place is RefModPlace rm
-            ? IsTextCategory(rm.Category)
-            : n.Place.Item.IsGroup || n.Place.Item.Pic?.Category is { } c && IsTextCategory(c);
-        private static bool IsTextCategory(PicCategory c) =>
-            c is PicCategory.Alphanumeric or PicCategory.NumericEdited or PicCategory.National or PicCategory.Boolean;
+            ? rm.Category.IsComparedAsText()
+            : n.Place.Item.IsGroup || n.Place.Item.Pic?.Category is { } c && c.IsComparedAsText();
         // The current record is an ALPHANUMERIC value — §2023:14.9.30.4 GR4b calls the implied move "an
         // alphanumeric group move" and §2023:13.18.43.4 GR16 counts its size in BYTES.
         public bool Visit(BoundCurrentRecord n) => true;
@@ -259,9 +257,7 @@ internal sealed class OperandCharacters(NumericRenderer num)
         // alphanumeric (IF107A's `IF FUNCTION CURRENT-DATE >= TEMP1` is a STRING comparison); a boolean
         // function's '0'/'1' image compares as text likewise (§2023:8.8.4.3 over the D-B1 substrate);
         // numeric/integer functions stay numeric operands. A computed operand that is NOT an intrinsic is not text.
-        public bool Visit(BoundComputedOperand n) =>
-            n.Expr is BoundIntrinsicCall ic
-                && ic.ResultCategory is PicCategory.Alphanumeric or PicCategory.National or PicCategory.Boolean;
+        public bool Visit(BoundComputedOperand n) => n.Expr is BoundIntrinsicCall ic && ic.ResultCategory.IsComparedAsText();
         public bool Visit(BoundFigurative n) => false;
         public bool Visit(BoundPredefinedNull n) => false;   // an identifier of class pointer / object, never a string
         public bool Visit(BoundNumericLiteral n) => false;

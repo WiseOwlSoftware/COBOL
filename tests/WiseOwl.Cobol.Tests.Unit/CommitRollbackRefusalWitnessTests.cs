@@ -289,12 +289,6 @@ public sealed class CommitRollbackRefusalWitnessTests : WiseOwlCobolTestBase
         ContainerGlobalUseNoStatusItem, ContainerGlobalUseWithStatusItem,
     }
 
-    /// <summary>Checking for the EC-I-O condition is enabled at the statement for the refused file, by a directive naming
-    /// no file or naming the file (§2023:7.3.25.4 GR6).</summary>
-    private static bool ForeignChecking(ForeignCover c) =>
-        c is ForeignCover.CheckingWithStatusItem or ForeignCover.CheckingWithExceptionUse or ForeignCover.CheckingWithOpenModeUse
-            or ForeignCover.NamedFileCheckingWithStatusItem or ForeignCover.NamedFileCheckingNoStatusItem;
-
     /// <summary>The directives that precede the contained program: they govern only its statements (§2023:7.3.25.4 GR5/GR6).</summary>
     private static string ForeignDirectives(ForeignCover c) => c switch
     {

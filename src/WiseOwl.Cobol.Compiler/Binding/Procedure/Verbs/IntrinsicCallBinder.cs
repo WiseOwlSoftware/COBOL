@@ -281,11 +281,10 @@ internal sealed class IntrinsicCallBinder(BinderContext ctx, StatementBindContex
         // shape again: a group takes its §2023:8.5.2.1 category (an alphanumeric group alphanumeric, a national group
         // national, a bit group boolean), and a ref-mod view takes GR6's rewrites —
         // the pre-7b split crashed MAX(G1 G2) at run time ("no numeric render recipe").
-        BoundFieldOperand => OperandClass.OperandCategory(op) is PicCategory.Alphanumeric or PicCategory.NumericEdited
-            or PicCategory.National or PicCategory.Boolean,
+        BoundFieldOperand => OperandClass.OperandCategory(op) is { } category && category.IsComparedAsText(),
         // A nested intrinsic with a STRING-class result — alphanumeric, national OR boolean (§2023:15.2 types 1/2/4; the
         // boolean image is its '0'/'1' string, D-B1) — is a string operand.
-        BoundComputedOperand { Expr: BoundIntrinsicCall { ResultCategory: PicCategory.Alphanumeric or PicCategory.National or PicCategory.Boolean } } => true,
+        BoundComputedOperand { Expr: BoundIntrinsicCall call } => call.ResultCategory.IsComparedAsText(),
         // A figurative whose ONLY reading is a character value — SPACE, QUOTE, HIGH-VALUE, LOW-VALUE (§2023:8.3.3.6.4
         // GR5–GR8) — is a string operand exactly as a one-character alphanumeric literal is. ZERO is excluded by
         // the neutrality test rather than by name, so the §2023:8.3.3.6.4 table stays written down once.
