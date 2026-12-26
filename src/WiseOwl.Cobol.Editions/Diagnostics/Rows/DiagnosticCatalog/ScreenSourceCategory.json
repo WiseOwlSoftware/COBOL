@@ -11,5 +11,31 @@
   ],
   "citation": "ISO §2023:13.18.25.3 SR2 / §2023:13.18.61.3 SR2",
   "no1985Reason": "NoScreenSectionIn1985",
-  "doc": "COBOL9785: the operand of FROM or USING is no legal MOVE sender for the item."
+  "doc": "COBOL9785: the operand of FROM or USING is no legal MOVE sender for the item.",
+  "arms": [
+    {
+      "name": "OperandClauseCannotMovedScreenItem",
+      "template": "{0}: the operand of the {1} clause cannot be moved to the screen item: {2} ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2002:13.16.59.2 SR2",
+          "later": "§2023:13.18.61.3 SR2",
+          "y2002": "§2002:13.16.59.2 SR2",
+          "y2014": "§2014:13.18.61.2 SR2"
+        }
+      ]
+    },
+    {
+      "name": "OperandClauseCannotMovedScreenItem2",
+      "template": "{0}: the operand of the {1} clause cannot be moved to the screen item: {2} ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2002:13.16.23.2 SR2",
+          "later": "§2023:13.18.25.3 SR2",
+          "y2002": "§2002:13.16.23.2 SR2",
+          "y2014": "§2014:13.18.25.2 SR2"
+        }
+      ]
+    }
+  ]
 }

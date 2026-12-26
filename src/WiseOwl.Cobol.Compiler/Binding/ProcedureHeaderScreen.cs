@@ -105,8 +105,7 @@ internal sealed class ProcedureHeaderScreen(EditionContext edition, string where
     {
         // COBOL-85 has no RETURNING phrase: its edition gate is the one report there.
         if (ConstructRegistry.IsAvailable(edition.Edition, Constructs.ProcedureReturning2002) && OperandClass.ClassOfItem(item) is CobolClass.Index)
-            edition.Error(DiagnosticCatalog.IndexDataItemContext, $"{subject} is an index data item "
-                + $"({edition.Edition.IndexDataItemRule()})");
+            edition.Error(DiagnosticArms.IndexDataItemContext.IndexDataItem, subject, edition.Edition.IndexDataItemRule());
     }
 
     /// <summary>§2023:14.2.2 SR2 — "Each data-name-1 specified in a BY VALUE phrase shall be defined as a data item of class
@@ -127,19 +126,14 @@ internal sealed class ProcedureHeaderScreen(EditionContext edition, string where
     {
         var cls = OperandClass.ClassOfItem(item);
         if (cls is null or CobolClass.MessageTag or CobolClass.Numeric or CobolClass.Object or CobolClass.Pointer) return;
-        edition.Error(DiagnosticCatalog.ByValueFormalClass,
-            $"{where}: BY VALUE formal parameter '{written}' is of class {OperandClass.ClassNameOf(item)}; it shall "
-            // Class message-tag is COBOL-2023's: §2002:14.1.2 SR2 and §2014:14.2.2 SR2 name "numeric, object, or pointer".
-            + edition.Edition.Cite("be of class numeric, object, or pointer", "be of class numeric, message-tag, object, or pointer",
-                y2002: "be of class numeric, object, or pointer", y2014: "be of class numeric, object, or pointer")
-            + $" ({EditionInfo.Designated(edition.Edition.CiteFrom2002("§2002:14.1.2 SR2", "§2023:14.2.2 SR2", y2014: "§2014:14.2.2 SR2"))})");
+        // Class message-tag is COBOL-2023's: §2002:14.1.2 SR2 and §2014:14.2.2 SR2 name "numeric, object, or pointer".
+        edition.Error(DiagnosticArms.ByValueFormalClass.ValueFormalParameterClassClassNumeric, where, written,
+            OperandClass.ClassNameOf(item));
     }
 
     /// <summary>§2023:14.2.1's using-phrase prints OPTIONAL only inside the BY REFERENCE alternative
     /// (<c>{ [BY REFERENCE] { [OPTIONAL] data-name-1 }… | BY VALUE { data-name-1 }… }…</c>): after a BY VALUE phrase,
     /// <c>OPTIONAL LY</c> continues the BY VALUE alternative, which has no OPTIONAL.</summary>
     public void OptionalNeedsByReference(string written) =>
-        edition.Error(DiagnosticCatalog.ProcedureHeaderParameter,
-            $"{where}: formal parameter '{written}' is written OPTIONAL after a BY VALUE phrase — the OPTIONAL word "
-            + "belongs to the BY REFERENCE alternative of the using-phrase only (ISO §2023:14.2.1)");
+        edition.Error(DiagnosticArms.ProcedureHeaderParameter.FormalParameterWrittenOptionalAfterValue, where, written);
 }

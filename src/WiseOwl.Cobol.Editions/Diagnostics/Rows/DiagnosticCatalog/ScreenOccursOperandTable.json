@@ -12,5 +12,23 @@
   ],
   "citation": "ISO §2023:13.18.38.3 SR13 / §2023:13.18.25.3 SR3 / §2023:13.18.56.3 SR3 / §2023:13.18.61.3 SR4",
   "no1985Reason": "NoScreenSectionIn1985",
-  "doc": "COBOL9791: the table of a FROM, TO or USING operand does not match the screen item's."
+  "doc": "COBOL9791: the table of a FROM, TO or USING operand does not match the screen item's.",
+  "arms": [
+    {
+      "name": "ScreenItemTableIdentifierClauseTable",
+      "template": [
+        "{0}: the screen item is in a table, so the identifier '{1}' of the {2} clause shall be a table element written ",
+        "without subscripts ({3})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "ScreenItemTableClauseTwoSame",
+      "template": [
+        "{0}: the screen item is in a table of {1}, and '{2}' of the {3} clause is {4}; the two shall have the same number of ",
+        "dimensions and of occurrences in each ({5})"
+      ],
+      "citations": []
+    }
+  ]
 }

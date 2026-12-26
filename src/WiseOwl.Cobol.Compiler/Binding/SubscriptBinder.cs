@@ -134,13 +134,8 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
         if (refs.Probing) return true;   // R30 purity: a probe never diagnoses
         if (!refs.ReportOnce(reference) || CountIsUndecided(table)) return true;
         string subject = table.DisplayName;
-        data.Edition.Error(DiagnosticCatalog.SubscriptCountMismatch,
-            $"'{reference.Text}': the table '{subject}' sits inside {enclosing} enclosing OCCURS "
-            + $"clause{(enclosing == 1 ? "" : "s")}, so the SORT subject writes {enclosing} subscript"
-            + $"{(enclosing == 1 ? "" : "s")}, outermost first, and none for '{subject}' itself — the level the "
-            + $"statement sorts; ALL may stand as the rightmost one; {written} written "
-            + $"({data.Edition.Edition.CiteRuleFrom2002("§2002:8.4.1.2.2 SR3, SR5 d), SR6", "§2023:8.4.2.3.3 SR3, SR5 e), SR6", y2014: "§2014:8.4.1.2.2 SR3, SR5 e), SR6")}; "
-            + $"{data.Edition.Edition.CiteFrom2002("§2002:14.8.36.2 SR13", "§2023:14.9.40.3 SR13", y2014: "§2014:14.9.36.2 SR13")}).");
+        data.Edition.Error(DiagnosticArms.SubscriptCountMismatch.TableSitsInsideEnclosingOccursClause, reference.Text, subject, enclosing,
+            enclosing == 1 ? "" : "s", enclosing == 1 ? "" : "s", written);
         return true;
     }
 
@@ -154,10 +149,8 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
         if (!data.Edition.Edition.TableSortSubjectWritesRightmostAll || table.SubscriptArity < 2) return false;
         if (refs.Probing) return true;   // R30 purity: a probe never diagnoses
         if (!refs.ReportOnce(reference)) return true;
-        data.Edition.Error(DiagnosticCatalog.TableSortSubjectRightmostAll,
-            $"'{reference.Text}': the table '{table.DisplayName}' is subject to {table.SubscriptArity} "
-            + "levels of OCCURS clauses, and at COBOL-2002 the SORT subject writes a subscript for every level with the word ALL "
-            + "as the rightmost (ISO §2002:14.8.36.2 SR13); write ALL where the sorted level's subscript goes.");
+        data.Edition.Error(DiagnosticArms.TableSortSubjectRightmostAll.TableSubjectLevelsOccursClausesAt, reference.Text,
+            table.DisplayName, table.SubscriptArity);
         return true;
     }
 
@@ -208,8 +201,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
         // R30 purity: a probe never diagnoses; one report per written reference (ReportOnce).
         if (refs.Probing) return true;
         if (!refs.ReportOnce(reference)) return true;
-        data.Edition.Error(DiagnosticCatalog.EmptyParenthesesOnDataReference,
-            $"'{reference.Text}': " + EmptyParenthesesMessage(data.Edition.Edition));
+        data.Edition.Error(DiagnosticArms.EmptyParenthesesOnDataReference.ParenthesesNothingInsideThemFollowDataReference, reference.Text);
         return true;
     }
 
@@ -256,40 +248,13 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
         string text = reference.Text;
         string subject = item.DisplayName;
         if (written == 0)
-            data.Edition.Error(DiagnosticCatalog.TableElementNotSubscripted,
-                $"'{text}': '{subject}' is a table element — its description contains, or is subordinate to, "
-                + $"{arity} OCCURS clause{(arity == 1 ? "" : "s")} — and "
-                + data.Edition.Edition.CiteRule(
-                    "§1985:IV.4.3.8.2.3 SR4 requires that \"Each table element reference must be subscripted\" outside four contexts "
-                    + "(a USE FOR DEBUGGING statement, a SEARCH subject, a REDEFINES clause, an OCCURS KEY IS phrase)",
-                    "§2023:8.4.2.3.3 SR5 requires \"Each table element reference shall be subscripted\" outside seven contexts "
-                    + "(a SEARCH subject, a REDEFINES clause, an OCCURS KEY IS phrase, a SORT key or table subject, a screen "
-                    + "FROM/TO/USING phrase, a SUM addend)",
-                    y2002: "§2002:8.4.1.2.2 SR5 requires \"Each table element reference shall be subscripted\" outside seven contexts "
-                    + "(a SEARCH subject, a REDEFINES clause, an OCCURS KEY IS phrase, a SORT key or table subject, a screen "
-                    + "FROM/TO/USING phrase, a SUM addend)",
-                    y2014: "§2014:8.4.1.2.2 SR5 requires \"Each table element reference shall be subscripted\" outside seven contexts "
-                    + "(a SEARCH subject, a REDEFINES clause, an OCCURS KEY IS phrase, a SORT key or table subject, a screen "
-                    + "FROM/TO/USING phrase, a SUM addend)")
-                + $", none of which this is. Write {arity} subscript{(arity == 1 ? "" : "s")}, "
-                + "outermost first.");
+            data.Edition.Error(DiagnosticArms.TableElementNotSubscripted.TableElementDescriptionContainsSubordinateOccurs, text, subject,
+                arity, arity == 1 ? "" : "s", arity == 1 ? "" : "s");
         else if (arity == 0)
-            data.Edition.Error(DiagnosticCatalog.SubscriptOnNonTableItem,
-                $"'{text}': a subscript is written on '{subject}', whose data description entry neither "
-                + "contains an OCCURS clause nor is subordinate to one, so no subscript may be written on it "
-                + $"({data.Edition.Edition.CiteRuleByChain("§2023:8.4.2.3.3 SR2",
-                    y2002: "§2002:8.4.1.2.2 SR2",
-                    y2014: "§2014:8.4.1.2.2 SR2")}). For a character span write the reference-modification colon form "
-                + $"instead — '{subject} (1:n)' ({data.Edition.Edition.Cite("§1985:IV.4.3.8.4", "§2023:8.4.3.3",
-                    y2002: "§2002:8.4.2.3",
-                    y2014: "§2014:8.4.2.3")}).");
+            data.Edition.Error(DiagnosticArms.SubscriptOnNonTableItem.SubscriptWrittenWhoseDataDescriptionEntry, text, subject);
         else
-            data.Edition.Error(DiagnosticCatalog.SubscriptCountMismatch,
-                $"'{text}': {written} subscript{(written == 1 ? "" : "s")} written, but the description of "
-                + $"'{subject}' contains {arity} OCCURS clause{(arity == 1 ? "" : "s")}; "
-                + data.Edition.Edition.CiteRuleByChain("§2023:8.4.2.3.3 SR3", y2002: "§2002:8.4.1.2.2 SR3", y2014: "§2014:8.4.1.2.2 SR3")
-                + " requires one subscript per OCCURS clause, written in the order of successively less inclusive "
-                + "dimensions of the table.");
+            data.Edition.Error(DiagnosticArms.SubscriptCountMismatch.SubscriptWrittenDescriptionContainsOccursClause, text, written,
+                written == 1 ? "" : "s", subject, arity, arity == 1 ? "" : "s");
         return true;
     }
 
@@ -413,13 +378,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     {
         if (WrittenQualifiedName.Of(reference) is not { } written || CobolNames.Same(written.Name, item.CobolName ?? "")
             || !item.Level88Entries.Any(c => CobolNames.Same(c.Name, written.Name)) || !SubscriptSegmentsOf(group).Any(IsAllSegment)) return false;
-        data.Edition.Error(DiagnosticCatalog.NotASubscript, $"'{reference.Text}': the subscript ALL is written for the condition-name "
-            + $"{written.Name}: " + data.Edition.Edition.CiteRule(
-                "§1985:IV.4.3.8.2.3 SR7 — the subscript ALL \"may not be used when condition-name-1 is specified\"",
-                "§2023:8.4.2.3.3 SR7 — \"ALL shall not be specified if qualified-condition-name-1 is specified\"",
-                y2002: "§2002:8.4.1.2.2 SR7 — \"ALL shall not be specified if qualified-condition-name-1 is specified\"",
-                y2014: "§2014:8.4.1.2.2 SR7 — \"ALL shall not be specified if qualified-condition-name-1 is specified\"")
-            + ". Write the occurrence you mean.");
+        data.Edition.Error(DiagnosticArms.NotASubscript.SubscriptAllWrittenConditionNameWrite, reference.Text, written.Name);
         return true;
     }
 
@@ -507,9 +466,9 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
         using var _ = data.Edition.At(expr);
         string where = $"the subscript '{WrittenSource.Of(expr)}'";
         if (signed)
-            data.Edition.Error(DiagnosticCatalog.IntegerOperandSigned, IntegerOperandRules.SignMessage(where, integer.Subject, data.Edition.DialectLevel));
+            data.Edition.Error(DiagnosticArms.IntegerOperandSigned.UnsignedNoRuleFormatPermitsSign, where, integer.Subject);
         else
-            data.Edition.Error(DiagnosticCatalog.IntegerOperandZero, IntegerOperandRules.ZeroMessage(where, integer.Subject, data.Edition.DialectLevel));
+            data.Edition.Error(DiagnosticArms.IntegerOperandZero.NonzeroNoRuleFormatPermitsZero, where, integer.Subject);
     }
 
     /// <summary>The first <c>dataReference</c> operand of <paramref name="node"/> whose spelling is an index-name, found without
@@ -556,11 +515,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
         foreach (var (t, decl) in indexNames)
         {
             if (DeclaredInHierarchy(item, decl)) continue;
-            data.Edition.Error(DiagnosticCatalog.IndexNameNotInTable,
-                $"'{item.DisplayName}' subscripted by the index-name '{t.Text}', which is not in the INDEXED BY "
-                + $"phrase of any OCCURS clause in this item's hierarchy ({data.Edition.Edition.CiteRule("§1985:IV.4.3.8.2.3 SR3", "§2023:8.4.2.3.3 SR4",
-                    y2002: "§2002:8.4.1.2.2 SR4",
-                    y2014: "§2014:8.4.1.2.2 SR4")})");
+            data.Edition.Error(DiagnosticArms.IndexNameNotInTable.SubscriptedIndexNameNotIndexedPhrase, item.DisplayName, t.Text);
         }
     }
 
@@ -590,10 +545,9 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
             + $"and an index-name is no operand of an arithmetic expression ({EditionInfo.Designated(ed.NotArithmetic())}; "
             + $"{ed.AdmitsIndexNameOnly()} as a subscript, in PERFORM/SEARCH VARYING, in SET, or in a relation condition)";
         if (data.Edition.Permissive)
-            data.Edition.Warning(DiagnosticCatalog.IndexNameContext, $"{what}; accepted under --permissive, computing the occurrence number");
+            data.Edition.Warning(DiagnosticArms.IndexNameContext.AcceptedUnderPermissiveComputingOccurrenceNumber, what);
         else
-            data.Edition.Error(DiagnosticCatalog.IndexNameContext,
-                $"{what}. Write the index-name alone, or {name} + or - an integer, or SET a data item to the index first (SET data-item TO {name})");
+            data.Edition.Error(DiagnosticArms.IndexNameContext.WriteIndexNameAloneIntegerSet, what, name);
     }
 
 }

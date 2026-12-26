@@ -35,9 +35,7 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
     {
         if (count <= 1) return true;
         if (refs.ReportOnce(writtenAt))   // R30 purity: a probe never diagnoses
-            data.Edition.Error(DiagnosticCatalog.RefModOfRefMod,
-                $"'{name}' carries {count} reference modifications; a reference-modified item cannot itself "
-                + $"be reference-modified ({data.Edition.Edition.CiteRule("§1985:IV.4.3.8.4.2", "§2023:8.4.3.3.3 SR3", "§2002:8.4.2.3.2 SR3", "§2014:8.4.2.3.2 SR3")}). Compose the positions into one modifier instead.");
+            data.Edition.Error(DiagnosticArms.RefModOfRefMod.CarriesReferenceModificationsReferenceModifiedItem, name, count);
         return false;
     }
 
@@ -57,8 +55,7 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
         if (RefModExclusion(described, data.Edition.Edition) is { } why)
         {
             if (refs.ReportOnce(reference))   // R30 purity: a probe never diagnoses
-                data.Edition.Error(DiagnosticCatalog.RefModIdentifierNotPermitted,
-                    $"'{reference.Text}': reference modification of {why} is not permitted ({EditionInfo.Designated(RefModIdentifierRule(data.Edition.Edition))})");
+                data.Edition.Error(DiagnosticArms.RefModIdentifierNotPermitted.ReferenceModificationNotPermitted, reference.Text, why);
             refusal = RefResolution.Refused(reference.Text);
             return null;
         }
@@ -93,8 +90,7 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
         if (!ScreenRefModCount(written.Count, writtenAt, what)) return null;
         if (RefModExclusion(inner.Item, data.Edition.Edition) is { } why)
         {
-            data.Edition.Error(DiagnosticCatalog.RefModIdentifierNotPermitted,
-                $"'{what}': reference modification of {why} is not permitted ({EditionInfo.Designated(RefModIdentifierRule(data.Edition.Edition))})");
+            data.Edition.Error(DiagnosticArms.RefModIdentifierNotPermitted.ReferenceModificationNotPermitted, what, why);
             return null;
         }
         return ReadRefMod(written[0], out _) is { } spec && ScreenRefModLiterals(writtenAt, FixedPositionCount(inner.Item), spec, written[0].Start.Line, what)
@@ -358,13 +354,8 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
         {
             // R30 purity: a probe never diagnoses; one report per written modifier (ReportOnce).
             if (refs.ReportOnce(rmp))
-                data.Edition.Error(DiagnosticCatalog.RefModLeftmostPositionOmitted,
-                    $"'{WrittenSource.Of(rmp).Trim()}': a reference modifier is written ( leftmost-position : "
-                    + "[ length ] ) and only the length may be omitted, so the colon cannot lead ("
-                    + data.Edition.Edition.CiteRule("§1985:IV.4.3.8.4.2", "§2023:8.4.3.3.2",
-                        y2002: "§2002:8.4.2.3.1",
-                        y2014: "§2014:8.4.2.3.1") + "). Write "
-                    + "the leftmost position explicitly, for example (1:2).");
+                data.Edition.Error(DiagnosticArms.RefModLeftmostPositionOmitted.ReferenceModifierWrittenLeftmostPositionLength,
+                    WrittenSource.Of(rmp).Trim());
             return null;
         }
         // The length is bound whatever became of the leftmost position: each reports its own fault.

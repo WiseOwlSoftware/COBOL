@@ -44,18 +44,8 @@ internal static class CompilationGroupRules
                 if (!contained.TryAdd(c.Name, c))
                 {
                     using var _ = edition.At(sources.NameOf(c));
-                    edition.Error(DiagnosticCatalog.DuplicateContainedProgramName,
-                        $"program '{c.WrittenName}' contained in '{root.WrittenName}' repeats the name of another program "
-                        + $"contained in '{root.WrittenName}' — "
-                        + edition.Edition.Cite(
-                            "when two programs in a run unit are identically named, at least one of them must be directly or indirectly "
-                            + "contained within another separately compiled program which does not contain the other (§1985:X.1.3.8.1)",
-                            "the names assigned to programs that are contained directly or indirectly within the same outermost program "
-                            + "shall be unique within that outermost program (ISO §2023:8.4.6.3)",
-                            y2002: "the names assigned to programs that are contained directly or indirectly within the same outermost program "
-                            + "shall be unique within that outermost program (ISO §2002:8.4.5.2)",
-                            y2014: "the names assigned to programs that are contained directly or indirectly within the same outermost program "
-                            + "shall be unique within that outermost program (ISO §2014:8.4.5.2)"));
+                    edition.Error(DiagnosticArms.DuplicateContainedProgramName.ProgramContainedRepeatsNameAnotherProgram, c.WrittenName,
+                        root.WrittenName);
                 }
         }
 
@@ -98,11 +88,9 @@ internal static class CompilationGroupRules
             string kind = proto.IsFunction ? "function" : "program";
             // Descriptions that differ are reported at the prototype's entry; any other difference at the prototype's name.
             using var _ = mismatch?.Described is { } entry ? edition.At(entry.ReferenceSite) : edition.At(sources.NameOf(proto));
-            edition.Error(DiagnosticCatalog.PrototypeDefinitionSignatureMismatch,
-                $"{kind} prototype '{proto.Name}' and the {kind} {(definition.IsPrototype ? "prototype" : "definition")} '{definition.Name}' share the "
-                + $"externalized name \"{proto.ExternalizedName}\" but not a signature: they differ first in {difference}; "
-                + "the signatures of these two compilation units shall be the same (ISO "
-                + $"§2023:10.6.2 {(proto.IsFunction ? "SR3" : "SR2")}; §2023:8.13; §2023:13.7.3 SR2)");
+            edition.Error(DiagnosticArms.PrototypeDefinitionSignatureMismatch.TheyDifferFirstSignaturesTwoCompilation, kind, proto.Name,
+                definition.IsPrototype ? "prototype" : "definition", definition.Name, proto.ExternalizedName, difference,
+                proto.IsFunction ? "SR3" : "SR2");
         }
 
     }
@@ -123,9 +111,8 @@ internal static class CompilationGroupRules
             using var functionAt = edition.At(sources.NameOf(u));   // the FUNCTION-ID word: a group-level pass has no walker cursor
             if (binders.Of(u).Data.Linkage.Returning is null)
             {
-                edition.Error(DiagnosticCatalog.FunctionIdReturningRequired,
-                    $"FUNCTION-ID '{u.WrittenName}': the RETURNING phrase shall be specified in a function {(u.IsPrototype ? "prototype" : "definition")} "
-                    + "(" + edition.Edition.CiteRuleFrom2002("§2002:14.1.2 SR3", "§2023:14.2.2 SR3", "§2014:14.2.2 SR3") + ") — the function cannot deliver a result without it");
+                edition.Error(DiagnosticArms.FunctionIdReturningRequired.ReturningPhraseSpecifiedFunctionFunctionCannot, u.WrittenName,
+                    u.IsPrototype ? "prototype" : "definition");
                 // Every activation of the function is this refusal's cascade (UdfBinder.UdfActivate).
                 edition.NoteEntryRefusalReported(u);
             }
@@ -139,10 +126,8 @@ internal static class CompilationGroupRules
         answers.CheckPropertySpecifiers((entry, word, externalized) =>
         {
             using var at = edition.At(entry);
-            edition.Error(DiagnosticCatalog.RepositorySpecifierUnanswered,
-                $"REPOSITORY PROPERTY {word}{(externalized is null ? "" : $" AS \"{externalized}\"")} names no property: no class or interface "
-                + $"declared in the same REPOSITORY paragraph has an accessor of the property \"{externalized ?? word}\", in the compilation group "
-                + $"or in the external repository — {edition.Edition.CiteRule("§2023:12.3.8.3 SR16", "§2023:12.3.8.3 SR16", y2002: "§2002:12.2.7.2 SR16", y2014: "§2014:12.3.7.2 SR16")}");
+            edition.Error(DiagnosticArms.RepositorySpecifierUnanswered.NoClassInterfaceDeclaredSameRepository, word,
+                externalized is null ? "" : $" AS \"{externalized}\"", externalized ?? word);
         });
     }
 }

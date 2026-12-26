@@ -8,5 +8,23 @@
     "defined by a national literal-7 defines one with usage display."
   ],
   "citation": "ISO §2023:12.3.7.3 SR28",
-  "no1985Reason": "No1985National"
+  "no1985Reason": "No1985National",
+  "arms": [
+    {
+      "name": "CurrencySymbolPictureDefinedLiteral7",
+      "template": [
+        "{0}: the currency symbol of PICTURE {1} is defined by a{2} literal-7 of a CURRENCY SIGN clause (written, or implied ",
+        "for '$' from COBOL-2014), so it may be used only to define a numeric-edited item with usage {3}, not one with USAGE ",
+        "{4} ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:12.2.6.2 SR24",
+          "later": "§2023:12.3.7.3 SR28",
+          "y2002": "§2002:12.2.6.2 SR24",
+          "y2014": "§2014:12.3.6.2 SR28"
+        }
+      ]
+    }
+  ]
 }

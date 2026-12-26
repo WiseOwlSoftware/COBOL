@@ -105,35 +105,29 @@ internal sealed partial class IntegerOperandConstants(EditionContext edition, Sy
                 // clause's own exception is the ONE table IntegerOperandPass asks of a written literal.
                 if (k.IsSigned)
                 {
-                    edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: {what} '{word}' stands for the signed literal "
-                        + $"{k.Text}: an integer-n shall be unsigned ({edition.Edition.CiteRule("§2023:5.5", "§2023:5.5", y2002: "§2002:5.4", y2014: "§2014:5.5")} 1), with {edition.Edition.Cite("§2023:13.10.4 GR1", "§2023:13.10.4 GR1", y2002: "§2002:13.9.3 GR1", y2014: "§2014:13.10.3 GR1")}'s substitution as if the "
-                        + "literal were written)");
+                    edition.Error(DiagnosticArms.ConstantEntryRule.StandsSignedLiteralIntegerNUnsigned, where, what, word, k.Text);
                     return null;
                 }
                 if (kv == 0 && IntegerOperandRules.Classify(operand, edition.DialectLevel).Kind
                         == IntegerSlotKind.NonZero)
                 {
-                    edition.Error(DiagnosticCatalog.IntegerOperandZero, IntegerOperandRules.ZeroMessage(
-                        where, $"{what} '{word}', which stands for the integer 0,", edition.DialectLevel));
+                    edition.Error(DiagnosticArms.IntegerOperandZero.StandsInteger0NonzeroNoRule, where, what, word);
                     return null;
                 }
                 return it;
             }
-            edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: {what} '{word}' shall be "
-                + $"an INTEGER constant-name ({edition.Edition.CiteRule("§2023:13.10.3 SR2", "§2023:13.10.3 SR2", y2002: "§2002:13.9.2 SR2", y2014: "§2014:13.10.2 SR2")} — only an integer constant may specify an integer-n "
-                + "position)");
+            edition.Error(DiagnosticArms.ConstantEntryRule.IntegerConstantNameOnlyIntegerConstant, where, what, word);
             return null;
         }
         if (symbols.Constants.IsFailedConstant(written)) return null;   // its own entry was reported
-        edition.Error(DiagnosticCatalog.ConstantEntryRule, ConstantEntryBinder.ConstantNamesExist(edition)
-            ? $"{where}: {what} '{word}' is not a defined constant-name — an integer-n position admits an integer "
-              + $"literal or an integer constant-name ({edition.Edition.CiteRule("§2023:5.5", "§2023:5.5", y2002: "§2002:5.4", y2014: "§2014:5.5")} 1) / {edition.Edition.Cite("§2023:13.10.3 SR2", "§2023:13.10.3 SR2", y2002: "§2002:13.9.2 SR2", y2014: "§2014:13.10.2 SR2")})"
-            : $"{where}: {what} '{word}' is not an integer literal — an integer-n position admits an integer literal "
-              + edition.Edition.Cite(
-                  "(§1985:III.2, \"integer must be a numeric literal which is an integer\"), and COBOL-85 has no constant-name to stand for one",
-                  $"({edition.Edition.CiteRule("§2023:5.5", "§2023:5.5", y2002: "§2002:5.4", y2014: "§2014:5.5")} 1)), and COBOL-85 has no constant-name to stand for one",
-                  y2002: "(ISO §2002:5.4 SR1), and COBOL-85 has no constant-name to stand for one",
-                  y2014: "(ISO §2014:5.5 SR1), and COBOL-85 has no constant-name to stand for one"));
+        if (ConstantEntryBinder.ConstantNamesExist(edition))
+            edition.Error(DiagnosticArms.ConstantEntryRule.NotDefinedConstantNameIntegerN, where, what, word);
+        else
+            edition.Error(DiagnosticArms.ConstantEntryRule.NotIntegerLiteralIntegerNPosition, where, what, word, edition.Edition.Cite(
+                      "(§1985:III.2, \"integer must be a numeric literal which is an integer\"), and COBOL-85 has no constant-name to stand for one",
+                      $"({edition.Edition.CiteRule("§2023:5.5", "§2023:5.5", y2002: "§2002:5.4", y2014: "§2014:5.5")} 1)), and COBOL-85 has no constant-name to stand for one",
+                      y2002: "(ISO §2002:5.4 SR1), and COBOL-85 has no constant-name to stand for one",
+                      y2014: "(ISO §2014:5.5 SR1), and COBOL-85 has no constant-name to stand for one"));
         return null;
     }
 
@@ -165,18 +159,13 @@ internal sealed partial class IntegerOperandConstants(EditionContext edition, Sy
                     // A signed literal keeps its sign, so X(K) with K AS +5 is refused as X(+5) is (§2023:13.10.4 GR1).
                     if (k is { Category: PicCategory.Numeric, IntegerText: { } it }) return "(" + (k.IsSigned ? k.Text : it) + ")";
                     if (diagnose)
-                        edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: '{word}' in the PICTURE "
-                            + $"repetition position shall be an INTEGER constant-name ({edition.Edition.CiteRule("§2023:13.10.3 SR2", "§2023:13.10.3 SR2", y2002: "§2002:13.9.2 SR2", y2014: "§2014:13.10.2 SR2")})");
+                        edition.Error(DiagnosticArms.ConstantEntryRule.PictureRepetitionPositionIntegerConstantName, where, word);
                     return "(1)";   // recovery shape — the compile has already failed
                 }
                 if (diagnose && !symbols.Constants.IsFailedConstant(repetition))
-                    edition.Error(DiagnosticCatalog.ConstantEntryRule, ConstantEntryBinder.ConstantNamesExist(edition)
-                        ? $"{where}: '{word}' in the PICTURE repetition position is not a defined constant-name (ISO "
-                          + $"{edition.Edition.Cite("§2023:13.18.40.3 SR6", "§2023:13.18.40.3 SR6", y2002: "§2002:13.16.38.2 SR7", y2014: "§2014:13.18.40.2 SR6")} — a repetition count is an unsigned nonzero integer, or an integer "
-                          + $"constant-name, {edition.Edition.Cite("§2023:13.10.3 SR2", "§2023:13.10.3 SR2", y2002: "§2002:13.9.2 SR2", y2014: "§2014:13.10.2 SR2")})"
-                        : $"{where}: '{word}' in the PICTURE repetition position is not an unsigned integer (ISO "
-                          + $"{edition.Edition.Cite("§2023:13.18.40.3 SR6", "§2023:13.18.40.3 SR6", y2002: "§2002:13.16.38.2 SR7", y2014: "§2014:13.18.40.2 SR6")} — a repetition count is an unsigned nonzero integer), and COBOL-85 has no "
-                          + "constant-name to stand for one");
+                    edition.Error(ConstantEntryBinder.ConstantNamesExist(edition)
+                        ? DiagnosticArms.ConstantEntryRule.PictureRepetitionPositionNotDefinedConstant
+                        : DiagnosticArms.ConstantEntryRule.PictureRepetitionPositionNotUnsignedInteger, where, word);
                 return "(1)";
             });
     }

@@ -29,6 +29,27 @@
           "y2014": null
         }
       ]
+    },
+    {
+      "name": "NotIntrinsicFunctionNameDefinesOne",
+      "template": [
+        "{0}: {1} is not an intrinsic-function-name — {cite0} defines one as \"a COBOL word that identifies a specific ",
+        "intrinsic function\", and the list of {cite1} has no {1}"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:8.3.1.1.5",
+          "later": "§2023:8.3.2.6",
+          "y2002": "§2002:8.3.1.1.5",
+          "y2014": "§2014:8.3.1.1.5"
+        },
+        {
+          "y1985": "§2002:8.11",
+          "later": "§2023:8.11",
+          "y2002": "§2002:8.11",
+          "y2014": "§2014:8.11"
+        }
+      ]
     }
   ]
 }

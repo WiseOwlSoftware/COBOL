@@ -9,5 +9,22 @@
   ],
   "citation": "ISO §2023:13.18.38.3 SR12",
   "no1985Reason": "NoScreenSectionIn1985",
-  "doc": "COBOL9790: more than two dimensions."
+  "doc": "COBOL9790: more than two dimensions.",
+  "arms": [
+    {
+      "name": "EntryTableDimensionsTableDescribedScreen",
+      "template": [
+        "{0}: the entry is in a table of {1} dimensions; a table described in a screen description entry has at most two ",
+        "({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:13.16.36.2 SR11",
+          "later": "§2023:13.18.38.3 SR12",
+          "y2002": "§2002:13.16.36.2 SR11",
+          "y2014": "§2014:13.18.38.2 SR12"
+        }
+      ]
+    }
+  ]
 }

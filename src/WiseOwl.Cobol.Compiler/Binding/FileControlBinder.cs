@@ -113,8 +113,8 @@ public sealed class FileControlBinder
                 && grp.fileControlClauses().Select(static c => c.fileReserveClause()).LastOrDefault(static r => r is not null) is { } reserveAt)
             {
                 using var rsv2 = Edition.At(reserveAt);
-                Edition.Error(DiagnosticCatalog.ReserveOnLineSequentialFile, $"file '{name}': the RESERVE clause "
-                    + $"({WrittenSource.Of(reserveAt)}) may not be specified for a LINE SEQUENTIAL file (ISO §2023:12.4.5.2 SR12)");
+                Edition.Error(DiagnosticArms.ReserveOnLineSequentialFile.ReserveClauseMayNotSpecifiedLine, name,
+                    WrittenSource.Of(reserveAt));
             }
             // §2023:12.4.5.9.3 SR2: WITH LOCK ON MULTIPLE RECORDS shall not be specified for a sequentially-accessed
             // or sequential-organization file. The organization half is `FileModel.IsSequential` — the ONE
@@ -123,8 +123,7 @@ public sealed class FileControlBinder
             // copy of the enum pair that a future organization would have to be added to twice.
             if (file.LockMode is { Multiple: true }
                 && (file.AccessMode is FileAccessMode.Sequential || file.IsSequential))
-                Edition.Error(DiagnosticCatalog.LockMultipleOnSequentialFile, $"file '{name}': LOCK MODE … WITH LOCK ON MULTIPLE RECORDS may "
-                    + "not be specified for a sequential-access or sequential-organization file (ISO §2023:12.4.5.9.3 SR2)");
+                Edition.Error(DiagnosticArms.LockMultipleOnSequentialFile.LockModeLockMultipleRecordsMay, name);
             // ⛔ §2023:14.9.27.3 SR8 IS **NOT** CHECKED HERE, AND MUST NEVER BE RE-ADDED. It is a syntax rule of the
             // OPEN STATEMENT about file-name-1, which §2023:14.9.27.2's general format defines as the OPEN
             // statement's operand: BOTH disjuncts of its antecedent presuppose an OPEN ("if the sharing phrase
@@ -306,13 +305,8 @@ public sealed class FileControlBinder
             ?? IntegerOperandConstants.RecoveredIntegerOperand;
         if (file.ReserveAreas > WiseOwl.Cobol.Runtime.IO.IoAreaSizing.MaxInputOutputAreas)
         {
-            Edition.Error(DiagnosticCatalog.ReserveAreasBeyondLimit,
-                $"file '{file.CobolName}': RESERVE {file.ReserveAreas} AREAS exceeds this implementation's limit of "
-                + $"{WiseOwl.Cobol.Runtime.IO.IoAreaSizing.MaxInputOutputAreas} input-output areas ("
-                + Edition.Edition.CiteRule("§1985:VII.2.9.3 GR1, which makes the number of input-output areas allocated equal to integer-1",
-                    "§2023:4.2.15",
-                    y2002: "§2002:3.1.13",
-                    y2014: "§2014:3.2.14") + ")");
+            Edition.Error(DiagnosticArms.ReserveAreasBeyondLimit.ReserveAreasExceedsImplementationLimitInput, file.CobolName,
+                file.ReserveAreas, WiseOwl.Cobol.Runtime.IO.IoAreaSizing.MaxInputOutputAreas);
             file.ReserveAreas = IntegerOperandConstants.RecoveredIntegerOperand;
         }
     }
@@ -343,11 +337,8 @@ public sealed class FileControlBinder
         {
             file.RecordDelimiter = CobolNames.UpperFold(rd.cobolWord().GetText());
             if (!RecordDelimiterNames.IsName(file.RecordDelimiter))
-                Edition.Error(DiagnosticCatalog.RecordDelimiterNameUndefined,
-                    $"file '{file.CobolName}': RECORD DELIMITER IS {file.RecordDelimiter} names no method — the implementor-names "
-                    + $"of the clause are {string.Join(" and ", RecordDelimiterNames.Names)} ("
-                    + Edition.Edition.Cite("§1985:VII.2.8.4 GR3", "§2023:12.4.5.11.3 SR2", y2002: "§2002:12.3.4.11.2 SR2", y2014: "§2014:12.4.4.10.2 SR2")
-                    + ")");
+                Edition.Error(DiagnosticArms.RecordDelimiterNameUndefined.RecordDelimiterNamesNoMethodImplementor, file.CobolName,
+                    file.RecordDelimiter, string.Join(" and ", RecordDelimiterNames.Names));
         }
     }
 
@@ -375,12 +366,8 @@ public sealed class FileControlBinder
         {
             using var _ = Edition.At(at);
             string subject = first.IsSortMerge ? "Each sort or merge file described" : first.IsReportFile ? "Each report file described" : "Each file-name";
-            Edition.Error(DiagnosticCatalog.FileNameSelectedTwice, $"file-name '{first.CobolName}' is specified in a second "
-                + "SELECT clause; "
-                + Edition.Edition.CiteRule($"{SelectRule1985(first)}: \"{subject} in the Data Division must be specified only once in the FILE-CONTROL paragraph.\"",
-                    "§2023:12.4.5.2 SR2: \"A given file-name may be specified in only one SELECT clause within a factory, function, object, or program.\"",
-                    y2002: "§2002:12.3.4.2 SR2: \"A given file-name may be specified in only one SELECT clause within a factory, function, object, or program.\"",
-                    y2014: "§2014:12.4.4.2 SR2: \"A given file-name may be specified in only one SELECT clause within a factory, function, object, or program.\""));
+            Edition.Error(DiagnosticArms.FileNameSelectedTwice.FileNameSpecifiedSecondSelectClause, first.CobolName, SelectRule1985(first),
+                subject);
         }
     }
 
@@ -405,10 +392,7 @@ public sealed class FileControlBinder
         else if (file.Organization is FileOrganization.LineSequential)
         {
             using var at = Edition.At(file.RecordDelimiterAt);
-            Edition.Error(DiagnosticCatalog.RecordDelimiterNameUndefined,
-                $"file '{name}': RECORD DELIMITER IS {word} names the record sequential method, the 4-byte length prefix, and the "
-                + "file's ORGANIZATION clause writes LINE SEQUENTIAL, whose records end at the line delimiter (§2023:9.1.7.2); "
-                + "a line sequential file takes RECORD DELIMITER IS LINE-SEQUENTIAL or no RECORD DELIMITER clause");
+            Edition.Error(DiagnosticArms.RecordDelimiterNameUndefined.RecordDelimiterNamesRecordSequentialMethod, name, word);
         }
     }
 

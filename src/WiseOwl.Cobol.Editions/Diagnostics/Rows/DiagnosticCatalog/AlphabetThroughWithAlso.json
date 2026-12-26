@@ -19,5 +19,22 @@
     "The printed literal-phrase figure (§2023:12.3.7.2, folio 291, RENDERED) stacks the two inside ONE pair of square",
     "brackets with no choice indicators, and §2023:5.2.6.2 makes stacked bracket alternatives mutually exclusive.",
     "<c>\"A\" THRU \"C\" ALSO \"D\"</c> would otherwise compile clean and silently drop the ALSO operands."
+  ],
+  "arms": [
+    {
+      "name": "EntrySpecifiesBothThroughPhraseAlso",
+      "template": [
+        "{0}: the entry for {1} specifies both a THROUGH phrase and an ALSO phrase — the literal-phrase general format offers ",
+        "them as alternatives within one pair of brackets ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.4.5.2; §1985:IV.2.1.4",
+          "later": "§2023:12.3.7.2; §2023:5.2.6.2",
+          "y2002": "§2002:12.2.6.1; §2002:5.1.5.1",
+          "y2014": "§2014:12.3.6.1; §2014:5.2.5.1"
+        }
+      ]
+    }
   ]
 }

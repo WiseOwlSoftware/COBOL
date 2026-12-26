@@ -41,6 +41,26 @@
           "y2014": "§2014:13.18.42.2 SR4"
         }
       ]
+    },
+    {
+      "name": "PropertyClausePropertyClauseMaySpecified",
+      "template": [
+        "{0}: the PROPERTY clause {1}{2}; the PROPERTY clause may be specified only in the working-storage section of a ",
+        "factory definition or an instance definition ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:13.16.40.2 SR1",
+          "later": "§2023:13.18.42.3 SR1",
+          "y2002": "§2002:13.16.40.2 SR1",
+          "y2014": "§2014:13.18.42.2 SR1"
+        }
+      ]
+    },
+    {
+      "name": "PropertySubject",
+      "template": "{0}: property subject '{1}'{2}: {3}",
+      "citations": []
     }
   ]
 }

@@ -17,5 +17,22 @@
     "description entries): \"The GLOBAL clause shall not be specified in a factory definition, an instance",
     "definition, or a method definition.\" (ISO §2023:13.18.27.3 SR4). A class contains no programs, so a global name",
     "declared in one would have nothing to be global to; program-to-class sharing is EXTERNAL only."
+  ],
+  "arms": [
+    {
+      "name": "SpecifiesGlobalClauseGlobalClauseNot",
+      "template": [
+        "{0}: the {1} '{2}' specifies the GLOBAL clause in {3} — \"The GLOBAL clause shall not be specified in a factory ",
+        "definition, an instance definition, or a method definition.\" ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.18.27.3 SR4",
+          "later": "§2023:13.18.27.3 SR4",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

@@ -57,11 +57,8 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
         {
             if (file.HasFd || ReferenceEquals(file, _namedByUnselected)) continue;   // (reported at the one description that no SELECT names)
             using var _ = Edition.At(file.EntryAt);
-            Edition.Error(DiagnosticCatalog.SelectWithoutFileDescription, $"file '{name}' is specified in a SELECT "
-                + "clause but has no file description entry (FD) or sort-merge file description entry (SD); "
-                + Edition.Edition.CiteRule(FileControlBinder.SelectRule1985(file), "§2023:12.4.5.2 SR3",
-                    y2002: "§2002:12.3.4.2 SR3",
-                    y2014: "§2014:12.4.4.2 SR3"));
+            Edition.Error(DiagnosticArms.SelectWithoutFileDescription.FileSpecifiedSelectClauseNoFile, name,
+                FileControlBinder.SelectRule1985(file));
         }
     }
 
@@ -104,16 +101,9 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
                 // built, so the entry's records resolve and the compile reports this one error rather than a
                 // cascade of undefined names (otherwise it would compile clean and run I-O against an
                 // empty assignment).
-                Edition.Error(DiagnosticCatalog.FileDescriptionWithoutSelect, $"file description entry '{name}' names "
-                    + "a file that no file control entry specifies; " + Edition.Edition.CiteRule(
-                        fd.fileDescriptionClauses()?.fileDescriptionClause().Any(c => c.reportClause() is not null) == true
-                            ? "§1985:XIII.2.3.3 SR2: \"Each report file described in the Data Division must be specified only once in "
-                              + "the FILE-CONTROL paragraph.\""
-                            : "§1985:VII.2.3.3 SR2 (§1985:VIII.2.3.3 SR2, §1985:IX.2.3.3 SR2): \"Each file-name in the Data Division must be "
-                              + "specified only once in the FILE-CONTROL paragraph.\"",
-                        "§2023:13.4.5.3 SR1: \"File-name-1 shall be specified in a file control entry.\"",
-                        y2002: "§2002:13.3.4.2 SR1: \"File-name-1 shall be specified in a file control entry.\"",
-                        y2014: "§2014:13.4.4.2 SR1: \"File-name-1 shall be specified in a file control entry.\"") + UndescribedCounterpart());
+                Edition.Error(fd.fileDescriptionClauses()?.fileDescriptionClause().Any(c => c.reportClause() is not null) == true
+                    ? DiagnosticArms.FileDescriptionWithoutSelect.FileDescriptionEntryNamesFileNo
+                    : DiagnosticArms.FileDescriptionWithoutSelect.FileDescriptionEntryNamesFileNoFile, name, UndescribedCounterpart());
                 file = new FileModel { CobolName = name, WrittenName = CobolWordRule.WrittenSpelling(fdName, name), KindUndecided = true };
                 _host.Symbols.Files.Declare(file, name, selected: false);
             }
@@ -180,14 +170,8 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
             if (file.IsReportFile && fd.dataDescriptionEntry() is { Length: > 0 } entries)
             {
                 using var forbidden = Edition.At(entries[0]);
-                Edition.Error(DiagnosticCatalog.ReportFileRecordEntry, $"file description entry '{name}' specifies a "
-                    + $"REPORT clause and has {entries.Length} record description or constant "
-                    + $"entr{(entries.Length == 1 ? "y" : "ies")} subordinate to it — "
-                    + Edition.Edition.CiteRule("§1985:XIII.3.2.3 SR4: \"No record description entries may follow the file description entry for a report file.\"",
-                        "§2023:13.4.5.3 SR8: \"No record description entries or constant entries shall be associated with the file description entry for a report file.\"",
-                        y2002: "§2002:13.3.4.2 SR7: \"No record description entries or constant entries shall be associated with the file description entry for a report file.\"",
-                        y2014: "§2014:13.4.4.2 SR7: \"No record description entries or constant entries shall be associated with the file description entry for a report file.\"")
-                    + " Remove them; the report's lines come from its REPORT SECTION description.");
+                Edition.Error(DiagnosticArms.ReportFileRecordEntry.FileDescriptionEntrySpecifiesReportClause, name, entries.Length,
+                    entries.Length == 1 ? "y" : "ies");
             }
             // §2023:13.16.3 SR7's FD half — every WRITTEN record of an EXTERNAL / GLOBAL FD has a data-name
             // (EntryClausePlacement). Before the implied record, which is not written.
@@ -211,13 +195,8 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
             if (_host.Symbols.IdentifyFile(sdNameCtx, report: true, NameReach.Own) is not { } sdFile)
             {
                 // ISO §2023:13.4.6.3 SR1 — the SD twin of the FD arm above.
-                Edition.Error(DiagnosticCatalog.FileDescriptionWithoutSelect, $"sort-merge file description entry "
-                    + $"'{sdName}' names a file that no file control entry specifies; " + Edition.Edition.CiteRule(
-                        "§1985:XI.2.3.3 SR1: \"Each sort or merge file described in the Data Division must be specified only once in "
-                        + "the FILE-CONTROL paragraph.\"",
-                        "§2023:13.4.6.3 SR1: \"File-name-1 shall be specified in a file control entry.\"",
-                        y2002: "§2002:13.3.5.2 SR1: \"File-name-1 shall be specified in a file control entry.\"",
-                        y2014: "§2014:13.4.5.2 SR1: \"File-name-1 shall be specified in a file control entry.\"") + UndescribedCounterpart());
+                Edition.Error(DiagnosticArms.FileDescriptionWithoutSelect.SortMergeFileDescriptionEntryNames, sdName,
+                    UndescribedCounterpart());
                 sdFile = new FileModel { CobolName = sdName, WrittenName = CobolWordRule.WrittenSpelling(sdNameCtx, sdName), KindUndecided = true };
                 _host.Symbols.Files.Declare(sdFile, sdName, selected: false);
             }
@@ -232,17 +211,7 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
             // error. It reads THIS entry's own records, so it needs nothing the clause loop below sets — unlike
             // the FD arm's MaterializeImpliedRecord, which reads the RECORD and REPORT(S) clauses and runs last.
             if (sdRecords.Count == 0)
-                Edition.Error(DiagnosticCatalog.FileDescriptionRecordRequired, $"sort-merge file description entry "
-                    + $"'{sdName}': one or more record description entries shall be associated with the sort-merge "
-                    + "file description entry " + Edition.Edition.Cite(
-                        "(§1985:XI.3.2.3 SR3) — a SORT or MERGE key is a data item within a record of this file, so there is "
-                        + "nothing for the KEY phrase to name.",
-                        "(ISO §2023:13.4.6.3 SR2) — a SORT or MERGE key is a data item within a "
-                        + "record of this file (§2023:14.9.40.3 SR6a), so there is nothing for the KEY phrase to name.",
-                        y2002: "(ISO §2002:13.3.5.2 SR2) — a SORT or MERGE key is a data item within a "
-                        + "record of this file (§2002:14.8.36.2 SR6a), so there is nothing for the KEY phrase to name.",
-                        y2014: "(ISO §2014:13.4.5.2 SR2) — a SORT or MERGE key is a data item within a "
-                        + "record of this file (§2014:14.9.36.2 SR6a), so there is nothing for the KEY phrase to name."));
+                Edition.Error(DiagnosticArms.FileDescriptionRecordRequired.OneMoreRecordDescriptionEntriesAssociated, sdName);
             foreach (var record in sdRecords) sdFile.AddRecord(record);   // linked as the FD's are, by LinkImplicitRecordAreasPass
             foreach (var clause in sd.sortMergeDescriptionClauses()?.sortMergeDescriptionClause() ?? [])
             {
@@ -271,9 +240,7 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
         Core.FileNameContext written, Antlr4.Runtime.IToken entryStart, string name, string entry, FileModel file, IReadOnlyList<DataItem> records)
     {
         if (!_host.Symbols.Files.DescribedEarlier(written, entryStart)) return false;
-        Edition.Error(DiagnosticCatalog.SpecialNameDeclaredTwice,
-            $"the file-name '{name}' is described a second time by this {entry} — no qualifier can tell the two descriptions "
-            + $"apart, so no reference to the file could uniquely identify one ({EditionInfo.Designated(Edition.Edition.Citation())}); the first stands");
+        Edition.Error(DiagnosticArms.SpecialNameDeclaredTwice.FileNameDescribedSecondTimeNo, name, entry);
         file.KindUndecided = true;
         foreach (var record in records) file.RecordOfRepeatedEntry(record);
         return true;
@@ -306,24 +273,20 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
         using var _ = Edition.At(clause);
         if (row.HomeEntry is not null)
         {
-            Edition.Error(DiagnosticCatalog.FileDescriptionClauseFormat, $"the {row.Name} ({WrittenSource.Of(clause)}) is "
-                + $"written in the file description entry for '{fdName}', but it is a clause of "
-                + $"{FileDescriptionFormats.HomeEntryOf(Edition.Edition, row, format, file.Organization)}, and no "
-                + $"{EditionInfo.Designated(FileDescriptionFormats.FormatCitation(Edition.Edition, format, file.Organization))} file description "
-                + "format contains it — write it in the SELECT entry for "
-                + $"'{fdName}'. It is not bound here, so it has no effect on the file.");
+            Edition.Error(DiagnosticArms.FileDescriptionClauseFormat.WrittenFileDescriptionEntryClauseNo, row.Name,
+                WrittenSource.Of(clause), fdName, FileDescriptionFormats.HomeEntryOf(Edition.Edition, row, format, file.Organization),
+                EditionInfo.Designated(FileDescriptionFormats.FormatCitation(Edition.Edition, format, file.Organization)));
             return false;
         }
         if ((row.FormatsIn(Edition.Edition) & format) == 0)
         {
             file.KindUndecided = true;
-            Edition.Error(DiagnosticCatalog.FileDescriptionClauseFormat, $"the {row.Name} ({WrittenSource.Of(clause)}) is not "
-                + $"a clause of {FileDescriptionFormats.Caption(Edition.Edition, format, file.Organization)} of the file description entry: file "
-                + $"'{fdName}' is {file.OrganizationFace(Edition.Edition)}"
-                + (format == FileDescriptionFormat.Report ? ", and its entry specifies a REPORT clause" : "")
-                + $", and {FileDescriptionFormats.BindingRule(Edition.Edition, format, file.Organization)}. "
-                + $"{FileDescriptionFormats.FormatCitation(Edition.Edition, format, file.Organization)} prints that format with only "
-                + $"the {FileDescriptionFormats.Admitted(Edition.Edition, format)}.");
+            Edition.Error(DiagnosticArms.FileDescriptionClauseFormat.FilePrintsFormatOnly, row.Name, WrittenSource.Of(clause),
+                FileDescriptionFormats.Caption(Edition.Edition, format, file.Organization), fdName, file.OrganizationFace(Edition.Edition),
+                format == FileDescriptionFormat.Report ? ", and its entry specifies a REPORT clause" : "",
+                FileDescriptionFormats.BindingRule(Edition.Edition, format, file.Organization),
+                FileDescriptionFormats.FormatCitation(Edition.Edition, format, file.Organization),
+                FileDescriptionFormats.Admitted(Edition.Edition, format));
             return false;
         }
         // §2023:13.4.5.3 SR4 (FORMATS 1 AND 3 — the formats a LINE SEQUENTIAL file can be written in): "neither the
@@ -336,11 +299,8 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
         if (file.LineSequentialPhraseWritten
             && (clause.blockContainsClause() is not null || clause.recordClause() is { } rc && rc.VARYING() is null))
         {
-            Edition.Error(DiagnosticCatalog.LineSequentialBlockOrRecordContains, $"file '{fdName}' is LINE SEQUENTIAL "
-                + $"and its file description entry specifies {WrittenSource.Of(clause)} — ISO §2023:13.4.5.3 SR4: \"If the LINE "
-                + "SEQUENTIAL phrase of the ORGANIZATION clause … is specified neither the BLOCK CONTAINS clause nor "
-                + "the RECORD CONTAINS clause shall be specified.\" A line sequential record ends at its line "
-                + "delimiter; remove the clause (RECORD IS VARYING remains available).");
+            Edition.Error(DiagnosticArms.LineSequentialBlockOrRecordContains.IfLineSequentialPhraseOrganizationClause, fdName,
+                WrittenSource.Of(clause));
             return false;
         }
         return true;
@@ -393,10 +353,7 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
                 FileOrganization.Indexed => "IX",
                 _ => "VII",
             };
-            Edition.Error(DiagnosticCatalog.FileDescriptionRecordRequired, $"file description entry '{fdName}': "
-                + $"no record description entry follows it; §1985:{module}.3.2.3 SR3: \"One or more record description "
-                + "entries must follow the file description entry.\" Write the file's record description entries "
-                + "after the FD.");
+            Edition.Error(DiagnosticArms.FileDescriptionRecordRequired.NoRecordDescriptionEntryFollows1985, fdName, module);
             file.RecordLessEntryRefused = true;
             return;
         }
@@ -405,11 +362,7 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
         // fallback for an unlocatable key was a run-time abort — the compiler announcing the SOURCE's error.
         if (file.Organization == FileOrganization.Indexed)
         {
-            Edition.Error(DiagnosticCatalog.FileDescriptionRecordRequired, $"file description entry '{fdName}': "
-                + "for an indexed file, one or more record description entries shall be associated with the file "
-                + "description entry (ISO §2023:13.4.5.3 SR7) — §2023:13.4.5.3 SR3's permission to omit them is withdrawn "
-                + "here, because the prime RECORD KEY shall reference a data item within a record description "
-                + "entry associated with this file (§2023:12.4.5.12.3 SR2).");
+            Edition.Error(DiagnosticArms.FileDescriptionRecordRequired.IndexedFileOneMoreRecordDescription, fdName);
             file.RecordLessEntryRefused = true;
             return;
         }
@@ -422,12 +375,8 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
         {
             file.RecordLessEntryRefused = true;
             if (file.RecordClauseRefused) return;   // the clause is written and its integer was refused there
-            Edition.Error(DiagnosticCatalog.RecordLessFdNoRecordSize, $"file description entry '{fdName}': it "
-                + "specifies no record description entries, so a RECORD clause establishing a maximum record size "
-                + "shall be specified (ISO §2023:13.4.5.3 SR3 a / §2023:13.18.43.3 SR1) — §2023:14.9.30.4 GR6 sizes this file's "
-                + "implied record description by \"the maximum size established by the RECORD clause\", and "
-                + $"{(max is null ? "no clause here establishes one" : $"the maximum established here is {max}")}. "
-                + "Write RECORD CONTAINS n CHARACTERS, or RECORD IS VARYING IN SIZE TO n CHARACTERS.");
+            Edition.Error(DiagnosticArms.RecordLessFdNoRecordSize.SpecifiesNoRecordDescriptionEntriesRecord, fdName,
+                max is null ? "no clause here establishes one" : $"the maximum established here is {max}");
             return;
         }
         var record = new DataItem
@@ -541,14 +490,10 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
             if (DialectBehaviors.IsActive(DialectBehavior.BlockContainsRangeOrdered, Edition.DialectLevel))
             {
                 if (integer2 <= integer1)
-                    Edition.Error(DiagnosticCatalog.FileClauseSizeRange, $"file '{fileName}': the BLOCK CONTAINS clause states "
-                        + $"{integer1} TO {integer2}; integer-2 shall be greater than integer-1 ("
-                        + Edition.Edition.CiteRuleFrom2002("§2002:13.16.10.2 SR1", "§2023:13.18.10.3 SR1", y2014: "§2014:13.18.10.2 SR1") + ")");
+                    Edition.Error(DiagnosticArms.FileClauseSizeRange.BlockContainsClauseStatesInteger2, fileName, integer1, integer2);
             }
             else if (integer2 < integer1)
-                Edition.Error(DiagnosticCatalog.FileClauseSizeRange, $"file '{fileName}': the BLOCK CONTAINS clause states "
-                    + $"{integer1} TO {integer2}; integer-1 and integer-2 are the minimum and maximum size of the physical record "
-                    + "(§1985:VII.3.3.3 GR4), and a minimum of " + integer1 + " exceeds a maximum of " + integer2);
+                Edition.Error(DiagnosticArms.FileClauseSizeRange.BlockContainsClauseStatesInteger1, fileName, integer1, integer2);
         }
         // §1985:VII.3.3.3 GR5: an external connector's BLOCK CONTAINS clauses "must have the same value for integer-1 and integer-2".
         if (values.All(v => v is not null))
@@ -696,16 +641,12 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
         if (alnumName is not null && alnumSet is null || natName is not null && natSet is null) return;
         if (alnumSet is { National: true })
         {
-            Edition.Error(DiagnosticCatalog.CodeSetClauseViolation, $"CODE-SET {alnumName}: alphabet-name-1 shall "
-                + "reference an alphabet that defines an ALPHANUMERIC coded character set — this alphabet is defined "
-                + "FOR NATIONAL (ISO §2023:13.18.13.3 SR1)");
+            Edition.Error(DiagnosticArms.CodeSetClauseViolation.AlphabetName1ReferenceAlphabetDefines, alnumName);
             return;
         }
         if (natSet is { National: false })
         {
-            Edition.Error(DiagnosticCatalog.CodeSetClauseViolation, $"CODE-SET {natName}: alphabet-name-2 shall "
-                + "reference an alphabet that defines a NATIONAL coded character set — this alphabet is alphanumeric "
-                + "(ISO §2023:13.18.13.3 SR2)");
+            Edition.Error(DiagnosticArms.CodeSetClauseViolation.AlphabetName2ReferenceAlphabetDefines, natName);
             return;
         }
         // SR3 — "one class only" when record description entries are associated and no SELECT WHEN clause is specified: a fact about the
@@ -725,16 +666,9 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
             if (set.Medium is CodeSetMedium.NotProvided && !Edition.Edition.CodeSetAdmitsLiteralAlphabet && set.Table is not null)
                 // §1985:VII.3.4.3 SR2 refuses a literal-phrase alphabet as a SYNTAX rule; the A.3 item 27 non-support is the
                 // later editions' reading of it (a 1985 alphabet has no UTF-8 / UCS-4 phrase, so this is the only 85 arm).
-                Edition.Error(DiagnosticCatalog.CodeSetClauseViolation, $"CODE-SET {name}: the alphabet-name clause it references "
-                    + "specifies the literal phrase; §1985:VII.3.4.3 SR2: \"The alphabet-name clause referenced by the CODE-SET "
-                    + "clause must not specify the literal phrase.\" Name an alphabet defined by STANDARD-1, STANDARD-2, NATIVE or "
-                    + "an implementor-name");
+                Edition.Error(DiagnosticArms.CodeSetClauseViolation.AlphabetNameClauseReferencesSpecifiesLiteral, name);
             else if (set.Medium is CodeSetMedium.NotProvided)
-                Edition.Error(DiagnosticCatalog.CodeSetClauseViolation, $"CODE-SET {name}: the {set.Phrase} coded "
-                    + "character set has no representation on the medium that WiseOwl COBOL provides, so the clause's conversion "
-                    + $"cannot be done ({Edition.Edition.Cite("§1985:C.3 item 8", "Annex A §2023:A.3 item 27", y2002: "Annex B §2002:B.3 item 11", y2014: "Annex A §2014:A.3 item 21")} ; "
-                    + "the conformance statement, DOC-A.3-27). The code sets provided on a medium are NATIVE, STANDARD-1, STANDARD-2, UCS-4, UTF-8, UTF-16 and "
-                    + "the ASCII and EBCDIC code-names");
+                Edition.Error(DiagnosticArms.CodeSetClauseViolation.CodedCharacterSetNoRepresentationMedium, name, set.Phrase);
             else if (set.Medium is CodeSetMedium.Translated)
                 // GR1/GR2 — the alphabet the medium's data is represented in, from the successful OPEN onwards.
                 file.CodeSetCorrespondence = set.MediumCorrespondence;

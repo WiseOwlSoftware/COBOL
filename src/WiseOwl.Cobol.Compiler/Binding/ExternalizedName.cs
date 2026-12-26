@@ -207,15 +207,10 @@ internal static class ExternalizedName
         if (!WiseOwl.Cobol.Runtime.ExternalizedNames.HasFormationSpaces(written)) return formed;
         if (formed.Length == 0 && zeroLengthRefused)
         {
-            edition.Error(DiagnosticCatalog.ExternalizedNameAllSpaces,
-                $"{where}: {tag} is all spaces, and an externalized name is formed without its leading and trailing "
-                + $"spaces, so it forms the zero-length name, which no CALL, CANCEL or INVOKE can name ({FormationRule(edition.Edition)}; "
-                + "the formation rule is documented as DOC-A.1-68)");
+            edition.Error(DiagnosticArms.ExternalizedNameAllSpaces.AllSpacesExternalizedNameFormedWithout, where, tag);
             return null;
         }
-        edition.Warning(DiagnosticCatalog.ExternalizedNameSpaces,
-            $"{where}: {tag} has leading or trailing spaces, which are not part of an externalized name — the name "
-            + $"externalized is \"{formed}\" ({FormationRule(edition.Edition)}; the formation rule is documented as DOC-A.1-68)");
+        edition.Warning(DiagnosticArms.ExternalizedNameSpaces.LeadingTrailingSpacesNotPartExternalized, where, tag, formed);
         return formed;
     }
 }

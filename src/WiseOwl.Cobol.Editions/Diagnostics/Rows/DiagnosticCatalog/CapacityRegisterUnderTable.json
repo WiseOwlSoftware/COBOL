@@ -22,5 +22,24 @@
     "places the register inside that outer table, so §2023:8.4.2.3.3 SR3/SR5 require a subscript that §2023:13.18.38.3",
     "SR31 forbids, and no reference form is writable. ⚠ A DETERMINATION — see ReferenceResolver.CapacityPlaceOf",
     "for the reading chosen and the reading rejected."
+  ],
+  "arms": [
+    {
+      "name": "CapacityRegisterItselfSubordinateTablePlaces",
+      "template": [
+        "'{0}': '{1}' is the CAPACITY register of '{2}', which is itself subordinate to a table, so {3} places the register ",
+        "inside that outer table. {rule0} then require one subscript per enclosing OCCURS clause, and {4} forbids subscripting ",
+        "data-name-3 — no reference form is writable. Name the register only on a dynamic-capacity table that has no table ",
+        "ancestor, or read the capacity with FUNCTION LENGTH over the subscripted inner table instead."
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:8.4.1.2.2 SR3 and SR5",
+          "later": "§2023:8.4.2.3.3 SR3 and SR5",
+          "y2002": "§2002:8.4.1.2.2 SR3 and SR5",
+          "y2014": "§2014:8.4.1.2.2 SR3 and SR5"
+        }
+      ]
+    }
   ]
 }

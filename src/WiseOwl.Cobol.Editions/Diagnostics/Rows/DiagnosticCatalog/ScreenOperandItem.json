@@ -12,5 +12,67 @@
   ],
   "citation": "ISO §2023:13.18.56.3 SR2 / §2023:13.18.61.3 SR3 / §2023:13.18.25.3 SR4",
   "no1985Reason": "NoScreenSectionIn1985",
-  "doc": "COBOL9787: the operand of FROM, TO or USING is a variable-length group, or is not defined in one of the four sections."
+  "doc": "COBOL9787: the operand of FROM, TO or USING is a variable-length group, or is not defined in one of the four sections.",
+  "arms": [
+    {
+      "name": "IdentifierClauseNamesScreenItemIdentifier",
+      "template": [
+        "{0}: the identifier '{1}' of the {2} clause names a screen item; identifier-1 shall be defined in the file, ",
+        "working-storage, local-storage, or linkage section ({3})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "OperandClauseNamesNoDataItem",
+      "template": [
+        "{0}: the operand '{1}' of the {2} clause names no data item of those sections; identifier-1 shall be defined in the ",
+        "file, working-storage, local-storage, or linkage section ({3})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "IdentifierClauseDefinedFileWorkingStorage",
+      "template": [
+        "{0}: the identifier '{1}' of the {2} clause shall be defined in the file, working-storage, local-storage, or linkage ",
+        "section ({3})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "IdentifierClauseVariableLengthGroup",
+      "template": "{0}: the identifier '{1}' of the {2} clause is a variable-length group ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2014:13.18.25.2 SR4",
+          "later": "§2023:13.18.25.3 SR4",
+          "y2002": "§2014:13.18.25.2 SR4",
+          "y2014": "§2014:13.18.25.2 SR4"
+        }
+      ]
+    },
+    {
+      "name": "IdentifierClauseVariableLengthGroup2",
+      "template": "{0}: the identifier '{1}' of the {2} clause is a variable-length group ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2014:13.18.56.2 SR2",
+          "later": "§2023:13.18.56.3 SR2",
+          "y2002": "§2014:13.18.56.2 SR2",
+          "y2014": "§2014:13.18.56.2 SR2"
+        }
+      ]
+    },
+    {
+      "name": "IdentifierClauseVariableLengthGroup3",
+      "template": "{0}: the identifier '{1}' of the {2} clause is a variable-length group ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2014:13.18.61.2 SR3",
+          "later": "§2023:13.18.61.3 SR3",
+          "y2002": "§2014:13.18.61.2 SR3",
+          "y2014": "§2014:13.18.61.2 SR3"
+        }
+      ]
+    }
+  ]
 }

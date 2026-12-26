@@ -32,6 +32,11 @@
         "({1}), not '{2}'"
       ],
       "citations": []
+    },
+    {
+      "name": "NotLocaleNameDeclaredSpecialNames",
+      "template": "{0}: '{1}' is not a locale-name declared by a SPECIAL-NAMES LOCALE clause ({2}){3}",
+      "citations": []
     }
   ]
 }

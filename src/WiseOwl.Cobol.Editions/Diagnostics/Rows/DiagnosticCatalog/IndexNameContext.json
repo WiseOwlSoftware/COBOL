@@ -116,6 +116,40 @@
           "y2014": "§2014:8.4.2.1.1"
         }
       ]
+    },
+    {
+      "name": "SubscriptPerformSearchVaryingSetRelation",
+      "template": [
+        "'{0}' is an index-name, which is not an identifier ({rule0}): {1} as a subscript, in PERFORM/SEARCH VARYING, in SET, ",
+        "or in a relation condition, and this position needs an identifier. SET a data item to the index first (SET data-item ",
+        "TO {0}) and reference the data item"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.5.8.3 SR13",
+          "later": "§2023:8.4.3.1.2",
+          "y2002": "§2002:8.4.2.1.1",
+          "y2014": "§2014:8.4.2.1.1"
+        }
+      ]
+    },
+    {
+      "name": "AcceptedUnderPermissiveComputingOccurrenceNumber",
+      "template": "{0}; accepted under --permissive, computing the occurrence number",
+      "citations": []
+    },
+    {
+      "name": "SetDataItemIndexFirstSet",
+      "template": "{0}. SET a data item to the index first (SET data-item TO {1})",
+      "citations": []
+    },
+    {
+      "name": "WriteIndexNameAloneIntegerSet",
+      "template": [
+        "{0}. Write the index-name alone, or {1} + or - an integer, or SET a data item to the index first (SET data-item TO ",
+        "{1})"
+      ],
+      "citations": []
     }
   ]
 }

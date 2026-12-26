@@ -17,5 +17,55 @@
   "doc": [
     "COBOL1999 — §2023:14.9.13.3 SR3 sentence 2 / §2023:13.18.63.3 SR31 sentence 2: the CLASS of the alphabet",
     "shall match the class of the range's operands."
+  ],
+  "arms": [
+    {
+      "name": "AlphabetNamesNationalCodedCharacterSet",
+      "template": [
+        "{0}: alphabet '{1}' ({2}) names a national CODED CHARACTER SET only — it defines no national collating sequence (ISO ",
+        "{cite0} {cite1}; {cite2})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:12.2.6.3 GR7",
+          "later": "§2023:12.3.7.4 GR7",
+          "y2002": "§2002:12.2.6.3 GR7",
+          "y2014": "§2014:12.3.6.3 GR7"
+        },
+        {
+          "y1985": "Table 7",
+          "later": "Table 6",
+          "y2002": "Table 7",
+          "y2014": "Table 7"
+        },
+        {
+          "y1985": "§2002:14.8.12.2 SR3",
+          "later": "§2023:14.9.13.3 SR3",
+          "y2002": "§2002:14.8.12.2 SR3",
+          "y2014": "§2014:14.9.12.2 SR3"
+        }
+      ]
+    },
+    {
+      "name": "ThroughOperandsClassAlphabetName1",
+      "template": [
+        "{0}: the THROUGH operands are of class {1}, so alphabet-name-1 shall reference an alphabet that defines {2} collating ",
+        "sequence — '{3}' declares the other class ({rule0} / {cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:14.9.13.3 SR3",
+          "later": "§2023:14.9.13.3 SR3",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§2023:13.18.63.3 SR31",
+          "later": "§2023:13.18.63.3 SR31",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

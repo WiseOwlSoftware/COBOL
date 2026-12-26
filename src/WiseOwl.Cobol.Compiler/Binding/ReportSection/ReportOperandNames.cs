@@ -125,10 +125,8 @@ internal sealed class ReportOperandNames(DataBinder host, ReportScope scope) : R
                 foreach (string counter in spec.arithmeticExpression().SelectMany(ReportCountersIn))
                 {
                     using var at = Edition.At(spec);
-                    Edition.Error(DiagnosticCatalog.ReportGroupClauseRule, $"RD '{model.DisplayName}' entry "
-                        + $"'{ge.dataName().NameOrNull() ?? "FILLER"}' VARYING '{spec.cobolWord().GetText()}': '{counter}' is referenced in "
-                        + "the VARYING clause. In the report section, PAGE-COUNTER and LINE-COUNTER may be referenced only in a "
-                        + $"SOURCE clause (ISO §2023:8.4.3.15.3 SR1{Since2002})");
+                    Edition.Error(DiagnosticArms.ReportGroupClauseRule.ReferencedVaryingClauseReportSectionPage, model.DisplayName,
+                        ge.dataName().NameOrNull() ?? "FILLER", spec.cobolWord().GetText(), counter, Since2002);
                 }
     }
 
@@ -173,10 +171,8 @@ internal sealed class ReportOperandNames(DataBinder host, ReportScope scope) : R
                 foreach (var word in _d.Symbols.ReportSubscriptCountersIn(SubscriptWordsOf(clause)))
                     {
                         using var at = Edition.At(clause);
-                        Edition.Error(DiagnosticCatalog.ReportSubscriptCounter, $"RD '{model.DisplayName}' entry "
-                            + $"'{ge.dataName().NameOrNull() ?? "FILLER"}': '{word}' is used as a subscript. In the report "
-                            + "section, neither a sum counter nor the LINE-COUNTER and PAGE-COUNTER identifiers may be used "
-                            + $"as a subscript ({Edition.Edition.CiteRule("§1985:XIII.1.2.4", "§2023:8.4.2.3.3 SR8", y2002: "§2002:8.4.1.2.2 SR8", y2014: "§2014:8.4.1.2.2 SR8")})");
+                        Edition.Error(DiagnosticArms.ReportSubscriptCounter.UsedSubscriptReportSectionNeitherSum, model.DisplayName,
+                            ge.dataName().NameOrNull() ?? "FILLER", word);
                     }
             }
     }

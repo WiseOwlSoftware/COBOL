@@ -940,19 +940,14 @@ public sealed class ReferenceResolver
                 return null;
             case CapacityRefFault.RefModified:
                 // §2023:8.4.3.3.3 SR1 lives in ONE place — RefModExclusion — and the register answers it like any item.
-                _data.Edition.Error(DiagnosticCatalog.RefModIdentifierNotPermitted,
-                    $"'{text}': reference modification of {RefModBinder.RefModExclusion(cap.Register, _data.Edition.Edition) ?? "a CAPACITY register"} "
-                    + $"is not permitted ({EditionInfo.Designated(RefModBinder.RefModIdentifierRule(_data.Edition.Edition))})");
+                _data.Edition.Error(DiagnosticArms.RefModIdentifierNotPermitted.ReferenceModificationNotPermitted, text,
+                    RefModBinder.RefModExclusion(cap.Register, _data.Edition.Edition) ?? "a CAPACITY register");
                 return null;
             case CapacityRefFault.Qualifiers:
                 string innermost = cap.Register.Parent is { CobolName: { } p }
                     ? $"; the innermost permitted qualifier is '{p}'" : "";
-                _data.Edition.Error(DiagnosticCatalog.CapacityRegisterQualifier,
-                    $"'{text}': the written qualifiers do not name context of '{subject}'. {sr30} "
-                    + "treats a CAPACITY register \"as though implicitly defined at the same level as the entry "
-                    + $"containing the OCCURS clause\", so '{subject}' stands beside '{table}' and its qualifiers "
-                    + $"are the group names above it{innermost}. {edition.CiteRuleFrom2014("§2014:8.4.1.1.2 SR4", "§2023:8.4.2.2.3 SR4")} requires them \"in the order "
-                    + "of successively more inclusive levels in the hierarchy\".");
+                _data.Edition.Error(DiagnosticArms.CapacityRegisterQualifier.WrittenQualifiersDoNotNameContext, text, subject, sr30, table,
+                    innermost);
                 return null;
             case CapacityRefFault.Ambiguous:
                 // §2023:8.4.2.2.3 SR1, through the ONE verdict every name class shares. Its --permissive disposition
@@ -979,19 +974,12 @@ public sealed class ReferenceResolver
     private string RegisterSubscriptRule => _data.Edition.Edition.CiteRuleFrom2014("§2014:13.18.38.2 SR31", "§2023:13.18.38.3 SR31");
 
     private void ReportSubscriptedRegister(string text, string subject, string table) =>
-        _data.Edition.Error(DiagnosticCatalog.CapacityRegisterSubscripted,
-            $"'{text}': '{subject}' is the CAPACITY register of the dynamic-capacity table '{table}' and "
-            + $"{RegisterSubscriptRule} says \"Data-name-3 shall not be subscripted\". Write the register's "
-            + "name alone (optionally qualified), and subscript the TABLE's elements instead.");
+        _data.Edition.Error(DiagnosticArms.CapacityRegisterSubscripted.CapacityRegisterDynamicCapacityTableSays, text, subject, table,
+        RegisterSubscriptRule);
 
     private void ReportRegisterUnderATable(string text, string subject, string table) =>
-        _data.Edition.Error(DiagnosticCatalog.CapacityRegisterUnderTable,
-            $"'{text}': '{subject}' is the CAPACITY register of '{table}', which is itself subordinate to a "
-            + $"table, so {RegisterDefinitionRule} places the register inside that outer table. "
-            + $"{_data.Edition.Edition.CiteRule("§2014:8.4.1.2.2 SR3 and SR5", "§2023:8.4.2.3.3 SR3 and SR5", y2002: "§2002:8.4.1.2.2 SR3 and SR5", y2014: "§2014:8.4.1.2.2 SR3 and SR5")} then require one subscript per enclosing OCCURS clause, and {RegisterSubscriptRule} "
-            + "forbids subscripting data-name-3 — no reference form is writable. Name the register only on "
-            + "a dynamic-capacity table that has no table ancestor, or read the capacity with FUNCTION "
-            + "LENGTH over the subscripted inner table instead.");
+        _data.Edition.Error(DiagnosticArms.CapacityRegisterUnderTable.CapacityRegisterItselfSubordinateTablePlaces, text, subject, table,
+        RegisterDefinitionRule, RegisterSubscriptRule);
 
     /// <summary>The subscript rules of <paramref name="register"/> for a constant entry's length phrase, which measures it before it is minted
     /// and builds no place: the two faults a procedure-division reference has (<see cref="CapacityPlaceOf"/>). True having reported.</summary>

@@ -22,5 +22,37 @@
     "<c>UserWordKinds.DeclaredUnqualifiable</c>), so every declaring clause, and the next one added, is covered; a",
     "file-name's description entries are not declarations through it and are decided by",
     "<c>FileSectionBinder.DescriptionRepeated</c>. The first declaration in source stands."
+  ],
+  "arms": [
+    {
+      "name": "FileNameDescribedSecondTimeNo",
+      "template": [
+        "the file-name '{0}' is described a second time by this {1} — no qualifier can tell the two descriptions apart, so no ",
+        "reference to the file could uniquely identify one ({rule0}); the first stands"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:IV.4.3.8",
+          "later": "§2023:8.4.2.1",
+          "y2002": "§2002:8.4.1",
+          "y2014": "§2014:8.4.1"
+        }
+      ]
+    },
+    {
+      "name": "DeclaredSecondTimeSourceElementNo",
+      "template": [
+        "the {0} '{1}' is declared a second time in this source element — no qualifier can tell the two declarations apart, so ",
+        "no reference to it could uniquely identify one ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:IV.4.3.8",
+          "later": "§2023:8.4.2.1",
+          "y2002": "§2002:8.4.1",
+          "y2014": "§2014:8.4.1"
+        }
+      ]
+    }
   ]
 }

@@ -42,6 +42,27 @@
           "y2014": "ISO §2014:13.7.2 SR4; §2014:8.4.4: an implicit reference occurs when \"it contributes to, or is affected by, the execution of the statement\""
         }
       ]
+    },
+    {
+      "name": "ProcedureDivisionMayNotReference2",
+      "template": [
+        "'{0}' implicitly references '{1}', its OCCURS DEPENDING ON object (which fixes its length or its number of ",
+        "occurrences), and '{1}' belongs to LINKAGE SECTION record '{2}': the procedure division may not reference it ",
+        "({cite0}). {3}"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:X.5.1 GR4; §1985:IV.4.4.1: an implicit reference \"occurs if and only if the data item contributes to the execution of the statement\"",
+          "later": "ISO §2023:13.7.3 SR4; §2023:8.4.5: an implicit reference occurs when \"it contributes to, or is affected by, the execution of the statement\"",
+          "y2002": "ISO §2002:13.6.2 SR4; §2002:8.4.4: an implicit reference \"occurs if and only if the data item contributes to the execution of the statement\"",
+          "y2014": "ISO §2014:13.7.2 SR4; §2014:8.4.4: an implicit reference occurs when \"it contributes to, or is affected by, the execution of the statement\""
+        }
+      ]
+    },
+    {
+      "name": "BelongsLinkageSectionRecordProcedureDivision",
+      "template": "'{0}' belongs to LINKAGE SECTION record '{1}', which the procedure division may not {2}",
+      "citations": []
     }
   ]
 }

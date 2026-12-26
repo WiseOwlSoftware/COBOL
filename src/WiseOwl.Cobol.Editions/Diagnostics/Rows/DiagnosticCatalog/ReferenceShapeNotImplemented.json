@@ -12,5 +12,29 @@
   "comment": [
     "The SENDING twin — a reference the resolver DEFERS, in a position whose binder has no node that",
     "can carry a deferral (a pointer / object-reference operand, a helper answering \"place or reported\")."
+  ],
+  "arms": [
+    {
+      "name": "WiseOwlCobolEvaluatesSubscriptFormOne",
+      "template": [
+        "{0} '{1}': WiseOwl COBOL evaluates a subscript of this form (one that activates a function, divides, raises to a ",
+        "power, reads a floating-point item, combines a fractional item with an operator, or can exceed 18 digits, or reads an ",
+        "item of a record held in a storage cell) into a temporary that only a statement holds, and not yet on a clause's ",
+        "operand; the clause admits it ({rule0}). Compute the subscript into a data item and subscript the operand with it."
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:III.2 p69",
+          "later": "§2023:5.2.4",
+          "y2002": "§2002:5.1.3",
+          "y2014": "§2014:5.2.3"
+        }
+      ]
+    },
+    {
+      "name": "WiseOwlCobolDoesNotYetImplement",
+      "template": "{0}: WiseOwl COBOL does not yet implement this reference shape in this position (DESIGN §1.4)",
+      "citations": []
+    }
   ]
 }

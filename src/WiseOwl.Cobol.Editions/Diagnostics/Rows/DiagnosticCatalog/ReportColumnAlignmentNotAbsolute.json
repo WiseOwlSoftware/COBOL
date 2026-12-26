@@ -13,5 +13,22 @@
   "doc": [
     "COBOL2711 — a COLUMN clause that writes LEFT, CENTER or RIGHT and also a relative operand. ISO",
     "§2023:13.18.14.3 SR9: \"If LEFT, CENTER, or RIGHT is specified, all the operands shall be absolute.\""
+  ],
+  "arms": [
+    {
+      "name": "ColumnClauseWritesRelativePlusOperand",
+      "template": [
+        "RD '{0}' entry '{1}': the COLUMN clause writes {2} and a relative (PLUS) operand; if LEFT, CENTER, or RIGHT is ",
+        "specified, all the operands shall be absolute ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.18.14.3 SR9",
+          "later": "§2023:13.18.14.3 SR9",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

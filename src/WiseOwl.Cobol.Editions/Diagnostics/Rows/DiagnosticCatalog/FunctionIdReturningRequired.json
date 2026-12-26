@@ -30,6 +30,21 @@
           "y2014": "§2014:14.2.2 SR3"
         }
       ]
+    },
+    {
+      "name": "ReturningPhraseSpecifiedFunctionFunctionCannot",
+      "template": [
+        "FUNCTION-ID '{0}': the RETURNING phrase shall be specified in a function {1} ({rule0}) — the function cannot deliver ",
+        "a result without it"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:14.1.2 SR3",
+          "later": "§2023:14.2.2 SR3",
+          "y2002": "§2002:14.1.2 SR3",
+          "y2014": "§2014:14.2.2 SR3"
+        }
+      ]
     }
   ]
 }

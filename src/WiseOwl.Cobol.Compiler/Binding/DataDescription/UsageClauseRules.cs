@@ -66,8 +66,8 @@ internal sealed class UsageClauseRules(DataBinder host) : DataDescriptionPart(ho
     {
         if (UsageFamilies.AdmitsNoValueLiteral(usage.Usage) && (clauses.Written & ~clauses.CompositionRefused & DataClauseKind.Value) != 0 && !usage.Refused)
         {
-            Edition.Error(DiagnosticCatalog.ValueOnNonLiteralUsage, $"{clauses.Where}: the VALUE clause shall not be "
-                + $"specified with USAGE {UsageFamilies.UsageWord(usage.Usage)} ({UsageFamilies.NoValueClauseRule(usage.Usage, Edition.Edition)})");
+            Edition.Error(DiagnosticArms.ValueOnNonLiteralUsage.ValueClauseNotSpecifiedUsage, clauses.Where,
+                UsageFamilies.UsageWord(usage.Usage), UsageFamilies.NoValueClauseRule(usage.Usage, Edition.Edition));
             clauses.RawValue = null;
             clauses.TableValues = null;
         }
@@ -96,11 +96,7 @@ internal sealed class UsageClauseRules(DataBinder host) : DataDescriptionPart(ho
 
         // (1) FUNCTION-POINTER's TO phrase is REQUIRED — the general format prints it unbracketed.
         if (isFunctionPointer && usage.RestrictedPrototypeName is null && !usage.Refused)
-            Edition.Error(DiagnosticCatalog.PrototypePointerRestriction, $"{clauses.Where}: USAGE FUNCTION-POINTER "
-                + "shall be followed by [TO] function-prototype-name — the operand is not bracketed in the general "
-                + "format (ISO " + Edition.Edition.CiteFrom2014("§2014:13.18.60.1", "§2023:13.18.60.2") + "), and "
-                + Edition.Edition.CiteRuleFrom2014("§2014:13.18.60.3 GR25", "§2023:13.18.60.4 GR26") + " takes every function-pointer's "
-                + "signature restriction from it");
+            Edition.Error(DiagnosticArms.PrototypePointerRestriction.UsageFunctionPointerFollowedFunctionPrototype, clauses.Where);
         if (!clauses.IsTypedef) RefuseRestrictionWithoutTypedef(clauses.Where, usage, isFunctionPointer);
         ScreenPrototypeScope(clauses.Where, usage, isFunctionPointer);
     }
@@ -117,18 +113,14 @@ internal sealed class UsageClauseRules(DataBinder host) : DataDescriptionPart(ho
     {
         if (usage.RestrictedTypeName is not null)
         {
-            Edition.Error(DiagnosticCatalog.UsageClauseCompatibility, $"{where}: USAGE POINTER TO {usage.RestrictedTypeName} declares a "
-                + "RESTRICTED data-pointer, and the TYPEDEF clause shall be specified for the subject of such an "
-                + $"entry ({Edition.Edition.CiteRule("§2023:13.18.60.3 SR18", "§2023:13.18.60.3 SR18", y2002: "§2002:13.16.58.2 SR17", y2014: "§2014:13.18.60.2 SR18")}) — declare the restricted pointer as a type declaration and "
-                + "reference it with a TYPE clause");
+            Edition.Error(DiagnosticArms.UsageClauseCompatibility.UsagePointerDeclaresRestrictedDataPointer, where,
+                usage.RestrictedTypeName);
             usage.RestrictedTypeName = null;
         }
         if (usage.RestrictedPrototypeName is not null && !isFunctionPointer)
         {
-            Edition.Error(DiagnosticCatalog.UsageClauseCompatibility, $"{where}: USAGE PROGRAM-POINTER TO "
-                + $"{usage.RestrictedPrototypeName} declares a RESTRICTED program-pointer, and the TYPEDEF clause "
-                + $"shall be specified for the subject of such an entry ({Edition.Edition.CiteRule("§2023:13.18.60.3 SR19", "§2023:13.18.60.3 SR19", y2002: "§2002:13.16.58.2 SR18", y2014: "§2014:13.18.60.2 SR19")}) — declare the "
-                + "restricted pointer as a type declaration and reference it with a TYPE clause");
+            Edition.Error(DiagnosticArms.UsageClauseCompatibility.UsageProgramPointerDeclaresRestrictedProgram, where,
+                usage.RestrictedPrototypeName);
             usage.RestrictedPrototypeName = null;
         }
     }
@@ -142,12 +134,10 @@ internal sealed class UsageClauseRules(DataBinder host) : DataDescriptionPart(ho
     {
         if (usage.RestrictedPrototypeName is not null && !Symbols.Prototypes.DeclaresPrototypeName(usage.RestrictedPrototypeName, function: isFunctionPointer))
         {
-            Edition.Error(DiagnosticCatalog.PrototypePointerRestriction, $"{where}: USAGE "
-                + $"{(isFunctionPointer ? "FUNCTION" : "PROGRAM")}-POINTER TO {usage.RestrictedPrototypeName} — "
-                + $"'{usage.RestrictedPrototypeName}' is not a {(isFunctionPointer ? "function" : "program")}-prototype-name "
-                + $"in this source element's scope ({EditionInfo.Designated((isFunctionPointer ? "§2023:8.4.6.6" : "§2023:8.4.6.8"))}: it shall be "
-                + $"either the {(isFunctionPointer ? "user-function-name of the containing function definition" : "program-name of a containing program definition")} "
-                + "or a name declared in the REPOSITORY paragraph)");
+            Edition.Error(DiagnosticArms.PrototypePointerRestriction.UsagePointerNotPrototypeNameSource, where,
+                isFunctionPointer ? "FUNCTION" : "PROGRAM", usage.RestrictedPrototypeName, isFunctionPointer ? "function" : "program",
+                EditionInfo.Designated((isFunctionPointer ? "§2023:8.4.6.6" : "§2023:8.4.6.8")),
+                isFunctionPointer ? "user-function-name of the containing function definition" : "program-name of a containing program definition");
             usage.RestrictedPrototypeName = null;
         }
     }
@@ -203,14 +193,10 @@ internal sealed class UsageClauseRules(DataBinder host) : DataDescriptionPart(ho
         if (clauses.GroupUsage is not GroupUsage.None)
         {
             if (usage.Keyword is not null)
-                Edition.Error(DiagnosticCatalog.GroupUsageRule, $"{clauses.Where}: a USAGE clause shall not be explicitly "
-                    + $"specified for the subject of a GROUP-USAGE {(clauses.GroupUsage is GroupUsage.Bit ? "BIT" : "NATIONAL")} "
-                    + $"entry — the usage is implied by the GROUP-USAGE clause ({Edition.Edition.CiteRule("§2023:13.18.29.3", "§2023:13.18.29.3", y2002: "§2002:13.16.27.2", y2014: "§2014:13.18.29.2")} "
-                    + $"{(clauses.GroupUsage is GroupUsage.Bit ? "SR2" : "SR3")})");
+                Edition.Error(DiagnosticArms.GroupUsageRule.UsageClauseNotExplicitlySpecifiedSubject, clauses.Where,
+                    clauses.GroupUsage is GroupUsage.Bit ? "BIT" : "NATIONAL", clauses.GroupUsage is GroupUsage.Bit ? "SR2" : "SR3");
             else if (pic is not null)
-                Edition.Error(DiagnosticCatalog.GroupUsageRule, $"{clauses.Where}: the GROUP-USAGE clause may be specified "
-                    + "only if the subject of the entry is a group item — this entry has a PICTURE clause "
-                    + "(ISO " + Edition.Edition.CiteFrom2002("§2002:13.16.27.2 SR1", "§2023:13.18.29.3 SR1", y2014: "§2014:13.18.29.2 SR1") + ")");
+                Edition.Error(DiagnosticArms.GroupUsageRule.GroupUsageClauseMaySpecifiedOnly, clauses.Where);
             else
                 pending = clauses.GroupUsage is GroupUsage.Bit ? PicPending.BitUsage : PicPending.NationalUsage;
         }
@@ -244,11 +230,7 @@ internal sealed class UsageClauseRules(DataBinder host) : DataDescriptionPart(ho
         string others = string.Join(", ", usageClauses.Where(u => !ReferenceEquals(u, tag))
                                                       .Select(u => "USAGE " + UsageKeyword(u)));
         using var _ = Edition.At(tag);
-        Edition.Error(DiagnosticCatalog.MessageTagUsageExclusive,
-            $"{entryWhere}: the entry specifies USAGE MESSAGE-TAG and also {others} — \"If MESSAGE-TAG is "
-            + "specified, no other usage clauses shall be specified in the data description entry\" "
-            + "(ISO §2023:13.18.60.3 SR21). §2023:13.18.60.4 GR9 makes the class and category of a message-tag data "
-            + "item message-tag, which no other usage clause can also be true of.");
+        Edition.Error(DiagnosticArms.MessageTagUsageExclusive.EntrySpecifiesUsageMessageTagAlso, entryWhere, others);
     }
 
     /// <summary>The USAGE clause an entry binds: its one clause, or, of several (COBOL2423 refuses the repetition), the first whose
@@ -369,9 +351,8 @@ internal sealed class UsageClauseRules(DataBinder host) : DataDescriptionPart(ho
         }
 
         void Repeated(string words) =>
-            Edition.Error(DiagnosticCatalog.UsageFloatFormatPhraseRepeated, $"{entryWhere}: the {words} is "
-                + $"specified more than once on this USAGE clause ({EditionInfo.Designated(Edition.Edition.ChoiceIndicatorRule)} — any single alternative may be "
-                + "specified only once)");
+            Edition.Error(DiagnosticArms.UsageFloatFormatPhraseRepeated.SpecifiedMoreThanOnceUsageClause, entryWhere, words,
+            EditionInfo.Designated(Edition.Edition.ChoiceIndicatorRule));
     }
 
     /// <summary>ISO §2023:13.16.3 SR8's verdict on a PICTURE written beside a PICTURE-LESS usage: the diagnostic

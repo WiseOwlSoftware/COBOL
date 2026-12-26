@@ -209,12 +209,14 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
         if (subject.Kind is ValueSubjectKind.ConditionName)
         {
             bool national = pic.Usage is Usage.National;
-            Edition.Error(DiagnosticCatalog.ValueLiteralClass, $"{where}: the VALUE literal {raw} is numeric, but the conditional "
-                + $"variable is numeric-edited — a condition-name's literal is the item's edited image, {(national ? "a national" : "an alphanumeric")} "
-                + "literal; a numeric literal is admitted only in the data item, table and report formats of the VALUE clause ("
-                + Edition.Edition.CiteRule("§1985:VI.5.15.4 GR1b", "§2023:13.18.63.3 SR6; §2023:13.18.63.3 SR7",
-                    national ? "§2002:13.16.61.2 SR5" : "§2002:13.16.61.2 SR4", national ? "§2014:13.18.63.2 SR5" : "§2014:13.18.63.2 SR4")
-                + ")");
+            Edition.Error(national
+                ? national
+                    ? DiagnosticArms.ValueLiteralClass.ValueLiteralNumericConditionalVariableNumeric
+                    : DiagnosticArms.ValueLiteralClass.ValueLiteralNumericConditionalVariableNumericEdited
+                : national
+                    ? DiagnosticArms.ValueLiteralClass.ValueLiteralNumericConditionalVariableNumericEditedCondition
+                    : DiagnosticArms.ValueLiteralClass.ValueLiteralNumericConditionalVariableNumericEditedConditionName, where, raw,
+                national ? "a national" : "an alphanumeric");
             return true;
         }
         ConstructRegistry.Check(Edition.Edition, Edition.Sink, Constructs.ValueNumericLiteralNumericEdited2023, where);
@@ -334,10 +336,8 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
             case PicCategory.Numeric when isNumeric && pic.IsFloat
                 && SpecialNamesBinder.FloatingFormIssue(raw, Edition.Edition.Year) is NumericLiteral.FloatingLiteralIssue.None
                 && !NumericLiteral.FitsBinaryFloat(raw, pic.IsSingle):
-                Edition.Error(DiagnosticCatalog.FloatingLiteral, $"{where}: the VALUE literal {raw} lies outside the range of the "
-                    + $"item's {(pic.IsSingle ? "binary32" : "binary64")} ({UsageFamilies.UsageWord(pic.Usage)}) "
-                    + "usage — a numeric VALUE shall be a permissible value within the range the USAGE indicates (ISO " + Edition.Edition.CiteFrom2002("§2002:13.16.61.2 SR2", "§2023:13.18.63.3 SR2", y2014: "§2014:13.18.63.2 SR2") + "; "
-                    + "the exponent range is implementor-defined, " + Edition.Edition.CiteFrom2002("§2002:8.3.1.2.2.2 SR3", "§2023:8.3.3.3.3 SR3", y2014: "§2014:8.3.1.2.2.2 SR3") + ")");
+                Edition.Error(DiagnosticArms.FloatingLiteral.ValueLiteralLiesOutsideRangeItem, where, raw,
+                    pic.IsSingle ? "binary32" : "binary64", UsageFamilies.UsageWord(pic.Usage));
                 return raw;
             //    SR2's second sentence — "The values specified shall be representable exactly in the subject of the entry, without truncation of
             //    leading or trailing nonzero digits" — with exception b) for "a standard binary floating-point usage and the value is a noninteger
@@ -346,9 +346,8 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
             //    1.6777217E+7 are rounded. The other binary usages (FLOAT-SHORT, FLOAT-LONG, FLOAT-EXTENDED) are exception a), implementor-defined.
             case PicCategory.Numeric when isNumeric && !isFloatLit && UsageFamilies.IsStandardBinaryFloat(pic.Usage)
                 && !NumericLiteral.IntegerIsExactInBinaryFloat(raw, pic.IsSingle):
-                Edition.Error(DiagnosticCatalog.ValueNumericOutOfRange, $"{where}: the VALUE literal {raw} is not representable exactly in the item's "
-                    + $"{(pic.IsSingle ? "FLOAT-BINARY-32 usage (24" : "FLOAT-BINARY-64 usage (53")} significant bits) — an integer literal shall not lose a nonzero "
-                    + "digit; only a noninteger literal may be rounded (ISO " + Edition.Edition.CiteFrom2014("§2014:13.18.63.2 SR2", "§2023:13.18.63.3 SR2") + ")");
+                Edition.Error(DiagnosticArms.ValueNumericOutOfRange.ValueLiteralNotRepresentableExactlyItem, where, raw,
+                    pic.IsSingle ? "FLOAT-BINARY-32 usage (24" : "FLOAT-BINARY-64 usage (53");
                 return raw;
             //    §2023:13.18.63.3 SR6 — a numeric-edited subject's numeric literal shall be of ITS form: "literals for
             //    fixed-point formats shall be specified as fixed-point, while literals for floating-point formats
@@ -359,23 +358,18 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
             //    (value-numeric-literal-numeric-edited-2023, ScreenNumericEditedNumericLiteral), so SR6 is not asked (kb/Work PB7430).
             case PicCategory.NumericEdited when isFloatLit && !pic.IsFloatEdited
                 && !Edition.GateRefuses(Constructs.ValueNumericLiteralNumericEdited2023):
-                Edition.Error(DiagnosticCatalog.ValueEditedLiteralForm, $"{where}: the VALUE literal {raw} is a floating-point "
-                    + "numeric literal but the item is a fixed-point numeric-edited item — literals for fixed-point formats "
-                    + "shall be specified as fixed-point (ISO §2023:13.18.63.3 SR6)");
+                Edition.Error(DiagnosticArms.ValueEditedLiteralForm.ValueLiteralFloatingPointNumericLiteral, where, raw);
                 return NumericLiteral.TryExpandFloatingPoint(raw, out string editedExpansion) ? editedExpansion : raw;
             case PicCategory.NumericEdited when pic.IsFloatEdited && isNumeric && !isFloatLit && MagnitudeOfNumericLiteral(raw) is NumericLiteralMagnitude.NonZero
                 && !Edition.GateRefuses(Constructs.ValueNumericLiteralNumericEdited2023):
-                Edition.Error(DiagnosticCatalog.ValueEditedLiteralForm, $"{where}: the VALUE literal {raw} is a fixed-point "
-                    + "numeric literal but the item is a floating-point numeric-edited item — its VALUE shall be a "
-                    + "floating-point literal, ZERO, or the literal zero (ISO §2023:13.18.63.3 SR6)");
+                Edition.Error(DiagnosticArms.ValueEditedLiteralForm.ValueLiteralFixedPointNumericLiteral, where, raw);
                 return raw;
             // National: an N"…" literal or a figurative constant (§2023:8.3.3.6.4 GR1/GR6/GR7 — SPACE/QUOTE/HIGH/
             // LOW/ZERO, incl. their ALL-prefixed forms). Plain strings, B"…", numeric, and ALL "literal" are
             // illegal.
             case PicCategory.National when isPlainString || isBoolLit || isNumeric || isAllQuoted
                     || !(isNatLit || isNationalFigurative):
-                Edition.Error(DiagnosticCatalog.ValueNationalLiteralRule, $"{where}: the VALUE of a national data item shall be a national "
-                    + $"literal (N\"…\") or a figurative constant ({Edition.Edition.CiteRule("§2023:13.18.63.3 SR5", "§2023:13.18.63.3 SR5", y2002: "§2002:13.16.61.2 SR5", y2014: "§2014:13.18.63.2 SR5")})");
+                Edition.Error(DiagnosticArms.ValueNationalLiteralRule.ValueNationalDataItemNationalLiteral, where);
                 break;
             // SR5 sentences 2 and 3 — ONE sentence pair, ONE arm: "National literals in the VALUE clause of an
             // elementary item shall not exceed the size indicated by an explicit PICTURE clause. National
@@ -385,22 +379,20 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
             // on ValueSubject.ForElementary and .ForConditionName — both were live rejections of legal source).
             case PicCategory.National when lit is LiteralClass.National
                     && subject.SizePositions is { } natLimit && CobolLiteral.Decode(raw).Length > natLimit:
-                Edition.Error(DiagnosticCatalog.ValueNationalLiteralRule, $"{where}: the VALUE national literal exceeds the item's "
-                    + $"{natLimit} national positions ({Edition.Edition.CiteRule("§2023:13.18.63.3 SR5", "§2023:13.18.63.3 SR5", y2002: "§2002:13.16.61.2 SR5", y2014: "§2014:13.18.63.2 SR5")})");
+                Edition.Error(DiagnosticArms.ValueNationalLiteralRule.ValueNationalLiteralExceedsItemNational, where, natLimit);
                 break;
             // Boolean: a B"…" literal or figurative ZERO (incl. ALL ZEROS) — no boolean SPACE/QUOTE/HIGH/LOW
             // exists (§2023:14.9.25.3 SR7 posture).
             case PicCategory.Boolean when !isBoolLit && !isZeroWord:
-                Edition.Error(DiagnosticCatalog.ValueBooleanLiteralRule, $"{where}: the VALUE of a boolean data item shall be a boolean "
-                    + $"literal (B\"…\") or the figurative constant ZERO ({BooleanValueRule})");
+                Edition.Error(DiagnosticArms.ValueBooleanLiteralRule.ValueBooleanDataItemBooleanLiteral, where, BooleanValueRule);
                 break;
             // SR10 sentences 2 and 3 — the same sentence pair as SR5's, over boolean positions: an elementary
             // item's explicit PICTURE, or "the size of the group item" for a bit group item (whose positions are
             // §2023:8.5.1.6.3's bit extent, DataItem.AsIfPic).
             case PicCategory.Boolean when lit is LiteralClass.Boolean
                     && subject.SizePositions is { } boolLimit && CobolLiteral.Decode(raw).Length > boolLimit:
-                Edition.Error(DiagnosticCatalog.ValueBooleanLiteralRule, $"{where}: the VALUE boolean literal exceeds the item's "
-                    + $"{boolLimit} boolean positions ({BooleanValueRule})");
+                Edition.Error(DiagnosticArms.ValueBooleanLiteralRule.ValueBooleanLiteralExceedsItemBoolean, where, boolLimit,
+                    BooleanValueRule);
                 break;
             // ⛔ A NUMERIC-EDITED SUBJECT'S CHARACTER LITERAL IS §2023:13.18.63.3 SR7's, AND SR7 IS NOT ASKED HERE.
             //   Every other arm of this screen reads the subject's CATEGORY, which entry bind
@@ -442,10 +434,8 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
                         + $"the number {content.Trim()}");
                     return Edition.Permissive ? content.Trim() : raw;
                 }
-                Edition.Error(DiagnosticCatalog.ValueLiteralClass, $"{where}: the VALUE literal {raw} is not a "
-                    + $"numeric literal and the item is numeric ({Edition.Edition.CiteRule(subject.Rule1985("§1985:VI.5.15.4 GR1a", "§1985:XIII.3.22.4 GR1a"), "§2023:13.18.63.3 SR2",
-                        y2002: "§2002:13.16.61.2 SR2",
-                        y2014: "§2014:13.18.63.2 SR2")})");
+                Edition.Error(DiagnosticArms.ValueLiteralClass.ValueLiteralNotNumericLiteralItem, where, raw,
+                    subject.Rule1985("§1985:VI.5.15.4 GR1a", "§1985:XIII.3.22.4 GR1a"));
                 return raw;
             }
             case PicCategory.Numeric when isNationalFigurative && !isZeroWord:
@@ -463,15 +453,7 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
             //    over the group area and a numeric literal has none, so SR13 sentence 1's "shall be of the same
             //    category as the group item" is an error on both axes (`01 GN VALUE 1234. 05 N1 PIC X(2). 05 N2 PIC X(2).` is refused, not seeded as SPACES).
             case PicCategory.Alphanumeric when isNumeric && IsNumericLiteralForm(raw) && subject.IsGroup:
-                Edition.Error(DiagnosticCatalog.ValueLiteralClass, $"{where}: the VALUE literal {raw} is numeric "
-                    + "but the subject is an alphanumeric group item — a group-level VALUE literal shall be of the "
-                    + "same category as the group item, or a figurative constant permitted in a MOVE statement to "
-                    + "a receiving item of that category ("
-                    + Edition.Edition.CiteRule("§1985:VI.5.15.6 GR3",
-                        "§2023:13.18.63.3 SR13; §2023:8.5.2.1 — an alphanumeric group item has class and category alphanumeric",
-                        y2002: "§2002:13.16.61.2 SR11; §2002:8.5.2 — an alphanumeric group item has class and category alphanumeric",
-                        y2014: "§2014:13.18.63.2 SR12; §2014:8.5.2 — an alphanumeric group item has class and category alphanumeric")
-                    + ")");
+                Edition.Error(DiagnosticArms.ValueLiteralClass.ValueLiteralNumericSubjectAlphanumericGroup, where, raw);
                 break;
             case PicCategory.Alphanumeric when isNumeric && IsNumericLiteralForm(raw):
                 Edition.Removed(DiagnosticCatalog.ValueLiteralClass.Code, $"{where}: the VALUE literal {raw} is "
@@ -492,11 +474,10 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
             //    `01 GH VALUE ALL "XYZ".` over four positions is conforming source seeding `XYZX`.
             case PicCategory.Alphanumeric when lit is LiteralClass.Alphanumeric
                     && subject.SizePositions is { } alnumLimit && CobolLiteral.Decode(raw).Length > alnumLimit:
-                Edition.Error(DiagnosticCatalog.ValueLiteralOversize, $"{where}: the VALUE alphanumeric literal "
-                    + $"({CobolLiteral.Decode(raw).Length} characters) exceeds the "
-                    + $"{(subject.IsGroup ? $"group item's {alnumLimit} character positions"
-                                          : $"item's {alnumLimit} character positions indicated by its PICTURE clause")}"
-                    + $" ({subject.CharacterSizeRule(Edition.Edition)})");
+                Edition.Error(DiagnosticArms.ValueLiteralOversize.ValueAlphanumericLiteralCharactersExceeds, where,
+                    CobolLiteral.Decode(raw).Length, subject.IsGroup ? $"group item's {alnumLimit} character positions"
+                                          : $"item's {alnumLimit} character positions indicated by its PICTURE clause",
+                    subject.CharacterSizeRule(Edition.Edition));
                 break;
             // ── The SAME sentence on a NUMERIC-EDITED elementary subject. SR4's size sentences name
             //    "Alphanumeric literals in the VALUE clause of an elementary item", not the categories of the sentence
@@ -514,9 +495,8 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
     //    once the usage is resolved (ScreenNumericEditedLiteralClass).
             case PicCategory.NumericEdited when lit is LiteralClass.Alphanumeric
                     && subject.SizePositions is { } editedLimit && CobolLiteral.Decode(raw).Length > editedLimit:
-                Edition.Error(DiagnosticCatalog.ValueNumericEditedOversize, $"{where}: the VALUE literal "
-                    + $"({CobolLiteral.Decode(raw).Length} characters) exceeds the numeric-edited item's "
-                    + $"{editedLimit}-character edited size ({subject.CharacterSizeRule(Edition.Edition)})");
+                Edition.Error(DiagnosticArms.ValueNumericEditedOversize.ValueLiteralCharactersExceedsNumericEdited, where,
+                    CobolLiteral.Decode(raw).Length, editedLimit, subject.CharacterSizeRule(Edition.Edition));
                 break;
         }
         return raw;
@@ -553,18 +533,15 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
         {
             if (lit is LiteralClass.National && subject.SizePositions is { } natLimit
                 && CobolLiteral.Decode(raw).Length > natLimit)
-                Edition.Error(DiagnosticCatalog.ValueNationalLiteralRule, $"{where}: the VALUE national literal "
-                    + $"exceeds the numeric-edited item's {natLimit} national positions ({Edition.Edition.CiteRule("§2023:13.18.63.3 SR5", "§2023:13.18.63.3 SR5", y2002: "§2002:13.16.61.2 SR5", y2014: "§2014:13.18.63.2 SR5")})");
+                Edition.Error(DiagnosticArms.ValueNationalLiteralRule.ValueNationalLiteralExceedsNumericEdited, where, natLimit);
             return;
         }
-        Edition.Error(DiagnosticCatalog.ValueLiteralClassNumericEdited, $"{where}: the VALUE literal {raw} is of class "
-            + $"{(isNatLit ? "national" : "alphanumeric")}, but the numeric-edited item is of usage "
-            + $"{(isNatItem ? "NATIONAL and therefore of class national" : "DISPLAY and therefore of class alphanumeric")}"
-            + " — the class of the literal shall conform to that of the data item ("
-            // COBOL-2002 and 2014 have no rule of their own for a numeric-edited item: the rule of the class its usage
-            // gives it (alphanumeric items SR4, national items SR5) and the table of categories to classes say it.
-            + $"{Edition.Edition.CiteRuleFrom2002($"§2002:13.16.61.2 {(isNatItem ? "SR5" : "SR4")}", "§2023:13.18.63.3 SR7", y2014: $"§2014:13.18.63.2 {(isNatItem ? "SR5" : "SR4")}")}; "
-            + $"{Edition.Edition.CiteFrom2002("§2002:8.5.2 Table 3", "§2023:8.5.2.1 Table 2", y2014: "§2014:8.5.2 Table 3")})");
+        // COBOL-2002 and 2014 have no rule of their own for a numeric-edited item: the rule of the class its usage
+        // gives it (alphanumeric items SR4, national items SR5) and the table of categories to classes say it.
+        Edition.Error(DiagnosticArms.ValueLiteralClassNumericEdited.ValueLiteralClassNumericEditedItem, where, raw,
+            isNatLit ? "national" : "alphanumeric",
+            isNatItem ? "NATIONAL and therefore of class national" : "DISPLAY and therefore of class alphanumeric",
+            isNatItem ? "SR5" : "SR4", isNatItem ? "SR5" : "SR4", isNatItem ? "SR5" : "SR4");
     }
 
     /// <summary>ISO §2023:13.18.63.3 SR2/SR3: a numeric VALUE literal on a fixed-point numeric subject shall be a
@@ -633,10 +610,8 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
         {
             // The numeric-edited data item with a representation of a sign is COBOL-2023's addition: the earlier texts admit a signed
             // numeric data item alone.
-            Edition.Error(DiagnosticCatalog.ValueNumericOutOfRange, $"{where}: a signed numeric literal in the VALUE clause "
-                + $"requires a signed numeric {Edition.Edition.Cite("", "or sign-bearing numeric-edited ", y2002: "", y2014: "")}subject ('{raw.Trim()}'; {Edition.Edition.CiteRule(subject.Rule1985("§1985:VI.5.15.3 SR2", "§1985:XIII.3.22.3 SR1"), "§2023:13.18.63.3 SR3",
-                    y2002: "§2002:13.16.61.2 SR3",
-                    y2014: "§2014:13.18.63.2 SR3")})");
+            Edition.Error(DiagnosticArms.ValueNumericOutOfRange.SignedNumericLiteralValueClauseRequires, where, raw.Trim(),
+                subject.Rule1985("§1985:VI.5.15.3 SR2", "§1985:XIII.3.22.3 SR1"));
             return;
         }
 
@@ -659,10 +634,8 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
             int run = lastNonZero - firstNonZero + 1;
             int normExp = highLitExp + 1 - (fm.SigDigits - fm.SigScale);
             if (run > fm.SigDigits || normExp > fm.MaxExp || normExp < -fm.MaxExp)
-                Edition.Error(DiagnosticCatalog.ValueNumericOutOfRange, $"{where}: the numeric literal {raw.Trim()} in the VALUE clause is not "
-                    + $"representable in the floating-point numeric-edited PICTURE {mask} without truncation — the "
-                    + $"significand holds {fm.SigDigits} digit(s) (the literal has {run} significant digits) and the "
-                    + $"exponent ranges over -{fm.MaxExp}..+{fm.MaxExp} (the normalized exponent is {normExp:+0;-0}) (ISO §2023:13.18.63.3 SR6)");
+                Edition.Error(DiagnosticArms.ValueNumericOutOfRange.NumericLiteralValueClauseNotRepresentable, where, raw.Trim(), mask,
+                    fm.SigDigits, run, fm.MaxExp, $"{normExp:+0;-0}");
             return;
         }
 
@@ -680,18 +653,17 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
         // count bounds only the TRAILING side (the scale), and the LEADING side is the band, asked once below. Asking the
         // PICTURE's high exponent first refused `PIC 9(4) COMP-5 VALUE 65535`, a value MOVE, arithmetic and SET store.
         var band = !edited && pic.Truncation == WiseOwl.Cobol.Runtime.NumericTruncation.BinaryCapacity ? AlgebraicRanges.Of(pic) : null;
+        // The numeric literal on a numeric-edited item is COBOL-2023's (Annex E.3.3 item 43): below 2023 its
+        // gate speaks first, and a message that also speaks names the rule of the edition that has it (P2.3a(a)).
         if (lowLitExp < lowStoredExp || (band is null && highLitExp > highStoredExp))
-            Edition.Error(DiagnosticCatalog.ValueNumericOutOfRange, edited
-                ? $"{where}: the numeric literal {raw.Trim()} in the VALUE clause is not representable in the numeric-edited "
-                    + $"PICTURE {mask} without truncation of leading or trailing nonzero digits ({Edition.Edition.CiteRule(subject.Rule1985("§1985:VI.5.15.3 SR3", "§1985:XIII.3.22.3 SR2"), "§2023:13.18.63.3 SR6",
-                        // The numeric literal on a numeric-edited item is COBOL-2023's (Annex E.3.3 item 43): below 2023 its
-                        // gate speaks first, and a message that also speaks names the rule of the edition that has it (P2.3a(a)).
-                        y2002: "§2023:13.18.63.3 SR6", y2014: "§2023:13.18.63.3 SR6")})"
-                : $"{where}: the numeric literal {raw.Trim()} in the VALUE clause is not a "
-                    + "permissible value in the range the PICTURE indicates — it is not representable without truncation "
-                    + $"of leading or trailing nonzero digits ({Edition.Edition.CiteRule(subject.Rule1985("§1985:VI.5.15.3 SR3", "§1985:XIII.3.22.3 SR2"), "§2023:13.18.63.3 SR2",
-                        y2002: "§2002:13.16.61.2 SR2",
-                        y2014: "§2014:13.18.63.2 SR2")})");
+        {
+            if (edited)
+                Edition.Error(DiagnosticArms.ValueNumericOutOfRange.NumericLiteralValueClauseNotRepresentableNumeric, where, raw.Trim(), mask,
+                    subject.Rule1985("§1985:VI.5.15.3 SR3", "§1985:XIII.3.22.3 SR2"));
+            else
+                Edition.Error(DiagnosticArms.ValueNumericOutOfRange.NumericLiteralValueClauseNotPermissible, where, raw.Trim(),
+                    subject.Rule1985("§1985:VI.5.15.3 SR3", "§1985:XIII.3.22.3 SR2"));
+        }
         else if (band is { } usageBand && !AlgebraicRanges.Admits(usageBand, magnitudeText, negative: negativeLiteral))
             // SR2's other half: "permissible values within the range indicated by the PICTURE clause or the USAGE
             // clause" (ISO §2023:13.18.63.3 SR2). A fixed-width binary usage (BINARY-CHAR … -DOUBLE, COMP-5) owns the
@@ -699,11 +671,8 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
             // a band the PICTURE's digit span cannot see (BINARY-CHAR's three digits admit 255; `PIC 9(4) COMP-5` holds
             // 65535). The band is read from AlgebraicRanges.Of, the one statement the runtime store bound and the
             // HIGHEST/LOWEST-ALGEBRAIC fold agree on.
-            Edition.Error(DiagnosticCatalog.ValueNumericOutOfRange, $"{where}: the numeric literal {raw.Trim()} in the VALUE clause is not a "
-                + $"permissible value in the range the USAGE clause indicates — {(usageBand.FarthestNegative ?? "0")} through "
-                + $"{usageBand.Farthest} ({Edition.Edition.CiteRule(subject.Rule1985("§1985:VI.5.15.3 SR3", "§1985:XIII.3.22.3 SR2"), "§2023:13.18.63.3 SR2",
-                    y2002: "§2002:13.16.61.2 SR2",
-                    y2014: "§2014:13.18.63.2 SR2")})");
+            Edition.Error(DiagnosticArms.ValueNumericOutOfRange.NumericLiteralValueClauseNotPermissibleValue, where, raw.Trim(),
+                usageBand.FarthestNegative ?? "0", usageBand.Farthest, subject.Rule1985("§1985:VI.5.15.3 SR3", "§1985:XIII.3.22.3 SR2"));
     }
 
     /// <summary>⛔ ONE THROUGH PHRASE, ONE FINDING PER RULE. Screen both endpoints of a level-88

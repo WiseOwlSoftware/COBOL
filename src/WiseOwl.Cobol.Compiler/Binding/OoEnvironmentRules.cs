@@ -66,9 +66,7 @@ internal static class OoEnvironmentRules
                 if (clause.applyCommitClause() is { } apply)
                 {
                     using var _ = edition.At(apply);
-                    edition.Error(DiagnosticCatalog.ApplyCommitClauseRule, $"APPLY COMMIT: {what} writes the clause — "
-                        + "ISO §2023:12.4.6.3.3 SR6: \"This clause shall not be specified in a class, factory, or interface "
-                        + "definition.\"");
+                    edition.Error(DiagnosticArms.ApplyCommitClauseRule.WritesClauseClauseNotSpecifiedClass, what);
                 }
 
         // §2023:12.3.7.3 SR1: the two clauses name data items, and the class definition's outer level describes none; each of its

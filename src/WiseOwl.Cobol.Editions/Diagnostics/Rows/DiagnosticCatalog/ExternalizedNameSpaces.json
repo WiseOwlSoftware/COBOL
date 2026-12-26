@@ -15,5 +15,22 @@
   "doc": [
     "COBOL2642 — an AS literal's leading or trailing spaces are removed when the externalized name is",
     "formed (§2023:8.3.2.2 2) leaves formation to the implementor; DOC-A.1-68 fixes it)."
+  ],
+  "arms": [
+    {
+      "name": "LeadingTrailingSpacesNotPartExternalized",
+      "template": [
+        "{0}: {1} has leading or trailing spaces, which are not part of an externalized name — the name externalized is \"{2}\" ",
+        "({rule0}; the formation rule is documented as DOC-A.1-68)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:8.3.1.1.1",
+          "later": "§2023:8.3.2.2",
+          "y2002": "§2002:8.3.1.1.1",
+          "y2014": "§2014:8.3.1.1.1"
+        }
+      ]
+    }
   ]
 }

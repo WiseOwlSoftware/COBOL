@@ -121,10 +121,7 @@ internal static class PrototypeUnitRules
             {
                 if (!sawOther) continue;
                 using var _ = edition.At(tail);
-                edition.Error(DiagnosticCatalog.PrototypeOrder,
-                    "a program or function prototype follows another kind of source unit: within a compilation "
-                    + "group, function-prototypes and program-prototypes shall precede all other types of source "
-                    + "units (ISO §2023:10.6.2 SR1)");
+                edition.Error(DiagnosticArms.PrototypeOrder.WithinCompilationGroupFunctionPrototypesProgram);
             }
             else if (child is ParserRuleContext)
                 sawOther = true;

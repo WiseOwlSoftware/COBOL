@@ -18,5 +18,15 @@
     "is written more than once (§2023:5.2.6.2 / §2023:5.2.7). The report description entry's clauses (§2023:13.14.2) and the",
     "PAGE clause's phrases (§2023:13.18.39.2) may be written in any order (§2023:13.14.3 SR2, §2023:13.18.39.3 SR4), but an",
     "order licence is not a repetition licence."
+  ],
+  "arms": [
+    {
+      "name": "WrittenTimesGeneralFormatAdmitsAt",
+      "template": [
+        "{0}: {1} is written {2} times; {3}'s general format admits it at most once — a bracket with no ellipsis allows its ",
+        "element once ({4}, {5}){6}"
+      ],
+      "citations": []
+    }
   ]
 }

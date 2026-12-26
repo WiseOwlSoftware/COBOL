@@ -32,5 +32,22 @@
     "member of the family, COBOL2961 (declared with the later codes); its b) arm turns on the runtime",
     "collating sequence being KNOWN, the one determination it shares with SR27 b) (docs/CONFORMANCE.md §3,",
     "D-RANGE-KNOWN: every non-LOCALE sequence is known at compile time)."
+  ],
+  "arms": [
+    {
+      "name": "AlphabetNameWrittenNoThroughPhrase",
+      "template": [
+        "{0}: alphabet-name '{1}' is written with no THROUGH phrase in the clause, so there are no \"literals specified in the ",
+        "THROUGH phrase\" for it to order ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.18.63.3 SR31",
+          "later": "§2023:13.18.63.3 SR31",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

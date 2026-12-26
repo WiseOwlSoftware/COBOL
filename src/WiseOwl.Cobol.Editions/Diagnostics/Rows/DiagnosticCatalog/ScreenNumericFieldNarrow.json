@@ -12,5 +12,23 @@
   ],
   "citation": "ISO §2023:14.9.1.4 GR14 / §2023:14.9.1.4 GR22",
   "no1985Reason": "NoScreenSectionIn1985",
-  "doc": "COBOL9796 (warning): a numeric screen item whose field cannot show all its values."
+  "doc": "COBOL9796 (warning): a numeric screen item whose field cannot show all its values.",
+  "arms": [
+    {
+      "name": "FieldCharacterPositionsShowsSomeValues",
+      "template": [
+        "{0}: {1}, so the field of {2} character positions shows some values as asterisks; a numeric-edited PICTURE, the SIGN ",
+        "SEPARATE clause or more integer positions give every value a place (the item appears as an argument of NUMVAL, ",
+        "{rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:14.8.1.3 GR22",
+          "later": "§2023:14.9.1.4 GR22",
+          "y2002": "§2002:14.8.1.3 GR22",
+          "y2014": "§2014:14.9.1.3 GR22"
+        }
+      ]
+    }
+  ]
 }

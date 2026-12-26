@@ -10,5 +10,19 @@
   ],
   "citation": "ISO §2023:13.18.40.3 SR10",
   "no1985Reason": "No1985PictureEditing",
-  "doc": "COBOL1593 — picture editing character absent."
+  "doc": "COBOL1593 — picture editing character absent.",
+  "arms": [
+    {
+      "name": "PictureEditingCharacter1DoesNot",
+      "template": "{0}: PICTURE EDITING character-1 '{1}' does not appear in the PICTURE character-string ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:13.18.40.3 SR10",
+          "later": "§2023:13.18.40.3 SR10",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
 }

@@ -14,5 +14,187 @@
     "COBOL6169 — a communication description entry breaks a rule of ISO/IEC 1989:2002 A.1.1 or A.1.2.2 (one code,",
     "each site quoting its own rule, the COBOL1720 precedent)."
   ],
-  "comment": "The communication facility (ISO/IEC 1989:2002 Annex A; docs/rearchitecture/DESIGN-communication-facility.md)."
+  "comment": "The communication facility (ISO/IEC 1989:2002 Annex A; docs/rearchitecture/DESIGN-communication-facility.md).",
+  "arms": [
+    {
+      "name": "CommunicationsFacilityMayUsedOnlyProgram",
+      "template": [
+        "a function definition contains a communication section; {rule0}: \"The communications facility may be used only in a ",
+        "program definition.\""
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:A",
+          "later": "§2002:A",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "CdSpecifiesNoneClausesNoLevel",
+      "template": "CD '{0}' specifies none of its clauses and no level 01 data description entry follows it; {cite0}",
+      "citations": [
+        {
+          "y1985": "§1985:XIV.2.2.3 SR8: \"If none of the optional clauses of the CD entry is specified, a level 01 data description entry must follow the CD entry.\"",
+          "later": "{1}",
+          "y2002": "{2}",
+          "y2014": "{3}"
+        }
+      ]
+    },
+    {
+      "name": "CdSpecifiesNoneClausesNoLevel01",
+      "template": "CD '{0}' specifies none of its clauses and no level 01 data description entry follows it; {cite0}",
+      "citations": [
+        {
+          "y1985": "§1985:XIV.2.2.3 SR4: \"If neither option for specifying the interface area is used, a level 01 data description entry must follow the CD entry.\"",
+          "later": "{1}",
+          "y2002": "{2}",
+          "y2014": "{3}"
+        }
+      ]
+    },
+    {
+      "name": "ClauseNotClausePrintsAnotherFormat",
+      "template": "CD '{0}': the {1} clause is not a clause of {2}; {cite0} prints it in another format.",
+      "citations": [
+        {
+          "y1985": "§1985:XIV.2.2.2",
+          "later": "ISO §2002:A.1.2.1",
+          "y2002": "ISO §2002:A.1.2.1",
+          "y2014": "ISO §2002:A.1.2.1"
+        }
+      ]
+    },
+    {
+      "name": "ClauseWrittenTwicePrintsEachClause",
+      "template": "CD '{0}': the {1} clause is written twice; {cite0} prints each clause in brackets, once.",
+      "citations": [
+        {
+          "y1985": "§1985:XIV.2.2.2",
+          "later": "ISO §2002:A.1.2.1",
+          "y2002": "ISO §2002:A.1.2.1",
+          "y2014": "ISO §2002:A.1.2.1"
+        }
+      ]
+    },
+    {
+      "name": "ClauseNamesFillerSr6Sr15Let",
+      "template": [
+        "CD '{0}': the {1} clause names FILLER; {cite0} SR6 and SR15 let a data-name be replaced by the reserved word FILLER ",
+        "\"within this series\", the option of the series of data-names, and a clause prints a data-name."
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XIV.2.2.3",
+          "later": "ISO §2002:A.1.2.2",
+          "y2002": "ISO §2002:A.1.2.2",
+          "y2014": "ISO §2002:A.1.2.2"
+        }
+      ]
+    },
+    {
+      "name": "SeriesDataNamesNotPartPrints",
+      "template": "CD '{0}': a series of data-names is not a part of {1}; {cite0} prints that option in Formats 1 and 3.",
+      "citations": [
+        {
+          "y1985": "§1985:XIV.2.2.2",
+          "later": "ISO §2002:A.1.2.1",
+          "y2002": "ISO §2002:A.1.2.1",
+          "y2014": "ISO §2002:A.1.2.1"
+        }
+      ]
+    },
+    {
+      "name": "SeriesNamesDataNamesPrints",
+      "template": "CD '{0}': the series names {1} data-names and {2} prints {3}; {cite0}",
+      "citations": [
+        {
+          "y1985": "§1985:XIV.2.2.4 {4}: the series, \"taken in order\", corresponds to the clauses.",
+          "later": "ISO §2002:A.1.2.3: the series, \"taken in order\", corresponds to the clauses.",
+          "y2002": "ISO §2002:A.1.2.3: the series, \"taken in order\", corresponds to the clauses.",
+          "y2014": "ISO §2002:A.1.2.3: the series, \"taken in order\", corresponds to the clauses."
+        }
+      ]
+    },
+    {
+      "name": "DataNamesUniqueWithinCdEntry",
+      "template": "CD '{0}' names the data-name '{1}' more than once; {cite0}{2}{cite1}",
+      "citations": [
+        {
+          "y1985": "§1985:XIV.2.2.3 ",
+          "later": "ISO §2002:A.1.2.2 ",
+          "y2002": "ISO §2002:A.1.2.2 ",
+          "y2014": "ISO §2002:A.1.2.2 "
+        },
+        {
+          "y1985": "{3}",
+          "later": ": the data-names \"shall be unique within the CD entry\".",
+          "y2002": ": the data-names \"shall be unique within the CD entry\".",
+          "y2014": ": the data-names \"shall be unique within the CD entry\"."
+        }
+      ]
+    },
+    {
+      "name": "WithinSingleProgramInitialClauseMay",
+      "template": [
+        "CD '{0}' specifies the INITIAL clause, and so does '{1}'; {cite0} SR2: \"Within a single program, the INITIAL clause ",
+        "may be specified in only one CD entry.\""
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XIV.2.2.3",
+          "later": "ISO §2002:A.1.2.2",
+          "y2002": "ISO §2002:A.1.2.2",
+          "y2014": "ISO §2002:A.1.2.2"
+        }
+      ]
+    },
+    {
+      "name": "InitialClauseNotUsedProgramSpecifies",
+      "template": "the procedure division header specifies the USING phrase and CD '{0}' the INITIAL clause; {cite0} SR2: \"{cite1}\"",
+      "citations": [
+        {
+          "y1985": "§1985:XIV.2.2.3",
+          "later": "ISO §2002:A.1.2.2",
+          "y2002": "ISO §2002:A.1.2.2",
+          "y2014": "ISO §2002:A.1.2.2"
+        },
+        {
+          "y1985": "The INITIAL clause must not be used in a program that specifies the USING phrase of the Procedure Division header.",
+          "later": "The INITIAL clause shall not be used in a program that specifies the USING phrase of the procedure division header.",
+          "y2002": "The INITIAL clause shall not be used in a program that specifies the USING phrase of the procedure division header.",
+          "y2014": "The INITIAL clause shall not be used in a program that specifies the USING phrase of the procedure division header."
+        }
+      ]
+    },
+    {
+      "name": "DescribeRecordExactlyAlphanumericCharacterPositions",
+      "template": "record '{0}' of CD '{1}' describes {2} character {cite0}",
+      "citations": [
+        {
+          "y1985": "positions in standard data format; §1985:XIV.2.2.3 {3}: it \"must describe a record of exactly {4} standard data format characters\" (§1985:IV.4.3.4).",
+          "later": "positions; ISO §2002:A.1.2.2 {3}: it \"shall describe a record of exactly {4} alphanumeric character positions\".",
+          "y2002": "positions; ISO §2002:A.1.2.2 {3}: it \"shall describe a record of exactly {4} alphanumeric character positions\".",
+          "y2014": "positions; ISO §2002:A.1.2.2 {3}: it \"shall describe a record of exactly {4} alphanumeric character positions\"."
+        }
+      ]
+    },
+    {
+      "name": "RecordCdNotFirstOnlyFirst",
+      "template": [
+        "'{0}' has {1} in a record of CD '{2}' that is not its first; {cite0}\"only the first redefinition may contain VALUE ",
+        "clauses\"."
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XIV.2.2.3 (SR5, SR9 and SR14): ",
+          "later": "ISO §2002:A.1.2.2: ",
+          "y2002": "ISO §2002:A.1.2.2: ",
+          "y2014": "ISO §2002:A.1.2.2: "
+        }
+      ]
+    }
+  ]
 }

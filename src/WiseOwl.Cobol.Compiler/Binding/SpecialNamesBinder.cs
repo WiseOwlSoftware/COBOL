@@ -85,14 +85,10 @@ public sealed partial class SpecialNamesBinder
         switch (issue)
         {
             case Frontend.Common.NumericSeparatorIssue.DecimalPointUnderCommaMode:
-                Edition.Error(DiagnosticCatalog.NumericLiteralDecimalSeparator,
-                    $"numeric literal '{text}': under DECIMAL-POINT IS COMMA the "
-                    + $"decimal separator is the comma ({Edition.Edition.CiteRule("§1985:VI.4.5.4 GR12", "§2023:12.3.7.4 GR14a", "§2002:12.2.6.3 GR14a", "§2014:12.3.6.3 GR14a")}); '.' is not valid in a numeric literal");
+                Edition.Error(DiagnosticArms.NumericLiteralDecimalSeparator.UnderDecimalPointCommaDecimalSeparator, text);
                 break;
             case Frontend.Common.NumericSeparatorIssue.CommaWithoutCommaMode:
-                Edition.Error(DiagnosticCatalog.NumericLiteralDecimalSeparator,
-                    $"numeric literal '{text}': a comma decimal separator requires "
-                    + $"DECIMAL-POINT IS COMMA ({Edition.Edition.CiteRule("§1985:VI.4.5.4 GR12", "§2023:12.3.7.4 GR14a; §2023:8.3.3.3.2 admits only '.' as the decimal point", "§2002:12.2.6.3 GR14a; §2002:8.3.1.2.2.1 admits only '.' as the decimal point", "§2014:12.3.6.3 GR14a; §2014:8.3.1.2.2.1 admits only '.' as the decimal point")})");
+                Edition.Error(DiagnosticArms.NumericLiteralDecimalSeparator.CommaDecimalSeparatorRequiresDecimalPoint, text);
                 break;
         }
         // §2023:8.3.3.3.3 SR2/SR3/SR4 — the floating-point literal's FORM, checked HERE because both the
@@ -162,11 +158,10 @@ public sealed partial class SpecialNamesBinder
             // group whatever word follows IS (GR3); under SUBSTITUTE literal-5 "shall be used in any syntax where" COMMA "is
             // documented as required" (GR4), so the clause is available and written with literal-5. The sentence is the ONE
             // WithdrawnWordNote builds for a withdrawn word.
-            Edition.Error(DiagnosticCatalog.DecimalPointFormInvalid, $"DECIMAL-POINT IS {written}: "
-                + WithdrawnWordNote.OfSyntax(withdrawn, "the DECIMAL-POINT IS COMMA clause", "COMMA"));
+            Edition.Error(DiagnosticArms.DecimalPointFormInvalid.DecimalPoint, written,
+                WithdrawnWordNote.OfSyntax(withdrawn, "the DECIMAL-POINT IS COMMA clause", "COMMA"));
         else
-            Edition.Error(DiagnosticCatalog.DecimalPointFormInvalid, $"DECIMAL-POINT IS {written}: the only form is "
-                + $"DECIMAL-POINT IS COMMA ({Edition.Edition.CiteRule("§1985:VI.4.5.2", "§2023:12.3.7.2", "§2002:12.2.6.1", "§2014:12.3.6.1")})");
+            Edition.Error(DiagnosticArms.DecimalPointFormInvalid.OnlyFormDecimalPointComma, written);
     }
 
     /// <summary>Populate the switch registry from the SPECIAL-NAMES paragraph's switch-name clauses (ISO §2023:12.3.7
@@ -375,11 +370,8 @@ public sealed partial class SpecialNamesBinder
         if (layout.cobolWord() is { } physical)
         {
             using var atPhysical = Edition.At(physical);
-            Edition.Error(DiagnosticCatalog.DynamicLengthStructureInvalid,
-                $"{where} IS {physical.GetText()}: '{physical.GetText()}' is not a physical-structure-name this "
-                + $"implementation supports — {Edition.Edition.CiteRuleFrom2014("§2014:12.3.6.2 SR32", "§2023:12.3.7.3 SR32")} (\"The implementor shall specify the names supported "
-                + "for physical-structure-name-1\") leaves the names to the implementor and WiseOwl COBOL supports none; "
-                + "describe the layout with the PREFIXED and/or DELIMITED phrases (WiseOwl COBOL's conformance statement, D-DL3)");
+            Edition.Error(DiagnosticArms.DynamicLengthStructureInvalid.NotPhysicalStructureNameImplementationSupports, where,
+                physical.GetText(), physical.GetText());
             declared = new DynamicLengthStructure(name, DynamicLengthPrefix.None, Delimited: false, physical.GetText());
         }
         else
@@ -451,17 +443,13 @@ public sealed partial class SpecialNamesBinder
         // a crash of the compile.
         if (LocaleCollationResolver.TryGetOrderingTable(text, out _)) return;
         string? failure = LocaleCollationResolver.ResolveLocale(text).Failure?.Message;
-        Edition.Warning(DiagnosticCatalog.OrderTableUnresolved, $"ORDER TABLE {name} IS {raw}: "
-            + (failure is null
-                ? $"'{text}' does not name a cultural ordering table this implementation provides (" + $"{Edition.Edition.CiteRuleFrom2002("§2002:12.2.6.3 GR17", "§2023:12.3.7.4 GR17", "§2014:12.3.6.3 GR17")}"
-                  + " leaves literal-9's allowable content to the implementor: a default table "
-                  + $"'{string.Join("', '", DefaultOrderingTable.All.Select(t => t.Name))}' — the default tables of COBOL 2002, "
-                  + "2014 and 2023 — case-insensitive, space and underscore ignored — or a CLDR locale tag naming a tailored collation)"
-                : $"the site collation data for '{text}' cannot be used ({failure}), so it names no cultural "
-                  + "ordering table this implementation provides (" + $"{Edition.Edition.CiteRuleFrom2002("§2002:12.2.6.3 GR17", "§2023:12.3.7.4 GR17", "§2014:12.3.6.3 GR17")}" + " leaves literal-9's allowable "
-                  + "content to the implementor)")
-            + $". Every FUNCTION STANDARD-COMPARE reference to {name} will set EC-ORDER-NOT-SUPPORTED at run time "
-            + $"({IntrinsicCitations.BareRule(Edition.Edition, "§2023:15.85.4 RV2")})");
+        if (failure is null)
+            Edition.Warning(DiagnosticArms.OrderTableUnresolved.DoesNotNameCulturalOrderingTable, name, raw, text,
+                string.Join("', '", DefaultOrderingTable.All.Select(t => t.Name)),
+                IntrinsicCitations.BareRule(Edition.Edition, "§2023:15.85.4 RV2"));
+        else
+            Edition.Warning(DiagnosticArms.OrderTableUnresolved.SiteCollationDataCannotUsedNames, name, raw, text, failure,
+                IntrinsicCitations.BareRule(Edition.Edition, "§2023:15.85.4 RV2"));
     }
 }
 

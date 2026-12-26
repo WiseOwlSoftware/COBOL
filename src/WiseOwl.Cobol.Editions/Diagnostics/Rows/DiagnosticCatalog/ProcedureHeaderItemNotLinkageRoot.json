@@ -10,5 +10,31 @@
   ],
   "citation": "ISO §2023:14.2.2 SR1; §2023:14.2.2 SR5",
   "rule1985": "§1985:X.5.1",
-  "doc": "COBOL0888 — procedure header item not linkage root."
+  "doc": "COBOL0888 — procedure header item not linkage root.",
+  "arms": [
+    {
+      "name": "ProcedureDivisionUsingParameterNotLevel",
+      "template": "{0}PROCEDURE DIVISION USING parameter '{1}' is not a level-01/77 LINKAGE SECTION item{2} ({rule0})",
+      "citations": [
+        {
+          "y1985": "§1985:X.5.1",
+          "later": "§2023:14.2.2 SR1",
+          "y2002": "§2002:14.1.2 SR1",
+          "y2014": "§2014:14.2.2 SR1"
+        }
+      ]
+    },
+    {
+      "name": "ProcedureDivisionReturningItemNotLevel",
+      "template": "{0}PROCEDURE DIVISION RETURNING item '{1}' is not a level-01/77 LINKAGE SECTION item{2} ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2002:14.1.2 SR5",
+          "later": "§2023:14.2.2 SR5",
+          "y2002": "§2002:14.1.2 SR5",
+          "y2014": "§2014:14.2.2 SR5"
+        }
+      ]
+    }
+  ]
 }

@@ -86,10 +86,7 @@ internal sealed class PaddingClauseBinder(DataBinder host, EditionContext editio
     // COBOL-2014 removed the PADDING CHARACTER clause (§2014:E.2 item 19): from 2014 each message names the 2002 rule, the last
     // edition's that has the clause (docs/VERSION_TEST_MATRIX_DESIGN.md P2.3a, "An edition with no such rule" (a)).
     private void ReportPaddingLiteral(string written, string via) =>
-        Edition.Error(DiagnosticCatalog.PaddingCharacterOperand, $"PADDING CHARACTER IS {written}: {via}literal-1 is not a "
-            + "one-character " + (Edition.Edition.Cite(
-                "nonnumeric literal (§1985:VII.2.7.3 SR1: \"Literal-1 must be a one-character nonnumeric literal.\")",
-                "alphanumeric literal (ISO §2002:12.3.4.10.2 SR1: \"Literal-1 shall be a one-character alphanumeric literal.\")", y2002: "alphanumeric literal (ISO §2002:12.3.4.10.2 SR1: \"Literal-1 shall be a one-character alphanumeric literal.\")", y2014: "alphanumeric literal (ISO §2002:12.3.4.10.2 SR1: \"Literal-1 shall be a one-character alphanumeric literal.\")")));
+        Edition.Error(DiagnosticArms.PaddingCharacterOperand.Literal1NotOneCharacterAlphanumeric, written, via);
 
     /// <summary>The one character literal-1 stands for, or null when it is not a one-character alphanumeric literal.</summary>
     private static string? OneCharacter(Core.LiteralContext lit, LiteralEnvironment env)
@@ -161,15 +158,8 @@ internal sealed class PaddingClauseBinder(DataBinder host, EditionContext editio
             : null;
         if (fault is null) return;
         using var _ = Edition.At(pad.At);
-        Edition.Error(DiagnosticCatalog.PaddingCharacterOperand, $"PADDING CHARACTER IS "
-            + $"{pad.DataName!.Value.Written}: data-name-1 {fault} "
-            + (table ? "" : Edition.Edition.Cite(
-                "(§1985:VII.2.7.3 SR3: \"Data-name-1 must be defined in the Data Division as a one-character data item of "
-                  + "the category alphanumeric and must not be defined in the Communication Section, the File Section, or the "
-                  + "Report Section.\")",
-                "(ISO §2002:12.3.4.10.2 SR3: \"Data-name-1 shall be a one-character data item of category alphanumeric, "
-                  + "defined in the working-storage, local-storage, or linkage section.\")", y2002: "(ISO §2002:12.3.4.10.2 SR3: \"Data-name-1 shall be a one-character data item of category alphanumeric, "
-                  + "defined in the working-storage, local-storage, or linkage section.\")", y2014: "(ISO §2002:12.3.4.10.2 SR3: \"Data-name-1 shall be a one-character data item of category alphanumeric, "
-                  + "defined in the working-storage, local-storage, or linkage section.\")")));
+        Edition.Error(table
+            ? DiagnosticArms.PaddingCharacterOperand.DataName1
+            : DiagnosticArms.PaddingCharacterOperand.DataName1DataName1, pad.DataName!.Value.Written, fault);
     }
 }

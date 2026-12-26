@@ -16,5 +16,12 @@
     "§1985:VI.7.3: \"The content of a debugging line must be such that a syntactically correct program",
     "is formed with or without the debugging lines being considered as comment lines.\" The program parses one way (the line",
     "is source under WITH DEBUGGING MODE, or a comment without it) and fails the other. A COBOL-85 rule."
+  ],
+  "arms": [
+    {
+      "name": "OtherReadingDebuggingLinesProgramDraws",
+      "template": "{0} With the other reading of its debugging lines the program draws {1}{2}: {3}",
+      "citations": []
+    }
   ]
 }

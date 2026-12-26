@@ -109,13 +109,8 @@ internal sealed class ReferenceUniqueness(DataBinder data)
     {
         string others = $"{rivals} data item{(rivals == 1 ? "" : "s")}";
         if (Edition.Permissive)
-            Edition.Warning(DiagnosticCatalog.UndefinedReference,
-                $"the condition-name '{written}' names a SPECIAL-NAMES switch condition-name and {others} "
-                + "(§1985:IV.4.3.8.1 SRL2.1 — qualification shall establish uniqueness); --permissive resolves to the switch");
+            Edition.Warning(DiagnosticArms.UndefinedReference.ConditionNameNamesSpecialNamesSwitch, written, others);
         else
-            Edition.Error(DiagnosticCatalog.UndefinedReference,
-                $"the condition-name '{written}' does not uniquely identify a name — a SPECIAL-NAMES switch condition-name, which takes "
-                + $"no qualifier, and {others}: condition-names, data-names and record-names are one disjoint set, §1985:IV.4.2.2.1.1 "
-                + "(§1985:IV.4.3.8.1 SRL2.1 — qualification shall establish uniqueness)");
+            Edition.Error(DiagnosticArms.UndefinedReference.ConditionNamesDataNamesRecordNamesOneDisjoint, written, others);
     }
 }

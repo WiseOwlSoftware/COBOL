@@ -9,5 +9,22 @@
   ],
   "citation": "ISO §2023:13.18.40.3 SR11",
   "no1985Reason": "No1985PictureEditing",
-  "doc": "COBOL1592 — picture editing character repeated."
+  "doc": "COBOL1592 — picture editing character repeated.",
+  "arms": [
+    {
+      "name": "PictureEditingCharacter1SpecifiedMore",
+      "template": [
+        "{0}: PICTURE EDITING character-1 '{1}' is specified in more than one EDITING phrase ({rule0} — each character-1 shall ",
+        "be distinct)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.18.40.3 SR11",
+          "later": "§2023:13.18.40.3 SR11",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
 }

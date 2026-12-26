@@ -42,9 +42,7 @@ internal sealed class ObsoleteFdClauseBinder(DataBinder host, EditionContext edi
             if (_host.Symbols.IdentifyDataRecord(records, word) is not null) continue;
             string name = word.GetText();
             using var _ = Edition.At(word);
-            Edition.Error(DiagnosticCatalog.FileDescriptionClauseOperand, $"DATA RECORDS {name}: '{name}' is not the name of an "
-                + $"01 record description of file '{fileName}' (§1985:VII.3.5.3 SR1: \"Data-name-1 is the name of a data "
-                + "record and must have an 01 level-number record description, with the same name, associated with it.\")");
+            Edition.Error(DiagnosticArms.FileDescriptionClauseOperand.NotName01RecordDescriptionFile, name, fileName);
         }
     }
 
@@ -152,8 +150,7 @@ internal sealed class ObsoleteFdClauseBinder(DataBinder host, EditionContext edi
                     : null;
             if (fault is null) continue;
             using var _ = Edition.At(at);
-            Edition.Error(DiagnosticCatalog.FileDescriptionClauseOperand,
-                $"the VALUE OF clause's data-name-1 '{operand.Written}' {fault}");
+            Edition.Error(DiagnosticArms.FileDescriptionClauseOperand.ValueClauseDataName1, operand.Written, fault);
         }
     }
 }

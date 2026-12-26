@@ -46,23 +46,18 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
             if (control && g.ControlLevel < 0) continue;
             if (first.TryAdd((g.Kind, control ? g.ControlLevel : -1), g)) continue;
             using var at = Edition.At(g.Entry);
-            Edition.Error(DiagnosticCatalog.ReportGroupSetRule, $"RD '{model.DisplayName}': report group '{g.Name ?? "FILLER"}' is a second "
-                + (control
-                    ? $"{ReportGroupTypeWords(g.Kind)} for control '{model.Controls[g.ControlLevel].Display}' ("
-                        + $"'{first[(g.Kind, g.ControlLevel)].Name ?? "FILLER"}' is the first); at most one CONTROL HEADING and at "
-                        + "most one CONTROL FOOTING may be defined for each control data item or FINAL of the CONTROL clause ("
-                        + Edition.Edition.CiteRule("§1985:XIII.3.20.3 SR4", "§2023:13.18.57.3 SR14", "§2002:13.16.55.2 SR14", "§2014:13.18.57.2 SR14") + ")"
-                    : $"{ReportGroupTypeWords(g.Kind)} ('{first[(g.Kind, -1)].Name ?? "FILLER"}' is the first); REPORT HEADING, "
-                        + "PAGE HEADING, REPORT FOOTING, and PAGE FOOTING may each appear no more than once in any given report "
-                        + $"description ({Edition.Edition.CiteRule("§1985:XIII.3.20.3 SR2", "§2023:13.18.57.3 SR13", "§2002:13.16.55.2 SR13", "§2014:13.18.57.2 SR13")})"));
+            if (control)
+                Edition.Error(DiagnosticArms.ReportGroupSetRule.ReportGroupSecondControlFirstAt, model.DisplayName, g.Name ?? "FILLER",
+                    ReportGroupTypeWords(g.Kind), model.Controls[g.ControlLevel].Display, first[(g.Kind, g.ControlLevel)].Name ?? "FILLER");
+            else
+                Edition.Error(DiagnosticArms.ReportGroupSetRule.ReportGroupSecondFirstReportHeading, model.DisplayName, g.Name ?? "FILLER",
+                    ReportGroupTypeWords(g.Kind), first[(g.Kind, -1)].Name ?? "FILLER");
         }
         if (model.Groups.Count > 0 && !model.Groups.Exists(g => g.Kind is ReportGroupKindModel.Detail
                 or ReportGroupKindModel.ControlHeading or ReportGroupKindModel.ControlFooting))
         {
             using var at = Edition.At(model.Groups[0].Entry);
-            Edition.Error(DiagnosticCatalog.ReportGroupSetRule, $"RD '{model.DisplayName}' describes no body group: each report "
-                + "description shall include at least one body group, a DETAIL, CONTROL HEADING or CONTROL FOOTING group "
-                + $"({Edition.Edition.CiteRule("§1985:XIII.3.20.3 SR7", "§2023:13.18.57.3 SR15", "§2002:13.16.55.2 SR15", "§2014:13.18.57.2 SR15")})");
+            Edition.Error(DiagnosticArms.ReportGroupSetRule.EachReportDescriptionIncludeAtLeast, model.DisplayName);
         }
     }
 
@@ -109,7 +104,7 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
             var reported = new HashSet<(object?, object?)>();
 
             void Violation(ReportLineModel l, string rule) =>
-                Edition.Error(DiagnosticCatalog.ReportLineClauseRule, $"RD '{model.DisplayName}': {rule}");
+                Edition.Error(DiagnosticArms.ReportLineClauseRule.Rd, model.DisplayName, rule);
 
             string LineWords(ReportLineModel l) => l.Kind switch
             {
@@ -299,10 +294,8 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
     private void StepTooSmall(ReportModel model, ReportRepetition repetition, string why)
     {
         using var at = Edition.At(repetition.Entry);
-        Edition.Error(DiagnosticCatalog.ReportOccursFormat3Rule, $"RD '{model.DisplayName}' entry "
-            + $"'{repetition.Entry.dataName().NameOrNull() ?? "FILLER"}': STEP {repetition.Spec.Step} is not sufficient to prevent the "
-            + $"overlapping of two consecutive repetitions: {why} ("
-            + Edition.Edition.CiteRuleFrom2002("§2002:13.16.36.2 SR23", "§2023:13.18.38.3 SR26", y2014: "§2014:13.18.38.2 SR26") + ")");
+        Edition.Error(DiagnosticArms.ReportOccursFormat3Rule.StepNotSufficientPreventOverlappingTwo, model.DisplayName,
+            repetition.Entry.dataName().NameOrNull() ?? "FILLER", repetition.Spec.Step, why);
     }
 
     /// <summary>The words both column-placement rules (SR7, SR8) end their message with: the items "shall each be subject to a
@@ -347,7 +340,7 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
         {
             if (!reported.Add((a.Field.Entry, b?.Field.Entry, rule))) return false;
             using var at = Edition.At(a.Field.Entry);
-            Edition.Error(DiagnosticCatalog.ReportColumnClauseRule, $"RD '{model.DisplayName}': {message}");
+            Edition.Error(DiagnosticArms.ReportColumnClauseRule.Rd, model.DisplayName, message);
             return true;
         }
 

@@ -14,5 +14,22 @@
     "are not in ANSI X3.23-1985, whose USAGE clause names BINARY, COMPUTATIONAL, COMP, DISPLAY, INDEX and PACKED-",
     "DECIMAL with no sign phrase (§1985:VI.5.14.2): there is no 1985 rule to cite (the phrase begins in COBOL-2023)."
   ],
-  "doc": "COBOL1566 — packed decimal no sign with signed picture."
+  "doc": "COBOL1566 — packed decimal no sign with signed picture.",
+  "arms": [
+    {
+      "name": "PictureContainingNotSpecifiedPackedDecimal",
+      "template": [
+        "data item '{0}': a PICTURE containing 'S' shall not be specified with PACKED-DECIMAL WITH NO SIGN ({rule0} — an ",
+        "unsigned representation){1}"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.18.40.3 SR31",
+          "later": "§2023:13.18.40.3 SR31",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
 }

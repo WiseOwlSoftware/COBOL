@@ -16,5 +16,50 @@
     "over 9999, or the HEADING, FIRST DETAIL, LAST CONTROL HEADING, LAST DETAIL and FOOTING integers and the page",
     "limit not in ascending order (equality allowed) where they are specified. The \"greater than zero\" half of SR6",
     "is COBOL2386; the phrases-need-a-limit rule is COBOL2709."
+  ],
+  "arms": [
+    {
+      "name": "PageLimitExceedsInteger1Not",
+      "template": "RD '{0}': the page limit {1} exceeds {2}; {cite0}",
+      "citations": [
+        {
+          "y1985": "integer-1 must not exceed three significant digits in length (§1985:XIII.3.8.3 SR2)",
+          "later": "integer-1 shall not exceed {2} (ISO §2023:13.18.39.3 SR5)",
+          "y2002": "integer-1 shall not exceed {2} (ISO §2002:13.16.37.2 SR5)",
+          "y2014": "integer-1 shall not exceed {2} (ISO §2014:13.18.39.2 SR5)"
+        }
+      ]
+    },
+    {
+      "name": "PageLimitMoreThanThreeSignificant",
+      "template": [
+        "RD '{0}': the page limit {1} has more than three significant digits; integer-1 must not exceed three significant ",
+        "digits in length ({cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.8.3 SR2",
+          "later": "§1985:XIII.3.8.3 SR2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "IntegerGreaterThanPageClauseIntegers",
+      "template": [
+        "RD '{0}': the {1} integer {2} is greater than {3} {4}; the PAGE clause's integers shall be in ascending order, ",
+        "HEADING, FIRST DETAIL, LAST CONTROL HEADING, LAST DETAIL, FOOTING, then the page limit, with equality allowed ",
+        "({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.8.3 {5}",
+          "later": "§2023:13.18.39.3 SR6",
+          "y2002": "§2002:13.16.37.2 SR6",
+          "y2014": "§2014:13.18.39.2 SR6"
+        }
+      ]
+    }
   ]
 }

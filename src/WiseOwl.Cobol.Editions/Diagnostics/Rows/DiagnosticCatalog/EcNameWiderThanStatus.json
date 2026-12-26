@@ -11,5 +11,23 @@
     "WHEN matching use the full name."
   ],
   "citation": "ISO §2023:15.33.3 r1 / §2023:8.3.2.1 / §2023:14.6.13.1.1",
-  "no1985Reason": "No1985Exception"
+  "no1985Reason": "No1985Exception",
+  "arms": [
+    {
+      "name": "ExceptionNameCharactersLongFunctionException",
+      "template": [
+        "exception-name {0} is {1} characters long; FUNCTION EXCEPTION-STATUS returns a 31-character value ({rule0} r1), so ",
+        "this name and any other sharing its first 31 characters are indistinguishable through that function (checking and ",
+        "declarative selection use the full name)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:15.33.3",
+          "later": "§2023:15.33.3",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
 }

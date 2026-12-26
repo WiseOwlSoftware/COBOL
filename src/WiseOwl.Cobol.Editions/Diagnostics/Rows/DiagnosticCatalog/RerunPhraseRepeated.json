@@ -11,5 +11,52 @@
     "specified.\" A RECORDS phrase and an END OF REEL/UNIT phrase may name the same file-name-2."
   ],
   "citation": "X3.23-1985 RERUN clause syntax rules 4 and 5 (§1985:VII.2.12.3)",
-  "comment": "Two RERUN clauses counting the records of one file, or two CLOCK-UNITS clauses, compiled clean at --std 85."
+  "comment": "Two RERUN clauses counting the records of one file, or two CLOCK-UNITS clauses, compiled clean at --std 85.",
+  "arms": [
+    {
+      "name": "WhenMultipleEndReelEndUnit",
+      "template": [
+        "a second RERUN clause's END OF REEL or END OF UNIT phrase names '{0}' ({cite0} b: \"When multiple END OF REEL or END ",
+        "OF UNIT phrases are specified, no two of them may specify the same file-name-2.\")"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VII.2.12.3 SR4",
+          "later": "§1985:VII.2.12.3 SR4",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "OnlyOneRerunClauseContainingClock",
+      "template": [
+        "a second RERUN clause contains the CLOCK-UNITS phrase ({cite0}: \"Only one RERUN clause containing the CLOCK-UNITS ",
+        "phrase may be specified.\")"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VII.2.12.3 SR5",
+          "later": "§1985:VII.2.12.3 SR5",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "WhenMultipleInteger1RecordsPhrases",
+      "template": [
+        "a second RERUN clause's integer-1 RECORDS phrase names '{0}' ({cite0} a: \"When multiple integer-1 RECORDS phrases are ",
+        "specified, no two of them may specify the same file-name-2.\")"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VII.2.12.3 SR4",
+          "later": "§1985:VII.2.12.3 SR4",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
 }

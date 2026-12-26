@@ -58,11 +58,8 @@ internal sealed class PictureClauseReader(DataBinder host) : DataDescriptionPart
             {
                 var quoted = ph.literal();
                 char1 = quoted is null ? "" : CobolLiteral.Decode(quoted.GetText());
-                Edition.Error(DiagnosticCatalog.PictureEditingChar1NotALiteral, $"{where}: the PICTURE EDITING "
-                    + $"phrase's character-1 is written as a quoted literal ({WrittenSource.Of(quoted, "\"\"")}) "
-                    + "— the general format writes it BARE, as a picture symbol: `EDITING character-1 { IS "
-                    + "literal-1 | FOR … }` (ISO §2023:13.18.40.2 Format 1; §2023:13.18.40.3 SR8 types character-1 as a basic "
-                    + $"letter, and SR9 types only literal-1/-2/-3 as literals). Write EDITING {char1.ToUpperInvariant()} instead");
+                Edition.Error(DiagnosticArms.PictureEditingChar1NotALiteral.PictureEditingPhraseCharacter1Written, where,
+                    WrittenSource.Of(quoted, "\"\""), char1.ToUpperInvariant());
             }
             if (ph.editingForPhrase() is { } forp)
             {

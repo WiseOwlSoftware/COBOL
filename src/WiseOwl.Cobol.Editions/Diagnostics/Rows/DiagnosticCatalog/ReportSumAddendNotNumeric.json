@@ -25,5 +25,56 @@
     "identity as a DETAIL (SR7) were never asked, so `SUM WS-TXT` over a PIC X(6) and `UPON <a control",
     "footing>` both compiled clean and produced a wrong total. The cross-report halves stay in the shared",
     "COBOL0899 staging family, which is where every other unimplemented Report Writer feature lives."
+  ],
+  "arms": [
+    {
+      "name": "SumAddendReferenceModifiedAddendSpecify",
+      "template": [
+        "RD '{0}': SUM addend '{1}' is reference-modified. The addend shall specify a numeric data item ({rule0}), and ",
+        "reference modification creates a data item of class and category alphanumeric{cite1} ({cite2}), so a ",
+        "reference-modified addend is never numeric."
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.19.3 SR1",
+          "later": "§2023:13.18.54.3 SR5",
+          "y2002": "§2002:13.16.52.2 SR4",
+          "y2014": "§2014:13.18.54.2 SR5"
+        },
+        {
+          "y1985": "",
+          "later": " unless the usage is national",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§1985:IV.4.3.8.4.4 GR5",
+          "later": "§2023:8.4.3.3.4 GR6c",
+          "y2002": "§2002:8.4.2.3.3 GR6c",
+          "y2014": "§2014:8.4.2.3.3 GR6c"
+        }
+      ]
+    },
+    {
+      "name": "SumAddendAddendSpecifyNumericData",
+      "template": [
+        "RD '{0}': SUM addend '{1}' is {2}; the addend shall specify a numeric data item ({rule0}) — its content is added into ",
+        "the sum counter by an implicit ADD ({cite1})."
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.19.3 SR1",
+          "later": "§2023:13.18.54.3 SR5",
+          "y2002": "§2002:13.16.52.2 SR4",
+          "y2014": "§2014:13.18.54.2 SR5"
+        },
+        {
+          "y1985": "§1985:XIII.3.19.4 GR2",
+          "later": "§2023:13.18.54.4 GR3",
+          "y2002": "§2002:13.16.52.3 GR3",
+          "y2014": "§2014:13.18.54.3 GR3"
+        }
+      ]
+    }
   ]
 }

@@ -10,5 +10,22 @@
   ],
   "citation": "ISO §2023:12.4.5.9.3 SR2",
   "no1985Reason": "No1985Locking",
-  "doc": "COBOL1512 — lock multiple on sequential file."
+  "doc": "COBOL1512 — lock multiple on sequential file.",
+  "arms": [
+    {
+      "name": "LockModeLockMultipleRecordsMay",
+      "template": [
+        "file '{0}': LOCK MODE … WITH LOCK ON MULTIPLE RECORDS may not be specified for a sequential-access or ",
+        "sequential-organization file ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:12.4.5.9.3 SR2",
+          "later": "§2023:12.4.5.9.3 SR2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
 }

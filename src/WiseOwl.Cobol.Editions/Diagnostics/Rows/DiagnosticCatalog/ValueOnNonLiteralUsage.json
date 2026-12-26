@@ -20,5 +20,36 @@
     "USAGE clause or acquired it from its group (§2023:13.18.60.4 GR1) or its type (§2023:13.18.57.4 GR1). SR9's four usages are screened together,",
     "as is USAGE INDEX — which SR9 does not name and SR10 does:",
     "`77 I USAGE INDEX VALUE 7.` is refused, not compiled to seed the index item."
+  ],
+  "arms": [
+    {
+      "name": "ValueClauseNotSpecifiedUsage",
+      "template": "{0}: the VALUE clause shall not be specified with USAGE {1} ({2})",
+      "citations": []
+    },
+    {
+      "name": "ValueClauseNotSpecifiedUsageInherited",
+      "template": "data item '{0}': the VALUE clause shall not be specified with USAGE {1}, inherited from its group '{2}' ({3}; {cite0})",
+      "citations": [
+        {
+          "y1985": "§1985:VI.5.14.4 GR1",
+          "later": "§2023:13.18.60.4 GR1",
+          "y2002": "§2002:13.16.58.3 GR1",
+          "y2014": "§2014:13.18.60.3 GR1"
+        }
+      ]
+    },
+    {
+      "name": "ValueClauseNotSpecifiedUsageUsage",
+      "template": "{0}: the VALUE clause shall not be specified with USAGE {1}, the usage of its type '{2}' ({3}; {cite0})",
+      "citations": [
+        {
+          "y1985": "§2002:13.16.55.3 GR1",
+          "later": "§2023:13.18.57.4 GR1",
+          "y2002": "§2002:13.16.55.3 GR1",
+          "y2014": "§2014:13.18.57.3 GR1"
+        }
+      ]
+    }
   ]
 }

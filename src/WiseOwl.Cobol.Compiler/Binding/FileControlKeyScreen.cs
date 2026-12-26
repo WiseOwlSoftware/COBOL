@@ -55,12 +55,8 @@ internal static class FileControlKeyScreen
             if ((required.ScreenedOn & kind) == 0 || !required.Applies(file) || required.Written(file)) continue;
             if (required.Role is { } key) NoteRefusal(file, new FileKeyOperand(key, required.Face, null, null, file.EntryAt, edition.Edition));
             using var at = edition.At(file.EntryAt);   // the ABSENCE of a clause has nothing but the entry to point at
-            edition.Error(DiagnosticCatalog.FileControlClauseRequired,
-                $"{required.KindFace}file '{file.DisplayName}' has no {required.Face} clause ("
-                + edition.Edition.CiteRule($"{FileControlFormat1985(kind)}", $"§2023:12.4.5.1 {required.FormatsFace}",
-                    y2002: $"§2002:12.3.4.1 {required.FormatsFace}", y2014: $"§2014:12.4.4.1 {required.FormatsFace}")
-                + $": the {required.Face} clause is printed with no bracket around it, so the "
-                + "entry shall specify it)");
+            edition.Error(DiagnosticArms.FileControlClauseRequired.ClausePrintedNoBracketAroundEntry, required.KindFace, file.DisplayName,
+                required.Face, FileControlFormat1985(kind), required.FormatsFace);
         }
         foreach (var role in Roles) ScreenRole(file, edition, rules, kind, role);
     }
@@ -82,15 +78,8 @@ internal static class FileControlKeyScreen
         if (file.IsSortMerge || !file.IsSequential || file.AccessMode is not (FileAccessMode.Random or FileAccessMode.Dynamic)) return;
         file.KindUndecided = true;   // the clause belongs to another organization's entry
         using var _ = edition.At(file.ClauseOrEntryAt(file.AccessModeAt));
-        edition.Error(DiagnosticCatalog.AccessModeNotSequentialOnSequentialFile,
-            $"file '{file.DisplayName}': ACCESS MODE IS {file.AccessMode.ToString().ToUpperInvariant()} may not be "
-            + $"specified for a sequential file — this entry's organization is "
-            + file.OrganizationFace(edition.Edition)
-            + " (" + edition.Edition.CiteRule(
-                "§1985:VII.2.4.2, whose ACCESS MODE clause for a sequential file prints SEQUENTIAL alone",
-                "§2023:12.4.5.5.2 SR2",
-                y2002: "§2002:12.3.4.4.2 SR2",
-                y2014: "§2014:12.4.4.4.2 SR2") + ")");
+        edition.Error(DiagnosticArms.AccessModeNotSequentialOnSequentialFile.AccessModeMayNotSpecifiedSequential, file.DisplayName,
+            file.AccessMode.ToString().ToUpperInvariant(), file.OrganizationFace(edition.Edition));
     }
 
     /// <summary>Every row of <paramref name="role"/> in <paramref name="rules"/> over every operand the role contributes. Role-outer:

@@ -59,9 +59,8 @@ internal sealed class ReportControlOperands(DataBinder host, ReportScope scope) 
                         + "may be written only for an item that has one (§2014:8.4.1.2.2 SR2), so a subscripted control operand is never legal."));
         }
         if (sfx.RefMods > 1)
-            Edition.Error(DiagnosticCatalog.RefModOfRefMod, $"{where} '{WrittenSource.Of(dref)}' carries {sfx.RefMods} reference "
-                + "modifications; a reference-modified item cannot itself be reference-modified (ISO §2023:8.4.3.3.3 "
-                + "SR3). Compose the positions into one modifier instead.");
+            Edition.Error(DiagnosticArms.RefModOfRefMod.CarriesReferenceModificationsReferenceModifiedItemCannot, where,
+                WrittenSource.Of(dref), sfx.RefMods);
         else if (sfx.NonLiteral)
             Edition.Error(code, $"{where} '{WrittenSource.Of(dref)}' is reference-modified with a leftmost-position or "
                 + $"length that is not an integer literal. The operand may be reference-modified, but if it is, "

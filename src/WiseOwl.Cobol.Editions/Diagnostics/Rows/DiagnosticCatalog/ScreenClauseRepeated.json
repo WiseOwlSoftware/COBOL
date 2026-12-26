@@ -9,5 +9,17 @@
   ],
   "citation": "ISO §2023:13.17.2",
   "no1985Reason": "NoScreenSectionIn1985",
-  "doc": "COBOL9778: a clause written twice in one entry, or HIGHLIGHT beside LOWLIGHT."
+  "doc": "COBOL9778: a clause written twice in one entry, or HIGHLIGHT beside LOWLIGHT.",
+  "arms": [
+    {
+      "name": "ClauseWrittenMoreThanOnceGeneral",
+      "template": "screen description entry '{0}': the {1} clause is written more than once; the general format has it once ({2})",
+      "citations": []
+    },
+    {
+      "name": "HighlightClauseLowlightClauseBothWritten",
+      "template": "{0}: the HIGHLIGHT clause and the LOWLIGHT clause are both written; the general format has one of the two ({1})",
+      "citations": []
+    }
+  ]
 }

@@ -15,5 +15,22 @@
     "the COBOL0898 band.)"
   ],
   "citation": "ISO §2023:12.3.7.3 SR14",
-  "rule1985": "§1985:VI.4.5.3 SR3 / §1985:VI.4.5.3 SR4a / §1985:VI.4.5.3 SR4b / §1985:VI.4.5.3 SR5"
+  "rule1985": "§1985:VI.4.5.3 SR3 / §1985:VI.4.5.3 SR4a / §1985:VI.4.5.3 SR4b / §1985:VI.4.5.3 SR5",
+  "arms": [
+    {
+      "name": "CharacterSpecifiedMoreThanOnceGiven",
+      "template": [
+        "{0}: the character {1} is specified more than once — a given character shall not be specified more than once in that ",
+        "ALPHABET clause ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.4.5.3 SR3",
+          "later": "§2023:12.3.7.3 SR14 a",
+          "y2002": "§2002:12.2.6.2 SR14 a",
+          "y2014": "§2014:12.3.6.2 SR14 a"
+        }
+      ]
+    }
+  ]
 }

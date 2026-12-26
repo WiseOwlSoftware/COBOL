@@ -22,5 +22,12 @@
     "for EC-BOUND-REF-MOD is NOT enabled (owner decision R60). Reported by",
     "<c>ReferenceResolver</c> at the reference; the statement is refused. <see cref=\"RefModLiteralOutOfRangeChecked\"/>",
     "is the same finding where checking IS enabled."
+  ],
+  "arms": [
+    {
+      "name": "ControlOperand",
+      "template": "RD '{0}': CONTROL operand '{1}': {2}",
+      "citations": []
+    }
   ]
 }

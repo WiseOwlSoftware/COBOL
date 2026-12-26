@@ -119,18 +119,8 @@ internal sealed class ExternalizedNamespace(BindSession session)
     {
         var edition = session.Edition;
         using var _ = edition.At(second.At);
-        edition.Error(DiagnosticCatalog.DuplicateExternalizedDefinition,
-            $"{second.Spelling} and {first.Spelling} both externalize the name '{second.Name}' in this compilation group — "
-            + $"two {IdParagraph(second.Kind)} definitions cannot be one instance ("
-            + edition.Edition.Cite("§1985:X.1.3.8.1: \"when two programs in a run unit are identically named, at least one of "
-                + "those two programs must be directly or indirectly contained within another separately compiled program "
-                + "which does not contain the other\"",
-                "§2023:8.3.2.2: \"when two or more source elements identify something with the same externalized name, "
-                + "they refer to the same instance\"",
-                y2002: "§2002:8.3.1.1.1: \"when two or more source elements identify something with the same externalized name, "
-                + "they refer to the same instance\"",
-                y2014: "§2014:8.3.1.1.1: \"when two or more source elements identify something with the same externalized name, "
-                + "they refer to the same instance\"") + ")");
+        edition.Error(DiagnosticArms.DuplicateExternalizedDefinition.BothExternalizeNameCompilationGroupTwo, second.Spelling,
+            first.Spelling, second.Name, IdParagraph(second.Kind));
     }
 
     // ---- the population ------------------------------------------------------------------------------------------------------

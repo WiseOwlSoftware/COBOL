@@ -13,5 +13,19 @@
     "§2023:13.18.54.3 SR8 is §2023:13.18.57.3 SR10's twin over the SAME written reference: data-name-3",
     "\"may be qualified and reference-modified\", \"shall be an operand of the CONTROL clause of the current",
     "report description\", and its ref-mod positions \"shall be integer literals\"."
+  ],
+  "arms": [
+    {
+      "name": "ResetNotOperandControlClause",
+      "template": "RD '{0}': RESET ON '{1}' is not an operand of the CONTROL clause ({rule0})",
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.19.3 SR4",
+          "later": "§2023:13.18.54.3 SR8",
+          "y2002": "§2002:13.16.52.2 SR7",
+          "y2014": "§2014:13.18.54.2 SR8"
+        }
+      ]
+    }
   ]
 }

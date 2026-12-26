@@ -14,5 +14,22 @@
     "The CODE characters are placed in the first positions of each logical record (§1985:XIII.3.6.4 GR1; §2023:13.18.12.4 GR1) and count in",
     "the logical record size (§2023:13.18.12.4 GR2), so a record that cannot hold them has no structure the rule describes; the program is",
     "refused rather than written with a record longer than the clause says."
+  ],
+  "arms": [
+    {
+      "name": "CodeClausePlacesCharacterAtStart",
+      "template": [
+        "RD '{0}': the CODE clause {1} places {2} character{3} at the start of every logical record, and the RECORD clause of ",
+        "file '{4}' gives a record of {5} {cite0}"
+      ],
+      "citations": [
+        {
+          "y1985": "(§1985:XIII.3.6.4 GR1)",
+          "later": "(ISO §2023:13.18.12.4 GR1)",
+          "y2002": "(ISO §2002:13.16.12.3 GR1)",
+          "y2014": "(ISO §2014:13.18.12.3 GR1)"
+        }
+      ]
+    }
   ]
 }

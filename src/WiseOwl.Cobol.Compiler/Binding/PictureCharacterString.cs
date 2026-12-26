@@ -124,19 +124,14 @@ internal static class PictureCharacterString
                 string factor = close > 0 ? p[(i + 2)..close] : p[(i + 2)..];
                 if (!TryRepetitionFactor(factor, close > 0, out int n))
                 {
-                    edition.Error(DiagnosticCatalog.PictureRepetitionFactor, $"{where}: the repetition factor "
-                        + $"'({factor}{(close > 0 ? ")" : "")}' after the symbol '{c}' in PICTURE {picture} is not "
-                        + $"an unsigned nonzero integer ({edition.Edition.CiteRule("§1985:VI.5.9.4 GR7", "§2023:13.18.40.3 SR6",
-                            y2002: "§2002:13.16.38.2 SR7",
-                            y2014: "§2014:13.18.40.2 SR6")})");
+                    edition.Error(DiagnosticArms.PictureRepetitionFactor.RepetitionFactorAfterSymbolPictureNot, where, factor,
+                        close > 0 ? ")" : "", c, picture);
                     return false;
                 }
                 if (!RepeatableSymbol(c, edition.DialectLevel, isCurrencySymbol, decimalPointIsComma))
                 {
-                    edition.Error(DiagnosticCatalog.PictureRepetitionSymbol85, $"{where}: the repetition factor '({factor})' "
-                        + $"follows the symbol '{c}' in PICTURE {picture}; at COBOL-85 an unsigned nonzero integer enclosed in "
-                        + "parentheses may follow only the symbols A , X 9 P Z * B / 0 + - or the currency symbol "
-                        + "(§1985:VI.5.9.4 GR7)");
+                    edition.Error(DiagnosticArms.PictureRepetitionSymbol85.RepetitionFactorFollowsSymbolPictureAt, where, factor, c,
+                        picture);
                     return false;
                 }
                 if ((long)sb.Length + n > RecordLayout.MaxCharacterPositions)
@@ -242,15 +237,7 @@ internal static class PictureCharacterString
     }
 
     internal static void ReportTooLarge(EditionContext edition, string where, string picture, long positions)
-        => edition.Error(DiagnosticCatalog.PictureItemTooLarge, $"{where}: PICTURE {picture} describes "
-            + $"{(positions > RecordLayout.MaxCharacterPositions ? "more than " : "")}{Math.Min(positions, (long)RecordLayout.MaxCharacterPositions)} "
-            + $"character positions — WiseOwl COBOL's maximum for one elementary item is {RecordLayout.MaxCharacterPositions} "
-            + "(⚠ implementor-defined: "
-            + edition.Edition.CiteRule("§1985:VI.5.9.3 SR4 bounds only the WRITTEN character-string",
-                "§2023:13.18.40.3 SR4 bounds only the WRITTEN character-string and SR14 "
-                + "only a numeric item's digit positions, and Annex A.1 carries no maximum-item-size item",
-                y2002: "§2002:13.16.38.2 SR4 bounds only the WRITTEN character-string and SR14 "
-                + "only a numeric item's digit positions, and Annex A.1 carries no maximum-item-size item",
-                y2014: "§2014:13.18.40.2 SR4 bounds only the WRITTEN character-string and SR14 "
-                + "only a numeric item's digit positions, and Annex A.1 carries no maximum-item-size item") + ")");
+        => edition.Error(DiagnosticArms.PictureItemTooLarge.PictureDescribesCharacterPositionsWiseOwlCobol, where, picture,
+        positions > RecordLayout.MaxCharacterPositions ? "more than " : "", Math.Min(positions, (long)RecordLayout.MaxCharacterPositions),
+        RecordLayout.MaxCharacterPositions);
 }

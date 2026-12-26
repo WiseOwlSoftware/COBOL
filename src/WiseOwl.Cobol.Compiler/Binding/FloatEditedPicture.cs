@@ -37,8 +37,8 @@ internal static class FloatEditedPicture
             return PicInfo.RefusedByGate(expanded.Length, Constructs.PicExternalFloat2002);
         char point = PictureComposition.DecimalSeparator(decimalPointIsComma);
         char grouping = PictureComposition.GroupingSeparator(decimalPointIsComma);
-        void Bad(string why) => edition.Error(DiagnosticCatalog.PictureFloatEdited,
-            $"invalid floating-point numeric-edited PICTURE {picture} — {where}: {why}");
+        void Bad(string why) => edition.Error(DiagnosticArms.PictureFloatEdited.InvalidFloatingPointNumericEditedPicture, picture, where,
+            why);
         int eCount = expanded.Count(c => c == 'E');
         if (eCount > 1) { Bad("the symbol E may appear only once (ISO " + edition.Edition.CiteFrom2002("§2002:13.16.38.2 SR10", "§2023:13.18.40.3 SR12 b", y2014: "§2014:13.18.40.2 SR9") + ")"); return PicInfo.Recovery(expanded.Length); }
         // ⛔ §2023:13.18.40.3 SR12 bars only the FOR form here: "Extended editing sign control symbols shall not be

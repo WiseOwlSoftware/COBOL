@@ -71,33 +71,14 @@ internal sealed class RenamesEntryBinder(DataBinder host) : DataDescriptionPart(
     internal void ScreenRenamesPlacement(DataItem? associatedRecord, string aliasName)
     {
         if (associatedRecord is { Level: not 77 }) return;
-        Edition.Error(DiagnosticCatalog.RenamesEntryRule,
-            $"'{aliasName}': the RENAMES entry follows "
-            + (associatedRecord is null
+        Edition.Error(DiagnosticArms.RenamesEntryRule.RenamesEntryFollowsAllRenamesEntries, aliasName, associatedRecord is null
                 ? "no record description entry it can belong to (none precedes it in this section, or a constant entry ended it)"
-                : "a level-77 item, which is not a record description entry")
-            + " " + Edition.Edition.Cite(
-                "(§1985:VI.5.11.3 SR2: \"All RENAMES entries referring to data items within a given logical record must immediately follow the last data description entry of the associated record description entry.\")",
-                "(ISO §2023:13.18.45.3 SR2: \"All RENAMES entries referring to data items within a given record shall "
-                + "immediately follow the last data description entry of the associated record description entry.\")",
-                y2002: "(ISO §2002:13.16.43.2 SR2: \"All RENAMES entries referring to data items within a given record shall "
-                + "immediately follow the last data description entry of the associated record description entry.\")",
-                y2014: "(ISO §2014:13.18.45.2 SR2: \"All RENAMES entries referring to data items within a given record shall "
-                + "immediately follow the last data description entry of the associated record description entry.\")"));
+                : "a level-77 item, which is not a record description entry");
     }
 
     /// <summary>SR2's other half: an entry that continues a record whose RENAMES entries have already begun.</summary>
     internal void ScreenEntryAfterRenames(string? entryName)
     {
-        Edition.Error(DiagnosticCatalog.RenamesEntryRule,
-            $"'{entryName ?? "FILLER"}': a data description entry follows the RENAMES entries of its record "
-            + Edition.Edition.Cite(
-                "(§1985:VI.5.11.3 SR2: \"All RENAMES entries referring to data items within a given logical record must immediately follow the last data description entry of the associated record description entry.\")",
-                "(ISO §2023:13.18.45.3 SR2: \"All RENAMES entries referring to data items within a given record shall immediately "
-                + "follow the last data description entry of the associated record description entry.\")",
-                y2002: "(ISO §2002:13.16.43.2 SR2: \"All RENAMES entries referring to data items within a given record shall immediately "
-                + "follow the last data description entry of the associated record description entry.\")",
-                y2014: "(ISO §2014:13.18.45.2 SR2: \"All RENAMES entries referring to data items within a given record shall immediately "
-                + "follow the last data description entry of the associated record description entry.\")"));
+        Edition.Error(DiagnosticArms.RenamesEntryRule.DataDescriptionEntryFollowsRenamesEntries, entryName ?? "FILLER");
     }
 }

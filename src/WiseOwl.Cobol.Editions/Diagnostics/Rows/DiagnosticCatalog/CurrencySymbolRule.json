@@ -13,5 +13,36 @@
   ],
   "citation": "ISO §2023:12.3.7.3 SR21, SR22, SR27",
   "rule1985": "§1985:VI.4.5.4 GR11",
-  "doc": "COBOL0891 — currency symbol rule."
+  "doc": "COBOL0891 — currency symbol rule.",
+  "arms": [
+    {
+      "name": "PictureSymbolLiteralAlreadyLiteral8",
+      "template": "CURRENCY SIGN: the PICTURE SYMBOL literal '{0}' is already the literal-8 of an earlier clause ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2002:12.2.6.2 SR22",
+          "later": "§2002:12.2.6.2 SR22",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "SymbolAlreadyBound",
+      "template": "CURRENCY SIGN: the symbol '{0}' is already bound to {1}\"{2}\" ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2002:12.2.6.2 SR22; SR24",
+          "later": "§2023:12.3.7.3 SR21; SR28",
+          "y2002": "§2002:12.2.6.2 SR22; SR24",
+          "y2014": "§2014:12.3.6.2 SR21; SR28"
+        }
+      ]
+    },
+    {
+      "name": "NotValidCurrencySymbolDigitsSpace",
+      "template": "{0} '{1}': not a valid currency symbol — digits, {2}, space, and + - , . * / ; ( ) \" = are excluded ({3})",
+      "citations": []
+    }
+  ]
 }

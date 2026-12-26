@@ -6,6 +6,96 @@ namespace WiseOwl.Cobol.Editions.Diagnostics;
 
 public static partial class DiagnosticArms
 {
+    /// <summary>The messages of <see cref="DiagnosticCatalog.FileKeyClauseRule"/>.</summary>
+    public static class FileKeyClauseRule
+    {
+        public static readonly DiagnosticArm DeclaredOnlyFileNameFileWhose = new(DiagnosticCatalog.FileKeyClauseRule,
+            "LINAGE-COUNTER OF '{0}': '{1}' is declared as {2}, and only the file-name of a file whose file description entry "
+            + "contains a LINAGE clause can qualify LINAGE-COUNTER ({3})");
+
+        public static readonly DiagnosticArm NamesNoFileProgramCanReference = new(DiagnosticCatalog.FileKeyClauseRule,
+            "LINAGE-COUNTER OF '{0}': '{1}' names no file this program can reference — a file-name declared in another program is "
+            + "referenced here only when it is global, its file description entry specifying the GLOBAL clause ({rule0})",
+            new ArmCitation("§1985:II.6.2.1", "§2023:8.4.6.2.1", "§2002:8.4.5.1", "§2014:8.4.5.1"));
+
+        public static readonly DiagnosticArm QualifierNameFileWhoseFileDescription = new(DiagnosticCatalog.FileKeyClauseRule,
+            "LINAGE-COUNTER OF '{0}': the qualifier shall name a file whose file description entry contains a LINAGE clause, and "
+            + "the entry of '{1}' has none ({2})");
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.CurrencySignLiteralRule"/>.</summary>
+    public static class CurrencySignLiteralRule
+    {
+        public static readonly DiagnosticArm HexadecimalCurrencyLiteralRequiresPictureSymbol = new(DiagnosticCatalog.CurrencySignLiteralRule,
+            "CURRENCY SIGN: a hexadecimal currency literal requires the PICTURE SYMBOL phrase ({0})");
+
+        public static readonly DiagnosticArm WithoutPictureSymbolLiteralConsistSingle = new(DiagnosticCatalog.CurrencySignLiteralRule,
+            "CURRENCY SIGN \"{0}\": without PICTURE SYMBOL the literal shall consist of a single character ({rule0})",
+            new ArmCitation(null, "§2023:12.3.7.3 SR22", "§2002:12.2.6.2 SR19", "§2014:12.3.6.2 SR22"));
+
+        public static readonly DiagnosticArm CurrencyStringContainAtLeastOne = new(DiagnosticCatalog.CurrencySignLiteralRule,
+            "CURRENCY SIGN: the currency string shall contain at least one non-space character ({rule0})",
+            new ArmCitation("§2002:12.2.6.2 SR20a", "§2023:12.3.7.3 SR23a", "§2002:12.2.6.2 SR20a", "§2014:12.3.6.2 SR23a"));
+
+        public static readonly DiagnosticArm CurrencyStringMayNotContainDigits = new(DiagnosticCatalog.CurrencySignLiteralRule,
+            "CURRENCY SIGN \"{0}\": a currency string may not contain the digits 0 through 9 or the characters '+' '-' ',' '.' '*' "
+            + "({1})");
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.CurrencySymbolRule"/>.</summary>
+    public static class CurrencySymbolRule
+    {
+        public static readonly DiagnosticArm PictureSymbolLiteralAlreadyLiteral8 = new(DiagnosticCatalog.CurrencySymbolRule,
+            "CURRENCY SIGN: the PICTURE SYMBOL literal '{0}' is already the literal-8 of an earlier clause ({rule0})",
+            new ArmCitation("§2002:12.2.6.2 SR22", "§2002:12.2.6.2 SR22", null, null));
+
+        public static readonly DiagnosticArm SymbolAlreadyBound = new(DiagnosticCatalog.CurrencySymbolRule,
+            "CURRENCY SIGN: the symbol '{0}' is already bound to {1}\"{2}\" ({rule0})",
+            new ArmCitation("§2002:12.2.6.2 SR22; SR24", "§2023:12.3.7.3 SR21; SR28", "§2002:12.2.6.2 SR22; SR24", "§2014:12.3.6.2 SR21; SR28"));
+
+        public static readonly DiagnosticArm NotValidCurrencySymbolDigitsSpace = new(DiagnosticCatalog.CurrencySymbolRule,
+            "{0} '{1}': not a valid currency symbol — digits, {2}, space, and + - , . * / ; ( ) \" = are excluded ({3})");
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.CurrencySignClauseForm"/>.</summary>
+    public static class CurrencySignClauseForm
+    {
+        public static readonly DiagnosticArm CurrencySignPicture = new(DiagnosticCatalog.CurrencySignClauseForm,
+            "CURRENCY SIGN: PICTURE {0}: {1}");
+
+        public static readonly DiagnosticArm ExpectedPictureSymbolFoundPicture = new(DiagnosticCatalog.CurrencySignClauseForm,
+            "CURRENCY SIGN: expected 'WITH PICTURE SYMBOL', found 'PICTURE {0}' ({rule0})",
+            new ArmCitation("§2023:12.3.7", "§2023:12.3.7", null, null));
+
+        public static readonly DiagnosticArm PictureSymbolLiteralSingleCharacter = new(DiagnosticCatalog.CurrencySignClauseForm,
+            "CURRENCY SIGN: the PICTURE SYMBOL literal shall be a single character ({rule0})",
+            new ArmCitation("§2002:12.2.6.2 SR22", "§2023:12.3.7.3 SR26", "§2002:12.2.6.2 SR22", "§2014:12.3.6.2 SR26"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.DecimalPointFormInvalid"/>.</summary>
+    public static class DecimalPointFormInvalid
+    {
+        public static readonly DiagnosticArm DecimalPoint = new(DiagnosticCatalog.DecimalPointFormInvalid,
+            "DECIMAL-POINT IS {0}: {1}");
+
+        public static readonly DiagnosticArm OnlyFormDecimalPointComma = new(DiagnosticCatalog.DecimalPointFormInvalid,
+            "DECIMAL-POINT IS {0}: the only form is DECIMAL-POINT IS COMMA ({rule0})",
+            new ArmCitation("§1985:VI.4.5.2", "§2023:12.3.7.2", "§2002:12.2.6.1", "§2014:12.3.6.1"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.NumericLiteralDecimalSeparator"/>.</summary>
+    public static class NumericLiteralDecimalSeparator
+    {
+        public static readonly DiagnosticArm UnderDecimalPointCommaDecimalSeparator = new(DiagnosticCatalog.NumericLiteralDecimalSeparator,
+            "numeric literal '{0}': under DECIMAL-POINT IS COMMA the decimal separator is the comma ({rule0}); '.' is not valid in "
+            + "a numeric literal",
+            new ArmCitation("§1985:VI.4.5.4 GR12", "§2023:12.3.7.4 GR14a", "§2002:12.2.6.3 GR14a", "§2014:12.3.6.3 GR14a"));
+
+        public static readonly DiagnosticArm CommaDecimalSeparatorRequiresDecimalPoint = new(DiagnosticCatalog.NumericLiteralDecimalSeparator,
+            "numeric literal '{0}': a comma decimal separator requires DECIMAL-POINT IS COMMA ({rule0})",
+            new ArmCitation("§1985:VI.4.5.4 GR12", "§2023:12.3.7.4 GR14a; §2023:8.3.3.3.2 admits only '.' as the decimal point", "§2002:12.2.6.3 GR14a; §2002:8.3.1.2.2.1 admits only '.' as the decimal point", "§2014:12.3.6.3 GR14a; §2014:8.3.1.2.2.1 admits only '.' as the decimal point"));
+    }
+
     /// <summary>The messages of <see cref="DiagnosticCatalog.UserFunctionPrototypeUnresolved"/>.</summary>
     public static class UserFunctionPrototypeUnresolved
     {
@@ -23,6 +113,94 @@ public static partial class DiagnosticArms
             new ArmCitation("§2014:8.4.2.2.3 GR4", "§2023:8.4.3.2.4 GR4", "§2014:8.4.2.2.3 GR4", "§2014:8.4.2.2.3 GR4"));
     }
 
+    /// <summary>The messages of <see cref="DiagnosticCatalog.RepositoryWordNamesSeveralUnits"/>.</summary>
+    public static class RepositoryWordNamesSeveralUnits
+    {
+        public static readonly DiagnosticArm NameNoExternalizedWrite = new(DiagnosticCatalog.RepositoryWordNamesSeveralUnits,
+            "REPOSITORY {0} {1} does not say which {2} is meant: {3} have the name {1}, and no {2} is externalized \"{1}\" ({4}; "
+            + "{5}); write {6}{7}");
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.LockMultipleOnSequentialFile"/>.</summary>
+    public static class LockMultipleOnSequentialFile
+    {
+        public static readonly DiagnosticArm LockModeLockMultipleRecordsMay = new(DiagnosticCatalog.LockMultipleOnSequentialFile,
+            "file '{0}': LOCK MODE … WITH LOCK ON MULTIPLE RECORDS may not be specified for a sequential-access or "
+            + "sequential-organization file ({rule0})",
+            new ArmCitation("§2023:12.4.5.9.3 SR2", "§2023:12.4.5.9.3 SR2", null, null));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.FileCollatingKey"/>.</summary>
+    public static class FileCollatingKey
+    {
+        public static readonly DiagnosticArm AtMostOneFileLevelCollating = new(DiagnosticCatalog.FileCollatingKey,
+            "file '{0}': at most one file-level COLLATING SEQUENCE clause may be specified in one file control entry ({rule0})",
+            new ArmCitation("§2023:12.4.5.7.3 SR3", "§2023:12.4.5.7.3 SR3", null, null));
+
+        public static readonly DiagnosticArm FileControlCollatingSequenceClauseFormat = new(DiagnosticCatalog.FileCollatingKey,
+            "file '{0}': a file-control COLLATING SEQUENCE clause is a Format-1 clause and shall be specified only for an indexed "
+            + "file — this file is {1} (ISO {cite0})",
+            new ArmCitation("§2002:12.3.4.2 SR9", "§2023:12.4.5.2 SR8", "§2002:12.3.4.2 SR9", "§2014:12.4.4.2 SR8"));
+
+        public static readonly DiagnosticArm KeyNamedMoreThanOneCollating = new(DiagnosticCatalog.FileCollatingKey,
+            "file '{0}': key '{1}' is named in more than one COLLATING SEQUENCE clause ({rule0})",
+            new ArmCitation("§2023:12.4.5.7.3 SR8", "§2023:12.4.5.7.3 SR8", null, null));
+
+        public static readonly DiagnosticArm CollatingSequenceNotRecordKeyAlternate = new(DiagnosticCatalog.FileCollatingKey,
+            "file '{0}': COLLATING SEQUENCE OF '{1}' — '{1}' is not a RECORD KEY or ALTERNATE RECORD KEY of this file ({rule0})",
+            new ArmCitation("§2002:12.3.4.6.2 SR4/SR5", "§2023:12.4.5.7.3 SR4/SR5", "§2002:12.3.4.6.2 SR4/SR5", "§2014:12.4.4.6.2 SR4/SR5"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.FileCollatingAlphabet"/>.</summary>
+    public static class FileCollatingAlphabet
+    {
+        public static readonly DiagnosticArm CollatingSequenceAlphabetName3Names = new(DiagnosticCatalog.FileCollatingAlphabet,
+            "file '{0}': COLLATING SEQUENCE OF {1} IS '{2}' — alphabet-name-3 names no alphabet declared in SPECIAL-NAMES (ISO "
+            + "{cite0})",
+            new ArmCitation("§2002:12.3.4.6.2 SR6", "§2023:12.4.5.7.3 SR7", "§2002:12.3.4.6.2 SR6", "§2014:12.4.4.6.2 SR7"));
+
+        public static readonly DiagnosticArm CollatingSequenceClassAlphabetName3 = new(DiagnosticCatalog.FileCollatingAlphabet,
+            "file '{0}': COLLATING SEQUENCE OF '{1}' IS '{2}' — '{1}' is of class {3}, so alphabet-name-3 shall reference an "
+            + "alphabet that defines {4} collating sequence; {5} (ISO {cite0})",
+            new ArmCitation("§2002:12.3.4.6.2 SR6", "§2023:12.4.5.7.3 SR7", "§2002:12.3.4.6.2 SR6", "§2014:12.4.4.6.2 SR7"));
+
+        public static readonly DiagnosticArm CollatingSequenceAlphabetName1Reference = new(DiagnosticCatalog.FileCollatingAlphabet,
+            "file '{0}': COLLATING SEQUENCE '{1}' — alphabet-name-1 shall reference an alphabet that defines an alphanumeric "
+            + "collating sequence; {2} (ISO {cite0})",
+            new ArmCitation("§2002:12.3.4.6.2 SR1", "§2023:12.4.5.7.3 SR1", "§2002:12.3.4.6.2 SR1", "§2014:12.4.4.6.2 SR1"));
+
+        public static readonly DiagnosticArm CollatingSequenceAlphabetName2Reference = new(DiagnosticCatalog.FileCollatingAlphabet,
+            "file '{0}': COLLATING SEQUENCE '{1}' — alphabet-name-2 shall reference an alphabet that defines a national collating "
+            + "sequence; {2} (ISO {cite0})",
+            new ArmCitation("§2002:12.3.4.6.2 SR2", "§2023:12.4.5.7.3 SR2", "§2002:12.3.4.6.2 SR2", "§2014:12.4.4.6.2 SR2"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ConfigurationSectionInContainedProgram"/>.</summary>
+    public static class ConfigurationSectionInContainedProgram
+    {
+        public static readonly DiagnosticArm ConfigurationSectionSpecifiedProgramContainedWithin = new(DiagnosticCatalog.ConfigurationSectionInContainedProgram,
+            "a CONFIGURATION SECTION is specified in a program contained within another program; the containing program's "
+            + "configuration section applies to it {cite0}",
+            new ArmCitation("(§1985:VI.4.2: \"The entries explicitly or implicitly stated in the Configuration Section of a program which contains other programs apply to each contained program\")", "(ISO §2023:12.3.3 SR1 / §2023:12.3.4 GR1)", "(ISO §2002:12.2.2 SR1 / §2002:12.2.3 GR1)", "(ISO §2014:12.3.2 SR1 / §2014:12.3.3 GR1)"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.OrderTableUnresolved"/>.</summary>
+    public static class OrderTableUnresolved
+    {
+        public static readonly DiagnosticArm DoesNotNameCulturalOrderingTable = new(DiagnosticCatalog.OrderTableUnresolved,
+            "ORDER TABLE {0} IS {1}: '{2}' does not name a cultural ordering table this implementation provides ({rule0} leaves "
+            + "literal-9's allowable content to the implementor: a default table '{3}' — the default tables of COBOL 2002, 2014 and "
+            + "2023 — case-insensitive, space and underscore ignored — or a CLDR locale tag naming a tailored collation). Every "
+            + "FUNCTION STANDARD-COMPARE reference to {0} will set EC-ORDER-NOT-SUPPORTED at run time ({4})",
+            new ArmCitation("§2002:12.2.6.3 GR17", "§2023:12.3.7.4 GR17", "§2002:12.2.6.3 GR17", "§2014:12.3.6.3 GR17"));
+
+        public static readonly DiagnosticArm SiteCollationDataCannotUsedNames = new(DiagnosticCatalog.OrderTableUnresolved,
+            "ORDER TABLE {0} IS {1}: the site collation data for '{2}' cannot be used ({3}), so it names no cultural ordering "
+            + "table this implementation provides ({rule0} leaves literal-9's allowable content to the implementor). Every FUNCTION "
+            + "STANDARD-COMPARE reference to {0} will set EC-ORDER-NOT-SUPPORTED at run time ({4})",
+            new ArmCitation("§2002:12.2.6.3 GR17", "§2023:12.3.7.4 GR17", "§2002:12.2.6.3 GR17", "§2014:12.3.6.3 GR17"));
+    }
+
     /// <summary>The messages of <see cref="DiagnosticCatalog.LocaleNameUndeclared"/>.</summary>
     public static class LocaleNameUndeclared
     {
@@ -33,6 +211,9 @@ public static partial class DiagnosticArms
         public static readonly DiagnosticArm WordAfterLocaleLocaleNameDeclared = new(DiagnosticCatalog.LocaleNameUndeclared,
             "FUNCTION {0}'s LOCALE phrase: the word after LOCALE shall be a locale-name declared by a SPECIAL-NAMES LOCALE clause "
             + "({1}), not '{2}'");
+
+        public static readonly DiagnosticArm NotLocaleNameDeclaredSpecialNames = new(DiagnosticCatalog.LocaleNameUndeclared,
+            "{0}: '{1}' is not a locale-name declared by a SPECIAL-NAMES LOCALE clause ({2}){3}");
     }
 
     /// <summary>The messages of <see cref="DiagnosticCatalog.SymbolicCharactersViolation"/>.</summary>
@@ -43,6 +224,99 @@ public static partial class DiagnosticArms
             + "specified in the SYMBOLIC CHARACTERS clause of the SPECIAL-NAMES paragraph ({rule1})",
             new ArmCitation("§2002:13.9.2 SR2", "§2023:13.10.3 SR2", "§2002:13.9.2 SR2", "§2014:13.10.2 SR2"),
             new ArmCitation("§2023:8.3.3.6.3 SR4", "§2023:8.3.3.6.3 SR4", null, null));
+
+        public static readonly DiagnosticArm AlphabetName3ReferenceAlphabetDefines = new(DiagnosticCatalog.SymbolicCharactersViolation,
+            "SYMBOLIC CHARACTERS{0} IN {1}: alphabet-name-3 shall reference an alphabet that defines {2} character set — this "
+            + "alphabet is {3} ({rule0} {4})",
+            new ArmCitation("§2023:12.3.7.3 SR16", "§2023:12.3.7.3 SR16", null, null));
+
+        public static readonly DiagnosticArm ClauseRepeatsGroupSymbolicCharacter1 = new(DiagnosticCatalog.SymbolicCharactersViolation,
+            "SYMBOLIC CHARACTERS: the clause repeats the group {{symbolic-character-1}}... [IS|ARE] {{integer-1}}..., so each "
+            + "repetition names at least one symbolic-character-1 and then at least one integer-1: the clause must open with a "
+            + "symbolic-character-1 and close with an integer-1 ({rule0})",
+            new ArmCitation("§1985:VI.4.5.3 SR9", "§2023:12.3.7.2 general format", "§2002:12.2.6.1 general format", "§2014:12.3.6.1 general format"));
+
+        public static readonly DiagnosticArm SymbolicCharacterNameAgainstIntegerThere = new(DiagnosticCatalog.SymbolicCharactersViolation,
+            "SYMBOLIC CHARACTERS: {0} symbolic-character name(s) against {1} integer(s) — there shall be a one-to-one "
+            + "correspondence between the occurrences of symbolic-character-1 and of integer-1 in the clause, paired by position "
+            + "({rule0})",
+            new ArmCitation("§1985:VI.4.5.3 SR8/SR9", "§2023:12.3.7.3 SR16 b/c", "§2002:12.2.6.2 SR16 b/c", "§2014:12.3.6.2 SR16 b/c"));
+
+        public static readonly DiagnosticArm OrdinalPositionDoesNotExist = new(DiagnosticCatalog.SymbolicCharactersViolation,
+            "SYMBOLIC CHARACTERS {0} IS {1}: the ordinal position does not exist in the {2} — {rule0}",
+            new ArmCitation("§1985:VI.4.5.3 SR10", "§2023:12.3.7.3 SR16 {3}", "§2002:12.2.6.2 SR16 {3}", "§2014:12.3.6.2 SR16 {3}"));
+
+        public static readonly DiagnosticArm AlreadyDefinedGivenSymbolicCharacter1 = new(DiagnosticCatalog.SymbolicCharactersViolation,
+            "SYMBOLIC CHARACTERS: '{0}' is already defined — a given symbolic-character-1 may be specified only once within the "
+            + "SYMBOLIC CHARACTER clauses of this SPECIAL-NAMES paragraph ({rule0})",
+            new ArmCitation("§1985:VI.4.5.3 SR7", "§2023:12.3.7.3 SR16 a", "§2002:12.2.6.2 SR16 a", "§2014:12.3.6.2 SR16 a"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ClassClauseViolation"/>.</summary>
+    public static class ClassClauseViolation
+    {
+        public static readonly DiagnosticArm AlphabetName4ReferenceAlphabetDefines = new(DiagnosticCatalog.ClassClauseViolation,
+            "CLASS {0}{1} IN {2}: alphabet-name-4 shall reference an alphabet that defines {3} character set — this alphabet is "
+            + "{4} ({rule0})",
+            new ArmCitation("§2002:12.2.6.2 SR17c.1", "§2023:12.3.7.3 SR17c.1", "§2002:12.2.6.2 SR17c.1", "§2014:12.3.6.2 SR17c.1"));
+
+        public static readonly DiagnosticArm AlphabetName4ReferenceAlphabetDefinesCharacter = new(DiagnosticCatalog.ClassClauseViolation,
+            "CLASS {0}{1} IN {2}: alphabet-name-4 shall reference an alphabet that defines {3} character set — this alphabet is "
+            + "{4} ({rule0})",
+            new ArmCitation("§2002:12.2.6.2 SR17b.1", "§2023:12.3.7.3 SR17b.1", "§2002:12.2.6.2 SR17b.1", "§2014:12.3.6.2 SR17b.1"));
+
+        public static readonly DiagnosticArm CharactersSpecifiedMoreThanCharactersCharacter = new(DiagnosticCatalog.ClassClauseViolation,
+            "{0} IN {1}: {2} characters are specified — more than the {3} characters of the character set referenced by "
+            + "alphabet-name-4 ({4}) ({5})");
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.RepositoryProgramSpecifier"/>.</summary>
+    public static class RepositoryProgramSpecifier
+    {
+        public static readonly DiagnosticArm RepositorySpecifiedMoreThanOnceDifferent = new(DiagnosticCatalog.RepositoryProgramSpecifier,
+            "REPOSITORY '{0}' is specified more than once with different specifications ('{1}' then '{2}'); {rule0} requires all "
+            + "the specifications for one name to be identical",
+            new ArmCitation("§2002:12.2.7.2 SR1", "§2023:12.3.8.3 SR1", "§2002:12.2.7.2 SR1", "§2014:12.3.7.2 SR1"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.AssignUsingNotAlphanumeric"/>.</summary>
+    public static class AssignUsingNotAlphanumeric
+    {
+        public static readonly DiagnosticArm AssignUsingReferenceAlphanumericDataItem = new(DiagnosticCatalog.AssignUsingNotAlphanumeric,
+            "file '{0}': ASSIGN … USING '{1}' shall reference an alphanumeric data item {2} ({3})");
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.AssignUsingInOwnRecord"/>.</summary>
+    public static class AssignUsingInOwnRecord
+    {
+        public static readonly DiagnosticArm AssignUsingNotSubordinateFileDescription = new(DiagnosticCatalog.AssignUsingInOwnRecord,
+            "file '{0}': ASSIGN … USING '{1}' shall not be subordinate to the file description entry for '{0}' ({2})");
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.AccessModeNotSequentialOnSequentialFile"/>.</summary>
+    public static class AccessModeNotSequentialOnSequentialFile
+    {
+        public static readonly DiagnosticArm AccessModeMayNotSpecifiedSequential = new(DiagnosticCatalog.AccessModeNotSequentialOnSequentialFile,
+            "file '{0}': ACCESS MODE IS {1} may not be specified for a sequential file — this entry's organization is {2} ({rule0})",
+            new ArmCitation("§1985:VII.2.4.2, whose ACCESS MODE clause for a sequential file prints SEQUENTIAL alone", "§2023:12.4.5.5.2 SR2", "§2002:12.3.4.4.2 SR2", "§2014:12.4.4.4.2 SR2"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.AlphabetClauseViolation"/>.</summary>
+    public static class AlphabetClauseViolation
+    {
+        public static readonly DiagnosticArm CharacterSpecifiedMoreThanOnceGiven = new(DiagnosticCatalog.AlphabetClauseViolation,
+            "{0}: the character {1} is specified more than once — a given character shall not be specified more than once in that "
+            + "ALPHABET clause ({rule0})",
+            new ArmCitation("§1985:VI.4.5.3 SR3", "§2023:12.3.7.3 SR14 a", "§2002:12.2.6.2 SR14 a", "§2014:12.3.6.2 SR14 a"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.AlphabetCodeNameUnsupported"/>.</summary>
+    public static class AlphabetCodeNameUnsupported
+    {
+        public static readonly DiagnosticArm NotSupportedCodeNameNamesImplementation = new(DiagnosticCatalog.AlphabetCodeNameUnsupported,
+            "ALPHABET {0}{1} IS {2}: not a supported code-name — the {3} names this implementation supports are: {4} ({rule0}; the "
+            + "{5})",
+            new ArmCitation("§1985:VI.4.5.4 GR4c", "§2023:12.3.7.3 SR15", "§2002:12.2.6.2 SR15", "§2014:12.3.6.2 SR15"));
     }
 
     /// <summary>The messages of <see cref="DiagnosticCatalog.ExpandsPhraseInvalid"/>.</summary>
@@ -105,12 +379,198 @@ public static partial class DiagnosticArms
             new ArmCitation("§2002:12.2.7.3 GR5/GR8", "§2023:12.3.8.4 GR5/GR8", "§2002:12.2.7.3 GR5/GR8", "§2014:12.3.7.3 GR5/GR8"));
     }
 
+    /// <summary>The messages of <see cref="DiagnosticCatalog.AlphabetThroughWithAlso"/>.</summary>
+    public static class AlphabetThroughWithAlso
+    {
+        public static readonly DiagnosticArm EntrySpecifiesBothThroughPhraseAlso = new(DiagnosticCatalog.AlphabetThroughWithAlso,
+            "{0}: the entry for {1} specifies both a THROUGH phrase and an ALSO phrase — the literal-phrase general format offers "
+            + "them as alternatives within one pair of brackets ({rule0})",
+            new ArmCitation("§1985:VI.4.5.2; §1985:IV.2.1.4", "§2023:12.3.7.2; §2023:5.2.6.2", "§2002:12.2.6.1; §2002:5.1.5.1", "§2014:12.3.6.1; §2014:5.2.5.1"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.DynamicLengthStructureInvalid"/>.</summary>
+    public static class DynamicLengthStructureInvalid
+    {
+        public static readonly DiagnosticArm NotPhysicalStructureNameImplementationSupports = new(DiagnosticCatalog.DynamicLengthStructureInvalid,
+            "{0} IS {1}: '{2}' is not a physical-structure-name this implementation supports — {rule0} (\"The implementor shall "
+            + "specify the names supported for physical-structure-name-1\") leaves the names to the implementor and WiseOwl COBOL "
+            + "supports none; describe the layout with the PREFIXED and/or DELIMITED phrases (WiseOwl COBOL's conformance statement, "
+            + "D-DL3)",
+            new ArmCitation("§2014:12.3.6.2 SR32", "§2023:12.3.7.3 SR32", "§2014:12.3.6.2 SR32", "§2014:12.3.6.2 SR32"));
+    }
+
     /// <summary>The messages of <see cref="DiagnosticCatalog.SpecialNamesForPhraseMisplaced"/>.</summary>
     public static class SpecialNamesForPhraseMisplaced
     {
         public static readonly DiagnosticArm PhraseFollowsClauseDefinitionPhraseBelongs = new(DiagnosticCatalog.SpecialNamesForPhraseMisplaced,
             "{0}: the phrase '{1}' follows the clause's definition — the FOR phrase belongs {2} ({rule0} general format)",
             new ArmCitation("§2023:12.3.7.2", "§2023:12.3.7.2", null, null));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.FileStatusItemRule"/>.</summary>
+    public static class FileStatusItemRule
+    {
+        public static readonly DiagnosticArm FileStatus = new(DiagnosticCatalog.FileStatusItemRule,
+            "file '{0}': FILE STATUS '{1}' {2}");
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ConcatSymbolicCharacterInSpecialNames"/>.</summary>
+    public static class ConcatSymbolicCharacterInSpecialNames
+    {
+        public static readonly DiagnosticArm SymbolicCharacterFigurativeConstantSpecialNames = new(DiagnosticCatalog.ConcatSymbolicCharacterInSpecialNames,
+            "'{0}' is a symbolic-character figurative constant; a SPECIAL-NAMES literal-1 … literal-6 or literal-9 shall specify "
+            + "none, as a concatenation-expression operand included ({rule0})",
+            new ArmCitation("§2002:12.2.6.2 SR11", "§2023:12.3.7.3 SR11", "§2002:12.2.6.2 SR11", "§2014:12.3.6.2 SR11"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.FileNameSelectedTwice"/>.</summary>
+    public static class FileNameSelectedTwice
+    {
+        public static readonly DiagnosticArm FileNameSpecifiedSecondSelectClause = new(DiagnosticCatalog.FileNameSelectedTwice,
+            "file-name '{0}' is specified in a second SELECT clause; {rule0}",
+            new ArmCitation("{1}: \"{2} in the Data Division must be specified only once in the FILE-CONTROL paragraph.\"", "§2023:12.4.5.2 SR2: \"A given file-name may be specified in only one SELECT clause within a factory, function, object, or program.\"", "§2002:12.3.4.2 SR2: \"A given file-name may be specified in only one SELECT clause within a factory, function, object, or program.\"", "§2014:12.4.4.2 SR2: \"A given file-name may be specified in only one SELECT clause within a factory, function, object, or program.\""));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.SelectWithoutFileDescription"/>.</summary>
+    public static class SelectWithoutFileDescription
+    {
+        public static readonly DiagnosticArm FileSpecifiedSelectClauseNoFile = new(DiagnosticCatalog.SelectWithoutFileDescription,
+            "file '{0}' is specified in a SELECT clause but has no file description entry (FD) or sort-merge file description "
+            + "entry (SD); {rule0}",
+            new ArmCitation("{1}", "§2023:12.4.5.2 SR3", "§2002:12.3.4.2 SR3", "§2014:12.4.4.2 SR3"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.SameClauseRule"/>.</summary>
+    public static class SameClauseRule
+    {
+        public static readonly DiagnosticArm NotFileSpecifiedFileControlParagraph = new(DiagnosticCatalog.SameClauseRule,
+            "{0}: '{1}' is not a file specified in the FILE-CONTROL paragraph of this source element ({rule0}: {cite1})",
+            new ArmCitation("§1985:XI.2.5.3 SR1", "§2023:12.4.6.4.3 SR2", "§2002:12.3.6.2 SR2", "§2014:12.4.6.2 SR2"),
+            new ArmCitation("\"File-name-1 and file-name-2 must be specified in the FILE-CONTROL paragraph of the same program.\"", "\"File-name-1 and file-name-2 shall be specified in the FILE-CONTROL paragraph of the source element that contains this SAME clause.\"", "\"File-name-1 and file-name-2 shall be specified in the FILE-CONTROL paragraph of the source element that contains this SAME clause.\"", "\"File-name-1 and file-name-2 shall be specified in the FILE-CONTROL paragraph of the source element that contains this SAME clause.\""));
+
+        public static readonly DiagnosticArm NotFileSpecifiedFileControlParagraphSource = new(DiagnosticCatalog.SameClauseRule,
+            "{0}: '{1}' is not a file specified in the FILE-CONTROL paragraph of this source element ({rule0}: {cite1})",
+            new ArmCitation("§1985:VII.2.13.3 SR1", "§2023:12.4.6.4.3 SR2", "§2002:12.3.6.2 SR2", "§2014:12.4.6.2 SR2"),
+            new ArmCitation("\"File-name-1 and file-name-2 must be specified in the FILE-CONTROL paragraph of the same program.\"", "\"File-name-1 and file-name-2 shall be specified in the FILE-CONTROL paragraph of the source element that contains this SAME clause.\"", "\"File-name-1 and file-name-2 shall be specified in the FILE-CONTROL paragraph of the source element that contains this SAME clause.\"", "\"File-name-1 and file-name-2 shall be specified in the FILE-CONTROL paragraph of the source element that contains this SAME clause.\""));
+
+        public static readonly DiagnosticArm FileReferencesExternalFileConnectorFile = new(DiagnosticCatalog.SameClauseRule,
+            "{0}: file '{1}' references an external file connector ({rule0}: {cite1})",
+            new ArmCitation("§1985:XI.2.5.3 SR2", "§2023:12.4.6.4.3 SR3", "§2002:12.3.6.2 SR3", "§2014:12.4.6.2 SR3"),
+            new ArmCitation("\"File-name-1 and file-name-2 may not reference an external file connector.\"", "\"File-name-1 and file-name-2 shall not reference an external file connector.\"", "\"File-name-1 and file-name-2 shall not reference an external file connector.\"", "\"File-name-1 and file-name-2 shall not reference an external file connector.\""));
+
+        public static readonly DiagnosticArm FileReferencesExternalFileConnectorFileName = new(DiagnosticCatalog.SameClauseRule,
+            "{0}: file '{1}' references an external file connector ({rule0}: {cite1})",
+            new ArmCitation("§1985:VII.2.13.3 SR2", "§2023:12.4.6.4.3 SR3", "§2002:12.3.6.2 SR3", "§2014:12.4.6.2 SR3"),
+            new ArmCitation("\"File-name-1 and file-name-2 may not reference an external file connector.\"", "\"File-name-1 and file-name-2 shall not reference an external file connector.\"", "\"File-name-1 and file-name-2 shall not reference an external file connector.\"", "\"File-name-1 and file-name-2 shall not reference an external file connector.\""));
+
+        public static readonly DiagnosticArm EverySameFormatPrintsFileName = new(DiagnosticCatalog.SameClauseRule,
+            "{0} names {1}: every SAME format prints \"file-name-1 {{ file-name-2 }} …\" ({rule0}) and the clause is defined over "
+            + "\"two or more files referenced by file-name-1, file-name-2\" ({rule1})",
+            new ArmCitation("§1985:XI.2.5.2", "§2023:12.4.6.4.2", "§2002:12.3.6.1", "§2014:12.4.6.1"),
+            new ArmCitation("§1985:XI.2.5.4 GR1", "§2023:12.4.6.4.4 GR1, GR2", "§2002:12.3.6.3 GR1, GR2", "§2014:12.4.6.3 GR1, GR2"));
+
+        public static readonly DiagnosticArm EverySameFormatPrintsFileName1 = new(DiagnosticCatalog.SameClauseRule,
+            "{0} names {1}: every SAME format prints \"file-name-1 {{ file-name-2 }} …\" ({rule0}) and the clause is defined over "
+            + "\"two or more files referenced by file-name-1, file-name-2\" ({rule1})",
+            new ArmCitation("§1985:XI.2.5.2", "§2023:12.4.6.4.2", "§2002:12.3.6.1", "§2014:12.4.6.1"),
+            new ArmCitation("§1985:VII.2.13.4 GR1", "§2023:12.4.6.4.4 GR1, GR2", "§2002:12.3.6.3 GR1, GR2", "§2014:12.4.6.3 GR1, GR2"));
+
+        public static readonly DiagnosticArm EverySameFormatPrintsFileName1File = new(DiagnosticCatalog.SameClauseRule,
+            "{0} names {1}: every SAME format prints \"file-name-1 {{ file-name-2 }} …\" ({rule0}) and the clause is defined over "
+            + "\"two or more files referenced by file-name-1, file-name-2\" ({rule1})",
+            new ArmCitation("§1985:VII.2.13.2", "§2023:12.4.6.4.2", "§2002:12.3.6.1", "§2014:12.4.6.1"),
+            new ArmCitation("§1985:XI.2.5.4 GR1", "§2023:12.4.6.4.4 GR1, GR2", "§2002:12.3.6.3 GR1, GR2", "§2014:12.4.6.3 GR1, GR2"));
+
+        public static readonly DiagnosticArm EverySameFormatPrintsFileName1FileName = new(DiagnosticCatalog.SameClauseRule,
+            "{0} names {1}: every SAME format prints \"file-name-1 {{ file-name-2 }} …\" ({rule0}) and the clause is defined over "
+            + "\"two or more files referenced by file-name-1, file-name-2\" ({rule1})",
+            new ArmCitation("§1985:VII.2.13.2", "§2023:12.4.6.4.2", "§2002:12.3.6.1", "§2014:12.4.6.1"),
+            new ArmCitation("§1985:VII.2.13.4 GR1", "§2023:12.4.6.4.4 GR1, GR2", "§2002:12.3.6.3 GR1, GR2", "§2014:12.4.6.3 GR1, GR2"));
+
+        public static readonly DiagnosticArm FileIncludesGlobalClauseIfSame = new(DiagnosticCatalog.SameClauseRule,
+            "{0}: the {1} of file '{2}' includes the GLOBAL clause ({rule0}: \"If the SAME RECORD AREA clause is specified for "
+            + "several files, the record description entries or the file description entries for these files {cite1} not include the "
+            + "GLOBAL clause.\")",
+            new ArmCitation(null, "§2023:13.18.27.3 SR2", "§2002:13.16.25.2 SR2", "§2014:13.18.27.2 SR2"),
+            new ArmCitation("must", "shall", "shall", "shall"));
+
+        public static readonly DiagnosticArm NamesNoSortMergeFile = new(DiagnosticCatalog.SameClauseRule,
+            "{0} names no sort or merge file ({rule0})",
+            new ArmCitation("§1985:XI.2.5.4 GR2: \"If the SAME SORT AREA or SAME SORT-MERGE AREA clause is used, at least one of the file-names must represent a sort or merge file.\"", "§2023:12.4.6.4.3 SR8: \"At least one file-name specified in a sort-merge-area format SAME clause shall represent a sort or merge file.\"", "§2002:12.3.6.2 SR8: \"At least one file-name specified in a sort-merge-area format SAME clause shall represent a sort or merge file.\"", "§2014:12.4.6.2 SR8: \"At least one file-name specified in a sort-merge-area format SAME clause shall represent a sort or merge file.\""));
+
+        public static readonly DiagnosticArm SharesFilesOmits = new(DiagnosticCatalog.SameClauseRule,
+            "{0} shares files with {1} but omits {2} ({rule0})",
+            new ArmCitation("§1985:VII.2.13.3 SR3c: \"If one or more file-names of a SAME AREA clause appear in a SAME RECORD AREA clause, all of the file-names in that SAME AREA clause must appear in the SAME RECORD AREA clause.\"", "§2023:12.4.6.4.3 SR9: \"If one or more file-names specified in a file-area format SAME clause are also specified in a record-area format SAME clause, all of the file-names specified in the file-area format SAME clause shall also be specified in the record-area format SAME clause.\"", "§2002:12.3.6.2 SR9: \"If one or more file-names specified in a file-area format SAME clause are also specified in a record-area format SAME clause, all of the file-names specified in the file-area format SAME clause shall also be specified in the record-area format SAME clause.\"", "§2014:12.4.6.2 SR9: \"If one or more file-names specified in a file-area format SAME clause are also specified in a record-area format SAME clause, all of the file-names specified in the file-area format SAME clause shall also be specified in the record-area format SAME clause.\""));
+
+        public static readonly DiagnosticArm NamesAlsoNamesOmits = new(DiagnosticCatalog.SameClauseRule,
+            "{0} names '{1}', which {2} also names, but omits {3} ({rule0})",
+            new ArmCitation("§1985:XI.2.5.3 SR5c: \"If a file-name that does not represent a sort or merge file appears in a SAME clause (see page VII-19) and one or more SAME SORT AREA or SAME SORT-MERGE AREA clauses, all of the files named in that SAME clause must be named in that SAME SORT AREA or SAME SORT-MERGE AREA clause(s).\"", "§2023:12.4.6.4.3 SR10: \"If a file-name that represents a file other than a sort or merge file is specified in a file-area format SAME clause and in one or more sort-merge-area format SAME clauses, all of the file-names specified in that file-area format SAME clause shall also be specified in those sort-merge-area format SAME clause(s).\"", "§2002:12.3.6.2 SR10: \"If a file-name that represents a file other than a sort or merge file is specified in a file-area format SAME clause and in one or more sort-merge-area format SAME clauses, all of the file-names specified in that file-area format SAME clause shall also be specified in those sort-merge-area format SAME clause(s).\"", "§2014:12.4.6.2 SR10: \"If a file-name that represents a file other than a sort or merge file is specified in a file-area format SAME clause and in one or more sort-merge-area format SAME clauses, all of the file-names specified in that file-area format SAME clause shall also be specified in those sort-merge-area format SAME clause(s).\""));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.CurrencySymbolClassUsage"/>.</summary>
+    public static class CurrencySymbolClassUsage
+    {
+        public static readonly DiagnosticArm CurrencySymbolPictureDefinedLiteral7 = new(DiagnosticCatalog.CurrencySymbolClassUsage,
+            "{0}: the currency symbol of PICTURE {1} is defined by a{2} literal-7 of a CURRENCY SIGN clause (written, or implied "
+            + "for '$' from COBOL-2014), so it may be used only to define a numeric-edited item with usage {3}, not one with USAGE "
+            + "{4} ({rule0})",
+            new ArmCitation("§2002:12.2.6.2 SR24", "§2023:12.3.7.3 SR28", "§2002:12.2.6.2 SR24", "§2014:12.3.6.2 SR28"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ReserveOnLineSequentialFile"/>.</summary>
+    public static class ReserveOnLineSequentialFile
+    {
+        public static readonly DiagnosticArm ReserveClauseMayNotSpecifiedLine = new(DiagnosticCatalog.ReserveOnLineSequentialFile,
+            "file '{0}': the RESERVE clause ({1}) may not be specified for a LINE SEQUENTIAL file ({rule0})",
+            new ArmCitation("§2023:12.4.5.2 SR12", "§2023:12.4.5.2 SR12", null, null));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.RepositoryWordNamesAnotherUnit"/>.</summary>
+    public static class RepositoryWordNamesAnotherUnit
+    {
+        public static readonly DiagnosticArm ExternalizedNameTakenFirstAlsoName = new(DiagnosticCatalog.RepositoryWordNamesAnotherUnit,
+            "REPOSITORY {0} {1} names the {2} externalized \"{3}\" ({4}: the externalized name is taken first), but {5} also {6} the "
+            + "name {1}: {7}{8}");
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ApplyCommitClauseRule"/>.</summary>
+    public static class ApplyCommitClauseRule
+    {
+        public static readonly DiagnosticArm SecondApplyCommitClauseWrittenI = new(DiagnosticCatalog.ApplyCommitClauseRule,
+            "APPLY COMMIT: a second APPLY COMMIT clause is written in the I-O-CONTROL paragraph, whose general format has one: "
+            + "name every file and data item in it — {rule0}: \"[ [ apply-commit-clause] . ]\", with no ellipsis",
+            new ArmCitation("§2023:12.4.6.2", "§2023:12.4.6.2", null, null));
+
+        public static readonly DiagnosticArm ApplyCommit = new(DiagnosticCatalog.ApplyCommitClauseRule,
+            "APPLY COMMIT: {0} — {rule0} {1}: \"{2}\"",
+            new ArmCitation("§2023:12.4.6.3.3", "§2023:12.4.6.3.3", null, null));
+
+        public static readonly DiagnosticArm WritesClauseClauseNotSpecifiedClass = new(DiagnosticCatalog.ApplyCommitClauseRule,
+            "APPLY COMMIT: {0} writes the clause — {rule0}: \"This clause shall not be specified in a class, factory, or interface "
+            + "definition.\"",
+            new ArmCitation("§2023:12.4.6.3.3 SR6", "§2023:12.4.6.3.3 SR6", null, null));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.FileControlClauseRequired"/>.</summary>
+    public static class FileControlClauseRequired
+    {
+        public static readonly DiagnosticArm ClausePrintedNoBracketAroundEntry = new(DiagnosticCatalog.FileControlClauseRequired,
+            "{0}file '{1}' has no {2} clause ({rule0}: the {2} clause is printed with no bracket around it, so the entry shall "
+            + "specify it)",
+            new ArmCitation("{3}", "§2023:12.4.5.1 {4}", "§2002:12.3.4.1 {4}", "§2014:12.4.4.1 {4}"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.RepositorySpecifierUnanswered"/>.</summary>
+    public static class RepositorySpecifierUnanswered
+    {
+        public static readonly DiagnosticArm NoClassInterfaceDeclaredSameRepository = new(DiagnosticCatalog.RepositorySpecifierUnanswered,
+            "REPOSITORY PROPERTY {0}{1} names no property: no class or interface declared in the same REPOSITORY paragraph has an "
+            + "accessor of the property \"{2}\", in the compilation group or in the external repository — {rule0}",
+            new ArmCitation("§2023:12.3.8.3 SR16", "§2023:12.3.8.3 SR16", "§2002:12.2.7.2 SR16", "§2014:12.3.7.2 SR16"));
+
+        public static readonly DiagnosticArm ExternalizedNoInformationExistsExternalRepository = new(DiagnosticCatalog.RepositorySpecifierUnanswered,
+            "REPOSITORY {0} {1}{2} names no {3}: {4} is externalized \"{5}\"{6}, and no information exists for it in the external "
+            + "repository ({7}) — {8}");
     }
 
     /// <summary>The messages of <see cref="DiagnosticCatalog.RepositoryIdentityUnanswered"/>.</summary>
@@ -129,5 +589,108 @@ public static partial class DiagnosticArms
             "the repository entry '{0}' publishes the {1} \"{2}\" in the namespace {3}, which {4}; one assembly simple name names "
             + "one assembly per load context ({rule0})",
             new ArmCitation("§2023:8.13", "§2023:8.13", null, null));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.AlphabetNameNotDeclared"/>.</summary>
+    public static class AlphabetNameNotDeclared
+    {
+        public static readonly DiagnosticArm NotAlphabetNameDeclaredSpecialNames = new(DiagnosticCatalog.AlphabetNameNotDeclared,
+            "{0}: '{1}' is not an alphabet-name declared by a SPECIAL-NAMES ALPHABET clause ({cite0})",
+            new ArmCitation("§1985:III.2; §1985:VI.4.5.4 GR4", "{2}; §2023:12.3.7", "{2}; §2002:12.2.6", "{2}; §2014:12.3.6"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.AlphabetCodeSetBranch"/>.</summary>
+    public static class AlphabetCodeSetBranch
+    {
+        public static readonly DiagnosticArm CodedCharacterSetMayReferencedOnly = new(DiagnosticCatalog.AlphabetCodeSetBranch,
+            "ALPHABET {0} IS {1}: the {1} coded character set may be referenced only in the FOR NATIONAL branch of the ALPHABET "
+            + "clause ({rule0} general format)",
+            new ArmCitation("§2023:12.3.7.2", "§2023:12.3.7.2", null, null));
+
+        public static readonly DiagnosticArm Standard1Standard2NameIec = new(DiagnosticCatalog.AlphabetCodeSetBranch,
+            "ALPHABET {0} FOR NATIONAL: STANDARD-1/STANDARD-2 name the ISO/IEC 646 ALPHANUMERIC coded character set and may be "
+            + "referenced only in the FOR ALPHANUMERIC branch ({rule0} general format)",
+            new ArmCitation("§2023:12.3.7.2", "§2023:12.3.7.2", null, null));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ExternalFileEntryDisagreement"/>.</summary>
+    public static class ExternalFileEntryDisagreement
+    {
+        public static readonly DiagnosticArm FileControlEntryEarlierOneRun = new(DiagnosticCatalog.ExternalFileEntryDisagreement,
+            "external file '{0}': this file control entry and an earlier one in the run unit that describes the file connector "
+            + "differ in {1} — every entry of an external file connector specifies it the same way ({rule0})",
+            new ArmCitation("§1985:VII.2.3.4 GR1, §1985:VII.2.7.4 GR6, §1985:VII.2.8.4 GR6, §1985:VIII.2.3.4 GR1, §1985:IX.2.3.4 GR1", "§2023:12.4.5.3 GR1", "§2002:12.3.4.3 GR1", "§2014:12.4.4.3 GR1"));
+
+        public static readonly DiagnosticArm FileDescriptionEntryFirstOneRun = new(DiagnosticCatalog.ExternalFileEntryDisagreement,
+            "external file '{0}': this file description entry and the first one in the run unit that describes the file connector "
+            + "differ in their FORMAT clause ({1} against {2}) — the entries of an external file connector specify the same FORMAT "
+            + "clause ({3})");
+
+        public static readonly DiagnosticArm RecordsFileDescriptionEntryThoseFirst = new(DiagnosticCatalog.ExternalFileEntryDisagreement,
+            "external file '{0}': the records of this file description entry are {1} and those of the first one in the run unit "
+            + "that describes the file connector are {2} — the entries of an external file connector have the same smallest and "
+            + "largest record size ({rule0})",
+            new ArmCitation("", "§2023:13.4.5.4 GR2d", "§2002:13.3.4.3 GR2d", "§2014:13.4.4.3 GR2d"));
+
+        public static readonly DiagnosticArm FileDescriptionEntryDoesNotWrite = new(DiagnosticCatalog.ExternalFileEntryDisagreement,
+            "external file '{0}': this file description entry does not write {1}, and another entry in the run unit that describes "
+            + "the file connector writes it (\"{2}\") — every entry of an external file connector writes it if any does ({3})");
+
+        public static readonly DiagnosticArm FileDescriptionEntrySpecifiesOwnRecord = new(DiagnosticCatalog.ExternalFileEntryDisagreement,
+            "external file '{0}': this file description entry specifies {1} and its own record descriptions are not all the same "
+            + "length (\"{2}\") — the entries of an external file connector agree in it ({3})");
+
+        public static readonly DiagnosticArm FileDescriptionEntryEarlierOneRun = new(DiagnosticCatalog.ExternalFileEntryDisagreement,
+            "external file '{0}': this file description entry and an earlier one in the run unit that writes {1} differ in what "
+            + "they specify (\"{2}\" against \"{3}\") — the entries of an external file connector agree in it ({4})");
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.PaddingCharacterOperand"/>.</summary>
+    public static class PaddingCharacterOperand
+    {
+        public static readonly DiagnosticArm Literal1NotOneCharacterAlphanumeric = new(DiagnosticCatalog.PaddingCharacterOperand,
+            "PADDING CHARACTER IS {0}: {1}literal-1 is not a one-character {cite0}",
+            new ArmCitation("nonnumeric literal (§1985:VII.2.7.3 SR1: \"Literal-1 must be a one-character nonnumeric literal.\")", "alphanumeric literal (ISO §2002:12.3.4.10.2 SR1: \"Literal-1 shall be a one-character alphanumeric literal.\")", "alphanumeric literal (ISO §2002:12.3.4.10.2 SR1: \"Literal-1 shall be a one-character alphanumeric literal.\")", "alphanumeric literal (ISO §2002:12.3.4.10.2 SR1: \"Literal-1 shall be a one-character alphanumeric literal.\")"));
+
+        public static readonly DiagnosticArm DataName1 = new(DiagnosticCatalog.PaddingCharacterOperand,
+            "PADDING CHARACTER IS {0}: data-name-1 {1} ");
+
+        public static readonly DiagnosticArm DataName1DataName1 = new(DiagnosticCatalog.PaddingCharacterOperand,
+            "PADDING CHARACTER IS {0}: data-name-1 {1} {cite0}",
+            new ArmCitation("(§1985:VII.2.7.3 SR3: \"Data-name-1 must be defined in the Data Division as a one-character data item of the category alphanumeric and must not be defined in the Communication Section, the File Section, or the Report Section.\")", "(ISO §2002:12.3.4.10.2 SR3: \"Data-name-1 shall be a one-character data item of category alphanumeric, defined in the working-storage, local-storage, or linkage section.\")", "(ISO §2002:12.3.4.10.2 SR3: \"Data-name-1 shall be a one-character data item of category alphanumeric, defined in the working-storage, local-storage, or linkage section.\")", "(ISO §2002:12.3.4.10.2 SR3: \"Data-name-1 shall be a one-character data item of category alphanumeric, defined in the working-storage, local-storage, or linkage section.\")"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.RecordDelimiterNameUndefined"/>.</summary>
+    public static class RecordDelimiterNameUndefined
+    {
+        public static readonly DiagnosticArm RecordDelimiterNamesNoMethodImplementor = new(DiagnosticCatalog.RecordDelimiterNameUndefined,
+            "file '{0}': RECORD DELIMITER IS {1} names no method — the implementor-names of the clause are {2} ({cite0})",
+            new ArmCitation("§1985:VII.2.8.4 GR3", "§2023:12.4.5.11.3 SR2", "§2002:12.3.4.11.2 SR2", "§2014:12.4.4.10.2 SR2"));
+
+        public static readonly DiagnosticArm RecordDelimiterNamesRecordSequentialMethod = new(DiagnosticCatalog.RecordDelimiterNameUndefined,
+            "file '{0}': RECORD DELIMITER IS {1} names the record sequential method, the 4-byte length prefix, and the file's "
+            + "ORGANIZATION clause writes LINE SEQUENTIAL, whose records end at the line delimiter ({cite0}); a line sequential file "
+            + "takes RECORD DELIMITER IS LINE-SEQUENTIAL or no RECORD DELIMITER clause",
+            new ArmCitation("§2023:9.1.7.2", "§2023:9.1.7.2", null, null));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.RecordDelimiterOnFixedLengthRecords"/>.</summary>
+    public static class RecordDelimiterOnFixedLengthRecords
+    {
+        public static readonly DiagnosticArm RecordDelimiterSpecifiedFixedLengthRecords = new(DiagnosticCatalog.RecordDelimiterOnFixedLengthRecords,
+            "file '{0}': RECORD DELIMITER IS {1} is specified for fixed-length records — {2}; the clause \"may be specified only "
+            + "for variable-length records\" ({cite0}). A RECORD IS VARYING or a RECORD CONTAINS integer TO integer clause specifies "
+            + "variable-length records.",
+            new ArmCitation(null, "§2023:12.4.5.11.3 SR1", "§2002:12.3.4.11.2 SR1", "§2014:12.4.4.10.2 SR1"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ScreenSpecialNameNotGlobal"/>.</summary>
+    public static class ScreenSpecialNameNotGlobal
+    {
+        public static readonly DiagnosticArm NotDescribedGlobalClauseProgramContains = new(DiagnosticCatalog.ScreenSpecialNameNotGlobal,
+            "{0} '{1}' is not described with the GLOBAL clause, and this program contains a program, whose ACCEPT screen "
+            + "statements store into the same item. In a program definition, data-name-1 and data-name-2 shall be described with the "
+            + "GLOBAL clause if the program definition contains one or more program definitions ({rule0})",
+            new ArmCitation("§2002:12.2.6.2 SR{2}", "§2023:12.3.7.3 SR{3}", "§2002:12.2.6.2 SR{4}", "§2014:12.3.6.2 SR{5}"));
     }
 }

@@ -97,10 +97,7 @@ public sealed partial class SpecialNamesBinder
         // too, so it must be told it names nothing rather than that the range's class forbids a phrase it never was.
         if (!IsAlphabetName(alphabetName))
         {
-            Edition.Error(DiagnosticCatalog.RangeAlphabetUndeclared, $"{where}: '{alphabetNameWritten}' after the THROUGH "
-                + "phrase is in the [ IN alphabet-name-1 ] position" + Edition.Edition.Choose(", which requires COBOL-2002 (targeting COBOL-85), and",
-                    ", but") + " it does not name an alphabet declared in "
-                + $"SPECIAL-NAMES ({Edition.Edition.CiteRuleFrom2002("§2002:14.8.12.2 SR3", "§2023:14.9.13.3 SR3", y2014: "§2014:14.9.12.2 SR3")})");
+            Edition.Error(DiagnosticArms.RangeAlphabetUndeclared.AfterThroughPhraseAlphabetName1, where, alphabetNameWritten);
             return null;
         }
         GateRangeAlphabetPhrase(where);
@@ -111,9 +108,7 @@ public sealed partial class SpecialNamesBinder
         // the IN phrase and the exception together, so the three sites read one antecedent.
         if (!CollatingSelection.IsCollatedThroughRange(rangeClass))
         {
-            Edition.Error(DiagnosticCatalog.RangeAlphabetOperandClass, $"{where}: 'IN {alphabetNameWritten}' may be "
-                + "specified only when the operands of the THROUGH phrase are of class alphabetic, alphanumeric or "
-                + "national (ISO §2023:14.9.13.3 SR3 / §2023:13.18.63.3 SR31)");
+            Edition.Error(DiagnosticArms.RangeAlphabetOperandClass.MaySpecifiedOnlyWhenOperandsThrough, where, alphabetNameWritten);
             return null;
         }
         // SR3 sentence 2 — the alphabet's class shall be the range's. The two domains are disjoint (§2023:12.3.6
@@ -128,11 +123,8 @@ public sealed partial class SpecialNamesBinder
                 // column is empty, so they define no sequence this phrase could use.
                 if (!nd.HasCollatingSequence)
                 {
-                    Edition.Error(DiagnosticCatalog.RangeAlphabetClassMismatch, $"{where}: alphabet '{alphabetNameWritten}' "
-                        + $"({nd.Phrase}) names a national CODED CHARACTER SET only — it defines no national "
-                        + "collating sequence (ISO " + Edition.Edition.CiteFrom2002("§2002:12.2.6.3 GR7", "§2023:12.3.7.4 GR7", y2014: "§2014:12.3.6.3 GR7") + " "
-                        + Edition.Edition.CiteFrom2002("Table 7", "Table 6", y2014: "Table 7") + "; "
-                        + Edition.Edition.CiteFrom2002("§2002:14.8.12.2 SR3", "§2023:14.9.13.3 SR3", y2014: "§2014:14.9.12.2 SR3") + ")");
+                    Edition.Error(DiagnosticArms.RangeAlphabetClassMismatch.AlphabetNamesNationalCodedCharacterSet, where,
+                        alphabetNameWritten, nd.Phrase);
                     return null;
                 }
                 return RangeCollationOf(alphabetName, nd);
@@ -143,10 +135,8 @@ public sealed partial class SpecialNamesBinder
         // The name IS an alphabet (the type test above) but not in this class's domain, so it is declared in the
         // other one — SR3 sentence 2's violation, told apart from a word that is no alphabet at all so the message
         // names the rule the program actually broke.
-        Edition.Error(DiagnosticCatalog.RangeAlphabetClassMismatch, $"{where}: the THROUGH operands are of class "
-            + $"{(national ? "national" : "alphabetic / alphanumeric")}, so alphabet-name-1 shall reference an "
-            + $"alphabet that defines {(national ? "a national" : "an alphanumeric")} collating sequence — "
-            + $"'{alphabetNameWritten}' declares the other class (ISO §2023:14.9.13.3 SR3 / §2023:13.18.63.3 SR31)");
+        Edition.Error(DiagnosticArms.RangeAlphabetClassMismatch.ThroughOperandsClassAlphabetName1, where,
+            national ? "national" : "alphabetic / alphanumeric", national ? "a national" : "an alphanumeric", alphabetNameWritten);
         return null;
     }
 
@@ -191,18 +181,14 @@ public sealed partial class SpecialNamesBinder
         var n = a is null ? _host.Symbols.Identify(written, NameClasses.NationalAlphabet, report: true)?.Symbol : null;
         if (a is null && n is null)
         {
-            Edition.Error(DiagnosticCatalog.AlphabetNameNotDeclared, $"{site}: '{alphabetName}' is not an alphabet-name declared by a "
-                + "SPECIAL-NAMES ALPHABET clause (" + Edition.Edition.Cite("§1985:III.2; §1985:VI.4.5.4 GR4", $"{rule}; §2023:12.3.7",
-                    y2002: $"{rule}; §2002:12.2.6", y2014: $"{rule}; §2014:12.3.6") + ")");
+            Edition.Error(DiagnosticArms.AlphabetNameNotDeclared.NotAlphabetNameDeclaredSpecialNames, site, alphabetName, rule);
             return null;
         }
         var set = (a ?? n)!.CodedSet;   // a LOCALE alphabet has a null CodedSet — never fall to the OTHER class
         if (set is null)
         {
-            Edition.Error(DiagnosticCatalog.LocaleAlphabetNotACharacterSet, $"{site}: the alphabet '{alphabetName}' "
-                + $"is associated with a locale — an ALPHABET … IS LOCALE defines a collating sequence, not a coded "
-                + $"character set ({Edition.Edition.CiteFrom2002("§2002:12.2.6.3 GR7, Table 7", "§2023:12.3.7.4 GR7, Table 6", "§2014:12.3.6.3 GR7, Table 7")}), "
-                + $"so it cannot be referenced here ({rule})");
+            Edition.Error(DiagnosticArms.LocaleAlphabetNotACharacterSet.AlphabetAssociatedLocaleAlphabetLocaleDefines, site, alphabetName,
+                rule);
             return null;
         }
         return set;
@@ -272,9 +258,7 @@ public sealed partial class SpecialNamesBinder
             // AlphabetNational2002 check), and the branch rule below is that later edition's.
             if (ConstructRegistry.VerdictAt(Edition.Edition, Constructs.AlphabetNational2002) is { Availability: ConstructAvailability.NotYetIntroduced })
                 return;
-            Edition.Error(DiagnosticCatalog.AlphabetCodeSetBranch, $"ALPHABET {name} IS {wrongBranch}: the {wrongBranch} coded character "
-                + "set may be referenced only in the FOR NATIONAL branch of the ALPHABET clause "
-                + "(ISO §2023:12.3.7.2 general format)");
+            Edition.Error(DiagnosticArms.AlphabetCodeSetBranch.CodedCharacterSetMayReferencedOnly, name, wrongBranch);
             return;
         }
         if (def.NATIVE() is not null || def.STANDARD_1() is not null || def.STANDARD_2() is not null)
@@ -367,12 +351,10 @@ public sealed partial class SpecialNamesBinder
             || IsAlphabetFigurativeWord(cw.GetText()) || _host.Symbols.Constants.NamesConstant(cw))
             return CodeNameOutcome.NotACodeName;
         if (ImplementorCodeNames.Find(cw.GetText(), national) is { } hit) { row = hit; return CodeNameOutcome.Bound; }
-        Edition.Error(DiagnosticCatalog.AlphabetCodeNameUnsupported, $"ALPHABET {name}{(national ? " FOR NATIONAL" : "")} "
-            + $"IS {cw.GetText()}: not a supported code-name — the {(national ? "code-name-2" : "code-name-1")} "
-            + $"names this implementation supports are: {ImplementorCodeNames.Spellings(national)} "
-            + $"({Edition.Edition.CiteRule("§1985:VI.4.5.4 GR4c", "§2023:12.3.7.3 SR15",
-                y2002: "§2002:12.2.6.2 SR15",
-                y2014: "§2014:12.3.6.2 SR15")}; the {(national ? "national coded character set keywords are NATIVE, UCS-4, UTF-8, and UTF-16" : "alphanumeric coded character set keywords are NATIVE, STANDARD-1, and STANDARD-2")})");
+        Edition.Error(DiagnosticArms.AlphabetCodeNameUnsupported.NotSupportedCodeNameNamesImplementation, name,
+            national ? " FOR NATIONAL" : "", cw.GetText(), national ? "code-name-2" : "code-name-1",
+            ImplementorCodeNames.Spellings(national),
+            national ? "national coded character set keywords are NATIVE, UCS-4, UTF-8, and UTF-16" : "alphanumeric coded character set keywords are NATIVE, STANDARD-1, and STANDARD-2");
         return CodeNameOutcome.Refused;
     }
 
@@ -420,9 +402,7 @@ public sealed partial class SpecialNamesBinder
             {
                 // SR14 a. The recovery posture is the historical one — the FIRST specification wins — so the
                 // sequence stays well-formed and the rest of the source still binds.
-                Edition.Error(DiagnosticCatalog.AlphabetClauseViolation, $"{what}: the character {DescribeChar(c)} is "
-                    + "specified more than once — a given character shall not be specified more than once in that "
-                    + $"ALPHABET clause ({Edition.Edition.CiteRule("§1985:VI.4.5.3 SR3", "§2023:12.3.7.3 SR14 a", "§2002:12.2.6.2 SR14 a", "§2014:12.3.6.2 SR14 a")})");
+                Edition.Error(DiagnosticArms.AlphabetClauseViolation.CharacterSpecifiedMoreThanOnceGiven, what, DescribeChar(c));
                 return;
             }
             pos[c] = next;
@@ -443,12 +423,8 @@ public sealed partial class SpecialNamesBinder
                 // can name its rule; it does not reach the k5 branch below, which would `continue` past the ALSO operands
                 // and leave them at the GR7 k3 unspecified positions with no diagnostic. There is no merged reading
                 // to recover to — k5 and k6 place operands by incompatible rules — so the entry contributes nothing.
-                Edition.Error(DiagnosticCatalog.AlphabetThroughWithAlso, $"{what}: the entry for {entry.GetChild(0).GetText()} "
-                    + "specifies both a THROUGH phrase and an ALSO phrase — the literal-phrase general format offers "
-                    + "them as alternatives within one pair of brackets ("
-                    + Edition.Edition.CiteRule("§1985:VI.4.5.2; §1985:IV.2.1.4", "§2023:12.3.7.2; §2023:5.2.6.2",
-                        y2002: "§2002:12.2.6.1; §2002:5.1.5.1",
-                        y2014: "§2014:12.3.6.1; §2014:5.2.5.1") + ")");
+                Edition.Error(DiagnosticArms.AlphabetThroughWithAlso.EntrySpecifiesBothThroughPhraseAlso, what,
+                    entry.GetChild(0).GetText());
                 continue;
             }
             var operands = AlphabetOperands(entry, rules);
@@ -532,9 +508,7 @@ public sealed partial class SpecialNamesBinder
         }
         if (def.STANDARD_1() is not null || def.STANDARD_2() is not null)
         {
-            Edition.Error(DiagnosticCatalog.AlphabetCodeSetBranch, $"ALPHABET {name} FOR NATIONAL: STANDARD-1/STANDARD-2 name the "
-                + "ISO/IEC 646 ALPHANUMERIC coded character set and may be referenced only in the FOR "
-                + "ALPHANUMERIC branch (ISO §2023:12.3.7.2 general format)");
+            Edition.Error(DiagnosticArms.AlphabetCodeSetBranch.Standard1Standard2NameIec, name);
             return;
         }
         if (CodeSetNameOf(def, _host.CobolWords) is { } cs)

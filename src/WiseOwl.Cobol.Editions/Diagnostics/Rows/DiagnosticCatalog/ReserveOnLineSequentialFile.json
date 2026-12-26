@@ -14,5 +14,19 @@
     "COBOL2921 — §2023:12.4.5.2 SR12: a RESERVE clause in the file control entry of a LINE SEQUENTIAL",
     "file. Reported at the RESERVE clause once the whole entry is read, because the",
     "ORGANIZATION clause may follow it."
+  ],
+  "arms": [
+    {
+      "name": "ReserveClauseMayNotSpecifiedLine",
+      "template": "file '{0}': the RESERVE clause ({1}) may not be specified for a LINE SEQUENTIAL file ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:12.4.5.2 SR12",
+          "later": "§2023:12.4.5.2 SR12",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

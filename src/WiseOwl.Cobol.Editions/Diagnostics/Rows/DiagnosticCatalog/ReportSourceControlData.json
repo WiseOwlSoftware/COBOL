@@ -28,6 +28,11 @@
         "references '{4}', which {5} '{6}'; {7}"
       ],
       "citations": []
+    },
+    {
+      "name": "SourceOperandReportGroup",
+      "template": "RD '{0}': the SOURCE operand '{1}' of a {2} report group {3} '{4}'; {5}",
+      "citations": []
     }
   ]
 }

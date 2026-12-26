@@ -44,20 +44,9 @@ internal sealed class ReportSumResolver(DataBinder host, ReportScope scope, Repo
         if (sum.ResetFinal || (legacy ? sum.ResetLevel <= footing.ControlLevel : footing.ControlLevel > sum.ResetLevel)) return;
         using var at = Edition.At(sum.ResetAt);
         string operand = sum.ResetOperand?.ToString() ?? "?";
-        Edition.Error(DiagnosticCatalog.ReportResetLevel, $"RD '{model.DisplayName}': RESET ON {operand} is "
-            + Edition.Edition.Cite(
-                $"a lower level control than '{model.Controls[footing.ControlLevel].Display}', the control of the control footing "
-                    + "that holds the SUM clause; data-name-2 must not be a lower level control than the associated control "
-                    + "for the report group in which the RESET phrase appears (§1985:XIII.3.19.3 SR4)",
-                $"not a higher level control than '{model.Controls[footing.ControlLevel].Display}', the control of the control "
-                    + "footing that holds the SUM clause; the control footing's level of control shall be a lower level than "
-                    + "that of data-name-3 (ISO §2023:13.18.54.3 SR8)",
-                        y2002: $"not a higher level control than '{model.Controls[footing.ControlLevel].Display}', the control of the control "
-                    + "footing that holds the SUM clause; the control footing's level of control shall be a lower level than "
-                    + "that of data-name-3 (ISO §2002:13.16.52.2 SR7)",
-                        y2014: $"not a higher level control than '{model.Controls[footing.ControlLevel].Display}', the control of the control "
-                    + "footing that holds the SUM clause; the control footing's level of control shall be a lower level than "
-                    + "that of data-name-3 (ISO §2014:13.18.54.2 SR8)"));
+        Edition.Error(DiagnosticArms.ReportResetLevel.ResetNotHigherLevelControlThan, model.DisplayName, operand,
+            model.Controls[footing.ControlLevel].Display, model.Controls[footing.ControlLevel].Display,
+            model.Controls[footing.ControlLevel].Display, model.Controls[footing.ControlLevel].Display);
     }
 
     /// <summary>⛔ THE ONE ARM CHOICE FOR A SUM ADDEND. ISO §2023:13.18.54.3 SR1 admits three addend
@@ -89,13 +78,10 @@ internal sealed class ReportSumResolver(DataBinder host, ReportScope scope, Repo
         {
             if (_names.ReportSectionNameIn(addend.Ctx, varyingOf: model) is { } rsName)
             {
-                Edition.Error(DiagnosticCatalog.ReportExpressionOperandSection, $"RD '{model.DisplayName}': SUM addend "
-                    + $"'{addend.Written}' contains '{rsName}', which names a report section item. If the addend "
-                    + "is arithmetic-expression-1, any identifiers it contains may reference entries in any "
-                    + "section of the data division OTHER THAN the report section ("
-                    // COBOL-85's SUM addend is identifier-1 alone (§1985:XIII.3.19.2): an arithmetic-expression addend is a 2002 form
-                    // (report-sum-forms-2002, gated at 85), so its rule says so the edition gate's way.
-                    + Edition.Edition.CiteRuleFrom2002("§2002:13.16.52.2 SR5", "§2023:13.18.54.3 SR6", y2014: "§2014:13.18.54.2 SR6") + NotInCobol85("an arithmetic-expression addend of the SUM clause") + ").");
+                // COBOL-85's SUM addend is identifier-1 alone (§1985:XIII.3.19.2): an arithmetic-expression addend is a 2002 form
+                // (report-sum-forms-2002, gated at 85), so its rule says so the edition gate's way.
+                Edition.Error(DiagnosticArms.ReportExpressionOperandSection.SumAddendContainsNamesReportSection, model.DisplayName,
+                    addend.Written, rsName, Edition.DialectLevel);
                 return;
             }
             addend.Rejected = false;
@@ -136,10 +122,9 @@ internal sealed class ReportSumResolver(DataBinder host, ReportScope scope, Repo
             }
             if (addend.Reference?.cobolWord()?.GetText() is { } refusedName
                 && Edition.NoteCauseReportedAtEntry(_d.Symbols.Reports.RefusedEntriesOf(refusedName))) return;
-            Edition.Error(DiagnosticCatalog.ReportSumAddendUnresolved, $"RD '{model.DisplayName}': SUM addend '{addend.Written}' does not resolve "
-                // At 85 the rule is the SUM clause's SR1: "If identifier-1 is defined in the Report Section, identifier-1 must
-                // reference a sum counter" (a PAGE-COUNTER or LINE-COUNTER addend is no sum counter).
-                + $"to a data item outside the report section ({Edition.Edition.CiteRule("§1985:XIII.3.19.3 SR1", "§2023:13.18.54.3 SR5", y2002: "§2002:13.16.52.2 SR4", y2014: "§2014:13.18.54.2 SR5")})");
+            // At 85 the rule is the SUM clause's SR1: "If identifier-1 is defined in the Report Section, identifier-1 must
+            // reference a sum counter" (a PAGE-COUNTER or LINE-COUNTER addend is no sum counter).
+            Edition.Error(DiagnosticArms.ReportSumAddendUnresolved.SumAddendDoesNotResolveData, model.DisplayName, addend.Written);
             return;
         }
         // SR5's category half. A group item and every non-numeric category fail it — the addend is added into
@@ -148,10 +133,8 @@ internal sealed class ReportSumResolver(DataBinder host, ReportScope scope, Repo
         // Numeric, so the usage is tested as well.
         if (item.Pic is not { Category: PicCategory.Numeric, Usage: not Usage.Index })
         {
-            Edition.Error(DiagnosticCatalog.ReportSumAddendNotNumeric, $"RD '{model.DisplayName}': SUM addend '{addend.Written}' is "
-                + $"{(item.IsGroup ? "a group item" : $"of category {(item.Pic is { } pic ? ItemCategory.CategoryName(pic) : "unknown")}")}; "
-                + $"the addend shall specify a numeric data item ({Edition.Edition.CiteRule("§1985:XIII.3.19.3 SR1", "§2023:13.18.54.3 SR5", y2002: "§2002:13.16.52.2 SR4", y2014: "§2014:13.18.54.2 SR5")}) — its content is added "
-                + $"into the sum counter by an implicit ADD ({Edition.Edition.Cite("§1985:XIII.3.19.4 GR2", "§2023:13.18.54.4 GR3", y2002: "§2002:13.16.52.3 GR3", y2014: "§2014:13.18.54.3 GR3")}).");
+            Edition.Error(DiagnosticArms.ReportSumAddendNotNumeric.SumAddendAddendSpecifyNumericData, model.DisplayName, addend.Written,
+                item.IsGroup ? "a group item" : $"of category {(item.Pic is { } pic ? ItemCategory.CategoryName(pic) : "unknown")}");
             return;
         }
         addend.Item = item;
@@ -262,9 +245,7 @@ internal sealed class ReportSumResolver(DataBinder host, ReportScope scope, Repo
             // (A report GROUP, an entry with no SUM, SOURCE or VALUE clause and a name no entry carries are one answer
             // here: none is an elementary entry with a value, and telling them apart would search the groups by name
             // outside the one funnel, `ReportGroupResolution`.)
-            Edition.Error(DiagnosticCatalog.ReportSumDataNameRule, $"{where} names no entry of the report section that carries "
-                + "a value (a report group is not an elementary item, and an entry with no SUM, SOURCE or VALUE clause has "
-                + "nothing to add): " + Edition.Edition.Cite(
+            Edition.Error(DiagnosticArms.ReportSumDataNameRule.NamesNoEntryReportSectionCarries, where, Edition.Edition.Cite(
                     "identifier-1 must reference a numeric data item and, defined in the Report Section, a sum counter (§1985:XIII.3.19.3 SR1), "
                     + "and no entry that is no sum counter has a value to add.",
                     $"data-name-1 shall be the name of a numeric data item in the report section ({Edition.Edition.CiteRule("§2023:13.18.54.3 SR4", "§2023:13.18.54.3 SR4", y2002: "§2002:13.16.52.2 SR3", y2014: "§2014:13.18.54.2 SR4")}), and "
@@ -282,10 +263,8 @@ internal sealed class ReportSumResolver(DataBinder host, ReportScope scope, Repo
         // item that behaves as a data item of the category numeric"); a SOURCE / VALUE entry's PICTURE says.
         if (data is ReportSourceFamily { Category: not PicCategory.Numeric } source)
         {
-            Edition.Error(DiagnosticCatalog.ReportSumDataNameRule, $"{where} names the entry '{data.Name}', whose PICTURE is "
-                + $"{(source.Category is { } cat ? $"of category {ItemCategory.CategoryName(cat)}" : "absent")}: "
-                + "data-name-1 shall be the name of a numeric data item in the report section ("
-                + Edition.Edition.CiteRule("§1985:XIII.3.19.3 SR1", "§2023:13.18.54.3 SR4", y2002: "§2002:13.16.52.2 SR3", y2014: "§2014:13.18.54.2 SR4") + ").");
+            Edition.Error(DiagnosticArms.ReportSumDataNameRule.DataName1NameNumericData, where, data.Name,
+                source.Category is { } cat ? $"of category {ItemCategory.CategoryName(cat)}" : "absent");
             return null;
         }
         // §1985:XIII.3.19.3 SR1 — "If identifier-1 is defined in the Report Section, identifier-1 must reference a sum
@@ -293,49 +272,26 @@ internal sealed class ReportSumResolver(DataBinder host, ReportScope scope, Repo
         // DialectBehavior.SumDataNameRules (VCR row 7.89), shared with the two arms below.
         if (!DialectBehaviors.IsActive(DialectBehavior.SumDataNameRules, Edition.DialectLevel) && data is not ReportSumFamily)
         {
-            Edition.Error(DiagnosticCatalog.ReportSumAddendNotSumCounter, $"{where} names the entry '{data.Name}', a SOURCE or "
-                + "VALUE entry of the report section: \"If identifier-1 is defined in the Report Section, identifier-1 must "
-                + "reference a sum counter\" (§1985:XIII.3.19.3 SR1)");
+            Edition.Error(DiagnosticArms.ReportSumAddendNotSumCounter.IfIdentifier1DefinedReportSection, where, data.Name);
             return null;
         }
         // SR4 — "If it is associated with an OCCURS clause, it shall be specified without the subscripting normally
         // required": the reference names the WHOLE repeating item, and GR8 says how its occurrences are added.
         if (addend.Reference is { } reference && RefModBinder.SuffixParts(reference).Subscripts.Count > 0)
         {
-            Edition.Error(DiagnosticCatalog.ReportSumDataNameRule, $"{where} is subscripted: " + Edition.Edition.Cite(
-                // A sum counter is the one report section addend of COBOL-85, and no report group entry of that edition is a table element.
-                "\"A reference to an item must not be subscripted if the item is not a table element or an item or condition-name "
-                + "within a table element\" (§1985:II.4.4), and no entry of a COBOL-85 report group description is a table element.",
-                "if data-name-1 is associated with an OCCURS clause, it shall be specified without the subscripting normally required "
-                + "(ISO §2023:13.18.54.3 SR4) — §2023:13.18.54.4 GR8 adds each occurrence of a repeating addend into the corresponding "
-                + "occurrence of the counter.",
-                y2002: "if data-name-1 is associated with an OCCURS clause, it shall be specified without the subscripting normally required "
-                + "(ISO §2002:13.16.52.2 SR3) — §2002:13.16.52.3 GR8 adds each occurrence of a repeating addend into the corresponding "
-                + "occurrence of the counter.",
-                y2014: "if data-name-1 is associated with an OCCURS clause, it shall be specified without the subscripting normally required "
-                + "(ISO §2014:13.18.54.2 SR4) — §2014:13.18.54.3 GR8 adds each occurrence of a repeating addend into the corresponding "
-                + "occurrence of the counter."));
+            // A sum counter is the one report section addend of COBOL-85, and no report group entry of that edition is a table element.
+            Edition.Error(DiagnosticArms.ReportSumDataNameRule.IfDataName1AssociatedOccurs, where);
             return null;
         }
         // SR4 a)
         if (term.Upon.Count > 0)
         {
-            Edition.Error(DiagnosticCatalog.ReportSumDataNameRule, $"{where} "
-                + Edition.Edition.Cite(
-                    "is a sum counter, and the SUM clause also writes an UPON phrase: if the UPON phrase is specified, any identifiers in the "
-                    + "associated SUM clause must not be sum counters (§1985:XIII.3.19.3 SR1)",
-                    "is data-name-1, and the SUM clause also writes an UPON phrase: when data-name-1 is specified the UPON phrase shall not be "
-                    + "specified (ISO §2023:13.18.54.3 SR4 a))",
-                    y2002: "is data-name-1, and the SUM clause also writes an UPON phrase: when data-name-1 is specified the UPON phrase shall not be "
-                    + "specified (ISO §2002:13.16.52.2 SR3 a))",
-                    y2014: "is data-name-1, and the SUM clause also writes an UPON phrase: when data-name-1 is specified the UPON phrase shall not be "
-                    + "specified (ISO §2014:13.18.54.2 SR4 a))")
-                + " — a rolled total is added when the group that contains it is processed, not on a GENERATE.");
+            Edition.Error(DiagnosticArms.ReportSumDataNameRule.WhenDataName1SpecifiedUpon, where);
             return null;
         }
         if (RolledRepetitionFault(data, target) is { } fault)
         {
-            Edition.Error(DiagnosticCatalog.ReportSumDataNameRule, $"{where} names '{data.Name}': {fault}");
+            Edition.Error(DiagnosticArms.ReportSumDataNameRule.Names, where, data.Name, fault);
             return null;
         }
         // §1985:XIII.3.19.3 SR1 — with no UPON phrase a sum counter addend "must be defined either in the same report
@@ -344,24 +300,16 @@ internal sealed class ReportSumResolver(DataBinder host, ReportScope scope, Repo
         // report description) is COBOL-2002's (§2002:13.16.52.2 SR3g), so below 2002 it is refused (DialectBehavior.SumDataNameRules, VCR row 7.89).
         if (!DialectBehaviors.IsActive(DialectBehavior.SumDataNameRules, Edition.DialectLevel) && !ReferenceEquals(data.Report, target.Report))
         {
-            Edition.Error(DiagnosticCatalog.ReportSumDataNameGroups, $"{where} names the sum counter '{data.Name}' of report "
-                + $"'{data.Report.DisplayName}', another report than the SUM entry's '{model.DisplayName}': it must be defined either in the "
-                + "same report group that contains this SUM clause or in a report group which is at a lower level in the "
-                + "control hierarchy of this report (§1985:XIII.3.19.3 SR1)");
+            Edition.Error(DiagnosticArms.ReportSumDataNameGroups.MustDefinedEitherSameReportGroup, where, data.Name,
+                data.Report.DisplayName, model.DisplayName);
             return null;
         }
         // SR4 f)/g)
         if (ReferenceEquals(data.Report, target.Report) && !ReferenceEquals(data.Group, target.Group)
             && !GroupCombinationPermitted(target.Group, data.Group))
         {
-            Edition.Error(DiagnosticCatalog.ReportSumDataNameGroups, $"{where} names the entry '{data.Name}' of a "
-                + $"{ReportGroupTypeWords(data.Group.Kind)} report group, and the SUM entry is in a "
-                + $"{ReportGroupTypeWords(target.Group.Kind)} report group: "
-                + Edition.Edition.Choose(
-                    "a sum counter must be defined either in the same report group that contains this SUM clause or in a report group which is at a "
-                    + "lower level in the control hierarchy of this report (§1985:XIII.3.19.3 SR1).",
-                    PermittedGroups + "ISO §2023:13.18.54.3 SR4f).",
-                    y2002: PermittedGroups + "ISO §2002:13.16.52.2 SR3f).", y2014: PermittedGroups + "ISO §2014:13.18.54.2 SR4f)."));
+            Edition.Error(DiagnosticArms.ReportSumDataNameGroups.CombinationReportTypesNotPermittedControl, where, data.Name,
+                ReportGroupTypeWords(data.Group.Kind), ReportGroupTypeWords(target.Group.Kind));
             return null;
         }
         return data;
@@ -435,9 +383,7 @@ internal sealed class ReportSumResolver(DataBinder host, ReportScope scope, Repo
             {
                 var cycle = path.Skip(at).Append(f).Select(x => $"'{x.Name ?? "FILLER"}' of report '{x.Report.DisplayName}'");
                 using var cycleAt = Edition.At(firstAddend[f].Ctx);
-                Edition.Error(DiagnosticCatalog.ReportSumDataNameRule, "a chain of SUM data-name-1 references never terminates: "
-                    + $"{string.Join(" → ", cycle)} — any chain of reference shall terminate at an entry that does not contain a SUM "
-                    + $"clause referring to a data-name-1 defined in the report section ({Edition.Edition.CiteRuleFrom2002("§2002:13.16.52.2 SR3e", "§2023:13.18.54.3 SR4e", y2014: "§2014:13.18.54.2 SR4e")})");
+                Edition.Error(DiagnosticArms.ReportSumDataNameRule.AnyChainReferenceTerminateAtEntry, string.Join(" → ", cycle));
                 return;
             }
             if (!done.Add(f)) return;
@@ -468,30 +414,17 @@ internal sealed class ReportSumResolver(DataBinder host, ReportScope scope, Repo
         if (match == ReportGroupResolution.Match.Ambiguous) return;   // COBOL1920 is reported; binding its first candidate cascades
         if (match == ReportGroupResolution.Match.None)
         {
-            Edition.Error(DiagnosticCatalog.ReportSumUponNotDetail, $"{where} does not name a report group. Data-name-2 shall be "
-                + $"the name of a detail ({Edition.Edition.CiteRuleByChain("§2023:13.18.54.3 SR7", y2002: "§2002:13.16.52.2 SR6", y2014: "§2014:13.18.54.2 SR7")}).");
+            Edition.Error(DiagnosticArms.ReportSumUponNotDetail.DoesNotNameReportGroupData, where);
             return;
         }
         if (group!.Kind is not ReportGroupKindModel.Detail)
         {
-            Edition.Error(DiagnosticCatalog.ReportSumUponNotDetail, $"{where} names a report group of TYPE "
-                + $"{ReportGroupTypeWords(group.Kind)}; data-name-2 shall be the name of a DETAIL ("
-                + Edition.Edition.CiteRule("§1985:XIII.3.19.3 SR2) — only a detail is the operand of a GENERATE statement (§1985:XIII.4.3.3 SR1), "
-                    + "which is the event the UPON phrase selects subtotalling on (§1985:XIII.3.19.4 GR8).",
-                    "§2023:13.18.54.3 SR7) — only a detail is the operand of a GENERATE statement (§2023:14.9.16.3 SR1), "
-                    + "which is the event §2023:13.18.54.4 GR7c.2 accumulates on.",
-                        y2002: "§2002:13.16.52.2 SR6) — only a detail is the operand of a GENERATE statement (§2002:14.8.15.2 SR1), "
-                    + "which is the event §2002:13.16.52.3 GR7c.2 accumulates on.",
-                        y2014: "§2014:13.18.54.2 SR7) — only a detail is the operand of a GENERATE statement (§2014:14.9.15.2 SR1), "
-                    + "which is the event §2014:13.18.54.3 GR7c.2 accumulates on."));
+            Edition.Error(DiagnosticArms.ReportSumUponNotDetail.NamesReportGroupTypeDataName, where, ReportGroupTypeWords(group.Kind));
             return;
         }
         if (!DialectBehaviors.IsActive(DialectBehavior.SumUponSameReport, Edition.DialectLevel) && !ReferenceEquals(owner, model))
         {
-            Edition.Error(DiagnosticCatalog.ReportSumUponNotDetail, $"{where} names a detail report group of report "
-                + $"'{owner?.DisplayName}', another report than the control footing's '{model.DisplayName}': data-name-1 must be the name of "
-                + "a detail report group described in the same report as the control footing report group in which the "
-                + "SUM clause appears (§1985:XIII.3.19.3 SR2)");
+            Edition.Error(DiagnosticArms.ReportSumUponNotDetail.DataName1MustNameDetail, where, owner?.DisplayName, model.DisplayName);
             return;
         }
         // A detail of ANOTHER report (SR7's report-name qualifier): GR7 c) 2) accumulates on a GENERATE of that detail,

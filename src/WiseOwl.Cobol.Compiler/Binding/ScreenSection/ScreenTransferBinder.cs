@@ -121,10 +121,10 @@ internal sealed class ScreenTransferBinder(BinderContext ctx, StatementBindConte
         if (source is not null and not BoundOperandError)
         {
             if (written && MoveTable16.Validity(source, conceptual, Edition.Edition) is { } refusal)
-                Edition.Error(DiagnosticCatalog.ScreenSourceCategory, $"{where}: the operand of the {(entry.Using is not null ? "USING" : entry.From is not null ? "FROM" : "VALUE")} "
-                    + $"clause cannot be moved to the screen item: {refusal.Reason} ("
-                    + (entry.Using is not null ? Rule("§2002:13.16.59.2 SR2", "§2014:13.18.61.2 SR2", "§2023:13.18.61.3 SR2")
-                                               : Rule("§2002:13.16.23.2 SR2", "§2014:13.18.25.2 SR2", "§2023:13.18.25.3 SR2")) + ")");
+                Edition.Error(entry.Using is not null
+                    ? DiagnosticArms.ScreenSourceCategory.OperandClauseCannotMovedScreenItem
+                    : DiagnosticArms.ScreenSourceCategory.OperandClauseCannotMovedScreenItem2, where,
+                    entry.Using is not null ? "USING" : entry.From is not null ? "FROM" : "VALUE", refusal.Reason);
             else
             {
                 List<BoundStatement> steps = [.. host.Window.TakeOperandSteps(mark) ?? []];
@@ -148,10 +148,10 @@ internal sealed class ScreenTransferBinder(BinderContext ctx, StatementBindConte
         if (Identifier(entry, destination, occurrenceItems, where, entry.Using is not null ? "USING" : "TO") is not BoundFieldOperand { Place: var receiver }) return;
         if (MoveTable16.Validity(new BoundFieldOperand(conceptual), receiver, Edition.Edition) is { } storeRefusal)
         {
-            Edition.Error(DiagnosticCatalog.ScreenDestinationCategory, $"{where}: the screen item cannot be moved to the operand of the "
-                + $"{(entry.Using is not null ? "USING" : "TO")} clause: {storeRefusal.Reason} ("
-                + (entry.Using is not null ? Rule("§2002:13.16.59.2 SR1", "§2014:13.18.61.2 SR1", "§2023:13.18.61.3 SR1")
-                                           : Rule("§2002:13.16.54.2 SR1", "§2014:13.18.56.2 SR1", "§2023:13.18.56.3 SR1")) + ")");
+            Edition.Error(entry.Using is not null
+                ? DiagnosticArms.ScreenDestinationCategory.ScreenItemCannotMovedOperandClause
+                : DiagnosticArms.ScreenDestinationCategory.ScreenItemCannotMovedOperandClause2, where,
+                entry.Using is not null ? "USING" : "TO", storeRefusal.Reason);
             return;
         }
         List<BoundStatement> store = [.. host.Window.TakeOperandSteps(mark) ?? []];
@@ -257,8 +257,7 @@ internal sealed class ScreenTransferBinder(BinderContext ctx, StatementBindConte
         if (Edition.Edition.ScreenOperandRulesOf2014 && OperandWidth.KnownWidth(operand) == 0)
         {
             using var at = Edition.At(literal);
-            Edition.Error(DiagnosticCatalog.ScreenFromZeroLength, $"{where}: the FROM clause writes a zero-length literal ("
-                + Edition.Edition.CiteRuleFrom2014("§2014:13.18.25.2 SR5", "§2023:13.18.25.3 SR5") + ")");
+            Edition.Error(DiagnosticArms.ScreenFromZeroLength.FromClauseWritesZeroLengthLiteral, where);
             return null;
         }
         return operand;
@@ -272,9 +271,8 @@ internal sealed class ScreenTransferBinder(BinderContext ctx, StatementBindConte
         using var at = Edition.At(reference);
         if (NamesScreenItem(reference))
         {
-            Edition.Error(DiagnosticCatalog.ScreenOperandItem, $"{where}: the identifier '{WrittenSource.Of(reference)}' of the {clause} "
-                + "clause names a screen item; identifier-1 shall be defined in the file, working-storage, local-storage, or linkage "
-                + $"section ({SectionRule(clause)})");
+            Edition.Error(DiagnosticArms.ScreenOperandItem.IdentifierClauseNamesScreenItemIdentifier, where, WrittenSource.Of(reference),
+                clause, SectionRule(clause));
             return null;
         }
         if (entry.Dimensions.Count == 0)
@@ -286,17 +284,16 @@ internal sealed class ScreenTransferBinder(BinderContext ctx, StatementBindConte
             // the FROM clause. TO and USING have no literal: their operand is a data item of the four sections.
             if (plain is null or BoundOperandError) return plain;
             if (clause == "FROM" && host.Literal.LiteralAliasOf(reference) is not null) return FromLiteral(plain, reference, where);
-            Edition.Error(DiagnosticCatalog.ScreenOperandItem, $"{where}: the operand '{WrittenSource.Of(reference)}' of the {clause} "
-                + "clause names no data item of those sections; identifier-1 shall be defined in the file, working-storage, "
-                + $"local-storage, or linkage section ({SectionRule(clause)})");
+            Edition.Error(DiagnosticArms.ScreenOperandItem.OperandClauseNamesNoDataItem, where, WrittenSource.Of(reference), clause,
+                SectionRule(clause));
             return null;
         }
         string tableRule = Rule("§2002:13.16.36.2 SR12", "§2014:13.18.38.2 SR13", "§2023:13.18.38.3 SR13");
         if (WrittenQualifiedName.Of(reference) is not { } written || ctx.Refs.Names.DataItemNamed(written) is not { } named
             || reference.GetText().Contains('('))
         {
-            Edition.Error(DiagnosticCatalog.ScreenOccursOperandTable, $"{where}: the screen item is in a table, so the identifier "
-                + $"'{WrittenSource.Of(reference)}' of the {clause} clause shall be a table element written without subscripts ({tableRule})");
+            Edition.Error(DiagnosticArms.ScreenOccursOperandTable.ScreenItemTableIdentifierClauseTable, where, WrittenSource.Of(reference),
+                clause, tableRule);
             return null;
         }
         List<int?> dimensions = [];
@@ -310,10 +307,10 @@ internal sealed class ScreenTransferBinder(BinderContext ctx, StatementBindConte
         {
             string ofItem = entry.Dimensions.All(d => d is not null) ? $"{string.Join(" by ", entry.Dimensions)} occurrences"
                 : entry.Dimensions.Count == 1 ? "one dimension" : $"{entry.Dimensions.Count} dimensions";
-            Edition.Error(DiagnosticCatalog.ScreenOccursOperandTable, $"{where}: the screen item is in a table of "
-                + $"{ofItem}, and '{WrittenSource.Of(reference)}' of the {clause} clause is "
-                + (depending ? "in a table of a variable number of occurrences" : dimensions.Count == 0 ? "in no table" : $"in a table of {string.Join(" by ", dimensions)} occurrences")
-                + $"; the two shall have the same number of dimensions and of occurrences in each ({tableRule})");
+            Edition.Error(DiagnosticArms.ScreenOccursOperandTable.ScreenItemTableClauseTwoSame, where, ofItem, WrittenSource.Of(reference),
+                clause,
+                depending ? "in a table of a variable number of occurrences" : dimensions.Count == 0 ? "in no table" : $"in a table of {string.Join(" by ", dimensions)} occurrences",
+                tableRule);
             return null;
         }
         if (!OperandItemAdmitted(named, named, reference, where, clause)) return null;
@@ -351,16 +348,16 @@ internal sealed class ScreenTransferBinder(BinderContext ctx, StatementBindConte
     {
         if (!InOneOfTheFourSections(item))
         {
-            Edition.Error(DiagnosticCatalog.ScreenOperandItem, $"{where}: the identifier '{WrittenSource.Of(reference)}' of the {clause} "
-                + $"clause shall be defined in the file, working-storage, local-storage, or linkage section ({SectionRule(clause)})");
+            Edition.Error(DiagnosticArms.ScreenOperandItem.IdentifierClauseDefinedFileWorkingStorage, where, WrittenSource.Of(reference),
+                clause, SectionRule(clause));
             return false;
         }
         if (!Edition.Edition.ScreenOperandRulesOf2014 || described is not { IsGroup: true } || !RecordTree.HasVariableLengthSubordinate(described)) return true;
-        Edition.Error(DiagnosticCatalog.ScreenOperandItem, $"{where}: the identifier '{WrittenSource.Of(reference)}' of the {clause} "
-            + "clause is a variable-length group ("
-            + (clause == "FROM" ? Edition.Edition.CiteRuleFrom2014("§2014:13.18.25.2 SR4", "§2023:13.18.25.3 SR4")
-               : clause == "TO" ? Edition.Edition.CiteRuleFrom2014("§2014:13.18.56.2 SR2", "§2023:13.18.56.3 SR2")
-               : Edition.Edition.CiteRuleFrom2014("§2014:13.18.61.2 SR3", "§2023:13.18.61.3 SR3")) + ")");
+        Edition.Error(clause == "FROM"
+            ? DiagnosticArms.ScreenOperandItem.IdentifierClauseVariableLengthGroup
+            : clause == "TO"
+                ? DiagnosticArms.ScreenOperandItem.IdentifierClauseVariableLengthGroup2
+                : DiagnosticArms.ScreenOperandItem.IdentifierClauseVariableLengthGroup3, where, WrittenSource.Of(reference), clause);
         return false;
     }
 }

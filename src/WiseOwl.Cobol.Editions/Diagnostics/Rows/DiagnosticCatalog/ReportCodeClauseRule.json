@@ -25,5 +25,136 @@
     "⛔ `ReportCodeClause` (`report-code-clause`) LIVED HERE AND IS GONE: the RD CODE clause",
     "(§2023:13.18.12) is implemented — the code prefixes every logical record the report writes, an identifier is",
     "evaluated per body group, and its three syntax rules report as `ReportCodeClauseRule` (COBOL2713)."
+  ],
+  "arms": [
+    {
+      "name": "Literal1AlphanumericLiteral",
+      "template": "{0} names {1}, which is not an alphanumeric literal: literal-1 shall be an alphanumeric literal ({2})",
+      "citations": []
+    },
+    {
+      "name": "Literal1AlphanumericLiteral2",
+      "template": [
+        "{0} names the constant-name '{1}' for {2}, which is not an alphanumeric literal: literal-1 shall be an alphanumeric ",
+        "literal ({3}{cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "",
+          "later": "; §2023:13.10.4 GR1",
+          "y2002": "; §2002:13.9.3 GR1",
+          "y2014": "; §2014:13.10.3 GR1"
+        }
+      ]
+    },
+    {
+      "name": "Identifier1ReferenceAlphanumericDataItem",
+      "template": "{0} names {1}, a report counter, which is numeric: identifier-1 shall reference an alphanumeric data item ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2002:13.16.12.2 SR2",
+          "later": "§2023:13.18.12.3 SR2",
+          "y2002": "§2002:13.16.12.2 SR2",
+          "y2014": "§2014:13.18.12.2 SR2"
+        }
+      ]
+    },
+    {
+      "name": "NamesIdentifierCodeClauseDialectNames",
+      "template": [
+        "{0} names '{1}', an identifier; the CODE clause of this dialect names a literal (CODE IS literal-1), and literal-1 ",
+        "must be a two-character nonnumeric literal ({cite0}; {cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.6.2",
+          "later": "§1985:XIII.3.6.2",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§1985:XIII.3.6.3 SR1",
+          "later": "§1985:XIII.3.6.3 SR1",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "Literal1AlphanumericLiteral3",
+      "template": "{0} names {1}, whose literal-1 is not an alphanumeric literal: literal-1 shall be an alphanumeric literal ({2})",
+      "citations": []
+    },
+    {
+      "name": "Literal1AlphanumericLiteral4",
+      "template": [
+        "{0} names {1}, a national symbolic character, whose literal-1 is not an alphanumeric literal: literal-1 shall be an ",
+        "alphanumeric literal ({rule0}; {cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:13.16.12.2 SR1",
+          "later": "§2023:13.18.12.3 SR1",
+          "y2002": "§2002:13.16.12.2 SR1",
+          "y2014": "§2014:13.18.12.2 SR1"
+        },
+        {
+          "y1985": "§2002:12.2.6.3 GR11c",
+          "later": "§2023:12.3.7.4 GR11c",
+          "y2002": "§2002:12.2.6.3 GR11c",
+          "y2014": "§2014:12.3.6.3 GR11c"
+        }
+      ]
+    },
+    {
+      "name": "NamesNoAlphanumericLiteral",
+      "template": "{0} names {1}, which is no alphanumeric literal ({2})",
+      "citations": []
+    },
+    {
+      "name": "NamesLiteralCharacterLiteral1Must",
+      "template": "{0} names {1}, a literal of {2} character{3}; literal-1 must be a two-character nonnumeric literal ({cite0})",
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.6.3 SR1",
+          "later": "§1985:XIII.3.6.3 SR1",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "CodeClauseNamesIdentifier1",
+      "template": "RD '{0}': the CODE clause names '{1}', which {2}: identifier-1 {cite0} ({rule1})",
+      "citations": [
+        {
+          "y1985": "shall represent an alphanumeric data item and shall not be a variable-length data item",
+          "later": "{3}",
+          "y2002": "shall represent an alphanumeric data item and shall not be a variable-length data item",
+          "y2014": "{3}"
+        },
+        {
+          "y1985": "§2002:13.16.12.2 SR2",
+          "later": "§2023:13.18.12.3 SR2",
+          "y2002": "§2002:13.16.12.2 SR2",
+          "y2014": "§2014:13.18.12.2 SR2"
+        }
+      ]
+    },
+    {
+      "name": "CodeClauseSpecifiedNotIfCode",
+      "template": [
+        "file '{0}': the CODE clause is specified for {1} but not for {2}: if the CODE clause is specified for any report, it ",
+        "shall be specified for each report associated with the same report file ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:13.18.12.3 SR3",
+          "y2002": "§2002:13.16.12.2 SR3",
+          "y2014": "§2014:13.18.12.2 SR3"
+        }
+      ]
+    }
   ]
 }

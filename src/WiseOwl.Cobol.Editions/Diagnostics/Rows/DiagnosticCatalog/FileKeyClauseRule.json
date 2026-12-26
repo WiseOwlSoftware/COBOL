@@ -37,5 +37,38 @@
     "CLOSEd. Two citations to keep straight: the required-clause rule is",
     "§2023:12.4.5.2 SR10, not §2023:12.4.5.13 (which has no syntax rules at all — they live in §2023:12.4.5.13.3), and the",
     "unsigned-integer and not-in-a-record rules are §2023:12.4.5.13.3 SR2 and SR3.</para>"
+  ],
+  "arms": [
+    {
+      "name": "DeclaredOnlyFileNameFileWhose",
+      "template": [
+        "LINAGE-COUNTER OF '{0}': '{1}' is declared as {2}, and only the file-name of a file whose file description entry ",
+        "contains a LINAGE clause can qualify LINAGE-COUNTER ({3})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "NamesNoFileProgramCanReference",
+      "template": [
+        "LINAGE-COUNTER OF '{0}': '{1}' names no file this program can reference — a file-name declared in another program is ",
+        "referenced here only when it is global, its file description entry specifying the GLOBAL clause ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:II.6.2.1",
+          "later": "§2023:8.4.6.2.1",
+          "y2002": "§2002:8.4.5.1",
+          "y2014": "§2014:8.4.5.1"
+        }
+      ]
+    },
+    {
+      "name": "QualifierNameFileWhoseFileDescription",
+      "template": [
+        "LINAGE-COUNTER OF '{0}': the qualifier shall name a file whose file description entry contains a LINAGE clause, and ",
+        "the entry of '{1}' has none ({2})"
+      ],
+      "citations": []
+    }
   ]
 }

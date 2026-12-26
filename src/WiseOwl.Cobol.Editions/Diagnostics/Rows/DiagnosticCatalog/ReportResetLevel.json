@@ -15,5 +15,19 @@
     "a lower level than that of data-name-3.\" The 1985 text allows the footing's own level too — §1985:XIII.3.19.3 SR4:",
     "\"Data-name-2 must not be a lower level control than the associated control for the report group in which the RESET",
     "phrase appears.\""
+  ],
+  "arms": [
+    {
+      "name": "ResetNotHigherLevelControlThan",
+      "template": "RD '{0}': RESET ON {1} is {cite0}",
+      "citations": [
+        {
+          "y1985": "a lower level control than '{2}', the control of the control footing that holds the SUM clause; data-name-2 must not be a lower level control than the associated control for the report group in which the RESET phrase appears (§1985:XIII.3.19.3 SR4)",
+          "later": "not a higher level control than '{3}', the control of the control footing that holds the SUM clause; the control footing's level of control shall be a lower level than that of data-name-3 (ISO §2023:13.18.54.3 SR8)",
+          "y2002": "not a higher level control than '{4}', the control of the control footing that holds the SUM clause; the control footing's level of control shall be a lower level than that of data-name-3 (ISO §2002:13.16.52.2 SR7)",
+          "y2014": "not a higher level control than '{5}', the control of the control footing that holds the SUM clause; the control footing's level of control shall be a lower level than that of data-name-3 (ISO §2014:13.18.54.2 SR8)"
+        }
+      ]
+    }
   ]
 }

@@ -55,9 +55,9 @@ internal static class OtherDebuggingReadingCheck
                 foreach (var line in lines)
                     if (line.At.Line <= firstAt.Line) at = line.Token;
             using (edition.At(at))
-                edition.Error(DiagnosticCatalog.DebuggingLineSyntaxBothWays, DiagnosticCatalog.DebuggingLineSyntaxBothWays.Title
-                    + $" With the other reading of its debugging lines the program draws {first.Code}"
-                    + (first.Location is { } shown ? $" at line {shown.Line + 1}" : "") + $": {first.Message}");
+                edition.Error(DiagnosticArms.DebuggingLineSyntaxBothWays.OtherReadingDebuggingLinesProgramDraws,
+                    DiagnosticCatalog.DebuggingLineSyntaxBothWays.Title, first.Code,
+                    first.Location is { } shown ? $" at line {shown.Line + 1}" : "", first.Message);
         }
     }
 }

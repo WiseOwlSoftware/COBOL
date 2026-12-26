@@ -21,5 +21,15 @@
     "there draws COBOL1639 (the position admits a constant-name or a symbolic-character, and it named",
     "neither — §2023:8.4.2.1); a shape that is not a word and not a literal draws THIS code, because nothing is",
     "undefined and the violation is the general format itself."
+  ],
+  "arms": [
+    {
+      "name": "NotLiteralBareWordArithmeticExpression",
+      "template": [
+        "{0}: {1} '{2}' is not a literal — {3}. {4}as a BARE word; an arithmetic expression, a function-identifier and a ",
+        "qualified, subscripted or reference-modified reference do not."
+      ],
+      "citations": []
+    }
   ]
 }

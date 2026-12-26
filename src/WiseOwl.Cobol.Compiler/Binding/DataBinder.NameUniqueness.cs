@@ -52,14 +52,9 @@ public sealed partial class DataBinder
                 if (another && (global || firstGlobal is not null))
                 {
                     using var _ = Edition.At(item.ReferenceSite);
-                    Edition.Error(DiagnosticCatalog.GlobalDataNameNotUnique, $"data-name '{name}' names {(global ? "this GLOBAL item" : "this item")} "
-                        + $"and also {(global && firstGlobal is null ? "another data item" : "a GLOBAL item")} described in the same source element{item.ViaReference}; "
-                        + (Edition.Edition.Cite(
-                            "the same data-name must not name an item possessing the global attribute and any other data item (§1985:IV.4.3.8.1), "
-                                + "and no two data items of a Data Division with the same data-name may include the GLOBAL clause (§1985:X.4.6.3 SR2)",
-                            "the same name shall not be used both as the name of an item possessing the global attribute and as the name of any other data item (ISO §2023:8.4.2.1)",
-                            y2002: "the same data-name shall not be used as the name of an item possessing the global attribute and as the name of any other data item (ISO §2002:8.4.1.1)",
-                            y2014: "the same name shall not be used both as the name of an item possessing the global attribute and as the name of any other data item (ISO §2014:8.4.1)")));
+                    Edition.Error(DiagnosticArms.GlobalDataNameNotUnique.DataNameNamesAlsoDescribedSame, name,
+                        global ? "this GLOBAL item" : "this item", global && firstGlobal is null ? "another data item" : "a GLOBAL item",
+                        item.ViaReference);
                 }
                 if (global) firstGlobal ??= item;
             }
@@ -77,9 +72,8 @@ public sealed partial class DataBinder
         foreach (var decl in IndexNames.RepeatedIndexNames(State.Forest.OwnIndexes))
         {
             using var _ = Edition.At(decl.Table, DataClauseKind.Occurs);
-            Edition.Error(DiagnosticCatalog.IndexNameNotUniqueInProgram, $"index-name '{decl.DisplayName}' of the OCCURS clause of "
-                + $"'{decl.Table.DisplayName}' is already declared by an INDEXED BY phrase of this program; "
-                + "index-name-1 must be a unique word within the program (§1985:VI.5.8.3 SR14)");
+            Edition.Error(DiagnosticArms.IndexNameNotUniqueInProgram.IndexNameOccursClauseAlreadyDeclared, decl.DisplayName,
+                decl.Table.DisplayName);
         }
     }
 }

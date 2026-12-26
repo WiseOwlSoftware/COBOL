@@ -36,6 +36,42 @@ public static partial class DiagnosticArms
             "INVOKE \"{0}\" RETURNING '{1}': {2} ({3} returning-item conformance)");
     }
 
+    /// <summary>The messages of <see cref="DiagnosticCatalog.RaisingPhraseNameInvalid"/>.</summary>
+    public static class RaisingPhraseNameInvalid
+    {
+        public static readonly DiagnosticArm ExceptionNameHereLevel3Ec = new(DiagnosticCatalog.RaisingPhraseNameInvalid,
+            "{0} {1}: an exception-name here shall be a level-3 EC-USER name ({rule0})",
+            new ArmCitation("§2002:14.1.2 SR7", "§2023:14.2.2 SR7", "§2002:14.1.2 SR7", "§2014:14.2.2 SR7"));
+
+        public static readonly DiagnosticArm InterfaceFactoryPhraseBelongs1Alternative = new(DiagnosticCatalog.RaisingPhraseNameInvalid,
+            "{0} FACTORY OF {1}: '{1}' is an interface, and the FACTORY phrase belongs to the {2}-1 alternative only ({rule0} "
+            + "general format; {rule1})",
+            new ArmCitation("§2002:14.1.1", "§2023:14.2.1", "§2002:14.1.1", "§2014:14.2.1"),
+            new ArmCitation("§2002:14.1.2 SR8", "§2023:14.2.2 SR8", "§2002:14.1.2 SR8", "§2014:14.2.2 SR8"));
+
+        public static readonly DiagnosticArm NotClassSourceElementMayReference = new(DiagnosticCatalog.RaisingPhraseNameInvalid,
+            "{0} FACTORY OF {1}: not a class this source element may reference ({rule0} / {rule1})",
+            new ArmCitation("§2002:14.1.2 SR8", "§2023:14.2.2 SR8", "§2002:14.1.2 SR8", "§2014:14.2.2 SR8"),
+            new ArmCitation("§2002:8.4.5.3", "§2023:8.4.6.4", "§2002:8.4.5.3", "§2014:8.4.5.3"));
+
+        public static readonly DiagnosticArm NotExceptionNameNotClassInterface = new(DiagnosticCatalog.RaisingPhraseNameInvalid,
+            "{0} {1}: not an exception-name, and not a class or interface this source element may reference ({rule0} / {rule1})",
+            new ArmCitation("§2002:14.1.2 SR7–SR9", "§2023:14.2.2 SR7–SR9", "§2002:14.1.2 SR7–SR9", "§2014:14.2.2 SR7–SR9"),
+            new ArmCitation("§2002:8.4.5.3", "§2023:8.4.6.4", "§2002:8.4.5.3", "§2014:8.4.5.3"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ProcedureHeaderItemNotLinkageRoot"/>.</summary>
+    public static class ProcedureHeaderItemNotLinkageRoot
+    {
+        public static readonly DiagnosticArm ProcedureDivisionUsingParameterNotLevel = new(DiagnosticCatalog.ProcedureHeaderItemNotLinkageRoot,
+            "{0}PROCEDURE DIVISION USING parameter '{1}' is not a level-01/77 LINKAGE SECTION item{2} ({rule0})",
+            new ArmCitation("§1985:X.5.1", "§2023:14.2.2 SR1", "§2002:14.1.2 SR1", "§2014:14.2.2 SR1"));
+
+        public static readonly DiagnosticArm ProcedureDivisionReturningItemNotLevel = new(DiagnosticCatalog.ProcedureHeaderItemNotLinkageRoot,
+            "{0}PROCEDURE DIVISION RETURNING item '{1}' is not a level-01/77 LINKAGE SECTION item{2} ({rule0})",
+            new ArmCitation("§2002:14.1.2 SR5", "§2023:14.2.2 SR5", "§2002:14.1.2 SR5", "§2014:14.2.2 SR5"));
+    }
+
     /// <summary>The messages of <see cref="DiagnosticCatalog.UserFunctionArgumentRule"/>.</summary>
     public static class UserFunctionArgumentRule
     {
@@ -54,6 +90,20 @@ public static partial class DiagnosticArms
             "FUNCTION {0}: the function \"{1}\" specifies no RETURNING phrase, so it delivers no result to activate; the RETURNING "
             + "phrase shall be specified in a function definition and in a function prototype definition ({rule0})",
             new ArmCitation("§2002:14.1.2 SR3", "§2023:14.2.2 SR3", "§2002:14.1.2 SR3", "§2014:14.2.2 SR3"));
+
+        public static readonly DiagnosticArm ReturningPhraseSpecifiedFunctionFunctionCannot = new(DiagnosticCatalog.FunctionIdReturningRequired,
+            "FUNCTION-ID '{0}': the RETURNING phrase shall be specified in a function {1} ({rule0}) — the function cannot deliver "
+            + "a result without it",
+            new ArmCitation("§2002:14.1.2 SR3", "§2023:14.2.2 SR3", "§2002:14.1.2 SR3", "§2014:14.2.2 SR3"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ByValueFormalClass"/>.</summary>
+    public static class ByValueFormalClass
+    {
+        public static readonly DiagnosticArm ValueFormalParameterClassClassNumeric = new(DiagnosticCatalog.ByValueFormalClass,
+            "{0}: BY VALUE formal parameter '{1}' is of class {2}; it shall {cite0} ({rule1})",
+            new ArmCitation("be of class numeric, object, or pointer", "be of class numeric, message-tag, object, or pointer", "be of class numeric, object, or pointer", "be of class numeric, object, or pointer"),
+            new ArmCitation("§2002:14.1.2 SR2", "§2023:14.2.2 SR2", "§2002:14.1.2 SR2", "§2014:14.2.2 SR2"));
     }
 
     /// <summary>The messages of <see cref="DiagnosticCatalog.CallArgumentCount"/>.</summary>
@@ -62,6 +112,15 @@ public static partial class DiagnosticArms
         public static readonly DiagnosticArm SuppliesArgumentWhereProgramDeclaresFormal = new(DiagnosticCatalog.CallArgumentCount,
             "{0} supplies {1} argument(s) where the program declares {2} formal parameter(s); {3} requires the counts to be equal, "
             + "except for trailing formal parameters declared OPTIONAL and omitted");
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ProcedureHeaderParameter"/>.</summary>
+    public static class ProcedureHeaderParameter
+    {
+        public static readonly DiagnosticArm FormalParameterWrittenOptionalAfterValue = new(DiagnosticCatalog.ProcedureHeaderParameter,
+            "{0}: formal parameter '{1}' is written OPTIONAL after a BY VALUE phrase — the OPTIONAL word belongs to the BY "
+            + "REFERENCE alternative of the using-phrase only ({rule0})",
+            new ArmCitation("§2023:14.2.1", "§2023:14.2.1", null, null));
     }
 
     /// <summary>The messages of <see cref="DiagnosticCatalog.RaiseCheckingNotEnabled"/>.</summary>
@@ -99,5 +158,15 @@ public static partial class DiagnosticArms
     {
         public static readonly DiagnosticArm OperandNamesRecordAreaFile = new(DiagnosticCatalog.IoPhraseOperandIsRecordArea,
             "{0} {1}: the operand names the record area of file '{2}' ({3}: \"{4}\")");
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.TableSortSubjectRightmostAll"/>.</summary>
+    public static class TableSortSubjectRightmostAll
+    {
+        public static readonly DiagnosticArm TableSubjectLevelsOccursClausesAt = new(DiagnosticCatalog.TableSortSubjectRightmostAll,
+            "'{0}': the table '{1}' is subject to {2} levels of OCCURS clauses, and at COBOL-2002 the SORT subject writes a "
+            + "subscript for every level with the word ALL as the rightmost ({rule0}); write ALL where the sorted level's subscript "
+            + "goes.",
+            new ArmCitation("§2002:14.8.36.2 SR13", "§2002:14.8.36.2 SR13", null, null));
     }
 }

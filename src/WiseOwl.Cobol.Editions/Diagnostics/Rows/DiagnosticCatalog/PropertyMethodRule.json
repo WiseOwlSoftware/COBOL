@@ -20,5 +20,28 @@
     "header — the number of USING parameters, the RETURNING phrase, and an ACTIVE-CLASS formal or returning item",
     "(asked by <c>OoDataBinder.BindMethodData</c>, the first point where the header is resolved). The site names the",
     "rule it caught."
+  ],
+  "arms": [
+    {
+      "name": "MethodIdProperty",
+      "template": "{0}METHOD-ID {1} PROPERTY {2}: {3}",
+      "citations": []
+    },
+    {
+      "name": "MethodIdPropertyNamesDataName",
+      "template": [
+        "{0}: METHOD-ID {1} PROPERTY {2} names a data-name of the {3} working-storage section that carries the PROPERTY ",
+        "clause; if property-name-1 is specified as a data-name in the working-storage section of the containing object ",
+        "definition, the PROPERTY clause shall not be specified in the data description entry of that data-name ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:11.6.2 SR5",
+          "later": "§2023:11.7.3 SR5",
+          "y2002": "§2002:11.6.2 SR5",
+          "y2014": "§2014:11.7.2 SR5"
+        }
+      ]
+    }
   ]
 }

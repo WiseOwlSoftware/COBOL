@@ -34,9 +34,7 @@ internal sealed class ConditionNameEntryBinder(DataBinder host) : DataDescriptio
     internal void RefuseLevel88AfterType(DataItem followed, string entry)
     {
         if (followed.TypeRefName is not null)
-            Edition.Error(DiagnosticCatalog.TypeEntryFollowedBySubordinate, $"{entry}: a data "
-                + "description entry that specifies a TYPE clause shall not be followed immediately by a "
-                + $"level-88 entry ({Edition.Edition.CiteRuleFrom2002("§2002:13.16.55.2 SR2", "§2023:13.18.57.3 SR2", y2014: "§2014:13.18.57.2 SR2")})");
+            Edition.Error(DiagnosticArms.TypeEntryFollowedBySubordinate.DataDescriptionEntrySpecifiesTypeClause, entry);
     }
 
     /// <summary>Bind a level-88 entry on its conditional variable <paramref name="parent"/>, capturing the
@@ -85,16 +83,9 @@ internal sealed class ConditionNameEntryBinder(DataBinder host) : DataDescriptio
     {
         if (value.valueClauseTablePhrase() is { Length: > 0 })
         {
+            // unreachable: the table format's edition gate refuses it below COBOL-2002
             if (ConstructRegistry.IsAvailable(Edition.Edition, Constructs.ValueTableFormat2002))
-                Edition.Error(DiagnosticCatalog.ValueTableFormatOnConditionName,
-                    subject + $": the VALUE clause is written in the table format (literal FROM (subscripts) "
-                    + "[TO (subscripts)]), which describes the initial value of table elements; "
-                    + Edition.Edition.Cite(
-                        "",   // unreachable: the table format's edition gate refuses it below COBOL-2002
-                        "a condition-name entry is \"88 condition-name-1 value-clause\", \"where value-clause is described in "
-                            + "13.18.63, VALUE clause (condition-name format)\" (ISO §2023:13.16.2)",
-                        y2002: "\"Formats 1 and 2 shall not be specified in a condition-name entry\" (ISO §2002:13.16.61.2 SR9)",
-                        y2014: "\"Formats 1 and 2 shall not be specified in a condition-name entry\" (ISO §2014:13.18.63.2 SR10)"));
+                Edition.Error(DiagnosticArms.ValueTableFormatOnConditionName.ValueClauseWrittenTableFormatLiteral, subject);
             return;
         }
         // Format 3 prints `{ VALUE IS | VALUES ARE }`; Format 5 detaches the connective entirely
@@ -129,9 +120,7 @@ internal sealed class ConditionNameEntryBinder(DataBinder host) : DataDescriptio
         {
             // Format 5 prints no FALSE phrase (§2002:13.16.61.1): the phrase is format 3's, and an entry writing both is neither.
             using var at = Edition.At(falsePhrase);
-            Edition.Error(DiagnosticCatalog.ContentValidationRule, subject + ": the WHEN SET TO FALSE phrase belongs to the "
-                + "condition-name format of the VALUE clause, and the content-validation-entry format, written with the VALID or "
-                + $"INVALID phrase, has none ({Edition.Edition.CiteRuleFrom2002("§2002:13.16.61.1", "§2023:13.18.63.2", y2014: "§2014:13.18.63.1")})");
+            Edition.Error(DiagnosticArms.ContentValidationRule.WhenSetFalsePhraseBelongsCondition, subject);
         }
     }
 
@@ -173,8 +162,7 @@ internal sealed class ConditionNameEntryBinder(DataBinder host) : DataDescriptio
         // and codegen halves of ONE rule). An ORDINARY (alphanumeric) group
         // has no as-if PICTURE either, so it takes no category screen.
         if (parent.OperandPic is { Category: PicCategory.Boolean })
-            Edition.Error(DiagnosticCatalog.BooleanConditionNameThrough, subject + $": THROUGH may not be "
-                + "specified when the conditional variable is boolean (ISO §2023:13.18.63.3 SR29)");
+            Edition.Error(DiagnosticArms.BooleanConditionNameThrough.ThroughMayNotSpecifiedWhenConditional, subject);
         // Fold ONCE per operand (a §2023:8.8.3 concat folds here; RawValueOperandText) so the
         // category check and the stored value see the same text without double diagnostics.
         // NULL = the operand is not a literal position at all and has been reported;
@@ -252,10 +240,7 @@ internal sealed class ConditionNameEntryBinder(DataBinder host) : DataDescriptio
         if (!cond.Values.Any(v => v.High is not null))
         {
             if (_d.SpecialNames.IsAlphabetName(alphaName)) _d.SpecialNames.GateRangeAlphabetPhrase(subject);
-            Edition.Error(DiagnosticCatalog.ValueAlphabetWithoutThrough, subject
-                + $": alphabet-name '{alphaNameWritten}' is written with no THROUGH phrase in "
-                + "the clause, so there are no \"literals specified in the THROUGH phrase\" for "
-                + "it to order (ISO §2023:13.18.63.3 SR31)");
+            Edition.Error(DiagnosticArms.ValueAlphabetWithoutThrough.AlphabetNameWrittenNoThroughPhrase, subject, alphaNameWritten);
         }
         else
             cond.Collation = _d.SpecialNames.TryResolveRangeAlphabet(alphaWord!,
@@ -306,9 +291,6 @@ internal sealed class ConditionNameEntryBinder(DataBinder host) : DataDescriptio
             : !values && phrase.ARE() is not null ? "VALUE ... ARE"
             : null;
         if (written is null) return;
-        Edition.Error(DiagnosticCatalog.ValueConnectiveNotPrinted, $"{where}: the VALUE clause is written '{written}', which the "
-            + "content-validation format does not print: it writes no connective after VALUE or VALUES, and before VALID or INVALID "
-            + "the word IS may follow VALUE and the word ARE may follow VALUES ("
-            + Edition.Edition.CiteRuleFrom2002("§2002:13.16.61.2 SR29", "§2023:13.18.63.3 SR39", y2014: "§2014:13.18.63.2 SR32") + ")");
+        Edition.Error(DiagnosticArms.ValueConnectiveNotPrinted.ValueClauseWrittenContentValidationFormat, where, written);
     }
 }

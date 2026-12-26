@@ -45,10 +45,8 @@ internal sealed class UserWordDeclarations(DataBinder data)
         if (RepositoryIntrinsicSpecifier(FunctionWord.OfWrittenWord(word, data.CobolWords)) is not { } specifier) return false;
         bool named = specifier != AllIntrinsics;   // SR12 (a named specifier) or SR13 (ALL)
         if (data.Symbols.Refusals.FirstRefusal(DeclarationRefusal.RepositoryIntrinsic, word))
-            data.Edition.Error(DiagnosticCatalog.RepositoryIntrinsicNameAsUserWord,
-                $"{kind.Spelling(data.Edition.Edition)} '{word}': the intrinsic-function-name is identified in a function-specifier of the "
-                + $"REPOSITORY paragraph (FUNCTION {specifier} INTRINSIC), so it shall not be used as a user-defined "
-                + $"word within the scope of that paragraph ({data.Edition.Edition.CiteRuleFrom2002("§2002:8.3.1.1 SR5", "§2023:8.3.2.1 SR5", y2014: "§2014:8.3.1.1 SR5")}; {data.Edition.Edition.Cite("§2023:12.3.8.3", "§2023:12.3.8.3", y2002: "§2002:12.2.7.2", y2014: "§2014:12.3.7.2")} SR{(named ? "12" : "13")})");
+            data.Edition.Error(DiagnosticArms.RepositoryIntrinsicNameAsUserWord.IntrinsicFunctionNameIdentifiedFunctionSpecifier,
+                kind.Spelling(data.Edition.Edition), word, specifier, named ? "12" : "13");
         return true;
     }
 
@@ -132,9 +130,8 @@ internal sealed class UserWordDeclarations(DataBinder data)
     internal void CheckUnqualifiableDeclaration(string word, UserWordKind kind)
     {
         if (data.WordCensus.DeclareUnqualified(word, kind) < 2) return;
-        data.Edition.Error(DiagnosticCatalog.SpecialNameDeclaredTwice,
-            $"the {kind.Spelling(data.Edition.Edition)} '{word}' is declared a second time in this source element — no qualifier can tell the "
-            + $"two declarations apart, so no reference to it could uniquely identify one ({EditionInfo.Designated(data.Edition.Edition.Citation())})");
+        data.Edition.Error(DiagnosticArms.SpecialNameDeclaredTwice.DeclaredSecondTimeSourceElementNo, kind.Spelling(data.Edition.Edition),
+            word);
     }
 
     /// <summary>⛔ THE ONE RECORDER of a reference to a name a configuration section declares: every

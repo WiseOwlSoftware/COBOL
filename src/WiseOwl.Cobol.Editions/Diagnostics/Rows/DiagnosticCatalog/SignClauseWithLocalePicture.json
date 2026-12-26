@@ -11,5 +11,19 @@
     "group description entry carries NO such rule — §2023:13.15.3 — and the pair is legal there.)"
   ],
   "citation": "ISO §2023:13.16.3 SR19 / §2023:13.17.3 SR9",
-  "no1985Reason": "No1985Locale"
+  "no1985Reason": "No1985Locale",
+  "arms": [
+    {
+      "name": "SignClauseNotSpecifiedWhenLocale",
+      "template": "{0}: the SIGN clause shall not be specified when the LOCALE phrase of the PICTURE clause is specified (ISO {cite0})",
+      "citations": [
+        {
+          "y1985": "§2002:13.14.2 SR17",
+          "later": "§2023:13.16.3 SR19",
+          "y2002": "§2002:13.14.2 SR17",
+          "y2014": "§2014:13.16.2 SR19"
+        }
+      ]
+    }
+  ]
 }

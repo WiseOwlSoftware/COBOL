@@ -15,5 +15,12 @@
     "COBOL1811 — the SUBORDINATION half of §2023:12.4.5.2 SR7. The dangerous half: an operand inside the",
     "file's own record area is overwritten by every READ of that file, so the name the next OPEN would read is",
     "file data."
+  ],
+  "arms": [
+    {
+      "name": "AssignUsingNotSubordinateFileDescription",
+      "template": "file '{0}': ASSIGN … USING '{1}' shall not be subordinate to the file description entry for '{0}' ({2})",
+      "citations": []
+    }
   ]
 }

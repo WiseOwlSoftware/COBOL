@@ -14,5 +14,22 @@
     "that is none of those is refused; it is not read as the characters of its own spelling."
   ],
   "citation": "ISO §2023:12.3.7.3 SR15",
-  "rule1985": "§1985:VI.4.5.4 GR4c"
+  "rule1985": "§1985:VI.4.5.4 GR4c",
+  "arms": [
+    {
+      "name": "NotSupportedCodeNameNamesImplementation",
+      "template": [
+        "ALPHABET {0}{1} IS {2}: not a supported code-name — the {3} names this implementation supports are: {4} ({rule0}; the ",
+        "{5})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.4.5.4 GR4c",
+          "later": "§2023:12.3.7.3 SR15",
+          "y2002": "§2002:12.2.6.2 SR15",
+          "y2014": "§2014:12.3.6.2 SR15"
+        }
+      ]
+    }
+  ]
 }

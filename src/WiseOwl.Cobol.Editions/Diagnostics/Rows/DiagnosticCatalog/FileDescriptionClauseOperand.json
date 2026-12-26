@@ -17,5 +17,27 @@
     "VALUE OF data-name-1 described USAGE IS INDEX or outside the Working-Storage Section (§1985:VII.3.9.3 SR1, SR2). Emitted",
     "by <c>ObsoleteFdClauseBinder.ScreenDataRecords</c> and <c>ObsoleteFdClauseBinder.ResolveValueOfDataNames</c>; both clauses exist at",
     "COBOL-85 and are deleted from COBOL-2002."
+  ],
+  "arms": [
+    {
+      "name": "NotName01RecordDescriptionFile",
+      "template": [
+        "DATA RECORDS {0}: '{0}' is not the name of an 01 record description of file '{1}' ({cite0}: \"Data-name-1 is the name ",
+        "of a data record and must have an 01 level-number record description, with the same name, associated with it.\")"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VII.3.5.3 SR1",
+          "later": "§1985:VII.3.5.3 SR1",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "ValueClauseDataName1",
+      "template": "the VALUE OF clause's data-name-1 '{0}' {1}",
+      "citations": []
+    }
   ]
 }

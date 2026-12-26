@@ -26,5 +26,22 @@
     "CONTROL and OCCURS DEPENDING ON are not yet built, and draw this error too (docs/conformance/3/D-CLAUSE-SUBSCRIPT.md,",
     "kb/Work PB7522). 2014 and later forbid the subscript outright on the file keys, FILE STATUS, LINAGE, CONTROL, OCCURS DEPENDING",
     "ON and SAME AS (§2014:12.4.4.11.2 SR1, §2014:13.18.16.2 SR3; COBOL2024)."
+  ],
+  "arms": [
+    {
+      "name": "SubscriptNotIntegerLiteralClauseMay",
+      "template": [
+        "{0} '{1}': the subscript is not an integer literal. The clause's {2} may be subscripted ({rule0}; the clause's own ",
+        "rule, {3}, refuses no subscript), and each subscript shall be an integer literal here: {4}"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:III.2 p69",
+          "later": "§2023:5.2.4",
+          "y2002": "§2002:5.1.3",
+          "y2014": "§2014:5.2.3"
+        }
+      ]
+    }
   ]
 }

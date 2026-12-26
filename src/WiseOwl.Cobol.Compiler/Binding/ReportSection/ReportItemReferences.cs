@@ -104,13 +104,11 @@ internal sealed class ReportItemReferences(DataBinder host, ReportScope scope) :
         string section2002 = SectionRule("§2002:13.13.2 SR7", "§2002:13.16.51.2 SR4", "§2002:13.7.5.1.3");
         string section2014 = SectionRule("§2014:13.15.2 SR7", "§2014:13.18.53.2 SR4", "§2014:13.8.5.1.3");
         string sectionRule = Edition.Edition.Choose(section2023, section2023, section2002, section2014);
-        Edition.Error(DiagnosticCatalog.ReportItemReference,
-            $"{subject} names the report group description entry '{entry.Spelling}' of report '{entry.Report}', which a reference "
-            + "here may not name. "
-            + (isSumCounter
+        Edition.Error(DiagnosticArms.ReportItemReference.NamesReportGroupDescriptionEntryReport, subject, entry.Spelling, entry.Report,
+            isSumCounter
                 ? sectionRule
                 // COBOL-85 has no section rule (SumCounterOperand85); its rule is the entry's, one per format, and this entry defines no sum counter.
-                : Edition.Edition.Cite(EntryDataNameRule1985(entry.ReportFormat), section2023, y2002: section2002, y2014: section2014)));
+                : Edition.Edition.Cite(EntryDataNameRule1985(entry.ReportFormat), section2023, y2002: section2002, y2014: section2014));
         return true;
     }
 

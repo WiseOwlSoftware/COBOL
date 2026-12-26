@@ -16,5 +16,22 @@
     "re-added. It reported a second ORDER TABLE clause, which the SPECIAL-NAMES figure of ClauseCardinalities already",
     "counts as a once-only element, so ClosedFormatPass reported the same violation as COBOL2423 and one clause drew",
     "two codes (kb/Work PB7390). The id is retired, never reallocated."
+  ],
+  "arms": [
+    {
+      "name": "StronglyTypedItemSpecifiedOnlyLevel",
+      "template": [
+        "'{0}' {1}: a strongly-typed item shall be specified only with level-number 1 or be subordinate to a type declaration ",
+        "that includes the STRONG phrase ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:13.16.55.2 SR6",
+          "later": "§2023:13.18.57.3 SR6",
+          "y2002": "§2002:13.16.55.2 SR6",
+          "y2014": "§2014:13.18.57.2 SR6"
+        }
+      ]
+    }
   ]
 }

@@ -24,5 +24,23 @@
     "are permitted to coexist, but not to disagree. The compiler had no site for SR2 at all, so the nearer",
     "clause simply won and the outer one was discarded without a word, which changed the item's representation",
     "and the group's width from what either written clause asked for."
+  ],
+  "arms": [
+    {
+      "name": "UsageContradictsUsageWrittenGroupItem",
+      "template": [
+        "data item '{0}': USAGE {1}{2} contradicts the USAGE {3}{4} written for the group item '{5}' to which it is ",
+        "subordinate — a USAGE clause may be written in both entries, but the same usage shall be specified in both ",
+        "({rule0}){6}"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.5.14.3 SR2",
+          "later": "§2023:13.18.60.3 SR2",
+          "y2002": "§2002:13.16.58.2 SR2",
+          "y2014": "§2014:13.18.60.2 SR2"
+        }
+      ]
+    }
   ]
 }

@@ -22,5 +22,12 @@
     "report item is reached (a sum counter in the procedure division, a DETAIL group by GENERATE), and §2023:13.15.3 SR7",
     "closes the list for the entry's data-name. Before this descriptor the reference was told \"not defined\"",
     "(COBOL1639), which is false and names the wrong rule."
+  ],
+  "arms": [
+    {
+      "name": "NamesReportGroupDescriptionEntryReport",
+      "template": "{0} names the report group description entry '{1}' of report '{2}', which a reference here may not name. {3}",
+      "citations": []
+    }
   ]
 }

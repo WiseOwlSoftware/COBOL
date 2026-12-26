@@ -58,8 +58,7 @@ internal sealed class ApplyCommitBinder(DataBinder host, EditionContext edition)
         {
             // The clauses SR8's "the same or another APPLY COMMIT clause" and §2023:9.1.18.1's "one or more APPLY COMMIT clauses" tell apart are those of the run
             // unit's elements (§2023:9.1.18.2: "Multiple runtime elements of a run unit may have APPLY COMMIT clauses in effect"), one in each.
-            Edition.Error(DiagnosticCatalog.ApplyCommitClauseRule, "APPLY COMMIT: a second APPLY COMMIT clause is written in the I-O-CONTROL paragraph, whose "
-                + "general format has one: name every file and data item in it — ISO §2023:12.4.6.2: \"[ [ apply-commit-clause] . ]\", with no ellipsis");
+            Edition.Error(DiagnosticArms.ApplyCommitClauseRule.SecondApplyCommitClauseWrittenI);
             return;
         }
         var clause = Clause = new ApplyCommitModel { At = Edition.Cursor };
@@ -307,7 +306,7 @@ internal sealed class ApplyCommitBinder(DataBinder host, EditionContext edition)
 
     /// <summary>⛔ THE ONE REPORT of the APPLY COMMIT clause's own syntax rules (COBOL4709; ISO §2023:12.4.6.3.3).</summary>
     private void ApplyCommitRule(string what, string rule, string quoted) =>
-        Edition.Error(DiagnosticCatalog.ApplyCommitClauseRule, $"APPLY COMMIT: {what} — ISO §2023:12.4.6.3.3 {rule}: \"{quoted}\"");
+        Edition.Error(DiagnosticArms.ApplyCommitClauseRule.ApplyCommit, what, rule, quoted);
 
     /// <summary>⛔ THE ONE REPORT FOR THE APPLY COMMIT ANTECEDENT FAMILY — the syntax rules of CLAIMED
     /// clauses and statements whose antecedent is "a file subject to an APPLY COMMIT clause": §2023:12.4.5.9.3 SR1 (the
@@ -327,8 +326,7 @@ internal sealed class ApplyCommitBinder(DataBinder host, EditionContext edition)
     internal bool ScreenApplyCommitSubject(FileModel file, bool written, string what, string rule)
     {
         if (!(written && file.SubjectToApplyCommit)) return true;
-        Edition.Error(DiagnosticCatalog.ApplyCommitSubjectRule, $"{what} — the file '{file.DisplayName}' is named in an "
-            + $"I-O-CONTROL APPLY COMMIT clause, and {rule}.");
+        Edition.Error(DiagnosticArms.ApplyCommitSubjectRule.FileNamedIOControlApply, what, file.DisplayName, rule);
         return false;
     }
 }

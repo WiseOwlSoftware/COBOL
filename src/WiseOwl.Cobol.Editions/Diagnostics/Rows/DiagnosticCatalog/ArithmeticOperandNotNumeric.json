@@ -140,6 +140,45 @@
       "name": "ObjectReferencePredefinedNullAddress",
       "template": "{0} is not a numeric operand: {1}, and it is an object reference, the predefined NULL or an address.",
       "citations": []
+    },
+    {
+      "name": "NotNumericOperandAdmitsOnlyIdentifier",
+      "template": [
+        "{0} is not a numeric operand — {1}, and {rule0} {cite1}; accepted under --permissive, decoding its digit characters ",
+        "as an unsigned integer"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.6.2.1",
+          "later": "§2023:8.8.1.1",
+          "y2002": "§2002:8.8.1",
+          "y2014": "§2014:8.8.1"
+        },
+        {
+          "y1985": "admits only an identifier of a numeric elementary item, a numeric literal, or the figurative constant ZERO (ZEROS, ZEROES)",
+          "later": "admits only an identifier referencing a NUMERIC data item, a numeric literal, or the figurative constant ZERO",
+          "y2002": "admits only an identifier referencing a numeric data item, a numeric literal, or the figurative constant ZERO (ZEROS, ZEROES)",
+          "y2014": "admits only an identifier referencing a numeric data item, a numeric literal, or the figurative constant ZERO (ZEROS, ZEROES)"
+        }
+      ]
+    },
+    {
+      "name": "AdmitsOnlyIdentifierReferencingNumericData",
+      "template": "{0} is not a numeric operand: {1}, and {rule0} {cite1}. --permissive accepts it as a digit-decoding extension",
+      "citations": [
+        {
+          "y1985": "§1985:VI.6.2.1",
+          "later": "§2023:8.8.1.1",
+          "y2002": "§2002:8.8.1",
+          "y2014": "§2014:8.8.1"
+        },
+        {
+          "y1985": "admits only an identifier of a numeric elementary item, a numeric literal, or the figurative constant ZERO (ZEROS, ZEROES)",
+          "later": "admits only an identifier referencing a NUMERIC data item, a numeric literal, or the figurative constant ZERO",
+          "y2002": "admits only an identifier referencing a numeric data item, a numeric literal, or the figurative constant ZERO (ZEROS, ZEROES)",
+          "y2014": "admits only an identifier referencing a numeric data item, a numeric literal, or the figurative constant ZERO (ZEROS, ZEROES)"
+        }
+      ]
     }
   ]
 }

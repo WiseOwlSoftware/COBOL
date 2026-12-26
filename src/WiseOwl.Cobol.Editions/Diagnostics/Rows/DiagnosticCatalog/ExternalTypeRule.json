@@ -11,5 +11,31 @@
     "strongly-typed group item at all (§2002:13.16.20.2 SR4, §2014:13.18.22.2 SR4)."
   ],
   "citation": "ISO §2023:13.18.22.3 SR5 / §2023:13.18.22.4 GR2/GR3",
-  "no1985Reason": "No1985Type"
+  "no1985Reason": "No1985Type",
+  "arms": [
+    {
+      "name": "DataDescriptionContainingExternalTypeDeclaration",
+      "template": "'{0}' {1}: a data description containing an external type declaration shall be at level-number 1 ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:13.18.22.4 GR2",
+          "later": "§2023:13.18.22.4 GR2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "RecordExternalItemOwnExternalClause",
+      "template": "{cite0}",
+      "citations": [
+        {
+          "y1985": "{0}§2002:13.16.20.2 SR4)",
+          "later": "'{1}': a record that is an external item (its own EXTERNAL clause, or the record of an EXTERNAL file) is described with STRONG type '{2}', which requires that type declaration to be external too (ISO §2023:13.18.22.3 SR5, §2023:13.18.22.4 GR4b)",
+          "y2002": "{0}§2002:13.16.20.2 SR4)",
+          "y2014": "{0}§2014:13.18.22.2 SR4)"
+        }
+      ]
+    }
+  ]
 }
