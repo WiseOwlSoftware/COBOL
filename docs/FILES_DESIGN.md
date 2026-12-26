@@ -1475,7 +1475,7 @@ whether a variable-length member precedes it) with the prime key's and with ever
 operand carries its clause ordinal (`FileKeyOperand.Ordinal`), so two clauses naming one item each violate it. Its
 SOURCE-phrase exemption — *"This restriction does not apply in the case where either key is specified using the
 SOURCE phrase"* — is `CoincidingKey`'s first test, and a SOURCE-form key is no other key to coincide with. §2023:12.4.5.2 SR8's third operand, the file-level COLLATING SEQUENCE clause, is refused where it
-is RESOLVED (`FileControlBinder.ResolveFileCollating`, COBOL1582), because the same test is also the guard that stops
+is RESOLVED (`FileCollatingResolver.ResolveFileCollating`, COBOL1582), because the same test is also the guard that stops
 the rest of that method and splitting a guard from its report would leave the resolution running on an entry it
 has already refused; its citation was §2023:12.4.5.7.1, the clause's descriptive General paragraph, and is now SR8.
 The traceability row `SR-12.4.5.2-8` names both sites.
@@ -3301,7 +3301,7 @@ requirement to the repetition: **one clause may list the same key twice, and one
 one*.** §2023:12.4.5.7.4 GR6 is indifferent to the repeat — *"Alphabet-name-3 applies to record keys identified by
 data-name-1 or record-key-name-1"* names the clause's own alphabet either way.
 
-`FileControlBinder.ResolveFileCollating` therefore screens SR8 with the shared `ConstructOperandRegister<string>`
+`FileCollatingResolver.ResolveFileCollating` therefore screens SR8 with the shared `ConstructOperandRegister<string>`
 (`Binding/ConstructOperandRegister.cs`), whose construct here is the Format-2 CLAUSE, per file control entry —
 never a `HashSet` hoisted out of the loop over `FileModel.KeyLevelCollating`, which is what the register exists to
 make impossible: that shape screened per NAME across every clause at once and rejected
@@ -3322,7 +3322,7 @@ GR6 still gives each key its own clause's alphabet) and the negative
 
 **The sequence follows the KEY'S CLASS, and the alphabet operands are screened as written**.
 §2023:12.4.5.7.4 GR2/GR3 give alphabet-name-1 to the keys of class alphanumeric and alphabet-name-2 to the keys of class
-national; GR4/GR5 give each class its own native sequence otherwise. `FileControlBinder.ResolveKeyCollating` therefore
+national; GR4/GR5 give each class its own native sequence otherwise. `FileCollatingResolver.ResolveKeyCollating` therefore
 takes the resolved key ITEM and resolves `key-level ?? (national ? alphabet-name-2 : alphabet-name-1)`; it was
 key-class-blind (`key-level ?? alphabet-name-1` for every key), so an alphanumeric alphabet re-ordered and
 re-judged the uniqueness of a national key, and alphabet-name-2 was stored and never read. SR1, SR2 and SR7 are

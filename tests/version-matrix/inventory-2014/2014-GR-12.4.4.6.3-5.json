@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-12.4.4.6.3-5",
  "rule-digest": "bde31a217823",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#ResolveKeyCollating",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileCollatingResolver.cs#ResolveKeyCollating",
  "test-ref": "conformance:cases/12.4.5-File-control/l1c11_key_native_national_default; conformance:cases/12.4.5.7-COLLATING-SEQUENCE/pb1074_file_collating_key_class",
- "notes": "§2014:12.4.4.6.3 GR5. Arms: no clause, prime and alternate national keys (l1c11 PRIME B1 a1 f1 é1 and ALT lines); clause naming an alphanumeric alphabet beside a native national one (pb1074 PRIME: A M Z, Z M A if REV reached it)."
+ "notes": "§2014:12.4.4.6.3 GR5. Arms: no clause, prime and alternate national keys (l1c11 PRIME B1 a1 f1 é1 and ALT lines); clause naming an alphanumeric alphabet beside a native national one (pb1074 PRIME: A M Z, Z M A if REV reached it). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#ResolveKeyCollating (the COLLATING SEQUENCE clauses of a file control entry are resolved by a type of their own (kb/Work PB7045))"
 }

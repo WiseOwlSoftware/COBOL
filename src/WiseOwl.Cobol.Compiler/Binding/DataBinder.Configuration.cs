@@ -41,6 +41,10 @@ public sealed partial class DataBinder
     /// <summary>The binder of the file control entries' PADDING CHARACTER clauses. One per binder, made with it.</summary>
     internal PaddingClauseBinder PaddingClause => field ??= new(this, Edition);
 
+    /// <summary>The file control entries' COLLATING SEQUENCE clauses (ISO §2023:12.4.5.7) and their resolution to each key's alphabet.
+    /// One per binder, made with it.</summary>
+    internal FileCollatingResolver FileCollating => field ??= new(this, Edition);
+
     /// <summary>The unit's I-O-CONTROL binder (ISO §2023:12.4.6): the SAME, MULTIPLE FILE and RERUN clauses, bound against the files
     /// the FILE-CONTROL paragraph declared. One per binder, made with it.</summary>
     internal IoControlBinder IoControl => field ??= new(this, Edition);

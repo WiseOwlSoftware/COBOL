@@ -67,7 +67,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// RECORD KEY after them.</para>
 /// <para>ALSO NOT HERE, and the one place §2023:12.4.5.2 SR8 is written down twice: the COLLATING SEQUENCE clause is a
 /// Format-1 clause too, and a file-level one on a non-indexed file is refused by
-/// <c>FileControlBinder.ResolveFileCollating</c> (COBOL1582) — because that test is ALSO the guard that stops the
+/// <c>FileCollatingResolver.ResolveFileCollating</c> (COBOL1582) — because that test is ALSO the guard that stops the
 /// rest of that method, and splitting a guard from its report would leave the resolution running on an entry it
 /// has already refused. Its citation was §2023:12.4.5.7.1, the clause's descriptive General paragraph; it is SR8 and
 /// now says so. The traceability row `SR-12.4.5.2-8` names both sites.</para>
