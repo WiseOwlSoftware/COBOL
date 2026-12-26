@@ -24,13 +24,55 @@ The operand of the FROM or USING clause of a screen description entry cannot be 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The item or literal that FROM or USING names cannot be moved to the screen item. Showing a value is a MOVE to an item
+with the entry's PICTURE, and [§2023:13.18.25.3 SR2](../../../standard/2023/clause-13-18-25/#13-18-25-3-sr2) says: "The category of
+identifier-1 and literal-1 shall be a permissible category as a sending operand in a MOVE statement where the receiving
+operand has the same PICTURE clause as the subject of the entry." A number with decimal places, for example, cannot be
+moved to an alphanumeric field.
+
+To fix it, give the screen item a PICTURE that can receive the value, usually a numeric-edited one for a number.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+A price with decimal places is shown in an alphanumeric field:
+
+```cobol edition=2002 format=fixed expect=COBOL9785
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PRICEOUT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  UNIT-PRICE      PIC 9(3)V99 VALUE 12.50.
+       SCREEN SECTION.
+       01  SCR.
+           05  LINE 1 COLUMN 1 PIC X(8) FROM UNIT-PRICE.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SCR
+           DISPLAY "SCREEN OK"
+           STOP RUN.
+```
+
+The corrected program uses a numeric-edited PICTURE:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PRICEOUT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  UNIT-PRICE      PIC 9(3)V99 VALUE 12.50.
+       SCREEN SECTION.
+       01  SCR.
+           05  LINE 1 COLUMN 1 PIC ZZ9.99 FROM UNIT-PRICE.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SCR
+           DISPLAY "SCREEN OK"
+           STOP RUN.
+```
+
+```text title="Output"
+SCREEN OK
+```
 <!-- /hand:example -->

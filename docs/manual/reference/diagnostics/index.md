@@ -884,3 +884,4 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL9817](cobol9817/) | error | The data item that the SPECIAL-NAMES CRT STATUS clause names cannot hold the CRT status. |
 | [COBOL9818](cobol9818/) | error | The data item that the SPECIAL-NAMES CURSOR or CRT STATUS clause names is not described with the GLOBAL clause, and the… |
 | [COBOL9819](cobol9819/) | error | A SET statement of the attribute format names both HIGHLIGHT and LOWLIGHT. |
+| [COBOL9820](cobol9820/) | error | An elementary screen description entry has a FROM, TO or USING clause, or a VALUE clause with a numeric or a… |

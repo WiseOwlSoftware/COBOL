@@ -1541,9 +1541,10 @@ internal static partial class IntrinsicArgumentRules
     /// because every position that requires an unsigned integer requires an integer first.
     /// <para>The positions that ASK it are the intrinsic argument rules that say "unsigned integer" and admit a
     /// function-identifier — CONCAT §2023:15.18.3 AR3 and BASECONVERT §2023:15.12.3 AR1's below-base-11 half
-    /// (<c>IntrinsicBinder.CheckConcatArgs</c> / <c>CheckBaseConvertArgs</c>). The statement operands that print
-    /// "unsigned integer data item" (§2023:14.9.1.3 SR5, §2023:14.9.11.3 SR3 — ACCEPT / DISPLAY LINE and COLUMN) describe a
-    /// data item and sit in the screen facility (A.4.2), which docs/CONFORMANCE.md marks not claimed.</para>
+    /// (<c>IntrinsicBinder.CheckConcatArgs</c> / <c>CheckBaseConvertArgs</c>) — and the LINE and COLUMN operands of the screen
+    /// formats of ACCEPT and DISPLAY (§2023:14.9.1.3 SR5, §2023:14.9.11.3 SR3; <c>ScreenStatementBinder</c>). An operand
+    /// "described in the file, working-storage, local-storage, or linkage section" (the clauses of a screen description
+    /// entry) is no function-identifier at all, and its own rule refuses it.</para>
     /// </summary>
     public static string? UnsignedIntegerViolation(BoundOperand op, EditionInfo edition) =>
         NumericFunctionResult(op) is not var (function, name, type) ? null

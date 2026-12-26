@@ -24,13 +24,48 @@ The literal of the FROM clause of a screen description entry is a zero-length li
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The FROM clause writes an empty literal, `""`. From COBOL-2014,
+[§2023:13.18.25.3 SR5](../../../standard/2023/clause-13-18-25/#13-18-25-3-sr5) says: "Literal-1 shall not be a zero-length literal."
+
+To fix it, write the spaces to be shown, or name a data item that holds them.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program is compiled at `--std 2014`:
+
+```cobol edition=2014 format=fixed expect=COBOL9788
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EMPTYFR.
+       DATA DIVISION.
+       SCREEN SECTION.
+       01  SCR.
+           05  LINE 1 COLUMN 1 PIC X(3) FROM "".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SCR
+           DISPLAY "SCREEN OK"
+           STOP RUN.
+```
+
+The corrected program writes the spaces:
+
+```cobol edition=2014 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EMPTYFR.
+       DATA DIVISION.
+       SCREEN SECTION.
+       01  SCR.
+           05  LINE 1 COLUMN 1 PIC X(3) FROM "   ".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SCR
+           DISPLAY "SCREEN OK"
+           STOP RUN.
+```
+
+```text title="Output"
+SCREEN OK
+```
 <!-- /hand:example -->
