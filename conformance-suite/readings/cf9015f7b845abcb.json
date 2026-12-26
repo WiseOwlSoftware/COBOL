@@ -39,7 +39,6 @@
   {"test": "pb4305_sentences_before_first_paragraph_2002", "test-digest": "f4b7dea12d52340d", "shows": ["sections", "section-sentences"], "how": "read", "reader": "opus"},
   {"test": "pb440_perform_empty_range_2023", "test-digest": "89d2804e195a3e87", "shows": ["sections", "empty-section"], "how": "read", "reader": "opus"},
   {"test": "pb815_raising_factory_interface", "test-digest": "2737000fb77589ea", "shows": ["format3", "raising-object"], "how": "read", "reader": "opus"},
-  {"test": "pb988_end_markers", "test-digest": "36c3497c0b421e4b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "strong14-pd-object-format-legal", "test-digest": "560cf827e9fcd5ad", "shows": ["format2", "format3", "no-method"], "how": "read", "reader": "opus"},
   {"test": "strong14-pd-raising-class-legal", "test-digest": "45bafea472b9ceb6", "shows": ["raising-several"], "how": "read", "reader": "opus"},
   {"test": "strong14_reference_and_value_transitive", "test-digest": "87bd489af5b3c219", "shows": ["using", "by-reference", "by-value", "no-by-value", "no-by-reference"], "how": "read", "reader": "opus"},

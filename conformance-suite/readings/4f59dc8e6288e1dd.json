@@ -25,7 +25,6 @@
   {"test": "pb5713-condition-name-table-value-ok", "test-digest": "1bf5d3aa85bd60b5", "shows": ["condition-words"], "how": "read", "reader": "opus"},
   {"test": "pb8180_group_value_sections", "test-digest": "f8db7b949247a2f2", "shows": ["data-item", "table-words"], "how": "read", "reader": "opus"},
   {"test": "pb890-value-alphabet-without-through", "test-digest": "3cb4f4adceb7702b", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "suite23_value_every_format", "test-digest": "4cc61117642c0905", "shows": ["data-item", "table", "condition", "report", "content-through", "false-words", "format-4-the-optional-is-after-value"], "how": "read", "reader": "opus"},
   {"test": "validity_range_alphabet_name_without_in", "test-digest": "b235c61fd8b418d3", "shows": ["in-omitted"], "how": "read", "reader": "opus"},
   {"test": "value_range_alphabet_name_without_in", "test-digest": "c387eee7eb67f42b", "shows": ["in-omitted"], "how": "read", "reader": "opus"},
   {"test": "varying_value_persists_in_its_occurrence", "test-digest": "98f0c82cd6fff9f6", "shows": ["report-words"], "how": "read", "reader": "opus"}]}

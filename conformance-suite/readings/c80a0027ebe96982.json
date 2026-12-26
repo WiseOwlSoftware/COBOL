@@ -15,4 +15,5 @@
   {"test": "e85-return-into-varying-group-move", "test-digest": "e745610a7d179a5b", "shows": ["single", "single-any-identifier"], "how": "read", "reader": "opus"},
   {"test": "pb337_into_receiver_admissible_85", "test-digest": "5dcededec17d418e", "shows": ["several", "identifier-group"], "how": "read", "reader": "opus"},
   {"test": "r85-return-into-numeric-identifier", "test-digest": "0e9a627635f44e2d", "shows": ["neither-identifier"], "how": "read", "reader": "opus"},
-  {"test": "r85-return-into-numeric-identifier-control", "test-digest": "1f46cc61f387b3d1", "shows": ["several"], "how": "read", "reader": "opus"}]}
+  {"test": "r85-return-into-numeric-identifier-control", "test-digest": "1f46cc61f387b3d1", "shows": ["several"], "how": "read", "reader": "opus"},
+  {"test": "suite14_return_into_varying_group_move", "test-digest": "64d2c8792f472df7", "shows": ["single", "single-any-identifier", "single-any-record"], "how": "read", "reader": "opus"}]}

@@ -5,7 +5,6 @@
   {"id": "record-key", "text": "one name may be a record-key-name and another of these types", "observable": "yes", "restricts": "no"},
   {"id": "record", "text": "one name may be a record-name and another of these types", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "one_name_for_a_data_item_and_a_property_key_or_record", "test-digest": "345a48b373ab640d", "shows": ["property", "record-key", "record"], "how": "read", "reader": "opus"},
   {"test": "pb1403_letterless_words_by_type", "test-digest": "2f65700860da5778", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7992_varying_name_elsewhere_and_exception_3", "test-digest": "f712cbe2f1a2e467", "shows": ["constant-data"], "how": "read", "reader": "opus"},
   {"test": "pb990_user_word_types_one_per_word", "test-digest": "84b93396770bf770", "shows": [], "how": "read", "reader": "opus"}]}

@@ -12,6 +12,5 @@
   {"test": "pb988-end-program-missing-container-control", "test-digest": "f4bb126967cbb4dd", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb988-end-program-missing-precedes", "test-digest": "c4bd08839d588b6f", "shows": ["precedes"], "how": "read", "reader": "opus"},
   {"test": "pb988-end-program-missing-precedes-control", "test-digest": "d062d2877dcffe53", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb988_end_markers", "test-digest": "36c3497c0b421e4b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14-contained-program-without-end-marker", "test-digest": "53d18bc8520d37d1", "shows": ["contained"], "how": "read", "reader": "opus"},
   {"test": "suite14_contained_program_with_end_marker", "test-digest": "b16bb26fd1d73fc8", "shows": [], "how": "read", "reader": "opus"}]}

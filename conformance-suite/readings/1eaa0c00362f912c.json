@@ -5,5 +5,4 @@
   {"id": "long", "text": "the length field of PREFIXED holds 4294967295, that of SIGNED PREFIXED 2147483647", "observable": "implementor", "restricts": "no", "clause": "§2023:12.3.7.4 GR18", "quote": "The maximum size of records described with a DYNAMIC LENGTH phrase is defined by the implementor."}],
  "pairs": [
   {"test": "GR-12_3_7_4-18", "test-digest": "3032efeb1ee6bcf8", "shows": ["minimum"], "how": "read", "reader": "opus"},
-  {"test": "pb829_dynamic_length_structure", "test-digest": "07fcd3b681aa8ab4", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "suite14_dynamic_length_structure_round_trip", "test-digest": "3d74ee665e8e404e", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb829_dynamic_length_structure", "test-digest": "07fcd3b681aa8ab4", "shows": [], "how": "read", "reader": "opus"}]}

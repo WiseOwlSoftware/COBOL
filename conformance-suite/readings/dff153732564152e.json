@@ -9,5 +9,4 @@
   {"test": "2014-GR-11_6_3-4-control", "test-digest": "6663e0d161bd6778", "shows": [], "how": "read", "reader": "opus"},
   {"test": "interface-second-parameter-name-as-data-name", "test-digest": "ba879ff39c08cb37", "shows": ["only-later"], "how": "read", "reader": "opus"},
   {"test": "interface-second-parameter-name-as-data-name-control", "test-digest": "9104791c4cb6a7e8", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "interface_expanded_using_an_interface", "test-digest": "de6086d378016aee", "shows": ["interface"], "how": "read", "reader": "opus"},
   {"test": "pb759_parameterized_class", "test-digest": "6dfadb2c7392b158", "shows": ["class"], "how": "read", "reader": "opus"}]}
