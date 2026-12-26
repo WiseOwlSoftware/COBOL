@@ -28,9 +28,7 @@ internal readonly record struct Weights(EmitExpr? Collation = null, char Pad = '
 internal readonly struct ConditionNodes(EmitBuilder b)
 {
     private static readonly PrimitiveType Bool = new(Primitive.Boolean);
-    private static readonly PrimitiveType Int = new(Primitive.Int32);
     private static readonly PrimitiveType Long = new(Primitive.Int64);
-    private static readonly PrimitiveType Str = new(Primitive.String);
     private static readonly PrimitiveType Chr = new(Primitive.Char);
     private static readonly PrimitiveType Obj = new(Primitive.Object);
 

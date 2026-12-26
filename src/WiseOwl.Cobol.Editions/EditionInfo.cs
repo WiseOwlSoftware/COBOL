@@ -56,6 +56,7 @@ public readonly partial record struct EditionInfo
 
     /// <summary>The value as text, which never throws: a <c>default(EditionInfo)</c> prints its year 0 for a debugger or an
     /// assertion message to show (the record's generated printer would read <see cref="Year"/>, which refuses it).</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("CodeQuality", "IDE0051", Justification = "The record's generated ToString calls it: the analyzer does not see the synthesized caller.")]
     private bool PrintMembers(System.Text.StringBuilder builder)
     {
         builder.Append("Year = ").Append(year).Append(", Permissive = ").Append(Permissive);
