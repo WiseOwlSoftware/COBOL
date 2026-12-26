@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: record-varying-bytes-of-a-national-record
       *> rules: [2002-SR-13.16.41.2-3, 2014-SR-13.18.43.2-3,
-      *>    SR-13.18.43.3-4]
-      *> flag: {kind: syntax, at: {from: 2002}, conflict: "the RECORD
+      *>    SR-13.18.43.3-4, 2002-GR-13.16.41.3-1,
+      *>    2014-GR-13.18.43.3-1, GR-13.18.43.4-1]
+      *> flag: {kind: syntax, at: {from: 2002}, why: "both sizes
+      *>    follow from the source text", conflict: "the RECORD
       *>    clause of the file description entry F, whose integer-3
       *>    is 8, and the record description entry R, which has
       *>    10 bytes or more"}
