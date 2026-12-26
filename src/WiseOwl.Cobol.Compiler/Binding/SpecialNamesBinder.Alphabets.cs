@@ -171,10 +171,11 @@ public sealed partial class SpecialNamesBinder
     /// §2023:12.3.7.4 GR7 Table 6; used by the class condition's alphabet-name-1, SYMBOLIC CHARACTERS … IN,
     /// CLASS … IN, CODE-SET): the set of the named alphabet of either class, with the two refusals every site
     /// shares — a LOCALE alphabet defines a collating sequence only (Table 6's blank row → COBOL1669, citing
-    /// <paramref name="rule"/>), and an undeclared name is COBOL0898 naming the site. Null on either refusal.
+    /// <paramref name="localeRule"/>, the site's own rule), and an undeclared name identifies no resource (§2023:8.4.2.1 → COBOL5985),
+    /// the same rule at every site. Null on either refusal.
     /// <paramref name="written"/> is the reference, identified through the symbol table, whose element's §2023:8.3.2.2 census
     /// records the use.</summary>
-    internal CodedCharacterSet? CodedCharacterSetOf(Antlr4.Runtime.ParserRuleContext written, string site, string rule)
+    internal CodedCharacterSet? CodedCharacterSetOf(Antlr4.Runtime.ParserRuleContext written, string site, string localeRule)
     {
         string alphabetName = WrittenSource.Of(written);
         using var atName = Edition.At(written);
@@ -182,14 +183,14 @@ public sealed partial class SpecialNamesBinder
         var n = a is null ? _host.Symbols.Identify(written, NameClasses.NationalAlphabet, report: true)?.Symbol : null;
         if (a is null && n is null)
         {
-            Edition.Error(DiagnosticArms.AlphabetNameNotDeclared.NotAlphabetNameDeclaredSpecialNames, site, alphabetName, rule);
+            Edition.Error(DiagnosticArms.AlphabetNameNotDeclared.NotAlphabetNameDeclaredSpecialNames, site, alphabetName);
             return null;
         }
         var set = (a ?? n)!.CodedSet;   // a LOCALE alphabet has a null CodedSet — never fall to the OTHER class
         if (set is null)
         {
             Edition.Error(DiagnosticArms.LocaleAlphabetNotACharacterSet.AlphabetAssociatedLocaleAlphabetLocaleDefines, site, alphabetName,
-                rule);
+                localeRule);
             return null;
         }
         return set;

@@ -1,6 +1,6 @@
 ---
 title: "COBOL5985"
-description: "An alphabet-name referenced where a coded character set is required is not declared by a SPECIAL-NAMES ALPHABET clause."
+description: "An alphabet-name referenced where a coded character set is required is not declared by a SPECIAL-NAMES ALPHABET clause, so the reference identifies no resource…"
 sidebar:
   order: 708
 ---
@@ -15,10 +15,10 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `alphabet-name-not-declared`
-- **Rule:** ISO [§2023:12.3.7](../../../standard/2023/clause-12/#12-3-7) / [§2023:12.3.7.4 GR7](../../../standard/2023/clause-12/#12-3-7-4-gr7)
+- **Rule:** ISO [§2023:8.4.2.1](../../../standard/2023/clause-8-4/#8-4-2-1) / [§2023:12.3.7](../../../standard/2023/clause-12/#12-3-7)
 - **At `--std 85`:** [§1985:III.2](../../../standard/1985/section-iii/#iii-2) / [§1985:VI.4.5.4 GR4](../../../standard/1985/section-vi-4/#vi-4-5-4-gr4)
 
-An alphabet-name referenced where a coded character set is required is not declared by a SPECIAL-NAMES ALPHABET clause. [§2023:12.3.7.4 GR7](../../../standard/2023/clause-12/#12-3-7-4-gr7) and its Table 6 relate each alphabet-name to the coded character set or collating sequence it references.
+An alphabet-name referenced where a coded character set is required is not declared by a SPECIAL-NAMES ALPHABET clause, so the reference identifies no resource ([§2023:8.4.2.1](../../../standard/2023/clause-8-4/#8-4-2-1)). Declare the alphabet-name in an ALPHABET clause ([§2023:12.3.7](../../../standard/2023/clause-12/#12-3-7)), or correct its spelling.
 <!-- /generated:summary -->
 
 ## Cause and fix
@@ -26,7 +26,9 @@ An alphabet-name referenced where a coded character set is required is not decla
 <!-- hand:cause -->
 A clause that needs a coded character set, such as the CODE-SET clause of a file description entry, names an
 alphabet-name that no ALPHABET clause of the SPECIAL-NAMES paragraph declares. The name is usually misspelled, or the
-ALPHABET clause is missing. An alphabet-name means something only through its ALPHABET clause:
+ALPHABET clause is missing. [§2023:8.4.2.1](../../../standard/2023/clause-8-4/#8-4-2-1) says that "In order to use a resource, a
+statement shall contain a reference that uniquely identifies that resource", and a name that is not declared identifies none.
+An alphabet-name means something only through its ALPHABET clause:
 [§1985:VI.4.5.4 GR4](../../../standard/1985/section-vi-4/#vi-4-5-4-gr4) says that "The ALPHABET clause provides a
 means for relating a name to a specified character code set and/or collating sequence", and that the clause specifies
 a character code set "When alphabet-name-1 is referenced in the SYMBOLIC CHARACTERS clause or in a CODE-SET clause in a

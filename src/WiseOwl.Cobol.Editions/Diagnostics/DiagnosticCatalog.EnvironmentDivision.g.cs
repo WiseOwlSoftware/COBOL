@@ -640,16 +640,6 @@ public static partial class DiagnosticCatalog
         "ISO §2023:12.3.8.4 GR6",
         No1985Rule: No1985Repository);
 
-    /// <summary>COBOL5985 — alphabet name not declared.</summary>
-    public static readonly DiagnosticDescriptor AlphabetNameNotDeclared = new(
-        "COBOL5985", "alphabet-name-not-declared", DiagnosticSeverity.Error,
-        "An alphabet-name referenced where a coded character set is required is not declared by a SPECIAL-NAMES ALPHABET "
-        + "clause. §2023:12.3.7.4 GR7 and its Table 6 relate each alphabet-name to the coded character set or collating sequence "
-        + "it references.",
-        "ISO §2023:12.3.7"
-        + " / §2023:12.3.7.4 GR7",
-        Rule1985: "§1985:III.2 / §1985:VI.4.5.4 GR4");
-
     /// <summary>COBOL5986 — alphabet code set branch.</summary>
     public static readonly DiagnosticDescriptor AlphabetCodeSetBranch = new(
         "COBOL5986", "alphabet-code-set-branch", DiagnosticSeverity.Error,

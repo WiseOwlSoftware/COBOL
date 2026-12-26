@@ -725,14 +725,6 @@ public static partial class DiagnosticArms
             new ArmCitation("§2002:12.2.7.3 GR6", "§2023:12.3.8.4 GR6", "§2002:12.2.7.3 GR6", "§2014:12.3.7.3 GR6"));
     }
 
-    /// <summary>The messages of <see cref="DiagnosticCatalog.AlphabetNameNotDeclared"/>.</summary>
-    public static class AlphabetNameNotDeclared
-    {
-        public static readonly DiagnosticArm NotAlphabetNameDeclaredSpecialNames = new(DiagnosticCatalog.AlphabetNameNotDeclared,
-            "{0}: '{1}' is not an alphabet-name declared by a SPECIAL-NAMES ALPHABET clause ({cite0})",
-            new ArmCitation("§1985:III.2; §1985:VI.4.5.4 GR4", "{2}; §2023:12.3.7", "{2}; §2002:12.2.6", "{2}; §2014:12.3.6"));
-    }
-
     /// <summary>The messages of <see cref="DiagnosticCatalog.AlphabetCodeSetBranch"/>.</summary>
     public static class AlphabetCodeSetBranch
     {
