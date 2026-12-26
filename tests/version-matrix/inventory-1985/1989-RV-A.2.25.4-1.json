@@ -2,7 +2,7 @@
  "rule-id": "1989-RV-A.2.25.4-1",
  "rule-digest": "194019b04d87",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicArgumentBinder.cs#TryBindAllArgument; src/WiseOwl.Cobol.Model/Binding/Bound/IntrinsicCarrierRules.cs#Binary64ResultIsApproximation; src/WiseOwl.Cobol.Model/Binding/Bound/FunctionValueLane.cs#Of; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderFloat; src/WiseOwl.Cobol.Runtime/Intrinsics/IntrinsicArguments.cs#AllArgs",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicArgumentBinder.cs#TryBindAllArgument; src/WiseOwl.Cobol.Lowering/Emit/Binary64FunctionRenderer.cs#RenderFloat; src/WiseOwl.Cobol.Runtime/Intrinsics/IntrinsicArguments.cs#AllArgs; src/WiseOwl.Cobol.Model/Binding/Bound/IntrinsicCarrierRules.cs#Binary64ResultIsApproximation; src/WiseOwl.Cobol.Model/Binding/Bound/FunctionValueLane.cs#Of",
  "test-ref": "conformance:cases/A.2.25@1985-MEDIAN-FUNCTION/g85_bf40_03",
  "notes": "§1989:A.2.25.4 RV1 \"The returned value is the content of the argument-1 having the middle value in ...\" odd and even counts, one value, equal values, unsorted, (ALL) with packed and binary items right. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {

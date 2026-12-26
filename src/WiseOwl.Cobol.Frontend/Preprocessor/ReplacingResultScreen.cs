@@ -24,9 +24,9 @@ internal sealed class ReplacingResultScreen(MappedText initial, IReadOnlyList<Te
     /// <summary>A stretch of the resultant text copied from offset <see cref="From"/> of the initial text.</summary>
     private readonly record struct Copied(int Start, int From, int Length);
 
-    /// <summary>What the match at offset <see cref="At"/> of the initial text wrote: <c>[Start, End)</c> of the resultant text, empty
-    /// when the match was replaced by nothing.</summary>
-    private readonly record struct Written(int Start, int End, int Operand, int At);
+    /// <summary>What the match at offset <see cref="At"/> of the initial text wrote: it ends at offset <see cref="End"/> of the
+    /// resultant text, where the text before it ends too when the match was replaced by nothing.</summary>
+    private readonly record struct Written(int End, int Operand, int At);
 
     private readonly List<Copied> _copied = [];
     private readonly List<Written> _written = [];
@@ -39,8 +39,8 @@ internal sealed class ReplacingResultScreen(MappedText initial, IReadOnlyList<Te
     }
 
     /// <summary>Operand pair <paramref name="operand"/> matched at offset <paramref name="at"/> of the initial text and wrote
-    /// <c>[start, end)</c> of the resultant text.</summary>
-    public void Write(int start, int end, int operand, int at) => _written.Add(new Written(start, end, operand, at));
+    /// the resultant text that ends at <paramref name="end"/>.</summary>
+    public void Write(int end, int operand, int at) => _written.Add(new Written(end, operand, at));
 
     /// <summary>
     /// Report what the action introduced into <paramref name="result"/> against its rule (COBOL2574, once per operand pair) and

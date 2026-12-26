@@ -84,7 +84,7 @@ internal sealed partial class RecordStructEmitter(EmitContext ctx, PhysicalModel
     /// (static working-storage, §2023:13.5.4 GR1) — the
     /// §2023:14.6.2.3.2 initial-state action for that static data AND a unit's file-registration guard. A program
     /// registers it with the run-unit ProgramTable; a class's factory adopts it when the run unit first creates the
-    /// factory object (<c>OoEmitter.EmitClassUnit</c>); either way the run unit runs it at its start AND at its
+    /// factory object (<c>ClassUnitEmitter.EmitClassUnit</c>); either way the run unit runs it at its start AND at its
     /// termination (<c>RunUnit.AdoptStaticStorage</c> / <c>RunUnit.Terminate</c>; §2023:14.6.11 items 3, 4 and 6 — a
     /// static POINTER, OBJECT REFERENCE or dynamic item does not keep storage alive past the run unit). It reassigns
     /// every static WS root field / Tier-B backing to the SAME composed initializer its declaration carries (the ONE

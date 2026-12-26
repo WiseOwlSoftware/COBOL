@@ -86,7 +86,7 @@ public sealed class ListingHtmlTests : IDisposable
         Assert.Equal([.. main.Take(6), .. rec, .. main.Skip(6)], rows.Select(TextOf));
 
         // The library text's rows are the inclusion's block, which its banner opens; the source's rows stand in no block.
-        var inclusion = ById(page, HtmlListingRenderer.InclusionId(1));
+        var inclusion = ById(page, HtmlAnchors.InclusionId(1));
         Assert.Equal(rec, inclusion.Descendants("div").Where(d => d.Attribute("id") is not null).Select(TextOf));
         Assert.StartsWith("COPY HREC -> ", inclusion.Element("summary")!.Value, StringComparison.Ordinal);
         Assert.DoesNotContain(rows.Take(6), r => r.Ancestors("details").Any());
@@ -116,7 +116,7 @@ public sealed class ListingHtmlTests : IDisposable
         Assert.False(result.Success);
         var page = Read(html);
         var error = result.Listing!.Diagnostics.First(d => d.Severity == ListingSeverity.Error && d.Message.Contains("NOSUCH", StringComparison.Ordinal));
-        var anchored = ById(page, HtmlListingRenderer.DiagnosticId(error.Id));
+        var anchored = ById(page, HtmlAnchors.DiagnosticId(error.Id));
         var line = anchored.ElementsBeforeSelf().Last(e => (string?)e.Attribute("id") is { } id && id.StartsWith('L'));
         string written = File.ReadAllText(source).Split('\n').Single(l => l.Contains("NOSUCH", StringComparison.Ordinal));
         Assert.Equal(written, TextOf(line));

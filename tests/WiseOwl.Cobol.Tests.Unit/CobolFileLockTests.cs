@@ -28,7 +28,7 @@ public sealed class CobolFileLockTests : IDisposable
 
     private string Host(string name) => Path.Combine(_dir, name);
 
-    private const int Random = 1;   // KeyedAccess.Random
+    private const FileAccessMode Random = FileAccessMode.Random;
 
     /// <summary>Register two RELATIVE connectors bound to ONE physical file (the two-SELECTs-one-file scenario
     /// §2023:9.1.15 note :11729 makes 51/61 realizable in a single run unit), both MANUAL sharers.</summary>
@@ -503,12 +503,12 @@ public sealed class CobolFileLockTests : IDisposable
     [InlineData(true)]    // INDEXED  — the lock identity is the prime key
     public void ReadShared_AdvancingOnLock_SkipScansOnKeyedOrganizations_GR22(bool indexed)
     {
-        const int Dynamic = 2;   // KeyedAccess.Dynamic
+        const FileAccessMode Dynamic = FileAccessMode.Dynamic;
         CobolFile.Init();
         string host = indexed ? Host("lk-adv-ix.dat") : Host("lk-adv-rel.dat");
         string[] recs = indexed ? ["K001ALPHA", "K002BRAVO"] : ["ALPHA", "BRAVO"];
         int width = indexed ? 9 : 5;
-        void Register(string n, int access)
+        void Register(string n, FileAccessMode access)
         {
             if (indexed) CobolFile.RegisterIndexed(n, host, width, false, access, [new(0, 4)]);
             else CobolFile.RegisterRelative(n, host, width, false, access, 4);
@@ -633,7 +633,7 @@ public sealed class CobolFileLockTests : IDisposable
     /// §2023:9.1.15 GR1 makes that mode <i>"exclusive access to a physical file"</i>. The exclusive half is not
     /// observable from a single-threaded COBOL program — no statement of the program's runs between the implicit
     /// OPEN and the implicit CLOSE — so it is pinned HERE, on the very call
-    /// <c>SortEmitter.EmitImplicitOpen</c> renders.
+    /// <c>SortTransferEmitter.EmitImplicitOpen</c> renders.
     /// <para>The CONTROL arm is a plain <c>OpenOutput</c>, which an implicit open must not render: it leaves the
     /// connector's sharing mode at §2023:9.1.15's undetermined implementor default, under which
     /// <see cref="Table19.Conflicts"/> finds a Table 19 <i>Normal open</i> candidate and lets the second
@@ -664,7 +664,7 @@ public sealed class CobolFileLockTests : IDisposable
         CobolFile.Close("GB");
         CobolFile.Close("GA");
 
-        // SUBJECT — the rendering GR15 a) names, argument for argument as SortEmitter emits it.
+        // SUBJECT — the rendering GR15 a) names, argument for argument as SortTransferEmitter emits it.
         TwoSharers();
         CobolFile.OpenShared("GA", FileOpenMode.Output, hasSharingOverride: true, FileSharing.NoOther,
             FileRetryKind.None, 0, tape: OpenTapePhrase.None, host, assignDynamic: false, page: null);

@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.5.3-3",
  "rule-digest": "af3ee15175ac",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitUseMachinery; src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitGenerate",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DeclarativeDispatchEmitter.cs#EmitUseMachinery; src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitGenerate",
  "test-ref": "conformance:cases/14.5@2002-Execution/2002-GR-14_5_3-3",
  "notes": "§2002:14.5.3 GR3 'When any COBOL statement is executed that results in the execution of a declarative section, an implicit transfer of control to the declarative section occurs.' In the case, the second READ hits end of file with no AT END phrase, enters the USE AFTER STANDARD ERROR declarative (DECL 10), and control returns (AFTER READ2 1). MATCH at --std 2002. The leg the reader left open, USE BEFORE REPORTING entered from GENERATE: draft E:/Temp/claude/s/683612971199/scratchpad/inv2002/waves/w4/drafts/w4s06/2002-GR-14.5.3-3.cob prints DECL 1 / AFTER GEN 1 / DECL 2 / AFTER GEN 2, MATCH at --std 2002."
 }

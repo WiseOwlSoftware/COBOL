@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-XIII.3.7.4-2",
  "rule-digest": "dc906c521dbc",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#NumericControlEqual; src/WiseOwl.Cobol.Runtime/IO/ReportControlBreaks.cs#DetectBreakLevel; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.Construction.cs#ControlDelegates; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.Construction.cs#EmitReportConstruction",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#NumericControlEqual; src/WiseOwl.Cobol.Runtime/IO/ReportControlBreaks.cs#DetectBreakLevel; src/WiseOwl.Cobol.Lowering/Verbs/ReportControlEmitter.cs#ControlDelegates; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#EmitReportConstruction",
  "test-ref": "conformance:cases/XIII.3.7@1985-CONTROL-CLAUSE/g85_bf35_01",
  "notes": "§1985:XIII.3.7.4 GR2 \"The execution of the chronologically first GENERATE statement for a given report ...\". Observed at 85: the independent whole-report model rw.py (560 random 1985 reports, printed lines, counters after each GENERATE and USE trace compared) agrees with the program: the break at the highest changed control, including changes of the minor control under it. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-13.18.16.4-3).",
  "next": {

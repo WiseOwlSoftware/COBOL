@@ -1483,7 +1483,7 @@ internal static class CilWitnesses
             STOP RUN.
         """), "§2023:13.18.63.4 GR12, GR13, GR16a", "5578787\nABCCC.\n");
 
-    /// <summary>A format 4 declarative's selection is a type pattern test, <c>__obj is PA or __FACTORY_PA</c> (EcEmitter's object dispatch). RAISE OC: PC's declarative is
+    /// <summary>A format 4 declarative's selection is a type pattern test, <c>__obj is PA or __FACTORY_PA</c> (DeclarativeDispatchEmitter's object dispatch). RAISE OC: PC's declarative is
     /// the one whose class the object is an instance of (§2023:14.9.49.4 GR14a): <c>C</c>. RAISE OB: OB is an instance of PB, a subclass of PA, so PA's declarative runs, and
     /// EXCEPTION-OBJECT is OB, not OA: <c>A-OF-B</c>. RAISE OA: <c>A-OF-A</c>. Each declarative completes normally, so execution continues with the statement after its RAISE
     /// (§2023:14.6.13.1.5): <c>END</c>.</summary>
@@ -1553,7 +1553,7 @@ internal static class CilWitnesses
         END CLASS PC.
         """), "§2023:14.9.49.4 GR14a, §2023:14.6.13.1.5", "C\nA-OF-B\nA-OF-A\nEND\n");
 
-    /// <summary>The fatal size error's message reads the statement's name back through a property pattern, <c>LastStatement is { } __szs</c> (EcRaiseSites), here null, so the
+    /// <summary>The fatal size error's message reads the statement's name back through a property pattern, <c>LastStatement is { } __szs</c> (ConditionRaiseEmitter), here null, so the
     /// test is false and no name follows. ADD 5 TO N forms 13, further from zero than N's one digit permits: EC-SIZE-TRUNCATION (§2023:14.7.5), whose checking is on, with no
     /// SIZE ERROR phrase and no declarative; it is fatal (§2023:14.6.13.1.6, Table 13), so the run unit terminates abnormally (§2023:14.6.13.1.3 GR7) after <c>BEFORE</c>,
     /// with DOC-A.1-70's message and exit status 1.</summary>

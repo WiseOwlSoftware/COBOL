@@ -5,6 +5,7 @@ using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Runtime.Exceptions;
+using WiseOwl.Cobol.Runtime.IO;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
@@ -77,7 +78,7 @@ internal sealed class ExceptionPerformEmitter(EmitContext ctx, DispatchState dis
             // §2023:14.9.28.4 GR14 covers imp-5 too: the implicit POP ALL sits "immediately preceding the END PERFORM
             // phrase", so FINALLY runs inside the TURN OFF ALL window just as the WHEN bodies do. The binder bound
             // imp-5 under that window, and the run-time half is the nested-list checking scope every statement list
-            // opens (EcEmitter.NestedStatements): its statements set only their own flags, and
+            // opens (CheckingScopeEmitter.NestedStatements): its statements set only their own flags, and
             // a standing guard's flags are re-based to all-off around them. A `goto` out of that scope to __f3end is
             // legal C#, so EXIT PERFORM in imp-5 (§2023:14.9.28.4 GR16) still reaches the implicit CONTINUE.
             body.AddRange(statements.EmitStatementList(fb).Statements);   // imp-5 inline; skipped on the fatal-throw path
@@ -102,11 +103,11 @@ internal sealed class ExceptionPerformEmitter(EmitContext ctx, DispatchState dis
         var arms = new List<(ExceptionSelectionTier Tier, int W, int O, Func<EmitExpr> Test, int Imp2Pc)>();
         // The open-mode phrases select on ONE mode, chosen from the set this PERFORM's WHEN phrases name, as the USE switch
         // chooses from its declaratives' set (§2023:14.9.28.4 GR17).
-        int declaredModes = ExceptionSelectionEmitter.DeclaredModes(p.Whens.Select(m => m.ModeIndex).OfType<int>());
+        int declaredModes = ExceptionSelectionEmitter.DeclaredModes(p.Whens.Select(m => m.Mode).OfType<FileOpenMode>());
         for (int wi = 0; wi < p.Whens.Count; wi++)
         {
             var m = p.Whens[wi];
-            if (m.ModeIndex is { } mode)
+            if (m.Mode is { } mode)
             {
                 arms.Add((ExceptionSelectionTier.OpenMode, wi, 0, (Func<EmitExpr>)(() => ExceptionSelectionEmitter.OpenModeTest(b, mode, declaredModes, Ec, File)), m.Imp2Pc));
                 continue;

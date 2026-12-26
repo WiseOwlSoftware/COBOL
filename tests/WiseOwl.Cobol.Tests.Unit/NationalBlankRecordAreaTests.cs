@@ -21,7 +21,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class NationalBlankRecordAreaTests
 {
-    private const int Dynamic = 2;   // KeyedAccess.Dynamic
+    private const FileAccessMode Dynamic = FileAccessMode.Dynamic;
     private const string NationalBlank = "\0 \0 \0 \0 ";    // four national positions, 00 20 each
     private const string AlphanumericBlank = "        ";    // eight alphanumeric positions
 

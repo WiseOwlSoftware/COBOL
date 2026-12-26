@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using Xunit;
+using WiseOwl.Cobol.Runtime.IO;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -83,8 +84,8 @@ public sealed class ExternalFileEntryIdentityTests
         { "j) RECORD KEY SOURCE phrase", f => f.RecordKeySource = Source("XK", "XB", "XC") },
         { "k) ALTERNATE RECORD KEY SOURCE phrase", f => f.AlternateKeyNames[0] =
             new AlternateKeyClause { Operand = new WrittenDataName("XA"), Duplicates = true, Source = Source("XA", "XB") } },
-        { "l) sharing mode", f => f.Sharing = SharingMode.NoOther },
-        { "m) lock mode", f => f.LockMode = new LockModeInfo(LockKind.Manual, false) },
+        { "l) sharing mode", f => f.Sharing = FileSharing.NoOther },
+        { "m) lock mode", f => f.LockMode = new LockModeInfo(FileLockMode.Manual, false) },
     };
 
     /// <summary>Whether two entries agree on every GR1 item, each by its own relation (<c>FileEntrySegment.Agrees</c>): the

@@ -22,7 +22,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Listing;
 /// <item>THE FRONT END'S CLASSES AND THE MODEL'S ARE ONE LIST: <see cref="ListingSpanClasses.Of"/> is total both ways, member by
 /// member of the same name.</item>
 /// <item>THE PAGE COLOURS EVERY CLASS, LIGHT AND DARK: the style holds a rule for each class's markup
-/// (<see cref="HtmlListingRenderer.SpanClass"/>), and each colour variable a rule reads is defined for both schemes.</item>
+/// (<see cref="HtmlMarkup.SpanClass"/>), and each colour variable a rule reads is defined for both schemes.</item>
 /// </list>
 /// </summary>
 public sealed class SourceTextClassDriftTests
@@ -77,7 +77,7 @@ public sealed class SourceTextClassDriftTests
         string page = ListingRendering.Html(JsonListingWriterTests.EveryMember(), new ListingRequest(Formats: ListingFormats.Html));
         string style = page[(page.IndexOf("<style>", StringComparison.Ordinal) + 7)..page.IndexOf("</style>", StringComparison.Ordinal)];
         foreach (var cls in Enum.GetValues<ListingSpanClass>())
-            Assert.Matches($@"\.{Regex.Escape(HtmlListingRenderer.SpanClass(cls))}\b[^{{]*\{{[^}}]*color:", style);
+            Assert.Matches($@"\.{Regex.Escape(HtmlMarkup.SpanClass(cls))}\b[^{{]*\{{[^}}]*color:", style);
         int dark = style.IndexOf("prefers-color-scheme: dark", StringComparison.Ordinal);
         Assert.True(dark > 0, "the style has no dark scheme");
         var read = Regex.Matches(style, @"var\((--syn-[a-z]+)\)").Select(m => m.Groups[1].Value).ToHashSet();

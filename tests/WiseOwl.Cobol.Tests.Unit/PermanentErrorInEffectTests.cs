@@ -76,7 +76,7 @@ public sealed class PermanentErrorInEffectTests
         string host = FileHarness.Tmp("idx");
         try
         {
-            var c = new IndexedConnector(host, 8, KeyedAccess.Dynamic, [new(0, 4)], -1, -1);
+            var c = new IndexedConnector(host, 8, FileAccessMode.Dynamic, [new(0, 4)], -1, -1);
             Assert.Equal("00", c.Open(FileOpenMode.Output));
             Assert.Equal("00", c.Write("AAAA0001"));
             Assert.Equal("00", c.Write("BBBB0002"));
@@ -114,7 +114,7 @@ public sealed class PermanentErrorInEffectTests
     {
         var reg = new FileRegistry();
         string host = FileHarness.Tmp("rel");
-        reg.Registration.RegisterRelative("F", host, 4, false, (int)KeyedAccess.Dynamic, 4, -1, -1);
+        reg.Registration.RegisterRelative("F", host, 4, false, FileAccessMode.Dynamic, 4, -1, -1);
         try
         {
             reg.OpenStatic("F", FileOpenMode.Output);

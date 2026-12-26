@@ -58,11 +58,11 @@ public abstract class CommitRollbackRuntimeHarness
         FileSharing sharing = FileSharing.AllOther, bool optional = false)
     {
         if (org == FileOrg.Relative)
-            reg.Registration.RegisterRelative(name, host, recordWidth: 8, optional: optional, accessMode: (int)KeyedAccess.Dynamic,
+            reg.Registration.RegisterRelative(name, host, recordWidth: 8, optional: optional, accessMode: FileAccessMode.Dynamic,
                 relativeKeyDigits: 4, varyMin: -1, varyMax: -1);
         else
         {
-            reg.Registration.RegisterIndexed(name, host, recordWidth: 8, optional: optional, accessMode: (int)KeyedAccess.Dynamic,
+            reg.Registration.RegisterIndexed(name, host, recordWidth: 8, optional: optional, accessMode: FileAccessMode.Dynamic,
                 primeKey: [new(0, 4)], varyMin: -1, varyMax: -1);
             reg.Registration.AddAlternateKey(name, [new(4, 4)], duplicates: false);
         }
@@ -253,11 +253,11 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
             var b = Open(host, org, commit: false);
             // A sibling connector of A's own run unit, outside the APPLY COMMIT clause (D.2.5's independent connector).
             if (org == FileOrg.Relative)
-                a.Registration.RegisterRelative("S", host, recordWidth: 8, optional: false, accessMode: (int)KeyedAccess.Dynamic,
+                a.Registration.RegisterRelative("S", host, recordWidth: 8, optional: false, accessMode: FileAccessMode.Dynamic,
                     relativeKeyDigits: 4, varyMin: -1, varyMax: -1);
             else
             {
-                a.Registration.RegisterIndexed("S", host, recordWidth: 8, optional: false, accessMode: (int)KeyedAccess.Dynamic,
+                a.Registration.RegisterIndexed("S", host, recordWidth: 8, optional: false, accessMode: FileAccessMode.Dynamic,
                     primeKey: [new(0, 4)], varyMin: -1, varyMax: -1);
                 a.Registration.AddAlternateKey("S", [new(4, 4)], duplicates: false);
             }

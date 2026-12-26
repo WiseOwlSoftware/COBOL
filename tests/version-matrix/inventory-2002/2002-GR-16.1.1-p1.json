@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-16.1.1-p1",
  "rule-digest": "425ed2b9ee82",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Control/BASE.cs#StandardMethodCrossing.Binds; src/WiseOwl.Cobol.Lowering/Verbs/OoClassMembers.cs#OoClassMembers.EditionOverride",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/BASE.cs#StandardMethodCrossing.Binds; src/WiseOwl.Cobol.Lowering/Verbs/MethodSlotEmitter.cs#Matched",
  "test-ref": "conformance:cases/16.1@2002-BASE-class/pb7676_factory_new_by_name; conformance:cases/16.1@2002-BASE-class/pb7676_standard_method_conformance_checked",
  "notes": "§2002:16.1.1 p1: New is a factory method of BASE that creates an instance object; at 2002 a method invoked through a universal object reference binds by name (§2002:9.3.5 GRL2.1). PB7676 (fixed on this branch): BASE's New and FactoryObject read the class's compiled edition and bind by name at 2002. pb7676_factory_new_by_name (accept 2002): INVOKE through a universal reference with a typed RETURNING prints P-INSTANCE then NEW OBJ; the pinned pre-fix build raised EC-OO-METHOD by the 2023 match rule. pb7676_standard_method_conformance_checked shows EC-OO-UNIVERSAL for each 2002 conformance violation (refuter w3 r-s07-s08)."
 }

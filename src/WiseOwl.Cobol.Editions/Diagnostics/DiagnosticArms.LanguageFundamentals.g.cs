@@ -1649,8 +1649,8 @@ public static partial class DiagnosticArms
         public static readonly DiagnosticArm NoProgramPrototypeNameHereNo = new(DiagnosticCatalog.ProgramAddressOperand,
             "{0} ADDRESS OF PROGRAM {1}: '{1}' is no program-prototype-name here — {2} ({3}) — and no resolvable identifier (SR1)");
 
-        public static readonly DiagnosticArm NeitherProgramPrototypeNameDeclaredRepository = new(DiagnosticCatalog.ProgramAddressOperand,
-            "{0} ADDRESS OF PROGRAM {1}: '{1}' is neither a program-prototype-name declared in the REPOSITORY paragraph ({2}) nor "
+        public static readonly DiagnosticArm NeitherPrototypeNameDeclaredRepository = new(DiagnosticCatalog.ProgramAddressOperand,
+            "{0} ADDRESS OF {2} {1}: '{1}' is neither a {3}-prototype-name declared in the REPOSITORY paragraph ({4}) nor "
             + "a resolvable identifier (SR1)");
 
         public static readonly DiagnosticArm Literal1AlphanumericNationalLiteralWhose = new(DiagnosticCatalog.ProgramAddressOperand,
@@ -1994,9 +1994,6 @@ public static partial class DiagnosticArms
     /// <summary>The messages of <see cref="DiagnosticCatalog.RefModLiteralOutOfRange"/>.</summary>
     public static class RefModLiteralOutOfRange
     {
-        public static readonly DiagnosticArm ControlOperand = new(DiagnosticCatalog.RefModLiteralOutOfRange,
-            "RD '{0}': CONTROL operand '{1}': {2}");
-
         public static readonly DiagnosticArm LeftmostPositionNotPositionPositionItem = new(DiagnosticCatalog.RefModLiteralOutOfRange,
             "{0}: leftmost-position {1} is not a position of the {2}-position item ({rule0})",
             new ArmCitation("§1985:IV.4.3.8.4.4 GR4a", "§2023:8.4.3.3.4 GR5b", "§2002:8.4.2.3.3 GR5b", "§2014:8.4.2.3.3 GR5b"));

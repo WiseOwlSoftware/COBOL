@@ -24,17 +24,26 @@ internal static class RotatingRealRuns
     internal const int Period = 64;
 
     /// <summary>The counter: the commit's first-parent count (<c>git rev-list --count --first-parent HEAD</c>), never a clock or a random
-    /// source; it advances by one per commit of a branch and per landing on main. A checkout without git has no counter and the test fails,
-    /// naming it, rather than running no sample.</summary>
+    /// source; it advances by one per commit of a branch and per landing on main. A checkout without git has no counter, and a shallow one
+    /// counts the commits it was given (1 for every commit, so one sample for ever): on both the test fails, naming it (kb/Work PB9761).</summary>
     internal static long CommitCounter()
     {
-        var psi = new ProcessStartInfo("git") { WorkingDirectory = TestRepo.Root };
-        foreach (string a in new[] { "rev-list", "--count", "--first-parent", "HEAD" }) psi.ArgumentList.Add(a);
-        ProcessObservation count = ProcessObserver.ObserveOrThrow(psi);
+        ProcessObservation shallow = Git("rev-parse", "--is-shallow-repository");
+        Assert.True(shallow.ExitCode == 0 && shallow.Stdout.Trim() == "false",
+            "this checkout has no whole history, so the commit counter would pick one sample for ever: git fetch --filter=tree:0 --unshallow "
+            + $"(exit {shallow.ExitCode}, '{shallow.Stdout.Trim()}') {shallow.Stderr}");
+        ProcessObservation count = Git("rev-list", "--count", "--first-parent", "HEAD");
         long counter = -1;
         Assert.True(count.ExitCode == 0 && long.TryParse(count.Stdout.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out counter),
             $"git cannot count the commits of HEAD, so the rotating sample has no counter (exit {count.ExitCode}): {count.Stderr}");
         return counter;
+    }
+
+    private static ProcessObservation Git(params string[] arguments)
+    {
+        var psi = new ProcessStartInfo("git") { WorkingDirectory = TestRepo.Root };
+        foreach (string argument in arguments) psi.ArgumentList.Add(argument);
+        return ProcessObserver.ObserveOrThrow(psi);
     }
 
     /// <summary>The sample for commit counter <paramref name="counter"/>: from each stratum of in-suite tests, edition by kind, sorted by id

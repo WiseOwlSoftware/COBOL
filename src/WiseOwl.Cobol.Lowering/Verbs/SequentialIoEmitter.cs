@@ -19,7 +19,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 /// record-area image splice, and the RETRY/lock renders KeyedIo consumes.</summary>
 internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, PlaceTable places,
     DispatchState dispatch, EcState ecState,
-    NumericStoreEmitter numericStore, EcEmitter ec, MoveEmitter move, IStatementSink statements, DebugTriggerEmitter debug, ConditionRenderer conditions)
+    NumericStoreEmitter numericStore, ConditionRaiseEmitter raises, MoveEmitter move, IStatementSink statements, DebugTriggerEmitter debug, ConditionRenderer conditions)
 {
     private static readonly PrimitiveType Str = new(Primitive.String);
     private static readonly PrimitiveType Int = new(Primitive.Int32);
@@ -27,7 +27,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
 
     private OpenCloseEmitter? _openClose;
     /// <summary>OPEN, CLOSE and UNLOCK (ISO §2023:14.9.27, §2023:14.9.6, §2023:14.9.47).</summary>
-    internal OpenCloseEmitter OpenClose => _openClose ??= new OpenCloseEmitter(ctx, ec, this);
+    internal OpenCloseEmitter OpenClose => _openClose ??= new OpenCloseEmitter(ctx, ecState, raises, this);
 
     private WriteEmitter? _write;
     /// <summary>The sequential WRITE and REWRITE (ISO §2023:14.9.51, §2023:14.9.35).</summary>
@@ -39,7 +39,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
 
     private ReleasedRecordEmitter? _released;
     /// <summary>The record a WRITE, REWRITE or RELEASE releases, and where it is also available (ISO §2023:14.9.51.4 GR4).</summary>
-    internal ReleasedRecordEmitter Released => _released ??= new ReleasedRecordEmitter(ctx, places, this, ec);
+    internal ReleasedRecordEmitter Released => _released ??= new ReleasedRecordEmitter(ctx, places, this, ecState);
 
     private FileRegistrationEmitter? _registration;
     /// <summary>The registration of a file connector with the runtime: its organization, record areas, LINAGE, sharing and code set.</summary>
@@ -105,10 +105,10 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
         // The hook proper: every arm ends in its UseHookResult (the parameters are the method's own).
         UseHookResult Hook()
         {
-            if (successArm && !ec.IoChecksFor(file).Any) return default;
+            if (successArm && !ecState.IoChecksFor(file).Any) return default;
             // sortMergeTransfer / verbDisposes / useCompletedVar — the SORT/MERGE implicit transfers only. sortMergeTransfer
             // defers the uncovered-fatal termination to the verb's own disposition (the GIVING WRITE boundary) and turns item 8 off;
-            // verbDisposes (2023 only, EcEmitter.SortMergeDisposesFatalConditions)
+            // verbDisposes (2023 only, EcCheckingEmitter.SortMergeDisposesFatalConditions)
             // tells __IoCheckEc that the VERB's rules dispose of a fatal status (§2023:14.6.13.1.3 GR2 precedes 5)/7)), so
             // it must not end the run unit; useCompletedVar, where the verb's rule turns on it, declares a bool that is
             // true when an applicable procedure ran and completed normally (§2023:14.9.24.4 GR7a, GR12 a)/b)). A
@@ -129,7 +129,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
                     "the procedure did not complete normally (§2023:14.6.13.1.2 GR1) — the SORT/MERGE statement ends (§2023:14.9.33.4 GR2 a) 1.; §2023:14.9.24.4 GR7, GR12)"));
             }
             EmitExpr Is(Local result, int value) => b.Binary(BinaryOp.Equal, b.Load(b.LocalAt(result)), b.Constant(Int, value));
-            if (ec.IoChecksFor(file) is { Any: true } checks)
+            if (ecState.IoChecksFor(file) is { Any: true } checks)
             {
                 body.AddRange(EmitIoCheckEc(b, key, file, checks, atEndHandled, invalidKeyHandled, onExceptionHandled,
                     sortMergeTransfer, verbDisposes, successArm, out var result, out var checkedNames));
@@ -179,7 +179,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
             // statement is performed "as if" that statement "had been executed" (§2023:14.9.40.4 GR12, GR15; §2023:14.9.24.4 GR7,
             // GR12), so §2023:9.1.13.1's action for its fatal status is the one the explicit statement gets; the verb's rules
             // say what becomes of the SORT/MERGE when the run unit continues. The verb's disposition
-            // (SortEmitter.EmitDisposition) emits the termination AFTER its one rule that continues past a status nothing
+            // (SortTransferEmitter.EmitDisposition) emits the termination AFTER its one rule that continues past a status nothing
             // covers (the GIVING WRITE's boundary), so for it this hook RETURNS the condition rather than emitting it.
             UncoveredFatal? Uncovered(EmitExpr? noProcedure)
             {
@@ -268,7 +268,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
             ? (b.Constant(Str, ecState.Info!.StatementName), b.Constant(Str, ecState.Info!.Location))
             : (b.Constant(Str, null), b.Constant(Str, null));
         result = b.NewLocal(ctx.Names.Next(NameStems.IoResult), Int);
-        // the class's __IoCheckEc, or an object's method's own local function (EcEmitter.EmitIoCheckEc)
+        // the class's __IoCheckEc, or an object's method's own local function (DeclarativeDispatchEmitter.EmitIoCheckEc)
         body.Add(b.LocalDecl(result, dispatch.UseMachineryCall(b, ctx.RequiredTree("SequentialIoEmitter: an input-output statement").Self, "__IoCheckEc",
             [Str, Flag, Flag, Flag, Int, Int, Str, Str, Flag], Int,
             key, b.Constant(Flag, atEnd), b.Constant(Flag, invalidKey), b.Constant(Flag, onException), names(), located(), stmt, loc,
@@ -324,9 +324,9 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// <summary>⛔ A FATAL I-O STATUS ON A FILE THIS ELEMENT DOES NOT DESCRIBE:
     /// the file of another element's APPLY COMMIT clause whose COMMIT or ROLLBACK the medium refused, named at run
     /// time by <paramref name="key"/>. Its EC-I-O condition is raised through <c>__IoCheckEc</c> when checking for
-    /// it is enabled at the statement for it: by a directive that names no file (<see cref="EcEmitter.IoChecksFor"/> of no
+    /// it is enabled at the statement for it: by a directive that names no file (<see cref="EcState.IoChecksFor"/> of no
     /// file) or, when this element can name the file (<paramref name="named"/>, a container's GLOBAL file), by the
-    /// directives that name it too (<see cref="EcEmitter.IoChecksFor"/> of the file; §2023:7.3.25.4 GR6/GR8: "if file-name-1 is
+    /// directives that name it too (<see cref="EcState.IoChecksFor"/> of the file; §2023:7.3.25.4 GR6/GR8: "if file-name-1 is
     /// specified, checking is enabled only for exception conditions associated with that file-name"). Item 8's ROLLBACK
     /// is emitted in both arms (<see cref="Item8Applies"/>).
     /// <para>⛔ THIS ELEMENT'S FORMAT 1 DECLARATIVES APPLY TO THE FOREIGN FILE WITH OR WITHOUT CHECKING.
@@ -345,7 +345,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     {
         var b = ctx.RequiredTree("an input-output statement").Builder;
         using var family = b.Family(EmitFamily.FileInputOutput);
-        if (ec.IoChecksFor(named) is not { Any: true } checks)
+        if (ecState.IoChecksFor(named) is not { Any: true } checks)
         {
             var question = EmitItem8Question(b, key, b.Constant(Flag, false), out var item8);
             if (!ctx.Element.UseDecls)
@@ -371,7 +371,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// WITH LOCATION names at the statement (§2023:7.3.25.4 GR6/GR8)? Only then does the refusal of that file need its own arm
     /// (<see cref="EmitForeignFileIoCheck"/> with <c>named</c>); otherwise the unnamed foreign arm is byte-identical.</summary>
     public bool ForeignFileCheckedApart(FileModel file) =>
-        !ec.IoChecksFor(file).SameAs(ec.IoChecksFor(null));
+        !ecState.IoChecksFor(file).SameAs(ecState.IoChecksFor(null));
 
     /// <summary>⛔ THE ONE RENDERING OF DOC-A.1-103's ABNORMAL TERMINATION: a FATAL I-O status
     /// (§2023:9.1.13.1) on a file whose unsuccessful statement nothing covered ends the run unit through
@@ -429,15 +429,12 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// </list>
     /// Both amounts narrow to the <c>long</c> through the saturating <c>CobolNum.Position</c> (<see cref="NumNodes.HostInt64"/>): an <c>(int)</c> cast would make 4294967297 ONE
     /// re-attempt and turn [2^31, 2^32) negative, which GR4 a) then screened as "negative".</summary>
-    public (FileRetryKind Kind, EmitExpr Amount) Retry(EmitBuilder b, RetrySpec? retry) => retry switch
+    public (FileRetryKind Kind, EmitExpr Amount) Retry(EmitBuilder b, RetrySpec? retry) => (retry?.Kind ?? FileRetryKind.None, retry switch
     {
-        null => (FileRetryKind.None, NoRetryAmount(b)),
-        { Kind: RetryKind.Forever } => (FileRetryKind.Forever, NoRetryAmount(b)),
-        { Kind: RetryKind.Seconds } => (FileRetryKind.Seconds, retry.Amount is { } seconds
-            ? NumericRenderer.HostInt64Node(num.Render(seconds, ReceiverContext.None)) : NoRetryAmount(b)),
-        _ => (FileRetryKind.Times, retry.Amount is { } times
-            ? new NumNodes(b).HostInt64(NumericRenderer.AlignRoundedUpNode(num.Render(times, ReceiverContext.None))) : NoRetryAmount(b)),
-    };
+        { Kind: FileRetryKind.Seconds, Amount: { } seconds } => NumericRenderer.HostInt64Node(num.Render(seconds, ReceiverContext.None)),
+        { Kind: FileRetryKind.Times, Amount: { } times } => new NumNodes(b).HostInt64(NumericRenderer.AlignRoundedUpNode(num.Render(times, ReceiverContext.None))),
+        _ => NoRetryAmount(b),
+    });
 
     /// <summary>The amount of a RETRY phrase that states none (no phrase, FOREVER): zero.</summary>
     private static EmitExpr NoRetryAmount(EmitBuilder b) => b.Constant(new PrimitiveType(Primitive.Int64), 0L);

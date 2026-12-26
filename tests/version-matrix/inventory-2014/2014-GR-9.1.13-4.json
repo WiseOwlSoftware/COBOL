@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-9.1.13-4",
  "rule-digest": "614e339f77b8",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#IoCheckBody; src/WiseOwl.Cobol.Lowering/Verbs/IoStatusClass.cs#InvalidKey",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DeclarativeDispatchEmitter.cs#IoCheckBody; src/WiseOwl.Cobol.Lowering/Verbs/IoStatusClass.cs#InvalidKey",
  "test-ref": "conformance:cases/9.1@2002-Files/2002-GR-9_1_13-4",
  "notes": "§2014:9.1.13 GR4: the run would abort or print NOT INVALID if broken. Arms: control to the end of the statement (AFTER READ 23); NOT INVALID KEY ignored (same case)."
 }

@@ -7,6 +7,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Runtime.IO;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
@@ -100,7 +101,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBindCont
     /// released record stored into it as characters, and a variable-length FILE (<see cref="FileModel.RecordSizeVaries"/>: RECORD VARYING or the implied variable format) releases a size the leaf-vector path ignores, so none
     /// of the three is admitted. A USING, GIVING or MERGE file transfers the record as the file carries it, each pointer or
     /// message-tag leaf as its 8-position token: USING decodes it into the SD record
-    /// (<c>SortEmitter.EmitInputFile</c>) and GIVING writes the stored image, which is that token.</summary>
+    /// (<c>SortTransferEmitter.EmitInputFile</c>) and GIVING writes the stored image, which is that token.</summary>
     private static bool SortRecordCarriesSlots(FileModel file) =>
         file.Records.Count == 1 && !file.SameRecordAreaPeers.Any() && !file.RecordSizeVaries
         && ActivationCrossing.LeafCarried(file.Records[0]) && file.Records[0].TransferImageCapable;
@@ -300,7 +301,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBindCont
     /// <summary>Map a USING/GIVING file list to <see cref="FileModel"/>s. Each shall be an FD file — never an SD
     /// (ISO §2023:14.9.40.3 SR8) — of ANY organization: the implicit OPEN/READ/WRITE/CLOSE of GR12/GR15 run through the
     /// runtime file facade, which dispatches to the sequential, relative and indexed connectors alike
-    /// (<c>SortEmitter</c>). A relative or indexed file is admitted when its access mode is not
+    /// (<c>SortTransferEmitter</c>). A relative or indexed file is admitted when its access mode is not
     /// RANDOM (§2023:12.4.5.5.2 SR1 for USING and GIVING; §2023:14.9.40.3 SR12 / §2023:14.9.24.3 SR13 for USING).</summary>
     /// <remarks>The name resolves through the ONE statement file-name resolution, <c>ResolveFile</c>, which also
     /// refuses a REPORT file with the statement's own restatement of §2023:13.4.5.3 SR9 — SORT §2023:14.9.40.3 SR8 / MERGE

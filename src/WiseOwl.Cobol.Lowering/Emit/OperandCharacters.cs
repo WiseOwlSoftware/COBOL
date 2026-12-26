@@ -189,11 +189,14 @@ internal sealed class OperandCharacters(NumericRenderer num)
         NumX x = num.Render(expr, ReceiverContext.None, keepWide: true);
         var sign = b.Constant(Bool, deSign);
         var comma = b.Constant(Bool, num.UnitDecimalPointIsComma);
-        if (x.Real) return K.FloatDisplay(x.Node);
-        if (x.Dec) return b.Call(RuntimeRefs.CobolDec.ToFunctionText, x.Node, sign, comma);
-        if (x.Wide) return b.Call(RuntimeRefs.NumericText.FormatWideFunctionText, null, x.Node, b.Constant(Int, x.Scale), sign, comma);
-        if (x.Exact) return b.Call(RuntimeRefs.NumericText.FormatExactFunctionText, null, x.Node, sign, comma);
-        return b.Call(RuntimeRefs.NumericText.FormatFunctionText, null, K.W(x.Node), b.Constant(Int, x.Scale), sign, comma);
+        return x.Carrier switch
+        {
+            Binary64Carrier => K.FloatDisplay(x.Node),
+            SdidiCarrier => b.Call(RuntimeRefs.CobolDec.ToFunctionText, x.Node, sign, comma),
+            WideCarrier => b.Call(RuntimeRefs.NumericText.FormatWideFunctionText, null, x.Node, b.Constant(Int, x.Scale), sign, comma),
+            ExactCarrier => b.Call(RuntimeRefs.NumericText.FormatExactFunctionText, null, x.Node, sign, comma),
+            ScaledCarrier or UnsignedWideCarrier => b.Call(RuntimeRefs.NumericText.FormatFunctionText, null, K.W(x.Node), b.Constant(Int, x.Scale), sign, comma),
+        };
     }
 
     /// <summary>THE CURRENT RECORD's character image — the sending operand of a <c>READ … INTO</c> /

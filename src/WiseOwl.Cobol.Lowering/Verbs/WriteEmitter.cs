@@ -56,7 +56,7 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
         var extents = io.Released.SentExtents(wr.Record);
         int entry = io.Registration.NamedRecordEntry(wr.File, wr.Record, wr.FilePhrase) ?? RecordFormat.BySelectWhen;
         body.Add(b.Do(b.Call(write, null, name, image, Length(),
-            FileOperands.EnumArg(b, write, 3, FileOperands.Lock(wr.Lock)), FileOperands.EnumArg(b, write, 4, retryKind), retryAmount,
+            FileOperands.EnumArg(b, write, 3, wr.Lock), FileOperands.EnumArg(b, write, 4, retryKind), retryAmount,
             io.Registration.LinageArg(b, wr.File), AdvanceArg(b, wr),
             extents ?? b.Constant(types[8], null),
             b.Constant(types[9], FileModel.IsNationalRecord(wr.Record.Item)), b.Constant(types[10], entry),
@@ -185,7 +185,7 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
         var extents = io.Released.SentExtents(rw.Record);
         int entry = io.Registration.NamedRecordEntry(rw.File, rw.Record, rw.FilePhrase) ?? RecordFormat.BySelectWhen;
         body.Add(b.Do(b.Call(rewrite, null, name, image, Length(),
-            FileOperands.EnumArg(b, rewrite, 3, FileOperands.Lock(rw.Lock)), FileOperands.EnumArg(b, rewrite, 4, retryKind), retryAmount,
+            FileOperands.EnumArg(b, rewrite, 3, rw.Lock), FileOperands.EnumArg(b, rewrite, 4, retryKind), retryAmount,
             extents ?? b.Constant(types[6], null),
             b.Constant(types[7], FileModel.IsNationalRecord(rw.Record.Item)), b.Constant(types[8], entry),
             ReleasedRecordEmitter.ImplicitRecordArg(b, rewrite, 9, rw.File, rw.Record))));

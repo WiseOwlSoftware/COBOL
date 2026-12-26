@@ -2,7 +2,7 @@
  "rule-id": "2014-FMT-13.18.18.1",
  "rule-digest": "82df8aa6aaba",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolValidation.g4#validateDestinationClause; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ScreenEntry; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#BindElement",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolValidation.g4#validateDestinationClause; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidationClauseScreen.cs#ScreenEntry; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#BindElement",
  "test-ref": "conformance:cases/13.18.18@2014-DESTINATION-clause/2014-FMT-13_18_18_1; conformance:cases/13.16.17@2002-DESTINATION-clause/2002-FMT-13_16_17_1; conformance:cases/13.16.16@2002-DEFAULT-clause/2002-GR-13_16_16_3-1-2",
  "notes": "§2014:13.18.18.1. Arms: IS written with two identifiers: 2002-FMT-13_16_17_1; IS omitted: 2002-GR-13_16_16_3-1-2; no identifier: this case."
 }

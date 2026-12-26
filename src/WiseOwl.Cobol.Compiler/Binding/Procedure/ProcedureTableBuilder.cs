@@ -529,7 +529,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
             // extent §2023:14.4.2 fixes at the next section header or END DECLARATIVES. The range is taken whole;
             // nothing inspects paragraph shape to shorten it.
             _declaratives.Add(new BoundDeclarative(
-                name, info.Range, s.Files, s.ModeIndex, s.Global, s.Report, s.EcEntries, s.Eo));
+                name, info.Range, s.Files, s.Mode, s.Global, s.Report, s.EcEntries, s.Eo));
     }
 
     // ── X3.23-1985 USE FOR DEBUGGING (VCR Table 7 row 7.17) ────────────────────────────────────────────────

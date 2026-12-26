@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.4.2.8.3-3",
  "rule-digest": "76721add2db4",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTable.cs#ResolveSuperCalls; src/WiseOwl.Cobol.Lowering/Verbs/OoClassMembers.cs#SuperCall; src/WiseOwl.Cobol.Model/Binding/Model/OoClassSymbol.cs#SuperSearchMethods; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PredefinedObjectRules.cs#OoPredefinedSearchRoot",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTable.cs#ResolveSuperCalls; src/WiseOwl.Cobol.Lowering/Verbs/MethodCallNodes.cs#SuperCall; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PredefinedObjectRules.cs#OoPredefinedSearchRoot; src/WiseOwl.Cobol.Model/Binding/Model/OoClassSymbol.cs#SuperSearchMethods",
  "test-ref": "conformance:cases/8.4.3.8-SELF-and-SUPER/l1c28_self_super_invoking_object; conformance:cases/8.4.2.8@2002-SELF-AND-SUPER/pb5580_super_reaches_shadowed_method",
  "notes": "§2014:8.4.2.8.3 GR3. SUPER skips the containing class and its subclasses on an object of a subclass (l1c28) and along multiple-inheritance lineages (pb5580_super_reaches_shadowed_method). Both run at 2014. retired-witness: src/WiseOwl.Cobol.Model/Binding/Model/OoClassSymbol.cs#SuperSearchAnswer (SuperSearchAnswer is now OoClassSymbol.SuperSearchMethods (kb/Work PB7884)) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoPredefinedSearchRoot (kb/Work PB2303 split the class into one binder per question; the member moved to the file the row cites now)"
 }

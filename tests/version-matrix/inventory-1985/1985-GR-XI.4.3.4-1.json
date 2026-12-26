@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-XI.4.3.4-1",
  "rule-digest": "e5b2f8e1b5db",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindReturn; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitReturn; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#ImageInto",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindReturn; src/WiseOwl.Cobol.Lowering/Verbs/ReleaseReturnEmitter.cs#EmitReturn; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#ImageInto",
  "test-ref": "conformance:cases/XI.4.3@1985-RETURN-STATEMENT/g85_f27_03",
  "notes": "§1985:XI.4.3.4 GR1: \"When the logical records in a file are described with more than one record description, these records automatically share the same storage ...\" Observed at --std 85: the record returned was read through both descriptions (KC of SRB, SRA); the rest is undefined by the rule. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-14.9.34.4-2).",
  "next": {

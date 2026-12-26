@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-13.16.17.2-1",
  "rule-digest": "6666853657f5",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ScreenEntry; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MoveBinder.cs#ScreenImplicitMove",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidationClauseScreen.cs#ScreenEntry; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MoveBinder.cs#ScreenImplicitMove",
  "test-ref": "conformance:cases/13.16.17@2002-DESTINATION-clause/2002-SR-13_16_17_2-1-2",
- "notes": "§2002:13.16.17.2 SR1. Refused at 2002 with COBOL0819 at line 10 citing §2002:13.16.17.2 SR1 and Table 17; control (alphabetic subject) runs. ValidateBinder.ScreenEntry screens the implicit move through MoveBinder.ScreenImplicitMove."
+ "notes": "§2002:13.16.17.2 SR1. Refused at 2002 with COBOL0819 at line 10 citing §2002:13.16.17.2 SR1 and Table 17; control (alphabetic subject) runs. ValidationClauseScreen.ScreenEntry screens the implicit move through MoveBinder.ScreenImplicitMove."
 }

@@ -78,11 +78,11 @@ internal sealed partial class PlaceTree
     /// name to the qualified name of the program class that declares it (<c>TreeEmission.ProfileOwners</c>): the unit's own class, or a containing program's for a GLOBAL item.
     /// <paramref name="referenceBridges"/> are the members of the class that alias a containing program's storage by reference (its GLOBAL bridges): a root or an index cell
     /// of that name is the variable the bridge's getter returns, never a field of the class (kb/Work PB6902). <paramref name="cellProperties"/>
-    /// are the cells that are properties of the class rather than fields (an EXTERNAL area's run-unit cell, a BASED item's dereferencing cell; <c>OoEmitter.CellProperties</c>): a
+    /// are the cells that are properties of the class rather than fields (an EXTERNAL area's run-unit cell, a BASED item's dereferencing cell; <c>ObjectCellEmitter.CellProperties</c>): a
     /// root of that name is the value its getter returns, which is no place. <paramref name="containerClasses"/> are the qualified names of the
     /// unit's containing programs' classes, nearest first: the classes a walk out through <see cref="MemberNames.OuterField"/> passes (<see cref="ReportEngine"/>).
     /// <paramref name="pointerFields"/> are the implicit data-address pointers of the unit's BASED items (<c>ManagedPointer</c> fields of the class), each to whether it is static
-    /// (<c>OoEmitter.PointerFieldStatics</c>): the members a <see cref="PositionPointerOffset"/> reads.</summary>
+    /// (<c>ObjectCellEmitter.PointerFieldStatics</c>): the members a <see cref="PositionPointerOffset"/> reads.</summary>
     public PlaceTree(EmitBuilder builder, NameAllocator names, string selfType, Func<string, bool> isStaticMember,
         IReadOnlyDictionary<string, string> profileOwners, IReadOnlySet<string> referenceBridges,
         IReadOnlyDictionary<string, bool> cellProperties, IReadOnlyList<string> containerClasses, IReadOnlyDictionary<string, bool> pointerFields)
@@ -445,7 +445,7 @@ internal sealed partial class PlaceTree
             : RuntimeRefs.StorageCell.ReceivedBits_ReadOnlySpan_Int64_Int64_Int32, areaCell, _b.SpanInit(Long, path.ToImmutable()), offset, width)));
     }
 
-    /// <summary>⛔ A BOUNDARY COPY OF A GROUP'S WHOLE IMAGE (<c>CallArgumentNodes.BoundaryCopy</c>: the write half of a BY REFERENCE argument's view or universal box, and a
+    /// <summary>⛔ A BOUNDARY COPY OF A GROUP'S WHOLE IMAGE (<c>BoundaryImages.BoundaryCopy</c>: the write half of a BY REFERENCE argument's view or universal box, and a
     /// formal's copy-in; <paramref name="v"/> is the group's full allocation, an occurs-depending wrapper unwrapped): the activated element's image of the whole group, stored
     /// through the view's window WITHOUT recording a receiving reference (<see cref="Received"/>). The image covers every position of the group whichever ones the activated
     /// element stored into, so recording it would make a store into one occurrence a reference to all of them; the activated element's own references were recorded on its own

@@ -76,9 +76,9 @@ internal static class FileEntryIdentity
         string? primeKey = f.RecordKeyOperand is { } rk ? ClauseKey(rk.Name, f.RecordKeySource, f.PrimeKey?.Item, f.RecordKeySubscripts) : null;
         return
         [
-            new("OPT", "the OPTIONAL phrase", $"{f.Optional}"),
-            new("ASSIGN", "the ASSIGN clause", f.AssignTarget.ToUpperInvariant()),
-            new("USING", "the ASSIGN clause's USING phrase",
+            new("OPT", "the OPTIONAL phrase", f.ClauseOrEntryAt(FileControlClause.Optional), $"{f.Optional}"),
+            new("ASSIGN", "the ASSIGN clause", f.ClauseOrEntryAt(FileControlClause.Assign), f.AssignTarget.ToUpperInvariant()),
+            new("USING", "the ASSIGN clause's USING phrase", f.AssignUsingAt.IsSet ? f.AssignUsingAt : f.ClauseOrEntryAt(FileControlClause.Assign),
                 CobolNames.UpperFold(string.Join(" OF ", new[] { f.AssignUsingOperand?.Name ?? "" }.Concat(f.AssignUsingOperand?.Qualifiers ?? [])))),
             // c) "Either the STANDARD-1 phrase or a consistent value of feature-name-1" (§1985:VII.2.8.4 GR6: "the same
             // specifications"): the clause's WRITTEN arm, STANDARD-1 or the implementor-name, which names its method one to one
@@ -89,26 +89,26 @@ internal static class FileEntryIdentity
             // carried beside the fingerprint (Of leaves it out) as the descriptor's own RecordDelimiter. An omitted RESERVE is
             // the implementor's one area, which RESERVE 1 AREA writes (§1985:VII.2.9.3 GR1, A.1 item 164): an equality, read as
             // the effective value. The organization and the access mode are read the same way.
-            new("DELIM", "the RECORD DELIMITER clause", f.RecordDelimiter, OmittedAgrees: true),
-            new("RESERVE", "the RESERVE clause", $"{f.ReserveAreas ?? DefaultReserveAreas}"),
-            new("ORG", "the organization", $"{f.Organization}"),
-            new("ACC", "the access mode", $"{f.AccessMode}"),
-            new("COLL", "the COLLATING SEQUENCE clauses", $"{fileColl};{keyColl}"),
+            new("DELIM", "the RECORD DELIMITER clause", f.ClauseOrEntryAt(FileControlClause.RecordDelimiter), f.RecordDelimiter, OmittedAgrees: true),
+            new("RESERVE", "the RESERVE clause", f.ClauseOrEntryAt(FileControlClause.Reserve), $"{f.ReserveAreas ?? DefaultReserveAreas}"),
+            new("ORG", "the organization", f.ClauseOrEntryAt(FileControlClause.Organization), $"{f.Organization}"),
+            new("ACC", "the access mode", f.ClauseOrEntryAt(FileControlClause.AccessMode), $"{f.AccessMode}"),
+            new("COLL", "the COLLATING SEQUENCE clauses", f.ClauseOrEntryAt(FileControlClause.CollatingSequence), $"{fileColl};{keyColl}"),
             // ⛔ A KEY CLAUSE REFUSED WHERE IT IS WRITTEN SPECIFIES NO KEY TO AGREE WITH: its entry is
             // UNDECIDED (null in Entries), which agrees with any one entry of the other describer, so the refusal is not reported a
             // second time as a disagreement, while every key the entry did specify is still compared.
-            new("KEY", "the RECORD KEY clause", primeKey ?? "", Entries: primeKey is null ? [] : [f.PrimeKeyClauseRefused ? null : primeKey]),
-            new("ALT", "the ALTERNATE RECORD KEY clauses",
+            new("KEY", "the RECORD KEY clause", f.ClauseOrEntryAt(FileControlClause.RecordKey), primeKey ?? "", Entries: primeKey is null ? [] : [f.PrimeKeyClauseRefused ? null : primeKey]),
+            new("ALT", "the ALTERNATE RECORD KEY clauses", f.ClauseOrEntryAt(FileControlClause.AlternateRecordKey),
                 // §2023:12.4.5.3 GR1k and §1985:IX.2.3.4 GR1 name the alternate keys' number, descriptions and DUPLICATES
                 // phrases, not their order, and §1985:IX.2.3.3 SR1 lets the clauses appear in any order: sorted like COLL.
                 string.Join(",", f.AlternateKeyNames.Select(a => AlternateEntry(f, a)).Order(StringComparer.Ordinal)),
                 Entries: [.. f.AlternateKeyNames.Select(a => a.ClauseRefused ? null : AlternateEntry(f, a))]),
-            new("SHARE", "the sharing mode", $"{f.Sharing}"),
-            new("LOCK", "the lock mode", f.LockMode is { } lm ? $"{lm.Kind},{lm.Multiple}" : ""),
+            new("SHARE", "the sharing mode", f.ClauseOrEntryAt(FileControlClause.Sharing), f.Sharing is { } sharing ? $"{sharing}" : "None"),
+            new("LOCK", "the lock mode", f.ClauseOrEntryAt(FileControlClause.LockMode), f.LockMode is { } lm ? $"{lm.Kind},{lm.Multiple}" : ""),
             // §1985:VII.2.7.4 GR6 / §2002:12.3.4.3 GR1h) "The same specification of the PADDING CHARACTER clause": literal-1's character, or data-name-1's corresponding external data item (its identity, the
             // RELATIVE KEY rule's reading of "the same"). Empty where no clause is written, so the editions that have no
             // such clause (2014 and later) compare equal.
-            new("PAD", "the PADDING CHARACTER clause", f.Padding switch
+            new("PAD", "the PADDING CHARACTER clause", f.ClauseOrEntryAt(FileControlClause.PaddingCharacter), f.Padding switch
             {
                 null => "",
                 { DataName: { } pn } p => "@" + (p.Item?.ExternalItemIdentity(p.Occurrence)?.Key ?? CobolNames.UpperFold(pn.Name)),

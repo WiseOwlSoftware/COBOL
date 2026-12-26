@@ -2,7 +2,7 @@
  "rule-id": "2002-AR-15.56.2-3",
  "rule-digest": "8bfcc8943518",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/NumvalFunctions.cs#NumvalFDec; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#CommaFlag",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/FunctionSettings.cs#CommaFlag; src/WiseOwl.Cobol.Runtime/Intrinsics/NumvalFunctions.cs#NumvalFDec",
  "test-ref": "conformance:cases/15.69.3-Argument-rules/numvalf_decimal_comma_and_spaces; conformance:cases/15.56@2002-NUMVAL-F-FUNCTION/2002-AR-15_56_2-3",
  "notes": "§2002:15.56.2 AR3: \"The character period in argument-1 represents the decimal separator\". Observed at --std 2002: with DECIMAL-POINT IS COMMA the values, signs (CR, DB, minus) and embedded spaces are read as derived. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (AR-15.69.3-4).",
  "next": {

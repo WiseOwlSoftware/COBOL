@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-13.16.60.2-3",
  "rule-digest": "b7b30deb4ad0",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ScreenStatusTarget; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ScreenStatusOperands",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidationClauseScreen.cs#ScreenStatusTarget; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidationClauseScreen.cs#ScreenStatusOperands",
  "test-ref": "conformance:cases/13.18.62-VALIDATE-STATUS/pb5577-validate-status-not-validated; conformance:cases/13.16.60@2002-VALIDATE-STATUS-clause/2002-SR-13_16_60_2-3; conformance:cases/13.18.62-VALIDATE-STATUS/pb7890-status-of-a-copy-not-validated; conformance:cases/13.18.62-VALIDATE-STATUS/pb7890_validate_status_in_type; conformance:cases/13.18.62-VALIDATE-STATUS/pb7897-status-for-a-renames-entry; conformance:cases/13.18.62-VALIDATE-STATUS/pb7897_status_for_the_renamed_items",
  "notes": "§2002:13.16.60.2 SR3 'shall be the operand of a VALIDATE statement, or shall be subordinate to such an item'. ScreenStatusTarget records each identifier-2 and ScreenStatusOperands (called from CompilationGroupBinder once the whole compilation group is bound) refuses an item no VALIDATE references. pb5577-validate-status-not-validated (refuse-at includes 2002) refused at --std 2002 with COBOL9097 citing §2002:13.16.60.2 SR3; control 2002-SR-13_16_60_2-3 (identifier-2 NUM subordinate to the VALIDATE operand REC) passes (E). kb/Work PB7890: asked of each entry a type describes, never of the type declaration. kb/Work PB7897: a level 66 entry, which no VALIDATE statement may reference and which is subordinate to nothing, is refused."
 }

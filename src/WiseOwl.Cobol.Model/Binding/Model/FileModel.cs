@@ -10,9 +10,6 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// relative/indexed are later G5 slices (registered loud).</summary>
 public enum FileOrganization { Sequential, LineSequential, Relative, Indexed }
 
-/// <summary>The access mode (ISO §2023:12.4.5.3). Sequential is the default and the only mode the sequential slice needs.</summary>
-public enum FileAccessMode { Sequential, Random, Dynamic }
-
 /// <summary>The reasons a file cannot be OPENed in the extend mode, one flag per cause (<see cref="FileModel.ExtendRefusals"/>): the
 /// causes the OPEN statement's syntax rule names, each of which draws its own diagnostic.</summary>
 [Flags]
@@ -27,15 +24,10 @@ public enum ExtendRefusal
     MultipleFileReel = 4,
 }
 
-/// <summary>The SHARING mode (ISO §2023:12.4.5.15 / §2023:14.9.27): how OTHER file connectors may access this file while
-/// it is open. <c>None</c> = the implementor default (WiseOwl COBOL: ALL OTHER). NoOther = exclusive.</summary>
-public enum SharingMode { None, AllOther, NoOther, ReadOnly }
-
-/// <summary>The LOCK MODE granularity (ISO §2023:12.4.5.9): MANUAL (locks acquired only by an explicit WITH LOCK) vs
-/// AUTOMATIC (a READ locks the record). <see cref="Multiple"/> = WITH LOCK ON MULTIPLE RECORDS (else single —
+/// <summary>The LOCK MODE clause as written (ISO §2023:12.4.5.9): <paramref name="Kind"/> is MANUAL or AUTOMATIC (an entry with
+/// no clause has no <see cref="LockModeInfo"/>), and <paramref name="Multiple"/> is WITH LOCK ON MULTIPLE RECORDS (else single:
 /// any I-O except START releases the prior lock, §2023:12.4.5.9.4 GR6).</summary>
-public enum LockKind { None, Manual, Automatic }
-public sealed record LockModeInfo(LockKind Kind, bool Multiple);
+public sealed record LockModeInfo(FileLockMode Kind, bool Multiple);
 
 /// <summary>Which I-O-CONTROL SAME clause format (ISO §2023:12.4.6.4.2): Format 1 <c>SAME AREA</c> (file-area), Format 2
 /// <c>SAME RECORD AREA</c> (record-area), Format 3 <c>SAME SORT AREA</c> / <c>SAME SORT-MERGE AREA</c>
@@ -390,20 +382,20 @@ public sealed class FileModel
     /// entry (<c>FileControlKeyRules</c>, §2023:12.4.5.2 SR13).</summary>
     public bool AccessModeWritten { get; set; }
 
-    /// <summary>The source position of the ACCESS MODE clause.</summary>
-    public WiseOwl.Cobol.Editions.DiagnosticCursor AccessModeAt { get; set; }
-
     /// <summary>True for a SELECT OPTIONAL file.</summary>
     public bool Optional { get; set; }
 
-    /// <summary>Everything the file control entry wrote beyond <c>SELECT file-name-1 ASSIGN …</c> — the OPTIONAL phrase,
-    /// then each clause other than ASSIGN, in source order — as written, with its position; empty when the entry is
-    /// exactly SELECT and ASSIGN. It is the 1985 sort-merge entry's one question: §1985:XI.2.3.2 prints
+    /// <summary>What the file control entry writes after SELECT and beside file-name-1: the OPTIONAL phrase, then each clause, in source
+    /// order, as written and where. A rule about a clause stands at it (<see cref="ClauseOrEntryAt(FileControlClause)"/>).</summary>
+    public List<WrittenFileControlClause> WrittenClauses { get; } = [];
+
+    /// <summary>Everything the file control entry wrote beyond <c>SELECT file-name-1 ASSIGN …</c>: the <see cref="WrittenClauses"/> other than
+    /// ASSIGN; none when the entry is exactly SELECT and ASSIGN. It is the 1985 sort-merge entry's one question: §1985:XI.2.3.2 prints
     /// <c>SELECT file-name-1 ASSIGN TO …</c> and nothing else, and §1985:XI.2.3.3 SR2 says "only the ASSIGN clause is
     /// permitted to follow file-name-1" (<c>FileControlKeyRules</c>). Every clause counts,
     /// including the ones no 2023 format carries (PADDING CHARACTER), so it is captured as written rather than
     /// re-derived from the per-clause facts.</summary>
-    public List<(string Written, WiseOwl.Cobol.Editions.DiagnosticCursor At)> BeyondAssign { get; } = [];
+    public IEnumerable<WrittenFileControlClause> BeyondAssign => WrittenClauses.Where(static c => c.Kind != FileControlClause.Assign);
 
     /// <summary>The ASSIGN clause's refusals that are rules of the entry's FORMAT rather than of one operand's lexical shape —
     /// a figurative constant as literal-1 (§2023:12.4.5.2 SR4) and a list the SR5 determination does not allow
@@ -519,6 +511,10 @@ public sealed class FileModel
     /// standing and, from a post-build or group-level pass, prints the diagnostic with no file and line.</summary>
     public WiseOwl.Cobol.Editions.DiagnosticCursor ClauseOrEntryAt(WiseOwl.Cobol.Editions.DiagnosticCursor clause) =>
         clause.IsSet ? clause : EntryAt;
+
+    /// <summary>Where a rule about the clauses of <paramref name="kind"/> reports: at the first of them this entry writes, else at the entry.</summary>
+    public WiseOwl.Cobol.Editions.DiagnosticCursor ClauseOrEntryAt(FileControlClause kind) =>
+        ClauseOrEntryAt(WrittenClauses.Find(c => c.Kind == kind)?.At ?? default);
 
     /// <summary>The source position of the file description entry (FD) or sort-merge file description entry (SD), set with
     /// <see cref="HasFd"/>: where a rule about that entry reports. The file control entry is another entry, in another
@@ -824,9 +820,10 @@ public sealed class FileModel
     /// there is nothing for these rules to speak about.</summary>
     public WiseOwl.Cobol.Editions.DiagnosticCursor RecordClauseAt { get; set; }
 
-    /// <summary>The SHARING clause mode (ISO §2023:12.4.5.15; <see cref="SharingMode.None"/> = the implementor default).
-    /// An OPEN SHARING phrase overrides it per-OPEN (§2023:14.9.27; carried on the bound OPEN).</summary>
-    public SharingMode Sharing { get; set; } = SharingMode.None;
+    /// <summary>The SHARING clause mode (ISO §2023:12.4.5.15), or null when the entry writes no clause: the implementor then
+    /// defines the sharing mode (§2023:9.1.15). An OPEN SHARING phrase overrides it per-OPEN (§2023:14.9.27; carried on
+    /// the bound OPEN).</summary>
+    public FileSharing? Sharing { get; set; }
 
     /// <summary>The LOCK MODE clause (ISO §2023:12.4.5.9), or null when absent (locking off — the single-run-unit
     /// default is no record locking).</summary>
@@ -1235,7 +1232,7 @@ public sealed class FileModel
     /// (§2023:14.9.24.4 GR13a) names file-name-4; the printed name is a slip of the standard, so the GIVING side reads the
     /// record descriptions of the GIVING file.</para>
     /// <para>⚠ arm b) (several record descriptions WITH a SELECT WHEN clause, the clause choosing the description) is decided at RUN time —
-    /// <c>SortEmitter.ShortRecordFillNational</c> asks <c>CobolFile.SelectedRecordIsNational</c> of the record being transferred, because the
+    /// <c>SortTransferEmitter.ShortRecordFillNational</c> asks <c>CobolFile.SelectedRecordIsNational</c> of the record being transferred, because the
     /// selected entry depends on the record (docs/conformance/3/D-SMF.md). This member answers every file that has no such
     /// selection.</para></summary>
     public bool ShortRecordFillNational => Records is [{ } only] && IsNationalRecord(only);

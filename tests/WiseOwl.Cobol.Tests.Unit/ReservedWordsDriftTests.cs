@@ -61,7 +61,10 @@ public sealed class ReservedWordsDriftTests
         Assert.True(onlyText.Count == 0 && onlyTable.Count == 0,
             $"the 85 flag and §1985:IV.8 differ: {onlyText.Count} only in the text (first: {onlyText.FirstOrDefault()}), {onlyTable.Count} only in "
             + $"the table (first: {onlyTable.FirstOrDefault()}); fix scripts/gen-reserved-words.ps1 and regenerate");
-        var gnuSourced = ReservedWords.Entries.Where(e => e.Provenance.Contains("GnuCOBOL 85", StringComparison.Ordinal)).Select(e => e.Word).ToList();
+        using var canonical = System.Text.Json.JsonDocument.Parse(File.ReadAllText(TestRepo.VersionMatrix("reserved-words.json")));
+        var gnuSourced = canonical.RootElement.GetProperty("words").EnumerateArray()
+            .Where(e => e.GetProperty("provenance").GetString()!.Contains("GnuCOBOL 85", StringComparison.Ordinal))
+            .Select(e => e.GetProperty("word").GetString()).ToList();
         Assert.True(gnuSourced.Count == 0, $"{gnuSourced.Count} row(s) name GnuCOBOL's 85 list as the 85 flag's source (first: {gnuSourced.FirstOrDefault()})");
     }
 

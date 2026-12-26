@@ -31,7 +31,7 @@ public sealed class RunUnitImplicitCloseDriftTests
 
     private static void RegisterIndexed(FileRegistry reg, string name, string host, FileSharing? sharing = null)
     {
-        reg.Registration.RegisterIndexed(name, host, recordWidth: 8, optional: false, accessMode: (int)KeyedAccess.Dynamic,
+        reg.Registration.RegisterIndexed(name, host, recordWidth: 8, optional: false, accessMode: FileAccessMode.Dynamic,
             primeKey: [new(0, 4)], varyMin: -1, varyMax: -1);
         if (sharing is { } s) reg.Sharing.RegisterSharing(name, s, FileLockMode.Manual, multiple: false);
     }

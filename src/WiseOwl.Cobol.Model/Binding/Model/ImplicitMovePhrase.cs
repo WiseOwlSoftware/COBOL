@@ -69,7 +69,7 @@ public sealed record ImplicitMovePhrase(string Statement, string Cite)
 
     /// <summary>The DEFAULT clause's establishment of a default value at the VALIDATE statement's stage one: §2023:13.18.17.3 SR2,
     /// "Literal-1 or the data item referenced by identifier-1 shall be valid as a sending operand for a MOVE statement specifying the subject of
-    /// the entry as the receiving operand". The validity is asked once per entry (<c>ValidateBinder.ScreenClauses</c>), so the move each VALIDATE
+    /// the entry as the receiving operand". The validity is asked once per entry (<c>ValidationClauseScreen.ScreenClauses</c>), so the move each VALIDATE
     /// binds takes <see cref="ValidityAskedByStatement"/>.</summary>
     public static readonly ImplicitMovePhrase ValidateDefault =
         new("a DEFAULT clause", "ISO §2023:13.18.17.3 SR2") { Cite2002 = "ISO §2002:13.16.16.2 SR2", Cite2014 = "ISO §2014:13.18.17.2 SR2" };

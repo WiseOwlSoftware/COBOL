@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.36.2-4",
  "rule-digest": "893067f962fc",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderFormattedDatetime",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/TextFunctionRenderer.cs#RenderFormattedDatetime",
  "test-ref": "conformance:cases/7.3.17-LEAP-SECOND/l1_fdt_argument3_time_form",
  "notes": "§2014:15.36.2 AR4. 0, 86399 and a fraction accepted (their lines); 86400 and -1 raise EC-ARGUMENT-FUNCTION (CAUGHT lines)."
 }

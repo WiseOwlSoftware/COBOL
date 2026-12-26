@@ -139,7 +139,7 @@ public static partial class DiagnosticCatalog
     // the name is never to be reused for anything else.
     // ⛔ `oo-based-in-class` (COBOL0899, "BASED data / ADDRESS OF in a class definition's data division is not
     // yet implemented") is DELETED: the OO type-halves now render the SAME BASED bridges and
-    // ADDRESS-OF cells the program class does (OoEmitter.PointerBackings), so no site can raise it. The NAME is
+    // ADDRESS-OF cells the program class does (ObjectCellEmitter.PointerBackings), so no site can raise it. The NAME is
     // retired and never reused.
     // ⛔ `oo-external-method-working-storage` (COBOL0899, "EXTERNAL on a method WORKING-STORAGE item is not yet
     // implemented") is DELETED (decision R62): a method's WORKING-STORAGE SECTION is illegal at

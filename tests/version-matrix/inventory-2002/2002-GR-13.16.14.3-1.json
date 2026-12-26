@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-13.16.14.3-1",
  "rule-digest": "a789812ee06e",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Reports/ReportColumnSpec.cs#ReportColumnSpec; src/WiseOwl.Cobol.Model/Binding/Bound/Reports/ReportFieldModel.cs#ReportFieldModel; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#FieldPlacements",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ReportLineEmitter.cs#FieldPlacements; src/WiseOwl.Cobol.Model/Binding/Bound/Reports/ReportColumnSpec.cs#ReportColumnSpec; src/WiseOwl.Cobol.Model/Binding/Bound/Reports/ReportFieldModel.cs#ReportFieldModel",
  "test-ref": "conformance:cases/13.18.14-COLUMN/l1c03_report_column_absent_not_printed; conformance:cases/13.16.14@2002-COLUMN-CLAUSE/2002-GR-13_16_14_3-1",
  "notes": "§2002:13.16.14.3 GR1: \"The COLUMN clause defines one or more printable items. If a COLUMN clause is not specified ...\" Observed: An entry without COLUMN prints nothing (a line of only such entries is blank), its neighbours stay in their columns. retired-witness: conformance:cases/13.18.14-COLUMN/l1c03_report_column_absent_not_printed (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
  "next": {

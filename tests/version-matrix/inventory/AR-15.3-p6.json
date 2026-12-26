@@ -2,7 +2,7 @@
  "rule-id": "AR-15.3-p6",
  "rule-digest": "a131a3f2b5f7",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicArgumentBinder.cs#TryBindAllArgument; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SubstituteBinder.cs#BindSubstitute; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/TrimBinder.cs#BindTrim; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#AllArgsExpr",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicArgumentBinder.cs#TryBindAllArgument; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SubstituteBinder.cs#BindSubstitute; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/TrimBinder.cs#BindTrim; src/WiseOwl.Cobol.Lowering/Emit/FunctionArgumentLists.cs#AllArgsExpr",
  "test-ref": "conformance:cases/8.4.2.3-Subscripts/pb62_all_subscript_runtime_ranges; conformance:cases/15.3-Arguments/pb4162_table_all_argument_held_for_order; conformance:cases/15.3-Arguments/pb5209_all_subscript_reference_modified; conformance:cases/15.3-Arguments/pb62-all-subscript-mod; conformance:cases/15.3-Arguments/pb7934_all_subscript_run_time_count; conformance:cases/15.3-Arguments/pb7934_present_value_run_time_count; conformance:cases/15.3-Arguments/pb7935_all_subscript_argument_1",
  "editions": "85,2002,2014,2023",
  "notes": "§2023:15.3. Arms: ALL accepted for a repeating argument (pb62 SUM=, pb4162); with qualifiers (pb5209 MAX (TE OF TT (ALL) (2:1))); in the place of argument-1 too, for the function's definition is what permits it (determination D-ALL-SUBSCRIPT-ARGUMENTS, docs/conformance/3; SUBSTITUTE, TRIM: kb/Work PB7935; CONCAT, PRESENT-VALUE: kb/Work PB7934); refused where no argument repeats (pb62-all-subscript-mod, COBOL1645).",

@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 // COBOL-85 (both verbs' phrases were complete by 1985); no edition gate applies. The post-85 deltas — class
 // national operands (a national receiver stores through the same image writer as an alphanumeric one), the zero-length-item rules (UNSTRING GR2 terminates before any other rule) and
 // dynamic-length SIZE (§2023:14.9.43.4 GR1) — are bound here and emitted by StringEmitter; the EC-OVERFLOW-STRING /
-// EC-OVERFLOW-UNSTRING names (2002+, GR8b / GR16b) are raised through EcEmitter.EmitOverflow; the ON/NOT ON
+// EC-OVERFLOW-UNSTRING names (2002+, GR8b / GR16b) are raised through ConditionRaiseEmitter.EmitOverflow; the ON/NOT ON
 // OVERFLOW control flow itself is edition-invariant.
 
 /// <summary>One STRING sending operand with its governing delimiter (ISO §2023:14.9.43.2): the DELIMITED phrase

@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.23.3-9",
  "rule-digest": "6eb623a789ab",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitMerge; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitInputClose",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitMerge; src/WiseOwl.Cobol.Lowering/Verbs/SortTransferEmitter.cs#EmitInputClose",
  "test-ref": "conformance:cases/14.6.3-Explicit-and-implicit-transfers-of-control/pb3511_sort_merge_procedure_ends_at_last_paragraph; conformance:cases/14.9.24-MERGE/pb1141_merge_using_close_after_output_procedure; conformance:cases/14.9.24-MERGE/l1c18_merge_key_order_ties",
  "notes": "§2014:14.9.23.3 GR9: the output procedure runs during the MERGE, ends at its last statement and control goes on after MERGE; RETURN receives the next record. A missing return mechanism changes the printed order."
 }

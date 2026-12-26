@@ -9,6 +9,7 @@ using WiseOwl.Cobol.Frontend.Parsing;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.IO;
 using Core = CobolParserCore;
 
 /// <summary>
@@ -89,16 +90,11 @@ public sealed class FileControlBinder
             // The entry's OWN position: §2023:12.4.5.1's required members and §2023:12.4.5.2 SR10 are violated by the
             // ABSENCE of a clause, so there is nothing else to point at.
             file.EntryAt = Edition.Cursor;
-            if (file.Optional) file.BeyondAssign.Add(("OPTIONAL", file.EntryAt));
-            foreach (var clauses in grp.fileControlClauses())
-            {
-                if (clauses.assignClause() is null)
-                {
-                    using var beyond = Edition.At(clauses);
-                    file.BeyondAssign.Add((WrittenSource.Of(clauses), Edition.Cursor));   // §1985:XI.2.3.3 SR2's subject
-                }
-                BindClause(file, clauses);
-            }
+            if (grp.OPTIONAL() is { Symbol: var optional })
+                file.WrittenClauses.Add(new(FileControlClause.Optional, "OPTIONAL", ExpansionToken.CursorOf(optional)));
+            foreach (var clause in grp.fileControlClauses())
+                if (BindClause(file, clause) is { } kind)
+                    file.WrittenClauses.Add(new(kind, WrittenSource.Of(clause), ExpansionToken.CursorOf(clause.Start)));
             ApplyRecordDelimiter(file, name);
             // §2023:12.4.5.2 SR12 — "If the LINE SEQUENTIAL phrase of the ORGANIZATION clause is specified, the RESERVE
             // clause shall not be specified". A clause-pair exclusion decidable from the entry alone,
@@ -147,23 +143,29 @@ public sealed class FileControlBinder
 
     /// <summary>One clause of a SELECT entry, read by the reader of its family. The clauses may stand in any order
     /// (§2023:12.4.5.2 SR1), so a rule that compares two of them waits for the whole entry (<see cref="BindFileControl"/>).</summary>
-    private void BindClause(FileModel file, Core.FileControlClausesContext clause)
+    /// <returns>Which clause it is; null for one the parser recovered from, which is none.</returns>
+    private FileControlClause? BindClause(FileModel file, Core.FileControlClausesContext clause)
     {
-        if (clause.assignClause() is { } assign) BindAssignClause(file, assign);
-        else if (clause.organizationClause() is { } organization) BindOrganizationClause(file, organization);
-        else if (clause.accessModeClause() is { } access) BindAccessModeClause(file, access);
-        else if (clause.fileStatusClause() is { } status) BindFileStatusClause(file, status);
-        else if (clause.recordKeyClause() is { } key) BindRecordKeyClause(file, key);
-        else if (clause.alternateKeyClause() is { } alternate) BindAlternateKeyClause(file, alternate);
-        else if (clause.relativeKeyClause() is { } relative) BindRelativeKeyClause(file, relative);
+        if (clause.assignClause() is { } assign) { BindAssignClause(file, assign); return FileControlClause.Assign; }
+        if (clause.organizationClause() is { } organization) { BindOrganizationClause(file, organization); return FileControlClause.Organization; }
+        if (clause.accessModeClause() is { } access) { BindAccessModeClause(file, access); return FileControlClause.AccessMode; }
+        if (clause.fileStatusClause() is { } status) { BindFileStatusClause(file, status); return FileControlClause.FileStatus; }
+        if (clause.recordKeyClause() is { } key) { BindRecordKeyClause(file, key); return FileControlClause.RecordKey; }
+        if (clause.alternateKeyClause() is { } alternate) { BindAlternateKeyClause(file, alternate); return FileControlClause.AlternateRecordKey; }
+        if (clause.relativeKeyClause() is { } relative) { BindRelativeKeyClause(file, relative); return FileControlClause.RelativeKey; }
         // The SHARING (§2023:12.4.5.15) and LOCK MODE (§2023:12.4.5.9) edition gates are VersionConformancePass's
         // (IoConstructGate.CheckSharingClause, VisitLockModeClause), which fire on the clause's presence.
-        else if (clause.sharingClause() is { } sharing) file.Sharing = MapSharing(sharing.sharingMode());
-        else if (clause.lockModeClause() is { } lockMode) file.LockMode = MapLockMode(lockMode);
-        else if (clause.fileCollatingSequenceClause() is { } collating) _host.FileCollating.CaptureFileCollating(file, collating);   // §2023:12.4.5.7
-        else if (clause.paddingCharacterClause() is { } padding) BindPaddingClause(file, padding);
-        else if (clause.fileReserveClause() is { } reserve) BindReserveClause(file, reserve);
-        else if (clause.recordDelimiterClause() is { } delimiter) BindRecordDelimiterClause(file, delimiter);
+        if (clause.sharingClause() is { } sharing) { file.Sharing = MapSharing(sharing.sharingMode()); return FileControlClause.Sharing; }
+        if (clause.lockModeClause() is { } lockMode) { file.LockMode = MapLockMode(lockMode); return FileControlClause.LockMode; }
+        if (clause.fileCollatingSequenceClause() is { } collating)   // §2023:12.4.5.7
+        {
+            _host.FileCollating.CaptureFileCollating(file, collating);
+            return FileControlClause.CollatingSequence;
+        }
+        if (clause.paddingCharacterClause() is { } padding) { BindPaddingClause(file, padding); return FileControlClause.PaddingCharacter; }
+        if (clause.fileReserveClause() is { } reserve) { BindReserveClause(file, reserve); return FileControlClause.Reserve; }
+        if (clause.recordDelimiterClause() is { } delimiter) { BindRecordDelimiterClause(file, delimiter); return FileControlClause.RecordDelimiter; }
+        return null;
     }
 
     /// <summary>The ASSIGN clause (ISO §2023:12.4.5.1).</summary>
@@ -206,7 +208,6 @@ public sealed class FileControlBinder
         using var at = Edition.At(acc);
         file.AccessMode = MapAccessMode(acc);
         file.AccessModeWritten = true;
-        file.AccessModeAt = Edition.Cursor;
     }
 
     /// <summary>The FILE STATUS clause (ISO §2023:12.4.5.8).</summary>
@@ -426,14 +427,14 @@ public sealed class FileControlBinder
     /// the file control entry's SHARING clause (ISO §2023:12.4.5.15) and the OPEN statement's sharing phrase
     /// (§2023:14.9.27.2), which are the same grammar production and therefore the same three words. ONE copy serves both: a
     /// second one in <c>SequentialIoBinder</c> would force a fourth mode word to be added in two places.</summary>
-    internal static SharingMode MapSharing(Core.SharingModeContext m) =>
-        m.READ() is not null ? SharingMode.ReadOnly
-        : m.NO() is not null ? SharingMode.NoOther
-        : SharingMode.AllOther;   // ALL OTHER
+    internal static FileSharing MapSharing(Core.SharingModeContext m) =>
+        m.READ() is not null ? FileSharing.ReadOnly
+        : m.NO() is not null ? FileSharing.NoOther
+        : FileSharing.AllOther;   // ALL OTHER
 
     /// <summary>Map the LOCK MODE clause (ISO §2023:12.4.5.9): MANUAL / AUTOMATIC + single/MULTIPLE granularity.</summary>
     private static LockModeInfo MapLockMode(Core.LockModeClauseContext lm) =>
-        new(lm.AUTOMATIC() is not null ? LockKind.Automatic : LockKind.Manual,
+        new(lm.AUTOMATIC() is not null ? FileLockMode.Automatic : FileLockMode.Manual,
             lm.lockOnPhrase()?.multipleKeyword() is not null);
 
     /// <summary>The ORGANIZATION clause (ISO §2023:12.4.5.10.3 GR2–GR5) → the bound organization. The clause is

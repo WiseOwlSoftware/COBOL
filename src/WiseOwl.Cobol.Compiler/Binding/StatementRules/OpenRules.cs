@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
+using WiseOwl.Cobol.Runtime.IO;
 
 namespace WiseOwl.Cobol.Compiler.Binding.StatementRules;
 
@@ -27,10 +27,10 @@ internal sealed class OpenRules(EditionContext edition)
     /// "[phrase omitted AND the SELECT says ALL]". A phrase that is present and is NOT ALL satisfies neither
     /// disjunct, and a file with no OPEN statement is never asked at all — both are legal.</para>
     /// <para>Pure: returns false when the rule is violated so a call site reads as a screen.</para></summary>
-    public bool CheckOpenSharingAllOther(FileModel file, SharingMode? effectiveSharing)
+    public bool CheckOpenSharingAllOther(FileModel file, FileSharing? effectiveSharing)
     {
         if (file.SubjectToApplyCommit) return true;   // SR8's leading conjunct — cf. §2023:12.4.5.9.3 SR1
-        if (!(effectiveSharing is SharingMode.AllOther && file.LockMode is null)) return true;
+        if (!(effectiveSharing is FileSharing.AllOther && file.LockMode is null)) return true;
         edition.Error(DiagnosticArms.OpenSharingAllRequiresLockMode.OpenFileSharingAllOtherRequires, file.DisplayName);
         return false;
     }
@@ -58,9 +58,9 @@ internal sealed class OpenRules(EditionContext edition)
     /// record sequential organization only, because the phrase's whole effect is the backward retrieval
     /// §2023:14.9.30.4 GR21c defines and §2023:14.9.30.3 SR7 denies the backward walk to LINE SEQUENTIAL
     /// organization.</para></summary>
-    public bool CheckOpenTapePhrase(FileModel file, BoundOpenMode mode, BoundOpenTapePhrase phrase)
+    public bool CheckOpenTapePhrase(FileModel file, FileOpenMode mode, OpenTapePhrase phrase)
     {
-        if (phrase is BoundOpenTapePhrase.None) return true;
+        if (phrase is OpenTapePhrase.None) return true;
         var rule = OpenTapePhraseRule.For(phrase);
         if (!rule.AdmitsOrganization(file))
         {
@@ -95,20 +95,20 @@ internal sealed class OpenRules(EditionContext edition)
     /// description entry for file-name-1"</i>, §2023:14.9.27.3 SR9; §2002:14.8.26.2 SR7) is the third screen below. The X3.23-1985 multiple file reel rules (§1985:VII.4.3.3 SR2,
     /// §1985:VII.4.3.4 GR20d read the file's <see cref="FileModel.MultipleFileReels"/>. Pure: false when a rule was violated and reported; the
     /// statement still binds (a screen, not a branch — the compile has already failed).</summary>
-    public bool CheckOpenModeForFile(FileModel file, BoundOpenMode mode)
+    public bool CheckOpenModeForFile(FileModel file, FileOpenMode mode)
     {
         bool ok = true;
-        if (file.IsReportFile && mode is BoundOpenMode.Input or BoundOpenMode.IO)
+        if (file.IsReportFile && mode is FileOpenMode.Input or FileOpenMode.IO)
         {
             edition.Error(DiagnosticArms.OpenReportFileMode.OpenReportFileNotOpenedInput, OpenModeFace(mode), file.DisplayName);
             ok = false;
         }
-        if (file.Format is not null && mode is BoundOpenMode.IO)
+        if (file.Format is not null && mode is FileOpenMode.IO)
         {
             edition.Error(DiagnosticArms.FormatClauseViolation.OpenIOFileDescriptionEntry, file.DisplayName, FormatOpenIoRule);
             ok = false;
         }
-        var extendRefusals = mode is BoundOpenMode.Extend ? file.ExtendRefusals : ExtendRefusal.None;   // the model's ONE rule
+        var extendRefusals = mode is FileOpenMode.Extend ? file.ExtendRefusals : ExtendRefusal.None;   // the model's ONE rule
         if (extendRefusals.HasFlag(ExtendRefusal.AccessMode))
         {
             edition.Error(file.Organization is FileOrganization.Indexed
@@ -144,11 +144,11 @@ internal sealed class OpenRules(EditionContext edition)
     }
 
     /// <summary>The written form of an open mode, for a diagnostic (§2023:14.9.27.2's four phrase words).</summary>
-    private static string OpenModeFace(BoundOpenMode mode) => mode switch
+    private static string OpenModeFace(FileOpenMode mode) => mode switch
     {
-        BoundOpenMode.Output => "OUTPUT",
-        BoundOpenMode.Extend => "EXTEND",
-        BoundOpenMode.IO => "I-O",
+        FileOpenMode.Output => "OUTPUT",
+        FileOpenMode.Extend => "EXTEND",
+        FileOpenMode.IO => "I-O",
         _ => "INPUT",
     };
 

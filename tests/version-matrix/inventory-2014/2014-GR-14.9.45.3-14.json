@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.45.3-14",
  "rule-digest": "3dca07b5dfcc",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#SetObject; src/WiseOwl.Cobol.Lowering/EcRaiseSites.cs#EmitRaiseObject; src/WiseOwl.Cobol.Lowering/Verbs/OoStatements.cs#EmitSetObjectRef",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#SetObject; src/WiseOwl.Cobol.Lowering/Verbs/RaiseStatementEmitter.cs#EmitRaiseObject; src/WiseOwl.Cobol.Lowering/Verbs/ObjectReferenceEmitter.cs#EmitSetObjectRef",
  "test-ref": "conformance:cases/14.9.49-USE/pb370_exception_object_identity; conformance:cases/14.9.49-USE/GR-14_9_49_4-15",
  "notes": "§2014:14.9.45.3 GR14. An EXCEPTION-OBJECT that referenced another instance, or was stale after a second RAISE, would change the identity lines of pb370_exception_object_identity."
 }

@@ -123,11 +123,11 @@ public sealed class TransactionFaultMatrixTests
             try
             {
                 if (org == FileOrg.Relative)
-                    u.Reg.Registration.RegisterRelative(name, Host, recordWidth: 8, optional: false, accessMode: (int)KeyedAccess.Dynamic,
+                    u.Reg.Registration.RegisterRelative(name, Host, recordWidth: 8, optional: false, accessMode: FileAccessMode.Dynamic,
                         relativeKeyDigits: 4, varyMin: -1, varyMax: -1);
                 else
                 {
-                    u.Reg.Registration.RegisterIndexed(name, Host, recordWidth: 8, optional: false, accessMode: (int)KeyedAccess.Dynamic,
+                    u.Reg.Registration.RegisterIndexed(name, Host, recordWidth: 8, optional: false, accessMode: FileAccessMode.Dynamic,
                         primeKey: [new(0, 4)], varyMin: -1, varyMax: -1);
                     u.Reg.Registration.AddAlternateKey(name, [new(4, 4)], duplicates: false);
                 }

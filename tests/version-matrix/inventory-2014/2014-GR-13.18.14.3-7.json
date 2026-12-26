@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.14.3-7",
  "rule-digest": "2d0d656e194a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#FieldPlacements; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#Compose",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ReportLineEmitter.cs#FieldPlacements; src/WiseOwl.Cobol.Lowering/Verbs/ReportLineEmitter.cs#Compose",
  "test-ref": "conformance:cases/13.18.14-COLUMN/pb951_relative_sign_synonyms; conformance:cases/13.18.14-COLUMN/GR-13_18_14_4-7",
  "notes": "Arms: zero at line start (pb951 ' Z' on the second line of a group would move right if the counter carried over); updated by each item ('[ ABC DE]')."
 }

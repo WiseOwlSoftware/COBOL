@@ -7,6 +7,7 @@ using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Runtime.IO;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
@@ -32,7 +33,7 @@ internal sealed class UseStatementBinder(BinderContext ctx)
     // SR8 and SR14 key the FILE a file-name identified (a FileModel is equal only to itself), never its spelling, and SR14's
     // exception-name is the catalog's own spelling (EcNameResolution answers it), so neither compares written names: that
     // comparison is the symbol table's (docs/rearchitecture/DESIGN-listing.md section 6.7.1).
-    private readonly ConstructOperandRegister<int> _useModes = new();                                      // SR7
+    private readonly ConstructOperandRegister<FileOpenMode> _useModes = new();                                      // SR7
     private readonly ConstructOperandRegister<FileModel> _useFiles = new();                                // SR8
     private readonly ConstructOperandRegister<ReportGroupModel> _useReportGroups = new();                   // SR9
     private readonly ConstructOperandRegister<(string Ec, FileModel File)> _useEcPairs = new();             // SR14
@@ -51,7 +52,7 @@ internal sealed class UseStatementBinder(BinderContext ctx)
     /// <summary>One USE statement's bound trigger scope: Format 1's files/mode (+GLOBAL), Format 2's report
     /// group, Format 3's (exception-name, file) entries, or Format 4's single operand (ISO §2023:14.9.49).</summary>
     internal readonly record struct DeclScope(
-        IReadOnlyList<FileModel> Files, int? ModeIndex, bool Global, ReportGroupModel? Report,
+        IReadOnlyList<FileModel> Files, FileOpenMode? Mode, bool Global, ReportGroupModel? Report,
         IReadOnlyList<BoundExceptionSelector>? EcEntries = null, BoundEoOperand? Eo = null);
 
     /// <summary>Bind the USE statement's trigger scope (ISO §2023:14.9.49): Format 1's file list or open mode; the
@@ -131,21 +132,20 @@ internal sealed class UseStatementBinder(BinderContext ctx)
         var target = use.useOnTarget();
         if (target is null) return null;
 
-        // Mode scope (GR3b/GR6b–e) — the index IS the runtime FileOpenMode ordinal, mapped by the one mapping the
-        // PERFORM Format-3 WHEN EXCEPTION mode operand shares.
-        int? mode = OpenModeOperand.ExceptionModeIndex(target.openMode());
-        if (mode is { } m)
+        // Mode scope (GR3b/GR6b–e), read by the one reading the PERFORM Format-3 WHEN EXCEPTION mode operand shares.
+        if (target.openMode() is { } written)
         {
+            var mode = OpenModeOperand.Of(written);
             // SR7: the INPUT, OUTPUT, I-O and EXTEND phrases may each be specified only once in the
             // declaratives portion of a given procedure division. Format 1's brace group takes exactly one
             // alternative per statement, so only the Duplicate verdict is reachable here.
-            if (_useModes.Register(m) == ConstructOperand.Duplicate)
+            if (_useModes.Register(mode) == ConstructOperand.Duplicate)
             {
                 using var duplicateAt = ctx.Edition.At(target);   // the repeating USE statement's operand
                 ctx.Edition.Error(DiagnosticArms.DeclarativeUseRule.OpenModeAlreadyUseProcedureProcedure, sectionName,
                     EditionInfo.Designated(new EditionCite("§2023:14.9.49.3 SR7", "§1985:VII.4.6.3 SR6").At(ctx.Edition.Edition.Year, FileOrganization.Sequential)));
             }
-            return new DeclScope([], m, global, null);
+            return new DeclScope([], mode, global, null);
         }
 
         var files = new List<FileModel>();
@@ -158,7 +158,7 @@ internal sealed class UseStatementBinder(BinderContext ctx)
             // Format-1 figure's `{ file-name-1 } …` permits the repetition and GR6 a) associates the one
             // procedure with the file however many times it is written — so the repeat binds ONCE and is
             // silent. It must not bind twice: the emitted `switch (__f)` would carry two identical case
-            // labels (DispatchEmitter / EcEmitter EmitUseTiers).
+            // labels (UseTierEmitter.EmitScopeTiers).
             switch (_useFiles.Register(file))
             {
                 case ConstructOperand.Repeated:

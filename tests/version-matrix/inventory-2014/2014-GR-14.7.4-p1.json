@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.7.4-p1",
  "rule-digest": "f4f3c4aa7937",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SizeErrorScope.cs#EmitArith; src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EnabledSizeNames",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SizeErrorScope.cs#EmitArith; src/WiseOwl.Cobol.Lowering/EmitterState.cs#EnabledSizeNames",
  "test-ref": "conformance:cases/14.7@2014-Common-phrases-and-features-for-statements/2014-GR-14_7_5-p5; conformance:cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/1985-GR-VI_6_4_2-p2; conformance:cases/14.7.5-SIZE-ERROR-phrase-and-size-error/pb4092_size_checking_is_per_name; conformance:cases/14.9.2-ADD/pb229_corresponding_size_error_per_pair; conformance:cases/14.7.5-SIZE-ERROR-phrase-and-size-error/pb4093_truncation_not_enabled_stores_low_order_digits",
  "notes": "§2014:14.7.4 p1. Arms: each of ADD, SUBTRACT, MULTIPLY, DIVIDE, COMPUTE (1985-GR-VI_6_4_2-p2 'L8 SE-ADD SE-SUB SE-MUL SE-DIV SE-CMP'); an expression outside an arithmetic statement (pb4092); enabled by the phrase (L8) and by TURN (pb229 declarative lines, pb4092). SUBTRACT enabled by TURN without the phrase: the placed SUBTRACT CORRESPONDING case."
 }

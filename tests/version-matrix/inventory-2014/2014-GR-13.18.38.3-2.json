@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.38.3-2",
  "rule-digest": "de6d618b2de7",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/EcBinder.cs#EcBinder; src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#SetEmitter; src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#ControlFlowEmitter; src/WiseOwl.Cobol.Lowering/EcEmitter.cs#FatalAmbientGates",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/EcBinder.cs#EcBinder; src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#SetEmitter; src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#ControlFlowEmitter; src/WiseOwl.Cobol.Lowering/EcCheckingEmitter.cs#Gates",
  "test-ref": "conformance:cases/13.18.38@2014-OCCURS-clause/2014-GR-13_18_38_3-2; conformance:cases/13.18.38-OCCURS/GR-13_18_38_4-2; conformance:cases/14.9.39-SET/pb459_set_index_amount_ec; conformance:cases/14.9.39-SET/pb459_set_index_amount_guards; conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_73-2; conformance:cases/13.18.38@2014-OCCURS-clause/2014-GR-13_18_38_3-2-2",
  "notes": "§2014:13.18.38.3 GR2. Index range bounds (GR-13_18_38_4-2); SET out of range sets EC-RANGE-INDEX and leaves the index (pb459_set_index_amount_ec, pb459_set_index_amount_guards, 2002-GR-14_5_12_1_5-T14_73-2); PERFORM VARYING and SEARCH driving an index out of range raise it (placed cases)."
 }

@@ -20,7 +20,7 @@ internal enum EmittedElementKind
 
 /// <summary>
 /// ⛔ THE FACTS OF THE SOURCE ELEMENT BEING EMITTED, BUILT ONCE PER ELEMENT (DESIGN-architecture-review §8.3,
-/// the OoEmitter and EcEmitter rows). A program, a class half and a method are each a source element with its own declaratives
+/// the ClassUnitEmitter and EcCheckingEmitter rows). A program, a class half and a method are each a source element with its own declaratives
 /// (§2023:14.9.49.4 GR3 selects over "the USE statements in the source element"), its own exception-checking facts (§2023:7.3.21.4
 /// GR1, §2023:14.6.13.1.5) and its own activation (§2023:14.2.3), so what the emitters ask of "the element" is one immutable value
 /// made by one factory with three entries (<see cref="OfProgram"/>, <see cref="OfClassHalf"/>, <see cref="OfMethod"/>). A unit's
@@ -178,13 +178,16 @@ internal sealed record ElementEmissionScope(
 
     /// <summary>The facts of a class half (<paramref name="bound"/> is the class's one pc space): it owns no USE declaratives,
     /// no USE FOR DEBUGGING facility and no program-ABI formals, and a method declarative's RESUME needs the PERFORM landing.
-    /// <paramref name="describer"/> is its <see cref="HalfDescriber"/>.</summary>
-    public static ElementEmissionScope OfClassHalf(BoundProgram bound, string describer) =>
-        None with { Kind = EmittedElementKind.ClassHalf, UnitHasResume = bound.Ec?.HasResume ?? false, HalfDescriber = describer };
+    /// <paramref name="describer"/> is its <see cref="HalfDescriber"/>, <paramref name="derivation"/> its <see cref="Derivation"/>.</summary>
+    public static ElementEmissionScope OfClassHalf(BoundProgram bound, string describer, DerivationFrame derivation) =>
+        None with { Kind = EmittedElementKind.ClassHalf, UnitHasResume = bound.Ec?.HasResume ?? false, HalfDescriber = describer, Derivation = derivation };
 
     /// <summary>The run-unit identity under which a class half registers its external descriptions (<see cref="OoClassSymbol.HalfKey"/>), read by
     /// each of its methods' activations; null outside a class.</summary>
     public string? HalfDescriber { get; init; }
+
+    /// <summary>The type of a class's emitted derivation the element is rendered in: a class half's own, and each of its methods'; null outside a class.</summary>
+    public DerivationFrame? Derivation { get; init; }
 
     /// <summary>The facts the members a class half declares for all its methods are emitted under (design SSOT §9.10.1-C1): the
     /// class-member <c>__IoCheckEc</c>, which serves every method's I-O statements, and the <c>__EcPerform</c> raise-site funnel.

@@ -28,5 +28,5 @@
   classes (FACTORY OF: the factory type) and interfaces; no match stages EXCEPTION EC-OO-EXCEPTION
   (`conformance:AutomaticPropagationTests.ExceptionObject_ItemThree_ObjectOrEcOoException`); §2014:14.6.12.1.4
   states the same item. Implemented at the one
-  fatal default, `EcEmitter.EmitSelection` (and the EC-I-O arm of `__IoCheckEc`, which §2023:14.6.13.1.3 GR3 sends on to
+  fatal default, `ConditionRaiseEmitter.Select` (and the EC-I-O arm of `__IoCheckEc`, which §2023:14.6.13.1.3 GR3 sends on to
   6)), with the element's ON/OFF folded by the `>>PROPAGATE` timeline's `OnOffDirectiveState`.

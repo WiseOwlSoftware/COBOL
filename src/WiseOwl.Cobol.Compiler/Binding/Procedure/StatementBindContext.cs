@@ -51,7 +51,9 @@ internal sealed class StatementBindContext(DataBinder data)
 
     internal FileLockBinder FileLock => field ??= new FileLockBinder(Ctx, this);
 
-    internal ValidateBinder Validate => field ??= new ValidateBinder(Ctx, this);
+    internal ValidateBinder Validate => field ??= new ValidateBinder(Ctx, this, ValidationScope, ValidationScreen);
+    internal ValidationClauseScope ValidationScope => field ??= new ValidationClauseScope(Ctx, this);
+    internal ValidationClauseScreen ValidationScreen => field ??= new ValidationClauseScreen(Ctx, this, ValidationScope);
 
     internal MessagingBinder Messaging => field ??= new MessagingBinder(Ctx, this);
 

@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.43.3-11",
  "rule-digest": "6d3a9f136570",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#SortEmitter.EmitRelease",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs; src/WiseOwl.Cobol.Lowering/Verbs/ReleaseReturnEmitter.cs#EmitRelease",
  "test-ref": "conformance:cases/13.18.43-RECORD/l1c23_record_varying_bounds_depending; conformance:cases/8.5.4-Zero-length-items/pb721_zero_length_record",
  "notes": "§2014:13.18.43.3 GR11. The number the program places in data-name-1 governs the statement: WRITE (R L= 5/20), REWRITE (RK L=15), RELEASE (RT 7/5), zero (LEN=0000)."
 }

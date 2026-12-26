@@ -24,9 +24,9 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// </summary>
 internal static class ReplacingIdentifierFormats
 {
-    /// <summary>A part of an operand that SR9 does not admit: its span in the text the words were scanned from, whether it is a function
+    /// <summary>A part of an operand that SR9 does not admit: where it starts in the text the words were scanned from, whether it is a function
     /// reference that is not intrinsic (else an identifier of another format), and what it is, for the message.</summary>
-    internal readonly record struct Violation(int Start, int End, bool IsFunctionReference, string What);
+    internal readonly record struct Violation(int Start, bool IsFunctionReference, string What);
 
     /// <summary>The first part of the operand <paramref name="words"/> (text-1 or text-2: an identifier of more than one word, for a single
     /// word is word-1 or word-2 and has its own rule, SR10) that is no identifier of the five formats, or null.</summary>
@@ -41,7 +41,7 @@ internal static class ReplacingIdentifierFormats
                 bool named = i + 1 < words.Count && words[i + 1].Kind == TextWordKind.CharacterString;
                 if (named && IntrinsicFunctionNames.IsNameAt(words[i + 1].Value, edition)) continue;
                 int end = named ? words[i + 1].End : w.End;
-                return new(w.Start, end, true, $"the REPLACING operand holds '{w.Source[w.Start..end]}', which is no reference to an intrinsic function of {edition.StandardName}");
+                return new(w.Start, true, $"the REPLACING operand holds '{w.Source[w.Start..end]}', which is no reference to an intrinsic function of {edition.StandardName}");
             }
             if (i + 1 < words.Count && IsColon(w) && IsColon(words[i + 1]) && w.End == words[i + 1].Start)
                 return Other(w.Start, words[i + 1].End, w, "an inline method invocation");
@@ -57,7 +57,7 @@ internal static class ReplacingIdentifierFormats
     }
 
     private static Violation Other(int start, int end, in TextWord w, string format) =>
-        new(start, end, false, $"the REPLACING operand holds '{w.Source[start..end]}', which makes {format}");
+        new(start, false, $"the REPLACING operand holds '{w.Source[start..end]}', which makes {format}");
 
     private static bool IsColon(in TextWord w) => w.Kind == TextWordKind.Separator && w.Span[0] == ':';
 }

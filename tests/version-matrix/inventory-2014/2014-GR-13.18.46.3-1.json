@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.46.3-1",
  "rule-digest": "49e5634f6c6d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportResolver.cs#ResolveReports; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.Construction.cs#EmitReportConstruction",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportResolver.cs#ResolveReports; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#EmitReportConstruction",
  "test-ref": "conformance:cases/13.18.12-CODE/pb1050_reports_share_file; conformance:cases/13.18.46-REPORT/GR-13_18_46_4-1",
  "notes": "§2014:13.18.46.3 GR1. Two reports of one file interleave their lines in the file read back; losing either report or giving them one counter changes the output. retired-witness: src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitReportConstruction (EmitReportConstruction is now ReportSectionEmitter.Construction.EmitReportConstruction (kb/Work PB7884))"
 }

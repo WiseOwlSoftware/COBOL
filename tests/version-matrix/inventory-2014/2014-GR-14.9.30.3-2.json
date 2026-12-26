@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.30.3-2",
  "rule-digest": "c14b4dfa4dee",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#Release; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindRelease; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitRelease",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#Release; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindRelease; src/WiseOwl.Cobol.Lowering/Verbs/ReleaseReturnEmitter.cs#EmitRelease",
  "test-ref": "conformance:cases/14.9.32-RELEASE/GR-14_9_32_4-1; conformance:cases/14.9.32-RELEASE/pb348_from_into_move_rules_2014",
  "notes": "A record not released would be missing from the sorted RETURN lines (AAA BBB CCC). §2014:14.9.30.3 GR2."
 }

@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.8.31.3-2",
  "rule-digest": "b7d37cec31ab",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/EcRaiseSites.cs#ResumeCatch; src/WiseOwl.Cobol.Lowering/EcRaiseSites.cs#EmitActivationSite; src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitBeforeReportingSelectors; src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitMethodBeforeReportingSelectors",
+ "code-location": "src/WiseOwl.Cobol.Lowering/EcCheckingEmitter.cs#ResumeCatch; src/WiseOwl.Cobol.Lowering/EcCheckingEmitter.cs#EmitActivationSite; src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitBeforeReportingSelectors; src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitMethodBeforeReportingSelectors",
  "test-ref": "conformance:cases/14.8.31@2002-RESUME-STATEMENT/2002-GR-14_8_31_3-2; conformance:cases/14.8.17@2002-GOBACK-STATEMENT/g2-goback-raise-resume-formats; conformance:cases/14.9.18-GOBACK/pb892_operand_activation_resume; conformance:cases/14.9.33-RESUME/pb892_performed_declarative_resume; conformance:cases/14.8.31@2002-RESUME-STATEMENT/pb7601_resume_next_before_reporting",
  "notes": "§2002:14.8.31.3 GR2: RESUME NEXT STATEMENT continues after the applicable statement. The cases show: the lowest-level statement inside IF (item c), after the CALL for a propagated condition (item b), after the statement holding a function invocation (item b), after the PERFORM's terminating procedure for a performed declarative, and after GENERATE for a BEFORE REPORTING declarative (the earlier defect, fixed). All MATCH at --std 2002."
 }

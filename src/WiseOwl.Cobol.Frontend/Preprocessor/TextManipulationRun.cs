@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// meets every compiler directive line. All directive state — the compilation variables, the
 /// <c>&gt;&gt;IF</c>/<c>&gt;&gt;EVALUATE</c> frame stack, the <see cref="FlagState.Scan"/>, the shared evaluator —
 /// lives here so it is threaded through the recursive COPY expansion (a copybook <c>&gt;&gt;DEFINE</c> is visible
-/// to following source, per Step-2 encounter order). <see cref="Render(MappedText, DivisionCursor)"/> uses a LOCAL output/block buffer per
+/// to following source, per Step-2 encounter order). <see cref="Render"/> uses a LOCAL output/block buffer per
 /// call so recursion into a copybook does not clobber the caller's output while sharing this directive state.
 ///
 /// <para>The walk runs on free-form normalized text, before COPY expansion, so an <c>&gt;&gt;IF</c> may gate COPY statements in its
@@ -48,9 +48,9 @@ internal sealed class TextManipulationRun
     private readonly LineSelection _selection;
     private readonly DefineDirective _define;
     private readonly DisplayDirective _display;
-    // COPY interleave context (null = pure CC, the Process entry): the copybook engine + the per-group include
+    // COPY interleave context: the copybook engine + the per-group include
     // set + the current nesting depth (threaded through the recursion for the SR1 circular / depth-20 guards).
-    private readonly CopyProcessor? _copy;
+    private readonly CopyProcessor _copy;
     private readonly HashSet<string> _alreadyIncluded = new(CobolNames.Comparer);
     private int _depth;
     // the §2023:14.9.28.4 GR14 implicit-op program, keyed to state encounters, and the
@@ -100,7 +100,7 @@ internal sealed class TextManipulationRun
     public IReadOnlyList<OmittedCobolWords> OmittedCobolWords => _omittedDirectives.CobolWords;
 
     public TextManipulationRun(IReadOnlySet<string>? leaveDirectives, DiagnosticBag? diagnostics, string? sourcePath,
-        CopyProcessor? copy, int dialectLevel, bool permissive, CompilationInputs? inputs, IReadOnlyList<KeyedDirectiveOp> implicitOps)
+        CopyProcessor copy, int dialectLevel, bool permissive, CompilationInputs? inputs, IReadOnlyList<KeyedDirectiveOp> implicitOps)
     {
         _implicitOps = implicitOps;
         _leave = leaveDirectives ?? new HashSet<string>(CobolKeywords.Comparer);
@@ -108,7 +108,7 @@ internal sealed class TextManipulationRun
         _edition = EditionInfo.Of(dialectLevel, permissive);
         _bag = diagnostics;
         _copy = copy;
-        _trace = copy?.Trace ?? TextStageTrace.None;
+        _trace = copy.Trace;
         _diag = new DirectiveDiagnostics(diagnostics, sourcePath, _edition);
         var screen = new DirectiveFragmentScreen(_edition, _flagScan, _variables, _diag);
         var evaluator = new DirectiveEvaluator(_edition, _variables, screen, _diag);
@@ -159,20 +159,15 @@ internal sealed class TextManipulationRun
         _encounters.Add(new StateEncounter(line, ChangesState: false));
     }
 
-    /// <summary>Process <paramref name="text"/> (source or copybook) into the manipulated text, sharing this
+    /// <summary>Process <paramref name="input"/> (source or copybook) into the manipulated text, sharing this
     /// run's directive state. Consecutive emitting non-directive lines are accumulated into a block and flushed
-    /// (COPY-expanded when interleaving) at each directive/omitted-line boundary — a COPY statement always lies
+    /// (COPY-expanded) at each directive/omitted-line boundary — a COPY statement always lies
     /// wholly within one emitting block, so multi-line COPY REPLACING and mid-line COPY are handled by the
-    /// copybook engine's char scan.</summary>
-    public string Render(string text)
-        => Render(MappedText.Identity(text, _diag.SourcePath ?? "<source>"), new DivisionCursor(startsInIdentificationDivision: true, _edition.HasCompilerDirectives)).Text;
-
-    /// <summary>The MAPPED render: every output line carries the origin of the input line it came
+    /// copybook engine's char scan. Every output line carries the origin of the input line it came
     /// from — an omitted or directive line its own, a block its lines', a copybook expansion the copybook's.
     /// <paramref name="division"/> is the cursor of THIS text — the source text, which begins in an IDENTIFICATION
     /// DIVISION, or a copybook, which begins in the division its COPY statement stands in — and every block the text
-    /// is flushed in reads it in turn, so a COPY after a directive line is judged by the whole text before it
-    ///.</summary>
+    /// is flushed in reads it in turn, so a COPY after a directive line is judged by the whole text before it.</summary>
     public MappedText Render(MappedText input, DivisionCursor division)
     {
         var (textId, outerText) = _selection.EnterText();
@@ -208,9 +203,7 @@ internal sealed class TextManipulationRun
             block.Clear();
             blockOrigins.Clear();
             _flushBase = _renderBase + output.Count;
-            MappedText expanded = _copy is null
-                ? blockText
-                : _copy.ExpandCopiesOneLevel(blockText, _alreadyIncluded, _depth, division, RenderCopybook);
+            MappedText expanded = _copy.ExpandCopiesOneLevel(blockText, _alreadyIncluded, _depth, division, RenderCopybook);
             output.AddRange(expanded.Text.Split('\n'));
             outputOrigins.AddRange(expanded.Lines);
         }
@@ -228,7 +221,7 @@ internal sealed class TextManipulationRun
             // >>SOURCE FORMAT line (§2023:6.5 GR1) and left this blank one, so the line is asked of the map of the text it
             // was read from. The block is not flushed — the discarded line takes nothing from the text —
             // so the question is asked of the statement text WITHOUT consuming it; the next directive line asks it again.
-            if (trimmed.Length == 0 && _copy is not null && _copy.IsDiscardedFormatDirective(origin.Origin)
+            if (trimmed.Length == 0 && _copy.IsDiscardedFormatDirective(origin.Origin)
                 && StatementCursor.OpenStatementAt(PendingStatementText(), _edition) is { } within)
                 _diag.WithinStatement(within.Keyword, within.InPseudoText);
 
@@ -463,7 +456,7 @@ internal sealed class TextManipulationRun
         (int firstEncounter, int firstVariable, int firstText) = (_encounters.Count, _variables.Events.Count, _libraryTexts.Count);
         var library = copy.LibraryText!;
         var result = !copy.Replaces ? Render(library, division)
-            : !_edition.HasCompilerDirectives ? Render(_copy!.Replace(copy, library, report: true, MatchObserver(copy, library)), division)
+            : !_edition.HasCompilerDirectives ? Render(_copy.Replace(copy, library, report: true, MatchObserver(copy, library)), division)
             : ReplaceSelected(copy, Render(library, division), firstEncounter, firstVariable, firstText);
         // The empty piece after the text's final newline is the rest of the COPY statement's line, no line of the library text.
         _libraryTexts.Add((copy.Inclusion, _renderBase, result.Text.Length == 0 ? 0 : result.Lines.Length - (result.Text.EndsWith('\n') ? 1 : 0)));
@@ -495,7 +488,7 @@ internal sealed class TextManipulationRun
     /// it on.</summary>
     private MappedText ReplaceSelected(CopyProcessor.OneCopyResult copy, MappedText selected, int firstEncounter, int firstVariable, int firstText)
     {
-        var replaced = _copy!.Replace(copy, selected, report: true, MatchObserver(copy, selected));
+        var replaced = _copy.Replace(copy, selected, report: true, MatchObserver(copy, selected));
         if (_encounters.Count == firstEncounter && _libraryTexts.Count == firstText || ReferenceEquals(replaced, selected)) return replaced;   // a variable's change is an encounter too
         int[] map = ReplacingMatcher.LineMap(selected, numbered => _copy.Replace(copy, numbered, report: false));
         int Moved(int line) => _renderBase + map[line - _renderBase];
