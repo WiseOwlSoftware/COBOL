@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// (<see cref="SequentialConnector"/> · <see cref="RelativeConnector"/> · <see cref="IndexedConnector"/>) —
 /// the base is the TRUE common denominator only; anything the organizations do differently remains theirs.
 /// </summary>
-public abstract class FileConnector
+internal abstract class FileConnector
 {
     protected FileConnector(string hostPath, int recordWidth, int varyMin, int varyMax)
     {

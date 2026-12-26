@@ -66,7 +66,7 @@ public sealed class CodeSetConversion
     /// a code unit OUTSIDE the set (the channel bijection would then give two medium units one native character).
     /// A registered single-byte code page and the ISO/IEC 646 identity satisfy all four; the check states the
     /// requirement rather than trusting the caller.</exception>
-    public CodeSetConversion(char[] toNative)
+    internal CodeSetConversion(char[] toNative)
     {
         ArgumentNullException.ThrowIfNull(toNative);
         if (toNative.Length is 0 or > ChannelUnits)
@@ -104,7 +104,7 @@ public sealed class CodeSetConversion
     /// coded character as defined in the alphabet being used</i>", i.e. is a character of this coded character
     /// set. A native character above the one-byte channel never is — except the HIGH-VALUE character, which every
     /// coded character set represents by its HIGHEST code unit (<see cref="HighUnit"/>).</summary>
-    public bool Represents(char native) =>
+    internal bool Represents(char native) =>
         native == NativeCollatingSequence.HighValue || (native < ChannelUnits && _toMedium[native] < _toNative.Length);
 
     /// <summary>⛔ THE MEDIUM'S HIGH-VALUE: the highest code unit of the coded character set — 0xFF for a complete
@@ -113,7 +113,7 @@ public sealed class CodeSetConversion
     /// correspondence names, so GR6 b's replacement of it is this unit and GR6 a reads this unit back as it. The
     /// cost is the one the native medium pays for U+00FF (DOC-A.1-31): the native character the alphabet itself
     /// assigns to this unit (U+009F under CCSID 37, DEL under ISO/IEC 646) reads back as HIGH-VALUE.</summary>
-    public char HighUnit => (char)(_toNative.Length - 1);
+    internal char HighUnit => (char)(_toNative.Length - 1);
 
     /// <summary>The code unit a character of the set is written as (GR6 b). Asked only of a character <see cref="Represents"/>
     /// answers true for.</summary>
@@ -123,7 +123,7 @@ public sealed class CodeSetConversion
     /// not represent (<see cref="Represents"/>) — GR6 b cannot replace it, so the output statement is
     /// unsuccessful. The ONE predicate behind '91' (and '71' / '09' on a line sequential file) for a file with
     /// a CODE-SET conversion.</summary>
-    public bool HasCharacterWithoutImage(ReadOnlySpan<char> record)
+    internal bool HasCharacterWithoutImage(ReadOnlySpan<char> record)
     {
         foreach (char c in record)
             if (!Represents(c)) return true;
@@ -131,7 +131,7 @@ public sealed class CodeSetConversion
     }
 
     /// <summary>GR6 a — the native form of a record image just read from the storage medium.</summary>
-    public string ToNative(string mediumImage)
+    internal string ToNative(string mediumImage)
     {
         if (mediumImage.Length == 0) return mediumImage;
         return string.Create(mediumImage.Length, (mediumImage, _toNative), static (dst, s) =>
@@ -159,7 +159,7 @@ public sealed class CodeSetConversion
     /// <exception cref="InvalidOperationException">A character above the one-byte channel reached the medium —
     /// a write path skipped the statement's screen. Like <see cref="FileCharacterSet.Medium"/>'s exception
     /// fallback for a file with no CODE-SET, it fails loudly rather than write a silent substitute.</exception>
-    public string ToMedium(string nativeImage)
+    internal string ToMedium(string nativeImage)
     {
         if (nativeImage.Length == 0) return nativeImage;
         return string.Create(nativeImage.Length, (nativeImage, _toMedium, HighUnit), static (dst, s) =>

@@ -94,7 +94,7 @@ public sealed class RunUnit
     internal SlotImageTable SlotImages { get; } = new();
 
     /// <summary>The run-unit file-connector registry (§2023:9.1; owns the physical-file sharing table).</summary>
-    public FileRegistry Files { get; } = new();
+    internal FileRegistry Files { get; } = new();
 
     /// <summary>The run unit's commit and rollback (§2023:9.1.18): its active APPLY COMMIT clauses and the
     /// COMMIT and ROLLBACK statements over them and <see cref="Files"/>.</summary>
@@ -116,7 +116,7 @@ public sealed class RunUnit
 
     /// <summary>The run unit's sort-merge file stores (ISO §2023:14.9.40 / §2023:14.9.24) — the in-memory SD
     /// buffers of the SORT/MERGE statements this run unit executes, which no other run unit can see or mutate.</summary>
-    public SortFileTable SortFiles { get; } = new();
+    internal SortFileTable SortFiles { get; } = new();
 
     /// <summary>The run unit's ONE current FUNCTION RANDOM sequence (ISO §2023:15.75.3 AR4 — the implementor seed belongs
     /// to "the first reference to this function in the run unit").</summary>

@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// verb (WRITE ADVANCING, LINAGE, plain READ) no-ops on a keyed connector exactly as the split registries did —
 /// the emitter routes keyed files through the keyed verb entries.
 /// </summary>
-public sealed class FileRegistry
+internal sealed class FileRegistry
 {
     private readonly Dictionary<string, FileConnector> _files = new(CobolNames.Comparer);
     /// <summary>The file connectors a CLOSE WITH LOCK has locked, from COBOL-2002 (<see cref="CloseWithLock"/>); at COBOL-85 the lock

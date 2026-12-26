@@ -36,7 +36,7 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// <param name="Keys">The §2023:9.1.6 "prime record key, alternate record keys, SUPPRESS WHEN attribute ... the
 /// collating sequence of the keys for indexed files": index 0 is the prime key, 1.. the alternates in
 /// declaration order. Empty for a non-indexed file.</param>
-public sealed record FixedFileAttributes(
+internal sealed record FixedFileAttributes(
     string Organization,
     bool Varying,
     int MinRecordSize,
