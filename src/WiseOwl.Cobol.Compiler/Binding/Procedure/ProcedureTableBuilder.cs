@@ -205,7 +205,8 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
     /// runs the first statement of its first paragraph through the last statement of its last (ISO §2023:14.9.28). The sentences
     /// written directly after the header (<paramref name="lead"/>) are the section's first paragraph, §2023:14.4.3's
     /// paragraph-name-OMITTED one, named nowhere, so GO TO / PERFORM section enters them; then each named paragraph;
-    /// then, for a section with zero paragraphs, one no-op pc when <paramref name="emptySectionOwnsPc"/>; then the range is closed
+    /// then, for a section with zero paragraphs, one no-op pc when <paramref name="emptySectionOwnsPc"/>; then, for a section that an EXIT
+    /// SECTION leaves, the unnamed empty paragraph at its end (§2023:14.9.14.4 GR7); then the range is closed
     /// and the section declared in the scope the caller entered (a METHOD's section in the method's procedure division,
     /// §2023:8.3.2.2.28).</summary>
     private void CollectSectionBody(SectionInfo info, Core.ProcedureNameContext header, Core.SentenceContext[] lead,
@@ -216,9 +217,21 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
         foreach (var (paragraph, sentences) in paragraphs)
             AddParagraph(paragraph, sentences, info, used);
         if (_paras.Count == info.StartPc && emptySectionOwnsPc) AddEmptyAnonymousParagraph(info, used);
+        // ⛔ THE UNNAMED EMPTY PARAGRAPH IS A PARAGRAPH (§2023:14.9.14.4 GR7), so the exit pc of every statement that executes a range says
+        // which return mechanisms come after it: a range that ends with the SECTION ends at this pc, one that ends with the section's
+        // last named paragraph ends at that paragraph's (§2023:14.9.28.4 GR5 a, b). It stands only where an EXIT SECTION can enter it.
+        if (_paras.Skip(info.StartPc).SelectMany(p => p.Sentences).Any(HasExitSection))
+        {
+            info.EndWithUnnamedParagraph(_paras.Count);
+            AddUnnamedParagraph([], info, used);
+        }
         info.CloseAt(_paras.Count - 1);
         ctx.Symbols.Procedures.DeclareSection(info, header, ctx.CurrentMethodScope);
     }
+
+    /// <summary>Is an EXIT SECTION written in <paramref name="sentence"/>, at any depth?</summary>
+    private static bool HasExitSection(Core.SentenceContext sentence) =>
+        ParseTreeWalk.Descendants(sentence).OfType<Core.ExitStatementContext>().Any(e => e.SECTION() is not null);
 
     /// <summary>⛔ THE ONE WALK OF A DECLARATIVES PORTION, a program's (<see cref="CollectParagraphs"/>) and a
     /// method's (<see cref="CollectMethodDeclaratives"/>) alike: each declarative section at its own position.</summary>
