@@ -964,17 +964,11 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         // decimal lane; a float ITEM, a float literal carrier or a float receiver keeps the whole expression in
         // binary64 exactly as it always does (the approximation then stays a double beside it). GnuCOBOL, the precedent where
         // the ISO text is silent, evaluates every intrinsic result as a decimal.
-        // Every producer of an Approximate Real is IntrinsicRenderer.RenderFloatNative and Power's non-integer arm;
-        // FloatItemLane is the ONE statement of "does a float operand own this lane".
-        // ⛔ THE LANE IS NumericLanes.Combine's ANSWER: the one rule the type 6 classifier bounds an
-        // intermediate's exactness by, so the screen and this dispatch cannot disagree on where an operation is evaluated. The arms
-        // below are the lane's forms (NumericLaneDriftTests holds every operand pairing to it).
+        // Every producer of an Approximate Real is the binary64 function family's native landing and Power's non-integer arm.
+        // ⛔ THE LANE IS NumericLanes.Combine's ANSWER, AND THE ARMS BELOW DISPATCH ON IT ALONE: the one rule the type 6 classifier bounds an
+        // intermediate's exactness by, so the screen and this dispatch cannot disagree on where an operation is evaluated, and no arm asks the
+        // operands a second time which of them owns the operation (NumericLaneDriftTests holds every operand pairing to it).
         var lane = NumericLanes.Combine(LaneOf(a), LaneOf(b), _rcv.Real, StandardDecimal);
-        if (!StandardDecimal && !FloatItemLane(a, b))
-        {
-            a = LiftApproximation(a, native: !StandardDecimal);
-            b = LiftApproximation(b, native: !StandardDecimal);
-        }
         // STANDARD / STANDARD-DECIMAL arithmetic (§2023:8.8.1.5): every operation of an arithmetic expression
         // evaluates in SDIDI form (decimal128 semantics), rounded per-op to 34 significant digits with the
         // INTERMEDIATE ROUNDING mode (§2023:11.9.11) and range-checked at the decimal128 bounds (§2023:8.8.1.5.2 GR2);
@@ -1003,50 +997,51 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         // digits under the INTERMEDIATE ROUNDING mode made `FUNCTION INTEGER (X) * FUNCTION INTEGER (Y) / 7 * 7` 2.000000
         // where `X * Y / 7 * 7` is 1.999999. A literal's notation does not change that rule either: `2.0E0 / 7 * 7` is
         // the same 1.999999.
-        if (lane == NumericLane.Sdidi && StandardDecimal) return DecBinary(op, a, b);
-        // ⛔ AN EXACT WIDE INTERMEDIATE BESIDE AN SDIDI-CARRIED OPERAND KEEPS EVERY DIGIT (DOC-A.1-123). A nested
-        // product past the Int128 carrier is exact on the wide form, and the sums, differences and products above it stay exact
-        // — but the wide form's scale is the compiler's and an SDIDI value's (a power,
-        // a function's SDIDI value) is a run-time fact, so the pair on the SDIDI lane below would lower the wide value to its
-        // 34-digit round-to-odd image: `(P + FUNCTION NUMVAL ("2")) - P` of a 39-digit P would store 0. Native
-        // evaluation is the implementor's (§2023:8.8.1.3) and CLAUDE.md rule 1 sends the latitude to GnuCOBOL, whose cob_decimal sum,
-        // difference and product are exact. So the operation forms the run-time-scaled exact value (NumX.Exact, CobolExact):
-        // exact on the wide form, the SDIDI only past its 77 digits; every +, - and * over it stays there, and it settles like a
-        // nested product (Settle: rounded once at the resultant, compared exactly, lowered by round-to-odd otherwise). A NESTED
-        // quotient over one is the truncated quotient at the working scale, the one rule of every native lane (Divide), on the
-        // same carrier; a final-transfer quotient is the exact quotient of the exact values rounded once to 34 digits by round-to-odd
-        // (ExactFinalQuotient), and a binary64 operation takes the value's image. A scaled Int128 operand beside an SDIDI one keeps the SDIDI lane: its digit bound is within the lane's
-        // exact 38-digit operand and the 34-digit result is DOC-A.1-82's published lane determination.
-        if (lane == NumericLane.Exact && (a.Exact || b.Exact || a.Dec || b.Dec))
+        if (StandardDecimal) return DecBinary(op, a, b);
+        if (lane != NumericLane.Binary64)
         {
-            if (op is "+" or "-" or "*") return ExactBinary(op, a, b);
-            if (op == "/") return NestedQuotient ? ExactQuotient(a, b) : ExactFinalQuotient(a, b, ctx.CurrentOptions.IntermediateRounding);
+            a = LiftApproximation(a, native: true);
+            b = LiftApproximation(b, native: true);
         }
-        // A binary64 operation reads an exact value as binary64 itself (RealOf), an infinity included (MAX (I W) + 1).
-        if (a.Exact && lane != NumericLane.Binary64) a = LowerWide(a);
-        if (b.Exact && lane != NumericLane.Binary64) b = LowerWide(b);
-        if (lane != NumericLane.Binary64 && (a.Dec || b.Dec))
-            return op == "/" && NestedQuotient
-                ? Divide(a, b)
-                : DecBinary(op, a, b);   // an UNSIGNED-WIDE operand enters here as it is: DecOperand rounds it (below)
-        // The unsigned-wide funnel: on the NATIVE lanes an ARITHMETIC operand enters the engine's documented
-        // Int128 intermediate through CobolNum.Widen — a value beyond it raises the size-error condition (ON SIZE ERROR
-        // catches it; without the phrase it is loud), never a silent two's-complement wrap. The VALUE paths
-        // (store/display/relation) never come through here and keep the full [0, 2^128) range.
-        // ⛔ THE SDIDI LANE DOES NOT TAKE THIS FUNNEL. An operand of an SDIDI operation is lifted by §2023:8.8.1.5.2
-        // r1 — "If the operand value cannot be expressed exactly in an SDIDI, the value is rounded according to the rules
-        // in 11.9.11" — and a 16-byte unsigned container value in [2^127, 2^128) is 39 digits, rounded to the SDIDI's 34
-        // (DecOperand → CobolDec.FromUnsigned, as a relation's operand already was). Narrowing it here first
-        // made `COMPUTE Q = W + 0` over W = 2^128 - 1 a size error although the sum, and the receiver, hold it; and the
-        // result lands through CobolNum.TryStore(CobolDec)'s unsigned arm (CobolDec.ToUnscaledMagnitude).
-        a = DeU(a);
-        b = DeU(b);
-        // D16 (NATIVE arithmetic): any expression with ≥1 float operand evaluates ENTIRELY in IEEE binary64 (a
-        // single-precision operand widens exactly) — native COBOL float arithmetic is IEEE binary, never decimal
-        // (§2023:8.8.1.3 implementor-defined; STANDARD-BINARY is obsolete, 2023 §2023:8.8.1.4.1 NOTE). +,-,*,/ are native
-        // double ops.
-        if (lane == NumericLane.Binary64) return CombineReal(a, op, b);
-        return CombineNative(a, op, b);
+        switch (lane)
+        {
+            // D16 (NATIVE arithmetic): any expression with ≥1 float operand evaluates ENTIRELY in IEEE binary64 (a
+            // single-precision operand widens exactly) — native COBOL float arithmetic is IEEE binary, never decimal
+            // (§2023:8.8.1.3 implementor-defined; STANDARD-BINARY is obsolete, 2023 §2023:8.8.1.4.1 NOTE). +,-,*,/ are native
+            // double ops, and an exact value is read as binary64 itself (RealOf), an infinity included (MAX (I W) + 1).
+            case NumericLane.Binary64:
+                return CombineReal(DeU(a), op, DeU(b));
+            // ⛔ AN EXACT WIDE INTERMEDIATE BESIDE AN SDIDI-CARRIED OPERAND KEEPS EVERY DIGIT (DOC-A.1-123). A nested
+            // product past the Int128 carrier is exact on the wide form, and the sums, differences and products above it stay exact
+            // — but the wide form's scale is the compiler's and an SDIDI value's (a power,
+            // a function's SDIDI value) is a run-time fact, so the pair on the SDIDI lane below would lower the wide value to its
+            // 34-digit round-to-odd image: `(P + FUNCTION NUMVAL ("2")) - P` of a 39-digit P would store 0. Native
+            // evaluation is the implementor's (§2023:8.8.1.3) and CLAUDE.md rule 1 sends the latitude to GnuCOBOL, whose cob_decimal sum,
+            // difference and product are exact. So the operation forms the run-time-scaled exact value (NumX.Exact, CobolExact):
+            // exact on the wide form, the SDIDI only past its 77 digits; every +, - and * over it stays there, and it settles like a
+            // nested product (Settle: rounded once at the resultant, compared exactly, lowered by round-to-odd otherwise). A NESTED
+            // quotient over one is the truncated quotient at the working scale, the one rule of every native lane (Divide), on the
+            // same carrier; a final-transfer quotient is the exact quotient of the exact values rounded once to 34 digits by round-to-odd
+            // (ExactFinalQuotient). A scaled Int128 operand beside an SDIDI one keeps the SDIDI lane: its digit bound is within the lane's
+            // exact 38-digit operand and the 34-digit result is DOC-A.1-82's published lane determination.
+            case NumericLane.Exact when a.Exact || b.Exact || a.Dec || b.Dec:
+                return op != "/" ? ExactBinary(op, a, b)
+                    : NestedQuotient ? ExactQuotient(a, b) : ExactFinalQuotient(a, b, ctx.CurrentOptions.IntermediateRounding);
+            // ⛔ THE SDIDI LANE DOES NOT TAKE THE UNSIGNED-WIDE FUNNEL. An operand of an SDIDI operation is lifted by §2023:8.8.1.5.2
+            // r1 — "If the operand value cannot be expressed exactly in an SDIDI, the value is rounded according to the rules
+            // in 11.9.11" — and a 16-byte unsigned container value in [2^127, 2^128) is 39 digits, rounded to the SDIDI's 34
+            // (DecOperand → CobolDec.FromUnsigned, as a relation's operand already was). Narrowing it here first
+            // made `COMPUTE Q = W + 0` over W = 2^128 - 1 a size error although the sum, and the receiver, hold it; and the
+            // result lands through CobolNum.TryStore(CobolDec)'s unsigned arm (CobolDec.ToUnscaledMagnitude).
+            case NumericLane.Sdidi:
+                return op == "/" && NestedQuotient ? Divide(a, b) : DecBinary(op, a, b);
+            // The Int128 lane, or the exact form its digit bounds need (a wide operand's included). The unsigned-wide funnel: on the NATIVE
+            // lanes an ARITHMETIC operand enters the engine's documented Int128 intermediate through CobolNum.Widen — a value beyond it raises
+            // the size-error condition (ON SIZE ERROR catches it; without the phrase it is loud), never a silent two's-complement wrap. The
+            // VALUE paths (store/display/relation) never come through here and keep the full [0, 2^128) range.
+            default:
+                return CombineNative(DeU(a), op, DeU(b));
+        }
     }
 
     /// <summary>⛔ THE LANE A RENDERED VALUE IS HELD ON, the input of <see cref="NumericLanes.Combine"/>:
@@ -1115,11 +1110,10 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         // §2002:8.8.1.3.2/.4/.5 — each result is the exact result truncated to 32 digits, in the SIDI's range (StandardIntermediate).
         if (StandardIntermediate) value = K.DecToSidi(value, IntermediateModeNode);
         if (StandardDecimal || op == "/") return new NumX(value, 0, Dec: true);
-        if (a.RuntimePrecision || b.RuntimePrecision)
-            return new NumX(value, 0, Dec: true, WithPrecision: K.DecWithPrecisionOperation(op[0],
+        return OperationPrecision(op, a, b) is { } precision
+            ? new NumX(value, 0, Dec: true, Precision: precision)
+            : new NumX(value, 0, Dec: true, WithPrecision: K.DecWithPrecisionOperation(op[0],
                 WithPrecisionOperand(a, left), WithPrecisionOperand(b, right), IntermediateModeNode));
-        int precision = op == "*" ? a.FractionPrecision + b.FractionPrecision : Math.Max(a.FractionPrecision, b.FractionPrecision);
-        return new NumX(value, 0, Dec: true, Precision: precision);
     }
 
     /// <summary>One native sum, difference or product on the run-time-scaled EXACT carrier (<see cref="NumX.Exact"/>):
@@ -1129,14 +1123,19 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// and in the value itself otherwise, so a nested quotient above it takes the same working scale as on every other lane.</summary>
     private NumX ExactBinary(string op, NumX a, NumX b) =>
         new(K.ExactOperation(op[0], ExactOperandNode(a), ExactOperandNode(b)), 0, Exact: true,
-            Precision: KnownPrecision(a) is { } pa && KnownPrecision(b) is { } pb ? (op == "*" ? pa + pb : Math.Max(pa, pb)) : null);
+            Precision: OperationPrecision(op, a, b));
 
     /// <summary>A NESTED native quotient on the run-time-scaled exact carrier: truncated at the working
     /// scale <c>CobolNum.NestedQuotientScale</c> derives at run time from the receiver's scale and the precision the values carry
     /// (<c>CobolExact.DivTruncated</c>), exactly the value <see cref="Divide"/> forms on the other lanes; the larger precision.</summary>
     private NumX ExactQuotient(NumX a, NumX b) =>
         new(K.ExactDivTruncated(ExactOperandNode(a), ExactOperandNode(b), _rcv.Scale), 0, Exact: true,
-            Precision: KnownPrecision(a) is { } pa && KnownPrecision(b) is { } pb ? Math.Max(pa, pb) : null);
+            Precision: OperationPrecision("/", a, b));
+
+    /// <summary>⛔ THE PRECISION RULE OF AN OPERATION WHOSE CARRIER HAS NO COMPILE-TIME SCALE (the SDIDI and the run-time-scaled exact form): the sum of the
+    /// operands' for a product, the larger for a sum, difference or quotient; <c>null</c> when only the run time knows an operand's.</summary>
+    private static int? OperationPrecision(string op, NumX a, NumX b) =>
+        KnownPrecision(a) is { } pa && KnownPrecision(b) is { } pb ? op == "*" ? pa + pb : Math.Max(pa, pb) : null;
 
     /// <summary>The fraction digits an operand's operands carry when the compiler knows them; <c>null</c> for an SDIDI or exact value
     /// whose precision only the run time knows.</summary>
@@ -1152,13 +1151,6 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         : x.RuntimePrecision
             ? K.DecOwnPrecision(dec)
             : K.DecWithKnownPrecision(dec, x.FractionPrecision);
-
-    /// <summary>Does a FLOAT operand own this operation's lane — a floating-point data item or carrier literal
-    /// (<c>Real</c> and not <see cref="NumX.Approximate"/>) or a floating-point receiver? When none
-    /// does, an <see cref="NumX.Approximate"/> operand is a returned value beside non-float operands and
-    /// <see cref="LiftApproximation"/> takes it to the SDIDI.</summary>
-    private bool FloatItemLane(NumX a, NumX b) =>
-        _rcv.Real || (a.Real && !a.Approximate) || (b.Real && !b.Approximate);
 
     /// <summary>An engine-produced binary64 approximation as the SDIDI of its shortest round-trip decimal
     /// (<c>CobolDec.FromApproximation</c>, which <see cref="DecOperandExact"/> applies to the same operand — the VALUE is

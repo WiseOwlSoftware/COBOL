@@ -1400,7 +1400,7 @@ and `MoveAlphanumericSenderTests`.
    float-…" (§2023:14.9.2.4 GR4 and §2023:14.9.44.4 GR4 — ADD and SUBTRACT, the other statements' native rule being the implementor's,
    §2023:8.8.1.3; §2023:14.7.7 SR2 lists an intrinsic function and the float / binary usages in separate bullets). A floating-math function's returned value, a function of approximations only (ABS (FUNCTION EXP10 (-6))) and a non-integer native power are engine-produced approximations,
    flagged `NumX.Approximate` (a value a function derives from a float ITEM's content is not: it is `Real` and lands by the item's exact binary value); `CombineCore` lifts such an operand to the SDIDI (its shortest-round-trip decimal — the same
-   VALUE) unless a float ITEM, a float literal carrier or a float receiver is present (`FloatItemLane`). That is an expression's operation; the sum of an ADD or SUBTRACT statement takes `NumericLanes.Sum` (D16, kb/Work PB8090). One value
+   VALUE) unless a float ITEM, a float literal carrier or a float receiver is present (`NumericLanes.Combine` answers `Binary64`). That is an expression's operation; the sum of an ADD or SUBTRACT statement takes `NumericLanes.Sum` (D16, kb/Work PB8090). One value
    across every channel, exact decimal arithmetic beside decimal operands: `13.2 + FUNCTION SQRT(16)` is 17.2, and the
    receiver-less `0.1 + FUNCTION SQRT(0.04) = 0.3` is TRUE.
 3. *Whose sign is the dropped tail?* `CobolDec.AddSigned` shifts the smaller operand down; truncation toward zero makes the
