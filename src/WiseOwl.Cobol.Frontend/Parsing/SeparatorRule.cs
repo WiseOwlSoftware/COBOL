@@ -241,6 +241,7 @@ public static class SeparatorRule
     public static IReadOnlyList<ScreenViolation> ArithmeticOperatorViolations(string text, IParseTree tree, EditionInfo edition)
     {
         List<ScreenViolation>? found = null;
+        List<(int Start, int End)>? malformed = null;   // the character-strings FloatingLiteralWithoutPoint names, exponent sign included
         void Judge(IToken? op, string name, bool unary)
         {
             if (op is null || op.StartIndex < 0) return;   // a missing token of an error-recovered parse has no characters
@@ -268,14 +269,46 @@ public static class SeparatorRule
                     break;
                 case Core.UnaryExpressionContext u when u.addOp() is { } sign && !InLiteralSlot(u)
                         && !ArithmeticFormationRules.SignIsPartOfLiteral(sign.Start, u.unaryExpression()):
-                    Judge(sign.Start, "unary arithmetic operator", unary: true);
+                    if (FloatingLiteralWithoutPoint(text, sign.Start, edition) is { } literal)
+                    {
+                        (found ??= []).Add(new(sign.Start, DiagnosticCatalog.FloatingLiteral, literal.Message));
+                        (malformed ??= []).Add((sign.Start.StartIndex, literal.End));
+                    }
+                    else Judge(sign.Start, "unary arithmetic operator", unary: true);
                     break;
             }
             for (int i = node.ChildCount - 1; i >= 0; i--) pending.Push(node.GetChild(i));
         }
         if (found is null) return [];
+        // The sign of the exponent (+1E+2) is no operator of an expression either: the report of its character-string covers it.
+        if (malformed is not null)
+            found.RemoveAll(v => v.Descriptor == DiagnosticCatalog.SeparatorOperatorSpacing
+                && malformed.Any(m => v.Token.StartIndex >= m.Start && v.Token.StartIndex < m.End));
         found.Sort(static (a, b) => a.Token.StartIndex.CompareTo(b.Token.StartIndex));
         return found;
+    }
+
+    /// <summary>The message for, and the end of, a sign that begins a character-string written as a floating-point literal whose significand has no decimal
+    /// point (<c>+1E2</c>, <c>-1E-2</c>), else null. The significand "may be signed and shall include a decimal point" (§2023:8.3.3.3.3 SR2),
+    /// so the lexer makes no literal of it and the sign reaches the tree as an operator on the word <c>1E2</c>; the missing point is the
+    /// fault to name, and a space after the sign is the other repair, where a data item of that name is meant. An edition without the
+    /// floating-point literal has no such rule. Without a sign, <c>1E2</c> is a correctly formed word.</summary>
+    private static (string Message, int End)? FloatingLiteralWithoutPoint(string text, IToken sign, EditionInfo edition)
+    {
+        if (!ConstructRegistry.IsAvailable(edition, Constructs.FloatingPointLiteral2002)) return null;
+        int at = sign.StopIndex + 1, digits = at;
+        while (char.IsAsciiDigit(At(at))) at++;
+        if (at == digits || At(at) is not ('E' or 'e')) return null;
+        int exponentSign = At(at + 1) is '+' or '-' ? 1 : 0, exponent = at + 1 + exponentSign, end = exponent;
+        while (char.IsAsciiDigit(At(end))) end++;
+        if (end == exponent || CobolCharacterRepertoire.IsWordCharacter(At(end))) return null;
+        string written = text[sign.StartIndex..end], word = text[digits..end];
+        return ($"'{written}' is no floating-point numeric literal: its significand '{text[sign.StartIndex..at]}' has no decimal point, and "
+            + edition.CiteRuleFrom2002("§2002:8.3.1.2.2.2 SR2", "§2023:8.3.3.3.3 SR2", y2014: "§2014:8.3.1.2.2.2 SR2")
+            + $" requires the significand to \"include a decimal point\"; write '{text[sign.StartIndex..at]}.0{text[at..end]}'"
+            + (exponentSign == 0 ? $", or a space after the '{sign.Text}' if {word} is a data item" : ""), end);
+
+        char At(int index) => (char)Math.Max(0, CharAt(text, index));
     }
 
     /// <summary>⭐ §1985:VI.6.3.1.1 and §1985:VI.6.3.2 — "A space must precede and follow each reserved word comprising the

@@ -1,1 +1,1 @@
-{"refuse-at": ["2002", "2014"], "expect": "COBOL2363"}
+{"refuse-at": ["2002", "2014"], "expect": "ALL shall not be specified if qualified-condition-name-1 is specified"}

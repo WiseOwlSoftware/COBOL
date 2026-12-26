@@ -46,6 +46,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
         // 1985 ACCEPT has none). The edition gate (EndAccept2002) moved to the post-bind VersionConformancePass
         // (Step 14e), reading BoundAccept.HasEndTerminator — computed once here and stamped on each ACCEPT node.
         bool endTerm = AcceptHasTerminator(ac);
+        using var atReceiver = ctx.Edition.At(ac.receivingIdentifier());
 
         // An index-NAME receiver: not an identifier at all (ISO §2023:8.4.3.1.2 — an index-name is none of the
         // identifier formats), and §2023:13.18.38.3 SR7 closes the contexts that may reference one. The context
@@ -365,6 +366,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
     private ImplementorName? MnemonicDevice(Antlr4.Runtime.ParserRuleContext at, string name, string verb, DeviceRuleClause clause, string rule1985,
         DeviceCapability need, string capable)
     {
+        using var atName = ctx.Edition.At(at);
         EditionInfo edition = ctx.Edition.Edition;
         string sr2 = clause.Sr2(edition);
         // The SPECIAL-NAMES paragraph's general format and its SR7/SR8, numbered 12.2.6 at 2002 and 12.3.6 at 2014.

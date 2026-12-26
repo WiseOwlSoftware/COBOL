@@ -361,7 +361,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
             // CONTENT (BY VALUE to a BY VALUE formal, SR10's class pointer) on the carrier CALL's address argument
             // uses (CallBinder.AddressArg), never by reference to storage it does not have.
             BoundAddressOperand ao => new BoundCallArg(formal.ByValue ? CobolPassMode.Value : CobolPassMode.Content, null, null)
-            { DataAddress = ao.Data, ProgramAddress = ao.Program },
+            { Address = ao },
             _ => null,
         };
         return arg is null ? null : arg with { Formal = formal.Item, Value = ParameterConformance.ArgumentForFormal(arg.Value, formal.Item) };

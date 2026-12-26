@@ -41,7 +41,7 @@
        MAIN-PARA.
            OPEN OUTPUT IN-A IN-B.
            CLOSE IN-A IN-B.
-<<         MERGE MRG-FILE ON ASCENDING KEY MRG-REC USING IN-A IN-B
-               GIVING REL-D.
+           MERGE MRG-FILE ON ASCENDING KEY MRG-REC USING IN-A IN-B
+<<             GIVING REL-D.
            DISPLAY "DONE".
            STOP RUN.

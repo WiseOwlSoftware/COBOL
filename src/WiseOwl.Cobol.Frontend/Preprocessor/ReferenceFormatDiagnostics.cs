@@ -404,11 +404,12 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
     /// admits FIXED or FREE and nothing else, and this is the only stage that sees the line. One producer
     /// (COBOL1911) for every directive whose operand is a closed word set.</para>
     /// </summary>
-    public void OnSourceFormatDirective(string file, int line, string operand, int column)
+    public void OnSourceFormatDirective(string file, int line, WiseOwl.Cobol.Editions.CompilerDirectiveLine directive, int column)
     {
         var sink = new BagSink(diagnostics, At(file, line, column));
         CompilerDirectiveCatalog.CheckRow(Constructs.SourceFormatDirective2002, Edition, sink);
-        CompilerDirectiveCatalog.CheckOperand(LogicalLineConverter.SourceFormatWord, operand, Edition, sink);
+        CompilerDirectiveCatalog.CheckOperand(LogicalLineConverter.SourceFormatWord, directive.Operand, Edition,
+            new DirectivePosition(At(file, line, column), directive, offset => At(file, line, column + offset)).OperandSink(diagnostics));
     }
 
     /// <summary>A <c>&gt;&gt;POP SOURCE</c> that finds no saved format (§2023:7.3.20.4 GR2), said by the stage that holds the saved

@@ -288,7 +288,7 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
         // the NULL figurative is the null carrier). Before the figurative branch (NULL must not
         // width-materialize against a pointer).
         // ⛔ An ADDRESS-IDENTIFIER operand is one of each pair's operand kinds: §2023:8.4.3.11.4 GR1 /
-        // §2023:8.4.3.13.4 GR1 make it "a unique data item of class pointer" of the data- or program-pointer category,
+        // §2023:8.4.3.13.4 GR1 / §2023:8.4.3.12.4 GR1 make it "a unique data item of class pointer" of the data-, program- or function-pointer category,
         // so it rides the SAME category arm a pointer data item does, read through the ONE value reader.
         static bool IsPtr(BoundOperand o) =>
             o is BoundFieldOperand f && f.Place.Item.OperandPic?.Category == PicCategory.Pointer
@@ -322,11 +322,16 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
         // (§2023:8.8.4.2.16 compares pointers only within a category, and §2023:8.4.3.10.4 GR2/GR3 keep the predefined NULL
         // function address distinct from the NULL program address).
         static bool IsFp(BoundOperand o) =>
-            o is BoundFieldOperand f && f.Place.Item.OperandPic?.Category == PicCategory.FunctionPointer;
+            o is BoundFieldOperand f && f.Place.Item.OperandPic?.Category == PicCategory.FunctionPointer
+            || o is BoundAddressOperand { Function: not null };
         if (IsFp(r.Left) || IsFp(r.Right))
         {
-            EmitExpr FpRead(BoundOperand o) =>
-                o is BoundFieldOperand f ? num.PlaceValue(f.Place) : K.FunctionPointerNull();
+            EmitExpr FpRead(BoundOperand o) => o switch
+            {
+                BoundFieldOperand f => num.PlaceValue(f.Place),
+                BoundAddressOperand ao => ptr.AddressOperand(ao),
+                _ => K.FunctionPointerNull(),
+            };
             return K.Identity(r.Op, K.SameFunctionTarget(FpRead(r.Left), FpRead(r.Right)));
         }
         // Message-tag relations (§2023:8.8.4.2.14: "The operands are equal if they reference the same message requestor or

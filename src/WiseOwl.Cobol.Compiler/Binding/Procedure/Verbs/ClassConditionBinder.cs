@@ -33,6 +33,7 @@ internal sealed class ClassConditionBinder(BinderContext ctx, RelationConditionB
     /// §2023:13.18.60.4 GR10, "The class and category of an index data item are index".</para></summary>
     public void CheckClassConditionOperand(BoundOperand op, char kind)
     {
+        using var atOperand = ctx.Edition.On(op);
         // The rules are about the operand the program wrote, not the item that holds an EVALUATE subject's value for the statement.
         op = relation.Written(op);
         using var _ = ctx.Edition.On(op);   // the rules are about the operand, an EVALUATE subject too: a refusal stands on it
@@ -234,6 +235,7 @@ internal sealed class ClassConditionBinder(BinderContext ctx, RelationConditionB
     internal BoundCondition BindUserWordClassCondition(Antlr4.Runtime.ParserRuleContext written, bool not,
         System.Func<BoundOperand> operand)
     {
+        using var atWord = ctx.Edition.At(written);
         string word = written.GetText();
         string wordWritten = WrittenSource.Of(written);
         // §2023:8.8.4.4.3 SR2 — "Alphabet-name-1 shall not reference an alphabet associated with a locale": a LOCALE

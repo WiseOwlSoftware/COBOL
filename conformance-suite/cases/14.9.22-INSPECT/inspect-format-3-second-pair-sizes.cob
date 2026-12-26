@@ -27,8 +27,8 @@
        01  K-E PIC Z.
        PROCEDURE DIVISION.
        MAIN-PARA.
-<<         INSPECT V TALLYING K FOR ALL "A"
-               REPLACING ALL "A" BY "C" ALL "BB" BY "D".
+           INSPECT V TALLYING K FOR ALL "A"
+<<             REPLACING ALL "A" BY "C" ALL "BB" BY "D".
            MOVE K TO K-E.
            DISPLAY V " " K-E.
            STOP RUN.

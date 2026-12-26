@@ -285,7 +285,7 @@ internal sealed class ObjectClassNames
         {
             _elements.RecordReferenceUse(site, written.GetText(),
                 found.Class is not null || found.IsFormal && _elements.RepositoryScopeFor(site).DeclaresClass(key.Word)
-                    ? UserWordKind.ObjectClassName : UserWordKind.InterfaceName);
+                    ? UserWordKind.ObjectClassName : UserWordKind.InterfaceName, written);
             // The answer carries the entry its declaration made (section 6.7.1, "Step 6b, the entry ids").
             found = found with
             {

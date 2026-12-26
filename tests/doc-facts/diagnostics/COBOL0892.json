@@ -6,7 +6,7 @@
       "id": "currency-sign-clause-form",
       "severity": "error",
       "title": "The CURRENCY SIGN clause is malformed: an operand is not the kind of literal the clause takes, the PICTURE SYMBOL phrase is misspelled, or its literal is not a single character. §2023:12.3.7.3 SR18: \"Literal-7 shall be an alphanumeric or national literal that is not a figurative constant.\" SR26: \"Literal-8 shall be an alphanumeric or national literal consisting of a single character from the computer's compile-time coded character set. It shall be neither a figurative constant nor a hexadecimal literal.\" At COBOL-85 the literal is a nonnumeric literal and not a figurative constant (§1985:VI.4.5.3 SR12; §1985:VI.4.5.4 GR11).",
-      "rule": "ISO §2023:12.3.7.3 SR18, SR26; §2023:12.3.7.2",
+      "rule": "ISO §2023:12.3.7.3 SR18, SR26; §2023:12.3.7.2; §2023:7.3.10.4",
       "rule1985": "§1985:VI.4.5.3 SR12 / §1985:VI.4.5.4 GR11"
     }
   ]

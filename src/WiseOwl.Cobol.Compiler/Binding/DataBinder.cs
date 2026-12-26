@@ -552,7 +552,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // (names resolve through the group-wide pass-1 table).
         // The REPOSITORY's own user-defined words, declared AFTER the loop: a specifier written before
         // `FUNCTION ALL INTRINSIC` is inside its scope all the same (§2023:12.3.8.3 SR13).
-        var specifierWords = new List<(Core.RepositoryEntryContext At, string Word, UserWordKind Kind)>();
+        var specifierWords = new List<(Antlr4.Runtime.ParserRuleContext At, string Word, UserWordKind Kind)>();
         foreach (var re in program.environmentDivision()?.configurationSection()?.configurationParagraph()
                      .Select(p => p.repositoryParagraph()).FirstOrDefault(r => r is not null)
                      ?.repositoryEntry() ?? [])
@@ -566,7 +566,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             // what each externalized name RESOLVES to is its consumer's.
             if (re.PROPERTY() is not null && re.propertyName() is { } pn)
             {
-                specifierWords.Add((re, pn.GetText(), UserWordKind.PropertyName));
+                specifierWords.Add((pn, pn.GetText(), UserWordKind.PropertyName));
                 string? propertyExternalized = BindSpecifierExternalizedName(re, "PROPERTY", pn.GetText());
                 Symbols.Properties.DeclarePropertySpecifier(pn.GetText(), propertyExternalized ?? pn.GetText());   // the word stays declared (§2023:8.4.3.9.3 SR1) even when literal-4 was refused
                 // §2023:12.3.8.3 SR16: checked once every class's roster is complete (RepositorySpecifierAnswers.CheckPropertySpecifiers, run by BinderDriver).
@@ -578,23 +578,23 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             // §2023:12.3.8.2's program-specifier: `PROGRAM program-prototype-name-1 [AS literal-3]`.
             else if (re.PROGRAM() is not null && re.programPrototypeName() is { } ppn)
             {
-                specifierWords.Add((re, ppn.GetText(), UserWordKind.ProgramPrototypeName));
+                specifierWords.Add((ppn, ppn.GetText(), UserWordKind.ProgramPrototypeName));
                 BindProgramSpecifier(re, ppn.GetText());
             }
             else if (re.CLASS() is not null && re.className() is { } cn)
             {
-                specifierWords.Add((re, cn.GetText(), UserWordKind.ObjectClassName));
+                specifierWords.Add((cn, cn.GetText(), UserWordKind.ObjectClassName));
                 BindClassOrInterfaceSpecifier(re, cn.GetText(), isInterface: false);
             }
             else if (re.INTERFACE() is not null && re.interfaceName() is { } inm)
             {
-                specifierWords.Add((re, inm.GetText(), UserWordKind.InterfaceName));
+                specifierWords.Add((inm, inm.GetText(), UserWordKind.InterfaceName));
                 BindClassOrInterfaceSpecifier(re, inm.GetText(), isInterface: true);
             }
             // §2023:12.3.8.2 user-defined-function-specifier `FUNCTION function-prototype-name-1 [AS literal-5]`.
             else if (re.FUNCTION() is not null && re.INTRINSIC() is null && re.functionName() is [var fn])
             {
-                specifierWords.Add((re, fn.GetText(), UserWordKind.FunctionPrototypeName));
+                specifierWords.Add((fn, fn.GetText(), UserWordKind.FunctionPrototypeName));
                 // A refused literal-5 registers NO specifier (the program specifier's posture): the word is
                 // declared, but resolving it by the word would answer REPO-1 about a name the source never gave.
                 if (BindSpecifierExternalizedName(re, "FUNCTION", fn.GetText()) is { } functionExternalized)
@@ -1853,7 +1853,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             DependingOccurrence = s.DependingOccurrence,
             DependingWritten = s.DependingWritten,
             IsDynamic = s.IsDynamic,
-            CapacityName = s.CapacityName, CapacityNameWritten = s.CapacityNameWritten, InitialCap = s.InitialCap, ExpectedMax = s.ExpectedMax,
+            CapacityName = s.CapacityName, CapacityNameWritten = s.CapacityNameWritten, CapacityNameAt = s.CapacityNameAt, InitialCap = s.InitialCap, ExpectedMax = s.ExpectedMax,
             Initialized = s.Initialized,
         };
         c.Keys.AddRange(s.Keys);
@@ -3477,9 +3477,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // The INDEXED BY index-names ride the entry; each is DECLARED — with its own cell, in the scope being
         // bound — when the item is registered (RegisterIndexes), never here: a TYPEDEF template's
         // entries are never registered, and each of its clones declares its own.
-        foreach (var idxName in indexNames)
+        foreach (var (idxName, idxWord) in indexNames.Zip(occursClause?.indexNameList()?.cobolWord() ?? []))
         {
-            Words.DeclareUserWord(idxName, UserWordKind.IndexName);   // §2023:8.3.2.2 — the one declaration funnel
+            Words.DeclareUserWord(idxWord, UserWordKind.IndexName);   // §2023:8.3.2.2 — the one declaration funnel
             item.IndexNames.Add(idxName);
         }
         item.IndexNamesWritten.AddRange(indexNamesWritten);
@@ -3505,6 +3505,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             {
                 DataClauseKind.Usage => new WrittenUsageClause(boundUsage, at),
                 DataClauseKind.Type => new WrittenTypeClause(clause.TypeRefName()!, at),
+                DataClauseKind.Redefines => new WrittenRedefinesClause(ExpansionToken.CursorOf(clause.RedefinesTarget()?.Start), at),
                 DataClauseKind.SameAs => new WrittenSameAsClause(clause.SameAsTarget()!, at),
                 _ => new WrittenClause(kind, at),
             });

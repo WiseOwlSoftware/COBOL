@@ -32,6 +32,10 @@ namespace WiseOwl.Cobol.Editions;
 /// removed. Empty when the directive word stands alone.</param>
 public readonly record struct CompilerDirectiveLine(string Word, string Operand)
 {
+    /// <summary>How many positions after the indicator <see cref="Operand"/> begins, so a report about a word of the operand can stand at
+    /// it, whichever part of the line was read as the directive's.</summary>
+    public int OperandOffset { get; init; }
+
     /// <summary>The compiler-directive indicator (§2023:6.2.3.1).</summary>
     public const string Indicator = ">>";
 
@@ -65,8 +69,13 @@ public readonly record struct CompilerDirectiveLine(string Word, string Operand)
         // §2023:7.3.3 SR3/SR4: the directive may be followed by an inline comment. The scan that finds it honours
         // character-strings, so the *> inside >>DISPLAY "a *> b" is data (CobolSourceText).
         var rest = s[i..];
-        string operand = SeparatorsAsSpaces(rest[..CobolSourceText.InlineCommentAt(rest)].ToString().TrimSpaces()).TrimSpaces();
-        directive = new CompilerDirectiveLine(word, operand);
+        string written = rest[..CobolSourceText.InlineCommentAt(rest)].ToString().TrimSpaces();
+        string spaced = SeparatorsAsSpaces(written);   // position for position
+        string operand = spaced.TrimSpaces();
+        directive = new CompilerDirectiveLine(word, operand)
+        {
+            OperandOffset = i - IndicatorIndex(s) + rest.IndexOf(written, StringComparison.Ordinal) + spaced.IndexOf(operand, StringComparison.Ordinal),
+        };
         return true;
     }
 

@@ -75,6 +75,39 @@ public sealed class ParseRecoveryHintTruthTests
         EditionHarness.AssertHasDiagnostic(diagnostics, message);
     }
 
+    /// <summary>COBOL0306 gives the rule of the edition in force that leaves the terminator with no statement. END-PERFORM after a PERFORM
+    /// statement that names a procedure: §1985:VI.6.21.3 SR1 "if procedure-name-1 is specified, imperative-statement-1 and the
+    /// END-PERFORM phrase must not be specified", and from COBOL-2002 the general format of PERFORM, whose Format 1 has no END-PERFORM. Any
+    /// other terminator, and an END-PERFORM with no such PERFORM before it in its sentence: the rule of explicit scope termination.</summary>
+    [Theory]
+    [InlineData("PBHR01", "PERFORM MAIN-PARA VARYING W-N FROM 1 BY 1 UNTIL W-N > 1 END-PERFORM", true)]
+    [InlineData("PBHR02", "PERFORM MAIN-PARA END-PERFORM", true)]
+    [InlineData("PBHR03", "PERFORM MAIN-PARA W-N TIMES DISPLAY \"A\" END-PERFORM DISPLAY \"B\"", true)]
+    [InlineData("PBHR04", "PERFORM MAIN-PARA THRU MAIN-PARA END-PERFORM", true)]
+    [InlineData("PBHR05", "IF W-N = 0 PERFORM MAIN-PARA DISPLAY \"A\" END-PERFORM END-IF", true)]
+    [InlineData("PBHR06", "PERFORM MAIN-PARA PERFORM W-N TIMES DISPLAY \"A\" END-PERFORM END-PERFORM", true)]
+    [InlineData("PBHR07", "PERFORM W-N TIMES PERFORM MAIN-PARA END-PERFORM END-PERFORM", false)]
+    [InlineData("PBHR08", "PERFORM W-N TIMES DISPLAY \"A\" END-PERFORM END-PERFORM", false)]
+    [InlineData("PBHR09", "PERFORM MAIN-PARA. DISPLAY \"A\" END-PERFORM", false)]
+    [InlineData("PBHR10", "PERFORM MAIN-PARA END-IF", false)]
+    public void AnUnownedTerminator_CitesTheRuleOfTheEditionInForce(string pid, string statement, bool namesAProcedure)
+    {
+        foreach (var (edition, perform, scope) in new[]
+                 {
+                     (85, "(§1985:VI.6.21.3 SR1)", "(§1985:IV.6.4.3)"),
+                     (2002, "(ISO §2002:14.8.27.1)", "(ISO §2002:14.4.2.1)"),
+                     (2014, "(ISO §2014:14.9.27.1)", "(ISO §2014:14.5.2.1)"),
+                     (2023, "(ISO §2023:14.9.28.2)", "(ISO §2023:14.5.3.2)"),
+                 })
+        {
+            var (ok, diagnostics) = EditionHarness.Compile(Program(pid, statement), edition);
+            Assert.False(ok, $"{pid}: '{statement}' closes a statement that is not open, and it compiled at {edition}");
+            Assert.Equal(["COBOL0306"], Codes(diagnostics));
+            EditionHarness.AssertHasDiagnostic(diagnostics, namesAProcedure ? "names a procedure" : "most recently preceding");
+            EditionHarness.AssertHasDiagnostic(diagnostics, namesAProcedure ? perform : scope);
+        }
+    }
+
     /// <summary>A sentence's last statement "is terminated by a separator period" (ISO §2023:14.5.1), so a section or
     /// paragraph header written after a statement with no period between draws COBOL0307 "A period may be missing",
     /// once, on the fault's FIRST report, at depth 0 and inside an open statement alike.

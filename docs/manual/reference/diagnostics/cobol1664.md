@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `locale-name-undeclared`
-- **Rule:** ISO [§2023:12.3.7.3 SR24](../../../standard/2023/clause-12/#12-3-7-3-sr24) / [§2023:14.9.39.3 SR26](../../../standard/2023/clause-14-9-39/#14-9-39-3-sr26) / [§2023:12.3.7.4 GR1](../../../standard/2023/clause-12/#12-3-7-4-gr1)
+- **Rule:** ISO [§2023:12.3.7.3 SR24](../../../standard/2023/clause-12/#12-3-7-3-sr24) / [§2023:14.9.39.3 SR26](../../../standard/2023/clause-14-9-39/#14-9-39-3-sr26) / [§2023:12.3.7.4 GR1](../../../standard/2023/clause-12/#12-3-7-4-gr1) / [§2023:15](../../../standard/2023/clause-15/#15) (the locale argument of each function)
 - **At `--std 85`:** Locales (the LOCALE clause of SPECIAL-NAMES, SET LOCALE, locale-based PICTURE editing) are not in ANSI X3.23-1985, so the 1985 text has no rule of them.
 
 A locale-name is referenced that no SPECIAL-NAMES LOCALE clause in scope declares — the ONE diagnostic for every locale-name reference site, which names the rule it cites: the ALPHABET clause's IS LOCALE locale-name-2 (ISO [§2023:12.3.7.3 SR24](../../../standard/2023/clause-12/#12-3-7-3-sr24)), SET LOCALE's locale-name-1 ([§2023:14.9.39.3 SR26](../../../standard/2023/clause-14-9-39/#14-9-39-3-sr26)), and the later increments' LOCALE phrases (PICTURE [§2023:13.18.40.3 SR37](../../../standard/2023/clause-13-18-40/#13-18-40-3-sr37); LOCALE-COMPARE / -DATE / -TIME / UPPER-CASE / LOWER-CASE; CHARACTER CLASSIFICATION [§2023:12.3.6.3 SR3](../../../standard/2023/clause-12/#12-3-6-3-sr3)). Declare it: LOCALE locale-name IS external-locale-name \| literal.

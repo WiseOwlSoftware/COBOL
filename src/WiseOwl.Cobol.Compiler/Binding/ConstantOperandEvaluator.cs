@@ -204,7 +204,7 @@ internal sealed class ConstantOperandEvaluator(DataBinder owner, Func<Antlr4.Run
     /// COBOL0895 — unchanged from the pre-shared-evaluator binder.</summary>
     private sealed class ConstantEvaluatorDiagnostics(DataBinder owner) : WiseOwl.Cobol.Frontend.Expressions.ICtDiagnostics
     {
-        public void Report(WiseOwl.Cobol.Frontend.Expressions.CtDiagCode code, string message)
+        public void Report(WiseOwl.Cobol.Frontend.Expressions.CtDiagCode code, string message, string about = "")
         {
             if (code == WiseOwl.Cobol.Frontend.Expressions.CtDiagCode.NumericSeparator)
                 owner.Edition.Error(DiagnosticCatalog.NumericLiteralDecimalSeparator, message);

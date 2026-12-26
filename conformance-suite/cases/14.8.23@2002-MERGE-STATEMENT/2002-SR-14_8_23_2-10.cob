@@ -57,9 +57,9 @@
            MOVE "BBB20022" TO IN2-REC
            WRITE IN2-REC
            CLOSE IN2
-<<         MERGE SW ON ASCENDING KEY SW-KEY
+           MERGE SW ON ASCENDING KEY SW-KEY
                USING IN1 IN2
-               GIVING OUTF
+<<             GIVING OUTF
            OPEN INPUT OUTF
            PERFORM UNTIL EOF-SW = "Y"
                READ OUTF

@@ -26,8 +26,8 @@
            UNSTRING F INTO A.
            UNSTRING S DELIMITED BY "," OR F INTO A B.
            UNSTRING S DELIMITED BY F INTO A B.
-<<         UNSTRING S DELIMITED BY ","
-               INTO A DELIMITER IN V.
+           UNSTRING S DELIMITED BY ","
+<<             INTO A DELIMITER IN V.
            UNSTRING S DELIMITED BY "," INTO F B.
            UNSTRING S DELIMITED BY "," INTO A B.
            DISPLAY A "|" B.

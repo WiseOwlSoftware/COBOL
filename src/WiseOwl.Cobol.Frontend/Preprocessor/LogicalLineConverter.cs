@@ -272,7 +272,7 @@ public static class LogicalLineConverter
             else if (d.Word == SourceFormatWord)
             {
                 directiveLines.Add(i + 1);
-                gates.OnSourceFormatDirective(file, i + 1, d.Operand, DirectiveIndicatorIndex(lines[i], readFixed));
+                gates.OnSourceFormatDirective(file, i + 1, d, DirectiveIndicatorIndex(lines[i], readFixed));
                 if (CompilerDirectiveCatalog.TryOperandWord(SourceFormatWord, d.Operand, out string w) && w is "FIXED" or "FREE")
                     current = w == "FIXED";
                 segments.Add((i, current, false));

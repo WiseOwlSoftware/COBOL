@@ -16,7 +16,7 @@ public sealed class ConstructRegistryDriftTests
 {
     /// <summary>A refusal that says a construct "requires COBOL-2002" or "requires COBOL-2014" cites the text of that edition, which is the
     /// one a reader of the message opens: the clause numbers of COBOL-2023 are others (§2023:11.9.8 is the FLOAT-BINARY clause, which
-    /// §2014:11.9.7 prints; §2014:11.9.8 is the FLOAT-DECIMAL clause). At COBOL-85 a row that relaxes a 1985 rule cites that rule instead
+    /// §2014:11.9.7 prints; §2014:11.9.8 is the FLOAT-DECIMAL clause). At COBOL-85 a row that relaxes a 1985 rule cites that rule instead, and so at 2002
     /// (<see cref="EveryRelaxationRow_CitesIts1985RuleAt85"/>). Asked of every row, at every edition below its introduction.</summary>
     [Fact]
     public void EveryRefusalOfAnIntroduction_CitesTheIntroducingEdition()
@@ -30,7 +30,7 @@ public sealed class ConstructRegistryDriftTests
             if (e.IntroducedIn is not (2002 or 2014)) continue;
             foreach (int edition in new[] { 85, 2002 })
             {
-                if (edition >= e.IntroducedIn || edition == 85 && e.Rule1985 is not null
+                if (edition >= e.IntroducedIn || edition == 85 && e.Rule1985 is not null || edition == 2002 && e.Rule2002 is not null
                     || e.Window.StatusAt(edition) != ConstructAvailability.NotYetIntroduced) continue;
                 asked++;
                 var below = new EditionContext(edition);
@@ -97,6 +97,31 @@ public sealed class ConstructRegistryDriftTests
         Assert.True(asked > 0, "no relaxation row was asked: the classifier matched nothing");
         Assert.True(missing.Count == 0, "relaxation rows whose 85 refusal cites no 1985 rule (write the rule the 85 program breaks "
             + "as the row's rule1985, then scripts/gen-constructs.ps1):\n  " + string.Join("\n  ", missing));
+    }
+
+    /// <summary>A row that relaxes a rule cites, at each edition below it, that edition's rule: the clause the program breaks and not
+    /// the clause that permits the construct later. The rules are quoted from each text (§2002:8.3.1.2.1.2 SR1 "shall be greater than zero
+    /// and less than or equal to 160", §2014:13.18.55.2 SR1 "only for an elementary item", §2002:14.8.34.2 SR1 "shall not be subscripted").</summary>
+    [Theory]
+    [InlineData("zero-length-literal-2014", 85, "§1985:IV.4.2.2.2.1", "§2014:")]
+    [InlineData("zero-length-literal-2014", 2002, "§2002:8.3.1.2.1.2 SR1", "§2014:")]
+    [InlineData("zero-length-literal-2014", 2002, "§2002:8.3.1.2.3.2 SR1", "§2014:")]
+    [InlineData("zero-length-literal-2014", 2002, "§2002:8.3.1.2.4.2 SR1", "§2014:")]
+    [InlineData("literal-length-8191-2014", 2002, "§2002:8.3.1.2.1.2 SR1", "§2014:")]
+    [InlineData("picture-string-63-2014", 2002, "§2002:13.16.38.2 SR4", "§2014:")]
+    [InlineData("search-identifier-1-enclosing-subscript-2023", 2002, "§2002:14.8.34.2 SR1", "§2023:")]
+    [InlineData("search-identifier-1-enclosing-subscript-2023", 2014, "§2014:14.9.34.2 SR1", "§2023:")]
+    [InlineData("external-type-declaration-2023", 2002, "§2002:13.14.2 SR5", "§2023:")]
+    [InlineData("external-type-declaration-2023", 2014, "§2014:13.16.2 SR5", "§2023:")]
+    [InlineData("sync-on-group-2023", 2014, "§2014:13.18.55.2 SR1", "§2023:")]
+    [InlineData("word-length-63-2023", 2014, "§2014:8.3.1.1", "§2023:")]
+    public void ARelaxationRow_CitesTheRuleOfTheEditionInForce(string id, int edition, string rule, string later)
+    {
+        var below = new EditionContext(edition);
+        ConstructRegistry.Check(below.Edition, below, id, "the probe");
+        string message = Assert.Single(below.Diagnostics);
+        Assert.Contains(rule, message);
+        Assert.DoesNotContain(later, message);
     }
 
     [Fact]

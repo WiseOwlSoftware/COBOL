@@ -487,7 +487,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             {
                 // A rule of literal-1 or identifier-1 is reported at it, not at the clause.
                 using var atSender = ctx.Edition.At(status.sendingOperand());
-                if (sender is BoundStringLiteral { Value.Length: 0 } && ConstructRegistry.IsAvailable(ctx.Edition.Edition, Constructs.ZeroLengthLiteral2014))
+                if (sender is BoundStringLiteral { IsZeroLength: true } && ConstructRegistry.IsAvailable(ctx.Edition.Edition, Constructs.ZeroLengthLiteral2014))
                 {
                     ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
                         $"the VALIDATE-STATUS clause of {name} specifies a zero-length literal-1; literal-1 shall not be a zero-length literal "
@@ -911,6 +911,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     /// <summary>One identifier-1: screened, then expanded into its elements. Null when the operand was refused (the diagnostic is reported).</summary>
     private BoundValidate? BindOperand(Core.DataReferenceContext dref)
     {
+        using var atOperand = ctx.Edition.At(dref);
         if (ScreenValidateOperand(dref) is not { } place) return null;
         string written = WrittenSource.Of(dref);
         if (PlaceCursor.Over(place) is not { } cursor)

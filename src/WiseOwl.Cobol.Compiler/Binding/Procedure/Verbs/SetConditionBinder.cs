@@ -37,6 +37,7 @@ internal sealed class SetConditionBinder(BinderContext ctx, StatementBinder host
             bool toTrue = phrase.TRUE_() is not null;
             foreach (var dref in phrase.dataReference())
             {
+                using var atName = ctx.Edition.At(dref);
                 // ⛔ SR6 IS DECIDED HERE, SO IT IS REPORTED HERE. "Condition-name-1 shall be
                 // associated with a conditional variable" (ISO §2023:14.9.39.3 SR6) — and the operand that
                 // DISCRIMINATES the rule is a SPECIAL-NAMES switch-status condition-name (§2023:8.4.4.1's second
