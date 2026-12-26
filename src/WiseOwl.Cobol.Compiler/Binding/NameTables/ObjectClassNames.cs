@@ -58,7 +58,7 @@ internal sealed class ObjectClassNames
     private readonly HashSet<CobolName> _interfaceImportsAsked = [];
 
     /// <summary>Per interface, the prototype it PRESENTS for a method-name it inherits from several interfaces
-    /// (§2023:11.6.3 SR5, <see cref="ChooseInheritedPrototype"/>), keyed by method-name as <see cref="AllPrototypes"/> is.</summary>
+    /// (§2023:11.6.3 SR5, <see cref="ChooseInheritedPrototype"/>), keyed by its externalized name as <see cref="AllPrototypes"/> is.</summary>
     private readonly Dictionary<OoInterfaceSymbol, Dictionary<ExternalizedMethodName, OoMethodSymbol>> _conformingChoice = [];
 
     internal ObjectClassNames(OoClassTable table, SourceElementScopes elements) => (_table, _elements) = (table, elements);

@@ -217,7 +217,7 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
                         selfRule);
                 return BoundRejected.Report(ctx.Edition, DiagnosticArms.InvokeMethodNotDefined.ClassInheritanceChainDoesNotDefine,
                     predefined, methodName, searchRoot.DisplayName, host.OoInFactory ? " factory" : "n instance",
-                    EditionInfo.Designated(selfRule));
+                    EditionInfo.Designated(selfRule), DeclaredUnderAnotherName(MethodRoster.Of(searchRoot, host.OoInFactory), methodName));
             }
             // An unqualified SUPER is GR3's search on the runtime class, a qualified one GR4's on object-class-name-1 (§2023:8.4.3.8.4).
             var selfForm = !isSuper ? InvokeForm.Self : superQualifier is null ? InvokeForm.Super : InvokeForm.SuperOf;
@@ -404,8 +404,16 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
             return NewWithoutBase($"INVOKE {cls.DisplayName} \"{method}\"", cls,
                 $"{host.InvokeOperand.InvokeSyntaxRule("SR3")} — literal-1 shall be the name of a method defined in the factory interface of {host.InvokeOperand.ClassOperand}");
         return BoundRejected.Report(ctx.Edition, DiagnosticArms.InvokeMethodNotDefined.ClassInheritanceChainDoesNotDefineFactory,
-            cls.DisplayName, method, host.InvokeOperand.InvokeResolutionRule);
+            cls.DisplayName, method, host.InvokeOperand.InvokeResolutionRule, DeclaredUnderAnotherName(MethodRoster.Of(cls, factory: true), method));
     }
+
+    /// <summary>What the refusal of <paramref name="word"/> adds when <paramref name="roster"/> has a method whose METHOD-ID paragraph writes
+    /// that word before an AS phrase: the literal of the phrase is the method's externalized name (§2023:11.7.4 GR1 b)), and an INVOKE
+    /// references the externalized name (§2023:8.3.2.2, docs/conformance DOC-A.1-68). Empty when it has none.</summary>
+    private string DeclaredUnderAnotherName(MethodRoster roster, string word) => roster.DeclaredWithWord(word) is { } method
+        ? $"; METHOD-ID {method.DisplayName} has the AS phrase \"{method.InvokedName}\", and an INVOKE names the method by that name ("
+          + ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.3.1.1.1", "§2023:8.3.2.2", "§2014:8.3.1.1.1") + ")"
+        : "";
 
     /// <summary>True when <paramref name="method"/> names BaseFactoryInterface's New (§2023:16.2; method-names compare
     /// case-insensitively, §2023:8.3.2.2) — the one name whose absence from a factory interface has its own diagnostic,
@@ -456,12 +464,13 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
         // the emitted call is static C# interface dispatch behind the same GR5 null guard.
         if (rdesc.Kind is ObjectRefKind.Interface && host.OoClasses?.Names.InterfaceOf(rdesc) is { } recvIface)
         {
-            var proto = MethodRoster.Of(recvIface, host.OoClasses.Names.AllPrototypes(recvIface)).Find(new ExternalizedMethodName(method));
+            var prototypes = MethodRoster.Of(recvIface, host.OoClasses.Names.AllPrototypes(recvIface));
+            var proto = prototypes.Find(new ExternalizedMethodName(method));
             if (proto is null)
             {
                 if (ctx.Edition.NoteCauseReportedAtEntry(recvIface)) return BoundRejected.Reported(ctx.Edition);
                 return BoundRejected.Report(ctx.Edition, DiagnosticArms.InvokeMethodNotDefined.InterfaceInheritsClosureDoesNotDeclare,
-                    recvName, method, recvIface.DisplayName);
+                    recvName, method, recvIface.DisplayName, DeclaredUnderAnotherName(prototypes, method));
             }
             var ibound = host.MethodSearch.OoBindSearchedInvoke(site, proto, new MethodSearchBinder.MethodSearch(null, recvIface, Factory: false, null), InvokeForm.Instance, receiver, rdesc);
             return ibound is BoundInvoke ibi ? ibi with { OwnerClrName = recvIface.ClrName, ReceiverInterface = recvIface } : ibound;
@@ -498,7 +507,7 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
                 ? $" ('{method}' IS {other} method of class '{cls.DisplayName}' — the two interfaces are separate, "
                   + "§2023:9.3.6, and this receiver's description selects the "
                   + (rdesc.Factory ? "factory" : "instance") + " one)"
-                : "";
+                : DeclaredUnderAnotherName(MethodRoster.Of(cls, rdesc.Factory), method);
             return BoundRejected.Report(ctx.Edition, DiagnosticArms.InvokeMethodNotDefined.ClassInheritanceChainDoesNotDefineMethod,
                 recvName, method, cls.DisplayName, rdesc.Factory ? "a factory" : "an instance", EditionInfo.Designated(typedRule),
                 host.InvokeOperand.InvokeResolutionRule, hint);

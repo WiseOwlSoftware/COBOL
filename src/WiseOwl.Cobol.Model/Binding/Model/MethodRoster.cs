@@ -19,7 +19,7 @@ public readonly record struct MethodRoster(OoClassSymbol? Class, OoInterfaceSymb
     public static MethodRoster Of(OoClassSymbol cls, bool factory) => new(cls, null, null, factory);
 
     /// <summary>The prototype closure of <paramref name="iface"/> (§2023:9.3.8.2.2), which has no factory half: <paramref name="presented"/>, the surface the symbol
-    /// table's name tier presents for it, one prototype per method-name (<c>ObjectClassNames.AllPrototypes</c>), and beside each the others of its name.</summary>
+    /// table's name tier presents for it, one prototype per externalized method-name (<c>ObjectClassNames.AllPrototypes</c>), and beside each the others of its name.</summary>
     public static MethodRoster Of(OoInterfaceSymbol iface, IReadOnlyList<OoMethodSymbol> presented) => new(null, iface, presented, false);
 
     /// <summary>The method this roster holds under the externalized name <paramref name="key"/>, or null.</summary>
@@ -28,6 +28,16 @@ public readonly record struct MethodRoster(OoClassSymbol? Class, OoInterfaceSymb
             ? prototypes.FirstOrDefault(p => p.RosterKey == key)
             : Class is not { } cls ? null
             : Factory ? cls.FindFactoryMethod(key) : cls.FindMethod(key);
+
+    /// <summary>The first method of this roster whose METHOD-ID paragraph writes <paramref name="word"/> as method-name-1, whatever name it is
+    /// externalized under (§2023:11.7.4 GR1 b)), or null. No invocation finds a method by it: it is what the refusal of a method-name says.</summary>
+    public OoMethodSymbol? DeclaredWithWord(string word)
+    {
+        bool factory = Factory;
+        var key = new ExternalizedMethodName(word);
+        var methods = Prototypes ?? Class?.Lineage().SelectMany(c => factory ? c.FactoryMethods : c.Methods) ?? [];
+        return methods.FirstOrDefault(m => m.Accessor == '\0' && new ExternalizedMethodName(m.Name) == key);
+    }
 
     /// <summary>The method the roster's class declares itself under <paramref name="key"/>, its superclasses not searched (an interface's
     /// closure has no such split: <see cref="Find"/>), or null — the class's own entry a conformance walk compares with what it inherits.</summary>
