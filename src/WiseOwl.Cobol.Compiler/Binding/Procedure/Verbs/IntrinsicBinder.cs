@@ -277,7 +277,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// </summary>
     private BoundExpr ResultRefMod(BoundExpr call, Core.RefModPartContext modifier, string display)
     {
-        var spec = ctx.Refs.RefMods.ReadRefMod(modifier);
+        var spec = ctx.Refs.RefMods.ReadRefMod(modifier, out _);
         if (call is BoundExprError) return call;                    // already loud — do not stack a second report
         // The result's category through the ONE operand-category reader: a user function's temporary is the
         // RETURNING item's clone (§2023:8.4.3.2.4 GR1), so an alphanumeric group answers alphanumeric (§2023:8.5.2.1) and a national

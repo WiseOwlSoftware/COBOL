@@ -62,9 +62,9 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
             refusal = RefResolution.Refused(reference.Text);
             return null;
         }
-        if (ReadRefMod(reference.RefModPart!) is not { } spec)   // RefModCount > 0 ⇒ the first modifier is in hand
+        if (ReadRefMod(reference.RefModPart!, out bool deferred) is not { } spec)   // RefModCount > 0 ⇒ the first modifier is in hand
         {
-            refusal = refs.SegmentFailure(reference.Text);   // a bound the materializer refused or deferred (§2023:8.4.3.3.3 SR4)
+            refusal = refs.SegmentFailure(reference.Text, deferred);   // a bound the materializer refused or deferred (§2023:8.4.3.3.3 SR4)
             // A REFUSED segment was reported by whoever refused it (the materializer, or ReadRefMod's omitted
             // leftmost-position), so the reference counts as diagnosed: a caller that asks (ADDRESS OF's binder) then
             // adds no second, misleading "mis-subscripted" error of its own.
@@ -97,7 +97,7 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
                 $"'{what}': reference modification of {why} is not permitted ({EditionInfo.Designated(RefModIdentifierRule(data.Edition.Edition))})");
             return null;
         }
-        return ReadRefMod(written[0]) is { } spec && ScreenRefModLiterals(writtenAt, FixedPositionCount(inner.Item), spec, written[0].Start.Line, what)
+        return ReadRefMod(written[0], out _) is { } spec && ScreenRefModLiterals(writtenAt, FixedPositionCount(inner.Item), spec, written[0].Start.Line, what)
             ? RefModView(inner.Item, inner, spec) : null;
     }
 
@@ -347,8 +347,12 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
     /// function result all name §2023:8.4.3.3.2. The grammar admits the omission
     /// (<c>refModSpec : leftmost=functionArgument? COLON …</c>) precisely so that it reaches this report rather than
     /// a raw parse error.</summary>
-    internal RefModSpec? ReadRefMod(Core.RefModPartContext rmp)
+    /// <param name="rmp">The modifier as written.</param>
+    /// <param name="deferred">Whether a null answer is a deferral: a bound's own operand is a deferred shape
+    /// (<see cref="PositionBinder.BindPosition"/>).</param>
+    internal RefModSpec? ReadRefMod(Core.RefModPartContext rmp, out bool deferred)
     {
+        deferred = false;
         var spec = rmp.refModSpec();
         if (spec.leftmost is null)
         {
@@ -364,13 +368,14 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
             return null;
         }
         // The length is bound whatever became of the leftmost position: each reports its own fault.
-        var start = refs.Positions.BindPosition(new PositionSegment(WrittenListReader.LeafTokens(spec.leftmost), spec.leftmost), SegmentPosition.RefMod);
+        var start = refs.Positions.BindPosition(new PositionSegment(WrittenListReader.LeafTokens(spec.leftmost), spec.leftmost), SegmentPosition.RefMod, out deferred);
         Position? rmLen = null;
         if (spec.length is { } lengthExpr)
         {
-            if (refs.Positions.BindPosition(new PositionSegment(WrittenListReader.LeafTokens(lengthExpr), lengthExpr), SegmentPosition.RefMod)
-                is not { } l) return null;
-            rmLen = l;
+            rmLen = refs.Positions.BindPosition(new PositionSegment(WrittenListReader.LeafTokens(lengthExpr), lengthExpr), SegmentPosition.RefMod,
+                out bool lengthDeferred);
+            deferred |= lengthDeferred;
+            if (rmLen is null) return null;
         }
         if (start is not { } rmStart) return null;
         // §2023:7.3.23 / §2023:8.4.3.3.4 GR5c: the ref-mod allows a zero-length result iff REF-MOD-ZERO-LENGTH is ON at

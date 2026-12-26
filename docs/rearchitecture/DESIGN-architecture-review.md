@@ -1055,12 +1055,17 @@ PAGE-COUNTER and LINE-COUNTER for `CounterResolver`, but the resolver holds no a
 stops at `SpecialRegister` and the statement binder routes them to `BoundLinageCounterRef` / `BoundReportCounterRef`); the code that
 was a counter in the resolver is the REPORT SECTION SUM counter (§2023:13.18.54.4 GR5), which is what the type owns.
 `ReferenceResolver` stays the funnel (`Identify`, the three `RefResolution` entries, the CAPACITY, EXCEPTION-OBJECT and DEBUG-ITEM
-register views, and the per-resolution state `SegmentDeferred`). *What a resolution may do is fixed at construction*: the statement site is ONE immutable interface, `IStatementSite` (`Binding/IStatementSite.cs`:
+register views). *What a resolution sees and may do is fixed at construction*: the statement site is ONE immutable interface, `IStatementSite` (`Binding/IStatementSite.cs`:
 the D18 materializer, the §2023:14.6.4 ODO pin, the EC-BOUND-REF-MOD checking query, the property object, the object view),
 passed to the funnel's constructor by the statement binder that owns it (`StatementBinder.Refs`), absent for a data-division
 resolver, so the two are two constructions and no part holds a settable delegate; a PROBE is a second construction of the
 funnel over the same site (`ReferenceResolver.Prober`), so `Probing` is a constant every part reads and nothing saves, sets or
-restores it (a commit asked while probing goes back to the committer); and one report per written reference is ONE ledger,
+restores it (a commit asked while probing goes back to the committer); the REPORT SITE (`ReportSite`: the enclosing report and the
+VARYING counters in scope) and the reading of a SEARCH WHEN phrase's enclosing occurrence (`EnclosingOccurrenceReading`) are arguments
+of the resolver constructed for that clause or phrase (`ReferenceResolver.At`, `.Naming`), which shares the ledger, and the clause's binder
+puts it in force for one scope through `BinderContext.Resolving`, the one place that says which resolver the binders ask; what a
+resolution finds out on its way, that an operand of a position is deferred, is a value `PositionBinder.BindPosition` returns
+to the subscript and reference-modifier readers and they to `SegmentFailure`; and one report per written reference is ONE ledger,
 `ReferenceReports` (`Binding/ReferenceReports.cs`, keyed by the written node's identity and a `ReferenceReportRule`), asked
 through `ReferenceResolver.ReportOnce`, which a probe is never granted — it replaced the resolver's `Diagnosed`, the three
 index-name and LINKAGE-leg sets of `NameResolution` and the three condition-name sets of `ConditionBinder`. *Not built, by

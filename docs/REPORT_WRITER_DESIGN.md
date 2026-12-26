@@ -301,8 +301,8 @@ off-by-one through every later counter check.
     defines the name runs in `ResolveReports`, over `ReportModel.VaryingNames`, once the whole source element is
     described. A name is read through the scope: `ReportWriterBinder.VaryingExpr` (the operand and expression
     binders, right after the report counters) and the subscript renderer's `ResolveSubscriptName` both ask the symbol
-    table (`SymbolTable.Identify`, `NameClass.ReportVarying`) with `ReferenceResolver.VaryingScope`, the counters in scope for
-    the span of one entry's clause binding, as the reference's site (`ReportSite`): a counter is no data item, so it is in
+    table (`SymbolTable.Identify`, `NameClass.ReportVarying`) with `ReferenceResolver.ReportSite` as the reference's site: the
+    resolver of one entry's clause binding is constructed over the counters in scope there (`BinderContext.InVaryingScope`): a counter is no data item, so it is in
     no data-name table, and the SR2 walk over an RD's entries is the table's too (`ReportNames.VaryingCountersOf`).
     **Emission.** Each placement runs in its own `{ }` block (`EmitVaryingCounters`) that declares every counter in
     scope as the one compose-local `__kv{Uid}` (the counter's `ReportVaryingCounter` `StatementLocal`, spelled by
@@ -384,7 +384,7 @@ off-by-one through every later counter check.
   operand binder a MOVE's sending operand takes (`ExpressionBinder.FieldOperand`), which is §2023:13.18.53.4 GR1's
   "sending operand of an implicit MOVE statement" said as code. That binder already knows every shape an
   identifier can take, so a subscript, a reference modification, a LINE-/PAGE-COUNTER of this or another report, a
-  sum counter of the current report (`ReferenceResolver.EnclosingReport` narrows its candidates to the current report,
+  sum counter of the current report (`ReferenceResolver.ReportSite` narrows its candidates to the current report,
   §2023:13.18.53.3 SR4), a VARYING counter in scope and a constant-name need no arm of their own.
   SOURCE has no `KeyReference` caller; the RD CODE clause's
   identifier-1 (§2023:13.18.12.2) keeps the whole written reference the same way and asks the key helper only for the
@@ -645,7 +645,7 @@ off-by-one through every later counter check.
   exactly so — §2023:8.4.2.2.3 SR9/SR10's third sentence — in the report section and the procedure division alike); in the
   PROCEDURE division an unqualified counter resolves only against a sole report; in the REPORT SECTION an unqualified
   counter "is qualified implicitly by the name of the report in whose report description entry the reference is made"
-  (`ReferenceResolver.EnclosingReport`, set for the span of one RD's clause binding). A qualification violation is
+  (`ReferenceResolver.ReportSite`, fixed in the resolver one RD's clauses bind through). A qualification violation is
   **COBOL2729** (`report-counter-qualification`). `ReferenceResolver.Resolve` early-returns
   for the counter tokens — LOAD-BEARING for the qualified form, where `cobolWord()` is the qualifier and
   would otherwise mis-resolve as a base data-name.
@@ -673,7 +673,7 @@ off-by-one through every later counter check.
   register, `ResolveReports` through `SymbolTable.DefinedElsewhere`; a word of any other type, COBOL2692 at the declaration
   funnel, which the counter and every report group entry's data-name are announced through, §2023:8.3.2.2); SR3 —
   the counter shall not appear in its own FROM. A counter named in SOURCE, a subscript, FROM or BY resolves through
-  the symbol table with `ReferenceResolver.VaryingScope` as its site (§2023:13.18.64.4 GR4 NOTE; see the VARYING bullet above).
+  the symbol table with `ReferenceResolver.ReportSite` as its site (§2023:13.18.64.4 GR4 NOTE; see the VARYING bullet above).
 - **The §2023:13.15.3 CLAUSE-PRESENCE family = COBOL2247** (`report-entry-clause-presence`, one bundled code),
   screened by `ScreenReportEntryClausePresence` ONCE per written entry over the flat RD entry
   array, before the walk — the `ScreenReportLineNesting` shape, so a §2023:13.18.38 format 3 replay cannot

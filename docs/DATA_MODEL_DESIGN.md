@@ -1657,7 +1657,7 @@ The occurrence is the one identifier-1 names when it writes every enclosing subs
 searched level's), read by `SearchBinder.Identifier1` through `SubscriptBinder.ReadTableSubjectSubscripts`
 (`TableSubject.Search`); otherwise the one the FIRST WHEN-phrase reference to the table subscripts (§2023:14.9.37.4 GR1 — "specified
 by the user in the WHEN phrases"; the bare spelling `SEARCH EP` is legal and is what the standard's own suite writes),
-captured from the one committing subscript reading by `SubscriptBinder.CaptureEnclosingSubscripts` together with the pre-ops
+taken from the one committing subscript reading by `EnclosingOccurrenceReading` together with the pre-ops
 and the object-property GETs a function- or property-bearing subscript needs (they run once ahead of the scan, in the order
 a per-evaluation window drains them, so the bound never reads an unstored temp; the WHEN condition keeps its own per-evaluation
 copy). A nested

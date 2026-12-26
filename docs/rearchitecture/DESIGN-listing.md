@@ -1268,8 +1268,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
       `conformance:cases/13.18.54-SUM/pb5775-upon-homonym`. The head and the report-name qualifier are read by ONE decomposition,
       `ReportGroupResolution.Words`, which the table's lookup, the funnel's diagnostic and an UPON operand's quote
       (`ReportDetailRef.ToString`) all call, so the reference the table reads as qualified is the one the funnel treats as qualified.
-    - *A report clause's site is an input (correction, slice 5).* The VARYING counters in scope were a name table the clause binder
-      set for each entry (`ReferenceResolver.VaryingScope`, a dictionary). They are the reference's SITE, as a procedure-name's
+    - *A report clause's site is an input (correction, slice 5).* The VARYING counters in scope are the reference's SITE, as a procedure-name's
       method and section are: `ReportSite(Report, Varyings)` carries the enclosing report (§2023:13.18.53.3 SR4, "a sum counter
       defined in the current report") and the counters in scope, in declaration order (§2023:13.18.64.3 SR2), and the table finds
       the nearest declaration of a spelling. Only the sum-counter and VARYING classes read it.

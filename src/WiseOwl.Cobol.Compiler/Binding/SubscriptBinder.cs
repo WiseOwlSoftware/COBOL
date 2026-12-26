@@ -18,7 +18,7 @@ using Core = CobolParserCore;
 
 /// <summary>The enclosing occurrence a SEARCH's WHEN phrase names: the subscripts of the tables enclosing the
 /// searched table, outermost first, and the pre-ops that must run before those positions can be read (see
-/// <see cref="CaptureEnclosingSubscripts"/>), and the object-property references among them whose GETs those
+/// <see cref="EnclosingOccurrenceReading"/>), and the object-property references among them whose GETs those
 /// positions read.</summary>
 internal sealed record EnclosingOccurrence(IReadOnlyList<Position> Subscripts, IReadOnlyList<Bound.BoundStatement> PreOps,
     IReadOnlyList<OoPendingPropertyOp> PropertyOps);
@@ -77,8 +77,8 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
         List<IndexUse> ixNames = [];
         int preOpMark = data.Procedure.PendingPreOps.Mark();   // the subscripts' own pre-ops (D18 temp stores, activations) start here
         int propertyMark = data.Procedure.PropertyOps.Mark();   // ... and their object-property references (the other pending list)
-        var e = InterpretSubscripts(subCtx, ixNames, subject is TableSubject.Sort, out bool rightmostAllWritten);
-        if (e is null) return refs.SegmentFailure(reference.Text);   // a segment the materializer refused or deferred
+        var e = InterpretSubscripts(subCtx, ixNames, subject is TableSubject.Sort, out bool rightmostAllWritten, out bool deferred);
+        if (e is null) return refs.SegmentFailure(reference.Text, deferred);   // a segment the materializer refused or deferred
         ScreenIndexNameAssociation(item, ixNames);   // §2023:8.4.2.3.3 SR4
         if (!refs.Probing) ScreenCobol85SubscriptDataNames(subCtx);   // §1985:IV.4.3.8.2.3 SR5
         if (subject switch
@@ -91,7 +91,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
         if (subject is TableSubject.Sort && !rightmostAllWritten && ScreenTableSubjectRightmostAll(reference, item))
             return RefResolution.Refused(reference.Text);
         indexExprs = e;
-        if (!refs.Probing) _enclosingCapture?.Offer(item, e, data.Procedure.PendingPreOps.Since(preOpMark), data.Procedure.PropertyOps.Since(propertyMark));
+        if (!refs.Probing) refs.SearchedTable?.Offer(item, e, data.Procedure.PendingPreOps.Since(preOpMark), data.Procedure.PropertyOps.Since(propertyMark));
         return null;
     }
 
@@ -115,59 +115,6 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
             using var _ = data.Edition.At(name);
             ConstructRegistry.Check(data.Edition.Edition, data.Edition.Sink, Constructs.SubscriptArithmeticExpression2002,
                 $"the subscript {WrittenSource.Of(written)}, whose data-name {WrittenSource.Of(name)} is not an integer");
-        }
-    }
-
-    /// <summary>⛔ THE ENCLOSING OCCURRENCE A SEARCH'S WHEN PHRASES NAME (ISO §2023:14.9.37.4 GR1: "The
-    /// subscript that is used to determine the occurrence of each superordinate table to search is specified by the user
-    /// in the WHEN phrases"). Runs <paramref name="bindWhile"/> — the binding of one WHEN condition — and returns the
-    /// subscripts of the enclosing tables that its FIRST committed reference to <paramref name="table"/> (or to an item
-    /// within it) wrote, outermost first, or null when it references none. The positions are taken from the one
-    /// committing subscript reading (<see cref="ReadSubscripts"/>), never read a second time: a subscript that
-    /// activates a function would activate twice, and a probe (<c>Probing</c>) offers nothing for the same reason.
-    /// <para>A dynamic-capacity table's scan bound is one occurrence's current capacity (§2023:8.5.1.9.1), where a fixed or
-    /// occurs-depending table has one bound for every occurrence of the enclosing tables; and the whole table SEARCH references
-    /// is that occurrence's for every nested table. When a condition references the table at two occurrences,
-    /// the first reference in source order names it.
-    /// Save/restored like <c>Probing</c>: a nested resolution can re-enter.</para>
-    /// <para>⛔ A SUBSCRIPT THAT BEARS A FUNCTION CARRIES ITS PRE-OPS WITH IT. Such a subscript is lowered to a D18
-    /// temp whose store (and the activation feeding it) the WHEN condition's per-evaluation wrapper runs INSIDE the
-    /// condition, but the scan bound is read BEFORE the first condition evaluation — so the positions alone name a
-    /// temp nobody has stored yet (a NullReferenceException on the first probe; on a repeated statement the previous
-    /// execution's value, silently the wrong occurrence). The occurrence's pre-ops are therefore captured too
-    /// (<see cref="EnclosingOccurrence.PreOps"/>) and the SEARCH runs them once ahead of the scan to determine the
-    /// occurrence it bounds (§2023:14.9.37.4 GR1); the WHEN condition still evaluates its own copy each time it is tried.
-    /// An OBJECT-PROPERTY subscript is the same shape on the OTHER pending list (<c>ProcedureBindState.PropertyOps</c>,
-    /// which the per-evaluation wrapper drains alongside the pre-ops), so its pending GET is captured as well
-    /// (<see cref="EnclosingOccurrence.PropertyOps"/>).</para></summary>
-    internal EnclosingOccurrence? CaptureEnclosingSubscripts(DataItem table, Action bindWhile)
-    {
-        var saved = _enclosingCapture;
-        var mine = _enclosingCapture = new EnclosingSubscriptCapture(table);
-        try { bindWhile(); }
-        finally { _enclosingCapture = saved; }
-        return mine.Enclosing;
-    }
-
-    private EnclosingSubscriptCapture? _enclosingCapture;
-
-    private sealed class EnclosingSubscriptCapture(DataItem table)
-    {
-        public EnclosingOccurrence? Enclosing { get; private set; }
-
-        /// <summary>A committed subscript reading of <paramref name="item"/>: the first one that is <c>table</c> or lies
-        /// within it, fully subscripted (a reference the arity screen refused never reaches here), keeps the leading
-        /// positions that belong to the tables ENCLOSING <c>table</c>.</summary>
-        public void Offer(DataItem item, IReadOnlyList<Position> indexExprs, ReadOnlySpan<Bound.BoundStatement> preOps,
-            ReadOnlySpan<OoPendingPropertyOp> propertyOps)
-        {
-            if (Enclosing is not null) return;
-            for (DataItem? n = item; n is not null; n = n.Parent)
-            {
-                if (!ReferenceEquals(n, table)) continue;
-                Enclosing = new([.. indexExprs.Take(table.SubscriptArity - 1)], [.. preOps], [.. propertyOps]);
-                return;
-            }
         }
     }
 
@@ -442,17 +389,17 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     /// intrinsic argument, passed none, so `FUNCTION SUM(E2(IXA, ALL))` with IXA declared on another table compiled
     /// clean while `E2(IXA, 1)` was refused — the second arm of one subscript reading.</para></summary>
     internal Position? BindIndexSegment(PositionSegment segment, List<IndexUse> indexNames) =>
-        BindSubscript(segment, indexNames);
+        BindSubscript(segment, indexNames, out _);
 
     /// <summary>⛔ ONE SUBSCRIPT, SCREENED THEN BOUND. The subscript's SHAPE is screened once, before either route of the
     /// position binder: the direct walk and the D18 route both admit an index-name as any operand of the
     /// expression, so the one question "is the index-name the whole subscript, or the left operand of one + or - and an
     /// integer" is asked here, of the written position; then the position is bound by <see cref="PositionBinder.BindPosition"/>.
     /// A position that is no arithmetic expression has no such shape and goes straight to the position binder.</summary>
-    private Position? BindSubscript(PositionSegment segment, List<IndexUse>? indexNames)
+    private Position? BindSubscript(PositionSegment segment, List<IndexUse>? indexNames, out bool deferred)
     {
         if (segment.Operand?.arithmeticExpression() is { } expr) ScreenIndexNameSubscriptShape(expr);
-        return refs.Positions.BindPosition(segment, SegmentPosition.Subscript, indexNames);
+        return refs.Positions.BindPosition(segment, SegmentPosition.Subscript, out deferred, indexNames);
     }
 
     /// <summary>True when one subscript segment is the bare word <c>ALL</c> (§2023:8.4.2.3.3 SR6) — the ONE test, asked by
@@ -485,8 +432,10 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     /// <summary>Bind each subscript of the written list to its typed <see cref="Position"/>, outermost first; a
     /// segment that cannot be bound yields null (→ the caller fails loud).</summary>
     private List<Position>? InterpretSubscripts(
-        Core.SubscriptPartContext ctx, List<IndexUse>? indexNames, bool admitRightmostAll, out bool rightmostAllWritten)
+        Core.SubscriptPartContext ctx, List<IndexUse>? indexNames, bool admitRightmostAll, out bool rightmostAllWritten,
+        out bool deferred)
     {
+        deferred = false;
         rightmostAllWritten = false;
         var positions = new List<Position>();
         // Declaration-informed '(' splitting, through the ONE predicate: a predicate answering only
@@ -501,7 +450,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
         }
         foreach (var seg in segments)
         {
-            if (BindSubscript(seg, indexNames) is not { } p) return null;
+            if (BindSubscript(seg, indexNames, out deferred) is not { } p) return null;
             positions.Add(p);
         }
         return positions;

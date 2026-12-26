@@ -199,7 +199,7 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
         // scope, and this is the ONE producer of the LINAGE-COUNTER operand, so one test here refuses every such position
         // — present and future — by BINDING CONTEXT; before it, `SOURCE LINAGE-COUNTER + 1` and `PRESENT WHEN
         // LINAGE-COUNTER > 1` bound and read the live counter.
-        if (refs.EnclosingReport is { } report)
+        if (refs.ReportSite.Report is { } report)
         {
             DataBinder.ReportLinageCounterOutsideProcedure(data.Edition, dref, $"RD '{report.DisplayName}': clause operand", WrittenSource.Of(dref));
             return null;
@@ -335,7 +335,7 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
         // §2023:8.4.2.2.3 SR9/SR10 — "In the report section, an unqualified reference to the [LINE-COUNTER | PAGE-COUNTER] is
         // qualified implicitly by the name of the report in whose report description entry the reference is made": the
         // enclosing RD answers, whatever number of reports the program has.
-        if (refs.EnclosingReport is { } enclosing) return enclosing;
+        if (refs.ReportSite.Report is { } enclosing) return enclosing;
         // §2023:8.4.6.2.5 — the counters of a GLOBAL report are global; §2023:8.4.6.2.1 GR3 — the nearest declaring
         // source element's reports hide a container's, so "exactly one report" is asked of the nearest ones.
         var nearest = data.State.Reports.NearestInScope(data.State.Reports.Visible, r => r);

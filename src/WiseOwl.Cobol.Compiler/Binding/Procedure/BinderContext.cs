@@ -24,8 +24,21 @@ internal sealed class BinderContext(DataBinder data, ReferenceResolver refs) : I
     /// <summary>The unit's bound data model (files/reports/alphabets/options/collected facts).</summary>
     public DataBinder Data => data;
 
-    /// <summary>The unit's reference resolver (dataReference → <see cref="Place"/>).</summary>
-    public ReferenceResolver Refs => refs;
+    /// <summary>The reference resolver in force (dataReference → <see cref="Place"/>): the unit's, or the one constructed for the clause or
+    /// phrase now binding (<see cref="Resolving"/>). Read it at each use; a copy kept across a scope is the wrong one.</summary>
+    public ReferenceResolver Refs => _resolving.Over(refs);
+
+    private readonly Scoped<ReferenceResolver> _resolving = new();
+
+    /// <summary>Puts <paramref name="resolver"/> in force until the returned scope is disposed: the references of one clause or phrase
+    /// are resolved by a resolver constructed for where they are written (<see cref="ReferenceResolver.At"/>,
+    /// <see cref="ReferenceResolver.Naming"/>).</summary>
+    public Scoped<ReferenceResolver>.RestoreScope Resolving(ReferenceResolver resolver) => _resolving.Push(resolver);
+
+    /// <summary>Binds with exactly <paramref name="counters"/> nameable as VARYING counters (§2023:13.18.64.3 SR2), in the report section
+    /// clause now binding if there is one; null when the clause is of no entry that has a counter in scope.</summary>
+    public Scoped<ReferenceResolver>.RestoreScope InVaryingScope(IReadOnlyList<VaryingCounterModel>? counters) =>
+        Resolving(Refs.At(Refs.ReportSite with { Varyings = counters }));
 
     /// <summary>The ONE diagnostic sink AND edition surface (Error/Removed/Warning · DialectLevel ·
     /// CheckDigitCapacity) — every verbatim-moved gate, lifted check, and diagnostic flows through this
@@ -75,11 +88,11 @@ internal sealed class BinderContext(DataBinder data, ReferenceResolver refs) : I
     /// <summary>The data item a written operand denotes, asked silently: the resolver's probe for a data reference or an object property, the
     /// statement site's for the temporary a function or a method returns.</summary>
     DataItem? IOperandFacts.OperandItemOf(Antlr4.Runtime.ParserRuleContext operand) =>
-        (operand is WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.DataReferenceContext reference ? refs.Probe(reference)?.Item : null)
-        ?? refs.Site?.ProbeActivationResult(operand);
+        (operand is WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.DataReferenceContext reference ? Refs.Probe(reference)?.Item : null)
+        ?? Refs.Site?.ProbeActivationResult(operand);
 
     /// <summary>The intrinsic function a written reference names, asked silently of the statement site.</summary>
-    IntrinsicSig? IOperandFacts.IntrinsicOf(Antlr4.Runtime.ParserRuleContext reference) => refs.Site?.ProbeIntrinsic(reference);
+    IntrinsicSig? IOperandFacts.IntrinsicOf(Antlr4.Runtime.ParserRuleContext reference) => Refs.Site?.ProbeIntrinsic(reference);
 
     /// <summary>⛔ THE ARITHMETIC IN FORCE FOR ONE REPORT SUM CLAUSE: §2002:8.8.1.3 names "the SUM clause" among the operations
     /// that use native arithmetic when an operand has a usage of binary-char … float-extended, and §2023:13.18.54.4 GR9 sums the clause's

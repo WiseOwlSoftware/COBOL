@@ -34,14 +34,16 @@ using Core = CobolParserCore;
 /// <see cref="Positions"/> (the ordinal-position binder subscripts and reference modifiers share), <see cref="RefMods"/> (§2023:8.4.3.3), <see cref="ObjectProperties"/> (§2023:8.4.3.9),
 /// <see cref="Counters"/> (the REPORT SECTION sum counters, §2023:13.18.54.4 GR5) and <see cref="Places"/> (the model-layer item-to-Place
 /// builder). What stays here is the order they are asked in — the one identification step <c>Identify</c> — the three entries that
-/// answer a closed <see cref="RefResolution"/>, the register views that are no data item (CAPACITY, EXCEPTION-OBJECT, DEBUG-ITEM)
-/// and the per-resolution state the parts share (<see cref="SegmentDeferred"/>).</para>
-/// <para>⛔ <b>WHAT A RESOLUTION MAY DO IS FIXED WHEN THE RESOLVER IS CONSTRUCTED</b>. Three facts are fixed at
-/// construction, not ambient mutable state the parts read: whether the resolution probes, the statement site, and the
-/// report ledger:</para>
+/// answer a closed <see cref="RefResolution"/> and the register views that are no data item (CAPACITY, EXCEPTION-OBJECT, DEBUG-ITEM).</para>
+/// <para>⛔ <b>WHAT A RESOLUTION SEES AND MAY DO IS FIXED WHEN THE RESOLVER IS CONSTRUCTED</b>, so neither it nor a part holds
+/// anything a caller sets, saves or restores; what one resolution finds out on its way (a position whose own operand is
+/// deferred) is a value its readers return:</para>
 /// <list type="bullet">
 ///   <item>The STATEMENT SITE (<see cref="Site"/>, <see cref="IStatementSite"/>) is a constructor argument: a procedure
 ///         resolver is constructed with the statement binder that owns it, a data-division resolver with none.</item>
+///   <item>The REPORT SITE (<see cref="ReportSite"/>) and the table a SEARCH's WHEN phrase is read for (<see cref="SearchedTable"/>) are those of
+///         the resolver constructed for the clause or the phrase (<see cref="At"/>, <see cref="Naming"/>). The binder of the
+///         clause puts it in force for the span of the binding (<c>BinderContext.Resolving</c>).</item>
 ///   <item>A PROBE is a second construction of the funnel over the same site and the same report ledger
 ///         (<see cref="Prober"/>), whose parts are its own, so <see cref="Probing"/> is a constant of the object every
 ///         part holds: <see cref="Probe"/> and every other speculative ask go to the prober, and a COMMIT asked while
@@ -60,21 +62,28 @@ public sealed class ReferenceResolver
     /// <summary>A resolver over <paramref name="data"/> for the statement binder <paramref name="site"/>, or — when
     /// <paramref name="site"/> is null — a DATA-division resolver, which no statement owns (a VALUE operand, a clause
     /// operand, the place table of a bound unit). Its <see cref="Prober"/> is constructed with it.</summary>
-    internal ReferenceResolver(DataBinder data, IStatementSite? site)
+    internal ReferenceResolver(DataBinder data, IStatementSite? site) : this(data, site, new ReferenceReports(), default, null) { }
+
+    private ReferenceResolver(DataBinder data, IStatementSite? site, ReferenceReports reports, ReportSite reportSite,
+        EnclosingOccurrenceReading? searchedTable)
     {
         _data = data;
         Site = site;
-        Reports = new ReferenceReports();
+        Reports = reports;
+        ReportSite = reportSite;
+        SearchedTable = searchedTable;
         _committer = this;
         Prober = new ReferenceResolver(this);
     }
 
-    /// <summary>The PROBING twin of <paramref name="committer"/>: the same binder, site and report ledger, its own parts.</summary>
+    /// <summary>The PROBING twin of <paramref name="committer"/>: the same binder, sites and report ledger, its own parts.</summary>
     private ReferenceResolver(ReferenceResolver committer)
     {
         _data = committer._data;
         Site = committer.Site;
         Reports = committer.Reports;
+        ReportSite = committer.ReportSite;
+        SearchedTable = committer.SearchedTable;
         _committer = committer;
         Prober = this;
         Probing = true;
@@ -196,42 +205,25 @@ public sealed class ReferenceResolver
     internal bool ReportOnce(WrittenReference written, ReferenceReportRule rule = ReferenceReportRule.Reference) =>
         !Probing && Reports.First(rule, written.Node);
 
-    private ReportModel? _enclosingReport;
-    private IReadOnlyList<VaryingCounterModel>? _varyingScope;
+    /// <summary>The resolver of the references written at <paramref name="reportSite"/>: the same binder, statement site and report ledger.</summary>
+    internal ReferenceResolver At(ReportSite reportSite) => new(_data, Site, Reports, reportSite, SearchedTable);
 
-    /// <summary>The report whose REPORT SECTION clause operands are being bound (ISO §2023:13.18.53.3 SR4 — the sum counters a
-    /// SOURCE operand may name are those "defined in the current report"), or null in the procedure division and
-    /// everywhere else. Set only by <c>ReportWriterBinder</c>, for the span of its own clause binding; it narrows the
-    /// candidates of a sum-counter reference to that report, so a name two reports share is unambiguous there.
-    /// The committer holds it, so its <see cref="Prober"/> reads the same scope.</summary>
-    internal ReportModel? EnclosingReport
-    {
-        get => _committer._enclosingReport;
-        set => _committer._enclosingReport = value;
-    }
+    /// <summary>The resolver of the references of one WHEN phrase of a SEARCH, whose first reference to the table
+    /// <paramref name="searched"/> asks about names the enclosing occurrence: the same binder, sites and report ledger.</summary>
+    internal ReferenceResolver Naming(EnclosingOccurrenceReading searched) => new(_data, Site, Reports, ReportSite, searched);
 
-    /// <summary>The VARYING counters the report-section expression being bound may name (ISO §2023:13.18.64.3 SR2 — a counter
-    /// "may be referenced only within the current entry or a subordinate entry"), the entries above it first, or null outside a
-    /// report entry's clause. Set only by <c>ReportWriterBinder</c>. A counter is no data item (§2023:13.18.64.4 GR1 — "a
-    /// temporary integer data item"), so every reader of a written NAME asks the symbol table with this scope as the reference's
-    /// site (<see cref="ReportSite"/>, <c>NameClass.ReportVarying</c>): the operand and expression binders through
-    /// <c>ReportWriterBinder.VaryingExpr</c>, and the subscript renderer (<see cref="ResolveSubscriptName"/>), which is how a
-    /// counter subscripts a source item (GR4's NOTE). The committer holds it, as <see cref="EnclosingReport"/>.</summary>
-    internal IReadOnlyList<VaryingCounterModel>? VaryingScope
-    {
-        get => _committer._varyingScope;
-        set => _committer._varyingScope = value;
-    }
+    /// <summary>Where a report-section name being bound is written (<see cref="NameTables.ReportSite"/>): the report whose REPORT SECTION
+    /// clause operands are being bound, and the VARYING counters in scope, both null in the procedure division and everywhere else. A
+    /// sum-counter reference is one of that report's (§2023:13.18.53.3 SR4, "defined in the current report"), so a name two
+    /// reports share is unambiguous there. A VARYING counter "may be referenced only within the current entry or a subordinate entry"
+    /// (§2023:13.18.64.3 SR2) and is no data item (§2023:13.18.64.4 GR1, "a temporary integer data item"), so every reader of
+    /// a written NAME asks the symbol table with this site: the operand and expression binders through <c>ReportWriterBinder.VaryingExpr</c>,
+    /// and the position binder, which is how a counter subscripts a source item (GR4's NOTE).</summary>
+    internal ReportSite ReportSite { get; }
 
-    /// <summary>Where a report-section name being bound is written (<see cref="NameTables.ReportSite"/>): the enclosing report and the
-    /// VARYING counters in scope, both null outside a report section clause.</summary>
-    internal ReportSite ReportSite => new(EnclosingReport, VaryingScope);
-
-    /// <summary>Set when a subscript or reference-modifier SEGMENT of the current resolution failed because one of
-    /// its own operands is a deferred shape (the statement site answered <see cref="SegmentValue.Unbuilt"/>), so the
-    /// segment's null is a DEFERRAL, not a refusal. Save/restored per resolution: the site's
-    /// materializer can re-enter this resolver for a nested reference.</summary>
-    internal bool SegmentDeferred { get; set; }
+    /// <summary>What reads the enclosing occurrence a SEARCH's WHEN phrase names (<see cref="EnclosingOccurrenceReading"/>), or null when the
+    /// references are of no such phrase.</summary>
+    internal EnclosingOccurrenceReading? SearchedTable { get; }
 
     // ── The parts this funnel composes (DESIGN-architecture-review §8.3 (4)) ──────
 
@@ -286,35 +278,32 @@ public sealed class ReferenceResolver
         // at their own line, with no verb's binder having to remember. A synthetic
         // reference with no token leaves the position standing (DiagnosticCursorAt.At).
         using var _ = _data.Edition.At(reference.Node);
-        bool savedSegment = SegmentDeferred;
-        SegmentDeferred = false;
-        try
+        var answer = Described(reference, ResolveImplCore(reference, report));
+        // ⛔ A DEFERRAL GOES ON THE LEDGER HERE, BEFORE ANY CALLER SEES IT: the statement
+        // funnel announces it (COBOL1756) whatever the caller then does with the answer — a caller that
+        // drops it (`.OfType<Place>()`) cannot make it silent. A probe records nothing (R30 purity).
+        if (report && answer.Outcome == RefOutcome.Deferred) _data.Edition.NoteUnbuilt(answer.Feature);
+        // ⛔ A REFERENCE UNDER OR OVER AN OCCURS DEPENDING ON TABLE WHOSE data-name-1 SUBSCRIPT RUNS STEPS evaluates them at each
+        // reference (§2002:13.16.36.3 GR7), as operand evaluations of the statement that writes it, which takes the activation site
+        // a RESUME lands after (§2023:14.9.33.4 GR2 a); StatementBinder.BindClauseOccurrences).
+        if (report && Site is not null && answer.Place is { } place)
         {
-            var answer = Described(reference, ResolveImplCore(reference, report));
-            // ⛔ A DEFERRAL GOES ON THE LEDGER HERE, BEFORE ANY CALLER SEES IT: the statement
-            // funnel announces it (COBOL1756) whatever the caller then does with the answer — a caller that
-            // drops it (`.OfType<Place>()`) cannot make it silent. A probe records nothing (R30 purity).
-            if (report && answer.Outcome == RefOutcome.Deferred) _data.Edition.NoteUnbuilt(answer.Feature);
-            // ⛔ A REFERENCE UNDER OR OVER AN OCCURS DEPENDING ON TABLE WHOSE data-name-1 SUBSCRIPT RUNS STEPS evaluates them at each
-            // reference (§2002:13.16.36.3 GR7), as operand evaluations of the statement that writes it, which takes the activation site
-            // a RESUME lands after (§2023:14.9.33.4 GR2 a); StatementBinder.BindClauseOccurrences).
-            if (report && Site is not null && answer.Place is { } place)
-            {
-                if (_data.EvaluatedOdoItems.Contains(place.Item) || _data.IsUnderContainerTableEvaluatedAtReference(place.Item))
-                    _data.Procedure.OperandEvaluations.Advance(_data.Procedure.OperandEvaluations.Current.PlusClause());
-            }
-            return answer;
+            if (_data.EvaluatedOdoItems.Contains(place.Item) || _data.IsUnderContainerTableEvaluatedAtReference(place.Item))
+                _data.Procedure.OperandEvaluations.Advance(_data.Procedure.OperandEvaluations.Current.PlusClause());
         }
-        finally { SegmentDeferred = savedSegment; }
+        return answer;
     }
 
     /// <summary>The non-place answer for a SEGMENT (subscript or reference-modifier) the renderer could not
     /// render: deferred when the resolver has no materializer (a data-division resolver) or the segment's own
     /// operand is deferred; otherwise REPORTED — the materializer reports every segment it refuses
     /// (a segment that is not an arithmetic expression is not a subscript, ISO §2023:8.4.2.3.2).</summary>
-    internal RefResolution SegmentFailure(string written) =>
+    /// <param name="written">The reference as written.</param>
+    /// <param name="deferred">Whether the reader of the segments answered that an operand of one is a deferred shape
+    /// (<see cref="PositionBinder.BindPosition"/>).</param>
+    internal RefResolution SegmentFailure(string written, bool deferred) =>
         Site is null ? RefResolution.Deferred(DeferredShape.SegmentWithoutStatement, written)
-        : SegmentDeferred ? RefResolution.Deferred(DeferredShape.DeferredSegmentOperand, written)
+        : deferred ? RefResolution.Deferred(DeferredShape.DeferredSegmentOperand, written)
         : RefResolution.Refused(written);
 
     /// <summary>The non-place answer when <see cref="PlaceForItem"/> built no place: its deferred shape, or —
@@ -554,19 +543,13 @@ public sealed class ReferenceResolver
     internal RefResolution ResolveForItem(WrittenReference reference, DataItem item)
     {
         using var _ = _data.Edition.At(reference.Node);   // positioned at the reference, as ResolveHere is
-        bool savedSegment = SegmentDeferred;
-        SegmentDeferred = false;
-        try
-        {
-            // SR2 names the CONDITIONAL VARIABLE for a condition-name reference (§2023:8.4.2.3 Format 2), which is
-            // exactly the item this entry is handed — so the ONE subscript reading applies unchanged.
-            var answer = Subscripts.ReadSubscripts(reference, item, out var indexExprs)
-                ?? (WrittenPlace(reference, Places.PlaceForItem(item, indexExprs, out var gap), !Probing) is { } place
-                    ? Described(reference, RefResolution.Resolved(place, "")) : ItemFailure(reference, gap));
-            if (answer.Outcome == RefOutcome.Deferred) _data.Edition.NoteUnbuilt(answer.Feature);
-            return answer;
-        }
-        finally { SegmentDeferred = savedSegment; }
+        // SR2 names the CONDITIONAL VARIABLE for a condition-name reference (§2023:8.4.2.3 Format 2), which is
+        // exactly the item this entry is handed — so the ONE subscript reading applies unchanged.
+        var answer = Subscripts.ReadSubscripts(reference, item, out var indexExprs)
+            ?? (WrittenPlace(reference, Places.PlaceForItem(item, indexExprs, out var gap), !Probing) is { } place
+                ? Described(reference, RefResolution.Resolved(place, "")) : ItemFailure(reference, gap));
+        if (answer.Outcome == RefOutcome.Deferred) _data.Edition.NoteUnbuilt(answer.Feature);
+        return answer;
     }
 
     /// <summary>⛔ THE PLACE HALF'S ONE TAIL FOR A WRITTEN REFERENCE: the item's <paramref name="built"/> place linked to
