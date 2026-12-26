@@ -196,7 +196,7 @@ A written word becomes a function in one place, `IntrinsicFunctionNames.Named(wo
 The per-function code takes one of three forms:
 
 - **A fact every function has or lacks is a total row function.** `IntrinsicFunctionNames.Row`, `IntrinsicCatalog.Build`,
-  `IntrinsicArgumentRules.RuleOf` (a schema, or the reason there is none, as the closed `ArgumentRule`),
+  whose rows carry the argument rule (a schema, or the reason there is none, as the closed `ArgumentRule`),
   `DateTimeFormatArgument.RowOf`, `IntrinsicCallBinder.BindByItsOwnFormat` and `BoundIntrinsicCall.CurrentLocaleCategory`.
   A fact few functions have ends in one arm that names all the others and answers null, so a new function has to be put
   in one arm or the other.
@@ -261,8 +261,8 @@ no binding knowledge and names no type of the compiler, which is why it can stan
 
 `ArgClass`, `ArgPredicate`, `CrossArgRule`, `IntrinsicType`, `IntrinsicResultLength`, `IntrinsicValueSource` and
 `IntrinsicDomain` move with it unchanged. The operand-class law (`ClassOf`, `CandidateClasses`, `SameClass`, the
-type 6 classifier), which is half of `IntrinsicArgumentRules` and serves every statement binder, is not part of this
-design and stays in binding.
+type 6 classifier) serves every statement binder; it is `OperandClass`, `OperandUsage` and `TypeSixClassifier`, not part of
+this design, and stays in binding.
 
 ### 5.3 Edition differences and citations
 

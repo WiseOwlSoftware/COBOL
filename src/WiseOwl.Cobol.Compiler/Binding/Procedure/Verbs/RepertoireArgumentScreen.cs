@@ -76,7 +76,7 @@ internal sealed class RepertoireArgumentScreen(BinderContext ctx)
     ///   <see cref="OperandUsage.StaticUsageOf"/> axis (a COMP or PACKED item's storage is not a digit string;
     ///   the same reader the CONVERT usage screens ride).</item>
     ///   <item>"if the base specified in argument-2 is less than 11, shall also be an unsigned integer data item or literal" —
-    ///   asked here when argument-2 is a literal, through <see cref="IntrinsicArgumentRules.UnsignedIntegerItemOrLiteralViolation"/>.
+    ///   asked here when argument-2 is a literal, through <see cref="IntegerArgumentRules.UnsignedIntegerItemOrLiteralViolation"/>.
     ///   The rule names a kind of operand: an alphanumeric or national literal or item is refused whatever its characters
     ///   (an integer literal is a numeric literal, §2023:8.3.3.3.2), as are a signed, scaled, floating-point or
     ///   numeric-edited item and a signed or non-integer literal.</item>
@@ -120,7 +120,7 @@ internal sealed class RepertoireArgumentScreen(BinderContext ctx)
         // A base that is a data item or a function is the run time's: the call carries argument-1's kind
         // (BoundIntrinsicCall.BaseConvertIntegerSource) and the run time asks the rule of the base's value.
         if (usageRefused || args.Count == 0 || s2 is not { Beyond: false, Value: >= 2 and <= 16 } b2) return;
-        if (b2.Value < 11 && IntrinsicArgumentRules.UnsignedIntegerItemOrLiteralViolation(args[0], ctx.Edition.Edition) is { } why)
+        if (b2.Value < 11 && IntegerArgumentRules.UnsignedIntegerItemOrLiteralViolation(args[0], ctx.Edition.Edition) is { } why)
         {
             ctx.Edition.Error(DiagnosticCatalog.BaseConvertArgumentRule, "FUNCTION BASECONVERT: when the base in argument-2 is less than "
                 + $"11, argument-1 shall be an unsigned integer data item or literal; argument-1 {why} ("

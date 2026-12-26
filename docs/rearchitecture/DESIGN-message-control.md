@@ -290,7 +290,7 @@ no parse alternative reads.
   `Usage.MessageTag` and loses its COBOL1943 refusal; `DataBinder.BindEntry`'s usage chain, which binds
   `PicInfo.MessageTagRecovery()` today, binds a new `PicInfo.MessageTagItem()` factory beside
   `PicInfo.FunctionPointerItem`. `PicInfo.MessageTagRecovery` and its recovery comments are deleted (in `DataBinder`,
-  `ItemCategory`, `IntrinsicArgumentRules` and `VersionConformancePass`), and so is the `Usage.MessageTag` arm of
+  `ItemCategory`, `OperandClass` and `VersionConformancePass`), and so is the `Usage.MessageTag` arm of
   `ItemCategory.IsMessageTag` that read the written usage for want of a category (the category answers).
 - **`CobolClass.MessageTag`** (`Binding/CobolClass.cs`): §2023:8.5.2.1 Table 2's class, which `ClassOfItem`
   answers for the category, so every screen over the class lattice decides a message tag instead of failing open:

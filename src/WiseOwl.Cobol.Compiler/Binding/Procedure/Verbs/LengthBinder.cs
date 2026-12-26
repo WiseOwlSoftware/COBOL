@@ -305,7 +305,7 @@ internal sealed class LengthBinder(BinderContext ctx, IntrinsicArgumentBinder ar
         using var argument = ctx.Edition.On(operands[0]);
         _ = physical;   // §2023:15.50.4 RV8 / §2023:15.14.4 RV7 — see the remarks: transparent under this implementation's determination.
         // ⛔ THROUGH Folded, LIKE EVERY FOLD: a folded literal carries its function's §2023:15.2 type and name, which the
-        // function-identifier screens (IntrinsicArgumentRules.NumericFunctionResult, §2023:8.4.3.2.3 SR11/SR12) read. This binder returns
+        // function-identifier screens (IntegerArgumentRules.NumericFunctionResult, §2023:8.4.3.2.3 SR11/SR12) read. This binder returns
         // before the generic path's LENGTH / BYTE-LENGTH arms, which therefore do not exist.
         return tail.Folded(sig, operands, BindLengthFold(sig, operands, bytes: isByte));
     }

@@ -841,7 +841,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
         // A numeric function-identifier in ANY of its trees (unfolded, folded, the run-time LENGTH sum): the ONE reader, so a folded and an
         // unfolded call of one function take one --permissive framing. A string-class function has no Noninteger row
         // for the leniency to relax, so it needs no flag.
-        bool senderIsFunction = IntrinsicArgumentRules.NumericFunctionResult(source) is not null;
+        bool senderIsFunction = IntegerArgumentRules.NumericFunctionResult(source) is not null;
         bool senderIsView = source is BoundFieldOperand { Place: RefModPlace };
         if (ctx.Edition.Permissive
             && MoveValidity.Table16Refusal(Table16Operand.Lenient(senderPos, senderIsFunction, senderIsView).Heading,

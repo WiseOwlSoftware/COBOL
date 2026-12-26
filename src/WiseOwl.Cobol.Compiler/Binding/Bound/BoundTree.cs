@@ -611,7 +611,7 @@ public sealed record BoundIntrinsicCall(
     }
 
     /// <summary>⛔ THE ARITHMETIC IN FORCE FOR THE STATEMENT THAT REFERENCES THE FUNCTION (§2023:11.9.5, the ARITHMETIC clause). Required, so no call is bound without it: whether an argument such as <c>B27 / 0.0001 / 16384 * 16384</c> is
-    /// always an integer depends on the digits that arithmetic keeps (<see cref="IntrinsicArgumentRules.IsAlwaysIntegral"/>), and the
+    /// always an integer depends on the digits that arithmetic keeps (<see cref="TypeSixClassifier.IsAlwaysIntegral"/>), and the
     /// call's type (MAX of an integer argument is an integer function) is decided from it, once, here.</summary>
     public required ArithmeticMode Arithmetic
     {
@@ -809,7 +809,7 @@ public sealed record BoundIntrinsicCall(
     public bool ResultIsAlphabetic { get; init; }
 
     /// <summary>BASECONVERT (§2023:15.12.3 AR1): argument-1 is "an unsigned integer data item or literal"
-    /// (<c>IntrinsicArgumentRules.UnsignedIntegerItemOrLiteralViolation</c>), which the rule requires when the base in
+    /// (<c>IntegerArgumentRules.UnsignedIntegerItemOrLiteralViolation</c>), which the rule requires when the base in
     /// argument-2 is less than 11. A literal base is screened at bind; under a data-item base the run time raises
     /// EC-ARGUMENT-FUNCTION when this is false and the base's value is below 11. False for every other function.</summary>
     public bool BaseConvertIntegerSource { get; init; }

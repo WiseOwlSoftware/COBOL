@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.11-p2",
  "rule-digest": "887a8b02549b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntegerViolation",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/IntegerArgumentRules.cs#IntegerViolation",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_10-p2-2",
  "notes": "The type is numeric (§2014:15.11 p2), so §2014:8.4.2.2.2 SR11 bars the function from an integer position. 15_10-p2-2 (ATAN) refuses FACTORIAL of it (COBOL1627) at 2014; an integer typing would accept it."
 }

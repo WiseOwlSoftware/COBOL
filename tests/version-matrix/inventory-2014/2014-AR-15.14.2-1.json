@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.14.2-1",
  "rule-digest": "9f51c82096cb",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntegerViolation",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntegerArgumentRules.cs#IntegerViolation",
  "test-ref": "conformance:cases/15.15-CHAR-function/AR-15_15_3-2; conformance:cases/15.15-CHAR-function/RV-15_15_4-1; conformance:cases/15.3-Arguments/pb58-char-fraction",
  "notes": "§2014:15.14.2 AR1. Arms: integer literal accepted (AR-15_15_3-2 prints 'A'); integer function accepted (RV-15_15_4-1's CHAR(ORD(\"Q\")) line prints 'Q'); noninteger item refused COBOL1627 (pb58-char-fraction would translate)."
 }

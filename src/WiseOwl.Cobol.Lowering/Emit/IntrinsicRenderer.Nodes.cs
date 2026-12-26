@@ -126,7 +126,7 @@ internal sealed partial class IntrinsicRenderer
 
     /// <summary>The site of a run-time integer check of argument <paramref name="i"/> (the function and argument number the EC detail names), or null when the argument is decided at compile time.</summary>
     private static (string Function, int Argument)? UndecidedIntegerSite(BoundIntrinsicCall ic, int i) =>
-        IntrinsicArgumentRules.NeedsRunTimeIntegerCheck(ic.Args[i], ic.Arithmetic) ? (ic.Sig.Name, i + 1) : null;
+        TypeSixClassifier.NeedsRunTimeIntegerCheck(ic.Args[i], ic.Arithmetic) ? (ic.Sig.Name, i + 1) : null;
 
     private static EmitExpr Checked(string body, EmitExpr value, int? scale, (string Function, int Argument) site) =>
         scale is { } s ? Plain(body, value, Int(s), Txt(site.Function), Int(site.Argument)) : Plain(body, value, Txt(site.Function), Int(site.Argument));
