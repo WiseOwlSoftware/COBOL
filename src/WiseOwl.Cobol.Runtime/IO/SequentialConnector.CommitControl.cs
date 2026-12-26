@@ -240,7 +240,7 @@ public sealed partial class SequentialConnector : IJournalData
         _kept = false;
         try
         {
-            if (Physical is { } physical && _regions is { } regions) PhysicalFileTable.ReleaseThrough(physical, regions);
+            if (Physical is { } physical && _regions is { } regions) physical.Locks.ReleaseThrough(regions);
             GiveBackHeld();
         }
         finally { _keptFileLock.Release(); }

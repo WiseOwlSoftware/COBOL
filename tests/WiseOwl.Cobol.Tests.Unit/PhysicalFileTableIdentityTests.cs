@@ -26,18 +26,18 @@ public sealed class PhysicalFileTableIdentityTests
     {
         var table = new PhysicalFileTable();
         var original = table.For("/d/p.dat", First);
-        Assert.Equal("00", table.LockRecord(original, "F", "7", holder: null));
+        Assert.Equal("00", original.Locks.Acquire("F", "7", holder: null));
         original.Open["F"] = (FileSharing.NoOther, FileOpenMode.IO);
 
         var replacement = table.For("/d/p.dat", Second);   // the first file was renamed away; another was made at the path
         Assert.NotSame(original, replacement);
-        Assert.Empty(replacement.RecordLocks);
+        Assert.Equal(0, replacement.Locks.Count);
         Assert.Empty(replacement.Open);
 
         var renamed = table.For("/d/p.old", First);   // the first file, under its new name
         Assert.Same(original, renamed);
-        Assert.Equal("51", table.LockRecord(renamed, "G", "7", holder: null));
-        Assert.Equal("00", table.LockRecord(replacement, "G", "7", holder: null));   // record 7 of the OTHER file
+        Assert.Equal("51", renamed.Locks.Acquire("G", "7", holder: null));
+        Assert.Equal("00", replacement.Locks.Acquire("G", "7", holder: null));   // record 7 of the OTHER file
         Assert.Same(replacement, table.For("/d/p.dat", Second));
     }
 
@@ -91,7 +91,7 @@ public sealed class PhysicalFileTableIdentityTests
         var table = new PhysicalFileTable();
         var removed = table.For("/d/s.dat", null);
         table.Learn(removed, First);   // OPEN OUTPUT made the file; CLOSE; DELETE FILE removed it; its number was freed
-        Assert.Equal("00", table.LockRecord(removed, "H", "3", holder: null));   // a lock a retired kept state still holds
+        Assert.Equal("00", removed.Locks.Acquire("H", "3", holder: null));   // a lock a retired kept state still holds
 
         var made = table.For("/d/s.dat", null);   // OPEN OUTPUT of the absent path: a state of its own ...
         Assert.NotSame(removed, made);
@@ -102,8 +102,8 @@ public sealed class PhysicalFileTableIdentityTests
         Assert.Null(removed.Identity);
         Assert.Same(made, table.For("/d/s.dat", First));     // another connector's OPEN of the path meets F's Table 19 entry
         Assert.Same(made, table.For("/d/s.link", First));
-        Assert.Equal("51", table.LockRecord(removed, "G", "3", holder: null));   // the removed file's holders keep their locks
-        Assert.Equal("00", table.LockRecord(made, "G", "3", holder: null));
+        Assert.Equal("51", removed.Locks.Acquire("G", "3", holder: null));   // the removed file's holders keep their locks
+        Assert.Equal("00", made.Locks.Acquire("G", "3", holder: null));
     }
 
     /// <summary>Where the host cannot tell files apart (no identity anywhere) the path decides, as it always did.</summary>
@@ -128,10 +128,10 @@ public sealed class PhysicalFileTableIdentityTests
         var current = table.For("/d/r.dat", Second);   // First was replaced at the path; its connectors' locks stand
         for (int c = 1; c <= 16; c++)
             for (int r = 1; r <= 15; r++)
-                Assert.Equal("00", table.LockRecord(old, $"C{c}", $"{c}-{r}", holder: null));
+                Assert.Equal("00", old.Locks.Acquire($"C{c}", $"{c}-{r}", holder: null));
         for (int r = 1; r <= 15; r++)
-            Assert.Equal("00", table.LockRecord(current, "C17", $"17-{r}", holder: null));   // 16 x 15 + 15 = 255
-        Assert.Equal("53", table.LockRecord(current, "C18", "1", holder: null));
-        Assert.Equal("53", table.PreflightNewLock(old, "C19", holder: null));
+            Assert.Equal("00", current.Locks.Acquire("C17", $"17-{r}", holder: null));   // 16 x 15 + 15 = 255
+        Assert.Equal("53", current.Locks.Acquire("C18", "1", holder: null));
+        Assert.Equal("53", old.Locks.Preflight("C19", holder: null));
     }
 }

@@ -514,7 +514,7 @@ public abstract class KeyedConnector : FileConnector
     /// <para>⛔ The record locks the CLOSE kept (§2023:14.9.6.4 GR9) are part of that state: the retaken handle's endpoint becomes
     /// the one they are published through (<see cref="KeptFile.Endpoint"/>) — <see cref="Attach"/> moves to it those the given-back
     /// endpoint still names, and <paramref name="unpublished"/>, the ones <see cref="AbandonOpen"/> took off this OPEN's own
-    /// handle, are published through it again (<see cref="PhysicalFileTable.Republish"/>). A retake the HOST refuses leaves them in
+    /// handle, are published through it again (<see cref="RecordLockTable.Republish"/>). A retake the HOST refuses leaves them in
     /// this run unit's table alone, until the COMMIT or the ROLLBACK; one whose store the MEDIUM refuses to adopt again keeps the
     /// handle and carries them all the same (<see cref="CarryKeptHoldings"/>).</para>
     /// <para>The instant between the give-back and this retake cannot be closed on a host whose share modes are per handle: a
@@ -550,7 +550,7 @@ public abstract class KeyedConnector : FileConnector
             if (unpublished is { Count: > 0 } && Physical is { } physical)
                 InStoreMutex(() =>
                 {
-                    PhysicalFileTable.Republish(physical, unpublished, retake.Regions);
+                    physical.Locks.Republish(unpublished, retake.Regions);
                     return StoreStatus.Ok;
                 });
             _kept = _kept with { Handle = retake, Endpoint = retake.Regions };
@@ -621,7 +621,7 @@ public abstract class KeyedConnector : FileConnector
         var own = _storeHandle!.Regions;
         store.HoldLivenessThrough(own);
         if (_kept is { Adopted: false } carried && Physical is { } physical)
-            PhysicalFileTable.Rehome(physical, carried.Endpoint, own);
+            physical.Locks.Rehome(carried.Endpoint, own);
     }
 
     /// <summary>⛔ <c>OPEN OUTPUT</c> OVER THE FILE ITS CONNECTOR'S CLOSE UNDER COMMIT CONTROL KEPT (§2023:14.9.27.4 GR18, <i>"the
@@ -720,7 +720,7 @@ public abstract class KeyedConnector : FileConnector
             InStoreMutex(() =>
             {
                 AttachedStore.HoldLivenessThrough(kept.Regions);
-                if (Physical is { } physical && _storeHandle is { } mine) PhysicalFileTable.Rehome(physical, mine.Regions, kept.Regions);
+                if (Physical is { } physical && _storeHandle is { } mine) physical.Locks.Rehome(mine.Regions, kept.Regions);
                 return StoreStatus.Ok;
             });
         // A kept handle given back early has no endpoint to move them to while this OPEN's own handle is on the file: they
@@ -729,7 +729,7 @@ public abstract class KeyedConnector : FileConnector
         // and are published again through the kept handle when it is taken again below (RetakeKeptHandle).
         List<string>? unpublished = null;
         if (_kept is { Handle: null } && Physical is { } stale && _storeHandle is { } own)
-            unpublished = PhysicalFileTable.Unpublish(stale, own.Regions);
+            unpublished = stale.Locks.Unpublish(own.Regions);
         if (_unpublishedBySettle is { Count: > 0 } offTheHost && _kept is { Handle: null })   // SettleDeadOwnersOfTheOpen's: the handle they left with is gone
         {
             (unpublished ??= []).AddRange(offTheHost);
@@ -971,7 +971,7 @@ public abstract class KeyedConnector : FileConnector
             // Nothing is published through a kept endpoint a successful re-OPEN reached Attach with (Attach moved it all). An OPEN
             // that never attached - an absent OPTIONAL file, a file the path does not name - holds no kept state here: the OPEN
             // retired it to the registry before its body (RetireWhatWasKeptOfAnotherFile), so it ends with the COMMIT.
-            if (!kept.Adopted && Physical is { } physical) PhysicalFileTable.ReleaseThrough(physical, kept.Endpoint);
+            if (!kept.Adopted && Physical is { } physical) physical.Locks.ReleaseThrough(kept.Endpoint);
             if (kept.Handle is { } handle && !kept.Adopted) GiveBack(handle);
         }
         finally { kept.FileLock.Release(); }
@@ -1293,7 +1293,7 @@ public abstract class KeyedConnector : FileConnector
         // item 1 answers '61' only for ANOTHER file connector), so the OPEN's handle goes first as it does with no kept state; the locks
         // it carried are published through the handle that takes its place, and if that handle is refused they wait in the table with
         // the rest of what the kept state holds, for AbandonOpen to publish through the kept handle it retakes.
-        List<string>? carried = _kept is { Handle: null } && Physical is { } physical && _storeHandle is { } own ? PhysicalFileTable.Unpublish(physical, own.Regions) : null;
+        List<string>? carried = _kept is { Handle: null } && Physical is { } physical && _storeHandle is { } own ? physical.Locks.Unpublish(own.Regions) : null;
         _unpublishedBySettle = carried;
         try { _ = Detach(); }
         finally { ReleaseFileLock(); }
@@ -1305,7 +1305,7 @@ public abstract class KeyedConnector : FileConnector
             var regions = _storeHandle!.Regions;
             InStoreMutex(() =>
             {
-                PhysicalFileTable.Republish(now, carried, regions);
+                now.Locks.Republish(carried, regions);
                 return StoreStatus.Ok;
             });
         }

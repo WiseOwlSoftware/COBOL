@@ -207,7 +207,7 @@ public sealed class SharedExtendWriteDriftTests
         string host = FileHarness.Tmp("advancing");
         try
         {
-            var shared = new PhysicalFileTable.State();
+            var shared = new PhysicalFileTable.State(new PhysicalFileTable());
             var c = new SequentialConnector(host, recordWidth: 4, lineSequential: false);
             // The registry's one writer, spelled by hand for this focused connector-level measurement: the
             // physical file's state goes to every connector and the flag is the §2023:9.1.16 record-locking posture

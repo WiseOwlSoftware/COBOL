@@ -247,7 +247,7 @@ public sealed class PermanentErrorOutranksRecordLockTests
     }
 
     /// <summary>⛔ THE HOST IS ASKED NOTHING. Another run unit's record locks are a question put to the host — the presence
-    /// byte, then the record's byte (<c>PhysicalFileTable.AnotherRunUnitHoldsLocks</c>, <c>HolderOf</c>) —
+    /// byte, then the record's byte (<c>RecordLockTable.AnotherRunUnitHoldsLocks</c>, <c>HolderOf</c>) —
     /// and a statement the permanent error has settled owes it none (§2023:9.1.13.1; DOC-A.1-105: it <i>"does not touch the
     /// physical file"</i>). The record lock governance does not ask the presence byte before the REWRITE or DELETE replays
     /// the condition. A host that counts <c>HeldByAnother</c> shows it: a healthy statement asks (the

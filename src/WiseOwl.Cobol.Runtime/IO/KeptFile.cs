@@ -100,7 +100,7 @@ internal sealed record KeptFile(StoreHandle? Handle, bool Adopted, KeptFileLockS
     {
         try
         {
-            if (Physical is { } physical) PhysicalFileTable.ReleaseAllForConnector(physical, LockOwner);
+            if (Physical is { } physical) physical.Locks.ReleaseAll(LockOwner);
             if (Handle is { } handle && !Adopted) GiveBack(Store, handle);
         }
         finally

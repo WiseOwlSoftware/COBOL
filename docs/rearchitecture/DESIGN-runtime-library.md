@@ -718,7 +718,7 @@ to carry what the run units tell each other. Three pieces do it, and each lives 
   the `FileStream`'s buffer, which would hand back a page another run unit has replaced; a page write or a sync the
   medium refuses is the statement's own §2023:9.1.13.6 GR1 `30`, and nothing is deferred to the CLOSE.
   No whole-file read or write exists in `Runtime/IO`.
-- **Published RECORD LOCKS (`PhysicalFileTable.LockRecord` / `HolderOf`, `HostRegionLocks.RecordLockByte`).** Every
+- **Published RECORD LOCKS (`RecordLockTable.Acquire` / `HolderOf`, `HostRegionLocks.RecordLockByte`).** Every
   lock the run unit grants through a connector that has `RecordLocks` (the keyed organizations) is also held
   as a region lock on that endpoint, on one byte of the record region (SHA-256 of the record identity, 60 bits,
   far beyond any record), and every release gives it back. `HolderOf` answers the conflict question once:
@@ -766,7 +766,7 @@ an unknowable owner read as dead) each RED on the row it names. The region map: 
 Table 19 column bytes at +0..+4 (`RunUnitFileLock`); the store mutex at +0x100; a sequential file's ENTRY MUTEX at +0x102
 (2.2.2.4, always a lock file: the file it guards may not exist); the LOCK-PRESENCE byte at +0x101,
 held shared by every handle that holds at least one published record lock, so a statement asks that one byte
-(`PhysicalFileTable.AnotherRunUnitHoldsLocks`) before it pays for a record identity, a SHA-256 and a record byte; the
+(`RecordLockTable.AnotherRunUnitHoldsLocks`) before it pays for a record identity, a SHA-256 and a record byte; the
 record region at 2^62 + 2^60 for 2^60 bytes. On macOS the same bytes are lock files (`SidecarRegionLocks`; the five Table 19 column bytes likewise, `SidecarColumnLockHost`): a byte offset cannot be
 locked there without a native call whose ABI differs on Apple's arm64, but a held file can be named for the byte, the
 mode and the holder. A host that cannot hold the lock at all (a directory the process may not write, a network file
@@ -1728,7 +1728,7 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   in all the active APPLY COMMIT clauses and releases all record locks associated with those files."*) = for every physical file
   on which this run unit has a transaction: a promotion (R5) whose claim carries `committing` = the transaction's id and whose
   RETIREMENT removes the transaction's entry and its holdings and releases its UNDO tree's pages; then the liveness byte is
-  given back; then `PhysicalFileTable.ReleaseAllForConnector` for each connector under commit control (§2023:9.1.16: *"A COMMIT
+  given back; then `RecordLockTable.ReleaseAll` for each connector under commit control (§2023:9.1.16: *"A COMMIT
   statement releases all record locks for files subject to commit and rollback"*); GR4's file locks of files closed and not
   reopened since are released here too, which means a CLOSE of a connector under commit control KEEPS its handle (§2023:9.1.15:
   *"the file lock is removed by the COMMIT statement"*) until the next COMMIT or ROLLBACK. **The COMMIT is decided by the
@@ -1892,7 +1892,7 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   connector's READ tests the region and the holdings alike (a '51' for a record a live transaction changed, as today's region
   lock gives it).
 - **The lock ceilings do not apply to the implicit commit posture.** DOC-A.1-154 and DOC-A.1-155 (255 per run unit and 15
-  per connector, `PhysicalFileTable.RunUnitLockMax`/`ConnectorLockMax`, the standard's minima) stay for every explicit
+  per connector, `RecordLockTable.RunUnitLockMax`/`ConnectorLockMax`, the standard's minima) stay for every explicit
   posture; a connector under commit control holds one region lock per record it READ since its last COMMIT and one holding
   per record it changed, which D.2.5's deferred batch commits (*"they may be deferred by using a data-item to count the
   transactions processed"*) make unbounded by design, and §2023:12.4.5.9.4 GR7 lets the implementor set the maximum. GnuCOBOL 3.2
@@ -2096,17 +2096,17 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   file-name-1 are released by the execution of the CLOSE statement"*; §2023:9.1.16 releases them at a COMMIT or ROLLBACK): the
   registry's CLOSE (`SharedClose`) asks the connector (`FileConnector.CloseKeepsLocks`, the one decision its handle's keeping
   rests on) and releases none of them; they are published through the kept endpoint, so that endpoint is their one owner while
-  the connector's re-OPEN carries them on (`PhysicalFileTable.ReleaseThrough`), and **`KeptFile.Release` is the ONE giving back of a
+  the connector's re-OPEN carries them on (`RecordLockTable.ReleaseThrough`), and **`KeptFile.Release` is the ONE giving back of a
   kept state**: it releases ALL the record locks the connector holds on the file by `KeptFile.LockOwner` (the name the
   lock table holds them under, handed to the connector at every OPEN with its physical-file state, `FileConnector.AssociatePhysical`),
   the unpublished ones among them, and then the handle, the file lock and the attachment. The registry's COMMIT, ROLLBACK and
   run-unit end, a retired state's end, and the connector's own endings (`KeyedConnector.ReleaseKept`: the OPEN OUTPUT that creates
   the file anew) all come to it, so no lock stays in the table for a connector with nothing left to release it. A re-OPEN that takes a handle of its own moves them to its
-  endpoint inside the attach's mutex hold (`PhysicalFileTable.Rehome`, beside `KeyedStore.HoldLivenessThrough`) before the kept
+  endpoint inside the attach's mutex hold (`RecordLockTable.Rehome`, beside `KeyedStore.HoldLivenessThrough`) before the kept
   handle goes, a re-OPEN that fails moves them back (`AbandonOpen`), and one whose kept handle was given back early (the
-  share-mode window) takes them off the host with its own handle (`PhysicalFileTable.Unpublish`), leaves them in this run unit's
+  share-mode window) takes them off the host with its own handle (`RecordLockTable.Unpublish`), leaves them in this run unit's
   table and publishes them again through the kept handle when `KeyedConnector.RetakeKeptHandle` takes it again
-  (`PhysicalFileTable.Republish`), whose endpoint becomes their owner (`KeptFile.Endpoint`; the OPEN OUTPUT probe's retake moves
+  (`RecordLockTable.Republish`), whose endpoint becomes their owner (`KeptFile.Endpoint`; the OPEN OUTPUT probe's retake moves
   them there through the attach's `Rehome`); a retake the host refuses leaves them in the table alone, where the COMMIT or ROLLBACK
   ends them like any unpublished lock (§2023:14.9.27.4 GR25). **What a connector holds past its CLOSE belongs to the physical file, not to the
   connector**. A connector that leaves the registry holding it - displaced by the re-registration of its
@@ -3051,7 +3051,7 @@ transaction created or removed is created or removed on the medium too (a create
 is absent after a power loss, and a removed one is back); (2) THE DECISION: the record `D C` is appended and the journal
 synced — one durable write, which is what 2.2.1.10's slot write is; (3) THE RETIREMENT: the before file (if any), the record
 and the holder are deleted in that order and the lock directory synced (the directory retired with its last file), the
-connector's READ locks released (`PhysicalFileTable.ReleaseAllForConnector`), the kept handle of a connector CLOSEd since the
+connector's READ locks released (`RecordLockTable.ReleaseAll`), the kept handle of a connector CLOSEd since the
 last COMMIT released (GR4). The regions: **(1) refused before the decision's sync** — F's sync, the directory's, the `D C`
 write itself refused: the journal still reads open, the transaction is intact, the COMMIT is unsuccessful — 2.2.1.10's
 determination (the commit row): the fatal EC-I-O-PERMANENT-ERROR for F with '30' in F's status item, so §2023:14.6.13.1.3 item
