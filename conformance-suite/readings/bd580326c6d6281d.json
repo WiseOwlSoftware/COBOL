@@ -11,7 +11,8 @@
   {"id": "alone-currency", "text": "the currency symbol alone", "observable": "yes", "restricts": "no"},
   {"id": "numeric-edited-string-18-digit", "text": "a numeric edited string of 18 digit positions accepted", "observable": "yes", "restricts": "no"},
   {"id": "more-than-18-digit-positions", "text": "more than 18 digit positions counted over 9, Z and P together in a numeric-edited string is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "alone-b-slant", "text": "B alone, and / alone, as the editing symbol of the string", "observable": "yes", "restricts": "no"}],
+  {"id": "alone-b-slant", "text": "B alone, and / alone, as the editing symbol of the string", "observable": "yes", "restricts": "no"},
+  {"id": "s-in-numeric-edited-item", "text": "restricted to certain combinations of the symbols B / P V Z 0 9 , . * + - CR DB and the currency symbol: S is not one of them", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-VI_5_9_4-6", "test-digest": "1a0c18ffdce4d60d", "shows": ["digits"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_5_9_4-6-control", "test-digest": "b4130afc245286c7", "shows": ["numeric-edited-string-18-digit"], "how": "read", "reader": "opus"},

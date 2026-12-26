@@ -2,7 +2,8 @@
  "parts": [
   {"id": "signed", "text": "the clause is accepted for a numeric entry with S", "observable": "yes", "restricts": "no"},
   {"id": "no-s", "text": "the clause for a numeric entry without S is not allowed", "observable": "yes", "restricts": "yes"},
-  {"id": "not-numeric", "text": "the clause for an entry that is not numeric is not allowed", "observable": "yes", "restricts": "yes"}],
+  {"id": "not-numeric", "text": "the clause for an entry that is not numeric is not allowed", "observable": "yes", "restricts": "yes"},
+  {"id": "sign-clause-on-report-group-entry", "text": "only for a numeric data description entry: not for a group entry of the report group, though its subordinate has an S", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "c13r-sign-report-unsigned-flagged", "test-digest": "d97564c73c323bbc", "shows": ["no-s"], "how": "read", "reader": "opus"},
   {"test": "pb5790-report-sign-separate-blank-when-zero-85", "test-digest": "b06915d226d20daa", "shows": ["signed"], "how": "read", "reader": "opus"},

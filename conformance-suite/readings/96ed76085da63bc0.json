@@ -1,6 +1,8 @@
 {"rule-digest": "96ed76085da63bc0",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "io-condition-off-by-default", "text": "The default directive names EC-ALL, every exception condition. The listed tests show EC-OVERFLOW-STRING alone off by default; a condition of another family, EC-I-O-AT-END, is not shown.", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g2tn01_default_checking_off", "test-digest": "6245a1ff4504d4eb", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1c33_turn_level2_file_name", "test-digest": "7945571f9528a508", "shows": ["io-condition-off-by-default"], "how": "read", "reader": "opus"},
   {"test": "suite23_turn_default_is_off", "test-digest": "5662d7371719e0ca", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c4-7"}]}

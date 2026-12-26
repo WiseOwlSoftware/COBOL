@@ -1,6 +1,7 @@
 {"rule-digest": "91035ba2823493dd",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "in-with-a-data-name", "text": "IN is equivalent to OF in the qualification of a data-name", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-8_4_1_1_2-3", "test-digest": "e28ca08071eeb6ac", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "FMT-8_4_3_15_2", "test-digest": "13a2c056b7bf4dc5", "shows": ["rule"], "how": "read", "reader": "opus"},
@@ -8,6 +9,7 @@
   {"test": "SR-8_4_2_2_3-7", "test-digest": "3e8211fdbccf36ca", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "SR-8_4_2_2_3-8", "test-digest": "2f45ec3a111d96b2", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "g2-qual-cd-name-qualifier", "test-digest": "f93c4fb12241ea32", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "names_qualified_by_a_file_name", "test-digest": "bec6899fa1591aa2", "shows": ["in-with-a-data-name"], "how": "read", "reader": "opus"},
   {"test": "pb466_procedure_name_uniqueness", "test-digest": "705d64a6fe134528", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb567_condition_name_qualification", "test-digest": "1a4985950573391f", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb7028_identifier_forms_85", "test-digest": "1739d63b2a6cc289", "shows": ["rule"], "how": "read", "reader": "opus"},

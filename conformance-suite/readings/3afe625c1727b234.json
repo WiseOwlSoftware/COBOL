@@ -1,8 +1,9 @@
 {"rule-digest": "3afe625c1727b234",
  "parts": [
-  {"id": "rule", "text": "The MERGE statement merges all records contained on the files referenced by file-name-2 and file-name-3", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "The MERGE statement merges all records contained on the files referenced by file-name-2 and file-name-3", "observable": "yes", "restricts": "no"},
+  {"id": "merge-third-using-file", "text": "all records contained on the files referenced by file-name-2 and file-name-3: a second file-name-3 is merged too", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-14_9_24_4-3", "test-digest": "4603546ea4717c9b", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "GR-14_9_24_4-4", "test-digest": "f07a0d860dc43896", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "g85_f27_01", "test-digest": "e1ee45369f4670fc", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "l1c18_merge_key_order_ties", "test-digest": "40387ecf77baa63b", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "l1c18_merge_key_order_ties", "test-digest": "40387ecf77baa63b", "shows": ["rule", "merge-third-using-file"], "how": "read", "reader": "opus"}]}

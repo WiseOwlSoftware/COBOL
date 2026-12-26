@@ -4,7 +4,7 @@
   {"id": "connectors", "text": "file connectors do the same", "observable": "yes", "restricts": "no"},
   {"id": "initial", "text": "they are set to the initial state when the element is", "observable": "yes", "restricts": "no"},
   {"id": "object-life", "text": "object data lives as long as its object", "observable": "yes", "restricts": "no"},
-  {"id": "screen", "text": "screen item attributes are static items", "observable": "implementor", "restricts": "no", "clause": "§2014:14.9.35.3 GR11", "quote": "The latest settings of the attributes are used when screen-name-1 is referenced in an ACCEPT screen or DISPLAY screen statement.", "reason": "a changed attribute is seen on the terminal alone; no result line of a program changes with it"},
+  {"id": "screen", "text": "screen item attributes are static items", "observable": "yes", "restricts": "no"},
   {"id": "data-items-initial-program-not", "text": "that is not an initial program: a data item of an initial program is in the initial state at each activation", "observable": "yes", "restricts": "no"},
   {"id": "initial-program-items-not-static", "text": "that is not an initial program: a file connector of an initial program is in the initial state at each activation", "observable": "yes", "restricts": "no"},
   {"id": "cancel-indirect", "text": "they persist to the CANCEL of a program that indirectly contains them: that of a program which contains the program of the items", "observable": "yes", "restricts": "no"}],

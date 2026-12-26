@@ -1,7 +1,6 @@
 {"rule-digest": "3433d8e5b8f8eed9",
  "parts": [
   {"id": "level", "text": "an ordering level that is not supported raises EC-ORDER-NOT-SUPPORTED", "observable": "yes", "restricts": "no"},
-  {"id": "table", "text": "an ordering table that is not supported raises it", "observable": "implementor", "restricts": "no", "clause": "§2002:12.2.6.3 GR17", "quote": "The implementor specifies the allowable content of literal-9."},
   {"id": "fatal", "text": "it is fatal", "observable": "yes", "restricts": "no"},
   {"id": "ordering-table-not-supported", "text": "the ordering table is not supported", "observable": "yes", "restricts": "no"}],
  "pairs": [

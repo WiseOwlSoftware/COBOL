@@ -1,7 +1,8 @@
 {"rule-digest": "7e31b160353c61c9",
  "parts": [
   {"id": "numeric", "text": "numeric arguments give a numeric function", "observable": "yes", "restricts": "no"},
-  {"id": "some-integer", "text": "so do numeric arguments some of which are integer", "observable": "yes", "restricts": "no"}],
+  {"id": "some-integer", "text": "so do numeric arguments some of which are integer", "observable": "yes", "restricts": "no"},
+  {"id": "range-with-fraction-not-integer", "text": "RANGE with some arguments integer and one not is of type numeric, so it may not stand where an integer operand is required", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1989-RV-A_2_36_1-T1_2", "test-digest": "676f1ed3471ddd4a", "shows": ["numeric", "some-integer"], "how": "read", "reader": "opus"},
   {"test": "1989-RV-A_2_42_4-3", "test-digest": "5f41e90adfa5f454", "shows": ["numeric"], "how": "read", "reader": "opus"},

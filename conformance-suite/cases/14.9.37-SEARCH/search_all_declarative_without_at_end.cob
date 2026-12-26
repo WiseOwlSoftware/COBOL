@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: search_all_declarative_without_at_end
-      *> rules: [GR-14.9.37.4-1]
-      *> accept: {from: 2023}
+      *> rules: [GR-14.9.37.4-1, 2002-GR-14.8.34.3-1,
+      *>    2014-GR-14.9.34.3-1]
+      *> accept: {from: 2002}
       *> requires: [A.3-46]
       *> source-format: fixed
       *>---

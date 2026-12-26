@@ -11,10 +11,12 @@
   {"id": "no-initial", "text": "the optional word INITIAL is left out", "observable": "yes", "restricts": "no"},
   {"id": "tallying-plain", "text": "CHARACTERS in a tallying-phrase without the after-before-phrase", "observable": "yes", "restricts": "no"},
   {"id": "replacing-plain", "text": "CHARACTERS BY in a replacing-phrase without the after-before-phrase", "observable": "yes", "restricts": "no"},
-  {"id": "after-written-before-before-one", "text": "AFTER written before BEFORE in one after-before-phrase, the order that the format prints", "observable": "yes", "restricts": "no"}],
+  {"id": "after-written-before-before-one", "text": "AFTER written before BEFORE in one after-before-phrase, the order that the format prints", "observable": "yes", "restricts": "no"},
+  {"id": "leading-with-several-operands", "text": "LEADING { identifier-3 | literal-1 } ... in the tallying-phrase and LEADING { ... BY replacement-item } ... in the replacing-phrase: the repeated operand after LEADING (the listed tests repeat the operand after ALL and FIRST only)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-14_8_21_1", "test-digest": "f1d89cfead6b1100", "shows": ["tallying-leading", "converting"], "how": "read", "reader": "opus"},
   {"test": "g2-inspect-length-and-scan", "test-digest": "acde2de3c036b53e", "shows": ["tallying-leading", "both", "tallying-plain", "replacing-plain"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf16_01", "test-digest": "b62f3e5e8d4a7e3e", "shows": ["leading-with-several-operands"], "how": "read", "reader": "opus"},
   {"test": "inspect_formats_with_identifiers", "test-digest": "426882bf84a00c5e", "shows": ["replacing-leading", "both", "identifiers"], "how": "read", "reader": "opus"},
   {"test": "pb1125_inspect_printed_format_shapes", "test-digest": "c205087933651fb6", "shows": ["tallying", "replacing", "converting", "delimiters", "no-initial"], "how": "read", "reader": "opus"},
   {"test": "pb5120_before_after_intersection", "test-digest": "b1d9c09652af824d", "shows": ["after-written-before-before-one"], "how": "read", "reader": "opus"}]}

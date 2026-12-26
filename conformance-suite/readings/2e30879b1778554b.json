@@ -3,7 +3,8 @@
   {"id": "native", "text": "the ordinal position must exist in the native character set", "observable": "yes", "restricts": "yes"},
   {"id": "in-phrase", "text": "with the IN phrase it must exist in the character set named by alphabet-name-2", "observable": "yes", "restricts": "yes"},
   {"id": "zero", "text": "the ordinal position zero does not exist and is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "in-last", "text": "the last position of the character set named by alphabet-name-2 exists and is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "in-last", "text": "the last position of the character set named by alphabet-name-2 exists and is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "symbolic-second-integer-beyond-native", "text": "The ordinal position specified by integer-1 must exist in the native character set: a later integer-1 of the clause is the one that does not", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb7029-symbolic-characters-class-currency-85", "test-digest": "b4c7a73221e3a38d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-symbolic-character-beyond-alphabet", "test-digest": "743d618a24d5b62b", "shows": ["in-phrase"], "how": "read", "reader": "opus"},

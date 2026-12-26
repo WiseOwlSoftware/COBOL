@@ -15,7 +15,6 @@
   {"test": "pb894-prototype-after-definition", "test-digest": "3b71327b8aae9dcb", "shows": ["program-prototype", "after-program"], "how": "read", "reader": "opus"},
   {"test": "pb894-prototype-after-definition-control", "test-digest": "5684b6e186bbc5ea", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb894_program_prototype_2002", "test-digest": "898375b2a734f86d", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb988_end_markers", "test-digest": "36c3497c0b421e4b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "prototype-after-a-function-definition", "test-digest": "0b513b45f2508c5a", "shows": ["function-prototype", "after-function"], "how": "read", "reader": "opus"},
   {"test": "prototype-after-a-function-definition-control", "test-digest": "527726360d09d70e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "prototype-after-an-interface", "test-digest": "bae91107d35a974e", "shows": ["program-prototype", "after-interface"], "how": "read", "reader": "opus"},

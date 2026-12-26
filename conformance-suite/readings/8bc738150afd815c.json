@@ -1,7 +1,8 @@
 {"rule-digest": "8bc738150afd815c",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
-  {"id": "level-01-entry", "text": "another usage in the level 01 entry of the report group, which has no PICTURE clause, is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "level-01-entry", "text": "another usage in the level 01 entry of the report group, which has no PICTURE clause, is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "usage-binary-on-report-item", "text": "can specify only USAGE IS DISPLAY: a second usage that is not DISPLAY, BINARY", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-SR-XIII_3_21_3-3", "test-digest": "01b4efa7f0ef5cd2", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-XIII_3_21_3-3-control", "test-digest": "99ca3526147d810d", "shows": [], "how": "read", "reader": "opus"},

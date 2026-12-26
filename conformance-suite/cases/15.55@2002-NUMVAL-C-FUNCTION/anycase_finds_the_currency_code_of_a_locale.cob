@@ -2,7 +2,7 @@
 *> id: anycase_finds_the_currency_code_of_a_locale
 *> rules: [2002-AR-15.55.2-6, 2014-AR-15.63.2-6, AR-15.68.3-5,
 *>    2002-RV-15.5-T22.71, 2002-RV-15.5-T22.50, 2002-AR-15.76.2-3,
-*>    2002-AR-15.76.2-4, RV-15.6-T21.62]
+*>    2002-AR-15.76.2-4, RV-15.6-T21.62, 2002-FMT-15.55.1]
 *> accept: {from: 2002}
 *> requires: [A.3-46, A.4.9, A.4.12]
 *> source-format: free

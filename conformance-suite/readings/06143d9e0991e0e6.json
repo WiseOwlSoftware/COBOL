@@ -17,7 +17,8 @@
   {"id": "also-repeated", "text": "k 6) the character of a second ALSO phrase has the position of literal-1 too", "observable": "yes", "restricts": "no"},
   {"id": "locale-character-set", "text": "Table 6: an alphabet of the LOCALE phrase references no coded character set", "observable": "yes", "restricts": "yes"},
   {"id": "e-locale-without-locale-name", "text": "e) LOCALE without a locale-name: the order changes when the current locale does (the counted test sorts once by it, after one SET LOCALE)", "observable": "yes", "restricts": "no"},
-  {"id": "alphabet-locale-phrase-without-locale", "text": "the alphabet of the LOCALE phrase without locale-name-2 under a locale that differs from the one the run started with", "observable": "yes", "restricts": "no"}],
+  {"id": "alphabet-locale-phrase-without-locale", "text": "the alphabet of the LOCALE phrase without locale-name-2 under a locale that differs from the one the run started with", "observable": "yes", "restricts": "no"},
+  {"id": "national-literal-phrase-also-through", "text": "k) the literal phrase of a national alphabet with ALSO (same ordinal position), THROUGH and numeric ordinals", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-12_3_6_3-2", "test-digest": "019a4a84b99f9f60", "shows": ["class", "literals", "rest"], "how": "read", "reader": "opus"},
   {"test": "alphabet-utf8-collating", "test-digest": "92ef44e2de2ec154", "shows": ["utf-8-sequence"], "how": "read", "reader": "opus"},
@@ -35,6 +36,7 @@
   {"test": "suite02_national_sequence_ucs_4", "test-digest": "42e6a760ad6c9153", "shows": ["ucs", "literals"], "how": "read", "reader": "opus"},
   {"test": "suite02_unlisted_characters_in_native_order", "test-digest": "bef7824a589cbded", "shows": ["rest"], "how": "read", "reader": "opus"},
   {"test": "suite14-utf-16-as-collating-sequence", "test-digest": "e3d499c2323e1f36", "shows": ["utf-16-sequence"], "how": "read", "reader": "opus"},
+  {"test": "suite14_alphabet_national_literal_phrases", "test-digest": "548ac7ec0aacc804", "shows": ["national-literal-phrase-also-through"], "how": "read", "reader": "opus"},
   {"test": "suite14_high_value_of_shared_position", "test-digest": "7dfb7c48791b9474", "shows": ["through", "also", "ordinal"], "how": "read", "reader": "opus"},
   {"test": "suite14_sort_by_named_alphabets", "test-digest": "84d8c605b89ba309", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14_symbolic_characters_in_alphabets", "test-digest": "41c094d7189e5eec", "shows": ["class", "literals", "also", "symbolic"], "how": "read", "reader": "opus"}]}

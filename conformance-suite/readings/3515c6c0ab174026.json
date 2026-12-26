@@ -1,5 +1,7 @@
 {"rule-digest": "3515c6c0ab174026",
  "parts": [
-  {"id": "rule", "text": "only the group of the USE procedure is suppressed", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "only the group of the USE procedure is suppressed", "observable": "yes", "restricts": "no"},
+  {"id": "suppress-performed-for-another-group", "text": "SUPPRESS inhibits the group named in the USE procedure in which it APPEARS, not the group being produced when it is executed", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "pb1186_suppress_named_group_85", "test-digest": "48e6acd284052119", "shows": ["suppress-performed-for-another-group"], "how": "read", "reader": "opus"},
   {"test": "pb7034_use_before_reporting_and_suppress_85", "test-digest": "02c327040f861e51", "shows": ["rule"], "how": "read", "reader": "opus"}]}

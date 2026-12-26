@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g85_bf41_02
-      *> rules: [1989-AR-A.2.37.3-2]
-      *> accept: [85, 2002]
+      *> rules: [1989-AR-A.2.37.3-2, 2002-AR-15.64.2-2,
+      *>    2014-AR-15.72.2-2, AR-15.77.3-2]
+      *> accept: {from: 85}
       *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---

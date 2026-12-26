@@ -7,6 +7,7 @@
   {"id": "destination-table-indexed-two-index", "text": "DESTINATION TABLE ... INDEXED BY with two index-names: the second index-name is defined and usable", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "cd-io-record-required-refusal-control", "test-digest": "a46ca10aa3222238", "shows": ["f3-bare"], "how": "read", "reader": "opus"},
+  {"test": "cd_output_table_two_index_names", "test-digest": "e5a3d1ece8393842", "shows": ["destination-table-indexed-two-index"], "how": "read", "reader": "opus"},
   {"test": "w85_destination_count_outside_the_table", "test-digest": "8ca328a05022c5de", "shows": ["destination-table-indexed-two-index"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7035_cd_entry_legal_forms", "test-digest": "ad7c70cc3f5ca1c8", "shows": ["f1"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7196_cd_input_optional_phrases", "test-digest": "1039cd4145c119a9", "shows": ["f1"], "how": "read", "reader": "opus"},

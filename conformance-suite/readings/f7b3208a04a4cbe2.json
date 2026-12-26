@@ -6,7 +6,8 @@
   {"id": "report-section", "text": "Report Section", "observable": "yes", "restricts": "yes"},
   {"id": "communication-section", "text": "Communication Section", "observable": "yes", "restricts": "yes"},
   {"id": "category-edited", "text": "a two-character item of the category alphanumeric edited is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "one-character-file-status-item", "text": "a one-character FILE STATUS item refused (the size just below two)", "observable": "yes", "restricts": "yes"}],
+  {"id": "one-character-file-status-item", "text": "a one-character FILE STATUS item refused (the size just below two)", "observable": "yes", "restricts": "yes"},
+  {"id": "file-status-item-in-linkage-section", "text": "data-name-1 is defined in the Data Division outside the File, Report and Communication Sections: in the Linkage Section", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "file-status-one-character", "test-digest": "2ab8d6a791ba6ab0", "shows": ["one-character-file-status-item"], "how": "read", "reader": "opus"},
   {"test": "g2fst02-status-item-in-cd-record", "test-digest": "1c1861007ff78c29", "shows": ["communication-section"], "how": "read", "reader": "opus"},
@@ -14,4 +15,5 @@
   {"test": "g85-file-status-in-report-section", "test-digest": "9d90eb4e161fb8d8", "shows": ["report-section"], "how": "read", "reader": "opus"},
   {"test": "g85-file-status-numeric", "test-digest": "06fd82a3557d3eb9", "shows": ["category"], "how": "read", "reader": "opus"},
   {"test": "g85-file-status-three-characters", "test-digest": "22d7bbeb21c3f87e", "shows": ["two-character"], "how": "read", "reader": "opus"},
-  {"test": "pb5627-file-status-edited-85", "test-digest": "ac26f45af8f94c84", "shows": ["category-edited"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5627-file-status-edited-85", "test-digest": "ac26f45af8f94c84", "shows": ["category-edited"], "how": "read", "reader": "opus"},
+  {"test": "pb7006-file-status-linkage-using-operand", "test-digest": "2555eaf7ed083cf5", "shows": ["file-status-item-in-linkage-section"], "how": "read", "reader": "opus"}]}

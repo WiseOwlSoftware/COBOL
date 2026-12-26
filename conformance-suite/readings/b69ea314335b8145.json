@@ -4,7 +4,10 @@
   {"id": "boolean", "text": "so may that of a boolean data item", "observable": "yes", "restricts": "no"},
   {"id": "national", "text": "so may that of a national data item", "observable": "yes", "restricts": "no"},
   {"id": "sending", "text": "as a sending operand or an operand of a condition", "observable": "yes", "restricts": "no"},
-  {"id": "receiving", "text": "as a receiving operand", "observable": "yes", "restricts": "no"}],
+  {"id": "receiving", "text": "as a receiving operand", "observable": "yes", "restricts": "no"},
+  {"id": "refmod-where-otherwise-specified", "text": "unless otherwise specified: a place where the rules prohibit reference modification", "observable": "yes", "restricts": "yes"},
+  {"id": "refmod-as-numeric-operand", "text": "allowed where an identifier of class alphanumeric, boolean or national is permitted: not where a numeric data item is required", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-8_4_3_3_3-5", "test-digest": "3c0b8639fa484cd1", "shows": ["alphanumeric", "sending", "receiving"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb88-string-into-refmod", "test-digest": "c6e68039b50b7120", "shows": ["refmod-where-otherwise-specified"], "how": "read", "reader": "opus"},
   {"test": "reference_modification_of_every_class", "test-digest": "b5a88f8151da31ab", "shows": ["alphanumeric", "boolean", "national", "sending", "receiving"], "how": "read", "reader": "opus"}]}

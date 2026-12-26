@@ -15,7 +15,8 @@
   {"id": "long-library", "text": "a literal of the library text too long for the line is continued", "observable": "yes", "restricts": "no"},
   {"id": "debug-literal", "text": "a literal that would be continued on a debugging line is in error: its length against area B decides", "observable": "implementor", "restricts": "yes", "clause": "§1985:IV.7.2", "quote": "Area B occupies a finite number of character positions specified by the"},
   {"id": "pseudo-area-a", "text": "a word of pseudo-text-2 written in area A begins in area A", "observable": "yes", "restricts": "no"},
-  {"id": "pseudo-area-b", "text": "a word of pseudo-text-2 written in area B begins in area B, also over a library word in area A", "observable": "yes", "restricts": "no"}],
+  {"id": "pseudo-area-b", "text": "a word of pseudo-text-2 written in area B begins in area B, also over a library word in area A", "observable": "yes", "restricts": "no"},
+  {"id": "copy-literal-continued-on-debugging-line", "text": "if replacement requires that the continued literal be continued on a debugging line, the program is in error", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-XII_2_4-11", "test-digest": "58db46ce52e3541a", "shows": ["long-pseudo-text"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-XII_2_4-3", "test-digest": "4ca50ba0c334d9d8", "shows": ["operand-literal"], "how": "read", "reader": "opus"},

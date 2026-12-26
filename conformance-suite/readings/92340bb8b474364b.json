@@ -6,7 +6,10 @@
   {"id": "times-not-numeric", "text": "identifier-1 of format 2 (TIMES) that is not numeric", "observable": "yes", "restricts": "yes"},
   {"id": "numeric-elementary-identifiers-accepted", "text": "numeric elementary identifiers are accepted", "observable": "yes", "restricts": "no"},
   {"id": "elementary", "text": "a group item, its one item numeric, is no numeric elementary item: refused", "observable": "yes", "restricts": "yes"},
-  {"id": "noninteger-varying-from-by", "text": "only identifier-1 of format 2 must be an integer: noninteger identifiers of VARYING, FROM and BY are accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "noninteger-varying-from-by", "text": "only identifier-1 of format 2 must be an integer: noninteger identifiers of VARYING, FROM and BY are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "after-identifier-not-numeric-85", "text": "the identifier varied in the AFTER phrase is not a numeric elementary item: refused", "observable": "yes", "restricts": "yes"},
+  {"id": "after-from-identifier-not-numeric-85", "text": "the identifier in the FROM phrase of the AFTER phrase is not a numeric elementary item: refused", "observable": "yes", "restricts": "yes"},
+  {"id": "after-by-identifier-not-numeric-85", "text": "the identifier in the BY phrase of the AFTER phrase is not a numeric elementary item: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "perform-times-alphanumeric-identifier", "test-digest": "a44837a8bf333010", "shows": ["times-not-numeric"], "how": "read", "reader": "opus"},
   {"test": "perform-times-noninteger-identifier", "test-digest": "2378223101b47d20", "shows": ["integer"], "how": "read", "reader": "opus"},

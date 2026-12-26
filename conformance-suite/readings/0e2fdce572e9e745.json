@@ -8,7 +8,8 @@
   {"id": "record-key-length", "text": "without it, the length of record-key-name-1", "observable": "yes", "restricts": "no"},
   {"id": "data-name-length", "text": "without both, the length of data-name-1", "observable": "yes", "restricts": "no"},
   {"id": "national", "text": "the comparison follows the rules for national operands when data-name-1 is national", "observable": "yes", "restricts": "no"},
-  {"id": "not-greater-equal", "text": "NOT GREATER finds the record of an equal key", "observable": "yes", "restricts": "no"}],
+  {"id": "not-greater-equal", "text": "NOT GREATER finds the record of an equal key", "observable": "yes", "restricts": "no"},
+  {"id": "start-order-of-national-key", "text": "for a key of class national, the comparison specified by the relational operator is made according to the collating sequence of the file, as in the comparison of national operands", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "file_collating_seq", "test-digest": "7f605f2172460555", "shows": ["forward", "collating"], "how": "read", "reader": "opus"},
   {"test": "g2st01-indexed-key-operand-length", "test-digest": "927eae40e25e5da5", "shows": ["forward", "collating", "length-phrase", "data-name-length", "national"], "how": "read", "reader": "opus"},
@@ -16,4 +17,5 @@
   {"test": "pb3334_start_indexed_tree_operators", "test-digest": "9173cdc2d8afa267", "shows": ["forward", "reverse", "invalid", "data-name-length"], "how": "read", "reader": "opus"},
   {"test": "pb355_start_length_past_operand", "test-digest": "119e9bf9009ec7c7", "shows": ["forward", "invalid", "length-phrase", "data-name-length"], "how": "read", "reader": "opus"},
   {"test": "pb358_start_no_key_phrase", "test-digest": "95e76ccbe7e9ba27", "shows": ["forward", "invalid"], "how": "read", "reader": "opus"},
-  {"test": "pb370_start_indexed_reverse", "test-digest": "d86fb69cb3dc5941", "shows": ["forward", "reverse", "invalid", "length-phrase", "not-greater-equal"], "how": "read", "reader": "opus"}]}
+  {"test": "pb370_start_indexed_reverse", "test-digest": "d86fb69cb3dc5941", "shows": ["forward", "reverse", "invalid", "length-phrase", "not-greater-equal"], "how": "read", "reader": "opus"},
+  {"test": "pb7695_national_literal_key_sequence", "test-digest": "4c062b89a744a407", "shows": ["start-order-of-national-key"], "how": "read", "reader": "opus"}]}

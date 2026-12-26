@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: r85-page-heading-above-the-heading-line
-      *> rules: [1985-SR-XIII.3.8.3-8, 1985-GR-XIII.3.10.7-1]
+      *> rules: [1985-SR-XIII.3.8.3-8, 1985-GR-XIII.3.10.7-1,
+      *>    1985-GR-XIII.3.8.4-1]
       *> flag: {kind: syntax, at: [85], why: "the clause and what it
       *>    conflicts with are written in the program"}
       *> control: r85-page-heading-above-the-heading-line-control

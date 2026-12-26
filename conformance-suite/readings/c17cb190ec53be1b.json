@@ -71,5 +71,4 @@
   {"test": "implements-returning-item-usage-differs-control", "test-digest": "aed65b32adba77ae", "shows": [], "how": "read", "reader": "opus"},
   {"test": "implements_currency_symbol_differs", "test-digest": "53647706c80d6611", "shows": ["currency-other-symbol"], "how": "read", "reader": "opus"},
   {"test": "implements_locale_name_differs", "test-digest": "a53747b2c71cdf43", "shows": ["locale-other-name"], "how": "read", "reader": "opus"},
-  {"test": "implements_with_another_currency_symbol_of_the_same_string", "test-digest": "8591fe042779c356", "shows": ["currency-other-symbol"], "how": "read", "reader": "opus"},
-  {"test": "implements_with_another_locale_name_of_the_same_locale", "test-digest": "cc1678f8ddf4d472", "shows": ["locale-other-name"], "how": "read", "reader": "opus"}]}
+  {"test": "implements_with_another_currency_symbol_of_the_same_string", "test-digest": "8591fe042779c356", "shows": ["currency-other-symbol"], "how": "read", "reader": "opus"}]}

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2mov04_literal_to_strong_group
       *> rules: [2002-SR-14.8.24.2-2, 2014-SR-14.9.24.2-2,
-      *>    SR-14.9.25.3-2, 2002-GR-13.16.27.3-3]
+      *>    SR-14.9.25.3-2, 2002-GR-13.16.27.3-3, 2014-GR-13.18.29.3-3,
+      *>    GR-13.18.29.4-3]
       *> source-format: fixed
       *> flag: {kind: syntax, at: {from: 2002}, why: "SR2 of MOVE refuses
       *>     what an alphanumeric group item would take"}

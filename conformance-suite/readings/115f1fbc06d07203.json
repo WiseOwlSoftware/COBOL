@@ -1,5 +1,7 @@
 {"rule-digest": "115f1fbc06d07203",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "record-contains-range-relative", "text": "the RECORD clause of the Sequential I-O module applied to a relative file: the format RECORD CONTAINS integer TO integer", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-VIII_1_3_1-p3", "test-digest": "d598e4bf813a4107", "shows": ["record-contains-range-relative"], "how": "read", "reader": "opus"},
   {"test": "g85_f17_05", "test-digest": "a146c955f67c0f1c", "shows": ["rule"], "how": "read", "reader": "opus"}]}

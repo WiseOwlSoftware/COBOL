@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: merge_of_a_record_of_a_size_not_allowed
-      *> rules: [2014-GR-14.9.23.3-7, GR-14.9.24.4-7]
-      *> accept: {from: 2014}
+      *> rules: [2014-GR-14.9.23.3-7, GR-14.9.24.4-7,
+      *>    2002-GR-14.8.23.3-7]
+      *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
       *>---

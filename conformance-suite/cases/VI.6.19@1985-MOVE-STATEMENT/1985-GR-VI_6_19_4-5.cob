@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 1985-GR-VI_6_19_4-5
-      *> rules: [1985-GR-VI.6.19.4-5, 2014-GR-14.9.24.3-4]
-      *> accept: [85, 2002, 2014]
+      *> rules: [1985-GR-VI.6.19.4-5, 2014-GR-14.9.24.3-4,
+      *>    2002-GR-14.8.24.3-2, GR-14.9.25.4-4]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> §1985:VI.6.19.4 GR5 (THE MOVE STATEMENT). An output test: the

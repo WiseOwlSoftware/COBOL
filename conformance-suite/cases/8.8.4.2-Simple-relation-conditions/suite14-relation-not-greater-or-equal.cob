@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: suite14-relation-not-greater-or-equal
       *> rules: [2002-FMT-8.8.4.1.1.1, 2014-FMT-8.8.4.1.1.1,
-      *>    FMT-8.8.4.2.2]
+      *>    FMT-8.8.4.2.2, 2002-FMT-8.7.5.1]
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: suite14_relation_operators_control
       *> source-format: fixed

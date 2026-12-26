@@ -2,7 +2,9 @@
  "parts": [
   {"id": "context", "text": "LINE-COUNTER is used in the Procedure Division as an integer data item", "observable": "yes", "restricts": "no"},
   {"id": "source-only", "text": "in the Report Section it appears only in a SOURCE clause", "observable": "yes", "restricts": "yes"},
-  {"id": "not-changed", "text": "only the RWCS can change it", "observable": "yes", "restricts": "yes"}],
+  {"id": "not-changed", "text": "only the RWCS can change it", "observable": "yes", "restricts": "yes"},
+  {"id": "line-counter-changed-by-arithmetic", "text": "only the report writer control system can change the content of LINE-COUNTER: a statement other than MOVE that has it as receiving operand", "observable": "yes", "restricts": "yes"},
+  {"id": "line-counter-in-control-clause", "text": "in the Report Section only in a SOURCE clause: another clause than SUM, the CONTROL clause", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "g85_f28_04", "test-digest": "f4fd29f9a4dbc436", "shows": ["context"], "how": "read", "reader": "opus"},
   {"test": "rw85-line-counter-as-an-addend", "test-digest": "ae20a88b1d6bd01b", "shows": ["source-only"], "how": "read", "reader": "sonnet"},

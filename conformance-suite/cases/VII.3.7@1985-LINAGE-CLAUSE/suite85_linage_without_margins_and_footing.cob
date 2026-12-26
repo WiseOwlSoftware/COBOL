@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: suite85_linage_without_margins_and_footing
-      *> rules: [1985-GR-VII.3.7.4-1]
+      *> rules: [1985-GR-VII.3.7.4-1, 1985-GR-VII.4.7.4-18]
       *> accept: [85]
       *> requires: [A.3-37, A.3-37-line]
       *> source-format: fixed

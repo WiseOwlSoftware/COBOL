@@ -1,7 +1,9 @@
 {"rule-digest": "5c6a7e4521274cc6",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "written-record-has-integer-1-bytes", "text": "integer-1 is the number of bytes in each record in the file, a record written from a shorter record description too", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-13_16_41_3-2", "test-digest": "7262a56e43b4eef6", "shows": ["written-record-has-integer-1-bytes"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-13_16_41_3-6", "test-digest": "c482391dcf2520ac", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1276_record_contains_sizes_file", "test-digest": "3a0512701b7f06bf", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb5785_read_into_record_clause_larger_2023", "test-digest": "3cc05238e3673c87", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},

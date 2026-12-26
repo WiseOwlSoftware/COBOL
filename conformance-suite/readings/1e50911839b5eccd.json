@@ -2,8 +2,12 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
   {"id": "implied", "text": "a group whose GROUP-USAGE is implied is no alphanumeric group", "observable": "yes", "restricts": "no"},
-  {"id": "usage-clause", "text": "a USAGE clause (NATIONAL or BIT) of the group is no GROUP-USAGE clause: the group is alphanumeric", "observable": "yes", "restricts": "no"}],
+  {"id": "usage-clause", "text": "a USAGE clause (NATIONAL or BIT) of the group is no GROUP-USAGE clause: the group is alphanumeric", "observable": "yes", "restricts": "no"},
+  {"id": "strongly-typed-group-not-alphanumeric", "text": "a group item without GROUP-USAGE that is strongly typed is not an alphanumeric group item (the exempted side of the condition)", "observable": "yes", "restricts": "yes"},
+  {"id": "variable-length-group-not-alphanumeric", "text": "a group item without GROUP-USAGE that is a variable-length group is not an alphanumeric group item (the exempted side of the condition)", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-13_16_27_3-3", "test-digest": "ff5dbfe34d191e59", "shows": ["rule", "usage-clause"], "how": "read", "reader": "opus"},
   {"test": "g2-gu-bit-group-ws-and-cd", "test-digest": "fdd72e70a93e64e3", "shows": ["implied"], "how": "read", "reader": "opus"},
+  {"test": "g2mov04_literal_to_strong_group", "test-digest": "f3cd9c6164066e5f", "shows": ["strongly-typed-group-not-alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "suite14-variable-length-group-literal", "test-digest": "05521f9723893de2", "shows": ["variable-length-group-not-alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "suite23_group_usage_both_forms", "test-digest": "451498b421695f28", "shows": ["implied"], "how": "read", "reader": "opus"}]}

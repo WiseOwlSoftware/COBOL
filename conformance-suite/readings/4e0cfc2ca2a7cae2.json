@@ -1,7 +1,8 @@
 {"rule-digest": "4e0cfc2ca2a7cae2",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
-  {"id": "accepted-form-index-name-referenced", "text": "the accepted form: the index-name of the referenced table is used as its subscript", "observable": "yes", "restricts": "no"}],
+  {"id": "accepted-form-index-name-referenced", "text": "the accepted form: the index-name of the referenced table is used as its subscript", "observable": "yes", "restricts": "no"},
+  {"id": "index-of-sibling-table", "text": "index-name-1 belongs to another table of the same record, so its entry is not in the hierarchy of the table being referenced", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "index-name-of-another-table-85", "test-digest": "ba2944ac74f1d06b", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb7028_subscript_forms_85", "test-digest": "250c6aeded0c61d2", "shows": ["accepted-form-index-name-referenced"], "how": "read", "reader": "opus"}]}

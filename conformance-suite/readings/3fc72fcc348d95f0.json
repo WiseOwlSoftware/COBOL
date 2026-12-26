@@ -4,10 +4,12 @@
   {"id": "sign", "text": "any signed numeric data must be described with the SIGN IS SEPARATE clause", "observable": "yes", "restricts": "yes"},
   {"id": "every-record", "text": "all data in the file: the item that is not USAGE DISPLAY stands in a record description entry after the first", "observable": "yes", "restricts": "yes"},
   {"id": "file-without-code-set-clause", "text": "a file without the CODE-SET clause may have data that is not USAGE DISPLAY", "observable": "yes", "restricts": "no"},
-  {"id": "signed-numeric-item-sign-separate", "text": "a signed numeric item with SIGN IS SEPARATE in a CODE-SET file is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "signed-numeric-item-sign-separate", "text": "a signed numeric item with SIGN IS SEPARATE in a CODE-SET file is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "code-set-signed-separate-file-record", "text": "signed numeric data described with the SIGN IS SEPARATE clause in a record of a file with the CODE-SET clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "code-set-alphanumeric-over-a-binary-item", "test-digest": "c04d14d6e9c48b68", "shows": ["display"], "how": "read", "reader": "opus"},
   {"test": "code-set-alphanumeric-signed-not-separate", "test-digest": "39259c919111ce77", "shows": ["sign"], "how": "read", "reader": "opus"},
   {"test": "code-set-second-record-binary-85", "test-digest": "7276a3bfc57cf669", "shows": ["display", "every-record"], "how": "read", "reader": "opus"},
+  {"test": "code_set_alphanumeric_signed_separate", "test-digest": "61eca2134289b175", "shows": ["code-set-signed-separate-file-record"], "how": "read", "reader": "opus"},
   {"test": "g85_f18_01", "test-digest": "0a6d4a00b758f906", "shows": ["file-without-code-set-clause"], "how": "read", "reader": "opus"},
   {"test": "pb5202-report-code-set-sign-separate", "test-digest": "15b307bca869bfdf", "shows": ["signed-numeric-item-sign-separate"], "how": "read", "reader": "opus"}]}

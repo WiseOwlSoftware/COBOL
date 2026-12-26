@@ -4,7 +4,9 @@
   {"id": "blank", "text": "BLANK WHEN ZERO is", "observable": "yes", "restricts": "no"},
   {"id": "justified", "text": "JUSTIFIED is", "observable": "yes", "restricts": "no"},
   {"id": "usage", "text": "USAGE is", "observable": "yes", "restricts": "no"},
-  {"id": "rules", "text": "the rules of each clause", "observable": "no", "restricts": "no", "clause": "§2023:13.15.4", "quote": "shall obey the syntax rules and general rules defined for each clause"}],
+  {"id": "rules", "text": "the rules of each clause", "observable": "no", "restricts": "no", "clause": "§2023:13.15.4", "quote": "shall obey the syntax rules and general rules defined for each clause"},
+  {"id": "report-usage-obeys-its-rules", "text": "the USAGE clause of a report group description entry shall obey the syntax rules of the USAGE clause (the refused side is shown for BLANK WHEN ZERO and JUSTIFIED only)", "observable": "yes", "restricts": "yes"},
+  {"id": "report-picture-obeys-its-rules", "text": "the PICTURE clause of a report group description entry shall obey the syntax rules of the PICTURE clause", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-13_13_3-2", "test-digest": "bf1bea726e925bcb", "shows": ["picture"], "how": "read", "reader": "opus"},
   {"test": "pb1288_report_entry_placement", "test-digest": "42ec7e33a0391f14", "shows": ["picture", "blank", "justified"], "how": "read", "reader": "sonnet"},

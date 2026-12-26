@@ -2,7 +2,8 @@
       *> id: interface_expanded_using_an_interface
       *> rules: [SR-11.6.3-4, GR-11.6.4-4, 2014-SR-11.6.2-4,
       *>    2014-GR-11.6.3-4, 2002-SR-11.5.2-4, 2002-GR-11.5.3-4,
-      *>    GR-7.1-p7, 2014-GR-7.1-p7, 2014-GR-8.3.1.1.1-p2]
+      *>    GR-7.1-p7, 2014-GR-7.1-p7, 2014-GR-8.3.1.1.1-p2,
+      *>    2002-GR-7-p7]
       *> accept: {from: 2002}
       *> requires: [A.4.10]
       *> source-format: fixed

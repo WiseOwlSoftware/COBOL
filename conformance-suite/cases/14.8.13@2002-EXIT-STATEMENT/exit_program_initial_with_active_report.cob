@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: exit_program_initial_with_active_report
-*> rules: [2002-GR-14.8.13.3-6, 2014-GR-14.9.13.3-6]
-*> accept: [2002, 2014]
+*> rules: [2002-GR-14.8.13.3-6, 2014-GR-14.9.13.3-6, GR-14.9.18.4-2]
+*> accept: {from: 2002}
 *> requires: [A.3-46, A.4.11]
 *> source-format: free
 *>---

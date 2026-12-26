@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: suite14-variable-length-group-literal
       *> rules: [2014-GR-8.5.1.9-p2, 2014-SR-14.9.24.2-9,
-      *>    SR-8.5.1.12.1-p2, SR-14.9.25.3-9]
+      *>    SR-8.5.1.12.1-p2, SR-14.9.25.3-9, 2014-GR-13.18.29.3-3,
+      *>    GR-13.18.29.4-3]
       *> flag: {kind: syntax, at: {from: 2014}, why: "the operands of the move and the DYNAMIC LENGTH clause are visible in the source text"}
       *> control: suite14_variable_length_group_moves_control
       *> requires: [A.4.5]

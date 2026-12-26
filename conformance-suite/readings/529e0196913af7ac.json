@@ -8,8 +8,10 @@
   {"id": "upon-omitted", "text": "without UPON a sum counter of a higher level report group is not allowed", "observable": "yes", "restricts": "yes"},
   {"id": "upon-specified", "text": "with UPON a sum counter is not allowed", "observable": "yes", "restricts": "yes"},
   {"id": "other-report", "text": "without UPON a sum counter of another report is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "upon-any", "text": "with UPON a sum counter is not allowed as a later identifier of the SUM clause, the first complies", "observable": "yes", "restricts": "yes"}],
+  {"id": "upon-any", "text": "with UPON a sum counter is not allowed as a later identifier of the SUM clause, the first complies", "observable": "yes", "restricts": "yes"},
+  {"id": "sum-entry-alphanumeric-accepted", "text": "the subject of the SUM entry must not be alphabetic: an alphanumeric subject is allowed", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-XIII_3_19_4-1", "test-digest": "c41f226978975ccd", "shows": ["sum-entry-alphanumeric-accepted"], "how": "read", "reader": "opus"},
   {"test": "c13n2-sum-addend-report-item-85", "test-digest": "2cadcd3d1e11877c", "shows": ["sum-counter"], "how": "read", "reader": "opus"},
   {"test": "c13n2-sum-addend-report-item-85-ok", "test-digest": "4d14bcc82d7543c6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13n2-sum-counter-of-higher-footing-85", "test-digest": "ce594408f235b8ab", "shows": ["upon-omitted"], "how": "read", "reader": "opus"},

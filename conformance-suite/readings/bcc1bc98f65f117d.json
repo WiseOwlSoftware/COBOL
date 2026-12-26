@@ -1,6 +1,8 @@
 {"rule-digest": "bcc1bc98f65f117d",
  "parts": [
   {"id": "object", "text": "an exception object is a nonfatal exception condition", "observable": "yes", "restricts": "no"},
-  {"id": "others", "text": "other conditions are fatal or nonfatal as the table says", "observable": "no", "restricts": "no", "clause": "§2023:14.6.13.1.1", "quote": "other exception conditions are either fatal or nonfatal as indicated in Table 13"}],
+  {"id": "others", "text": "other conditions are fatal or nonfatal as the table says", "observable": "no", "restricts": "no", "clause": "§2023:14.6.13.1.1", "quote": "other exception conditions are either fatal or nonfatal as indicated in Table 13"},
+  {"id": "named-conditions-fatal-or-nonfatal", "text": "other exception conditions are either fatal or nonfatal as indicated in the table (a nonfatal named condition at 2014; a fatal and a nonfatal one at 2023)", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_6_13_1_5-2", "test-digest": "3450a151bec9c8be", "shows": ["object"], "how": "read", "reader": "sonnet"}]}
+  {"test": "GR-14_6_13_1_5-2", "test-digest": "3450a151bec9c8be", "shows": ["object"], "how": "read", "reader": "sonnet"},
+  {"test": "strong14_level_2_name_has_the_category_of_its_condition", "test-digest": "44a7758f9f75b24c", "shows": ["named-conditions-fatal-or-nonfatal"], "how": "read", "reader": "opus"}]}

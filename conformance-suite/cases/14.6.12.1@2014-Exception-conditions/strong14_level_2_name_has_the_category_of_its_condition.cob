@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: strong14_level_2_name_has_the_category_of_its_condition
       *> rules: [2014-GR-14.6.12.1.5-p3, 2002-GR-14.5.12.1.5-p3,
-      *>    GR-14.6.13.1.6-p3, 2002-GR-14.5.12.1-p9]
+      *>    GR-14.6.13.1.6-p3, 2002-GR-14.5.12.1-p9,
+      *>    2014-GR-14.6.12.1-p9, GR-14.6.13.1.1-p10]
       *> accept: {from: 2002}
       *> requires: [A.3-44, A.3-46]
       *> termination: error

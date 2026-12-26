@@ -26,7 +26,6 @@
   {"test": "scr-sr-cursor-group-of-2-and-4-digits", "test-digest": "fb6b0691226f5dd7", "shows": ["group-digits"], "how": "read", "reader": "opus-screen-3"},
   {"test": "scr-sr-cursor-group-of-2-and-4-digits-control", "test-digest": "3b42a291383d1665", "shows": ["working-storage", "group-form"], "how": "read", "reader": "opus-screen-3"},
   {"test": "scr-sr-cursor-group-of-three-integers", "test-digest": "b87d06c414fc1ad1", "shows": ["group-count"], "how": "read", "reader": "opus-screen-b"},
-  {"test": "scr-sr-cursor-group-of-three-integers-control", "test-digest": "fac460971e78ee81", "shows": ["working-storage", "group-form"], "how": "read", "reader": "opus-screen-3"},
   {"test": "scr-sr-cursor-group-with-a-binary-integer", "test-digest": "ccc9888c08bce720", "shows": ["group-display"], "how": "read", "reader": "opus-screen-b"},
   {"test": "scr-sr-cursor-group-with-a-signed-integer", "test-digest": "5ecdbb5bedecee35", "shows": ["group-unsigned"], "how": "read", "reader": "opus-screen-3"},
   {"test": "scr-sr-cursor-group-with-a-signed-integer-control", "test-digest": "ad533a4c06990d52", "shows": ["working-storage", "group-form"], "how": "read", "reader": "opus-screen-3"},

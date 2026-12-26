@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1c33_turn_level2_file_name
       *> rules: [GR-7.3.25.4-3, GR-7.3.25.4-6, 2014-GR-7.3.20.3-3,
-      *>    2002-GR-7.2.19.3-3]
+      *>    2002-GR-7.2.19.3-3, 2002-GR-7.2.19.3-1, 2014-GR-7.3.20.3-1,
+      *>    GR-7.3.25.4-1]
       *> accept: {from: 2002}
       *> requires: [A.4.12]
       *> source-format: fixed

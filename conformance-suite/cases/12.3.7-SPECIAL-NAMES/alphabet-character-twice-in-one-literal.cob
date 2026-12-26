@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: alphabet-character-twice-in-one-literal
       *> rules: [SR-12.3.7.3-14, 2014-SR-12.3.6.2-14,
-      *>    2002-SR-12.2.6.2-14]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>    2002-SR-12.2.6.2-14, 1985-SR-VI.4.5.3-3]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: alphabet-literal-with-also-control
       *> source-format: fixed
       *>---

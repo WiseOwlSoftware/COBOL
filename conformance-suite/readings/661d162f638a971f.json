@@ -6,7 +6,8 @@
   {"id": "close", "text": "referenced by a CLOSE statement", "observable": "yes", "restricts": "no"},
   {"id": "open-output", "text": "OPEN OUTPUT", "observable": "yes", "restricts": "no"},
   {"id": "open-extend", "text": "OPEN EXTEND", "observable": "yes", "restricts": "no"},
-  {"id": "when", "text": "referenced by the WHEN phrase of a PERFORM statement", "observable": "yes", "restricts": "no"}],
+  {"id": "when", "text": "referenced by the WHEN phrase of a PERFORM statement", "observable": "yes", "restricts": "no"},
+  {"id": "open-i-o-of-report-file", "text": "the OPEN statement only with the OUTPUT or EXTEND phrase: the I-O phrase, the other one that is barred", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-13_18_46_3-3", "test-digest": "cc74afe3227bc347", "shows": ["close", "open-output"], "how": "read", "reader": "opus"},
   {"test": "SR-13_4_5_3-9", "test-digest": "9cf664e304164475", "shows": ["close", "open-output"], "how": "read", "reader": "opus"},
@@ -20,6 +21,7 @@
   {"test": "fd-open-input-of-a-report-file-ok", "test-digest": "599de7a2ab7f90b3", "shows": ["close", "open-output"], "how": "read", "reader": "opus"},
   {"test": "fd-unlock-of-a-report-file", "test-digest": "f0eaa64050b6af39", "shows": ["statements"], "how": "read", "reader": "opus"},
   {"test": "fd-unlock-of-a-report-file-ok", "test-digest": "3f687939bf8c67f2", "shows": ["close", "open-output"], "how": "read", "reader": "opus"},
+  {"test": "open-report-file-i-o", "test-digest": "288c29e6f03c833b", "shows": ["open-i-o-of-report-file"], "how": "read", "reader": "opus", "places": 2},
   {"test": "pb1171-sort-merge-report-file", "test-digest": "1e55f5aeb345120b", "shows": ["statements"], "how": "read", "reader": "opus", "places": 2},
   {"test": "pb1171-sort-merge-report-file-control", "test-digest": "1ad437de4ffca348", "shows": [], "how": "read", "reader": "opus", "places": 2},
   {"test": "report_file_named_by_use_open_close_and_when", "test-digest": "0091dc35ae848b27", "shows": ["use", "close", "open-output", "open-extend", "when"], "how": "read", "reader": "opus", "places": 2},

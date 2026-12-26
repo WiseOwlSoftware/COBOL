@@ -1,7 +1,8 @@
 {"rule-digest": "b5555c22dbcae293",
  "parts": [
   {"id": "rule", "text": "a debugging line is only permitted after the OBJECT-COMPUTER paragraph", "observable": "yes", "restricts": "yes"},
-  {"id": "contained", "text": "a debugging line of a contained program that has no OBJECT-COMPUTER paragraph is permitted after that of the separately compiled program", "observable": "yes", "restricts": "no"}],
+  {"id": "contained", "text": "a debugging line of a contained program that has no OBJECT-COMPUTER paragraph is permitted after that of the separately compiled program", "observable": "yes", "restricts": "no"},
+  {"id": "debugging-line-in-the-data-division", "text": "a debugging line is permitted after the OBJECT-COMPUTER paragraph, outside the Procedure Division", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "debugging_line_of_a_contained_program_85", "test-digest": "b563d0a8204ddb2a", "shows": ["contained"], "how": "read", "reader": "opus"},
   {"test": "pb7315-nucleus-debugging-not-obsolete-85", "test-digest": "89b796c413f9d6ad", "shows": [], "how": "read", "reader": "opus"},

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb1027_plain_write_is_after_advancing_85
-      *> rules: [GR-14.9.51.4-25, 2014-GR-14.9.47.3-22]
+      *> rules: [GR-14.9.51.4-25, 2014-GR-14.9.47.3-22,
+      *>    1985-GR-VII.4.7.4-16]
       *> accept: {from: 85}
       *> requires: [A.3-37, A.3-37-line, A.4.11]
       *> source-format: fixed

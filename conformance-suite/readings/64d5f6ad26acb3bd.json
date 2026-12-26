@@ -5,9 +5,11 @@
   {"id": "arithmetic", "text": "arithmetic-expression-1", "observable": "yes", "restricts": "no"},
   {"id": "boolean", "text": "boolean-expression-1", "observable": "yes", "restricts": "no"},
   {"id": "condition", "text": "condition-1", "observable": "yes", "restricts": "no"},
-  {"id": "true-false", "text": "TRUE and FALSE", "observable": "yes", "restricts": "no"}],
+  {"id": "true-false", "text": "TRUE and FALSE", "observable": "yes", "restricts": "no"},
+  {"id": "numeric-subject-is-an-identifier", "text": "a) a selection subject that is a numeric data item is treated as identifier-1 and not as an arithmetic expression, so it can be paired with an alphanumeric object", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_12_3-3", "test-digest": "3b78b403085eda30", "shows": ["literal", "arithmetic", "condition", "true-false"], "how": "read", "reader": "opus"},
+  {"test": "evaluate-noninteger-subject-alphanumeric-object-ok", "test-digest": "71cfda8c5a563da4", "shows": ["numeric-subject-is-an-identifier"], "how": "read", "reader": "opus"},
   {"test": "g2eva01_communication_section_operands", "test-digest": "a2f412b29bbc79a1", "shows": ["identifier", "literal", "arithmetic", "condition", "true-false"], "how": "read", "reader": "opus"},
   {"test": "pb1412_evaluate_boolean_expression_operands", "test-digest": "e005f20d7a7f9599", "shows": ["boolean"], "how": "read", "reader": "opus"},
   {"test": "pb1412_evaluate_boolean_expression_subject", "test-digest": "338150d54d9d2bc8", "shows": ["boolean"], "how": "read", "reader": "opus"},
