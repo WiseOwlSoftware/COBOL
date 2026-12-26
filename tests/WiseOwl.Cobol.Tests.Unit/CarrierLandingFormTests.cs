@@ -516,26 +516,25 @@ public sealed class CarrierLandingFormTests
     // ── the edited landing ──────────────────────────────────────────────────────────────────
 
     /// <summary>The numeric-EDITED receiver's landing (<c>NumericRenderer.EditedLandingNode</c>, the ONE carrier switch
-    /// the masked and LOCALE arithmetic arms and the MOVE share) is TOTAL over <see cref="NumXCarrier"/> and always
+    /// the masked and LOCALE arithmetic arms and the MOVE share) is TOTAL over <see cref="NumCarrier"/> and always
     /// hands the edit an <c>Int128</c>: the unsigned-wide carrier does not fall to the native arm and pass its
-    /// <c>UInt128</c> through unconverted — at its own scale verbatim — which would be CS1503 on accepted source. A fifth
-    /// carrier fails this test (the switch throws on a carrier it does not map) before a user meets it.</summary>
+    /// <c>UInt128</c> through unconverted — at its own scale verbatim — which would be CS1503 on accepted source. A new
+    /// carrier has no operand here (<see cref="NumericCarrierOperands"/>) and fails this test before a user meets it.</summary>
     [Fact]
     public void EditedLanding_IsTotalOverTheNumXCarriers_AndNamesItsLandingForm()
     {
-        foreach (var carrier in Enum.GetValues<NumXCarrier>())
+        foreach (var x in NumericCarrierOperands.Settled)
         {
-            var x = Operand(carrier switch { NumXCarrier.Scaled => "e", NumXCarrier.UnsignedWide => "u", NumXCarrier.Sdidi => "d", _ => "r" }, carrier is NumXCarrier.Scaled or NumXCarrier.UnsignedWide ? 2 : 0, carrier);
             foreach (bool checkedLanding in new[] { true, false })
             {
                 string landed = WiseOwl.Cobol.Backend.CSharp.Printing.CSharpExprPrinter.OutsideAnyType.Print(NumericRenderer.EditedLandingNode(x, 2, CobolRounding.NearestEven, checkedLanding));
-                string expected = (carrier, checkedLanding) switch
+                string expected = (x.Carrier, checkedLanding) switch
                 {
-                    (NumXCarrier.Scaled, _) => "e",   // already at the receiver's scale: no rescale
-                    (NumXCarrier.UnsignedWide, true) => "CobolNum.RescaleCheckedU(u, 2, 2, CobolRounding.NearestEven)",
-                    (NumXCarrier.UnsignedWide, false) => "CobolNum.RescaleStoreCapU(u, 2, 2, CobolRounding.NearestEven)",
-                    (NumXCarrier.Sdidi, true) => "d.ToUnscaledChecked(2, CobolRounding.NearestEven)",
-                    (NumXCarrier.Sdidi, false) => "d.ToUnscaled(2, CobolRounding.NearestEven)",
+                    (ScaledCarrier, _) => "e",   // already at the receiver's scale: no rescale
+                    (UnsignedWideCarrier, true) => "CobolNum.RescaleCheckedU(u, 2, 2, CobolRounding.NearestEven)",
+                    (UnsignedWideCarrier, false) => "CobolNum.RescaleStoreCapU(u, 2, 2, CobolRounding.NearestEven)",
+                    (SdidiCarrier, true) => "d.ToUnscaledChecked(2, CobolRounding.NearestEven)",
+                    (SdidiCarrier, false) => "d.ToUnscaled(2, CobolRounding.NearestEven)",
                     (_, true) => "CobolFloat.ToScaled(r, 2, CobolRounding.NearestEven)",
                     (_, false) => "CobolFloat.ToScaledUnchecked(r, 2, CobolRounding.NearestEven)",
                 };
@@ -576,21 +575,5 @@ public sealed class CarrierLandingFormTests
         Assert.False(FloatEdit.TryFormatFloatU(UInt128.MaxValue, 0, new FloatEdit.FloatMask("+9.9999E+99"), out _, CobolRounding.Prohibited, underflowIsSizeError: true));
         Assert.False(FloatEdit.TryFormatFloatU(threeE38 + 5, 0, new FloatEdit.FloatMask("+9.9999E+99"), out _, CobolRounding.Prohibited, underflowIsSizeError: true));
         Assert.Equal("+3.4029E+38", FloatEdit.FormatFloatStoreU(UInt128.MaxValue, 0, new FloatEdit.FloatMask("+9.9999E+99"), CobolRounding.AwayFromZero));
-    }
-
-    /// <summary>An operand of <paramref name="carrier"/> as the typed local <paramref name="name"/>, the node a converted producer hands over for a value it holds.</summary>
-    private static NumX Operand(string name, int scale, NumXCarrier carrier)
-    {
-        var b = new WiseOwl.Cobol.Lowering.Tree.EmitBuilder();
-        using var family = b.Family(WiseOwl.Cobol.Lowering.Tree.EmitFamily.NumericExpressions);
-        WiseOwl.Cobol.Lowering.Tree.EmitType type = carrier switch
-        {
-            NumXCarrier.Scaled => new WiseOwl.Cobol.Lowering.Tree.PrimitiveType(WiseOwl.Cobol.Lowering.Tree.Primitive.Int64),
-            NumXCarrier.UnsignedWide => new WiseOwl.Cobol.Lowering.Tree.PrimitiveType(WiseOwl.Cobol.Lowering.Tree.Primitive.UInt128),
-            NumXCarrier.Sdidi => WiseOwl.Cobol.Lowering.Tree.RuntimeRefs.Types.CobolDec,
-            NumXCarrier.Binary64 => new WiseOwl.Cobol.Lowering.Tree.PrimitiveType(WiseOwl.Cobol.Lowering.Tree.Primitive.Double),
-            _ => throw new InvalidOperationException($"the test builds no operand for the new carrier {carrier}"),
-        };
-        return new NumX(b.Load(b.LocalAt(b.NewLocal(name, type))), scale, Dec: carrier == NumXCarrier.Sdidi, Real: carrier == NumXCarrier.Binary64, U: carrier == NumXCarrier.UnsignedWide);
     }
 }

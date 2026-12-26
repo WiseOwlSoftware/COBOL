@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.36.3-16",
  "rule-digest": "c03135a0623f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/FileModel.cs#ShortRecordFillNational; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitGivingFile",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SortTransferEmitter.cs#EmitGivingFile; src/WiseOwl.Cobol.Model/Binding/Model/FileModel.cs#ShortRecordFillNational",
  "test-ref": "conformance:cases/14.9.36@2014-SORT-statement/2014-GR-14_9_36_3-16; conformance:cases/14.9.24-MERGE/pb1140_sort_merge_short_record_fill; conformance:cases/14.8.36@2002-SORT-STATEMENT/pb5578_sort_merge_short_record_select_when_fill; conformance:cases/14.8.36@2002-SORT-STATEMENT/2002-GR-14_8_36_3-16",
  "notes": "§2014:14.9.36.3 GR16. A short record written to a fixed-length GIVING file is filled with national or alphanumeric spaces. Arms: a) numeric-edited and boolean national records: this case; national item and national numeric: pb1140_sort_merge_short_record_fill; b) SELECT WHEN: pb5578_sort_merge_short_record_select_when_fill; c) alphanumeric spaces: pb1140, 2002-GR-14_8_36_3-16."
 }

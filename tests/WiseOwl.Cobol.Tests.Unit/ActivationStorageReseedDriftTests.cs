@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// LOCAL-STORAGE — and a CELL-BACKED root has no root field: a BASED item's storage is its implicit data-address
 /// pointer, an ADDRESS-OF-taken record's is its <c>StorageCell</c>. The field loop skipped both, so the second CALL saw
 /// the first activation's address and content (the two-arm shape: the method arm had the re-seed, the program arm did
-/// not). Both arms now call <c>OoEmitter.ActivationPointerSeeds</c>.
+/// not). Both arms now call <c>ObjectCellEmitter.ActivationPointerSeeds</c>.
 /// <para>What is measured, over the generated C# (so a channel added to that seed later is covered without editing
 /// this test): every per-instance <c>ManagedPointer</c> / <c>StorageCell</c> member the program declares for a
 /// LOCAL-STORAGE or non-formal LINKAGE root is ASSIGNED inside <c>Call</c>; the WORKING-STORAGE twin — static data,

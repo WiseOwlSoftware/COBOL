@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// text-word is, how two text-words compare (§2023:7.2.3.4 GR9c / §2023:7.2.4.4 GR8c) and that the COPY
 /// statement is PARSED from its §2023:7.2.3.2 general format, not hand-scanned to the next '.'. Every expectation is
 /// derived from the cited rule, and every case goes through the real merged driver
-/// (<see cref="TextManipulationDriver.ProcessWithCopy"/>), so COPY and REPLACE are exercised on the one path
+/// (<see cref="TextManipulationDriver.Manipulate"/>), so COPY and REPLACE are exercised on the one path
 /// the compiler runs.
 /// </summary>
 public sealed class TextManipulationTextWordTests : IDisposable
@@ -28,7 +28,7 @@ public sealed class TextManipulationTextWordTests : IDisposable
     {
         var bag = new DiagnosticBag();
         var copy = new CopyProcessor([_dir], bag, dialectLevel: edition, permissive: false);
-        string text = TextManipulationDriver.ProcessWithCopy(mainText, copy,
+        string text = ManipulatedText.Of(mainText, copy,
             WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, diagnostics: bag, sourcePath: "t.cob", dialectLevel: edition);
         return (text, bag);
     }
@@ -37,7 +37,7 @@ public sealed class TextManipulationTextWordTests : IDisposable
     /// "before the application of replacing and conditional compilation actions" (here in free form, where the floating comment
     /// indicator is the one comment). The text-word scanner reads no comment of its own.</summary>
     private static string LogicallyConverted(string freeFormText)
-        => LogicalLineConverter.NormalizeToFreeFormMapped(freeFormText, new ReferenceFormatDiagnostics(2023, false, new DiagnosticBag()), "t.cob", InitialReferenceFormat.Free).Text;
+        => FreeFormText.Mapped(freeFormText, new ReferenceFormatDiagnostics(2023, false, new DiagnosticBag()), "t.cob", InitialReferenceFormat.Free).Text;
 
     private static string Codes(DiagnosticBag bag) => string.Join(",", bag.Diagnostics.Select(d => d.Code));
 
@@ -123,7 +123,7 @@ public sealed class TextManipulationTextWordTests : IDisposable
     [Fact] // The fixed-form debugging line keeps its COBOL-85 matching rule through the noncharacter carrier.
     public void FixedFormDebuggingLine_TextWordsTakePartInMatching()
     {
-        var free = LogicalLineConverter.NormalizeToFreeFormMapped(
+        var free = FreeFormText.Mapped(
             "000100     DISPLAY\n000200D    KK.\n", new ReferenceFormatDiagnostics(2023, false, new DiagnosticBag()), "t.cob", InitialReferenceFormat.Fixed).Text;
         Assert.Contains(TextCarrier.DebugLine.Text + "    KK.", free);
         var (text, bag) = Run("REPLACE ==DISPLAY KK== BY ==DISPLAY W1==.\n" + free);

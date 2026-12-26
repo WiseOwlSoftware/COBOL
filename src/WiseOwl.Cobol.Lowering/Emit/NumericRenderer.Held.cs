@@ -30,10 +30,10 @@ internal sealed partial class NumericRenderer
         NumX value = step.Part == HoldPart.Operators ? ctx.HeldOperands[held.Ordinal] : Render(held.Source, receiver, keepWide: true);
         using var scope = Numeric();
         // An SDIDI value whose precision the run time knows is held with it: the working scale of a quotient over the value reads it.
-        EmitExpr init = value.WithPrecision ?? (value.Wide || value.Exact || value.Dec || value.Real || value.U ? value.Node : NumValue.Widened(b, value.Node) ?? value.Node);
+        EmitExpr init = value.WithPrecision ?? NumValue.Held(b, value);
         // the step may be lowered more than once (a PERFORM VARYING operand, at each operation that reads it), each time into a local of its own
         var local = b.NewLocal(ctx.Names.Next(NameStems.HeldValue), init.Type);
-        ctx.HeldValues[held.Ordinal] = (local, value.Shape, WithPrecision: value.WithPrecision is not null);
+        ctx.HeldValues[held.Ordinal] = (local, value.Carrier, WithPrecision: value.WithPrecision is not null);
         return [b.LocalDecl(local, init)];
     }
 
@@ -44,7 +44,7 @@ internal sealed partial class NumericRenderer
             throw new InvalidOperationException($"held value {n.Ordinal} is read where no step evaluated it (BoundHoldValue)");
         var read = K.B.Load(K.B.LocalAt(held.Local));
         return held.WithPrecision
-            ? held.Shape.Of(K.DecWithPrecisionValue(read)) with { WithPrecision = read }
-            : held.Shape.Of(read);
+            ? new NumX(K.DecWithPrecisionValue(read), held.Carrier, WithPrecision: read)
+            : new NumX(read, held.Carrier);
     }
 }

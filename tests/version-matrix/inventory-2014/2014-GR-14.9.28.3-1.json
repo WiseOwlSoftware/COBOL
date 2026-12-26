@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.28.3-1",
  "rule-digest": "c04d0848b053",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RaisingBinder.cs#BindRaise; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#Set; src/WiseOwl.Cobol.Lowering/EcRaiseSites.cs#EcEmitter.EmitRaise",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RaisingBinder.cs#BindRaise; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#Set; src/WiseOwl.Cobol.Lowering/Verbs/RaiseStatementEmitter.cs#EmitRaise",
  "test-ref": "conformance:cases/14.8.28@2002-RAISE-STATEMENT/g2rai01_raise_object_and_name; conformance:cases/14.9.29-RAISE/pb867_raise_checking_not_enabled",
  "notes": "§2014:14.9.28.3 GR1. Arms: EXCEPTION-OBJECT null after raising by name: g2rai01 N2 EO-NULL; raised only when checking is enabled: pb867 C1-C4; nonfatal without declarative continues: g2rai01 N1 (and draft with checking on)."
 }

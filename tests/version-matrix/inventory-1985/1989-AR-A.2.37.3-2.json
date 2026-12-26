@@ -2,7 +2,7 @@
  "rule-id": "1989-AR-A.2.37.3-2",
  "rule-digest": "58f959a57791",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/NumericFunctions.cs#RemScaled; src/WiseOwl.Cobol.Runtime/Intrinsics/NumericFunctions.cs#RemReal; src/WiseOwl.Cobol.Runtime/Intrinsics/NumericFunctions.cs#RemDec; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ArgumentError; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderDec",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ArgumentError; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum; src/WiseOwl.Cobol.Lowering/Emit/DecimalFunctionRenderer.cs#RenderDec; src/WiseOwl.Cobol.Runtime/Intrinsics/NumericFunctions.cs#RemScaled; src/WiseOwl.Cobol.Runtime/Intrinsics/NumericFunctions.cs#RemReal; src/WiseOwl.Cobol.Runtime/Intrinsics/NumericFunctions.cs#RemDec",
  "test-ref": "conformance:cases/A.2.37@1985-REM-FUNCTION/g85_bf41_02",
  "notes": "§1989:A.2.37.3 AR2 \"The value of argument-2 must not be zero.\" The bounds and values inside are accepted; a value outside terminates the run unit with this rule named (D-85-ARGUMENT-BREACH; the 1989 text leaves the result undefined). Link right: the linked rule has the same effect on a 1985 program.",
  "next": {

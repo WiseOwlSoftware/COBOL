@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.5.12.1.5-T14.20",
  "rule-digest": "642f038c31ea",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ExceptionEngine.FlowReleaseError; src/WiseOwl.Cobol.Compiler/Binding/StatementRaiseDeclarations.cs#StatementRaiseDeclarations; src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EcEmitter",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ExceptionEngine.FlowReleaseError; src/WiseOwl.Cobol.Compiler/Binding/StatementRaiseDeclarations.cs#StatementRaiseDeclarations; src/WiseOwl.Cobol.Lowering/EcCheckingEmitter.cs#Gates",
  "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_20",
  "notes": "§2002:14.5.12.1.5 Table 14 row 20 and §2002:14.8.30.3 GR1 (both checked): RELEASE executed outside an input procedure of a SORT sets fatal EC-FLOW-RELEASE. Case passes at 2002: prints BEFORE and the run ends abnormally (stderr EC-FLOW-RELEASE (fatal), exit 1) with AFTER never printed; a compiler ignoring the rule would print AFTER."
 }

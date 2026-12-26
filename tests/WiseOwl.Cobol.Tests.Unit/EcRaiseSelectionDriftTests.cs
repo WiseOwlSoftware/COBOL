@@ -11,8 +11,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// only RESUME continues. An emitted raise site that rendered the selector (<c>EcDispatchNode</c>) and the
 /// RESUME landing itself would be separately responsible for the fatal default after it; a SET … ADDRESS OF
 /// PROGRAM / FUNCTION site that forgot it would CONTINUE the run unit after a failed SET while the CALL arm of the same
-/// condition terminated it. The selection renders only through <c>EcEmitter.EmitSelection</c>, and a
-/// compile-time-named raise takes its fatality from Table 13 (<c>EcEmitter.EmitConditionRaise</c>). The test below pins
+/// condition terminated it. The selection renders only through <c>ConditionRaiseEmitter.Select</c>, and a
+/// compile-time-named raise takes its fatality from Table 13 (<c>ConditionRaiseEmitter.RaiseCondition</c>). The test below pins
 /// that fatality as the default.
 /// </summary>
 public sealed class EcRaiseSelectionDriftTests

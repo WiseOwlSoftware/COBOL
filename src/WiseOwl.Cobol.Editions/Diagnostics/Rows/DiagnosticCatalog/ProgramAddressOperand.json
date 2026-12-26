@@ -38,9 +38,9 @@
       "citations": []
     },
     {
-      "name": "NeitherProgramPrototypeNameDeclaredRepository",
+      "name": "NeitherPrototypeNameDeclaredRepository",
       "template": [
-        "{0} ADDRESS OF PROGRAM {1}: '{1}' is neither a program-prototype-name declared in the REPOSITORY paragraph ({2}) nor ",
+        "{0} ADDRESS OF {2} {1}: '{1}' is neither a {3}-prototype-name declared in the REPOSITORY paragraph ({4}) nor ",
         "a resolvable identifier (SR1)"
       ],
       "citations": []

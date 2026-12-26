@@ -21,7 +21,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// <see cref="ConditionRenderer"/>'s nodes (<see cref="ConditionRenderer.Node"/>).
 /// </summary>
 internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, ConditionRenderer cond, DispatchState dispatch, SetEmitter set,
-    ReceiverBracketEmitter brackets, IStatementSink statements, DebugTriggerEmitter debug, EcEmitter ec)
+    ReceiverBracketEmitter brackets, IStatementSink statements, DebugTriggerEmitter debug, ConditionRaiseEmitter raises)
 {
     private static readonly PrimitiveType Int = new(Primitive.Int32);
     private static readonly PrimitiveType Long = new(Primitive.Int64);
@@ -154,7 +154,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
         using var family = b.Family(EmitFamily.IfAndEvaluate);
         var call = NumericRenderer.ContinueAfterNode(num.Render(n.Seconds, ReceiverContext.None), n.CheckLessThanZero);
         if (!n.CheckLessThanZero) return [b.Do(call)];
-        return [b.If(call, b.Block(ec.Select(() => b.Constant(new PrimitiveType(Primitive.String), "EC-CONTINUE-LESS-THAN-ZERO"), terminate: null, out _)))];
+        return [b.If(call, b.Block(raises.Select(() => b.Constant(new PrimitiveType(Primitive.String), "EC-CONTINUE-LESS-THAN-ZERO"), terminate: null, out _)))];
     }
 
     // ── IF ─────────────────────────────────────────────────────────────────────────────────────────────────

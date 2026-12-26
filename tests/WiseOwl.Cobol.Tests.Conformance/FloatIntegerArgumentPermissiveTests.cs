@@ -26,7 +26,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// DOES NOT EXIST and fail Roslyn with a raw CS0117 — and the other the sibling CS1503 from handing a
 /// <c>double</c> to an <c>Int128</c> parameter. Both programs REACH the renderer under <c>--permissive</c>,
 /// so both need a guard. The renderer takes a type-6
-/// operand's INTEGER before it chooses a lane (<c>IntrinsicRenderer.RawArg</c>), so a float there never enters the
+/// operand's INTEGER before it chooses a lane (<c>FunctionNumericArguments.RawArg</c>), so a float there never enters the
 /// binary64 lane at all. The invariant each asserted — a function's value must not depend on how its argument
 /// happened to be stored — is asserted here as the float operand agreeing with the fixed-point one value for value,
 /// and over every verified type-6 position by <c>IntrinsicIntegerPositionPermissiveDriftTests</c>.

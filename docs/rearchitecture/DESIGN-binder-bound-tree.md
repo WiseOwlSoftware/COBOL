@@ -1054,7 +1054,7 @@ which promotes each operand as C# does), a written group its inner position (the
 structure needs it), a pointer offset `CobolPtr.OffsetOf(p)` and its ordinal twin `CobolPtr.DynBaseOf(p)`, an offset
 `origin + (i - 1) * s …` term by term. A term over a constant index is built as written, not folded.
 `PlaceTree.LongPositionOf` and `PositionAsLong` give the same tree as a `long`. `PlaceTree` itself (a slice's start and
-length, `SliceLengthOf`; a window's offset), `CallArgumentNodes`' argument area, `PtrEmitter`, `GroupMove`,
+length, `SliceLengthOf`; a window's offset), `ArgumentFacts`' argument area, `PtrEmitter`, `GroupMove`,
 `InitializeEmitter`, `ValidateEmitter`, `DebugTriggerEmitter` and `NumericRenderer` call it wherever they read a position
 field. A formal's *-ARG-OMITTED root guard is built by `PlaceTree.Guarded`, beside the one path walk that builds a root.
 
@@ -1171,7 +1171,7 @@ verbs' emitters the bound place (`IdentifiedAtStore`) and step (`IdentifyAgain`)
 user-defined function's activation (`CallBinder.IdentifyAliasing`, called by `UdfBinder` too), RECEIVE (`CommunicationBinder` for a cd-name, `MessagingBinder` for a message-tag),
 ACCEPT (`AcceptDisplayBinder`), the item of SEARCH's VARYING phrase (`SearchBinder`), INVOKE (`PropertyAccessBinder.Identified` at the
 statement forms and the inline invocation, `PropertyAccessBinder.IdentifiedSteps` at an object-property accessor's GET and SET, whose step sits where the accessor runs and is no
-operand evaluation) and the debug triggers with INITIALIZE (`DebugTriggerIdentification`). CANCEL has sending operands only: `CallEmitter.EmitCancel` takes the name
+operand evaluation) and the debug triggers with INITIALIZE (`DebugTriggerIdentification`). CANCEL has sending operands only: `CallSiteEmitter.EmitCancel` takes the name
 of every program into a local before it cancels the first. `PlaceIdentification` (Lowering) holds the rendering only
 (`Declarations`, `Declare`) and the sender-before-receiver order of a store (`SenderFirst`, which is ordering, not identification). A hoisted local's name is the backend's:
 the Roslyn backend spells `__idn<serial>` (`LocalNames`), so a family's move renamed the locals its statements hoist and nothing else.

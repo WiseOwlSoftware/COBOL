@@ -63,25 +63,24 @@ public sealed class CompileTimeExpressionEvaluatorTests
 
     [Theory]
     // Expression forms: §2023:8.8.1 precedence, then §2023:7.3.6.3 GR3 integer truncation of the final result.
-    [InlineData("2 + 3 * 4", "14", false)]
-    [InlineData("(2 + 3) * 4 - 6 / 2", "17", false)]
-    [InlineData("7 / 2", "3", false)]              // 3.5 → truncated to 3 (GR3)
-    [InlineData("- (3 + 4)", "-7", false)]
+    [InlineData("2 + 3 * 4", "14")]
+    [InlineData("(2 + 3) * 4 - 6 / 2", "17")]
+    [InlineData("7 / 2", "3")]              // 3.5 → truncated to 3 (GR3)
+    [InlineData("- (3 + 4)", "-7")]
     // §2023:7.3.11.4 GR5 / §2023:13.10.3 SR1 — a single numeric literal is a literal, NOT truncated.
-    [InlineData("0.25", "0.25", true)]
-    [InlineData("-5", "-5", true)]
-    [InlineData("42", "42", true)]
+    [InlineData("0.25", "0.25")]
+    [InlineData("-5", "-5")]
+    [InlineData("42", "42")]
     // The literal is carried AS WRITTEN, its '+' included (§2023:13.10.4 GR1 "as if literal-1 … were
     // written"): `+5` and `5` are one value but two literals, and a constant substitutes the one it was given.
-    [InlineData("+5", "+5", true)]
-    [InlineData("+0.25", "+0.25", true)]
-    public void Evaluates_ArithmeticAndReclassification(string src, string expectedText, bool wasSingleLiteral)
+    [InlineData("+5", "+5")]
+    [InlineData("+0.25", "+0.25")]
+    public void Evaluates_ArithmeticAndReclassification(string src, string expectedText)
     {
         var (r, diag) = Eval(src);
         Assert.Empty(diag.Reports);
         Assert.NotNull(r);
         Assert.Equal(expectedText, r!.Value.Literal);
-        Assert.Equal(wasSingleLiteral, r.Value.WasSingleLiteral);
     }
 
     [Fact] // §2023:7.3.11.4 GR5 — a SINGLE floating-point (E-form) literal is a valid literal constant (a literal keeps
@@ -91,8 +90,7 @@ public sealed class CompileTimeExpressionEvaluatorTests
         var (r, diag) = Eval("1.5E3");
         Assert.Empty(diag.Reports);
         Assert.NotNull(r);
-        Assert.True(r!.Value.WasSingleLiteral);
-        Assert.Equal("1.5E3", r.Value.Literal);
+        Assert.Equal("1.5E3", r!.Value.Literal);
         AssertValue(1500m, r.Value.Value);
     }
 

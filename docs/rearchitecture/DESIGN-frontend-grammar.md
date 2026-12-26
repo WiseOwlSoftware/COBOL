@@ -2384,7 +2384,7 @@ join the table the same way, which is the table doing its job: a tenth format is
   that screen a closed format (`ClauseCardinalities` for counts and order, `ClosedFormats` for the words it does not
   print, `ParagraphPeriods` for its periods) reference it and keep only their own deltas, so a repeated clause, an
   unrecognized one and a misplaced period of the same entry cite the same subclause; its private constructor keeps
-  every format in `GeneralFormat.All`. **The OBJECT-COMPUTER paragraph is a row of this table, and the table is the ONE reader of its counts**
+  every format a named member of `GeneralFormat`. **The OBJECT-COMPUTER paragraph is a row of this table, and the table is the ONE reader of its counts**
   — the binder does not count PROGRAM COLLATING SEQUENCE and
   CHARACTER CLASSIFICATION itself (COBOL1652 is not issued)  and the list is not exempt, so the
   1985 figure's cardinality and order have exactly one reader. From 2002 the §2023:12.3.6.2 figure encloses the two clauses in

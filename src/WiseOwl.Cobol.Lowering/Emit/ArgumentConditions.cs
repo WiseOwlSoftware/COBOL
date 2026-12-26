@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// <summary>
 /// ⛔ WHERE THE ARGUMENTS OF A FUNCTION OR A METHOD ARE EVALUATED, told to the run time. "If an exception condition exists, no function is activated" (ISO §2023:8.4.3.2.4 GR6a;
 /// §2014:8.4.2.2.3 GR6a; §2002:8.4.2.2.3 GR5a). A condition that an activation propagates into an argument is raised by code the emitter writes, which knows the argument
-/// (<c>EcEmitter.Select</c>). EC-DATA-CONVERSION (docs/CONFORMANCE.md DOC-A.1-31) is raised by the run time wherever a content is read, and an argument is read inside the
+/// (<c>ConditionRaiseEmitter.Select</c>). EC-DATA-CONVERSION (docs/CONFORMANCE.md DOC-A.1-31) is raised by the run time wherever a content is read, and an argument is read inside the
 /// expression that activates an intrinsic function, or inside the activation of a function or a method of the program's: <c>ExceptionState.BeginArguments</c> and
 /// <c>EndArguments</c> stand round each. Every other condition an operand's evaluation raises is fatal and never reaches the activation.
 /// <para>Nothing is written where the condition cannot be raised: the statement does not check it, or, in a clause, which is evaluated by a statement that is not known here, nothing in

@@ -26,7 +26,7 @@ internal interface IStatementSink
     ImmutableArray<EmitStmt> EmitProcedureRange(PcRange range, string comment = "", Local? lastUsed = null);
 
     /// <summary>The test that no nonfatal condition of the statement being lowered has been handled by a USE procedure or a WHEN phrase, which its NOT phrase also needs
-    /// (<see cref="EcEmitter.NothingHandled"/>); null where nothing can handle one. Asked by <see cref="Verbs.ConditionalPhrase"/> alone.</summary>
+    /// (<see cref="EcCheckingEmitter.NothingHandled"/>); null where nothing can handle one. Asked by <see cref="Verbs.ConditionalPhrase"/> alone.</summary>
     EmitExpr? NothingHandled();
 }
 

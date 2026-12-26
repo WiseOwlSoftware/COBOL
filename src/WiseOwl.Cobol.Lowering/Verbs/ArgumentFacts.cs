@@ -1,0 +1,144 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Lowering.Emit;
+using WiseOwl.Cobol.Lowering.Roslyn;
+using WiseOwl.Cobol.Lowering.Tree;
+using WiseOwl.Cobol.Runtime;
+
+namespace WiseOwl.Cobol.Lowering.Verbs;
+
+/// <summary>
+/// ⛔ WHAT AN ARGUMENT OR A RECEIVER STATES BESIDE ITS VALUE (ISO §2023:14.2.3 GR8, §2023:14.8.2, §2023:8.8.4.8.4 GR1c): the storage area it occupies, its numeric profile and its image's
+/// atoms, its description at run time, and whether the formal it forwards was omitted.
+/// </summary>
+internal sealed class ArgumentFacts(EmitContext ctx)
+{
+    private static readonly PrimitiveType Int = new(Primitive.Int32);
+    private static readonly PrimitiveType Long = new(Primitive.Int64);
+
+    private TreeEmission Tree => ctx.RequiredTree("an activation");
+
+    private EmitBuilder B => Tree.Builder;
+
+    /// <summary>The area of a BY REFERENCE argument for any activation lane: a whole formal of the current source element passes on the area it occupies
+    /// (<see cref="ElementEmissionScope.WholeFormalArea"/>, §2023:14.2.3 GR8) — a carrier-resident program formal its kept argument area, a carrier-resident BY REFERENCE method
+    /// formal its area parameter (<see cref="PlaceTree.MethodParameter"/>), an area formal its own data-address pointer when that is a <c>CellPointer</c> (<c>as</c>: a pointer
+    /// to no cell is no area) — and any other operand its own cell area (<see cref="AreaNode"/>); null when it has none.</summary>
+    public EmitExpr? ArgumentAreaNode(Place p) => ctx.Element.WholeFormalArea(p) switch
+    {
+        null => AreaNode(p),
+        FormalArea.None => null,
+        FormalArea.AreaParameter area => Tree.Places.MethodParameter(area.Formal.AreaParam),
+        FormalArea.KeptArea kept => B.Load(Tree.Places.ArgumentAreaPlace(kept.Field)),
+        FormalArea.AreaPointer pointer => B.Convert(B.Load(Tree.Places.PointerFieldPlace(pointer.Field)), RuntimeRefs.Types.CellPointer, ConversionKind.TryReference),
+        var other => throw new InvalidOperationException($"a whole formal's area of kind {other.GetType().Name}"),
+    };
+
+    /// <summary>⛔ THE STORAGE AREA OF A BY REFERENCE ARGUMENT — the <c>CellPointer</c> of the cell area it occupies, or null when its storage is not a cell. ISO §2023:14.2.3
+    /// GR8: "If the argument is passed by reference, the activated runtime element operates as if the formal parameter occupies the same storage area as the argument."
+    /// An argument whose class lives in a <c>StorageCell</c> (a group a CALL claims, <c>PtrBindBasedAndAddressablesPass</c>; an EXTERNAL, BASED or ADDRESS-OF-taken record;
+    /// an area formal passed on) states the cell and the offset it begins at, the pair <c>ADDRESS OF</c> takes (<see cref="PtrEmitter.AddressOf"/>), and an area formal is
+    /// laid over exactly those positions. A reference-modified operand is "a subset of the data item referenced by identifier-1" (§2023:8.4.3.3.4 GR5) beginning at its
+    /// leftmost position: the inner view's offset displaced by the one-based start less one. A CALL states it as the <c>CobolArg</c>'s <c>Area</c> and an INVOKE passes it as
+    /// the method formal's area parameter; a whole formal of the current source element answers through <see cref="ArgumentAreaNode"/>.
+    /// <para>⛔ A SLICE WHOSE LENGTH IS A RUN-TIME VALUE STATES ITS EVALUATED EXTENT (docs/CONFORMANCE.md D-RM1 a)). §2023:14.8.2.2 SR1 was proved on its MAXIMUM extent, so
+    /// the evaluated slice can be shorter than a group formal, and a formal laid over identifier-1 would then read and write the positions past the slice. The area still
+    /// states the slice (GR8: a second argument over the same positions sees the formal's stores), and its <c>Extent</c> (<see cref="PlaceTree.SlicePositions"/>) lets the
+    /// boundary (<c>CobolArgAdapt.Area</c>) give a SHORTER slice a fresh copy: the slice padded to the formal's width, written back through the slice's own receiving store.</para>
+    /// <para>⛔ A BIT ITEM HAS AN AREA TOO: its window is stated in BIT positions of the cell (<c>BitWindow.Offset</c>), and §2023:14.9.4.3 SR6 ("identifier-2 shall be
+    /// described such that it is aligned on a byte boundary") makes a BY REFERENCE bit item's first bit a whole number of characters into the cell, so its area begins at that
+    /// bit offset over the bits a character holds, the unit the activated element's bit-group area formal windows its bits in. Only an identity-coded view's start is a
+    /// character offset a reference-modified slice can be displaced by.</para>
+    /// <para>⛔ A VARIABLE-LENGTH GROUP'S AREA ALSO BEGINS AT A COMPONENT: its dynamic-length items and dynamic-capacity tables are slots of the cell numbered from the group's
+    /// first component ordinal (<c>VarGroupWindow.DynBase</c>), so the area states that ordinal and the group's §2023:8.5.1.12 atoms, and a formal of the same storage numbers
+    /// its own components from there. A group whose atoms cannot be stated (one the binder already refused) states no area: no description could be shown to share its storage,
+    /// so the formal holds a copy. A variable-length group cannot be reference-modified (§2023:8.4.3.3.3 SR1), so no area states both a component base and an extent.</para></summary>
+    public EmitExpr? AreaNode(Place p)
+    {
+        var b = B;
+        var places = Tree.Places;
+        EmitExpr? start = null, extent = null;
+        if (p is RefModPlace rm)
+        {
+            if (rm.Inner is not RedefViewPlace) return null;
+            if (rm.StaticLength(rm.StaticInnerPositions) is null) extent = places.SlicePositions(rm);
+            start = places.LongPositionOf(rm.Start);
+            p = rm.Inner;
+        }
+        if (BoundaryFacts.FullAllocation(p) is not RedefViewPlace { Cell: { } cell } view || start is not null && view.Coding is not null) return null;
+        var at = view.Bit is { } bit
+            ? b.Binary(BinaryOp.Divide, places.LongPositionOf(bit.Offset), b.Constant(Long, (long)BitLayout.BitsPerCharacter))
+            : places.LongPositionOf(view.Offset);
+        var offset = start is null ? at : b.Binary(BinaryOp.Subtract, b.Binary(BinaryOp.Add, at, start), b.Constant(Long, 1L));
+        var area = b.New(RuntimeRefs.CellPointer.New_StorageCell_Int64, places.PathValue(cell, AccessDir.Sending), offset);
+        if (view.Coding is VarGroupWindow g)
+        {
+            if (view.DescribedItem is not { } group || VariableLengthCompatibility.GroupAtoms(group) is not { } atoms) return null;
+            return b.ObjectInit(area,
+                b.PropertyInit(RuntimeRefs.CellPointer.DynBase, places.Int32Of(g.DynBase)),
+                b.PropertyInit(RuntimeRefs.CellPointer.Shape, ctx.Atoms.RefNode(b, atoms)));
+        }
+        // a dynamic-length elementary item has no character position either: its content is the component its window names
+        if (view.Coding is DynSlotWindow d)
+        {
+            return b.ObjectInit(area, b.PropertyInit(RuntimeRefs.CellPointer.DynBase, places.Int32Of(d.Ordinal)));
+        }
+        return extent is null ? area
+            : b.ObjectInit(area, b.PropertyInit(RuntimeRefs.CellPointer.Extent, b.New(RuntimeRefs.Nullable_1.New.On(Int), extent)));
+    }
+
+    /// <summary>⛔ THE DESCRIPTION a place's storage carries across the activation boundary, as the <c>CobolArg</c>'s profile and atoms: an elementary NUMERIC item's whole
+    /// <c>NumProfile</c> (<see cref="BoundaryFacts.BoundaryProfileNode"/>) and a GROUP's §2023:8.5.1.12 atoms when it has a table or a variable-length member (<see cref="BoundaryAtomsNode"/>).
+    /// ONE renderer for the argument and the RETURNING item.</summary>
+    public (EmitExpr? Profile, EmitExpr? Atoms) PlaceDescription(Place p) =>
+        (BoundaryFacts.BoundaryProfileNode(p.DescribedItem, ctx.SignEncoding), BoundaryAtomsNode(p));
+
+    /// <summary>The §2023:8.5.1.12 ATOMS of a group place that has a table or a variable-length member (<c>CobolArg.Atoms</c>), or null when it has neither (its one
+    /// §2023:8.5.1.12 fact is then its length, which the runtime reads off the carrier). A redefinition or cell view of a group is that group's storage and states its atoms
+    /// like any other; a reference-modified view denotes no item, and a bit or national group crosses as its elementary value, which has no image layout.</summary>
+    public EmitExpr? BoundaryAtomsNode(Place p) =>
+        p.DescribedItem is { IsAsIfElementary: false } item && VariableLengthCompatibility.GroupAtoms(item) is { } atoms && VariableLengthCompatibility.HasTableOrVariable(atoms)
+            ? ctx.Atoms.RefNode(B, atoms)
+            : null;
+
+    /// <summary>⛔ THE DESCRIPTION OF AN ARGUMENT OR A RETURNING ITEM COMPARED AT RUN TIME (a CALL located by name, a universal INVOKE): <paramref name="description"/> as the
+    /// binder built it, and for a reference-modified one at its EVALUATED length (§2023:8.4.3.3.4 GR5c), which §2023:14.8.2.2 rule 1 and §2023:14.8.3.2 compare with the activated
+    /// element's item. The binder's own measure of a slice whose length is a run-time value is its maximum extent (docs/conformance D-RM1 a)).</summary>
+    /// <param name="operand">The item, or null for an argument that is a value.</param>
+    public EmitExpr DescribedItem(Place? operand, ActivationDescription description)
+    {
+        var built = ActivationDescriptionTree.Of(description);
+        return operand is RefModPlace slice
+            ? B.CloneWith(built, B.PropertyInit(RuntimeRefs.ActivationDescription.Positions, Tree.Places.SlicePositions(slice)),
+                B.PropertyInit(RuntimeRefs.ActivationDescription.Slice, B.Constant(RuntimeRefs.Types.SliceMeasure, (int)SliceMeasure.Evaluated)))
+            : built;
+    }
+
+    /// <summary><paramref name="built"/> cloned with its storage <paramref name="length"/>
+    /// (unless unstated) and its <paramref name="description"/> (the <c>ActivationDescription</c> node, or null) — the .NET host entry's argument (kb/Work PB6912).</summary>
+    public static EmitExpr Described(EmitBuilder b, EmitExpr built, EmitExpr? length, EmitExpr? description)
+    {
+        var facts = ImmutableArray.CreateBuilder<PropertyInit>(2);
+        if (length is not null) facts.Add(b.PropertyInit(RuntimeRefs.CobolArg.Length, length));
+        if (description is not null) facts.Add(b.PropertyInit(RuntimeRefs.CobolArg.Description, description));
+        return facts.Count == 0 ? built : b.CloneWith(built, facts.ToImmutable());
+    }
+
+    /// <summary>A length known at compile time as <see cref="Described(EmitBuilder, EmitExpr, EmitExpr?, EmitExpr?)"/> takes it: null when it is unstated.</summary>
+    public static EmitExpr? StatedLength(EmitBuilder b, int length) => length == CobolArg.Unstated ? null : b.Constant(new PrimitiveType(Primitive.Int32), length);
+
+    /// <summary>⛔ THE ONE PRESENCE FACT AS A NODE (§2023:8.8.4.8.4 GR1): true when the formal's argument was omitted. The program arm tests its null carrier; the method arm
+    /// reads its presence parameter, the one the method being built declared (<see cref="PlaceTree.MethodPresence"/>).</summary>
+    public EmitExpr Omitted(OmittedProbe probe) => probe switch
+    {
+        OmittedProbe.Carrier c => ActivatedFormalEmitter.CarrierOmitted(B, Tree, ctx.Element, c),
+        OmittedProbe.MethodFlag m => Tree.Places.MethodPresence(m),
+    };
+
+    /// <summary>The carrier local of <paramref name="p"/> when it is a whole carrier-resident BY REFERENCE formal of the method being emitted (<c>OoFormal.Carrier</c>), else null:
+    /// the formal's storage is its argument's (§2023:14.2.3 GR8), so a forward passes the carrier on rather than an accessor over it.</summary>
+    public Local? ResidentMethodFormal(Place p) =>
+        ctx.Element.WholeFormalArea(p) is FormalArea.AreaParameter { Formal: var formal } && Tree.Places.TryLocal(formal.Carrier, out var local) ? local : null;
+}

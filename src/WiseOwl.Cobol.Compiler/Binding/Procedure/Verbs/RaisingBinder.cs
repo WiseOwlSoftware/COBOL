@@ -59,7 +59,7 @@ internal sealed class RaisingBinder(BinderContext ctx, StatementBindContext host
         int line = r.Start.Line;
         bool enabled = ctx.EcState.Turn.Enabled(info.Name, null, line);
         // A nonfatal name raised with checking off raises nothing (§2023:14.6.13.1.1, §2023:14.6.13.1.4) and the
-        // emitter writes no code for it (EcEmitter.EmitRaise reads this same bool), so the statement is a CONTINUE the
+        // emitter writes no code for it (RaiseStatementEmitter.EmitRaise reads this same bool), so the statement is a CONTINUE the
         // source does not look like. Say so. A fatal name is not advised: with checking off it terminates.
         if (!enabled && !info.IsFatal)
         {

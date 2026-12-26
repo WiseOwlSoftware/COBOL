@@ -225,7 +225,7 @@ profile)`: the truncated value's own image, except that a zero value takes the S
 ONCE: a literal's at compile time, `-0` being negative; an image-carried sign holder's from its characters or its sign nibble
 (`ZonedImage.ImageIsNegative`, so a negative zero moved on stays negative); a floating-point item's from its content, sign bit included;
 that of MAX, MIN and MEDIAN, which return the content of an argument (§2023:15.59.4 RV1, §2023:15.63.4 RV1, §2023:15.61.1), from the
-selected content (`IntrinsicRenderer.SelectedContent`); every other sender's from its value, captured as the store reads it. A
+selected content (`DecimalFunctionRenderer.SelectedContent`); every other sender's from its value, captured as the store reads it. A
 PACKED-DECIMAL item moved to one of its own description is a copy of its bytes (`SendersSignStore.IsPackedCopy`; §2023:14.9.25.4 GR6c,
 "without change"). A
 statement whose text does not send its store through the MOVE rules is unchanged: the arithmetic statements store a value

@@ -21,7 +21,7 @@
   (the next GENERATE senses the break again), GROUP INDICATE is not consumed, and an abandoned TERMINATE leaves the report active.
   The control data items the statement swapped for their priors (§2002:13.16.15.3 GR4a, §2002:14.8.42.3 GR3a) get their own values
   back, so after the statement the program sees what it stored. The engine raises the RESUME as `RaiseResumeSignal` from
-  `ReportGroupPresentation.RunBeforeReporting`, and the statement's activation-site catch lands it (`EcRaiseSites.EmitActivationSite`).
+  `ReportGroupPresentation.RunBeforeReporting`, and the statement's activation-site catch lands it (`EcCheckingEmitter.EmitActivationSite`).
   Tests: `conformance:cases/14.8.31@2002-RESUME-STATEMENT/pb7601_resume_next_before_reporting`, its `_method` twin and
   `pb7601_resume_at_before_reporting`; `conformance:cases/14.8.42@2002-TERMINATE-STATEMENT/pb7601_terminate_series_resume`;
   `conformance:wiseowl/cases/14.9.33-RESUME/pb7601_resume_before_reporting_2014_2023`;

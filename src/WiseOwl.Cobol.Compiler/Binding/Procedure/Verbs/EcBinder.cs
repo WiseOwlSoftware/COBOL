@@ -57,7 +57,7 @@ internal sealed class EcBinder(BinderContext ctx)
         // specified in a declarative procedure for which the GLOBAL phrase is specified"): it has no exception for a
         // statement nested in a WHEN phrase inside that declarative, so the WHEN-phrase arm below must never be
         // reached for one. (A RESUME EXECUTED within a global declarative's dynamic scope is CONTINUE, GR1 —
-        // EcEmitter.EmitResume; this is the STATIC case, which rejects.)
+        // RaiseStatementEmitter.EmitResume; this is the STATIC case, which rejects.)
         if (where.Declarative is { Global: true })
         {
             return BoundRejected.Report(ctx.Edition, DiagnosticArms.ResumeInGlobalDeclarative.ResumeNotSpecifiedDeclarativeProcedureWhose);

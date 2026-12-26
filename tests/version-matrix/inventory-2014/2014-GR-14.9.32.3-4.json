@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.32.3-4",
  "rule-digest": "45d8f3d62178",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindReturn; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitReturn",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindReturn; src/WiseOwl.Cobol.Lowering/Verbs/ReleaseReturnEmitter.cs#EmitReturn",
  "test-ref": "conformance:cases/14.9.34-RETURN/pb722_return_into_unsuccessful; conformance:cases/14.9.30-READ/pb337_into_receiver_admissible_2014",
  "notes": "INTO move before imperative-statement-2: pb722 leg A would print the old receiver; no NOT AT END goes to the end of the statement: pb337_2014 line R=[WXYZ]."
 }

@@ -72,7 +72,7 @@ public sealed class CompileTimeArithmeticModeTests
         }
         Assert.Empty(diag.Reports);
         Assert.Equal(expected, r!.Value.Literal);
-        Assert.False(r.Value.WasSingleLiteral);
+        Assert.True(r.Value.IsInteger);
     }
 
     /// <summary>Expressions every mode agrees on. 1/3 = 0.333…3 (32 digits truncated; 34 rounded) x3 = 0.999…9 → 0;
@@ -268,8 +268,7 @@ public sealed class CompileTimeArithmeticModeTests
     {
         var (r, diag) = Eval("123456789012345678901234567890", edition);
         Assert.Empty(diag.Reports);
-        Assert.True(r!.Value.WasSingleLiteral);
-        Assert.Equal("123456789012345678901234567890", r.Value.Literal);
+        Assert.Equal("123456789012345678901234567890", r!.Value.Literal);
     }
 
     /// <summary>An operand the mode cannot hold is the §2023:7.3.6.2 SR2 limit, reported as SR2 — not as an SR1 b)

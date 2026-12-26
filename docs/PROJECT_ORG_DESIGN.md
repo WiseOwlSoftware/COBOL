@@ -76,14 +76,15 @@ src/WiseOwl.Cobol.Compiler/
     StatementRules/  the pure syntax-rule checks a verb binder applies, one type per verb family or rule family
                    (OpenRules.cs, ReadRules.cs, InspectRules.cs, RelationConditionRules.cs, FileOperandResolution.cs, …)
   Lowering/Emit/    EmitCore.cs (the `EmitContext`), NumericRenderer.cs and NumNodes.cs (the NumX machinery), ConditionRenderer.cs,
-                   BooleanRenderer.cs, IntrinsicRenderer.cs, OperandCharacters.cs — the shared expression/condition renderers,
+                   BooleanRenderer.cs, IntrinsicRenderer.cs (with the function renderers), OperandCharacters.cs — the shared expression/condition renderers,
                    each building emit-tree nodes
   Lowering/DataDivision/  DataEmitter.cs, RecordStructEmitter.cs, GroupImageCodec.cs, BitImageCodec.cs,
                    ImageInitializer.cs, GroupValueSlicer.cs, PhysicalModel.cs, ValueInitializer.cs — DATA DIVISION → C# fields / record structs
-  Lowering/Verbs/   one *Emitter.cs per statement family (MoveEmitter, ArithmeticEmitter, EvaluateEmitter, CallEmitter, …)
+  Lowering/Verbs/   one *Emitter.cs per statement family (MoveEmitter, ArithmeticEmitter, EvaluateEmitter, CallSiteEmitter, …)
   Lowering/        (its own assembly, kb/Work PB6839) The emitter god class is dissolved — ProgramEmitter.cs (run-unit orchestration) →
                    UnitEmitters.cs (per-unit composition root) → DispatchEmitter.cs/StatementEmitter.cs + the
-                   Verbs/*Emitter.cs, with EcEmitter.cs, EmitterState.cs, NameAllocator.cs and the Roslyn/ helpers
+                   Verbs/*Emitter.cs, with ConditionRaiseEmitter.cs, EcCheckingEmitter.cs,
+                   DeclarativeDispatchEmitter.cs, EmitterState.cs, NameAllocator.cs and the Roslyn/ helpers
                    (PlaceTree*.cs, PlaceFacts.cs, ConstantFold.cs, ReceiverContext.cs); every
                    emitter builds emit-tree nodes through `EmitBuilder` (Tree/), returns the statements it lowers, and
                    Lowerer.cs answers the EmitModule; no Microsoft.CodeAnalysis reference.

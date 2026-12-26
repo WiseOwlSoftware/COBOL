@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.22.3-9",
  "rule-digest": "f733d4900cb8",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/OoSignatureNodes.cs#OoSignatureNodes; src/WiseOwl.Cobol.Lowering/Verbs/OoStatements.cs#EmitInstanceInvoke; src/WiseOwl.Cobol.Lowering/Verbs/OoUniversalDispatch.cs#CobolInvokeMembers; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MethodActivationBinder.cs#OoBindResolvedInvoke",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/OoSignatureNodes.cs#OoSignatureNodes; src/WiseOwl.Cobol.Lowering/Verbs/InvokeEmitter.cs#EmitInstanceInvoke; src/WiseOwl.Cobol.Lowering/Verbs/UniversalDispatchEmitter.cs#CobolInvokeMembers; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MethodActivationBinder.cs#OoBindResolvedInvoke",
  "test-ref": "conformance:cases/8.4.3.2-Function-identifier/pb757_invoke_omitted; conformance:cases/14.9.23-INVOKE/GR-14_9_23_4-9",
  "notes": "§2014:14.9.22.3 GR9: explicit OMITTED and a trailing omission each make the omitted-argument condition true (TAKE OMITTED, TWO B OMITTED, P2 OMITTED), typed and universal. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindResolvedInvoke (kb/Work PB2303 split the class into one binder per question; the member moved to the file the row cites now)"
 }

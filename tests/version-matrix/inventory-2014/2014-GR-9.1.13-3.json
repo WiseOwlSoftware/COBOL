@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-9.1.13-3",
  "rule-digest": "7b85b388dc3f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#IoCheckBody; src/WiseOwl.Cobol.Lowering/Verbs/IoStatusClass.cs#InvalidKey",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DeclarativeDispatchEmitter.cs#IoCheckBody; src/WiseOwl.Cobol.Lowering/Verbs/IoStatusClass.cs#InvalidKey",
  "test-ref": "conformance:cases/9.1@2002-Files/2002-GR-9_1_13-3; conformance:cases/9.1@2002-Files/2002-GR-9_1_13-2-2",
  "notes": "§2014:9.1.13 GR3: DECLARATIVE 22 would vanish, or NOT INVALID would print, if broken. Arms: file USE procedure run and control returns (DECLARATIVE 22, AFTER WRITE); NOT INVALID KEY ignored (same case); an EC-I-O-INVALID-KEY declarative run without the phrase (2002-GR-9_1_13-2-2, W3)."
 }
