@@ -21,7 +21,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// phrase a participant by registering a lock-less posture on the spot, and <c>SharedOpenAttempt</c> does not read the mere
 /// presence of a registered posture: a SELECT with a SHARING clause alone and an OPEN carrying a SHARING or RETRY
 /// phrase would pay the count and ask for the access for locks the standard says are never set. Participation is
-/// derived at each OPEN from the ONE predicate <c>FileRegistry.RecordLocksSetUnder</c>, which is also what
+/// derived at each OPEN from the ONE predicate <c>ConnectorShare.RecordLocksSetUnder</c>, which is also what
 /// <c>LocksEffective</c> asks at every I-O statement, so the two cannot disagree.</para>
 /// </summary>
 public sealed class RecordLockingParticipationDriftTests

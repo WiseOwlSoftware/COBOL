@@ -382,7 +382,7 @@ from a per-connector base plus a per-connector count, which had both connectors 
 record ordinal 2. `FileConnector.Physical` is how a connector reaches that state and EVERY connector holds it —
 Table 19 arbitrates every open over it, and two clause-less connectors may share one physical file,
 so a rule about the MEDIUM cannot be gated on a clause. `SharedPhysical` is the §2023:9.1.16 RECORD-LOCKING view of
-it, non-null only for a connector whose current OPEN can SET record locks (`FileRegistry.RecordLocksSetUnder`: a
+it, non-null only for a connector whose current OPEN can SET record locks (`ConnectorShare.RecordLocksSetUnder`: a
 LOCK MODE clause under a sharing mode other than NO OTHER, §2023:12.4.5.9.4 GR1 and GR3), because the ordinal *is* the
 lock identity: a SHARING clause alone (GR1 a), a SHARING or RETRY phrase on the OPEN (GR1 b) 1.) and a clause-less
 connector (GR1 b) 2., this compiler's determination: none) set no record lock and so have none to identify.
@@ -727,7 +727,7 @@ to carry what the run units tell each other. Three pieces do it, and each lives 
   since the holder can only release by executing a statement of its own, and re-enters before its next attempt;
   `RETRY FOREVER` against it is therefore not DOC-A.1-109's deadlock. Two distinct records share a byte with
   probability 2^-60, and the only consequence would be an over-cautious `51` across run units, never a missed one.
-  **A READ that sets a lock takes it BEFORE its retrieval** (`FileRegistry.GrantReadLockBeforeRetrieval`):
+  **A READ that sets a lock takes it BEFORE its retrieval** (`GovernedStatement.GrantReadLockBeforeRetrieval`):
   the grant is a test-and-set the host arbitrates, so it is the READ's last conflict test, and a refusal is the record
   operation conflict of §2023:14.9.30.4 GR9 — the RETRY phrase applies and GR10a's unchanged file position indicator holds,
   because nothing has moved. `HolderOf` before it is a test only: on a connector with no store statement (the sequential
@@ -779,7 +779,7 @@ every CLOSE, and a `RETRY` (n TIMES and FOREVER) that waits outside the mutex.
 **The record-lock CEILING is the last check of a WRITE or REWRITE.** §2023:12.4.5.9.4 GR7's `54` / `53`
 judge the lock a statement requests, and that lock is the statement's effect on success (§2023:14.9.51.4 GR11, §2023:14.9.35.4
 GR12), so the registry does not ask the ceiling before calling the organization. It hands the connector a
-`FileConnector.CommitGate` for the statement (`FileRegistry.LockCeilingRefusal`, only when the statement requests a NEW
+`FileConnector.CommitGate` for the statement (`GovernedStatement.LockCeilingRefusal`, only when the statement requests a NEW
 lock) and every organization's WRITE and REWRITE asks it once (`RefusedAtCommit()`), after its own rules and before it
 first changes the file or its store: the sequential record, line and print arms, `RelativeConnector.Write`/`Replace`,
 `IndexedConnector.Write`/`Rewrite`. A new organization or arm inherits the order by calling it at its commit point.

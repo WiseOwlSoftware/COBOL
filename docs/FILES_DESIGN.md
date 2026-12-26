@@ -314,7 +314,7 @@ is LEGAL SOURCE that GR1/GR2/GR4a define at run time; rejecting it would be a `r
 
 **Where it lives.** `FileRegistry.RetryLoop` gates on `IsConflict` (§2023:9.1.13.1's own first-digit classification) and
 routes every landing through the private `ExhaustionStatus` — the ONE place the rule is written. Its call
-sites (`DeleteFile`, `OpenCore`, `ConflictOnLockedRecord` and `RecordLockCeiling`) inherit it rather than each
+sites (`DeleteFile`, `OpenCore`, `ConflictOnLockedRecord` and `LockCeilingRefusal`) inherit it rather than each
 judging for themselves, and that is every RETRY-bearing verb: the two READ formats, REWRITE and DELETE do NOT call it
 separately, they reach `ConflictOnLockedRecord`, which is the one §2023:14.9.30.4 GR9 / §2023:14.9.35.4 GR11 / §2023:14.9.10.4 GR6
 check. WRITE has no `ConflictOnLockedRecord` leg, and the ground is NOT §2023:14.9.51.4 GR16 alone: GR16
@@ -324,7 +324,7 @@ is "an attempt to ACCESS a record" and the WRITE general rules define no '51' le
 checks ignore record locks).
 The §2023:12.4.5.9.4 GR7 lock-CEILING statuses '53'/'54' are the one conflict a statement that REQUESTS a new lock (READ,
 WRITE and REWRITE with a lock phrase) can meet. They are record operation conflict conditions on §2023:9.1.13.8's own
-heading, so §2023:14.7.9.3 GR4 engages on them, and `FileRegistry.RecordLockCeiling` — the one place
+heading, so §2023:14.7.9.3 GR4 engages on them, and `GovernedStatement.LockCeilingRefusal` — the one place
 `RecordLockTable.Preflight` is asked — lands them through `RetryLoop` as an in-run-unit attempt.
 No re-attempt within one run unit can clear a ceiling (the count is the connector's and the run unit's own) and
 `ExhaustionStatus` returns a non-'51' conflict unchanged under every form, so the loop is the rule's one home and
@@ -333,7 +333,7 @@ changes no answer; `CobolFileLockTests` covers the '53'/'54' rows of the class t
 **No site upstream of `RetryLoop` may restate its outcome.** Splitting the SECONDS arm off the FOREVER arm was a
 one-line change to the code and a change to NOTHING ELSE, and five descriptions of the old arm survived it — in
 `StatementBinder.BindRetry`, `FileLockBinder.BindVerbRetry`, `BoundTree.RetryKind`, `BoundKeyedIo.Retry` and
-`FileRegistry.ConflictOnLockedRecord` — plus `constructs/`'s `retry-phrase-2002` row, which is the SOURCE of
+`GovernedStatement.ConflictOnLockedRecord` — plus `constructs/`'s `retry-phrase-2002` row, which is the SOURCE of
 a generated registry. Each of those now POINTS here instead of naming a status, so the next change to the retry
 rules cannot leave a description behind it.
 
@@ -1186,7 +1186,7 @@ START to reposition with — would be unrecoverable.
 operation conflict condition: GR9 defines that condition as *"the record identified for access is locked by
 ANOTHER file connector"*, where '53'/'54' are this connector's own lock COUNT. GR10 does not reach it, GR18
 applies in full, and the next sequential READ is `'46'`. That is why the ceiling is a PRE-FLIGHT
-(`FileRegistry.PreflightReadLock`, the shape WRITE and REWRITE already used) and why the denial calls
+(`GovernedStatement.PreflightReadLock`, the shape WRITE and REWRITE already used) and why the denial calls
 `FileConnector.ApplyUnsuccessfulReadPosition()`: refusing after the physical step left a successfully advanced
 position wearing a failure status.
 
@@ -1598,7 +1598,7 @@ statement with the IGNORING LOCK phrase."* §2023:12.4.5.9.4 GR1 a) and b) 1. ar
 GR2 is the clause that disables the CHECK, for a processor that does not support record locking at all.
 
 **The shape.** `FileRegistry.ShareOf` is the ONE reader of the opt-in map: a miss yields
-`ImplementorDefaultShare`, the §2023:12.4.5.9.4 GR1b.2 posture (`FileLockMode.None` — the *"specify that the
+`ConnectorShare.ImplementorDefault`, the §2023:12.4.5.9.4 GR1b.2 posture (`FileLockMode.None` — the *"specify that the
 default is no record locking"* option the rule itself offers), and the governed body runs unchanged. Setting is
 still gated on `LocksEffective`, so a clause-less connector acquires nothing even from an explicit LOCK phrase;
 checking is gated on nothing. **Two questions, two gates, one body** — where before one gate answered both.
@@ -2459,7 +2459,7 @@ names a condition:
   SELECT WHEN conditions (`SequentialConnector.Read`, `ExternalRecord` and `SelectedRecordIsNational`: '45'), and, in the translation of a record that is
   written, the DEPENDING ON item outside its entry (`ExternalRecord`: '9B', set there because the as-if WRITE of a SORT follows an as-if OPEN that has set a
   status). `RecordFormat` gives `ExternalRecord` the last two as separate steps (`EntryToWrite`, `OutsideOccurrences`), so each has its own status. A READ also ends without a valid position and gives back
-  the record lock it took before the retrieval (`FileRegistry.GovernedRead`). The other callbacks of a statement are not program text that can set a condition: the
+  the record lock it took before the retrieval (`GovernedStatement.Read`). The other callbacks of a statement are not program text that can set a condition: the
   APPLY COMMIT callbacks move record areas and the status itself, and a report's belong to GENERATE and TERMINATE, which set no I-O status.
 - *The raise-site selection stores it.* `EcEmitter.WithStatusStores` opens a frame (`StatusStores`) around a statement where a condition of it can be selected: its guard, and the
   site of a function or method activated for an operand. `EcEmitter.Select`, the one selection, first asks `CobolFile.EndAtCondition` whether the

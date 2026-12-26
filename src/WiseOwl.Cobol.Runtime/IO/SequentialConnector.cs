@@ -212,7 +212,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     /// (<see cref="FileLockPosture.AdmitsAnotherRunUnit"/>: every mode but <c>NO OTHER</c>). The ORDINAL is counted
     /// off the medium only where another WRITER may be on it — <c>SHARING WITH ALL OTHER</c> is the only mode Table 19
     /// admits a writing sibling beside — and a connector that is the only writer mints it. The ORDINAL is the §2023:9.1.16 record-lock identity, and a connector
-    /// that cannot SET record locks has none to identify (<c>FileRegistry.RecordLocksSetUnder</c>): a
+    /// that cannot SET record locks has none to identify (<c>ConnectorShare.RecordLocksSetUnder</c>): a
     /// SHARING clause or an OPEN SHARING phrase without a LOCK MODE clause sets none (§2023:12.4.5.9.4 GR1 a), b) 1.), and
     /// GR3 voids the LOCK MODE clause under SHARING WITH NO OTHER. §2023:12.4.5.9.4 GR1b.2) leaves the no-clause case to the implementor (<i>"the type of record locking for that opening … is
     /// defined by the implementor … or specify that the default is no record locking"</i>) and this compiler's
@@ -483,9 +483,9 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     /// several run units can announce it at once, and Linux refuses a shared lock through a descriptor that is not
     /// open for reading (<c>EBADF</c>): an OUTPUT or EXTEND writer that took the mode's bare WRITE access would hold
     /// its record locks with no announcement, and every other run unit's hot-path test
-    /// (<c>FileRegistry.NoRecordIsLocked</c>) would read the file as unlocked. Read is the one access the band
+    /// (<c>GovernedStatement.NoRecordIsLocked</c>) would read the file as unlocked. Read is the one access the band
     /// admits beyond a mode's floor (<c>FileLockPostureDriftTests</c>), and only a connector that SETS record locks
-    /// under this open (<see cref="FileConnector.SharedPhysical"/>, <c>FileRegistry.RecordLocksSetUnder</c>; a SHARING
+    /// under this open (<see cref="FileConnector.SharedPhysical"/>, <c>ConnectorShare.RecordLocksSetUnder</c>; a SHARING
     /// clause or phrase alone does not) asks for it. For OUTPUT the read is a
     /// PREFERENCE: a host that refuses it still grants the write (<see cref="OpenWriter"/>); for
     /// EXTEND it is a need, because the record ordinals a lock is published under are counted off the medium.</remarks>
