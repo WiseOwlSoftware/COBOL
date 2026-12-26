@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.29.3-12",
  "rule-digest": "e201453f681d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ReadShared; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ReadKeyedShared; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ApplyPostReadLockActions; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#recordLockPhrase; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitReadIgnoringLock",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ReadShared; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ReadKeyedShared; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ApplyPostReadLockActions; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#recordLockPhrase; src/WiseOwl.Cobol.Compiler/Validation/EditionGates/IoConstructGate.cs#CheckReadIgnoringLock",
  "test-ref": "conformance:cases/14.9.6-CLOSE/file_sharing_seq; conformance:cases/9.1.13.9-File-sharing-conflict-condition-with-unsuccessful/file_sharing",
- "notes": "Arms: sequential-format READ (file_sharing_seq IGNB line) and random-format READ of a locked record (file_sharing IGN=ALPHA); honouring the lock would give no record and 51. §2014:14.9.29.3 GR12."
+ "notes": "Arms: sequential-format READ (file_sharing_seq IGNB line) and random-format READ of a locked record (file_sharing IGN=ALPHA); honouring the lock would give no record and 51. §2014:14.9.29.3 GR12. retired-witness: src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitReadIgnoringLock (the member moved, DESIGN-architecture-review section 8.3)"
 }
